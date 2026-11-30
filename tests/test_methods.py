@@ -172,6 +172,20 @@ def test_method_generation_records_real_counts_and_resumes(method_case, method_s
     assert bench.Cell(sample, "O0", "m", offline.pipelines[0]).is_current()
 
 
+def test_array_return_passes_build_gate_and_reaches_worker_unchanged(method_case, method_server, monkeypatch):
+    cfg,sample,_=method_case
+    pseudoc='undefined1 [16] FUN_1234(ulong param_1) { undefined1 out[16]; return out; }'
+    monkeypatch.setattr(bench.R,'materialize',lambda *a,**kw:{'pseudoc':pseudoc})
+    monkeypatch.setattr(B,'toolchain',lambda:None)
+    cfg=methods.prepare(cfg,online=True,selected={'degpt'})
+    cell=bench.Cell(sample,'O0','m',cfg.pipelines[0])
+    bench.phase_build(cfg,[sample],['O0'],[cell],force=False,workers=1)
+    assert bench.decompile_cell(cfg,cell,force=False)=='ok'
+    jobs=[body for route,body in method_server if route=='/jobs']
+    assert jobs[0]['channels']['pseudoc']==pseudoc
+    assert jobs[0]['pseudoc_name']=='FUN_1234'
+
+
 def test_changed_original_source_is_rejected_before_job_submission(method_case, method_server):
     cfg, sample, selection = method_case
     cfg = methods.prepare(cfg, online=True)
@@ -195,6 +209,20 @@ def test_wrong_ghidra_version_stops_before_build_or_model_calls(method_case, mon
     monkeypatch.setattr(methods, "_request", lambda *a, **kw: pytest.fail("contacted model worker"))
     with pytest.raises(B.ToolchainError, match="requires Ghidra 12.1.2, found 11.3.1"):
         bench.decompile_cell(cfg, bench.Cell(sample, "O0", "m", pipeline), force=False)
+
+
+def test_build_reports_pseudoc_validation_error_instead_of_question_mark(method_case, monkeypatch, capsys):
+    cfg,sample,_=method_case
+    monkeypatch.setattr(B, 'toolchain', lambda: None)
+    monkeypatch.setattr(bench.R, 'materialize', lambda *a, **kw: {'pseudoc': 'not a function'})
+    monkeypatch.setattr(bench.R, 'channel_error', lambda *a: '')
+    cell=bench.Cell(sample,'O0','m',cfg.pipelines[0])
+    with pytest.raises(B.ToolchainError,match='1/1 input pairs unavailable'):
+        bench.phase_build(cfg,[sample],['O0'],[cell],force=False,workers=1)
+    output=capsys.readouterr().out
+    assert 'expected one Ghidra function, found 0' in output
+    assert 'O0: ?' not in output
+    assert 'expected one Ghidra function, found 0' in (cfg.report_out_dir/'input_eligibility.csv').read_text()
 
 
 def test_ghidra_version_change_does_not_reuse_old_generated_answer(method_case, method_server):

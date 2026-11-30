@@ -31,6 +31,33 @@ _INSN_RE = re.compile(r"^\s*[0-9a-fA-F]+:\t")
 _ANNOT_RE = re.compile(r"\s*<([^>]*)>\s*$")
 
 
+def pseudoc_function_defs(text: str) -> list[tuple[str, int, int]]:
+    """Locate Ghidra functions without rewriting the actual model input.
+
+    Ghidra represents some aggregate returns as ``undefined1 [16] FUN(...)``.
+    C cannot return arrays. Blank only that return-array suffix in a temporary,
+    byte-offset-preserving parser view; leave the cached/prompt text untouched.
+    This is input identification, not a change to C candidate evaluation.
+    """
+    from decomplite.evaluate import _function_defs, _mask_line_markers, _parser
+    data = text.encode()
+    view = bytearray(_mask_line_markers(data))
+    stack = [_parser().parse(bytes(view)).root_node]
+    while stack:
+        node = stack.pop()
+        if node.type in ('comment', 'string_literal', 'char_literal'):
+            for i in range(node.start_byte, node.end_byte):
+                if view[i] not in (10, 13):
+                    view[i] = 32
+        else:
+            stack.extend(node.children)
+    pattern = rb'(?m)^[ \t]*undefined[1248]?[ \t]+(?P<array>(?:\[[ \t]*[0-9]+[ \t]*\][ \t]*)+)(?=[A-Za-z_][A-Za-z_0-9]*[ \t\r\n]*\()'
+    for match in re.finditer(pattern, bytes(view)):
+        start, end = match.span('array')
+        view[start:end] = b' ' * (end - start)
+    return _function_defs(bytes(view))
+
+
 def cache_dir(b: Build) -> Path:
     return DATA_DIR / "channels" / b.repo / "x86_64" / b.opt / b.name
 

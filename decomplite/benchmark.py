@@ -158,7 +158,7 @@ def phase_build(cfg: BenchmarkConfig, samples, opts, cells, *, force: bool, work
         b = B.build(sample, opt, force=force)
         got = R.materialize(b, channels, force=force) if b.ok else {}
         if named_methods and got.get("pseudoc"):
-            count = len(E._function_defs(got["pseudoc"].encode()))
+            count = len(R.pseudoc_function_defs(got["pseudoc"]))
             if count != 1:
                 got.pop("pseudoc")
                 got["_validation_error"] = f"expected one Ghidra function, found {count}"
@@ -176,8 +176,9 @@ def phase_build(cfg: BenchmarkConfig, samples, opts, cells, *, force: bool, work
             continue
         for ch in channels:
             if not got.get(ch):
+                error = (got.get('_validation_error') if ch == 'pseudoc' else '') or R.channel_error(b, ch)
                 print(f"  [no {ch}] {sample.repo}/{sample.name} {opt}: "
-                      f"{_first_line(R.channel_error(b, ch))}")
+                      f"{_first_line(error)}")
     if named_methods:
         cfg.report_out_dir.mkdir(parents=True, exist_ok=True)
         path = cfg.report_out_dir / "input_eligibility.csv"

@@ -111,6 +111,13 @@ inputs and generated answers are cached. A recorded generation error is retried;
 context/instruction-limit errors may still require model-specific configuration.
 No representation is silently truncated to make an oversized task fit.
 
+Ghidra may print aggregate returns as `undefined1 [16] FUN_...(...)`, which
+is pseudo-C rather than valid C. Input identification masks only this return
+array suffix in a temporary parser view. The cached pseudo-C and model input
+remain unchanged; generated answers must still pass the normal C compiler and
+frozen tests. This fix reuses existing binaries and Ghidra caches without
+requiring `--force`. Any remaining input rejection still stops the run.
+
 ## Tests
 
 ```fish

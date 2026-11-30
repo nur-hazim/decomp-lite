@@ -101,7 +101,7 @@ def generate(cfg, cell, built, contents, *, force=False):
         raise MethodWorkerUnavailable("method job submission cancelled")
     if not cell.pipeline.revision:
         raise MethodWorkerUnavailable("prepare the method worker before generating named methods")
-    from decomplite.evaluate import _function_defs
+    from decomplite.representations import pseudoc_function_defs
 
     row = identity(cfg, cell.sample)
     payload = {"protocol": PROTOCOL, "revision": cell.pipeline.revision,
@@ -113,7 +113,7 @@ def generate(cfg, cell, built, contents, *, force=False):
     if cell.pipeline.ghidra_version:
         payload["ghidra_version"] = cell.pipeline.ghidra_version
     if "pseudoc" in contents:
-        defs = _function_defs(contents["pseudoc"].encode())
+        defs = pseudoc_function_defs(contents["pseudoc"])
         if len(defs) != 1:
             raise ValueError(f"expected one Ghidra function, found {len(defs)}")
         payload["pseudoc_name"] = defs[0][0]
