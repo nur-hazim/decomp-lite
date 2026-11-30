@@ -172,9 +172,10 @@ def test_method_generation_records_real_counts_and_resumes(method_case, method_s
     assert bench.Cell(sample, "O0", "m", offline.pipelines[0]).is_current()
 
 
-def test_array_return_passes_build_gate_and_reaches_worker_unchanged(method_case, method_server, monkeypatch):
+@pytest.mark.parametrize('separator', [' ', '\n', '\r\n'])
+def test_array_return_passes_build_gate_and_reaches_worker_unchanged(method_case, method_server, monkeypatch, separator):
     cfg,sample,_=method_case
-    pseudoc='undefined1 [16] FUN_1234(ulong param_1) { undefined1 out[16]; return out; }'
+    pseudoc='undefined1 [16]'+separator+'FUN_1234(ulong param_1) { undefined1 out[16]; return out; }'
     monkeypatch.setattr(bench.R,'materialize',lambda *a,**kw:{'pseudoc':pseudoc})
     monkeypatch.setattr(B,'toolchain',lambda:None)
     cfg=methods.prepare(cfg,online=True,selected={'degpt'})

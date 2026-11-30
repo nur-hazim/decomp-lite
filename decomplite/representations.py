@@ -51,7 +51,9 @@ def pseudoc_function_defs(text: str) -> list[tuple[str, int, int]]:
                     view[i] = 32
         else:
             stack.extend(node.children)
-    pattern = rb'(?m)^[ \t]*undefined[1248]?[ \t]+(?P<array>(?:\[[ \t]*[0-9]+[ \t]*\][ \t]*)+)(?=[A-Za-z_][A-Za-z_0-9]*[ \t\r\n]*\()'
+    # Ghidra can wrap the function name onto the next line. Keep that newline
+    # outside the masked suffix so parser byte offsets and line numbers survive.
+    pattern = rb'(?m)^[ \t]*undefined[1248]?[ \t]+(?P<array>(?:\[[ \t]*[0-9]+[ \t]*\][ \t]*)+)(?=[ \t\r\n]*[A-Za-z_][A-Za-z_0-9]*[ \t\r\n]*\()'
     for match in re.finditer(pattern, bytes(view)):
         start, end = match.span('array')
         view[start:end] = b' ' * (end - start)

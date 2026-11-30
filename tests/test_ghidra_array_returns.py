@@ -46,3 +46,22 @@ def test_real_ghidra_array_return_is_identified_without_changing_input():
 ])
 def test_identification_retains_function_count_gate(text,names):
     assert sorted(d[0] for d in R.pseudoc_function_defs(text))==names
+
+
+@pytest.mark.parametrize('newline', ['\n', '\r\n'])
+@pytest.mark.parametrize('signature', [
+    # Exact wrapped signatures from the three remaining Os rejections.
+    'FUN_00101159(undefined4 *param_1,undefined8 *param_2,long param_3,undefined8 param_4,\n'
+    '           undefined8 param_5)',
+    'FUN_00101139(byte *param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4)',
+    'FUN_00101159(char *param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4,\n'
+    '           undefined8 param_5,undefined8 param_6)',
+])
+def test_wrapped_os_signatures_preserve_offsets_and_input(signature,newline):
+    # Reuse the reproduced aggregate-return body; only the signature is varied.
+    text=PSEUDOC.replace('undefined1  [16] FUN_00101119(ulong param_1)',
+                         'undefined1  [16]\n'+signature).replace('\n',newline)
+    original=text.encode()
+    name=signature.split('(',1)[0]
+    assert R.pseudoc_function_defs(text)==[(name,text.index('undefined1'),text.rindex('}')+1)]
+    assert text.encode()==original
