@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "bufferOscil",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 13.45,
+ "input_tokens": 1813,
+ "output_tokens": 514,
+ "worker_job_id": "2c3a9b7aec7c5188f745db5754405304d02797b53ab7f9391366f82daac2ba51",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002028",
+ "input_binary_sha256": "11c70f274e502cb3288ffdd46444945e741f5dc62e49624311353f88bb635b25",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float get_sample_value(float offset, float *phase, long sample_buffer, int period)\n{\n  float current_phase;\n  float period_f;\n  float sample_val;\n  \n  current_phase = *phase;\n  period_f = (float)period;\n  \n  if (period_f < current_phase) {\n    while (period_f < current_phase) {\n      current_phase = current_phase - period_f;\n    }\n    *phase = current_phase;\n  }\n  \n  current_phase = *phase;\n  if (current_phase < 0.0f) {\n    while (current_phase < 0.0f) {\n      current_phase = current_phase + period_f;\n    }\n    *phase = current_phase;\n  }\n  \n  sample_val = sample_buffer[(int)current_phase]; //fixed\n  *phase = offset + current_phase;\n  \n  return sample_val; //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined4 FUN_001010f9(float param_1,float *param_2,long param_3,int param_4)\\n\\n{\\n  undefined4 uVar1; //I4\\n  float fVar2;\\n  float fVar3;\\n  \\n  fVar2 = *param_2;\\n  fVar3 = (float)param_4;\\n  if (fVar3 < fVar2) {\\n    do {\\n      fVar2 = fVar2 - fVar3;\\n    } while (fVar3 < fVar2);\\n    *param_2 = fVar2;\\n  }\\n  fVar2 = *param_2;\\n  if (fVar2 < 0.0) {\\n    do {\\n      fVar2 = fVar2 + fVar3;\\n    } while (fVar2 < 0.0);\\n    *param_2 = fVar2;\\n  }\\n  uVar1 = *(undefined4 *)(param_3 + (long)(int)fVar2 * 4); //I1\\n  *param_2 = param_1 + fVar2;\\n  return uVar1;\\n}\",\n  \"output\": \"Output:\\nfloat get_sample_value(float offset, float *phase, long sample_buffer, int period)\\n{\\n  float current_phase;\\n  float period_f;\\n  float sample_val;\\n  \\n  current_phase = *phase;\\n  period_f = (float)period;\\n  \\n  if (period_f < current_phase) {\\n    while (period_f < current_phase) {\\n      current_phase = current_phase - period_f;\\n    }\\n    *phase = current_phase;\\n  }\\n  \\n  current_phase = *phase;\\n  if (current_phase < 0.0f) {\\n    while (current_phase < 0.0f) {\\n      current_phase = current_phase + period_f;\\n    }\\n    *phase = current_phase;\\n  }\\n  \\n  sample_val = sample_buffer[(int)current_phase]; //fixed\\n  *phase = offset + current_phase;\\n  \\n  return sample_val; //fixed\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1813,\n    \"completion_tokens\": 514,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined4 FUN_001010f9(float param_1,float *param_2,long param_3,int param_4)\n\n{\n  undefined4 uVar1;\n  float fVar2;\n  float fVar3;\n  \n  fVar2 = *param_2;\n  fVar3 = (float)param_4;\n  if (fVar3 < fVar2) {\n    do {\n      fVar2 = fVar2 - fVar3;\n    } while (fVar3 < fVar2);\n    *param_2 = fVar2;\n  }\n  fVar2 = *param_2;\n  if (fVar2 < 0.0) {\n    do {\n      fVar2 = fVar2 + fVar3;\n    } while (fVar2 < 0.0);\n    *param_2 = fVar2;\n  }\n  uVar1 = *(undefined4 *)(param_3 + (long)(int)fVar2 * 4);\n  *param_2 = param_1 + fVar2;\n  return uVar1;\n}\n\n",
+  "input_tokens": 1813,
+  "output_tokens": 514,
+  "latency_s": 13.45,
+  "wall_seconds": 13.450125184001081,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 13.45,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex002028",
+  "job_id": "2c3a9b7aec7c5188f745db5754405304d02797b53ab7f9391366f82daac2ba51",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795619835,
+ "source_sha256": "4e2cb34b0cab5f27b0605def784d1b2a1652e121a668a9d9a386265ad0bb7bd1",
+ "output_sha256": "2859ad1de72beb9d6fd81b1171546c1298467f85e06eb3039352d948aa2ac32a"
+}

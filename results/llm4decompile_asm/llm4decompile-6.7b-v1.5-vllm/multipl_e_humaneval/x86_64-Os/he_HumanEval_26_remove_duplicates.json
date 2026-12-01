@@ -1,0 +1,61 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_26_remove_duplicates",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.5,
+ "input_tokens": 776,
+ "output_tokens": 415,
+ "worker_job_id": "29466a12f8d94b197fa5915165dbe37eba5772c3ccd840a20f402e354392cd3d",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_26_remove_duplicates",
+ "input_binary_sha256": "dd0472f388c2903a77ac05d6e980f47def5133b48f034076b9e5bb211d4c8d64",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct sub_1159_t sub_1159(size_t *arr, size_t len) {\n    struct sub_1159_t ret = {0};\n    if (len == 0) {\n        return ret;\n    }\n    bool *is_dup = calloc(len, 1);\n    if (is_dup == NULL) {\n        return ret;\n    }\n    size_t i = 0;\n    while (i < len) {\n        size_t j = i + 1;\n        while (j < len && arr[j - 1] == arr[j]) {\n            is_dup[j - 1] = true;\n            is_dup[j] = true;\n            j++;\n        }\n        if (j == i + 1) {\n            i++;\n        } else {\n            i = j;\n        }\n    }\n    size_t dup_count = 0;\n    for (size_t i = 0; i < len; i++) {\n        if (is_dup[i]) {\n            dup_count++;\n        }\n    }\n    if (dup_count > 0) {\n        ret.arr = malloc(dup_count * sizeof(size_t));\n        if (ret.arr != NULL) {\n            size_t j = 0;\n            for (size_t i = 0; i < len; i++) {\n                if (is_dup[i]) {\n                    ret.arr[j] = arr[i];\n                    j++;\n                }\n            }\n            ret.len = dup_count;\n        }\n    }\n    free(is_dup);\n    return ret;\n}\n",
+  "raw_text": "struct sub_1159_t sub_1159(size_t *arr, size_t len) {\n    struct sub_1159_t ret = {0};\n    if (len == 0) {\n        return ret;\n    }\n    bool *is_dup = calloc(len, 1);\n    if (is_dup == NULL) {\n        return ret;\n    }\n    size_t i = 0;\n    while (i < len) {\n        size_t j = i + 1;\n        while (j < len && arr[j - 1] == arr[j]) {\n            is_dup[j - 1] = true;\n            is_dup[j] = true;\n            j++;\n        }\n        if (j == i + 1) {\n            i++;\n        } else {\n            i = j;\n        }\n    }\n    size_t dup_count = 0;\n    for (size_t i = 0; i < len; i++) {\n        if (is_dup[i]) {\n            dup_count++;\n        }\n    }\n    if (dup_count > 0) {\n        ret.arr = malloc(dup_count * sizeof(size_t));\n        if (ret.arr != NULL) {\n            size_t j = 0;\n            for (size_t i = 0; i < len; i++) {\n                if (is_dup[i]) {\n                    ret.arr[j] = arr[i];\n                    j++;\n                }\n            }\n            ret.len = dup_count;\n        }\n    }\n    free(is_dup);\n    return ret;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1159>:\nendbr64\npush   %r14\npush   %r13\npush   %r12\npush   %rbp\npush   %rbx\ntest   %rsi,%rsi\njne    1173\nxor    %ebp,%ebp\nxor    %ebx,%ebx\njmp    121f\nmov    %rsi,%r13\nmov    %rdi,%r14\nmov    $0x1,%esi\nmov    %r13,%rdi\ncall   1080 <calloc@plt>\nmov    %rax,%r12\ntest   %rax,%rax\nje     116a\nxor    %eax,%eax\ninc    %rax\nmov    %rax,%rdx\ncmp    %r13,%rdx\njae    11b6\nmov    (%r14,%rdx,8),%rcx\ncmp    %rcx,-0x8(%r14,%rax,8)\njne    11b1\nmovb   $0x1,-0x1(%r12,%rax,1)\nmovb   $0x1,(%r12,%rdx,1)\ninc    %rdx\njmp    1196\ncmp    %rax,%r13\njne    1190\nxor    %eax,%eax\nxor    %ebx,%ebx\ncmpb   $0x0,(%r12,%rax,1)\njne    11c9\ninc    %rbx\ninc    %rax\ncmp    %rax,%r13\njne    11bf\ntest   %rbx,%rbx\nje     120c\nlea    0x0(,%rbx,8),%rdi\ncall   1090 <malloc@plt>\nmov    %rax,%rbp\ntest   %rax,%rax\nje     120c\nxor    %eax,%eax\nxor    %edx,%edx\ncmpb   $0x0,(%r12,%rax,1)\njne    1202\nmov    (%r14,%rax,8),%rcx\nmov    %rcx,0x0(%rbp,%rdx,8)\ninc    %rdx\ninc    %rax\ncmp    %rax,%r13\njne    11ef\njmp    120e\nxor    %ebp,%ebp\nmov    %r12,%rdi\ncall   1070 <free@plt>\nxor    %eax,%eax\ntest   %rbp,%rbp\ncmove  %rax,%rbx\nmov    %rbp,%rax\nmov    %rbx,%rdx\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\nret\n# What is the source code?\n",
+  "input_tokens": 776,
+  "output_tokens": 415,
+  "latency_s": 4.5,
+  "wall_seconds": 4.497298941016197,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "humaneval:HumanEval_26_remove_duplicates",
+  "job_id": "29466a12f8d94b197fa5915165dbe37eba5772c3ccd840a20f402e354392cd3d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796101488,
+ "source_sha256": "e78dccb3747813d3bf812b8a926dacd7f51d2d9e77f9df6678f6aaac2842b4d3",
+ "output_sha256": "10cfa511e91988f496bae4b94e4583cad3538f82c08b278fd9335a286688220f"
+}

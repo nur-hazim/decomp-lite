@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "dspline",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.69,
+ "input_tokens": 1884,
+ "output_tokens": 536,
+ "worker_job_id": "6ad65ba715b1dafd31b8f45b7a0661078a951f3a101082336472bd8c39382f06",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001583",
+ "input_binary_sha256": "3d3ed93ae5f85864b251e9ff88cb9f634900141c060f738ffb4eac65eb6e59ef",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int sub_1120(double *x, double *y, int n, int m, int k, double a, double *c)\n{\n    int i;\n    double b[2000];\n    double d;\n\n    if (n > 2000) {\n return 1;\n    }\n    switch (m) {\n    case 1:\n c[0] = 1.0;\n break;\n    case 2:\n c[0] = 0.0;\n break;\n    default:\n return 2;\n    }\n    b[0] = (y[1] - y[0]) / (x[1] - x[0]) - a;\n    for (i = 1; i < n - 1; i++) {\n d = (x[i + 1] - x[i]) / (x[i + 1] - x[i - 1]);\n b[i] = (b[i - 1] * d + (y[i + 1] - y[i]) / (x[i + 1] - x[i]) - (y[i] - y[i - 1]) / (x[i] - x[i - 1])) / (1.0 + c[i - 1] * d);\n c[i] = (y[i + 1] - y[i]) / (x[i + 1] - x[i]) - (y[i] - y[i - 1]) / (x[i] - x[i - 1]) - d * b[i];\n    }\n    switch (k) {\n    case 1:\n c[n - 1] = (y[n - 1] - y[n - 2]) / (x[n - 1] - x[n - 2]) - a - b[n - 2] * 0.5;\n break;\n    case 2:\n c[n - 1] = 0.0;\n break;\n    default:\n return 3;\n    }\n    for (i = n - 1; i > 0; i--) {\n c[i - 1] = c[i] * c[i - 1] + b[i - 1];\n    }\n    return 0;\n}\n",
+  "raw_text": "int sub_1120(double *x, double *y, int n, int m, int k, double a, double *c)\n{\n    int i;\n    double b[2000];\n    double d;\n\n    if (n > 2000) {\n return 1;\n    }\n    switch (m) {\n    case 1:\n c[0] = 1.0;\n break;\n    case 2:\n c[0] = 0.0;\n break;\n    default:\n return 2;\n    }\n    b[0] = (y[1] - y[0]) / (x[1] - x[0]) - a;\n    for (i = 1; i < n - 1; i++) {\n d = (x[i + 1] - x[i]) / (x[i + 1] - x[i - 1]);\n b[i] = (b[i - 1] * d + (y[i + 1] - y[i]) / (x[i + 1] - x[i]) - (y[i] - y[i - 1]) / (x[i] - x[i - 1])) / (1.0 + c[i - 1] * d);\n c[i] = (y[i + 1] - y[i]) / (x[i + 1] - x[i]) - (y[i] - y[i - 1]) / (x[i] - x[i - 1]) - d * b[i];\n    }\n    switch (k) {\n    case 1:\n c[n - 1] = (y[n - 1] - y[n - 2]) / (x[n - 1] - x[n - 2]) - a - b[n - 2] * 0.5;\n break;\n    case 2:\n c[n - 1] = 0.0;\n break;\n    default:\n return 3;\n    }\n    for (i = n - 1; i > 0; i--) {\n c[i - 1] = c[i] * c[i - 1] + b[i - 1];\n    }\n    return 0;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1120>:\nendbr64\nsub    $0x1000,%rsp\norq    $0x0,(%rsp)\nsub    $0x1000,%rsp\norq    $0x0,(%rsp)\nsub    $0x1000,%rsp\norq    $0x0,(%rsp)\nsub    $0xe98,%rsp\nmov    %fs:0x28,%rax\nmov    %rax,0x3e88(%rsp)\nmov    $0x1,%eax\ncmp    $0x7d0,%edx\njg     136e\nmov    %edx,%r10d\nmovapd %xmm0,%xmm5\ncmp    $0x2,%ecx\nje     1390\nmov    $0x2,%eax\ncmp    $0x1,%ecx\njne    136e\nmov    0xe72(%rip),%rax\nmov    %rax,(%r9)\nmovsd  0x8(%rdi),%xmm2\nmovsd  0x8(%rsi),%xmm0\nsubsd  (%rdi),%xmm2\nsubsd  (%rsi),%xmm0\ndivsd  %xmm2,%xmm0\nsubsd  %xmm5,%xmm0\nmovsd  0xe55(%rip),%xmm5\ndivsd  %xmm2,%xmm5\nmulsd  %xmm0,%xmm5\nmovsd  %xmm5,(%rsp)\ncmp    $0x2,%r10d\njle    12b3\nmovsd  (%r9),%xmm3\nmov    %rdi,%rdx\nlea    -0x2(%r10),%r11d\nxor    %eax,%eax\nmovsd  0xe2f(%rip),%xmm9\nmovsd  0xe37(%rip),%xmm7\nmov    %rsp,%rcx\nmovsd  0xe23(%rip),%xmm8\nnopl   (%rax)\nmovsd  (%rdx),%xmm4\nmovsd  0x8(%rdx),%xmm2\nadd    $0x8,%rdx\nmovsd  0x8(%rdx),%xmm0\nsubsd  %xmm4,%xmm2\nsubsd  %xmm4,%xmm0\ndivsd  %xmm0,%xmm2\nmulsd  %xmm2,%xmm3\nmovapd %xmm3,%xmm6\nmovapd %xmm2,%xmm3\naddsd  %xmm9,%xmm6\nsubsd  %xmm8,%xmm3\nmulsd  %xmm5,%xmm2\ndivsd  %xmm6,%xmm3\nmovsd  %xmm3,0x8(%r9,%rax,8)\nmovsd  0x8(%rdx),%xmm10\nmovsd  0x8(%rsi,%rax,8),%xmm4\nmovsd  (%rdx),%xmm12\nmovsd  -0x8(%rdx),%xmm11\nmovsd  0x10(%rsi,%rax,8),%xmm0\nmovapd %xmm10,%xmm13\nsubsd  %xmm12,%xmm13\nsubsd  %xmm11,%xmm12\nsubsd  %xmm4,%xmm0\nsubsd  (%rsi,%rax,8),%xmm4\nsubsd  %xmm11,%xmm10\ndivsd  %xmm13,%xmm0\ndivsd  %xmm12,%xmm4\nsubsd  %xmm4,%xmm0\nmulsd  %xmm7,%xmm0\ndivsd  %xmm10,%xmm0\nsubsd  %xmm2,%xmm0\nmovapd %xmm0,%xmm5\ndivsd  %xmm6,%xmm5\nmovsd  %xmm5,0x8(%rcx,%rax,8)\nadd    $0x1,%rax\ncmp    %rax,%r11\njne    1200\ncmp    $0x2,%r8d\nje     13a0\nmov    $0x3,%eax\ncmp    $0x1,%r8d\njne    136e\nmovslq %r10d,%rdx\nlea    0x0(,%rdx,8),%rax\nmovsd  -0x8(%rdi,%rdx,8),%xmm2\nmovsd  -0x8(%rsi,%rdx,8),%xmm0\nsubsd  -0x10(%rdi,%rax,1),%xmm2\nsubsd  -0x10(%rsi,%rax,1),%xmm0\nlea    -0x8(%rax),%rcx\ndivsd  %xmm2,%xmm0\nsubsd  %xmm0,%xmm1\nmovsd  0xd0d(%rip),%xmm0\ndivsd  %xmm2,%xmm0\nmulsd  %xmm0,%xmm1\nmovsd  0xced(%rip),%xmm0\nlea    -0x2(%r10),%edx\nsub    $0x1,%r10d\nmovslq %edx,%rdx\nmovsd  (%rsp,%rdx,8),%xmm2\nmulsd  %xmm0,%xmm2\nmulsd  -0x8(%r9,%rcx,1),%xmm0\nmov    %rsp,%rcx\naddsd  0xce7(%rip),%xmm0\nsubsd  %xmm2,%xmm1\ndivsd  %xmm0,%xmm1\nmovsd  %xmm1,-0x8(%r9,%rax,1)\nmovslq %r10d,%rax\ntest   %r10d,%r10d\njle    136c\nmulsd  -0x8(%r9,%rax,8),%xmm1\naddsd  -0x8(%rcx,%rax,8),%xmm1\nmovsd  %xmm1,-0x8(%r9,%rax,8)\nsub    $0x1,%rax\ntest   %eax,%eax\njg     1350\nxor    %eax,%eax\nmov    0x3e88(%rsp),%rdx\nsub    %fs:0x28,%rdx\njne    13b4\nadd    $0x3e98,%rsp\nret\nnopl   0x0(%rax)\nmovq   $0x0,(%r9)\njmp    11c3\nnopl   0x0(%rax)\nmovslq %r10d,%rax\npxor   %xmm0,%xmm0\nshl    $0x3,%rax\nlea    -0x8(%rax),%rcx\njmp    1313\ncall   1050 <__stack_chk_fail@plt>\n# What is the source code?\n",
+  "input_tokens": 1884,
+  "output_tokens": 536,
+  "latency_s": 4.69,
+  "wall_seconds": 4.685632592001639,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex001583",
+  "job_id": "6ad65ba715b1dafd31b8f45b7a0661078a951f3a101082336472bd8c39382f06",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795648366,
+ "source_sha256": "105021e667ab925334c647f47bbd3a5481b00b21d28d9a8ef2d3aa411262393a",
+ "output_sha256": "29aeb8dacf06178f972c70f039c79e70ec5899f28be1b4e6c30ab2001b8db086"
+}

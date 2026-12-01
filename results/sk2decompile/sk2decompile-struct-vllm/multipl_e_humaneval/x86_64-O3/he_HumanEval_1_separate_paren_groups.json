@@ -1,0 +1,72 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_1_separate_paren_groups",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "sk2decompile-struct-vllm",
+ "pipeline": "sk2decompile",
+ "spec": {
+  "method": "sk2decompile",
+  "model": "sk2decompile-struct-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 11.63,
+ "input_tokens": 1357,
+ "output_tokens": 945,
+ "worker_job_id": "09373923364c3de915637142af998ef269d7876986c64fa6c31ba0305df43b10",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+ "input_binary_sha256": "56d32625a9377db4f37e8d903725ae18b32d18d25b81e7b4c1ac18177cfb44da",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "StringArray _split_string(const char *str) {\n  StringArray result;\n  size_t len = strlen(str);\n  char *buffer = malloc(len + 1);\n  if (buffer == NULL) {\n    result.length = 0;\n    result.strings = NULL;\n    return result;\n  }\n  result.length = 0;\n  result.strings = NULL;\n  int paren_count = 0;\n  int buffer_index = 0;\n  int buffer_length = 0;\n  for (int i = 0; i < len; i++) {\n    char c = str[i];\n    if (c == ' ') {\n      continue;\n    }\n    buffer[buffer_index] = c;\n    buffer_index++;\n    if (c == '(') {\n      paren_count++;\n    } else if (c == ')') {\n      paren_count--;\n    }\n    if (paren_count == 0 && buffer_index != 0) {\n      buffer[buffer_index] = '\\0';\n      char *new_string = malloc(buffer_index + 1);\n      if (new_string == NULL) {\n        buffer_index = 0;\n        paren_count = 0;\n        continue;\n      }\n      memcpy(new_string, buffer, buffer_index + 1);\n      char **new_strings =\n          realloc(result.strings, (result.length + 1) * sizeof(char *));\n      if (new_strings == NULL) {\n        free(new_string);\n        buffer_index = 0;\n        paren_count = 0;\n        continue;\n      }\n      new_strings[result.length] = new_string;\n      result.length++;\n      result.strings = new_strings;\n      buffer_index = 0;\n      paren_count = 0;\n    }\n  }\n  free(buffer);\n  return result;\n}\n",
+  "raw_text": "StringArray _split_string(const char *str) {\n  StringArray result;\n  size_t len = strlen(str);\n  char *buffer = malloc(len + 1);\n  if (buffer == NULL) {\n    result.length = 0;\n    result.strings = NULL;\n    return result;\n  }\n  result.length = 0;\n  result.strings = NULL;\n  int paren_count = 0;\n  int buffer_index = 0;\n  int buffer_length = 0;\n  for (int i = 0; i < len; i++) {\n    char c = str[i];\n    if (c == ' ') {\n      continue;\n    }\n    buffer[buffer_index] = c;\n    buffer_index++;\n    if (c == '(') {\n      paren_count++;\n    } else if (c == ')') {\n      paren_count--;\n    }\n    if (paren_count == 0 && buffer_index != 0) {\n      buffer[buffer_index] = '\\0';\n      char *new_string = malloc(buffer_index + 1);\n      if (new_string == NULL) {\n        buffer_index = 0;\n        paren_count = 0;\n        continue;\n      }\n      memcpy(new_string, buffer, buffer_index + 1);\n      char **new_strings =\n          realloc(result.strings, (result.length + 1) * sizeof(char *));\n      if (new_strings == NULL) {\n        free(new_string);\n        buffer_index = 0;\n        paren_count = 0;\n        continue;\n      }\n      new_strings[result.length] = new_string;\n      result.length++;\n      result.strings = new_strings;\n      buffer_index = 0;\n      paren_count = 0;\n    }\n  }\n  free(buffer);\n  return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the normalized code:\ntype1 func1(const char *var1) {\n  type1 var2;\n  size_t var3 = strlen(var1);\n  char *var4 = malloc(var3 + 1);\n  if (var4 == NULL) {\n    var2.field1 = 0;\n    var2.field2 = NULL;\n    return var2;\n  }\n  var2.field1 = 0;\n  var2.field2 = NULL;\n  int var5 = 0;\n  int var6 = 0;\n  int var7 = 0;\n  for (int var8 = 0; var8 < var3; var8++) {\n    char var9 = var1[var8];\n    if (var9 == ' ') {\n      continue;\n    }\n    var4[var6] = var9;\n    var6++;\n    if (var9 == '(') {\n      var5++;\n    } else if (var9 == ')') {\n      var5--;\n    }\n    if (var5 == 0 && var6 != 0) {\n      var4[var6] = '\\0';\n      char *var10 = malloc(var6 + 1);\n      if (var10 == NULL) {\n        var6 = 0;\n        var5 = 0;\n        continue;\n      }\n      memcpy(var10, var4, var6 + 1);\n      char **var11 = realloc(var2.field2, (var2.field1 + 1) * sizeof(char *));\n      if (var11 == NULL) {\n        free(var10);\n        var6 = 0;\n        var5 = 0;\n        continue;\n      }\n      var11[var2.field1] = var10;\n      var2.field1++;\n      var2.field2 = var11;\n      var6 = 0;\n      var5 = 0;\n    }\n  }\n  free(var4);\n  return var2;\n}\n# What is the source code?\n",
+  "input_tokens": 1357,
+  "output_tokens": 945,
+  "latency_s": 11.63,
+  "wall_seconds": 11.63157410704298,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "pseudo_source": "ghidra",
+   "ghidra_normalized": true,
+   "pseudo_path": "/home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/cell-bw1j8di1/pseudoc.c",
+   "struct_ir": "type1 func1(const char *var1) {\n  type1 var2;\n  size_t var3 = strlen(var1);\n  char *var4 = malloc(var3 + 1);\n  if (var4 == NULL) {\n    var2.field1 = 0;\n    var2.field2 = NULL;\n    return var2;\n  }\n  var2.field1 = 0;\n  var2.field2 = NULL;\n  int var5 = 0;\n  int var6 = 0;\n  int var7 = 0;\n  for (int var8 = 0; var8 < var3; var8++) {\n    char var9 = var1[var8];\n    if (var9 == ' ') {\n      continue;\n    }\n    var4[var6] = var9;\n    var6++;\n    if (var9 == '(') {\n      var5++;\n    } else if (var9 == ')') {\n      var5--;\n    }\n    if (var5 == 0 && var6 != 0) {\n      var4[var6] = '\\0';\n      char *var10 = malloc(var6 + 1);\n      if (var10 == NULL) {\n        var6 = 0;\n        var5 = 0;\n        continue;\n      }\n      memcpy(var10, var4, var6 + 1);\n      char **var11 = realloc(var2.field2, (var2.field1 + 1) * sizeof(char *));\n      if (var11 == NULL) {\n        free(var10);\n        var6 = 0;\n        var5 = 0;\n        continue;\n      }\n      var11[var2.field1] = var10;\n      var2.field1++;\n      var2.field2 = var11;\n      var6 = 0;\n      var5 = 0;\n    }\n  }\n  free(var4);\n  return var2;\n}",
+   "struct_prompt": "# This is the assembly code:\nuint8_t[16] FUN_001011a0(char *param_1)\n{\n  long lVar1;\n  char *pcVar2;\n  char cVar3;\n  size_t sVar4;\n  void *__ptr;\n  void *__ptr_00;\n  void *pvVar5;\n  int iVar6;\n  long lVar7;\n  long lVar8;\n  void *__ptr_01;\n  uint8_t auVar9[16];\n  sVar4 = strlen(param_1);\n  __ptr = malloc(sVar4 + 1);\n  if (__ptr == (void *)0) {\n    __ptr_01 = (void *)0;\n    lVar8 = 0;\n  } else {\n    if (sVar4 == 0) {\n      __ptr_01 = (void *)0;\n      lVar8 = 0;\n    } else {\n      pcVar2 = param_1 + sVar4;\n      __ptr_01 = (void *)0;\n      lVar8 = 0;\n      iVar6 = 0;\n      lVar7 = 0;\n      do {\n        while (cVar3 = *param_1, cVar3 == ' ') {\n        LAB_00101273:\n          param_1 = param_1 + 1;\n          if (pcVar2 == param_1) goto LAB_001012ac;\n        }\n        *(char *)((long)__ptr + lVar7) = cVar3;\n        lVar1 = lVar7 + 1;\n        if (cVar3 == '(') {\n          iVar6 = iVar6 + 1;\n        } else {\n          iVar6 = iVar6 - (unsigned int)(cVar3 == ')');\n        }\n        if ((iVar6 == 0) && (lVar1 != 0)) {\n          *(uint8_t *)((long)__ptr + lVar1) = 0;\n          __ptr_00 = malloc(lVar7 + 2U);\n          if (__ptr_00 != (void *)0) {\n            __memcpy_chk(__ptr_00, __ptr, lVar7 + 2U);\n            sVar4 = (lVar8 + 1) * 8;\n            pvVar5 = realloc(__ptr_01, sVar4);\n            if (pvVar5 != (void *)0) {\n              iVar6 = 0;\n              *(void **)((long)pvVar5 + (sVar4 - 8)) = __ptr_00;\n              lVar7 = 0;\n              lVar8 = lVar8 + 1;\n              __ptr_01 = pvVar5;\n              goto LAB_00101273;\n            }\n            free(__ptr_00);\n          }\n          lVar7 = 0;\n          iVar6 = 0;\n          goto LAB_00101273;\n        }\n        param_1 = param_1 + 1;\n        lVar7 = lVar1;\n      } while (pcVar2 != param_1);\n    }\n  LAB_001012ac:\n    free(__ptr);\n  }\n  auVar9._8_8_ = lVar8;\n  auVar9._0_8_ = __ptr_01;\n  return auVar9;\n}\n# What is the source code?\n",
+   "pseudo_latency_s": 0.01,
+   "struct_latency_s": 5.9,
+   "ident_latency_s": 5.72,
+   "ident_model_key": "sk2decompile-ident-vllm"
+  },
+  "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+  "job_id": "09373923364c3de915637142af998ef269d7876986c64fa6c31ba0305df43b10",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796099109,
+ "source_sha256": "5e1475c2837f2ad67fb9d4b45756ac99190794ea3c3cf6f1a6c01f561ef5a5f2",
+ "output_sha256": "89dd86e34ba0a864ac81eacb7a314a9a3b536aa3b6fe76ec688be3a8601583e2"
+}

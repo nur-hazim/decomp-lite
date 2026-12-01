@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "parse_uuid",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 31.23,
+ "input_tokens": 4568,
+ "output_tokens": 1257,
+ "worker_job_id": "383b8de6cefb586752d59bed1a1f0fc3094b55be6ffa3632b83b16bc4cc0fb84",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001540",
+ "input_binary_sha256": "55b351e19a91aa73e4c54ce3d7efc355fd0af8e27d47556cb3efa251397b35b2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int parse_hex_string(char *input_str, int *output_buffer)\n{\n  int char_val;\n  char current_char;\n  int bit_index = 0;\n  int i;\n\n  for (i = 0; i < 4; i++) {\n    output_buffer[i] = 0; //fixed I1\n  }\n\n  while (*input_str != '\\0') {\n    current_char = *input_str;\n\n    if (current_char >= '0' && current_char <= '9') {\n      char_val = current_char - '0'; //fixed I2\n    } else if (current_char >= 'a' && current_char <= 'f') {\n      char_val = current_char - 'a' + 10; //fixed I2, I3\n    } else if (current_char >= 'A' && current_char <= 'F') {\n      char_val = current_char - 'A' + 10; //fixed I2, I3, I4\n    } else {\n      if (strchr(\":. -\", current_char) == NULL) {\n        return 0; //fixed I4\n      }\n      input_str++;\n      continue;\n    }\n\n    if (bit_index < 32) {\n      int word_index = bit_index >> 3; //fixed I1, I4\n      output_buffer[word_index] = (output_buffer[word_index] << 4) | char_val; //fixed I1\n      bit_index++;\n    }\n    input_str++;\n  }\n\n  if (bit_index == 32) {\n    return 1; //fixed I5\n  }\n  return 0; //fixed I3\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_00101119(char *param_1,long param_2)\\n\\n{\\n  char cVar1; //I4\\n  int iVar2; //I4\\n  char *pcVar3; //I4\\n  char *local_20;\\n  int local_14;\\n  int local_10;\\n  int local_c; //I4\\n  \\n  local_14 = 0;\\n  for (local_10 = 0; local_20 = param_1, local_10 < 4; local_10 = local_10 + 1) {\\n    *(undefined4 *)(param_2 + (long)local_10 * 4) = 0; //I1\\n  }\\n  do {\\n    while( true ) {\\n      cVar1 = *local_20;\\n      if (cVar1 == '\\\\0') {\\n        if (local_14 == 0x20) {\\n          return 1;\\n        }\\n        return 0;\\n      }\\n      if ((cVar1 < '0') || ('9' < cVar1)) break;\\n      local_c = cVar1 + -0x30; //I2\\nLAB_001011d6:\\n      if (local_14 < 0x20) {\\n        iVar2 = local_14;\\n        if (local_14 < 0) {\\n          iVar2 = local_14 + 7;\\n        }\\n        *(int *)(param_2 + (long)(iVar2 >> 3) * 4) = *(int *)(param_2 + (long)(iVar2 >> 3) * 4) << 4 //I1\\n        ;\\n        iVar2 = local_14;\\n        if (local_14 < 0) {\\n          iVar2 = local_14 + 7;\\n        }\\n        *(int *)(param_2 + (long)(iVar2 >> 3) * 4) =\\n             local_c + *(int *)(param_2 + (long)(iVar2 >> 3) * 4); //I1\\n      }\\n      local_14 = local_14 + 1;\\n      local_20 = local_20 + 1;\\n    }\\n    if (('`' < cVar1) && (cVar1 < 'g')) {\\n      local_c = cVar1 + -0x57; //I2\\n      goto LAB_001011d6; //I3\\n    }\\n    if (('@' < cVar1) && (cVar1 < 'G')) {\\n  local_c = cVar1 + -0x37; //I4\\n  goto LAB_001011d6; //I3\\n}\\npcVar3 = strchr(\\\":. -\\\",(int)cVar1); //I4\\nlocal_20 = local_20 + 1;\\nif (pcVar3 == (char *)0x0) {\\n  return 0;\\n}\\n} while( true ); //I3\\n}\",\n  \"output\": \"Output:\\n```c\\nint parse_hex_string(char *input_str, int *output_buffer)\\n{\\n  int char_val;\\n  char current_char;\\n  int bit_index = 0;\\n  int i;\\n\\n  for (i = 0; i < 4; i++) {\\n    output_buffer[i] = 0; //fixed I1\\n  }\\n\\n  while (*input_str != '\\\\0') {\\n    current_char = *input_str;\\n\\n    if (current_char >= '0' && current_char <= '9') {\\n      char_val = current_char - '0'; //fixed I2\\n    } else if (current_char >= 'a' && current_char <= 'f') {\\n      char_val = current_char - 'a' + 10; //fixed I2, I3\\n    } else if (current_char >= 'A' && current_char <= 'F') {\\n      char_val = current_char - 'A' + 10; //fixed I2, I3, I4\\n    } else {\\n      if (strchr(\\\":. -\\\", current_char) == NULL) {\\n        return 0; //fixed I4\\n      }\\n      input_str++;\\n      continue;\\n    }\\n\\n    if (bit_index < 32) {\\n      int word_index = bit_index >> 3; //fixed I1, I4\\n      output_buffer[word_index] = (output_buffer[word_index] << 4) | char_val; //fixed I1\\n      bit_index++;\\n    }\\n    input_str++;\\n  }\\n\\n  if (bit_index == 32) {\\n    return 1; //fixed I5\\n  }\\n  return 0; //fixed I3\\n}\\n``` //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 4568,\n    \"completion_tokens\": 1257,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_00101119(char *param_1,long param_2)\n\n{\n  char cVar1;\n  int iVar2;\n  char *pcVar3;\n  char *local_20;\n  int local_14;\n  int local_10;\n  int local_c;\n  \n  local_14 = 0;\n  for (local_10 = 0; local_20 = param_1, local_10 < 4; local_10 = local_10 + 1) {\n    *(undefined4 *)(param_2 + (long)local_10 * 4) = 0;\n  }\n  do {\n    while( true ) {\n      cVar1 = *local_20;\n      if (cVar1 == '\\0') {\n        if (local_14 == 0x20) {\n          return 1;\n        }\n        return 0;\n      }\n      if ((cVar1 < '0') || ('9' < cVar1)) break;\n      local_c = cVar1 + -0x30;\nLAB_001011d6:\n      if (local_14 < 0x20) {\n        iVar2 = local_14;\n        if (local_14 < 0) {\n          iVar2 = local_14 + 7;\n        }\n        *(int *)(param_2 + (long)(iVar2 >> 3) * 4) = *(int *)(param_2 + (long)(iVar2 >> 3) * 4) << 4\n        ;\n        iVar2 = local_14;\n        if (local_14 < 0) {\n          iVar2 = local_14 + 7;\n        }\n        *(int *)(param_2 + (long)(iVar2 >> 3) * 4) =\n             local_c + *(int *)(param_2 + (long)(iVar2 >> 3) * 4);\n      }\n      local_14 = local_14 + 1;\n      local_20 = local_20 + 1;\n    }\n    if (('`' < cVar1) && (cVar1 < 'g')) {\n      local_c = cVar1 + -0x57;\n      goto LAB_001011d6;\n    }\n    if (('@' < cVar1) && (cVar1 < 'G')) {\n      local_c = cVar1 + -0x37;\n      goto LAB_001011d6;\n    }\n    pcVar3 = strchr(\":. -\",(int)cVar1);\n    local_20 = local_20 + 1;\n    if (pcVar3 == (char *)0x0) {\n      return 0;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 4568,
+  "output_tokens": 1257,
+  "latency_s": 31.23,
+  "wall_seconds": 31.233532643000217,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.23,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001540",
+  "job_id": "383b8de6cefb586752d59bed1a1f0fc3094b55be6ffa3632b83b16bc4cc0fb84",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795627325,
+ "source_sha256": "dae594d8df43a6b31b84442a4c71b79bf77fedff4a23cbfb61d26771aeeb1c2a",
+ "output_sha256": "2042bebf28d11d1b088b05fa8c1fe16676060642c31f76280b7b9d36bd1f0849"
+}

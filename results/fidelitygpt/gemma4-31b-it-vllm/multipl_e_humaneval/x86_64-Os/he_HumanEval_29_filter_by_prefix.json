@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_29_filter_by_prefix",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 28.22,
+ "input_tokens": 2484,
+ "output_tokens": 1061,
+ "worker_job_id": "940299aaef895532dd6d909385688e1949dbc5464664575402161bce06434b0c",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_29_filter_by_prefix",
+ "input_binary_sha256": "9897511f7c14128f0aac15128f0ff817848a7b609b2ad09c772d55b043014402",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result {\n    void *ptr;\n    long count;\n};\n\nstruct Result FUN_00101159(char **string_array, long array_size, char *search_str)\n{\n    char **filtered_list;\n    int cmp_res;\n    size_t str_len;\n    long match_count;\n    long i;\n    struct Result result;\n\n    if (search_str != (char *)0x0) {\n        str_len = strlen(search_str);\n        match_count = 0;\n        for (i = 0; i < array_size; i++) {\n            if (string_array[i] != (char *)0x0) {\n                cmp_res = strncmp(string_array[i], search_str, str_len);\n                match_count = match_count + (cmp_res == 0);\n            }\n        }\n        \n        if (match_count == 0) {\n            result.ptr = (void *)0x0;\n            result.count = 0;\n            return result;\n        }\n\n        filtered_list = malloc(match_count * sizeof(char *));\n        if (filtered_list != (void *)0x0) {\n            long current_idx = 0;\n            for (i = 0; i < array_size; i++) {\n                if (string_array[i] != (char *)0x0) {\n                    cmp_res = strncmp(string_array[i], search_str, str_len);\n                    if (cmp_res == 0) {\n                        filtered_list[current_idx] = string_array[i];\n                        current_idx = current_idx + 1;\n                    }\n                }\n            }\n            result.ptr = filtered_list;\n            result.count = match_count;\n            return result;\n        }\n    }\n    \n    result.ptr = (void *)0x0;\n    result.count = 0;\n    return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101159(undefined8 *param_1,long param_2,char *param_3)\\n\\n{\\n  undefined8 *puVar1;\\n  char *__s1;\\n  int iVar2;\\n  size_t __n;\\n  void *pvVar3;\\n  long lVar4;\\n  long lVar5;\\n  undefined1 auVar6 [16];\\n  \\n  if (param_3 != (char *)0x0) {\\n    __n = strlen(param_3);\\n    lVar4 = 0;\\n    for (lVar5 = 0; lVar5 != param_2; lVar5 = lVar5 + 1) {\\n      if ((char *)param_1[lVar5] != (char *)0x0) { //I1\\n        iVar2 = strncmp((char *)param_1[lVar5],param_3,__n); //I1\\n        lVar4 = lVar4 + (ulong)(iVar2 == 0);\\n      }\\n    }\\n    pvVar3 = (void *)0x0;\\n    if (lVar4 == 0) goto LAB_00101216;\\n    pvVar3 = malloc(lVar4 * 8);\\n    if (pvVar3 != (void *)0x0) {\\n      puVar1 = param_1 + lVar5;\\n      lVar5 = 0;\\n      for (; param_1 != puVar1; param_1 = param_1 + 1) {\\n        __s1 = (char *)*param_1;\\n        if (__s1 != (char *)0x0) {\\n          iVar2 = strncmp(__s1,param_3,__n);\\n          if (iVar2 == 0) {\\n            *(char **)((long)pvVar3 + lVar5 * 8) = __s1; //I1\\n            lVar5 = lVar5 + 1;\\n          }\\n        }\\n      }\\n      goto LAB_00101216;\\n    }\\n  }\\n  pvVar3 = (void *)0x0;\\n  lVar4 = 0;\\nLAB_00101216:\\n  auVar6._8_8_ = lVar4; //I1\\n  auVar6._0_8_ = pvVar3; //I1\\n  return auVar6;\\n}\",\n  \"output\": \"Output:\\n```c\\nstruct Result {\\n    void *ptr;\\n    long count;\\n};\\n\\nstruct Result FUN_00101159(char **string_array, long array_size, char *search_str)\\n{\\n    char **filtered_list;\\n    int cmp_res;\\n    size_t str_len;\\n    long match_count;\\n    long i;\\n    struct Result result;\\n\\n    if (search_str != (char *)0x0) {\\n        str_len = strlen(search_str);\\n        match_count = 0;\\n        for (i = 0; i < array_size; i++) {\\n            if (string_array[i] != (char *)0x0) {\\n                cmp_res = strncmp(string_array[i], search_str, str_len);\\n                match_count = match_count + (cmp_res == 0);\\n            }\\n        }\\n        \\n        if (match_count == 0) {\\n            result.ptr = (void *)0x0;\\n            result.count = 0;\\n            return result;\\n        }\\n\\n        filtered_list = malloc(match_count * sizeof(char *));\\n        if (filtered_list != (void *)0x0) {\\n            long current_idx = 0;\\n            for (i = 0; i < array_size; i++) {\\n                if (string_array[i] != (char *)0x0) {\\n                    cmp_res = strncmp(string_array[i], search_str, str_len);\\n                    if (cmp_res == 0) {\\n                        filtered_list[current_idx] = string_array[i];\\n                        current_idx = current_idx + 1;\\n                    }\\n                }\\n            }\\n            result.ptr = filtered_list;\\n            result.count = match_count;\\n            return result;\\n        }\\n    }\\n    \\n    result.ptr = (void *)0x0;\\n    result.count = 0;\\n    return result;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2484,\n    \"completion_tokens\": 1061,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101159(undefined8 *param_1,long param_2,char *param_3)\n\n{\n  undefined8 *puVar1;\n  char *__s1;\n  int iVar2;\n  size_t __n;\n  void *pvVar3;\n  long lVar4;\n  long lVar5;\n  undefined1 auVar6 [16];\n  \n  if (param_3 != (char *)0x0) {\n    __n = strlen(param_3);\n    lVar4 = 0;\n    for (lVar5 = 0; lVar5 != param_2; lVar5 = lVar5 + 1) {\n      if ((char *)param_1[lVar5] != (char *)0x0) {\n        iVar2 = strncmp((char *)param_1[lVar5],param_3,__n);\n        lVar4 = lVar4 + (ulong)(iVar2 == 0);\n      }\n    }\n    pvVar3 = (void *)0x0;\n    if (lVar4 == 0) goto LAB_00101216;\n    pvVar3 = malloc(lVar4 * 8);\n    if (pvVar3 != (void *)0x0) {\n      puVar1 = param_1 + lVar5;\n      lVar5 = 0;\n      for (; param_1 != puVar1; param_1 = param_1 + 1) {\n        __s1 = (char *)*param_1;\n        if (__s1 != (char *)0x0) {\n          iVar2 = strncmp(__s1,param_3,__n);\n          if (iVar2 == 0) {\n            *(char **)((long)pvVar3 + lVar5 * 8) = __s1;\n            lVar5 = lVar5 + 1;\n          }\n        }\n      }\n      goto LAB_00101216;\n    }\n  }\n  pvVar3 = (void *)0x0;\n  lVar4 = 0;\nLAB_00101216:\n  auVar6._8_8_ = lVar4;\n  auVar6._0_8_ = pvVar3;\n  return auVar6;\n}\n\n",
+  "input_tokens": 2484,
+  "output_tokens": 1061,
+  "latency_s": 28.22,
+  "wall_seconds": 28.220048471004702,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 28.22,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_29_filter_by_prefix",
+  "job_id": "940299aaef895532dd6d909385688e1949dbc5464664575402161bce06434b0c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796089699,
+ "source_sha256": "45613d24e9bb2cf022b8822a7bd613b79f3503febcb4a189cf20e0b364ee506a",
+ "output_sha256": "5cb40d0b34f4285482a3ddc6fd5e35e10693d56ef506b227db8034892f64cc32"
+}

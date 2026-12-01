@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "calculate_income_tax",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001100 <sub_1100>:\n    1100:\tf3 0f 1e fa          \tendbr64\n    1104:\t66 0f ef c9          \tpxor   %xmm1,%xmm1\n    1108:\t66 0f 2f c1          \tcomisd %xmm1,%xmm0\n    110c:\t72 5a                \tjb     1168\n    110e:\tf2 0f 10 15 02 0f 00 \tmovsd  0xf02(%rip),%xmm2        # 2018\n    1115:\t00\n    1116:\tf2 0f 10 0d e2 0e 00 \tmovsd  0xee2(%rip),%xmm1        # 2000\n    111d:\t00\n    111e:\t66 0f 2f d0          \tcomisd %xmm0,%xmm2\n    1122:\t72 14                \tjb     1138\n    1124:\tf2 0f 59 c1          \tmulsd  %xmm1,%xmm0\n    1128:\tf2 0f 11 0e          \tmovsd  %xmm1,(%rsi)\n    112c:\t31 c0                \txor    %eax,%eax\n    112e:\tf2 0f 11 07          \tmovsd  %xmm0,(%rdi)\n    1132:\tc3                   \tret\n    1133:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)\n    1138:\tf2 0f 10 15 e0 0e 00 \tmovsd  0xee0(%rip),%xmm2        # 2020\n    113f:\t00\n    1140:\tf2 0f 10 0d c0 0e 00 \tmovsd  0xec0(%rip),%xmm1        # 2008\n    1147:\t00\n    1148:\t66 0f 2f d0          \tcomisd %xmm0,%xmm2\n    114c:\t73 d6                \tjae    1124\n    114e:\tf2 0f 10 0d ba 0e 00 \tmovsd  0xeba(%rip),%xmm1        # 2010\n    1155:\t00\n    1156:\t31 c0                \txor    %eax,%eax\n    1158:\tf2 0f 59 c1          \tmulsd  %xmm1,%xmm0\n    115c:\tf2 0f 11 0e          \tmovsd  %xmm1,(%rsi)\n    1160:\tf2 0f 11 07          \tmovsd  %xmm0,(%rdi)\n    1164:\tc3                   \tret\n    1165:\t0f 1f 00             \tnopl   (%rax)\n    1168:\tb8 01 00 00 00       \tmov    $0x1,%eax\n    116d:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "extern double factor_high;\nextern double factor_mid;\nextern double factor_low;\nextern double threshold_high;\nextern double threshold_low;\n\nint calculate_scaled_value(double value, double *out_result, double *out_factor) {\n    if (value < 0.0) {\n        return 1;\n    }\n\n    double factor;\n    if (value >= threshold_high) {\n        factor = factor_high;\n    } else if (value >= threshold_low) {\n        factor = factor_mid;\n    } else {\n        factor = factor_low;\n    }\n\n    *out_result = value * factor;\n    *out_factor = factor;\n    return 0;\n}",
+   "latency_s": 66.71,
+   "input_tokens": 1212,
+   "output_tokens": 3195,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 66.71,
+ "input_tokens": 1212,
+ "output_tokens": 3195,
+ "finished_at": 1794919951
+}

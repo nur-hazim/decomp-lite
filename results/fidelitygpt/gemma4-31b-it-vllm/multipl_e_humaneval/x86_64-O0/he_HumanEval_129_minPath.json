@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_129_minPath",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 39.08,
+ "input_tokens": 8062,
+ "output_tokens": 1478,
+ "worker_job_id": "7ffce703c97d27137ae849eefb84ff93983abffb9d8936d1ac2c80df22e24ff3",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_129_minPath",
+ "input_binary_sha256": "576b5d0dc8a2ed8680b01a62164054957df54c2887eac69ac5eb6b1ba9abf49b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void *find_min_neighbor_and_fill_array(long matrix_ptr, int size, long count)\n{\n  int row = -1;\n  int col = -1;\n  long min_val = -1;\n  int offsets[8] = {-1, 1, 0, 0, 0, 0, -1, 1};\n  void *result_buffer;\n\n  for (int i = 0; i < size; i++) {\n    for (int j = 0; j < size; j++) {\n      if (matrix_ptr[i].rows[j] == 1) {\n        row = i;\n        col = j;\n        break;\n      }\n    }\n    if (row != -1) break;\n  }\n\n  for (int i = 0; i < 4; i++) {\n    int neighbor_row = row + offsets[i];\n    int neighbor_col = col + offsets[i + 4];\n    if (neighbor_row >= 0 && neighbor_row < size && neighbor_col >= 0 && neighbor_col < size) {\n      long val = matrix_ptr[neighbor_row].rows[neighbor_col];\n      if (min_val == -1 || val < min_val) {\n        min_val = val;\n      }\n    }\n  }\n\n  result_buffer = malloc(count * 8);\n  if (result_buffer != NULL) {\n    long *data = (long *)result_buffer;\n    for (long i = 0; i < count; i++) {\n      if ((i & 1) == 0) {\n        data[i] = 1;\n      } else {\n        data[i] = min_val;\n      }\n    }\n  }\n\n  return result_buffer;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_00101139(long param_1,int param_2,long param_3)\\n\\n{\\n  long lVar1;\\n  int iVar2; //I4\\n  int iVar3; //I4\\n  void *pvVar4; //I4\\n  long in_FS_OFFSET;\\n  int local_90;\\n  int local_8c;\\n  int local_88;\\n  int local_84;\\n  int local_80;\\n  long local_70;\\n  ulong local_68; //I4\\n  int local_48 [10];\\n  long local_20;\\n  \\n  local_20 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  local_90 = -1;\\n  local_8c = -1;\\n  for (local_88 = 0; local_88 < param_2; local_88 = local_88 + 1) {\\n    for (local_84 = 0; local_84 < param_2; local_84 = local_84 + 1) {\\n      if (*(long *)(*(long *)(param_1 + (long)local_88 * 0x10) + (long)local_84 * 8) == 1) { //I1\\n        local_90 = local_88;\\n        local_8c = local_84;\\n        break;\\n      }\\n    }\\n    if (local_90 != -1) break;\\n  }\\n  local_70 = -1;\\n  local_48[0] = -1;\\n  local_48[1] = 1;\\n  local_48[2] = 0;\\n  local_48[3] = 0;\\n  local_48[4] = 0;\\n  local_48[5] = 0;\\n  local_48[6] = 0xffffffff; //I2\\n  local_48[7] = 1;\\n  for (local_80 = 0; local_80 < 4; local_80 = local_80 + 1) {\\n    iVar2 = local_90 + local_48[local_80];\\n    iVar3 = local_8c + local_48[(long)local_80 + 4];\\n    if ((((-1 < iVar2) && (iVar2 < param_2)) && (-1 < iVar3)) &&\\n       ((iVar3 < param_2 &&\\n        ((lVar1 = *(long *)(*(long *)(param_1 + (long)iVar2 * 0x10) + (long)iVar3 * 8), //I1\\n         local_70 == -1 || (lVar1 < local_70)))))) {\\n      local_70 = lVar1;\\n    }\\n  }\\n  pvVar4 = malloc(param_3 << 3);\\n  if (pvVar4 != (void *)0x0) {\\n    for (local_68 = 0; (long)local_68 < param_3; local_68 = local_68 + 1) {\\n      if ((local_68 & 1) == 0) {\\n        *(undefined8 *)((long)pvVar4 + local_68 * 8) = 1; //I1\\n      }\\n      else {\\n        *(long *)(local_68 * 8 + (long)pvVar4) = local_70; //I1\\n      }\\n    }\\n  }\\n  if (local_20 == *(long *)(in_FS_OFFSET + 0x28)) { //I6\\n    return pvVar4;\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail(); //I6\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid *find_min_neighbor_and_fill_array(long matrix_ptr, int size, long count)\\n{\\n  int row = -1;\\n  int col = -1;\\n  long min_val = -1;\\n  int offsets[8] = {-1, 1, 0, 0, 0, 0, -1, 1};\\n  void *result_buffer;\\n\\n  for (int i = 0; i < size; i++) {\\n    for (int j = 0; j < size; j++) {\\n      if (matrix_ptr[i].rows[j] == 1) {\\n        row = i;\\n        col = j;\\n        break;\\n      }\\n    }\\n    if (row != -1) break;\\n  }\\n\\n  for (int i = 0; i < 4; i++) {\\n    int neighbor_row = row + offsets[i];\\n    int neighbor_col = col + offsets[i + 4];\\n    if (neighbor_row >= 0 && neighbor_row < size && neighbor_col >= 0 && neighbor_col < size) {\\n      long val = matrix_ptr[neighbor_row].rows[neighbor_col];\\n      if (min_val == -1 || val < min_val) {\\n        min_val = val;\\n      }\\n    }\\n  }\\n\\n  result_buffer = malloc(count * 8);\\n  if (result_buffer != NULL) {\\n    long *data = (long *)result_buffer;\\n    for (long i = 0; i < count; i++) {\\n      if ((i & 1) == 0) {\\n        data[i] = 1;\\n      } else {\\n        data[i] = min_val;\\n      }\\n    }\\n  }\\n\\n  return result_buffer;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 8062,\n    \"completion_tokens\": 1478,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_00101139(long param_1,int param_2,long param_3)\n\n{\n  long lVar1;\n  int iVar2;\n  int iVar3;\n  void *pvVar4;\n  long in_FS_OFFSET;\n  int local_90;\n  int local_8c;\n  int local_88;\n  int local_84;\n  int local_80;\n  long local_70;\n  ulong local_68;\n  int local_48 [10];\n  long local_20;\n  \n  local_20 = *(long *)(in_FS_OFFSET + 0x28);\n  local_90 = -1;\n  local_8c = -1;\n  for (local_88 = 0; local_88 < param_2; local_88 = local_88 + 1) {\n    for (local_84 = 0; local_84 < param_2; local_84 = local_84 + 1) {\n      if (*(long *)(*(long *)(param_1 + (long)local_88 * 0x10) + (long)local_84 * 8) == 1) {\n        local_90 = local_88;\n        local_8c = local_84;\n        break;\n      }\n    }\n    if (local_90 != -1) break;\n  }\n  local_70 = -1;\n  local_48[0] = -1;\n  local_48[1] = 1;\n  local_48[2] = 0;\n  local_48[3] = 0;\n  local_48[4] = 0;\n  local_48[5] = 0;\n  local_48[6] = 0xffffffff;\n  local_48[7] = 1;\n  for (local_80 = 0; local_80 < 4; local_80 = local_80 + 1) {\n    iVar2 = local_90 + local_48[local_80];\n    iVar3 = local_8c + local_48[(long)local_80 + 4];\n    if ((((-1 < iVar2) && (iVar2 < param_2)) && (-1 < iVar3)) &&\n       ((iVar3 < param_2 &&\n        ((lVar1 = *(long *)(*(long *)(param_1 + (long)iVar2 * 0x10) + (long)iVar3 * 8),\n         local_70 == -1 || (lVar1 < local_70)))))) {\n      local_70 = lVar1;\n    }\n  }\n  pvVar4 = malloc(param_3 << 3);\n  if (pvVar4 != (void *)0x0) {\n    for (local_68 = 0; (long)local_68 < param_3; local_68 = local_68 + 1) {\n      if ((local_68 & 1) == 0) {\n        *(undefined8 *)((long)pvVar4 + local_68 * 8) = 1;\n      }\n      else {\n        *(long *)(local_68 * 8 + (long)pvVar4) = local_70;\n      }\n    }\n  }\n  if (local_20 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return pvVar4;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 8062,
+  "output_tokens": 1478,
+  "latency_s": 39.08,
+  "wall_seconds": 39.07719875802286,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 39.08,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_129_minPath",
+  "job_id": "7ffce703c97d27137ae849eefb84ff93983abffb9d8936d1ac2c80df22e24ff3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796080995,
+ "source_sha256": "e55c1eadb5704e49e86d411edbfaf22a2fc1e19ea3757fa68055f4aa3780d889",
+ "output_sha256": "2ef1c3ae72dd9d2b259d550cfd53acc24c6d5c3dc33fdf9bb3bed73c42ad5c9b"
+}

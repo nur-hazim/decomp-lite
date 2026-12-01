@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "base_conversion",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.64,
+ "input_tokens": 2464,
+ "output_tokens": 926,
+ "worker_job_id": "6cfc8f529eb636ee9145f56219fc675a1716937875a5b5d80b1d63ac7b06a3ba",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000560",
+ "input_binary_sha256": "2c2ba55fd9caf06ba933922ab02859b6804dbfad03b0c972eb880b425b732128",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void itoa_base_reverse(int value, int base, char *buffer)\n{\n  int index = 0;\n  int remainder;\n\n  if (value != 0) {\n    do {\n      remainder = value % base;\n      if (remainder < 0) {\n        remainder = remainder - base;\n      }\n      value = (value - remainder) / base;\n      \n      if (remainder < 10) {\n        buffer[index] = (char)(remainder + '0'); //fixed I2\n      } else {\n        buffer[index] = (char)(remainder + '7'); //fixed I2 (Note: likely intended for hex/base conversion)\n      }\n      index++; //fixed I4\n    } while (value != 0);\n    \n    buffer[index] = '\\0'; //fixed I1, I2\n    \n    int left = 0;\n    int right = index - 1;\n    while (left < right) {\n      char temp = buffer[left];\n      buffer[left] = buffer[right];\n      buffer[right] = temp; //fixed I1, I4 (Simplified XOR swap to standard swap)\n      left++;\n      right--;\n    }\n    return;\n  }\n  buffer[0] = '0'; //fixed I1, I2\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(int param_1,int param_2,undefined2 *param_3)\\n\\n{\\n  long lVar1;\\n  long lVar2;\\n  char cVar3;\\n  byte bVar4;\\n  int iVar5;\\n  \\n  lVar1 = 0;\\n  if (param_1 != 0) {\\n    do {\\n      lVar2 = lVar1;\\n      iVar5 = param_1 % param_2;\\n      if (iVar5 < 0) {\\n        iVar5 = iVar5 - param_2;\\n      }\\n      param_1 = (param_1 - iVar5) / param_2;\\n      cVar3 = (char)iVar5 + '7'; // I2 Character and string literal issues\\n      if (iVar5 < 10) {\\n        cVar3 = (char)iVar5 + '0'; // I2 Character and string literal issues\\n      }\\n      *(char *)((long)param_3 + lVar2) = cVar3; // I1 Non-inertial dereferencing\\n      lVar1 = lVar2 + 1;\\n    } while (param_1 != 0);\\n    *(undefined1 *)((long)param_3 + (long)((int)lVar2 + 1)) = 0; // I1 Non-inertial dereferencing\\n    lVar1 = (long)(int)lVar2;\\n    for (lVar2 = 0; (int)lVar2 < (int)lVar1; lVar2 = lVar2 + 1) {\\n      bVar4 = *(byte *)((long)param_3 + lVar1) ^ *(byte *)((long)param_3 + lVar2); // I1 Non-inertial dereferencing\\n      *(byte *)((long)param_3 + lVar1) = bVar4; // I1 Non-inertial dereferencing\\n      bVar4 = bVar4 ^ *(byte *)((long)param_3 + lVar2); // I1 Non-inertial dereferencing\\n      *(byte *)((long)param_3 + lVar2) = bVar4; // I1 Non-inertial dereferencing\\n      *(byte *)((long)param_3 + lVar1) = *(byte *)((long)param_3 + lVar1) ^ bVar4; // I1 Non-inertial dereferencing\\n      lVar1 = lVar1 + -1;\\n    }\\n    return;\\n  }\\n  *param_3 = 0x30; // I2 Character and string literal issues\\n  return;\\n}\",\n  \"output\": \"Output:\\nvoid itoa_base_reverse(int value, int base, char *buffer)\\n{\\n  int index = 0;\\n  int remainder;\\n\\n  if (value != 0) {\\n    do {\\n      remainder = value % base;\\n      if (remainder < 0) {\\n        remainder = remainder - base;\\n      }\\n      value = (value - remainder) / base;\\n      \\n      if (remainder < 10) {\\n        buffer[index] = (char)(remainder + '0'); //fixed I2\\n      } else {\\n        buffer[index] = (char)(remainder + '7'); //fixed I2 (Note: likely intended for hex/base conversion)\\n      }\\n      index++; //fixed I4\\n    } while (value != 0);\\n    \\n    buffer[index] = '\\\\0'; //fixed I1, I2\\n    \\n    int left = 0;\\n    int right = index - 1;\\n    while (left < right) {\\n      char temp = buffer[left];\\n      buffer[left] = buffer[right];\\n      buffer[right] = temp; //fixed I1, I4 (Simplified XOR swap to standard swap)\\n      left++;\\n      right--;\\n    }\\n    return;\\n  }\\n  buffer[0] = '0'; //fixed I1, I2\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2464,\n    \"completion_tokens\": 926,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(int param_1,int param_2,undefined2 *param_3)\n\n{\n  long lVar1;\n  long lVar2;\n  char cVar3;\n  byte bVar4;\n  int iVar5;\n  \n  lVar1 = 0;\n  if (param_1 != 0) {\n    do {\n      lVar2 = lVar1;\n      iVar5 = param_1 % param_2;\n      if (iVar5 < 0) {\n        iVar5 = iVar5 - param_2;\n      }\n      param_1 = (param_1 - iVar5) / param_2;\n      cVar3 = (char)iVar5 + '7';\n      if (iVar5 < 10) {\n        cVar3 = (char)iVar5 + '0';\n      }\n      *(char *)((long)param_3 + lVar2) = cVar3;\n      lVar1 = lVar2 + 1;\n    } while (param_1 != 0);\n    *(undefined1 *)((long)param_3 + (long)((int)lVar2 + 1)) = 0;\n    lVar1 = (long)(int)lVar2;\n    for (lVar2 = 0; (int)lVar2 < (int)lVar1; lVar2 = lVar2 + 1) {\n      bVar4 = *(byte *)((long)param_3 + lVar1) ^ *(byte *)((long)param_3 + lVar2);\n      *(byte *)((long)param_3 + lVar1) = bVar4;\n      bVar4 = bVar4 ^ *(byte *)((long)param_3 + lVar2);\n      *(byte *)((long)param_3 + lVar2) = bVar4;\n      *(byte *)((long)param_3 + lVar1) = *(byte *)((long)param_3 + lVar1) ^ bVar4;\n      lVar1 = lVar1 + -1;\n    }\n    return;\n  }\n  *param_3 = 0x30;\n  return;\n}\n\n",
+  "input_tokens": 2464,
+  "output_tokens": 926,
+  "latency_s": 22.64,
+  "wall_seconds": 22.640423849225044,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.64,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000560",
+  "job_id": "6cfc8f529eb636ee9145f56219fc675a1716937875a5b5d80b1d63ac7b06a3ba",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795561213,
+ "source_sha256": "16045cae340ba6dfea9b5eff127020a196598b880e9f2696a9630ed456893554",
+ "output_sha256": "e2b045abaab7315d7b1cc3c8e6c5a8768c564c453eefd9e3fe8e8fd07e5a1c25"
+}

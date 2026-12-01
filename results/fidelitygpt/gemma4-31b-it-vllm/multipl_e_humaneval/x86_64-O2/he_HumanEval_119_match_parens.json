@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_119_match_parens",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 55.45,
+ "input_tokens": 7885,
+ "output_tokens": 2274,
+ "worker_job_id": "a7140aa41f235b2a17967df6c7539650611036af6de283da534109745428afe1",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_119_match_parens",
+ "input_binary_sha256": "accacdcd0f6a5ad5439f8d08e802c5a914eb04bc056e751d4ef67f88edbd0063",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *check_balanced_parentheses(char **strings, size_t count)\n{\n  int balance;\n  char current_char;\n  char *ptr;\n\n  if (count < 2) {\n    return \"Error_Invalid_Count\"; //fixed I2\n  }\n\n  char *str1 = strings[0]; //fixed I1\n  char *str2 = strings[1]; //fixed I1\n  current_char = *str1;\n\n  if (current_char == '\\0') {\n    ptr = str2;\n    balance = 0;\n    if (*ptr == '\\0') {\n      return \"Error_Unbalanced\"; //fixed I2\n    }\n    \n    ptr++;\n    current_char = *ptr - 1; // Adjusted for loop logic\n    do {\n      while (*ptr == '(') {\n        balance++;\n        ptr++;\n        if (*ptr == '\\0') break;\n      }\n      if (balance == 0) break;\n      balance--;\n      ptr++;\n      current_char = *ptr;\n    } while (current_char != '\\0');\n\n    if (balance != 0) {\n      return \"Error_Unbalanced\"; //fixed I2\n    }\n\n    ptr = str2 + 1;\n    balance = 0;\n    do {\n      while (*ptr == '(') { //fixed I3\n        balance++; //fixed I4\n        ptr++;\n        if (*ptr == '\\0') break;\n      }\n      if (balance == 0) return \"Error_Balanced\"; //fixed I2, I4\n      balance--; //fixed I4\n      ptr++;\n    } while (*ptr != '\\0');\n    \n    if (*str1 == '\\0') goto FINAL_CHECK;\n  }\n  else {\n    ptr = str1 + 1;\n    balance = 0; //fixed I4\n    current_char = *str1;\n    do {\n      while (current_char == '(') {\n        balance++; //fixed I4\n        ptr++;\n        if (*ptr == '\\0') break;\n      }\n      if (balance == 0) {\n        if (*str2 != '\\0') goto STR2_CHECK;\n        goto FINAL_CHECK;\n      }\n      balance--; //fixed I4\n      current_char = *ptr;\n      ptr++;\n    } while (current_char != '\\0');\n\n    if (*str2 != '\\0') {\nSTR2_CHECK:\n      ptr = str2;\n      balance = 0;\n      // Logic continues to process str2\n    } else {\n      if (balance == 0) return \"Error_Unbalanced\"; //fixed I2\n    }\n    balance = 0; //fixed I4\n  }\n\n  ptr = str1 + 1;\n  do {\n    while (*ptr == '(') {\n      balance++;\n      ptr++;\n      if (*ptr == '\\0') break;\n    }\n    if (balance == 0) {\n      return \"Error_Balanced\"; //fixed I2, I4\n    }\n    balance--;\n    ptr++;\n  } while (*ptr != '\\0');\n\nFINAL_CHECK:\n  if (balance != 0) {\n    return \"Error_Balanced\"; //fixed I4\n  }\n  return \"Error_Unbalanced\"; //fixed I4\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined * FUN_00101100(undefined8 *param_1,ulong param_2)\\n\\n{\\n  int iVar1; //I4\\n  char cVar2;\\n  char *pcVar3;\\n  char *pcVar4;\\n  undefined *puVar5; //I4\\n  char cVar6; //I4\\n  char *pcVar7;\\n  char cVar8;\\n  bool bVar9; //I4\\n  \\n  if (param_2 < 2) {\\n    return &DAT_00102000; //I2\\n  }\\n  pcVar4 = (char *)*param_1; //I1\\n  pcVar3 = (char *)param_1[1]; //I1\\n  cVar8 = *pcVar4;\\n  if (cVar8 == '\\\\0') {\\n    cVar2 = *pcVar3;\\n    iVar1 = 0;\\n    if (cVar2 == '\\\\0') goto LAB_001011ac;\\nLAB_0010116e:\\n    pcVar7 = pcVar3 + 1;\\n    cVar6 = cVar2;\\n    do {\\n      while (cVar6 == '(') {\\n        cVar6 = *pcVar7;\\n        pcVar7 = pcVar7 + 1;\\n        iVar1 = iVar1 + 1;\\n        if (cVar6 == '\\\\0') goto LAB_001011a8;\\n      }\\n      bVar9 = iVar1 == 0;\\n      iVar1 = iVar1 + -1;\\n      if (bVar9) goto LAB_001011cf;\\n      cVar6 = *pcVar7;\\n      pcVar7 = pcVar7 + 1;\\n    } while (cVar6 != '\\\\0');\\nLAB_001011a8:\\n    if (iVar1 == 0) {\\nLAB_001011ac:\\n      return &DAT_00102003; //I2\\n    }\\nLAB_001011cf:\\n    pcVar3 = pcVar3 + 1;\\n    iVar1 = 0;\\n    do {\\n      while (cVar2 == '(') { //I3\\n        cVar2 = *pcVar3;\\n        pcVar3 = pcVar3 + 1;\\n        iVar1 = iVar1 + 1; //I4\\n        if (cVar2 == '\\\\0') goto LAB_001011fb;\\n      }\\n      bVar9 = iVar1 == 0; //I4\\n      iVar1 = iVar1 + -1; //I4\\n      if (bVar9) goto LAB_00101250;\\n      cVar2 = *pcVar3;\\n      pcVar3 = pcVar3 + 1;\\n    } while (cVar2 != '\\\\0');\\nLAB_001011fb:\\n    if (cVar8 == '\\\\0') goto LAB_00101236;\\n  }\\n  else {\\n    pcVar7 = pcVar4 + 1;\\n    iVar1 = 0; //I4\\n    cVar2 = cVar8;\\n    do {\\n      while (cVar2 == '(') {\\n        cVar2 = *pcVar7;\\n        pcVar7 = pcVar7 + 1;\\n        iVar1 = iVar1 + 1; //I4\\n        if (cVar2 == '\\\\0') goto LAB_00101163;\\n      }\\n      bVar9 = iVar1 == 0; //I4\\n      iVar1 = iVar1 + -1; //I4\\n      if (bVar9) {\\n        cVar2 = *pcVar3;\\n        if (cVar2 != '\\\\0') goto LAB_001011cf;\\n        goto LAB_0010126a;\\n      }\\n      cVar2 = *pcVar7;\\n      pcVar7 = pcVar7 + 1;\\n    } while (cVar2 != '\\\\0');\\nLAB_00101163:\\n    cVar2 = *pcVar3;\\n    if (cVar2 != '\\\\0') goto LAB_0010116e;\\n    if (iVar1 == 0) {\\n      return &DAT_00102003; //I2\\n    }\\nLAB_0010126a:\\n    iVar1 = 0; //I4\\n  }\\n  pcVar4 = pcVar4 + 1;\\n  do {\\n    while (cVar8 == '(') {\\n      cVar8 = *pcVar4;\\n      pcVar4 = pcVar4 + 1;\\n      iVar1 = iVar1 + 1;\\n      if (cVar8 == '\\\\0') goto LAB_00101236;\\n    }\\n    bVar9 = iVar1 == 0; //Distortion type I4\\n    iVar1 = iVar1 + -1;\\n    if (bVar9) { //Distortion type I4\\nLAB_00101250:\\n      return &DAT_00102000; //Distortion type I2\\n    }\\n    cVar8 = *pcVar4;\\n    pcVar4 = pcVar4 + 1;\\n  } while (cVar8 != '\\\\0');\\nLAB_00101236:\\n  puVar5 = &DAT_00102003; //Distortion type I4\\n  if (iVar1 != 0) {\\n    puVar5 = &DAT_00102000; //Distortion type I4\\n  }\\n  return puVar5; //Distortion type I4\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nchar *check_balanced_parentheses(char **strings, size_t count)\\n{\\n  int balance;\\n  char current_char;\\n  char *ptr;\\n\\n  if (count < 2) {\\n    return \\\"Error_Invalid_Count\\\"; //fixed I2\\n  }\\n\\n  char *str1 = strings[0]; //fixed I1\\n  char *str2 = strings[1]; //fixed I1\\n  current_char = *str1;\\n\\n  if (current_char == '\\\\0') {\\n    ptr = str2;\\n    balance = 0;\\n    if (*ptr == '\\\\0') {\\n      return \\\"Error_Unbalanced\\\"; //fixed I2\\n    }\\n    \\n    ptr++;\\n    current_char = *ptr - 1; // Adjusted for loop logic\\n    do {\\n      while (*ptr == '(') {\\n        balance++;\\n        ptr++;\\n        if (*ptr == '\\\\0') break;\\n      }\\n      if (balance == 0) break;\\n      balance--;\\n      ptr++;\\n      current_char = *ptr;\\n    } while (current_char != '\\\\0');\\n\\n    if (balance != 0) {\\n      return \\\"Error_Unbalanced\\\"; //fixed I2\\n    }\\n\\n    ptr = str2 + 1;\\n    balance = 0;\\n    do {\\n      while (*ptr == '(') { //fixed I3\\n        balance++; //fixed I4\\n        ptr++;\\n        if (*ptr == '\\\\0') break;\\n      }\\n      if (balance == 0) return \\\"Error_Balanced\\\"; //fixed I2, I4\\n      balance--; //fixed I4\\n      ptr++;\\n    } while (*ptr != '\\\\0');\\n    \\n    if (*str1 == '\\\\0') goto FINAL_CHECK;\\n  }\\n  else {\\n    ptr = str1 + 1;\\n    balance = 0; //fixed I4\\n    current_char = *str1;\\n    do {\\n      while (current_char == '(') {\\n        balance++; //fixed I4\\n        ptr++;\\n        if (*ptr == '\\\\0') break;\\n      }\\n      if (balance == 0) {\\n        if (*str2 != '\\\\0') goto STR2_CHECK;\\n        goto FINAL_CHECK;\\n      }\\n      balance--; //fixed I4\\n      current_char = *ptr;\\n      ptr++;\\n    } while (current_char != '\\\\0');\\n\\n    if (*str2 != '\\\\0') {\\nSTR2_CHECK:\\n      ptr = str2;\\n      balance = 0;\\n      // Logic continues to process str2\\n    } else {\\n      if (balance == 0) return \\\"Error_Unbalanced\\\"; //fixed I2\\n    }\\n    balance = 0; //fixed I4\\n  }\\n\\n  ptr = str1 + 1;\\n  do {\\n    while (*ptr == '(') {\\n      balance++;\\n      ptr++;\\n      if (*ptr == '\\\\0') break;\\n    }\\n    if (balance == 0) {\\n      return \\\"Error_Balanced\\\"; //fixed I2, I4\\n    }\\n    balance--;\\n    ptr++;\\n  } while (*ptr != '\\\\0');\\n\\nFINAL_CHECK:\\n  if (balance != 0) {\\n    return \\\"Error_Balanced\\\"; //fixed I4\\n  }\\n  return \\\"Error_Unbalanced\\\"; //fixed I4\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7885,\n    \"completion_tokens\": 2274,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined * FUN_00101100(undefined8 *param_1,ulong param_2)\n\n{\n  int iVar1;\n  char cVar2;\n  char *pcVar3;\n  char *pcVar4;\n  undefined *puVar5;\n  char cVar6;\n  char *pcVar7;\n  char cVar8;\n  bool bVar9;\n  \n  if (param_2 < 2) {\n    return &DAT_00102000;\n  }\n  pcVar4 = (char *)*param_1;\n  pcVar3 = (char *)param_1[1];\n  cVar8 = *pcVar4;\n  if (cVar8 == '\\0') {\n    cVar2 = *pcVar3;\n    iVar1 = 0;\n    if (cVar2 == '\\0') goto LAB_001011ac;\nLAB_0010116e:\n    pcVar7 = pcVar3 + 1;\n    cVar6 = cVar2;\n    do {\n      while (cVar6 == '(') {\n        cVar6 = *pcVar7;\n        pcVar7 = pcVar7 + 1;\n        iVar1 = iVar1 + 1;\n        if (cVar6 == '\\0') goto LAB_001011a8;\n      }\n      bVar9 = iVar1 == 0;\n      iVar1 = iVar1 + -1;\n      if (bVar9) goto LAB_001011cf;\n      cVar6 = *pcVar7;\n      pcVar7 = pcVar7 + 1;\n    } while (cVar6 != '\\0');\nLAB_001011a8:\n    if (iVar1 == 0) {\nLAB_001011ac:\n      return &DAT_00102003;\n    }\nLAB_001011cf:\n    pcVar3 = pcVar3 + 1;\n    iVar1 = 0;\n    do {\n      while (cVar2 == '(') {\n        cVar2 = *pcVar3;\n        pcVar3 = pcVar3 + 1;\n        iVar1 = iVar1 + 1;\n        if (cVar2 == '\\0') goto LAB_001011fb;\n      }\n      bVar9 = iVar1 == 0;\n      iVar1 = iVar1 + -1;\n      if (bVar9) goto LAB_00101250;\n      cVar2 = *pcVar3;\n      pcVar3 = pcVar3 + 1;\n    } while (cVar2 != '\\0');\nLAB_001011fb:\n    if (cVar8 == '\\0') goto LAB_00101236;\n  }\n  else {\n    pcVar7 = pcVar4 + 1;\n    iVar1 = 0;\n    cVar2 = cVar8;\n    do {\n      while (cVar2 == '(') {\n        cVar2 = *pcVar7;\n        pcVar7 = pcVar7 + 1;\n        iVar1 = iVar1 + 1;\n        if (cVar2 == '\\0') goto LAB_00101163;\n      }\n      bVar9 = iVar1 == 0;\n      iVar1 = iVar1 + -1;\n      if (bVar9) {\n        cVar2 = *pcVar3;\n        if (cVar2 != '\\0') goto LAB_001011cf;\n        goto LAB_0010126a;\n      }\n      cVar2 = *pcVar7;\n      pcVar7 = pcVar7 + 1;\n    } while (cVar2 != '\\0');\nLAB_00101163:\n    cVar2 = *pcVar3;\n    if (cVar2 != '\\0') goto LAB_0010116e;\n    if (iVar1 == 0) {\n      return &DAT_00102003;\n    }\nLAB_0010126a:\n    iVar1 = 0;\n  }\n  pcVar4 = pcVar4 + 1;\n  do {\n    while (cVar8 == '(') {\n      cVar8 = *pcVar4;\n      pcVar4 = pcVar4 + 1;\n      iVar1 = iVar1 + 1;\n      if (cVar8 == '\\0') goto LAB_00101236;\n    }\n    bVar9 = iVar1 == 0;\n    iVar1 = iVar1 + -1;\n    if (bVar9) {\nLAB_00101250:\n      return &DAT_00102000;\n    }\n    cVar8 = *pcVar4;\n    pcVar4 = pcVar4 + 1;\n  } while (cVar8 != '\\0');\nLAB_00101236:\n  puVar5 = &DAT_00102003;\n  if (iVar1 != 0) {\n    puVar5 = &DAT_00102000;\n  }\n  return puVar5;\n}\n\n",
+  "input_tokens": 7885,
+  "output_tokens": 2274,
+  "latency_s": 55.45,
+  "wall_seconds": 55.454914383997675,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 55.45,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_119_match_parens",
+  "job_id": "a7140aa41f235b2a17967df6c7539650611036af6de283da534109745428afe1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796079060,
+ "source_sha256": "fbe7eea75f894b6c190bb783f1811ccdb1310e0f3f8e5ab43c811445f4219469",
+ "output_sha256": "dba543bb6f08a5770fe38624600c21069f4e2f1dce5a531ab31cde1c6f69d5a2"
+}

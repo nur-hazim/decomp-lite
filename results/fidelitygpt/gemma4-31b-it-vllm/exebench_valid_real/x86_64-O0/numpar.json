@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "numpar",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 44.42,
+ "input_tokens": 10611,
+ "output_tokens": 1799,
+ "worker_job_id": "0156060828cb3f974c7f5b7a9adf31a91ec247cc0aa9631070ea6adee880405e",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001475",
+ "input_binary_sha256": "21f8a4be3ea0dd259a74846525b158ec56b877cc10f3e1d3fb5302f2e2224297",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_duplicate_values(double *data_array, int *size, int *unique_count)\n{\n  long stack_canary;\n  int *visited_indices;\n  int i;\n  int j;\n  int k;\n  int current_unique_count;\n  double diff;\n\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\n  \n  // Allocate memory for tracking visited indices based on size\n  // The original distorted code used a complex stack-based allocation logic\n  visited_indices = (int *)malloc((*size) * sizeof(int));\n  \n  i = 0;\n  current_unique_count = 0;\n\n  while (i < *size) {\n    // Check if current index i has already been processed as a duplicate\n    int already_visited = 0;\n    for (k = 0; k < current_unique_count; k++) {\n      if (i == visited_indices[k]) {\n        already_visited = 1;\n        break;\n      }\n    }\n\n    if (already_visited) {\n      i++;\n      continue;\n    }\n\n    for (j = i + 1; j < *size; j++) {\n      // Check if index j has already been processed\n      int j_visited = 0;\n      for (k = 0; k < current_unique_count; k++) {\n        if (j == visited_indices[k]) {\n          j_visited = 1;\n          break;\n        }\n      }\n      if (j_visited) continue;\n\n      diff = data_array[i] - data_array[j];\n      \n      // Handle floating point absolute value (fixing I2 distortion)\n      if (diff < 0.0) {\n        diff = -diff;\n      }\n\n      if (diff == 0.0) {\n        visited_indices[current_unique_count] = j;\n        current_unique_count++;\n        (*unique_count)--;\n      }\n    }\n    i++;\n  }\n\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\n    __stack_chk_fail();\n  }\n  \n  free(visited_indices);\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010118e(long param_1,int *param_2,int *param_3)\\n\\n{\\n  long lVar1; // I4\\n  ulong uVar2; // I4\\n  undefined1 *puVar3; // I4\\n  long in_FS_OFFSET;\\n  undefined1 auStack_58 [8];\\n  int *local_50; // I4\\n  int *local_48; // I4\\n  long local_40; // I4\\n  int local_38;\\n  int local_34;\\n  int local_30;\\n  int local_2c;\\n  double local_28;\\n  long local_20; // I4\\n  undefined1 *local_18; // I4\\n  long local_10;\\n  \\n  local_40 = param_1; // I4\\n  local_48 = param_2; // I4\\n  local_50 = param_3; // I4\\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); // I1\\n  local_38 = -1;\\n  local_34 = 0;\\n  local_30 = 0;\\n  local_20 = (long)*param_2 + -1; // I4\\n  uVar2 = (((long)*param_2 * 4 + 0xfU) / 0x10) * 0x10; // I4\\n  for (puVar3 = auStack_58; puVar3 != auStack_58 + -(uVar2 & 0xfffffffffffff000); // I4\\n      puVar3 = puVar3 + -0x1000) { // I4\\n    *(undefined8 *)(puVar3 + -8) = *(undefined8 *)(puVar3 + -8); // I1\\n  }\\n  lVar1 = -(ulong)((uint)uVar2 & 0xfff); // I4\\n  if ((uVar2 & 0xfff) != 0) { // I4\\n    *(undefined8 *)(puVar3 + ((ulong)((uint)uVar2 & 0xfff) - 8) + lVar1) = // I1\\n         *(undefined8 *)(puVar3 + ((ulong)((uint)uVar2 & 0xfff) - 8) + lVar1); // I1\\n  }\\n  local_2c = -1;\\n  local_28 = 0.0;\\n  while (local_38 < *local_48 + -1) { // I1\\n    local_38 = local_38 + 1;\\n    for (local_34 = 0; local_30 = local_38, local_34 < local_2c; local_34 = local_34 + 1) { // I3\\n      if (local_38 == *(int *)(puVar3 + (long)local_34 * 4 + lVar1)) { // I1\\n        local_38 = local_38 + 1;\\n      }\\n    }\\n    while (local_30 = local_30 + 1, local_30 < *local_48) { // I3\\n      for (local_34 = 0; local_34 < local_2c; local_34 = local_34 + 1) {\\n        if (local_30 == *(int *)(puVar3 + (long)local_34 * 4 + lVar1)) { //I1\\n          local_30 = local_30 + 1;\\n        }\\n      }\\n      local_28 = *(double *)(local_40 + (long)local_38 * 8) - //I1\\n                 *(double *)(local_40 + (long)local_30 * 8); //I1\\n      if (local_28 < 0.0) {\\n        local_28 = (double)((ulong)local_28 ^ DAT_00102000); //I2\\n      }\\n      if (local_28 == 0.0) {\\n        local_2c = local_2c + 1;\\n        *(int *)(puVar3 + (long)local_2c * 4 + lVar1) = local_30; //I1\\n        *local_50 = *local_50 + -1; //I1\\n      }\\n    }\\n  }\\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) { //I3\\n    local_18 = puVar3 + lVar1; //I4\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail(); //I6\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid find_duplicate_values(double *data_array, int *size, int *unique_count)\\n{\\n  long stack_canary;\\n  int *visited_indices;\\n  int i;\\n  int j;\\n  int k;\\n  int current_unique_count;\\n  double diff;\\n\\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\\n  \\n  // Allocate memory for tracking visited indices based on size\\n  // The original distorted code used a complex stack-based allocation logic\\n  visited_indices = (int *)malloc((*size) * sizeof(int));\\n  \\n  i = 0;\\n  current_unique_count = 0;\\n\\n  while (i < *size) {\\n    // Check if current index i has already been processed as a duplicate\\n    int already_visited = 0;\\n    for (k = 0; k < current_unique_count; k++) {\\n      if (i == visited_indices[k]) {\\n        already_visited = 1;\\n        break;\\n      }\\n    }\\n\\n    if (already_visited) {\\n      i++;\\n      continue;\\n    }\\n\\n    for (j = i + 1; j < *size; j++) {\\n      // Check if index j has already been processed\\n      int j_visited = 0;\\n      for (k = 0; k < current_unique_count; k++) {\\n        if (j == visited_indices[k]) {\\n          j_visited = 1;\\n          break;\\n        }\\n      }\\n      if (j_visited) continue;\\n\\n      diff = data_array[i] - data_array[j];\\n      \\n      // Handle floating point absolute value (fixing I2 distortion)\\n      if (diff < 0.0) {\\n        diff = -diff;\\n      }\\n\\n      if (diff == 0.0) {\\n        visited_indices[current_unique_count] = j;\\n        current_unique_count++;\\n        (*unique_count)--;\\n      }\\n    }\\n    i++;\\n  }\\n\\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\\n    __stack_chk_fail();\\n  }\\n  \\n  free(visited_indices);\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 10611,\n    \"completion_tokens\": 1799,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010118e(long param_1,int *param_2,int *param_3)\n\n{\n  long lVar1;\n  ulong uVar2;\n  undefined1 *puVar3;\n  long in_FS_OFFSET;\n  undefined1 auStack_58 [8];\n  int *local_50;\n  int *local_48;\n  long local_40;\n  int local_38;\n  int local_34;\n  int local_30;\n  int local_2c;\n  double local_28;\n  long local_20;\n  undefined1 *local_18;\n  long local_10;\n  \n  local_40 = param_1;\n  local_48 = param_2;\n  local_50 = param_3;\n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  local_38 = -1;\n  local_34 = 0;\n  local_30 = 0;\n  local_20 = (long)*param_2 + -1;\n  uVar2 = (((long)*param_2 * 4 + 0xfU) / 0x10) * 0x10;\n  for (puVar3 = auStack_58; puVar3 != auStack_58 + -(uVar2 & 0xfffffffffffff000);\n      puVar3 = puVar3 + -0x1000) {\n    *(undefined8 *)(puVar3 + -8) = *(undefined8 *)(puVar3 + -8);\n  }\n  lVar1 = -(ulong)((uint)uVar2 & 0xfff);\n  if ((uVar2 & 0xfff) != 0) {\n    *(undefined8 *)(puVar3 + ((ulong)((uint)uVar2 & 0xfff) - 8) + lVar1) =\n         *(undefined8 *)(puVar3 + ((ulong)((uint)uVar2 & 0xfff) - 8) + lVar1);\n  }\n  local_2c = -1;\n  local_28 = 0.0;\n  while (local_38 < *local_48 + -1) {\n    local_38 = local_38 + 1;\n    for (local_34 = 0; local_30 = local_38, local_34 < local_2c; local_34 = local_34 + 1) {\n      if (local_38 == *(int *)(puVar3 + (long)local_34 * 4 + lVar1)) {\n        local_38 = local_38 + 1;\n      }\n    }\n    while (local_30 = local_30 + 1, local_30 < *local_48) {\n      for (local_34 = 0; local_34 < local_2c; local_34 = local_34 + 1) {\n        if (local_30 == *(int *)(puVar3 + (long)local_34 * 4 + lVar1)) {\n          local_30 = local_30 + 1;\n        }\n      }\n      local_28 = *(double *)(local_40 + (long)local_38 * 8) -\n                 *(double *)(local_40 + (long)local_30 * 8);\n      if (local_28 < 0.0) {\n        local_28 = (double)((ulong)local_28 ^ DAT_00102000);\n      }\n      if (local_28 == 0.0) {\n        local_2c = local_2c + 1;\n        *(int *)(puVar3 + (long)local_2c * 4 + lVar1) = local_30;\n        *local_50 = *local_50 + -1;\n      }\n    }\n  }\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) {\n    local_18 = puVar3 + lVar1;\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return;\n}\n\n",
+  "input_tokens": 10611,
+  "output_tokens": 1799,
+  "latency_s": 44.42,
+  "wall_seconds": 44.42102221700043,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 44.42,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001475",
+  "job_id": "0156060828cb3f974c7f5b7a9adf31a91ec247cc0aa9631070ea6adee880405e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795626970,
+ "source_sha256": "c48e8a61c7403ba451de352821f059de17d1c25a6ae6df6e6445982ff92c931c",
+ "output_sha256": "adf9d1a93273a9bbaeb99838065b711fec93cdb860499c2df3c9a1faf5965a4e"
+}

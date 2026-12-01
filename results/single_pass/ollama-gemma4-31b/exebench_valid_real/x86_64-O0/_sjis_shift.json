@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "_sjis_shift",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000116e <sub_116e>:\n    116e:\tf3 0f 1e fa          \tendbr64\n    1172:\t55                   \tpush   %rbp\n    1173:\t48 89 e5             \tmov    %rsp,%rbp\n    1176:\t48 89 7d e8          \tmov    %rdi,-0x18(%rbp)\n    117a:\t48 89 75 e0          \tmov    %rsi,-0x20(%rbp)\n    117e:\t48 8b 45 e8          \tmov    -0x18(%rbp),%rax\n    1182:\t8b 00                \tmov    (%rax),%eax\n    1184:\t88 45 f2             \tmov    %al,-0xe(%rbp)\n    1187:\t48 8b 45 e0          \tmov    -0x20(%rbp),%rax\n    118b:\t8b 00                \tmov    (%rax),%eax\n    118d:\t88 45 f3             \tmov    %al,-0xd(%rbp)\n    1190:\t80 7d f3 9e          \tcmpb   $0x9e,-0xd(%rbp)\n    1194:\t0f 96 c0             \tsetbe  %al\n    1197:\t0f b6 c0             \tmovzbl %al,%eax\n    119a:\t89 45 f4             \tmov    %eax,-0xc(%rbp)\n    119d:\t80 7d f2 9f          \tcmpb   $0x9f,-0xe(%rbp)\n    11a1:\t77 07                \tja     11aa\n    11a3:\tb8 70 00 00 00       \tmov    $0x70,%eax\n    11a8:\teb 05                \tjmp    11af\n    11aa:\tb8 b0 00 00 00       \tmov    $0xb0,%eax\n    11af:\t89 45 f8             \tmov    %eax,-0x8(%rbp)\n    11b2:\t83 7d f4 00          \tcmpl   $0x0,-0xc(%rbp)\n    11b6:\t74 16                \tje     11ce\n    11b8:\t0f b6 45 f3          \tmovzbl -0xd(%rbp),%eax\n    11bc:\t84 c0                \ttest   %al,%al\n    11be:\t79 07                \tjns    11c7\n    11c0:\tb8 20 00 00 00       \tmov    $0x20,%eax\n    11c5:\teb 0c                \tjmp    11d3\n    11c7:\tb8 1f 00 00 00       \tmov    $0x1f,%eax\n    11cc:\teb 05                \tjmp    11d3\n    11ce:\tb8 7e 00 00 00       \tmov    $0x7e,%eax\n    11d3:\t89 45 fc             \tmov    %eax,-0x4(%rbp)\n    11d6:\t0f b6 45 f2          \tmovzbl -0xe(%rbp),%eax\n    11da:\t2b 45 f8             \tsub    -0x8(%rbp),%eax\n    11dd:\t01 c0                \tadd    %eax,%eax\n    11df:\t2b 45 f4             \tsub    -0xc(%rbp),%eax\n    11e2:\t89 c2                \tmov    %eax,%edx\n    11e4:\t48 8b 45 e8          \tmov    -0x18(%rbp),%rax\n    11e8:\t89 10                \tmov    %edx,(%rax)\n    11ea:\t48 8b 45 e0          \tmov    -0x20(%rbp),%rax\n    11ee:\t8b 00                \tmov    (%rax),%eax\n    11f0:\t2b 45 fc             \tsub    -0x4(%rbp),%eax\n    11f3:\t89 c2                \tmov    %eax,%edx\n    11f5:\t48 8b 45 e0          \tmov    -0x20(%rbp),%rax\n    11f9:\t89 10                \tmov    %edx,(%rax)\n    11fb:\t90                   \tnop\n    11fc:\t5d                   \tpop    %rbp\n    11fd:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "```c\nvoid process_values(int *a, int *b) {\n    unsigned char val_a_byte = (unsigned char)(*a);\n    unsigned char val_b_byte = (unsigned char)(*b);\n\n    int cond1 = (val_b_byte <= 0x9E);\n    int offset_a = (val_a_byte <= 0x9F) ? 0x70 : 0xb0;\n    int offset_b;\n\n    if (!cond1) {\n        offset_b = 0x7e;\n    } else {\n        if ((signed char)val_b_byte < 0) {\n            offset_b = 0x20;\n        } else {\n            offset_b = 0x1f;\n        }\n    }\n\n    *a = (int)(2 * (val_a_byte - offset_a) - cond1);\n    *b = *b - offset_b;\n}\n```",
+   "latency_s": 68.74,
+   "input_tokens": 1597,
+   "output_tokens": 3590,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 68.74,
+ "input_tokens": 1597,
+ "output_tokens": 3590,
+ "finished_at": 1794912653
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_69_search",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 25.58,
+ "input_tokens": 4185,
+ "output_tokens": 1001,
+ "worker_job_id": "f824e8b9a14eb9be6465677226a1b55b1fe45210bad491191d8012ac20aac891",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_69_search",
+ "input_binary_sha256": "1499762ed1c05e14a9a0b9ba7bc90bdcd41cd4a2da357062e6b214fb5ef0d568",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long find_max_consecutive_sequence(long *input_array, size_t array_size)\n{\n  long *sorted_array;\n  size_t i;\n  long current_val;\n  long max_sequence = -1;\n  long current_sequence_len;\n\n  if ((input_array == 0) || (array_size == 0)) {\n    return -1;\n  }\n\n  sorted_array = malloc(array_size * sizeof(long));\n  if (sorted_array == (void *)0x0) {\n    return -1;\n  }\n\n  memcpy(sorted_array, input_array, array_size * sizeof(long)); //fixed I6\n  qsort(sorted_array, array_size, sizeof(long), FUN_00101179);\n\n  i = 0;\n  while (i < array_size) {\n    current_val = sorted_array[i]; //fixed I1\n    current_sequence_len = 0;\n\n    while (i < array_size && sorted_array[i] == current_val) { //fixed I1, I3\n      current_sequence_len++;\n      i++;\n    }\n\n    if (current_val >= 1 && current_sequence_len >= current_val) { //fixed I3\n      if (current_val > max_sequence) {\n        max_sequence = current_val;\n      }\n    }\n  }\n\n  free(sorted_array);\n  return max_sequence; //fixed I4, I5\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_00101194(long param_1,size_t param_2)\\n\\n{\\n  size_t __size; //I4\\n  long lVar1;\\n  void *__base;\\n  ulong uVar2;\\n  long lVar3; //I4\\n  long lVar4; //I4\\n  long lVar5; //I4\\n  \\n  if ((param_1 == 0) || (param_2 == 0)) {\\n    lVar5 = -1;\\n  }\\n  else {\\n    __size = param_2 * 8;\\n    __base = malloc(__size);\\n    if (__base == (void *)0x0) {\\n      lVar5 = -1;\\n    }\\n    else {\\n      __memcpy_chk(__base,param_1,__size,__size); //I6\\n      qsort(__base,param_2,8,FUN_00101179);\\n      uVar2 = 0;\\n      lVar5 = -1;\\n      do {\\n        lVar1 = *(long *)((long)__base + uVar2 * 8); //I1\\n        if (uVar2 < param_2) {\\n          lVar4 = param_2 - uVar2;\\n          lVar3 = 0;\\n          do {\\n            if (*(long *)((long)__base + uVar2 * 8) != lVar1) { //I1\\n              if ((lVar1 < 1) || (lVar3 < lVar1)) goto LAB_0010121d; //I3\\n              goto LAB_00101216; //I3\\n            }\\n            lVar3 = lVar3 + 1;\\n            uVar2 = uVar2 + 1;\\n          } while (lVar3 != lVar4);\\n        }\\n        else {\\n          lVar4 = 0;\\n        }\\n        if ((lVar4 < lVar1) || (lVar1 < 1)) break;\\nLAB_00101216:\\n        if (lVar5 < lVar1) {\\n          lVar5 = lVar1;\\n        }\\nLAB_0010121d:\\n      } while (uVar2 < param_2);\\nfree(__base);\\n}\\n}\\nreturn lVar5;\",\n  \"output\": \"Output:\\nlong find_max_consecutive_sequence(long *input_array, size_t array_size)\\n{\\n  long *sorted_array;\\n  size_t i;\\n  long current_val;\\n  long max_sequence = -1;\\n  long current_sequence_len;\\n\\n  if ((input_array == 0) || (array_size == 0)) {\\n    return -1;\\n  }\\n\\n  sorted_array = malloc(array_size * sizeof(long));\\n  if (sorted_array == (void *)0x0) {\\n    return -1;\\n  }\\n\\n  memcpy(sorted_array, input_array, array_size * sizeof(long)); //fixed I6\\n  qsort(sorted_array, array_size, sizeof(long), FUN_00101179);\\n\\n  i = 0;\\n  while (i < array_size) {\\n    current_val = sorted_array[i]; //fixed I1\\n    current_sequence_len = 0;\\n\\n    while (i < array_size && sorted_array[i] == current_val) { //fixed I1, I3\\n      current_sequence_len++;\\n      i++;\\n    }\\n\\n    if (current_val >= 1 && current_sequence_len >= current_val) { //fixed I3\\n      if (current_val > max_sequence) {\\n        max_sequence = current_val;\\n      }\\n    }\\n  }\\n\\n  free(sorted_array);\\n  return max_sequence; //fixed I4, I5\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 4185,\n    \"completion_tokens\": 1001,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_00101194(long param_1,size_t param_2)\n\n{\n  size_t __size;\n  long lVar1;\n  void *__base;\n  ulong uVar2;\n  long lVar3;\n  long lVar4;\n  long lVar5;\n  \n  if ((param_1 == 0) || (param_2 == 0)) {\n    lVar5 = -1;\n  }\n  else {\n    __size = param_2 * 8;\n    __base = malloc(__size);\n    if (__base == (void *)0x0) {\n      lVar5 = -1;\n    }\n    else {\n      __memcpy_chk(__base,param_1,__size,__size);\n      qsort(__base,param_2,8,FUN_00101179);\n      uVar2 = 0;\n      lVar5 = -1;\n      do {\n        lVar1 = *(long *)((long)__base + uVar2 * 8);\n        if (uVar2 < param_2) {\n          lVar4 = param_2 - uVar2;\n          lVar3 = 0;\n          do {\n            if (*(long *)((long)__base + uVar2 * 8) != lVar1) {\n              if ((lVar1 < 1) || (lVar3 < lVar1)) goto LAB_0010121d;\n              goto LAB_00101216;\n            }\n            lVar3 = lVar3 + 1;\n            uVar2 = uVar2 + 1;\n          } while (lVar3 != lVar4);\n        }\n        else {\n          lVar4 = 0;\n        }\n        if ((lVar4 < lVar1) || (lVar1 < 1)) break;\nLAB_00101216:\n        if (lVar5 < lVar1) {\n          lVar5 = lVar1;\n        }\nLAB_0010121d:\n      } while (uVar2 < param_2);\n      free(__base);\n    }\n  }\n  return lVar5;\n}\n\n",
+  "input_tokens": 4185,
+  "output_tokens": 1001,
+  "latency_s": 25.58,
+  "wall_seconds": 25.579199657018762,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 25.58,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_69_search",
+  "job_id": "f824e8b9a14eb9be6465677226a1b55b1fe45210bad491191d8012ac20aac891",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796093989,
+ "source_sha256": "02b078c1f0be6e573d6bc969ac956f341091f76e8d82d9cd74b2d12016e55ef7",
+ "output_sha256": "d730432808ee52b77cb259e45f5864ecd545730d681b76b1181f9d44933df2cc"
+}

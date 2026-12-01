@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "median_for_sorted_data",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 1.83,
+ "input_tokens": 1057,
+ "output_tokens": 201,
+ "worker_job_id": "5dc00a35ce8daeff9911203ae7ff30dff1c4697b8a2f35a8f6963b2b101fd9d0",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000527",
+ "input_binary_sha256": "09f95cac8067927d4e22fb04eb321bd50939ffa2fe8132e9928da6b531a7efa8",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " int\nmedian(double *data, int n, double *result)\n{\n    int i;\n    double sum;\n\n    if (n == 0)\n        return 0;\n    i = (n - 1) / 2;\n    sum = data[i];\n    if (i != n / 2)\n        sum += data[n / 2];\n    *result = sum / 2.0;\n    return 0;\n}\n",
+  "raw_text": " int\nmedian(double *data, int n, double *result)\n{\n    int i;\n    double sum;\n\n    if (n == 0)\n        return 0;\n    i = (n - 1) / 2;\n    sum = data[i];\n    if (i != n / 2)\n        sum += data[n / 2];\n    *result = sum / 2.0;\n    return 0;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<median_for_sorted_data>:\\nendbr64\\ntest   %esi,%esi\\nje     1152 <median_for_sorted_data+0x52>\\njle    1158 <median_for_sorted_data+0x58>\\nmovslq %esi,%rcx\\npxor   %xmm0,%xmm0\\nlea    (%rdi,%rcx,8),%rax\\nand    $0x1,%ecx\\nje     1130 <median_for_sorted_data+0x30>\\naddsd  (%rdi),%xmm0\\nadd    $0x8,%rdi\\ncmp    %rax,%rdi\\nje     1142 <median_for_sorted_data+0x42>\\nnopw   0x0(%rax,%rax,1)\\naddsd  (%rdi),%xmm0\\nadd    $0x10,%rdi\\naddsd  -0x8(%rdi),%xmm0\\ncmp    %rax,%rdi\\njne    1130 <median_for_sorted_data+0x30>\\npxor   %xmm1,%xmm1\\ncvtsi2sd %esi,%xmm1\\ndivsd  %xmm1,%xmm0\\nmovsd  %xmm0,(%rdx)\\nxor    %eax,%eax\\nret\\nnopl   (%rax)\\npxor   %xmm0,%xmm0\\njmp    1142 <median_for_sorted_data+0x42>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"int\\nmedian(double *data, int n, double *result)\\n{\\n    int i;\\n    double sum;\\n\\n    if (n == 0)\\n        return 0;\\n    sum = 0.0;\\n    for (i = 0; i < n; i++)\\n        sum += data[i];\\n    *result = sum / n;\\n    return 0;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\npxor   %xmm0,%xmm0\\ntest   %esi,%esi\\nje     113c\\nlea    -0x1(%rsi),%eax\\nmov    %eax,%ecx\\nshr    $0x1f,%ecx\\nadd    %eax,%ecx\\nmov    %esi,%eax\\nshr    $0x1f,%eax\\nsar    $1,%ecx\\nadd    %esi,%eax\\nmovslq %ecx,%rsi\\nsar    $1,%eax\\nmovsd  (%rdi,%rsi,8),%xmm0\\ncmp    %eax,%ecx\\nje     113c\\ncltq\\naddsd  (%rdi,%rax,8),%xmm0\\nmulsd  0xec4(%rip),%xmm0\\nmovsd  %xmm0,(%rdx)\\nxor    %eax,%eax\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 1057,
+  "output_tokens": 201,
+  "latency_s": 1.83,
+  "wall_seconds": 1.8564749470024253,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " int\nmedian(double *data, int n, double *result)\n{\n    int i;\n    double sum;\n\n    if (n == 0)\n        return 0;\n    sum = 0.0;\n    for (i = 0; i < n; i++)\n        sum += data[i];\n    *result = sum / n;\n    return 0;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-r67obr21/input.asm\",\n  \"query_asm_chars\": 383,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O2/gcc/none/ex000527/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/median_for_sorted_data.asm\",\n  \"example_chars\": 670,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 439,\n      \"latency_s\": 0.86,\n      \"input_tokens\": 266,\n      \"output_tokens\": 92\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 1382,\n      \"latency_s\": 0.97,\n      \"input_tokens\": 791,\n      \"output_tokens\": 109\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-r67obr21/input.asm",
+   "query_asm_chars": 383,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O2/gcc/none/ex000527/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/median_for_sorted_data.asm",
+   "example_chars": 670,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 439,
+     "latency_s": 0.86,
+     "input_tokens": 266,
+     "output_tokens": 92
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 1382,
+     "latency_s": 0.97,
+     "input_tokens": 791,
+     "output_tokens": 109
+    }
+   ]
+  },
+  "source_key": "test_real:ex000527",
+  "job_id": "5dc00a35ce8daeff9911203ae7ff30dff1c4697b8a2f35a8f6963b2b101fd9d0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795656004,
+ "source_sha256": "e78e2c06aa427c455369b7c3c310ec377051f254e3f7b5958264af6b1b00fdcb",
+ "output_sha256": "ea63ceeebb08e391888dcd6ddb8c83e7fd16e3de3791465acaaaec596757ca3b"
+}

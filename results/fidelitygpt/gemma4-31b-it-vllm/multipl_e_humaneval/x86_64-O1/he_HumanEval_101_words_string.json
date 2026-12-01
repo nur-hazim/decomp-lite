@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_101_words_string",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 49.53,
+ "input_tokens": 12433,
+ "output_tokens": 1981,
+ "worker_job_id": "cc4a65539e348ae82d9bec464d1e280f2178d665dca60dc7f0e398ab1eecb07a",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_101_words_string",
+ "input_binary_sha256": "506357665b2238bef28987c37e1f090dc68fcc0fd7ca32e3a651641da9a4baac",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    char **elements;\n    size_t count;\n} StringList;\n\nStringList FUN_00101139(char *input_str)\n{\n    StringList result;\n    size_t token_count = 0;\n    bool in_token = false;\n    char *ptr;\n\n    result.elements = NULL;\n    result.count = 0;\n\n    if (input_str == NULL || *input_str == '\\0') {\n        return result;\n    }\n\n    // First pass: Count the number of tokens\n    ptr = input_str;\n    while (*ptr != '\\0') {\n        if (*ptr == ' ' || *ptr == ',') {\n            in_token = false;\n        } else if (!in_token) {\n            token_count++;\n            in_token = true;\n        }\n        ptr++;\n    }\n\n    if (token_count == 0) {\n        return result;\n    }\n\n    result.elements = (char **)malloc(token_count * sizeof(char *));\n    if (result.elements == NULL) {\n        return result;\n    }\n\n    size_t current_token_idx = 0;\n    size_t char_idx = 0;\n\n    while (input_str[char_idx] != '\\0') {\n        // Skip leading delimiters\n        while (input_str[char_idx] == ' ' || input_str[char_idx] == ',') {\n            char_idx++;\n        }\n\n        if (input_str[char_idx] == '\\0') break;\n\n        // Find end of token\n        size_t start_idx = char_idx;\n        while (input_str[char_idx] != '\\0' && input_str[char_idx] != ' ' && input_str[char_idx] != ',') {\n            char_idx++;\n        }\n\n        size_t token_len = char_idx - start_idx;\n        char *token_buf = (char *)malloc(token_len + 1);\n        if (token_buf != NULL) {\n            memcpy(token_buf, &input_str[start_idx], token_len);\n            token_buf[token_len] = '\\0';\n            result.elements[current_token_idx] = token_buf;\n            current_token_idx++;\n        }\n\n        if (current_token_idx >= token_count) break;\n    }\n\n    result.count = token_count;\n    return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101139(char *param_1)\\n\\n{\\n  bool bVar1; //I4\\n  ulong uVar2; //I4\\n  char cVar3;\\n  void *pvVar4; //I4\\n  uint uVar5; //I4\\n  char *pcVar6;\\n  char *pcVar7; //I4\\n  char *pcVar8; //I4\\n  int iVar9; //I4\\n  ulong uVar10;\\n  long lVar11; //I4\\n  ulong uVar12; //I4\\n  undefined1 auVar13 [16]; //I4\\n  ulong local_50;\\n  void *local_40;\\n  \\n  if (param_1 == (char *)0x0) {\\n    local_50 = 0;\\n    local_40 = (void *)0x0;\\n  }\\n  else {\\n    cVar3 = *param_1;\\n    if (cVar3 == '\\\\0') {\\n      local_40 = (void *)0x0;\\n      local_50 = 0;\\n    }\\n    else {\\n      bVar1 = false;\\n      local_50 = 0;\\n      pcVar6 = param_1;\\n      do {\\n        pcVar6 = pcVar6 + 1;\\n        if ((cVar3 == ' ') || (cVar3 == ',')) {\\n          bVar1 = false;\\n        }\\n        else if (!bVar1) {\\n          local_50 = local_50 + 1;\\n          bVar1 = true;\\n        }\\n        cVar3 = *pcVar6;\\n      } while (cVar3 != '\\\\0');\\n      local_40 = (void *)0x0;\\n      if (local_50 != 0) {\\n        local_40 = malloc(local_50 * 8);\\n        if (local_40 != (void *)0x0) {\\n          uVar10 = 0;\\n          uVar12 = 0; //I4\\n          while( true ) {\\n            iVar9 = (int)uVar10; //I4\\n            pcVar6 = param_1 + iVar9; //I1\\n            cVar3 = *pcVar6; //I4\\n            if (cVar3 == '\\\\0') break;\\n            pcVar7 = param_1 + (long)iVar9 + 1; //I1\\n            pcVar8 = pcVar6; //I4\\n            while ((cVar3 == ' ' || (cVar3 == ','))) {\\n              cVar3 = *pcVar7; //I4\\n              pcVar7 = pcVar7 + 1; //I1\\n              pcVar8 = pcVar8 + 1; //I4\\n              if (cVar3 == '\\\\0') goto LAB_001012c3; //I3\\n            }\\n            uVar5 = (iVar9 - (int)pcVar6) + (int)pcVar8; //I4\\n            if (((param_1[(int)uVar5] & 0xdfU) == 0) || (param_1[(int)uVar5] == 0x2c)) { //I1\\n              uVar10 = (ulong)uVar5; //I4\\n            }\\n            else {\\n              uVar2 = (long)(int)(uVar5 + 1); //I4\\n              do {\\n                uVar10 = uVar2; //I4\\n                if ((param_1[uVar10] & 0xdfU) == 0) break; //I1\\n                uVar2 = uVar10 + 1; //I4\\n              } while (param_1[uVar10] != 0x2c); //I1\\n            }\\n            lVar11 = (long)(int)((int)uVar10 - uVar5); //I4\\n            pvVar4 = malloc(lVar11 + 1U);\\n            if (pvVar4 != (void *)0x0) {\\n              __memcpy_chk(pvVar4,pcVar8,lVar11,lVar11 + 1U);\\n              *(undefined1 *)((long)pvVar4 + lVar11) = 0; //I1\\n              *(void **)((long)local_40 + uVar12 * 8) = pvVar4; //I1\\n              uVar12 = uVar12 + 1; //I4\\n            }\\n            if ((param_1[(int)uVar10] == '\\\\0') || (local_50 <= uVar12)) break; //I1\\n          }\\n        }\\n      }\\n    }\\n  }\\nLAB_001012c3:\\n  auVar13._8_8_ = local_50; //I4\\n  auVar13._0_8_ = local_40; //I4\\n  return auVar13; //I4\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    char **elements;\\n    size_t count;\\n} StringList;\\n\\nStringList FUN_00101139(char *input_str)\\n{\\n    StringList result;\\n    size_t token_count = 0;\\n    bool in_token = false;\\n    char *ptr;\\n\\n    result.elements = NULL;\\n    result.count = 0;\\n\\n    if (input_str == NULL || *input_str == '\\\\0') {\\n        return result;\\n    }\\n\\n    // First pass: Count the number of tokens\\n    ptr = input_str;\\n    while (*ptr != '\\\\0') {\\n        if (*ptr == ' ' || *ptr == ',') {\\n            in_token = false;\\n        } else if (!in_token) {\\n            token_count++;\\n            in_token = true;\\n        }\\n        ptr++;\\n    }\\n\\n    if (token_count == 0) {\\n        return result;\\n    }\\n\\n    result.elements = (char **)malloc(token_count * sizeof(char *));\\n    if (result.elements == NULL) {\\n        return result;\\n    }\\n\\n    size_t current_token_idx = 0;\\n    size_t char_idx = 0;\\n\\n    while (input_str[char_idx] != '\\\\0') {\\n        // Skip leading delimiters\\n        while (input_str[char_idx] == ' ' || input_str[char_idx] == ',') {\\n            char_idx++;\\n        }\\n\\n        if (input_str[char_idx] == '\\\\0') break;\\n\\n        // Find end of token\\n        size_t start_idx = char_idx;\\n        while (input_str[char_idx] != '\\\\0' && input_str[char_idx] != ' ' && input_str[char_idx] != ',') {\\n            char_idx++;\\n        }\\n\\n        size_t token_len = char_idx - start_idx;\\n        char *token_buf = (char *)malloc(token_len + 1);\\n        if (token_buf != NULL) {\\n            memcpy(token_buf, &input_str[start_idx], token_len);\\n            token_buf[token_len] = '\\\\0';\\n            result.elements[current_token_idx] = token_buf;\\n            current_token_idx++;\\n        }\\n\\n        if (current_token_idx >= token_count) break;\\n    }\\n\\n    result.count = token_count;\\n    return result;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 12433,\n    \"completion_tokens\": 1981,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101139(char *param_1)\n\n{\n  bool bVar1;\n  ulong uVar2;\n  char cVar3;\n  void *pvVar4;\n  uint uVar5;\n  char *pcVar6;\n  char *pcVar7;\n  char *pcVar8;\n  int iVar9;\n  ulong uVar10;\n  long lVar11;\n  ulong uVar12;\n  undefined1 auVar13 [16];\n  ulong local_50;\n  void *local_40;\n  \n  if (param_1 == (char *)0x0) {\n    local_50 = 0;\n    local_40 = (void *)0x0;\n  }\n  else {\n    cVar3 = *param_1;\n    if (cVar3 == '\\0') {\n      local_40 = (void *)0x0;\n      local_50 = 0;\n    }\n    else {\n      bVar1 = false;\n      local_50 = 0;\n      pcVar6 = param_1;\n      do {\n        pcVar6 = pcVar6 + 1;\n        if ((cVar3 == ' ') || (cVar3 == ',')) {\n          bVar1 = false;\n        }\n        else if (!bVar1) {\n          local_50 = local_50 + 1;\n          bVar1 = true;\n        }\n        cVar3 = *pcVar6;\n      } while (cVar3 != '\\0');\n      local_40 = (void *)0x0;\n      if (local_50 != 0) {\n        local_40 = malloc(local_50 * 8);\n        if (local_40 != (void *)0x0) {\n          uVar10 = 0;\n          uVar12 = 0;\n          while( true ) {\n            iVar9 = (int)uVar10;\n            pcVar6 = param_1 + iVar9;\n            cVar3 = *pcVar6;\n            if (cVar3 == '\\0') break;\n            pcVar7 = param_1 + (long)iVar9 + 1;\n            pcVar8 = pcVar6;\n            while ((cVar3 == ' ' || (cVar3 == ','))) {\n              cVar3 = *pcVar7;\n              pcVar7 = pcVar7 + 1;\n              pcVar8 = pcVar8 + 1;\n              if (cVar3 == '\\0') goto LAB_001012c3;\n            }\n            uVar5 = (iVar9 - (int)pcVar6) + (int)pcVar8;\n            if (((param_1[(int)uVar5] & 0xdfU) == 0) || (param_1[(int)uVar5] == 0x2c)) {\n              uVar10 = (ulong)uVar5;\n            }\n            else {\n              uVar2 = (long)(int)(uVar5 + 1);\n              do {\n                uVar10 = uVar2;\n                if ((param_1[uVar10] & 0xdfU) == 0) break;\n                uVar2 = uVar10 + 1;\n              } while (param_1[uVar10] != 0x2c);\n            }\n            lVar11 = (long)(int)((int)uVar10 - uVar5);\n            pvVar4 = malloc(lVar11 + 1U);\n            if (pvVar4 != (void *)0x0) {\n              __memcpy_chk(pvVar4,pcVar8,lVar11,lVar11 + 1U);\n              *(undefined1 *)((long)pvVar4 + lVar11) = 0;\n              *(void **)((long)local_40 + uVar12 * 8) = pvVar4;\n              uVar12 = uVar12 + 1;\n            }\n            if ((param_1[(int)uVar10] == '\\0') || (local_50 <= uVar12)) break;\n          }\n        }\n      }\n    }\n  }\nLAB_001012c3:\n  auVar13._8_8_ = local_50;\n  auVar13._0_8_ = local_40;\n  return auVar13;\n}\n\n",
+  "input_tokens": 12433,
+  "output_tokens": 1981,
+  "latency_s": 49.53,
+  "wall_seconds": 49.528632647008635,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 49.53,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_101_words_string",
+  "job_id": "cc4a65539e348ae82d9bec464d1e280f2178d665dca60dc7f0e398ab1eecb07a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075789,
+ "source_sha256": "26ef7d6164817a6bc8fdf596e82778749e3730c8a29e91d52816095ff2770a7a",
+ "output_sha256": "3e4ad458a95024a0e8244acbcdef225a97d1be840b2b9d52c75ae8c156f42be3"
+}

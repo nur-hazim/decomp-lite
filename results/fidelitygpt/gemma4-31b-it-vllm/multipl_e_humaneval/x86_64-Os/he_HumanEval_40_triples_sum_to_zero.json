@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_40_triples_sum_to_zero",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 31.56,
+ "input_tokens": 6594,
+ "output_tokens": 1292,
+ "worker_job_id": "867c585facd527016384c6dbf3462b1374222988f4117aa5d74d283fda69b4ae",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_40_triples_sum_to_zero",
+ "input_binary_sha256": "4b4ec7eb7abd1fdc6653472a3d6e43a9970b2e1e0da811d3a6353a054735689c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "unsigned long find_three_sum_index(unsigned long *input_array, unsigned long length)\n{\n  unsigned long result_index = 0;\n  unsigned long *temp_array;\n  unsigned long i, j, k;\n  unsigned long current_val, next_val;\n\n  if (length > 2) {\n    unsigned long size = length * sizeof(unsigned long);\n    temp_array = (unsigned long *)malloc(size);\n    if (temp_array != NULL) {\n      memcpy(temp_array, input_array, size);\n\n      // Selection Sort to sort the array in ascending order\n      for (i = 0; i < length - 1; i++) {\n        unsigned long min_idx = i;\n        for (j = i + 1; j < length; j++) {\n          if (temp_array[j] < temp_array[min_idx]) {\n            min_idx = j;\n          }\n        }\n        unsigned long temp = temp_array[i];\n        temp_array[i] = temp_array[min_idx];\n        temp_array[min_idx] = temp;\n      }\n\n      // Three-sum problem: find if three elements sum to zero\n      for (i = 0; i < length - 2; i++) {\n        j = i + 1;\n        k = length - 1;\n        while (j < k) {\n          long long sum = (long long)temp_array[i] + temp_array[j] + temp_array[k];\n          if (sum == 0) {\n            result_index = i; // Return the index of the first element of the triplet\n            free(temp_array);\n            return result_index;\n          }\n          if (sum < 0) {\n            j++;\n          } else {\n            k--;\n          }\n        }\n      }\n      free(temp_array);\n    }\n  }\n  return result_index;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"ulong FUN_00101159(undefined8 param_1,ulong param_2)\\n\\n{\\n  long *plVar1; // I4\\n  size_t __size;\\n  void *pvVar2;\\n  ulong uVar3; // I4\\n  ulong uVar4; // I4\\n  ulong uVar5; // I4\\n  long lVar6; // I4\\n  \\n  if (2 < param_2) {\\n    __size = param_2 * 8;\\n    pvVar2 = malloc(__size);\\n    if (pvVar2 != (void *)0x0) {\\n      pvVar2 = (void *)__memcpy_chk(pvVar2,param_1,__size,__size);\\n      uVar4 = 0;\\n      do {\\n        uVar3 = uVar4 + 1;\\n        uVar5 = uVar3;\\n        while( true ) {\\n          plVar1 = (long *)((long)pvVar2 + uVar4 * 8); // I1\\n          lVar6 = *plVar1;\\n          if (param_2 <= uVar5) break;\\n          if (*(long *)((long)pvVar2 + uVar5 * 8) < lVar6) { // I1\\n            uVar4 = uVar5;\\n          }\\n          uVar5 = uVar5 + 1;\\n        }\\n        *plVar1 = *(long *)((long)pvVar2 + uVar3 * 8 + -8); // I1\\n        *(long *)((long)pvVar2 + uVar3 * 8 + -8) = lVar6; // I1\\n        uVar4 = uVar3;\\n      } while (uVar3 < param_2 - 1);\\n      uVar4 = 0;\\n      while (uVar4 < param_2 - 2) {\\n        uVar4 = uVar4 + 1;\\n        uVar5 = uVar4;\\n        uVar3 = param_2 - 1;\\n        while (uVar5 < uVar3) {\\n          lVar6 = *(long *)((long)pvVar2 + uVar4 * 8 + -8) + *(long *)((long)pvVar2 + uVar5 * 8) +\\n                  *(long *)((long)pvVar2 + uVar3 * 8); // I1\\n          if (lVar6 == 0) {\\n            uVar4 = CONCAT71((int7)(param_2 - 2 >> 8),1); // I6\\n            goto LAB_00101211; // I3\\n          }\\n          if (lVar6 < 0) {\\n            uVar5 = uVar5 + 1;\\n          }\\n          else {\\n            uVar3 = uVar3 - 1; //I4\\n          }\\n        }\\n      }\\n      uVar4 = 0; //I4\\nLAB_00101211:\\n      free(pvVar2);\\n      goto LAB_00101216;\\n    }\\n  }\\n  uVar4 = 0; //I4\\nLAB_00101216:\\n  return uVar4 & 0xffffffff; //I5\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nunsigned long find_three_sum_index(unsigned long *input_array, unsigned long length)\\n{\\n  unsigned long result_index = 0;\\n  unsigned long *temp_array;\\n  unsigned long i, j, k;\\n  unsigned long current_val, next_val;\\n\\n  if (length > 2) {\\n    unsigned long size = length * sizeof(unsigned long);\\n    temp_array = (unsigned long *)malloc(size);\\n    if (temp_array != NULL) {\\n      memcpy(temp_array, input_array, size);\\n\\n      // Selection Sort to sort the array in ascending order\\n      for (i = 0; i < length - 1; i++) {\\n        unsigned long min_idx = i;\\n        for (j = i + 1; j < length; j++) {\\n          if (temp_array[j] < temp_array[min_idx]) {\\n            min_idx = j;\\n          }\\n        }\\n        unsigned long temp = temp_array[i];\\n        temp_array[i] = temp_array[min_idx];\\n        temp_array[min_idx] = temp;\\n      }\\n\\n      // Three-sum problem: find if three elements sum to zero\\n      for (i = 0; i < length - 2; i++) {\\n        j = i + 1;\\n        k = length - 1;\\n        while (j < k) {\\n          long long sum = (long long)temp_array[i] + temp_array[j] + temp_array[k];\\n          if (sum == 0) {\\n            result_index = i; // Return the index of the first element of the triplet\\n            free(temp_array);\\n            return result_index;\\n          }\\n          if (sum < 0) {\\n            j++;\\n          } else {\\n            k--;\\n          }\\n        }\\n      }\\n      free(temp_array);\\n    }\\n  }\\n  return result_index;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6594,\n    \"completion_tokens\": 1292,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nulong FUN_00101159(undefined8 param_1,ulong param_2)\n\n{\n  long *plVar1;\n  size_t __size;\n  void *pvVar2;\n  ulong uVar3;\n  ulong uVar4;\n  ulong uVar5;\n  long lVar6;\n  \n  if (2 < param_2) {\n    __size = param_2 * 8;\n    pvVar2 = malloc(__size);\n    if (pvVar2 != (void *)0x0) {\n      pvVar2 = (void *)__memcpy_chk(pvVar2,param_1,__size,__size);\n      uVar4 = 0;\n      do {\n        uVar3 = uVar4 + 1;\n        uVar5 = uVar3;\n        while( true ) {\n          plVar1 = (long *)((long)pvVar2 + uVar4 * 8);\n          lVar6 = *plVar1;\n          if (param_2 <= uVar5) break;\n          if (*(long *)((long)pvVar2 + uVar5 * 8) < lVar6) {\n            uVar4 = uVar5;\n          }\n          uVar5 = uVar5 + 1;\n        }\n        *plVar1 = *(long *)((long)pvVar2 + uVar3 * 8 + -8);\n        *(long *)((long)pvVar2 + uVar3 * 8 + -8) = lVar6;\n        uVar4 = uVar3;\n      } while (uVar3 < param_2 - 1);\n      uVar4 = 0;\n      while (uVar4 < param_2 - 2) {\n        uVar4 = uVar4 + 1;\n        uVar5 = uVar4;\n        uVar3 = param_2 - 1;\n        while (uVar5 < uVar3) {\n          lVar6 = *(long *)((long)pvVar2 + uVar4 * 8 + -8) + *(long *)((long)pvVar2 + uVar5 * 8) +\n                  *(long *)((long)pvVar2 + uVar3 * 8);\n          if (lVar6 == 0) {\n            uVar4 = CONCAT71((int7)(param_2 - 2 >> 8),1);\n            goto LAB_00101211;\n          }\n          if (lVar6 < 0) {\n            uVar5 = uVar5 + 1;\n          }\n          else {\n            uVar3 = uVar3 - 1;\n          }\n        }\n      }\n      uVar4 = 0;\nLAB_00101211:\n      free(pvVar2);\n      goto LAB_00101216;\n    }\n  }\n  uVar4 = 0;\nLAB_00101216:\n  return uVar4 & 0xffffffff;\n}\n\n",
+  "input_tokens": 6594,
+  "output_tokens": 1292,
+  "latency_s": 31.56,
+  "wall_seconds": 31.559862388996407,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.56,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_40_triples_sum_to_zero",
+  "job_id": "867c585facd527016384c6dbf3462b1374222988f4117aa5d74d283fda69b4ae",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796091192,
+ "source_sha256": "7145a45a10b06d18de838a83db74dcc6973d20ac5bf6426d94c006a7a8b434f4",
+ "output_sha256": "ada772e38735d50ad80697ed1ed829f0377667640bcec116100ad3b11de79843"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_25_factorize",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 24.1,
+ "input_tokens": 2470,
+ "output_tokens": 978,
+ "worker_job_id": "1b34bcd659f21cd31e3e247821b3d791417f0b358387503ed5d20d7e0e6ceb49",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_25_factorize",
+ "input_binary_sha256": "d613f967f8dd1068b0329c93f7da774e499564dd51faedaac49022cf3ec1fbaf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *factors;\n    long count;\n} FactorResult;\n\nFactorResult FUN_00101159(unsigned long n)\n{\n    long *factors_array;\n    void *temp_ptr;\n    long count = 0;\n    long divisor;\n    FactorResult result;\n\n    if (n > 1) {\n        factors_array = malloc(0x200);\n        if (factors_array != NULL) {\n            while ((n & 1) == 0) {\n                factors_array[count] = 2; //fixed\n                count++;\n                n = n / 2;\n            }\n            for (divisor = 3; divisor * divisor <= (long)n; divisor += 2) {\n                while (n % divisor == 0) {\n                    factors_array[count] = divisor; //fixed\n                    count++;\n                    n = n / divisor;\n                }\n            }\n            if (n > 1) {\n                factors_array[count] = n; //fixed\n                count++;\n            }\n            if (count == 0) {\n                free(factors_array);\n                factors_array = NULL;\n            } else {\n                temp_ptr = realloc(factors_array, count * sizeof(long));\n                if (temp_ptr != NULL) {\n                    factors_array = temp_ptr;\n                }\n            }\n            result.factors = factors_array; //fixed\n            result.count = count; //fixed\n            return result;\n        }\n    }\n    result.factors = NULL; //fixed\n    result.count = 0; //fixed\n    return result;\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101159(ulong param_1)\\n\\n{\\n  void *__ptr;\\n  void *pvVar1;\\n  long lVar2;\\n  long lVar3;\\n  undefined1 auVar4 [16];\\n  \\n  if (1 < (long)param_1) {\\n    __ptr = malloc(0x200);\\n    if (__ptr != (void *)0x0) {\\n      lVar3 = 0;\\n      for (; (param_1 & 1) == 0; param_1 = (long)param_1 / 2) {\\n        lVar3 = lVar3 + 1;\\n        *(undefined8 *)((long)__ptr + lVar3 * 8 + -8) = 2; //Distortion I1\\n      }\\n      for (lVar2 = 3; lVar2 * lVar2 - param_1 == 0 || lVar2 * lVar2 < (long)param_1;\\n          lVar2 = lVar2 + 2) {\\n        while ((long)param_1 % lVar2 == 0) {\\n          lVar3 = lVar3 + 1;\\n          *(long *)((long)__ptr + lVar3 * 8 + -8) = lVar2; //Distortion I1\\n          param_1 = (long)param_1 / lVar2;\\n        }\\n      }\\n      if (1 < (long)param_1) {\\n        *(ulong *)((long)__ptr + lVar3 * 8) = param_1; //Distortion I1\\n        lVar3 = lVar3 + 1;\\n      }\\n      if (lVar3 == 0) {\\n        free(__ptr);\\n        __ptr = (void *)0x0;\\n      }\\n      else {\\n        pvVar1 = realloc(__ptr,lVar3 * 8);\\n        if (pvVar1 != (void *)0x0) {\\n          __ptr = pvVar1;\\n        }\\n      }\\n      goto LAB_00101215;\\n    }\\n  }\\n  lVar3 = 0;\\n  __ptr = (void *)0x0;\\nLAB_00101215:\\n  auVar4._8_8_ = lVar3; //Distortion I1\\n  auVar4._0_8_ = __ptr; //Distortion I1\\n  return auVar4;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *factors;\\n    long count;\\n} FactorResult;\\n\\nFactorResult FUN_00101159(unsigned long n)\\n{\\n    long *factors_array;\\n    void *temp_ptr;\\n    long count = 0;\\n    long divisor;\\n    FactorResult result;\\n\\n    if (n > 1) {\\n        factors_array = malloc(0x200);\\n        if (factors_array != NULL) {\\n            while ((n & 1) == 0) {\\n                factors_array[count] = 2; //fixed\\n                count++;\\n                n = n / 2;\\n            }\\n            for (divisor = 3; divisor * divisor <= (long)n; divisor += 2) {\\n                while (n % divisor == 0) {\\n                    factors_array[count] = divisor; //fixed\\n                    count++;\\n                    n = n / divisor;\\n                }\\n            }\\n            if (n > 1) {\\n                factors_array[count] = n; //fixed\\n                count++;\\n            }\\n            if (count == 0) {\\n                free(factors_array);\\n                factors_array = NULL;\\n            } else {\\n                temp_ptr = realloc(factors_array, count * sizeof(long));\\n                if (temp_ptr != NULL) {\\n                    factors_array = temp_ptr;\\n                }\\n            }\\n            result.factors = factors_array; //fixed\\n            result.count = count; //fixed\\n            return result;\\n        }\\n    }\\n    result.factors = NULL; //fixed\\n    result.count = 0; //fixed\\n    return result;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2470,\n    \"completion_tokens\": 978,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101159(ulong param_1)\n\n{\n  void *__ptr;\n  void *pvVar1;\n  long lVar2;\n  long lVar3;\n  undefined1 auVar4 [16];\n  \n  if (1 < (long)param_1) {\n    __ptr = malloc(0x200);\n    if (__ptr != (void *)0x0) {\n      lVar3 = 0;\n      for (; (param_1 & 1) == 0; param_1 = (long)param_1 / 2) {\n        lVar3 = lVar3 + 1;\n        *(undefined8 *)((long)__ptr + lVar3 * 8 + -8) = 2;\n      }\n      for (lVar2 = 3; lVar2 * lVar2 - param_1 == 0 || lVar2 * lVar2 < (long)param_1;\n          lVar2 = lVar2 + 2) {\n        while ((long)param_1 % lVar2 == 0) {\n          lVar3 = lVar3 + 1;\n          *(long *)((long)__ptr + lVar3 * 8 + -8) = lVar2;\n          param_1 = (long)param_1 / lVar2;\n        }\n      }\n      if (1 < (long)param_1) {\n        *(ulong *)((long)__ptr + lVar3 * 8) = param_1;\n        lVar3 = lVar3 + 1;\n      }\n      if (lVar3 == 0) {\n        free(__ptr);\n        __ptr = (void *)0x0;\n      }\n      else {\n        pvVar1 = realloc(__ptr,lVar3 * 8);\n        if (pvVar1 != (void *)0x0) {\n          __ptr = pvVar1;\n        }\n      }\n      goto LAB_00101215;\n    }\n  }\n  lVar3 = 0;\n  __ptr = (void *)0x0;\nLAB_00101215:\n  auVar4._8_8_ = lVar3;\n  auVar4._0_8_ = __ptr;\n  return auVar4;\n}\n\n",
+  "input_tokens": 2470,
+  "output_tokens": 978,
+  "latency_s": 24.1,
+  "wall_seconds": 24.101897885964718,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 24.1,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_25_factorize",
+  "job_id": "1b34bcd659f21cd31e3e247821b3d791417f0b358387503ed5d20d7e0e6ceb49",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796088892,
+ "source_sha256": "21aa2d3808f351008a37f4017b8f7d40d54626f4e1e863a0b0d7a7f7687b6d66",
+ "output_sha256": "fe25d84da4f50f713abef13be75b43572cf37f701bc7d078246a2cc320959d45"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "convertidor",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.17,
+ "input_tokens": 2375,
+ "output_tokens": 849,
+ "worker_job_id": "f53534a618559c5812b18517c231413011f558968c6aa3e2d592e5945b4c9563",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001018",
+ "input_binary_sha256": "8ef798e96190b1b126172643c1424a727eab379a4fb7a4468f7a4bf543259789",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void itoa_custom(long num, char *dest)\n{\n  char buffer[88];\n  long stack_canary;\n  int len;\n  int i;\n  bool is_negative;\n\n  stack_canary = __stack_chk_guard; //fixed I1\n  is_negative = num >= 0;\n  if (!is_negative) {\n    num = -num;\n  }\n\n  i = 0;\n  do {\n    buffer[i] = (char)((num & 1) + '0'); //fixed I2\n    i++;\n    num = num >> 1;\n  } while (num > 1); //fixed I3\n\n  buffer[i] = (char)((!is_negative ? '-' : '+')); //fixed I2 (Corrected logic for sign)\n  \n  // The original decompiled loop reverses the binary string and adds it to dest\n  // Based on the logic: it copies buffer from index i down to 0\n  for (int j = 0; j <= i; j++) {\n    dest[j] = buffer[i - j];\n  }\n  \n  dest[i + 1] = '\\0';\n\n  if (stack_canary != __stack_chk_guard) { //fixed I1\n    __stack_chk_fail(); //fixed I6\n  }\n  return; //fixed I5\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101120(long param_1,char *param_2)\\n\\n{\\n  char cVar1;\\n  bool bVar2;\\n  int iVar3;\\n  char *pcVar4;\\n  char *pcVar5;\\n  char *pcVar6;\\n  int iVar7;\\n  long in_FS_OFFSET;\\n  bool bVar8;\\n  char local_68 [88];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  bVar8 = -1 < param_1;\\n  if (!bVar8) {\\n    param_1 = -param_1;\\n  }\\n  pcVar4 = local_68;\\n  iVar3 = 0;\\n  do {\\n    iVar7 = iVar3; //I4\\n    iVar3 = iVar7 + 1;\\n    *pcVar4 = ((byte)param_1 & 1) + 0x30; //I2\\n    bVar2 = 1 < param_1;\\n    pcVar4 = pcVar4 + 1;\\n    param_1 = param_1 >> 1;\\n  } while (bVar2);\\n  pcVar6 = local_68 + iVar3;\\n  local_68[iVar3] = (-bVar8 & 0xf3U) + 0x2d; //I2\\n  pcVar4 = param_2;\\n  do {\\n    cVar1 = *pcVar6;\\n    pcVar5 = pcVar4 + 1;\\n    pcVar6 = pcVar6 + -1;\\n    *pcVar4 = cVar1;\\n    pcVar4 = pcVar5;\\n  } while (param_2 + (long)iVar7 + 3 != pcVar5);\\n  param_2[iVar7 + 2] = '\\\\0';\\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n    return; //I5\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail(); //I6\\n}\",\n  \"output\": \"Output:\\nvoid itoa_custom(long num, char *dest)\\n{\\n  char buffer[88];\\n  long stack_canary;\\n  int len;\\n  int i;\\n  bool is_negative;\\n\\n  stack_canary = __stack_chk_guard; //fixed I1\\n  is_negative = num >= 0;\\n  if (!is_negative) {\\n    num = -num;\\n  }\\n\\n  i = 0;\\n  do {\\n    buffer[i] = (char)((num & 1) + '0'); //fixed I2\\n    i++;\\n    num = num >> 1;\\n  } while (num > 1); //fixed I3\\n\\n  buffer[i] = (char)((!is_negative ? '-' : '+')); //fixed I2 (Corrected logic for sign)\\n  \\n  // The original decompiled loop reverses the binary string and adds it to dest\\n  // Based on the logic: it copies buffer from index i down to 0\\n  for (int j = 0; j <= i; j++) {\\n    dest[j] = buffer[i - j];\\n  }\\n  \\n  dest[i + 1] = '\\\\0';\\n\\n  if (stack_canary != __stack_chk_guard) { //fixed I1\\n    __stack_chk_fail(); //fixed I6\\n  }\\n  return; //fixed I5\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2375,\n    \"completion_tokens\": 849,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101120(long param_1,char *param_2)\n\n{\n  char cVar1;\n  bool bVar2;\n  int iVar3;\n  char *pcVar4;\n  char *pcVar5;\n  char *pcVar6;\n  int iVar7;\n  long in_FS_OFFSET;\n  bool bVar8;\n  char local_68 [88];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  bVar8 = -1 < param_1;\n  if (!bVar8) {\n    param_1 = -param_1;\n  }\n  pcVar4 = local_68;\n  iVar3 = 0;\n  do {\n    iVar7 = iVar3;\n    iVar3 = iVar7 + 1;\n    *pcVar4 = ((byte)param_1 & 1) + 0x30;\n    bVar2 = 1 < param_1;\n    pcVar4 = pcVar4 + 1;\n    param_1 = param_1 >> 1;\n  } while (bVar2);\n  pcVar6 = local_68 + iVar3;\n  local_68[iVar3] = (-bVar8 & 0xf3U) + 0x2d;\n  pcVar4 = param_2;\n  do {\n    cVar1 = *pcVar6;\n    pcVar5 = pcVar4 + 1;\n    pcVar6 = pcVar6 + -1;\n    *pcVar4 = cVar1;\n    pcVar4 = pcVar5;\n  } while (param_2 + (long)iVar7 + 3 != pcVar5);\n  param_2[iVar7 + 2] = '\\0';\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 2375,
+  "output_tokens": 849,
+  "latency_s": 21.17,
+  "wall_seconds": 21.168305686998792,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.17,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001018",
+  "job_id": "f53534a618559c5812b18517c231413011f558968c6aa3e2d592e5945b4c9563",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795620864,
+ "source_sha256": "c2738134abb85fc5127ec2d8194aae49ab50ceee71aebe2336e3ae31a652ffa3",
+ "output_sha256": "5ddc88e3cd737a1ddd8213b199ee403de5a8e01e6eaefdaf4408a3f743ac113e"
+}

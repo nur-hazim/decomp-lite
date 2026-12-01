@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "parse_int",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.99,
+ "input_tokens": 2190,
+ "output_tokens": 796,
+ "worker_job_id": "52cda0bf3f2d409552bc5d032dc88a65449e510177e27d281dc75401b8de7a4a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000800",
+ "input_binary_sha256": "6689924ed7e929ca44d27238f5a63d1092d324140f8ebe8f6e59289dea184b74",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int atoi_custom(char *str, int *result) //fixed\n{\n  char first_char;\n  char current_char;\n  char *ptr;\n  unsigned long is_negative;\n  int multiplier;\n  int value;\n  \n  *result = 0;\n  first_char = *str;\n  if (str[1] == '\\0') {\n    multiplier = 1;\n  }\n  else {\n    multiplier = 1;\n    ptr = str + 2;\n    do {\n      multiplier = multiplier * 10;\n      current_char = *ptr;\n      ptr = ptr + 1;\n    } while (current_char != '\\0');\n  }\n  is_negative = (unsigned long)(first_char == '-');\n  value = 0;\n  current_char = str[is_negative];\n  while (current_char != '\\0') {\n    if (current_char < '0' || current_char > '9') { //fixed\n      return 0;\n    }\n    if (is_negative != 0) {\n      multiplier = multiplier / 10;\n    }\n    is_negative = is_negative + 1;\n    value = value + (current_char - '0') * multiplier; //fixed\n    *result = value;\n    current_char = str[is_negative];\n  }\n  if (first_char != '-') {\n    return 1;\n  }\n  *result = -value;\n  return 1;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_00101160(char *param_1,int *param_2) //I6\\n\\n{\\n  char cVar1;\\n  char cVar2;\\n  char *pcVar3;\\n  ulong uVar4;\\n  int iVar5;\\n  int iVar6;\\n  \\n  *param_2 = 0;\\n  cVar1 = *param_1;\\n  if (param_1[1] == '\\\\0') {\\n    iVar5 = 1;\\n  }\\n  else {\\n    iVar5 = 1;\\n    pcVar3 = param_1 + 2;\\n    do {\\n      iVar5 = iVar5 * 10;\\n      cVar2 = *pcVar3;\\n      pcVar3 = pcVar3 + 1;\\n    } while (cVar2 != '\\\\0');\\n  }\\n  uVar4 = (ulong)(cVar1 == '-');\\n  iVar6 = 0;\\n  cVar2 = param_1[uVar4];\\n  while (cVar2 != '\\\\0') {\\n    if (9 < (int)cVar2 - 0x30U) { //I2\\n      return 0;\\n    }\\n    if ((int)uVar4 != 0) {\\n      iVar5 = iVar5 / 10;\\n    }\\n    uVar4 = uVar4 + 1;\\n    iVar6 = iVar6 + ((int)cVar2 - 0x30U) * iVar5; //I2\\n    *param_2 = iVar6;\\n    cVar2 = param_1[uVar4];\\n  }\\n  if (cVar1 != '-') {\\n    return 1;\\n  }\\n  *param_2 = -iVar6;\\n  return 1;\\n}\",\n  \"output\": \"Output: \\nint atoi_custom(char *str, int *result) //fixed\\n{\\n  char first_char;\\n  char current_char;\\n  char *ptr;\\n  unsigned long is_negative;\\n  int multiplier;\\n  int value;\\n  \\n  *result = 0;\\n  first_char = *str;\\n  if (str[1] == '\\\\0') {\\n    multiplier = 1;\\n  }\\n  else {\\n    multiplier = 1;\\n    ptr = str + 2;\\n    do {\\n      multiplier = multiplier * 10;\\n      current_char = *ptr;\\n      ptr = ptr + 1;\\n    } while (current_char != '\\\\0');\\n  }\\n  is_negative = (unsigned long)(first_char == '-');\\n  value = 0;\\n  current_char = str[is_negative];\\n  while (current_char != '\\\\0') {\\n    if (current_char < '0' || current_char > '9') { //fixed\\n      return 0;\\n    }\\n    if (is_negative != 0) {\\n      multiplier = multiplier / 10;\\n    }\\n    is_negative = is_negative + 1;\\n    value = value + (current_char - '0') * multiplier; //fixed\\n    *result = value;\\n    current_char = str[is_negative];\\n  }\\n  if (first_char != '-') {\\n    return 1;\\n  }\\n  *result = -value;\\n  return 1;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2190,\n    \"completion_tokens\": 796,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_00101160(char *param_1,int *param_2)\n\n{\n  char cVar1;\n  char cVar2;\n  char *pcVar3;\n  ulong uVar4;\n  int iVar5;\n  int iVar6;\n  \n  *param_2 = 0;\n  cVar1 = *param_1;\n  if (param_1[1] == '\\0') {\n    iVar5 = 1;\n  }\n  else {\n    iVar5 = 1;\n    pcVar3 = param_1 + 2;\n    do {\n      iVar5 = iVar5 * 10;\n      cVar2 = *pcVar3;\n      pcVar3 = pcVar3 + 1;\n    } while (cVar2 != '\\0');\n  }\n  uVar4 = (ulong)(cVar1 == '-');\n  iVar6 = 0;\n  cVar2 = param_1[uVar4];\n  while (cVar2 != '\\0') {\n    if (9 < (int)cVar2 - 0x30U) {\n      return 0;\n    }\n    if ((int)uVar4 != 0) {\n      iVar5 = iVar5 / 10;\n    }\n    uVar4 = uVar4 + 1;\n    iVar6 = iVar6 + ((int)cVar2 - 0x30U) * iVar5;\n    *param_2 = iVar6;\n    cVar2 = param_1[uVar4];\n  }\n  if (cVar1 != '-') {\n    return 1;\n  }\n  *param_2 = -iVar6;\n  return 1;\n}\n\n",
+  "input_tokens": 2190,
+  "output_tokens": 796,
+  "latency_s": 19.99,
+  "wall_seconds": 19.988748580999527,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.99,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000800",
+  "job_id": "52cda0bf3f2d409552bc5d032dc88a65449e510177e27d281dc75401b8de7a4a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795627298,
+ "source_sha256": "ce69e203345749dbc86f70d0bf2023008d1e051f5aba99768f0deaf2cabe84b5",
+ "output_sha256": "845f31241ec09d95a18136faf8a8510061ab7c7a08ff79da70ed93adb0087935"
+}

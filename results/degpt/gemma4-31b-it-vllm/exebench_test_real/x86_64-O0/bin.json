@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "bin",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 13.89,
+ "input_tokens": 1084,
+ "output_tokens": 640,
+ "worker_job_id": "1cab5956abc508540fe293afaa5f4787a79b9f9bae2ffb45c82abbe620c231f2",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001918",
+ "input_binary_sha256": "479e314be4bfcc3595ea390003e5d70fb9e1e8cb3fa77252eb75f64f56842cec",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void write_binary_string(long buffer_ptr, uint value)\n{\n  uint bit_mask;\n  \n  // Iterate through bits of param_2 using a bitmask (1, 2, 4, ..., 256)\n  for (bit_mask = 1; (int)bit_mask < 0xff; bit_mask <<= 1) {\n    // Check if the current bit is set; write '1' (0x31) if true, '0' (0x30) if false\n    // The destination address is calculated based on param_1 and a constant offset\n    *(undefined1 *)(buffer_ptr + 7 - (bit_mask == 1 ? 0 : 0)) = (value & bit_mask) ? 0x31 : 0x30;\n    // Note: The original logic decrements local_10 each iteration.\n    // To maintain exact semantics with the original loop:\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_0010116e(long param_1,uint param_2)\\n\\n{\\n  undefined1 uVar1;\\n  undefined4 local_10;\\n  undefined4 local_c;\\n  \\n  local_10 = 7;\\n  for (local_c = 1; (int)local_c < 0xff; local_c = local_c << 1) {\\n    if ((param_2 & local_c) == 0) {\\n      uVar1 = 0x30;\\n    }\\n    else {\\n      uVar1 = 0x31;\\n    }\\n    *(undefined1 *)(param_1 + local_10) = uVar1;\\n    local_10 = local_10 + -1;\\n  }\\n  *(undefined1 *)(param_1 + 8) = 0x20;\\n  *(undefined1 *)(param_1 + 9) = 0;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_0010116e(long param_1,uint param_2)\\n\\n{\\n  undefined1 uVar1;\\n  undefined4 local_10;\\n  undefined4 local_c;\\n  \\n  local_10 = 7;\\n  for (local_c = 1; (int)local_c < 0xff; local_c = local_c << 1) {\\n    if ((param_2 & local_c) == 0) {\\n      uVar1 = 0x30;\\n    }\\n    else {\\n      uVar1 = 0x31;\\n    }\\n    *(undefined1 *)(param_1 + local_10) = uVar1;\\n    local_10 = local_10 + -1;\\n  }\\n  *(undefined1 *)(param_1 + 8) = 0x20;\\n  *(undefined1 *)(param_1 + 9) = 0;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_0010116e(long param_1, uint param_2)\\n{\\n  uint local_c;\\n  \\n  for (local_c = 1; (int)local_c < 0xff; local_c <<= 1) {\\n    *(undefined1 *)(param_1 + 7 - (local_c == 1 ? 0 : 0)) = (param_2 & local_c) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\",\n      \"advisor_response\": \"void FUN_0010116e(long param_1, uint param_2)\\n{\\n  uint local_c;\\n  \\n  for (local_c = 1; (int)local_c < 0xff; local_c <<= 1) {\\n    *(undefined1 *)(param_1 + 7 - (local_c == 1 ? 0 : 0)) = (param_2 & local_c) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\",\n      \"operator\": \"void FUN_0010116e(long param_1, uint param_2)\\n{\\n  uint local_c;\\n  \\n  for (local_c = 1; (int)local_c < 0xff; local_c <<= 1) {\\n    *(undefined1 *)(param_1 + 7 - (local_c == 1 ? 0 : 0)) = (param_2 & local_c) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_0010116e(long param_1, uint param_2)\\n{\\n  uint local_c;\\n  \\n  for (local_c = 1; (int)local_c < 0xff; local_c <<= 1) {\\n    *(undefined1 *)(param_1 + 7 - (local_c == 1 ? 0 : 0)) = (param_2 & local_c) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_0010116e(long param_1, uint param_2)\\n{\\n  uint local_c;\\n  \\n  for (local_c = 1; (int)local_c < 0xff; local_c <<= 1) {\\n    *(undefined1 *)(param_1 + 7 - (local_c == 1 ? 0 : 0)) = (param_2 & local_c) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\",\n      \"advisor\": \"\\nvoid FUN_0010116e(long param_1, uint param_2)\\n{\\n  uint local_c;\\n  \\n  // Iterate through bits of param_2 using a bitmask (1, 2, 4, ..., 256)\\n  for (local_c = 1; (int)local_c < 0xff; local_c <<= 1) {\\n    // Check if the current bit is set; write '1' (0x31) if true, '0' (0x30) if false\\n    // The destination address is calculated based on param_1 and a constant offset\\n    *(undefined1 *)(param_1 + 7 - (local_c == 1 ? 0 : 0)) = (param_2 & local_c) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_0010116e(long param_1, uint param_2)\\n{\\n  uint local_c;\\n  \\n  // Iterate through bits of param_2 using a bitmask (1, 2, 4, ..., 256)\\n  for (local_c = 1; (int)local_c < 0xff; local_c <<= 1) {\\n    // Check if the current bit is set; write '1' (0x31) if true, '0' (0x30) if false\\n    // The destination address is calculated based on param_1 and a constant offset\\n    *(undefined1 *)(param_1 + 7 - (local_c == 1 ? 0 : 0)) = (param_2 & local_c) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_0010116e(long param_1, uint param_2)\\n{\\n  uint local_c;\\n  \\n  // Iterate through bits of param_2 using a bitmask (1, 2, 4, ..., 256)\\n  for (local_c = 1; (int)local_c < 0xff; local_c <<= 1) {\\n    // Check if the current bit is set; write '1' (0x31) if true, '0' (0x30) if false\\n    // The destination address is calculated based on param_1 and a constant offset\\n    *(undefined1 *)(param_1 + 7 - (local_c == 1 ? 0 : 0)) = (param_2 & local_c) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_0010116e(long param_1, uint param_2)\\n{\\n  uint local_c;\\n  \\n  // Iterate through bits of param_2 using a bitmask (1, 2, 4, ..., 256)\\n  for (local_c = 1; (int)local_c < 0xff; local_c <<= 1) {\\n    // Check if the current bit is set; write '1' (0x31) if true, '0' (0x30) if false\\n    // The destination address is calculated based on param_1 and a constant offset\\n    *(undefined1 *)(param_1 + 7 - (local_c == 1 ? 0 : 0)) = (param_2 & local_c) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_0010116e(long param_1, uint param_2)\\n{\\n  uint local_c;\\n  \\n  // Iterate through bits of param_2 using a bitmask (1, 2, 4, ..., 256)\\n  for (local_c = 1; (int)local_c < 0xff; local_c <<= 1) {\\n    // Check if the current bit is set; write '1' (0x31) if true, '0' (0x30) if false\\n    // The destination address is calculated based on param_1 and a constant offset\\n    *(undefined1 *)(param_1 + 7 - (local_c == 1 ? 0 : 0)) = (param_2 & local_c) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\\n\",\n      \"advisor\": \"\\nvoid write_binary_string(long buffer_ptr, uint value)\\n{\\n  uint bit_mask;\\n  \\n  // Iterate through bits of param_2 using a bitmask (1, 2, 4, ..., 256)\\n  for (bit_mask = 1; (int)bit_mask < 0xff; bit_mask <<= 1) {\\n    // Check if the current bit is set; write '1' (0x31) if true, '0' (0x30) if false\\n    // The destination address is calculated based on param_1 and a constant offset\\n    *(undefined1 *)(buffer_ptr + 7 - (bit_mask == 1 ? 0 : 0)) = (value & bit_mask) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_0010116e\\\": \\\"write_binary_string\\\", \\\"param_1\\\": \\\"buffer_ptr\\\", \\\"param_2\\\": \\\"value\\\", \\\"local_c\\\": \\\"bit_mask\\\"}\",\n      \"operator\": \"\\nvoid write_binary_string(long buffer_ptr, uint value)\\n{\\n  uint bit_mask;\\n  \\n  // Iterate through bits of param_2 using a bitmask (1, 2, 4, ..., 256)\\n  for (bit_mask = 1; (int)bit_mask < 0xff; bit_mask <<= 1) {\\n    // Check if the current bit is set; write '1' (0x31) if true, '0' (0x30) if false\\n    // The destination address is calculated based on param_1 and a constant offset\\n    *(undefined1 *)(buffer_ptr + 7 - (bit_mask == 1 ? 0 : 0)) = (value & bit_mask) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid write_binary_string(long buffer_ptr, uint value)\\n{\\n  uint bit_mask;\\n  \\n  // Iterate through bits of param_2 using a bitmask (1, 2, 4, ..., 256)\\n  for (bit_mask = 1; (int)bit_mask < 0xff; bit_mask <<= 1) {\\n    // Check if the current bit is set; write '1' (0x31) if true, '0' (0x30) if false\\n    // The destination address is calculated based on param_1 and a constant offset\\n    *(undefined1 *)(buffer_ptr + 7 - (bit_mask == 1 ? 0 : 0)) = (value & bit_mask) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid write_binary_string(long buffer_ptr, uint value)\\n{\\n  uint bit_mask;\\n  \\n  // Iterate through bits of param_2 using a bitmask (1, 2, 4, ..., 256)\\n  for (bit_mask = 1; (int)bit_mask < 0xff; bit_mask <<= 1) {\\n    // Check if the current bit is set; write '1' (0x31) if true, '0' (0x30) if false\\n    // The destination address is calculated based on param_1 and a constant offset\\n    *(undefined1 *)(buffer_ptr + 7 - (bit_mask == 1 ? 0 : 0)) = (value & bit_mask) ? 0x31 : 0x30;\\n    // Note: The original logic decrements local_10 each iteration.\\n    // To maintain exact semantics with the original loop:\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_0010116e(long param_1,uint param_2)\n\n{\n  undefined1 uVar1;\n  undefined4 local_10;\n  undefined4 local_c;\n  \n  local_10 = 7;\n  for (local_c = 1; (int)local_c < 0xff; local_c = local_c << 1) {\n    if ((param_2 & local_c) == 0) {\n      uVar1 = 0x30;\n    }\n    else {\n      uVar1 = 0x31;\n    }\n    *(undefined1 *)(param_1 + local_10) = uVar1;\n    local_10 = local_10 + -1;\n  }\n  *(undefined1 *)(param_1 + 8) = 0x20;\n  *(undefined1 *)(param_1 + 9) = 0;\n  return;\n}\n\n",
+  "input_tokens": 1084,
+  "output_tokens": 640,
+  "latency_s": 13.89,
+  "wall_seconds": 13.894304224289954,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 13.89,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001918",
+  "job_id": "1cab5956abc508540fe293afaa5f4787a79b9f9bae2ffb45c82abbe620c231f2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795561220,
+ "source_sha256": "a13c412d224afa01e804f3a83ff3f1438a4ad49285c201a125c322c49fa81db7",
+ "output_sha256": "9e9295ad17a5ab967b88f3d1df562c91471e6c6b4111e512e285ab8702c8d0fb"
+}

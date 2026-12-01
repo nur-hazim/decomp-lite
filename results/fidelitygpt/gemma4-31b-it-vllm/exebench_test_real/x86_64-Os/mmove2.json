@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mmove2",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 29.19,
+ "input_tokens": 4909,
+ "output_tokens": 1169,
+ "worker_job_id": "3b467aae04f96227cccf7b72007072398e58738b22129a46ca953f52d3d0b84b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002050",
+ "input_binary_sha256": "3dff1d0d9391f52f2a1de7ee30b70fe9028b15ea79d5c074d3928253c71c89fb",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void update_coordinates(int *x_ptr, int *y_ptr, int target_x, int target_y, int limit_x, int limit_y)\n{\n  int diff_x;\n  int diff_y;\n  int range_x;\n  int range_y;\n  \n  diff_x = abs(*x_ptr - target_x);\n  diff_y = abs(*y_ptr - target_y);\n  range_x = abs(limit_x - target_x);\n  range_y = abs(limit_y - target_y);\n\n  if (range_x == 0 && range_y == 0) {\n    return; //fixed\n  }\n\n  int max_diff = (diff_x > diff_y) ? diff_x : diff_y;\n  max_diff++;\n\n  if (range_y < range_x) {\n    int offset = ((range_x - 1) / 2 + range_y * max_diff) / range_x; //fixed\n    if (limit_y < target_y) {\n      offset = -offset;\n    }\n    *y_ptr = target_y + offset;\n    if (limit_x < target_x) {\n      max_diff = -max_diff;\n    }\n    *x_ptr = target_x + max_diff;\n  }\n  else {\n    int offset = ((range_y - 1) / 2 + range_x * max_diff) / range_y; //fixed\n    if (limit_x < target_x) {\n      offset = -offset;\n    }\n    *x_ptr = target_x + offset;\n    if (limit_y < target_y) {\n      max_diff = -max_diff;\n    }\n    *y_ptr = target_y + max_diff;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(int *param_1,int *param_2,int param_3,int param_4,int param_5,int param_6)\\n\\n{\\n  int iVar1; //I4\\n  int iVar2; //I4\\n  int iVar3; //I4\\n  int iVar4; //I4\\n  \\n  iVar2 = *param_1;\\n  iVar3 = iVar2 - param_3;\\n  if (iVar2 < param_3) {\\n    iVar3 = param_3 - iVar2;\\n  }\\n  iVar2 = *param_2;\\n  iVar1 = iVar2 - param_4;\\n  if (iVar2 < param_4) {\\n    iVar1 = param_4 - iVar2;\\n  }\\n  iVar2 = param_5 - param_3;\\n  if (param_5 < param_3) {\\n    iVar2 = param_3 - param_5;\\n  }\\n  if (param_6 < param_4) {\\n    iVar4 = param_4 - param_6;\\n  }\\n  else {\\n    iVar4 = param_6 - param_4;\\n    if (iVar2 == 0 && iVar4 == 0) {\\n      return; //I5\\n    }\\n  }\\n  if (iVar3 < iVar1) {\\n    iVar3 = iVar1;\\n  }\\n  iVar3 = iVar3 + 1;\\n  if (iVar4 < iVar2) {\\n    iVar2 = ((iVar2 + -1 >> 1) + iVar4 * iVar3) / iVar2; //I3\\n    if (param_6 < param_4) {\\n      iVar2 = -iVar2;\\n    }\\n    *param_2 = param_4 + iVar2;\\n    if (param_5 < param_3) {\\n      iVar3 = -iVar3;\\n    }\\n    *param_1 = param_3 + iVar3;\\n  }\\n  else {\\n    iVar4 = ((iVar4 + -1) / 2 + iVar2 * iVar3) / iVar4; //I3\\n    if (param_5 < param_3) {\\n      iVar4 = -iVar4; //I4\\n    }\\n    *param_1 = param_3 + iVar4; //I4\\n    if (param_6 < param_4) {\\n      iVar3 = -iVar3;\\n    }\\n    *param_2 = param_4 + iVar3;\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid update_coordinates(int *x_ptr, int *y_ptr, int target_x, int target_y, int limit_x, int limit_y)\\n{\\n  int diff_x;\\n  int diff_y;\\n  int range_x;\\n  int range_y;\\n  \\n  diff_x = abs(*x_ptr - target_x);\\n  diff_y = abs(*y_ptr - target_y);\\n  range_x = abs(limit_x - target_x);\\n  range_y = abs(limit_y - target_y);\\n\\n  if (range_x == 0 && range_y == 0) {\\n    return; //fixed\\n  }\\n\\n  int max_diff = (diff_x > diff_y) ? diff_x : diff_y;\\n  max_diff++;\\n\\n  if (range_y < range_x) {\\n    int offset = ((range_x - 1) / 2 + range_y * max_diff) / range_x; //fixed\\n    if (limit_y < target_y) {\\n      offset = -offset;\\n    }\\n    *y_ptr = target_y + offset;\\n    if (limit_x < target_x) {\\n      max_diff = -max_diff;\\n    }\\n    *x_ptr = target_x + max_diff;\\n  }\\n  else {\\n    int offset = ((range_y - 1) / 2 + range_x * max_diff) / range_y; //fixed\\n    if (limit_x < target_x) {\\n      offset = -offset;\\n    }\\n    *x_ptr = target_x + offset;\\n    if (limit_y < target_y) {\\n      max_diff = -max_diff;\\n    }\\n    *y_ptr = target_y + max_diff;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 4909,\n    \"completion_tokens\": 1169,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(int *param_1,int *param_2,int param_3,int param_4,int param_5,int param_6)\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  \n  iVar2 = *param_1;\n  iVar3 = iVar2 - param_3;\n  if (iVar2 < param_3) {\n    iVar3 = param_3 - iVar2;\n  }\n  iVar2 = *param_2;\n  iVar1 = iVar2 - param_4;\n  if (iVar2 < param_4) {\n    iVar1 = param_4 - iVar2;\n  }\n  iVar2 = param_5 - param_3;\n  if (param_5 < param_3) {\n    iVar2 = param_3 - param_5;\n  }\n  if (param_6 < param_4) {\n    iVar4 = param_4 - param_6;\n  }\n  else {\n    iVar4 = param_6 - param_4;\n    if (iVar2 == 0 && iVar4 == 0) {\n      return;\n    }\n  }\n  if (iVar3 < iVar1) {\n    iVar3 = iVar1;\n  }\n  iVar3 = iVar3 + 1;\n  if (iVar4 < iVar2) {\n    iVar2 = ((iVar2 + -1 >> 1) + iVar4 * iVar3) / iVar2;\n    if (param_6 < param_4) {\n      iVar2 = -iVar2;\n    }\n    *param_2 = param_4 + iVar2;\n    if (param_5 < param_3) {\n      iVar3 = -iVar3;\n    }\n    *param_1 = param_3 + iVar3;\n  }\n  else {\n    iVar4 = ((iVar4 + -1) / 2 + iVar2 * iVar3) / iVar4;\n    if (param_5 < param_3) {\n      iVar4 = -iVar4;\n    }\n    *param_1 = param_3 + iVar4;\n    if (param_6 < param_4) {\n      iVar3 = -iVar3;\n    }\n    *param_2 = param_4 + iVar3;\n  }\n  return;\n}\n\n",
+  "input_tokens": 4909,
+  "output_tokens": 1169,
+  "latency_s": 29.19,
+  "wall_seconds": 29.18682455400085,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 29.19,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex002050",
+  "job_id": "3b467aae04f96227cccf7b72007072398e58738b22129a46ca953f52d3d0b84b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612869,
+ "source_sha256": "9104c22fdbc96eb6f6d69b6c948290ee61856917acd53a473bbcc5304e8b1c49",
+ "output_sha256": "7b21de772da13a859b3dc81085359ef79651078ab0d86af8625bd0055c7cdbbe"
+}

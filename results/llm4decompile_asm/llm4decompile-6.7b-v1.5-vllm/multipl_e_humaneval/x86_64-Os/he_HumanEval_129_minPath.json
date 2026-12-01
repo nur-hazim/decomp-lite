@@ -1,0 +1,61 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_129_minPath",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.2,
+ "input_tokens": 905,
+ "output_tokens": 397,
+ "worker_job_id": "6e5238b357427fddcad9df2d0fa94926670b7916efc9a7cd3998beba10562985",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_129_minPath",
+ "input_binary_sha256": "c197d157c03c6746b85257cb23055ca6e9d5b369fed3b3f2b2058cdfd4ac0fa6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct_1135 sub_1139(struct_1135 ** p, int rows, long cols)\n{\n    int i, j, k;\n    int i_min = -1, j_min = -1;\n    long min = -1;\n    struct_1135 result;\n    result.cols = cols;\n    result.rows = 1;\n    for (i = 0; i < rows; i++)\n        for (j = 0; j < rows; j++)\n            if (p[i][j].value == 1) {\n                i_min = i;\n                j_min = j;\n                goto L1;\n            }\nL1:\n    int di[4] = { -1, 0, 1, 0 };\n    int dj[4] = { 0, 1, 0, -1 };\n    for (k = 0; k < 4; k++) {\n        int i_ = i_min + di[k];\n        int j_ = j_min + dj[k];\n        if (i_ < 0 || i_ >= rows || j_ < 0 || j_ >= rows)\n            continue;\n        long v = p[i_][j_].value;\n        if (min == -1 || v < min)\n            min = v;\n    }\n    result.data = malloc(cols * sizeof(long));\n    if (result.data == NULL)\n        return result;\n    for (i = 0; i < cols; i++)\n        result.data[i] = (i % 2) ? min : 1;\n    return result;\n}\n",
+  "raw_text": "struct_1135 sub_1139(struct_1135 ** p, int rows, long cols)\n{\n    int i, j, k;\n    int i_min = -1, j_min = -1;\n    long min = -1;\n    struct_1135 result;\n    result.cols = cols;\n    result.rows = 1;\n    for (i = 0; i < rows; i++)\n        for (j = 0; j < rows; j++)\n            if (p[i][j].value == 1) {\n                i_min = i;\n                j_min = j;\n                goto L1;\n            }\nL1:\n    int di[4] = { -1, 0, 1, 0 };\n    int dj[4] = { 0, 1, 0, -1 };\n    for (k = 0; k < 4; k++) {\n        int i_ = i_min + di[k];\n        int j_ = j_min + dj[k];\n        if (i_ < 0 || i_ >= rows || j_ < 0 || j_ >= rows)\n            continue;\n        long v = p[i_][j_].value;\n        if (min == -1 || v < min)\n            min = v;\n    }\n    result.data = malloc(cols * sizeof(long));\n    if (result.data == NULL)\n        return result;\n    for (i = 0; i < cols; i++)\n        result.data[i] = (i % 2) ? min : 1;\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1139>:\nendbr64\npush   %rbp\nmov    %esi,%r9d\npush   %rbx\nmov    %rdx,%rbx\nsub    $0x38,%rsp\nmov    %fs:0x28,%rax\nmov    %rax,0x28(%rsp)\nxor    %eax,%eax\ncmp    %eax,%r9d\njle    1186\nmov    %rax,%rdx\nshl    $0x4,%rdx\nmov    (%rdi,%rdx,1),%rcx\nxor    %edx,%edx\ncmpq   $0x1,(%rcx,%rdx,8)\njne    1179\nmov    %edx,%r8d\nmov    %eax,%esi\njmp    118d\ninc    %rdx\ncmp    %edx,%r9d\njg     116b\ninc    %rax\njmp    1159\nor     $0xffffffff,%r8d\nor     $0xffffffff,%esi\nmovabs $0x1ffffffff,%rax\nxor    %edx,%edx\nor     $0xffffffffffffffff,%rbp\nmov    %rax,0x8(%rsp)\nmov    %rax,0x20(%rsp)\nmov    %rdx,0x10(%rsp)\nmov    %rdx,0x18(%rsp)\nxor    %edx,%edx\nmov    0x18(%rsp,%rdx,1),%eax\nmov    %esi,%ecx\nadd    0x8(%rsp,%rdx,1),%ecx\njs     11ed\ncmp    %ecx,%r9d\njle    11ed\nadd    %r8d,%eax\njs     11ed\ncmp    %eax,%r9d\njle    11ed\nmovslq %ecx,%rcx\ncltq\nshl    $0x4,%rcx\nmov    (%rdi,%rcx,1),%rcx\nmov    (%rcx,%rax,8),%rax\ncmp    $0xffffffffffffffff,%rbp\nje     11ea\ncmp    %rbp,%rax\njge    11ed\nmov    %rax,%rbp\nadd    $0x4,%rdx\ncmp    $0x10,%rdx\njne    11b3\nlea    0x0(,%rbx,8),%rdi\ncall   1070 <malloc@plt>\ntest   %rax,%rax\nje     1228\nxor    %edx,%edx\nmov    $0x1,%ecx\ncmp    %rbx,%rdx\njge    1228\ntest   $0x1,%dl\nmov    %rcx,%rsi\ncmovne %rbp,%rsi\nmov    %rsi,(%rax,%rdx,8)\ninc    %rdx\njmp    1210\nmov    0x28(%rsp),%rdx\nsub    %fs:0x28,%rdx\nje     123d\ncall   1060 <__stack_chk_fail@plt>\nadd    $0x38,%rsp\nmov    %rbx,%rdx\npop    %rbx\npop    %rbp\nret\n# What is the source code?\n",
+  "input_tokens": 905,
+  "output_tokens": 397,
+  "latency_s": 4.2,
+  "wall_seconds": 4.199609700997826,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "humaneval:HumanEval_129_minPath",
+  "job_id": "6e5238b357427fddcad9df2d0fa94926670b7916efc9a7cd3998beba10562985",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796100416,
+ "source_sha256": "e55c1eadb5704e49e86d411edbfaf22a2fc1e19ea3757fa68055f4aa3780d889",
+ "output_sha256": "9992374aaa916a89e12bcf8a7b3c8f22382e542f295d46d4e35d814309a11505"
+}

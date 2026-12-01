@@ -1,0 +1,61 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_6_parse_nested_parens",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.08,
+ "input_tokens": 939,
+ "output_tokens": 444,
+ "worker_job_id": "7553773e76d91f41b04a976ba2c1a6987b8593f087af40177e4346c7f6934475",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+ "input_binary_sha256": "b1df9d41f8d6b68620a2c9ada750cb7ad31a2349b3b6c9e24e9a9622f5d8d51e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct substring sub_1120(char *str) {\n struct substring ret;\n char *p;\n int in_word;\n int word_len;\n int word_count;\n\n if (str == NULL) {\n  ret.len = 0;\n  ret.data = NULL;\n  return ret;\n }\n\n p = str;\n in_word = 0;\n word_len = 0;\n word_count = 0;\n while (*p) {\n  if (*p == ' ') {\n   in_word = 0;\n  } else {\n   if (!in_word) {\n    in_word = 1;\n    word_count++;\n   }\n   word_len++;\n  }\n  p++;\n }\n\n if (word_count == 0) {\n  ret.len = 0;\n  ret.data = NULL;\n  return ret;\n }\n\n ret.data = malloc(word_count * sizeof(char *));\n if (ret.data == NULL) {\n  ret.len = 0;\n  ret.data = NULL;\n  return ret;\n }\n\n p = str;\n in_word = 0;\n word_len = 0;\n word_count = 0;\n while (*p) {\n  if (*p == ' ') {\n   if (in_word) {\n    ret.data[word_count] = word_len;\n    word_count++;\n   }\n   in_word = 0;\n  } else {\n   if (!in_word) {\n    in_word = 1;\n    word_len = 0;\n   }\n   word_len++;\n  }\n  p++;\n }\n if (in_word) {\n  ret.data[word_count] = word_len;\n  word_count++;\n }\n ret.len = word_count;\n return ret;\n}\n",
+  "raw_text": "struct substring sub_1120(char *str) {\n struct substring ret;\n char *p;\n int in_word;\n int word_len;\n int word_count;\n\n if (str == NULL) {\n  ret.len = 0;\n  ret.data = NULL;\n  return ret;\n }\n\n p = str;\n in_word = 0;\n word_len = 0;\n word_count = 0;\n while (*p) {\n  if (*p == ' ') {\n   in_word = 0;\n  } else {\n   if (!in_word) {\n    in_word = 1;\n    word_count++;\n   }\n   word_len++;\n  }\n  p++;\n }\n\n if (word_count == 0) {\n  ret.len = 0;\n  ret.data = NULL;\n  return ret;\n }\n\n ret.data = malloc(word_count * sizeof(char *));\n if (ret.data == NULL) {\n  ret.len = 0;\n  ret.data = NULL;\n  return ret;\n }\n\n p = str;\n in_word = 0;\n word_len = 0;\n word_count = 0;\n while (*p) {\n  if (*p == ' ') {\n   if (in_word) {\n    ret.data[word_count] = word_len;\n    word_count++;\n   }\n   in_word = 0;\n  } else {\n   if (!in_word) {\n    in_word = 1;\n    word_len = 0;\n   }\n   word_len++;\n  }\n  p++;\n }\n if (in_word) {\n  ret.data[word_count] = word_len;\n  word_count++;\n }\n ret.len = word_count;\n return ret;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1120>:\nendbr64\npush   %r12\npush   %rbp\npush   %rbx\ntest   %rdi,%rdi\nje     1218\nmovzbl (%rdi),%ebx\ntest   %bl,%bl\nje     1218\nlea    0x1(%rdi),%rbp\nmov    %ebx,%eax\nxor    %ecx,%ecx\nxor    %r12d,%r12d\nmov    %rbp,%rdx\njmp    1168\nnopl   0x0(%rax)\ntest   %cl,%cl\njne    115d\nadd    $0x1,%r12\nmov    $0x1,%ecx\nmovzbl (%rdx),%eax\nadd    $0x1,%rdx\ntest   %al,%al\nje     1179\ncmp    $0x20,%al\njne    1150\nmovzbl (%rdx),%eax\nadd    $0x1,%rdx\nxor    %ecx,%ecx\ntest   %al,%al\njne    1168\ntest   %r12,%r12\nje     1218\nlea    0x0(,%r12,8),%rdi\ncall   1050 <malloc@plt>\ntest   %rax,%rax\nje     1218\nxor    %ecx,%ecx\nxor    %edx,%edx\nxor    %r9d,%r9d\nxor    %esi,%esi\nxor    %r8d,%r8d\njmp    11dc\ncs nopw 0x0(%rax,%rax,1)\ntest   %sil,%sil\ncmove  %r8d,%ecx\ncmove  %r8d,%edx\ncmp    $0x28,%bl\nje     1228\nxor    %edi,%edi\ncmp    $0x29,%bl\nsete   %dil\nmov    $0x1,%esi\nsub    %edi,%edx\nmovzbl 0x0(%rbp),%ebx\nadd    $0x1,%rbp\ntest   %bl,%bl\nje     1200\ncmp    $0x20,%bl\njne    11b0\ntest   %sil,%sil\nje     11d0\nmovzbl 0x0(%rbp),%ebx\nmovslq %ecx,%rsi\nadd    $0x1,%rbp\nmov    %rsi,(%rax,%r9,8)\nadd    $0x1,%r9\nxor    %esi,%esi\ntest   %bl,%bl\njne    11dc\nnop\ntest   %sil,%sil\nje     121d\nmovslq %ecx,%rcx\nmov    %r12,%rdx\nmov    %rcx,(%rax,%r9,8)\npop    %rbx\npop    %rbp\npop    %r12\nret\nnopl   0x0(%rax)\nxor    %eax,%eax\nxor    %r12d,%r12d\nmov    %r12,%rdx\npop    %rbx\npop    %rbp\npop    %r12\nret\nnopl   (%rax)\nadd    $0x1,%edx\nmov    $0x1,%esi\ncmp    %edx,%ecx\ncmovl  %edx,%ecx\njmp    11d0\n# What is the source code?\n",
+  "input_tokens": 939,
+  "output_tokens": 444,
+  "latency_s": 4.08,
+  "wall_seconds": 4.077957489993423,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+  "job_id": "7553773e76d91f41b04a976ba2c1a6987b8593f087af40177e4346c7f6934475",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796102168,
+ "source_sha256": "35e277c348d7413d97a147926ea24426187ad31b2f72ff1de2b1828edf160bf3",
+ "output_sha256": "040e1e2cc091fe02de799c49542b7458bb3cc73a6b3849f8d31afd5b1e9e094b"
+}

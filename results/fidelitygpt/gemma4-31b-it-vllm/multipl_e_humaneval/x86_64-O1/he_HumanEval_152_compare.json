@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_152_compare",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 15.33,
+ "input_tokens": 1959,
+ "output_tokens": 600,
+ "worker_job_id": "0b0236ac6f8dc4f510ea670bb35b3fcbd6bb406637bf35dc85a0dd49754fc70d",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_152_compare",
+ "input_binary_sha256": "d1778194e12e3a24954c678b766f60e7f4d11455ef9de491cae048619f985274",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *data;\n    long size;\n} Result;\n\nResult calculate_absolute_differences(long *array1, long size, long *array2)\n{\n    long *diff_array;\n    long i;\n    long diff;\n    Result res;\n\n    diff_array = malloc(size * sizeof(long));\n    if (diff_array == NULL && size != 0) {\n        res.data = NULL;\n        res.size = size;\n        return res;\n    }\n\n    if (size != 0) {\n        for (i = 0; i < size; i++) {\n            diff = array1[i] - array2[i]; //fixed I1\n            if (diff < 0) {\n                diff = -diff;\n            }\n            diff_array[i] = diff; //fixed I1\n        }\n    }\n\n    res.data = diff_array; //fixed I1, I4\n    res.size = size; //fixed I1, I4\n    return res; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101119(long param_1,long param_2,long param_3)\\n\\n{\\n  void *pvVar1;\\n  long lVar2;\\n  long lVar3;\\n  long lVar4; // I4\\n  undefined1 auVar5 [16];\\n  \\n  pvVar1 = malloc(param_2 * 8);\\n  if ((param_2 == 0) || (pvVar1 != (void *)0x0)) {\\n    if (param_2 != 0) {\\n      lVar3 = 0;\\n      do {\\n        lVar2 = *(long *)(param_1 + lVar3 * 8) - *(long *)(param_3 + lVar3 * 8); // I1\\n        lVar4 = -lVar2;\\n        if (-1 < lVar4) {\\n          lVar2 = lVar4;\\n        }\\n        *(long *)((long)pvVar1 + lVar3 * 8) = lVar2; // I1\\n        lVar3 = lVar3 + 1;\\n      } while (param_2 != lVar3);\\n    }\\n  }\\n  else {\\n    pvVar1 = (void *)0x0;\\n  }\\n  auVar5._8_8_ = param_2; // I1\\n  auVar5._0_8_ = pvVar1; // I1\\n  return auVar5;\\n}\",\n  \"output\": \"Output:\\n```c\\ntypedef struct {\\n    void *data;\\n    long size;\\n} Result;\\n\\nResult calculate_absolute_differences(long *array1, long size, long *array2)\\n{\\n    long *diff_array;\\n    long i;\\n    long diff;\\n    Result res;\\n\\n    diff_array = malloc(size * sizeof(long));\\n    if (diff_array == NULL && size != 0) {\\n        res.data = NULL;\\n        res.size = size;\\n        return res;\\n    }\\n\\n    if (size != 0) {\\n        for (i = 0; i < size; i++) {\\n            diff = array1[i] - array2[i]; //fixed I1\\n            if (diff < 0) {\\n                diff = -diff;\\n            }\\n            diff_array[i] = diff; //fixed I1\\n        }\\n    }\\n\\n    res.data = diff_array; //fixed I1, I4\\n    res.size = size; //fixed I1, I4\\n    return res; //fixed I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 1959,\n    \"completion_tokens\": 600,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101119(long param_1,long param_2,long param_3)\n\n{\n  void *pvVar1;\n  long lVar2;\n  long lVar3;\n  long lVar4;\n  undefined1 auVar5 [16];\n  \n  pvVar1 = malloc(param_2 * 8);\n  if ((param_2 == 0) || (pvVar1 != (void *)0x0)) {\n    if (param_2 != 0) {\n      lVar3 = 0;\n      do {\n        lVar2 = *(long *)(param_1 + lVar3 * 8) - *(long *)(param_3 + lVar3 * 8);\n        lVar4 = -lVar2;\n        if (-1 < lVar4) {\n          lVar2 = lVar4;\n        }\n        *(long *)((long)pvVar1 + lVar3 * 8) = lVar2;\n        lVar3 = lVar3 + 1;\n      } while (param_2 != lVar3);\n    }\n  }\n  else {\n    pvVar1 = (void *)0x0;\n  }\n  auVar5._8_8_ = param_2;\n  auVar5._0_8_ = pvVar1;\n  return auVar5;\n}\n\n",
+  "input_tokens": 1959,
+  "output_tokens": 600,
+  "latency_s": 15.33,
+  "wall_seconds": 15.331754713028204,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 15.33,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_152_compare",
+  "job_id": "0b0236ac6f8dc4f510ea670bb35b3fcbd6bb406637bf35dc85a0dd49754fc70d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796084136,
+ "source_sha256": "e9b98fa8e4fc0cf728fe213e1d55e0ce5a7fc05f01ba6605532d7c80081a7055",
+ "output_sha256": "94cb0eaef25219c0fab8f819156a844254934a1e8e7397402b9a544ced061253"
+}

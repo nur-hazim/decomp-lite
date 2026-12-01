@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_1_separate_paren_groups",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.61,
+ "input_tokens": 7591,
+ "output_tokens": 1394,
+ "worker_job_id": "c2d257e499c926ab739321f4d0cb5aec81bfa4e84e4762eddc29f9c56a513f40",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+ "input_binary_sha256": "9186183688e600f95e3cef90998a67b47106e64b135e69e126a287d9f3211b4c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void **strings;\n    long count;\n} Result;\n\nResult FUN_00101199(char *input_str)\n{\n    char *current_char;\n    char c;\n    int paren_depth;\n    size_t len;\n    char *buffer;\n    void **string_list = NULL;\n    void *temp_ptr;\n    long buffer_idx;\n    long string_count = 0;\n\n    len = strlen(input_str);\n    buffer = malloc(len + 1);\n    if (buffer != NULL) {\n        current_char = input_str + len;\n        paren_depth = 0;\n        buffer_idx = 0;\n        for (; input_str != current_char; input_str = input_str + 1) {\n            c = *input_str;\n            if (c != ' ') {\n                buffer[buffer_idx] = c;\n                if (c == '(') {\n                    paren_depth = paren_depth + 1;\n                }\n                else if (c == ')') {\n                    paren_depth = paren_depth - 1;\n                }\n                \n                buffer_idx = buffer_idx + 1;\n                if ((paren_depth == 0) && (buffer_idx != 0)) {\n                    buffer[buffer_idx] = 0;\n                    size_t alloc_size = buffer_idx + 1;\n                    temp_ptr = malloc(alloc_size);\n                    if (temp_ptr != NULL) {\n                        __memcpy_chk(temp_ptr, buffer, alloc_size, alloc_size);\n                        size_t list_size = (string_count + 1) * sizeof(void *);\n                        void **resized_list = realloc(string_list, list_size);\n                        if (resized_list == NULL) {\n                            free(temp_ptr);\n                        }\n                        else {\n                            resized_list[string_count] = temp_ptr;\n                            string_count = string_count + 1;\n                            string_list = resized_list;\n                        }\n                    }\n                    buffer_idx = 0;\n                    paren_depth = 0;\n                }\n            }\n        }\n        free(buffer);\n    }\n\n    Result res;\n    res.strings = string_list;\n    res.count = string_count;\n    return res;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101199(char *param_1)\\n\\n{\\n  char *pcVar1;\\n  char cVar2;\\n  int iVar3;\\n  size_t sVar4;\\n  void *__ptr;\\n  void *__ptr_00; //I4\\n  void *pvVar5;\\n  long lVar6;\\n  long lVar7; //I4\\n  void *__ptr_01;\\n  long lVar8;\\n  undefined1 auVar9 [16]; //I4\\n  \\n  lVar8 = 0;\\n  sVar4 = strlen(param_1);\\n  __ptr = malloc(sVar4 + 1);\\n  __ptr_01 = (void *)0x0;\\n  if (__ptr != (void *)0x0) {\\n    pcVar1 = param_1 + sVar4;\\n    __ptr_01 = (void *)0x0;\\n    iVar3 = 0;\\n    lVar6 = 0;\\n    for (; param_1 != pcVar1; param_1 = param_1 + 1) {\\n      cVar2 = *param_1;\\n      lVar7 = lVar6; //I4\\n      if (cVar2 != ' ') {\\n        *(char *)((long)__ptr + lVar6) = cVar2; //I1\\n        lVar7 = lVar6 + 1; //I4\\n        if (cVar2 == '(') {\\n          iVar3 = iVar3 + 1;\\n        }\\n        else if (cVar2 == ')') {\\n          iVar3 = iVar3 + -1;\\n        }\\n        if ((iVar3 == 0) && (lVar7 != 0)) {\\n          *(undefined1 *)((long)__ptr + lVar7) = 0; //I1\\n          sVar4 = lVar6 + 2;\\n          __ptr_00 = malloc(sVar4);\\n          if (__ptr_00 != (void *)0x0) {\\n            __memcpy_chk(__ptr_00,__ptr,sVar4,sVar4);\\n            sVar4 = (lVar8 + 1) * 8;\\n            pvVar5 = realloc(__ptr_01,sVar4);\\n            if (pvVar5 == (void *)0x0) {\\n              free(__ptr_00);\\n            }\\n            else {\\n  *(void **)((long)pvVar5 + (sVar4 - 8)) = __ptr_00; //I1 //I4\\n  lVar8 = lVar8 + 1;\\n  __ptr_01 = pvVar5; //I4\\n}\\n}\\nlVar7 = 0; //I4\\niVar3 = 0; //I4\\n}\\n}\\nlVar6 = lVar7;\\n}\\nfree(__ptr);\\n}\\nauVar9._8_8_ = lVar8; //I1 //I4\\nauVar9._0_8_ = __ptr_01; //I1 //I4\\nreturn auVar9; //I4\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void **strings;\\n    long count;\\n} Result;\\n\\nResult FUN_00101199(char *input_str)\\n{\\n    char *current_char;\\n    char c;\\n    int paren_depth;\\n    size_t len;\\n    char *buffer;\\n    void **string_list = NULL;\\n    void *temp_ptr;\\n    long buffer_idx;\\n    long string_count = 0;\\n\\n    len = strlen(input_str);\\n    buffer = malloc(len + 1);\\n    if (buffer != NULL) {\\n        current_char = input_str + len;\\n        paren_depth = 0;\\n        buffer_idx = 0;\\n        for (; input_str != current_char; input_str = input_str + 1) {\\n            c = *input_str;\\n            if (c != ' ') {\\n                buffer[buffer_idx] = c;\\n                if (c == '(') {\\n                    paren_depth = paren_depth + 1;\\n                }\\n                else if (c == ')') {\\n                    paren_depth = paren_depth - 1;\\n                }\\n                \\n                buffer_idx = buffer_idx + 1;\\n                if ((paren_depth == 0) && (buffer_idx != 0)) {\\n                    buffer[buffer_idx] = 0;\\n                    size_t alloc_size = buffer_idx + 1;\\n                    temp_ptr = malloc(alloc_size);\\n                    if (temp_ptr != NULL) {\\n                        __memcpy_chk(temp_ptr, buffer, alloc_size, alloc_size);\\n                        size_t list_size = (string_count + 1) * sizeof(void *);\\n                        void **resized_list = realloc(string_list, list_size);\\n                        if (resized_list == NULL) {\\n                            free(temp_ptr);\\n                        }\\n                        else {\\n                            resized_list[string_count] = temp_ptr;\\n                            string_count = string_count + 1;\\n                            string_list = resized_list;\\n                        }\\n                    }\\n                    buffer_idx = 0;\\n                    paren_depth = 0;\\n                }\\n            }\\n        }\\n        free(buffer);\\n    }\\n\\n    Result res;\\n    res.strings = string_list;\\n    res.count = string_count;\\n    return res;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7591,\n    \"completion_tokens\": 1394,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101199(char *param_1)\n\n{\n  char *pcVar1;\n  char cVar2;\n  int iVar3;\n  size_t sVar4;\n  void *__ptr;\n  void *__ptr_00;\n  void *pvVar5;\n  long lVar6;\n  long lVar7;\n  void *__ptr_01;\n  long lVar8;\n  undefined1 auVar9 [16];\n  \n  lVar8 = 0;\n  sVar4 = strlen(param_1);\n  __ptr = malloc(sVar4 + 1);\n  __ptr_01 = (void *)0x0;\n  if (__ptr != (void *)0x0) {\n    pcVar1 = param_1 + sVar4;\n    __ptr_01 = (void *)0x0;\n    iVar3 = 0;\n    lVar6 = 0;\n    for (; param_1 != pcVar1; param_1 = param_1 + 1) {\n      cVar2 = *param_1;\n      lVar7 = lVar6;\n      if (cVar2 != ' ') {\n        *(char *)((long)__ptr + lVar6) = cVar2;\n        lVar7 = lVar6 + 1;\n        if (cVar2 == '(') {\n          iVar3 = iVar3 + 1;\n        }\n        else if (cVar2 == ')') {\n          iVar3 = iVar3 + -1;\n        }\n        if ((iVar3 == 0) && (lVar7 != 0)) {\n          *(undefined1 *)((long)__ptr + lVar7) = 0;\n          sVar4 = lVar6 + 2;\n          __ptr_00 = malloc(sVar4);\n          if (__ptr_00 != (void *)0x0) {\n            __memcpy_chk(__ptr_00,__ptr,sVar4,sVar4);\n            sVar4 = (lVar8 + 1) * 8;\n            pvVar5 = realloc(__ptr_01,sVar4);\n            if (pvVar5 == (void *)0x0) {\n              free(__ptr_00);\n            }\n            else {\n              *(void **)((long)pvVar5 + (sVar4 - 8)) = __ptr_00;\n              lVar8 = lVar8 + 1;\n              __ptr_01 = pvVar5;\n            }\n          }\n          lVar7 = 0;\n          iVar3 = 0;\n        }\n      }\n      lVar6 = lVar7;\n    }\n    free(__ptr);\n  }\n  auVar9._8_8_ = lVar8;\n  auVar9._0_8_ = __ptr_01;\n  return auVar9;\n}\n\n",
+  "input_tokens": 7591,
+  "output_tokens": 1394,
+  "latency_s": 34.61,
+  "wall_seconds": 34.60868300800212,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.61,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+  "job_id": "c2d257e499c926ab739321f4d0cb5aec81bfa4e84e4762eddc29f9c56a513f40",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796088301,
+ "source_sha256": "5e1475c2837f2ad67fb9d4b45756ac99190794ea3c3cf6f1a6c01f561ef5a5f2",
+ "output_sha256": "bbcc657e640a4fb3c5ba9532f1c3757001d40a1c6ade2927f7e2f0fd9afd21b2"
+}

@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "diff_stat_reg1_reg2",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.03,
+ "input_tokens": 827,
+ "output_tokens": 382,
+ "worker_job_id": "1aa35e24ab6b0d0cbded40ff65c81aa7bdbae334121bd142ed790b41e2a72b28",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002042",
+ "input_binary_sha256": "84aac05621676673f0bc3098e752bc49e0f896c62629b27b48060aa7495ff149",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float mean_squared_error(int* true_labels, float* confidences, int n_samples, int n_classes, float a, float b, float c, float d, float e)\n{\n int i, j;\n float mse = 0.0;\n float normalizer = 0.0;\n\n for (i = 50; i < n_samples - 50; i++) {\n  int x = (int)(a * i + b + 0.5);\n  int y = (int)(c * i + d + 0.5);\n  int true_label = *(true_labels + i * n_samples + x + y);\n  if (true_label == 1) {\n   for (j = 50; j < n_classes - 50; j++) {\n    int pred_label = *(true_labels + (x + j) + (y + j) * n_samples);\n    if (x + j >= 0 && x + j < n_samples && y + j >= 0 && y + j < n_classes && pred_label == 2) {\n     float confidence = *(confidences + (x + j) + (y + j) * n_samples);\n     float true_confidence = e * confidence - *(confidences + i * n_samples + x + y);\n     mse += true_confidence * true_confidence;\n     normalizer += 1.0;\n    }\n   }\n  }\n }\n if (normalizer > 0.0) {\n  mse /= normalizer;\n }\n return mse;\n}\n",
+  "raw_text": " float mean_squared_error(int* true_labels, float* confidences, int n_samples, int n_classes, float a, float b, float c, float d, float e)\n{\n int i, j;\n float mse = 0.0;\n float normalizer = 0.0;\n\n for (i = 50; i < n_samples - 50; i++) {\n  int x = (int)(a * i + b + 0.5);\n  int y = (int)(c * i + d + 0.5);\n  int true_label = *(true_labels + i * n_samples + x + y);\n  if (true_label == 1) {\n   for (j = 50; j < n_classes - 50; j++) {\n    int pred_label = *(true_labels + (x + j) + (y + j) * n_samples);\n    if (x + j >= 0 && x + j < n_samples && y + j >= 0 && y + j < n_classes && pred_label == 2) {\n     float confidence = *(confidences + (x + j) + (y + j) * n_samples);\n     float true_confidence = e * confidence - *(confidences + i * n_samples + x + y);\n     mse += true_confidence * true_confidence;\n     normalizer += 1.0;\n    }\n   }\n  }\n }\n if (normalizer > 0.0) {\n  mse /= normalizer;\n }\n return mse;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nfloat FUN_00101160(float param_1,float param_2,float param_3,float param_4,float param_5,\n                  long param_6,long param_7,int param_8,int param_9)\n\n{\n  int iVar1;\n  int iVar2;\n  long lVar3;\n  int iVar4;\n  long lVar5;\n  int iVar6;\n  int iVar7;\n  long lVar8;\n  float fVar9;\n  float fVar10;\n  float fVar11;\n  \n  if (100 < param_8) {\n    fVar11 = 0.0;\n    fVar9 = 0.0;\n    iVar4 = 0x32;\n    lVar5 = (long)(param_8 * 0x32) * 4 + 200;\n    do {\n      iVar6 = (int)((double)((float)iVar4 * param_3 + param_4) + DAT_00102008);\n      if (100 < param_9) {\n        iVar1 = iVar6 + 0x32;\n        iVar7 = (int)((double)((float)iVar4 * param_1 + param_2) + DAT_00102008) + iVar4;\n        iVar6 = iVar6 + param_9 + -0x32;\n        iVar2 = iVar1 * param_8 + iVar7;\n        lVar3 = lVar5;\n        do {\n          while ((((*(int *)(param_6 + lVar3) != 1 || (iVar7 < 0)) || (param_8 <= iVar7)) ||\n                 (((iVar1 < 0 || (param_9 <= iVar1)) ||\n                  (lVar8 = (long)iVar2, *(int *)(param_6 + lVar8 * 4) != 2))))) {\n            iVar1 = iVar1 + 1;\n            iVar2 = iVar2 + param_8;\n            lVar3 = lVar3 + (long)param_8 * 4;\n            if (iVar1 == iVar6) goto LAB_00101294;\n          }\n          iVar1 = iVar1 + 1;\n          fVar11 = fVar11 + DAT_00102004;\n          iVar2 = iVar2 + param_8;\n          fVar10 = *(float *)(param_7 + lVar8 * 4) * param_5 - *(float *)(param_7 + lVar3);\n          lVar3 = lVar3 + (long)param_8 * 4;\n          fVar9 = fVar9 + fVar10 * fVar10;\n        } while (iVar1 != iVar6);\n      }\nLAB_00101294:\n      iVar4 = iVar4 + 1;\n      lVar5 = lVar5 + 4;\n    } while (iVar4 != param_8 + -0x32);\n    if (0.0 < fVar11) {\n      return fVar9 / fVar11;\n    }\n  }\n  return DAT_00102000;\n}\n# What is the source code?\n",
+  "input_tokens": 827,
+  "output_tokens": 382,
+  "latency_s": 7.03,
+  "wall_seconds": 7.032172290142626,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex002042",
+  "job_id": "1aa35e24ab6b0d0cbded40ff65c81aa7bdbae334121bd142ed790b41e2a72b28",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795555336,
+ "source_sha256": "2301b87f9bd1670b524691ab8c3109311c033ba0e3eba31118ade41a9041a73d",
+ "output_sha256": "332094a2227bd73aa7c502479ab6098915752cc8227f77497de6e526a3745ee6"
+}

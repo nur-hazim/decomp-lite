@@ -1,0 +1,61 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_6_parse_nested_parens",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.52,
+ "input_tokens": 1662,
+ "output_tokens": 508,
+ "worker_job_id": "e2d12b3812b16965eda45459ccf73aba3948a8d43bd094a7d8691b5d13e7bdb4",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+ "input_binary_sha256": "31892471604e96642c6ae1f438f041093a989eb532841b3533f461629a8f409d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct sub_1119_t sub_1119(char *s)\n{\n    struct sub_1119_t ret;\n    if (s == NULL) {\n        ret.len = 0;\n        ret.data = NULL;\n        return ret;\n    }\n    size_t len = 0;\n    bool in_word = false;\n    for (size_t i = 0; s[i] != '\\0'; i++) {\n        if (s[i] != ' ') {\n            if (!in_word) {\n                len++;\n                in_word = true;\n            }\n        } else {\n            in_word = false;\n        }\n    }\n    if (len == 0) {\n        ret.len = 0;\n        ret.data = NULL;\n        return ret;\n    }\n    ret.data = malloc(len * sizeof(size_t));\n    if (ret.data == NULL) {\n        ret.len = 0;\n        ret.data = NULL;\n        return ret;\n    }\n    size_t idx = 0;\n    int level = 0;\n    int max_level = 0;\n    in_word = false;\n    for (size_t i = 0; s[i] != '\\0'; i++) {\n        if (s[i] != ' ') {\n            if (!in_word) {\n                in_word = true;\n                level = 0;\n                max_level = 0;\n            }\n            if (s[i] == '(') {\n                level++;\n                if (level > max_level) {\n                    max_level = level;\n                }\n            } else if (s[i] == ')') {\n                level--;\n            }\n        } else {\n            if (in_word) {\n                ret.data[idx++] = max_level;\n                in_word = false;\n            }\n        }\n    }\n    if (in_word) {\n        ret.data[idx++] = max_level;\n    }\n    ret.len = len;\n    return ret;\n}\n",
+  "raw_text": "struct sub_1119_t sub_1119(char *s)\n{\n    struct sub_1119_t ret;\n    if (s == NULL) {\n        ret.len = 0;\n        ret.data = NULL;\n        return ret;\n    }\n    size_t len = 0;\n    bool in_word = false;\n    for (size_t i = 0; s[i] != '\\0'; i++) {\n        if (s[i] != ' ') {\n            if (!in_word) {\n                len++;\n                in_word = true;\n            }\n        } else {\n            in_word = false;\n        }\n    }\n    if (len == 0) {\n        ret.len = 0;\n        ret.data = NULL;\n        return ret;\n    }\n    ret.data = malloc(len * sizeof(size_t));\n    if (ret.data == NULL) {\n        ret.len = 0;\n        ret.data = NULL;\n        return ret;\n    }\n    size_t idx = 0;\n    int level = 0;\n    int max_level = 0;\n    in_word = false;\n    for (size_t i = 0; s[i] != '\\0'; i++) {\n        if (s[i] != ' ') {\n            if (!in_word) {\n                in_word = true;\n                level = 0;\n                max_level = 0;\n            }\n            if (s[i] == '(') {\n                level++;\n                if (level > max_level) {\n                    max_level = level;\n                }\n            } else if (s[i] == ')') {\n                level--;\n            }\n        } else {\n            if (in_word) {\n                ret.data[idx++] = max_level;\n                in_word = false;\n            }\n        }\n    }\n    if (in_word) {\n        ret.data[idx++] = max_level;\n    }\n    ret.len = len;\n    return ret;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1119>:\nendbr64\npush   %rbp\nmov    %rsp,%rbp\npush   %r13\npush   %r12\nsub    $0x50,%rsp\nmov    %rdi,-0x58(%rbp)\ncmpq   $0x0,-0x58(%rbp)\njne    1145\nmov    $0x0,%r12d\nmov    $0x0,%r13d\njmp    12ef\nmovq   $0x0,-0x38(%rbp)\nmovb   $0x0,-0x41(%rbp)\nmovq   $0x0,-0x30(%rbp)\njmp    118c\nmov    -0x58(%rbp),%rdx\nmov    -0x30(%rbp),%rax\nadd    %rdx,%rax\nmovzbl (%rax),%eax\ncmp    $0x20,%al\nje     1183\nmovzbl -0x41(%rbp),%eax\nxor    $0x1,%eax\ntest   %al,%al\nje     1187\naddq   $0x1,-0x38(%rbp)\nmovb   $0x1,-0x41(%rbp)\njmp    1187\nmovb   $0x0,-0x41(%rbp)\naddq   $0x1,-0x30(%rbp)\nmov    -0x58(%rbp),%rdx\nmov    -0x30(%rbp),%rax\nadd    %rdx,%rax\nmovzbl (%rax),%eax\ntest   %al,%al\njne    115b\ncmpq   $0x0,-0x38(%rbp)\njne    11b6\nmov    $0x0,%r12d\nmov    $0x0,%r13d\njmp    12ef\nmov    -0x38(%rbp),%rax\nshl    $0x3,%rax\nmov    %rax,%rdi\ncall   1050 <malloc@plt>\nmov    %rax,-0x18(%rbp)\ncmpq   $0x0,-0x18(%rbp)\njne    11e2\nmov    $0x0,%r12d\nmov    $0x0,%r13d\njmp    12ef\nmovq   $0x0,-0x28(%rbp)\nmovl   $0x0,-0x40(%rbp)\nmovl   $0x0,-0x3c(%rbp)\nmovb   $0x0,-0x41(%rbp)\nmovq   $0x0,-0x20(%rbp)\njmp    12a8\nmov    -0x58(%rbp),%rdx\nmov    -0x20(%rbp),%rax\nadd    %rdx,%rax\nmovzbl (%rax),%eax\ncmp    $0x20,%al\nje     1276\nmovzbl -0x41(%rbp),%eax\nxor    $0x1,%eax\ntest   %al,%al\nje     1238\nmovb   $0x1,-0x41(%rbp)\nmovl   $0x0,-0x40(%rbp)\nmovl   $0x0,-0x3c(%rbp)\nmov    -0x58(%rbp),%rdx\nmov    -0x20(%rbp),%rax\nadd    %rdx,%rax\nmovzbl (%rax),%eax\ncmp    $0x28,%al\njne    125e\naddl   $0x1,-0x40(%rbp)\nmov    -0x40(%rbp),%eax\ncmp    -0x3c(%rbp),%eax\njle    12a3\nmov    -0x40(%rbp),%eax\nmov    %eax,-0x3c(%rbp)\njmp    12a3\nmov    -0x58(%rbp),%rdx\nmov    -0x20(%rbp),%rax\nadd    %rdx,%rax\nmovzbl (%rax),%eax\ncmp    $0x29,%al\njne    12a3\nsubl   $0x1,-0x40(%rbp)\njmp    12a3\ncmpb   $0x0,-0x41(%rbp)\nje     12a3\nmov    -0x28(%rbp),%rax\nlea    0x1(%rax),%rdx\nmov    %rdx,-0x28(%rbp)\nlea    0x0(,%rax,8),%rdx\nmov    -0x18(%rbp),%rax\nadd    %rax,%rdx\nmov    -0x3c(%rbp),%eax\ncltq\nmov    %rax,(%rdx)\nmovb   $0x0,-0x41(%rbp)\naddq   $0x1,-0x20(%rbp)\nmov    -0x58(%rbp),%rdx\nmov    -0x20(%rbp),%rax\nadd    %rdx,%rax\nmovzbl (%rax),%eax\ntest   %al,%al\njne    1209\ncmpb   $0x0,-0x41(%rbp)\nje     12e7\nmov    -0x28(%rbp),%rax\nlea    0x1(%rax),%rdx\nmov    %rdx,-0x28(%rbp)\nlea    0x0(,%rax,8),%rdx\nmov    -0x18(%rbp),%rax\nadd    %rax,%rdx\nmov    -0x3c(%rbp),%eax\ncltq\nmov    %rax,(%rdx)\nmov    -0x18(%rbp),%r12\nmov    -0x38(%rbp),%r13\nmov    %r12,%rax\nmov    %r13,%rdx\nadd    $0x50,%rsp\npop    %r12\npop    %r13\npop    %rbp\nret\n# What is the source code?\n",
+  "input_tokens": 1662,
+  "output_tokens": 508,
+  "latency_s": 4.52,
+  "wall_seconds": 4.520734403049573,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+  "job_id": "e2d12b3812b16965eda45459ccf73aba3948a8d43bd094a7d8691b5d13e7bdb4",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796102155,
+ "source_sha256": "35e277c348d7413d97a147926ea24426187ad31b2f72ff1de2b1828edf160bf3",
+ "output_sha256": "b56646432b5a3d0e08ab33df36aec3b675c1f7cc6380e9169e797e877c0e5ae1"
+}

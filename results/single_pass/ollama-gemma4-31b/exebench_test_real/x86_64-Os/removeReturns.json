@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "removeReturns",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n00000000000010f9 <sub_10f9>:\n    10f9:\tf3 0f 1e fa          \tendbr64\n    10fd:\t31 d2                \txor    %edx,%edx\n    10ff:\t31 c0                \txor    %eax,%eax\n    1101:\t8a 0c 16             \tmov    (%rsi,%rdx,1),%cl\n    1104:\t80 f9 0d             \tcmp    $0xd,%cl\n    1107:\t75 05                \tjne    110e\n    1109:\t48 ff c2             \tinc    %rdx\n    110c:\teb f3                \tjmp    1101\n    110e:\t4c 63 c0             \tmovslq %eax,%r8\n    1111:\t42 88 0c 07          \tmov    %cl,(%rdi,%r8,1)\n    1115:\t84 c9                \ttest   %cl,%cl\n    1117:\t74 04                \tje     111d\n    1119:\tff c0                \tinc    %eax\n    111b:\teb ec                \tjmp    1109\n    111d:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nvoid strip_carriage_returns(char *dst, const char *src) {\n    size_t src_idx = 0;\n    size_t dst_idx = 0;\n\n    while (1) {\n        char c = src[src_idx];\n        if (c == '\\r') {\n            src_idx++;\n        } else {\n            dst[dst_idx] = c;\n            if (c == '\\0') {\n                break;\n            }\n            dst_idx++;\n            src_idx++;\n        }\n    }\n}",
+   "latency_s": 32.34,
+   "input_tokens": 664,
+   "output_tokens": 1712,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 32.34,
+ "input_tokens": 664,
+ "output_tokens": 1712,
+ "finished_at": 1794882233
+}

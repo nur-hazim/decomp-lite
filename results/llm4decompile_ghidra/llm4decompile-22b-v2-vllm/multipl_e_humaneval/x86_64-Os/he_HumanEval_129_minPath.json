@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_129_minPath",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.65,
+ "input_tokens": 890,
+ "output_tokens": 357,
+ "worker_job_id": "5ebd396e35136782292b54f54466e12a5ec1870669161d870c1c2a62a4e6ccce",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_129_minPath",
+ "input_binary_sha256": "c197d157c03c6746b85257cb23055ca6e9d5b369fed3b3f2b2058cdfd4ac0fa6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "double * FUN_00101139(long ** in, int size, long nb)\n{\n int i, j, k, l, m;\n int coord[2];\n double * out;\n int deltas[4][2] = { {-1, 0}, {1, 0}, {0, -1}, {0, 1} };\n\n\n coord[0] = -1;\n coord[1] = -1;\n for (i = 0; i < size; i++)\n  for (j = 0; j < size; j++)\n   if (in[i][j] == 1) {\n    coord[0] = i;\n    coord[1] = j;\n    break;\n   }\n\n\n double min = -1;\n for (k = 0; k < 4; k++) {\n  i = coord[0] + deltas[k][0];\n  j = coord[1] + deltas[k][1];\n  if (i >= 0 && i < size && j >= 0 && j < size)\n   if (min == -1 || min > in[i][j])\n    min = in[i][j];\n }\n\n\n out = malloc(nb * sizeof(double));\n if (out == NULL)\n  return NULL;\n for (l = 0; l < nb; l++)\n  out[l] = (l % 2 == 0) ? 1 : min;\n\n return out;\n}\n",
+  "raw_text": " double * FUN_00101139(long ** in, int size, long nb)\n{\n int i, j, k, l, m;\n int coord[2];\n double * out;\n int deltas[4][2] = { {-1, 0}, {1, 0}, {0, -1}, {0, 1} };\n\n\n coord[0] = -1;\n coord[1] = -1;\n for (i = 0; i < size; i++)\n  for (j = 0; j < size; j++)\n   if (in[i][j] == 1) {\n    coord[0] = i;\n    coord[1] = j;\n    break;\n   }\n\n\n double min = -1;\n for (k = 0; k < 4; k++) {\n  i = coord[0] + deltas[k][0];\n  j = coord[1] + deltas[k][1];\n  if (i >= 0 && i < size && j >= 0 && j < size)\n   if (min == -1 || min > in[i][j])\n    min = in[i][j];\n }\n\n\n out = malloc(nb * sizeof(double));\n if (out == NULL)\n  return NULL;\n for (l = 0; l < nb; l++)\n  out[l] = (l % 2 == 0) ? 1 : min;\n\n return out;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_00101139(long param_1,int param_2,long param_3)\n\n{\n  long lVar1;\n  int iVar2;\n  int iVar3;\n  void *pvVar4;\n  int iVar5;\n  long lVar6;\n  ulong uVar7;\n  long lVar8;\n  int iVar9;\n  long in_FS_OFFSET;\n  int local_40 [8];\n  long local_20;\n  \n  local_20 = *(long *)(in_FS_OFFSET + 0x28);\n  lVar8 = 0;\n  do {\n    iVar2 = (int)lVar8;\n    if (param_2 <= iVar2) {\n      iVar9 = -1;\n      iVar2 = -1;\nLAB_0010118d:\n      lVar8 = -1;\n      local_40[0] = -1;\n      local_40[1] = 1;\n      local_40[6] = -1;\n      local_40[7] = 1;\n      local_40[2] = 0;\n      local_40[3] = 0;\n      local_40[4] = 0;\n      local_40[5] = 0;\n      lVar6 = 0;\n      do {\n        iVar5 = iVar2 + *(int *)((long)local_40 + lVar6);\n        if ((((-1 < iVar5) && (iVar5 < param_2)) &&\n            (iVar3 = *(int *)((long)local_40 + lVar6 + 0x10) + iVar9, -1 < iVar3)) &&\n           ((iVar3 < param_2 &&\n            ((lVar1 = *(long *)(*(long *)(param_1 + (long)iVar5 * 0x10) + (long)iVar3 * 8),\n             lVar8 == -1 || (lVar1 < lVar8)))))) {\n          lVar8 = lVar1;\n        }\n        lVar6 = lVar6 + 4;\n      } while (lVar6 != 0x10);\n      pvVar4 = malloc(param_3 * 8);\n      if (pvVar4 != (void *)0x0) {\n        for (uVar7 = 0; (long)uVar7 < param_3; uVar7 = uVar7 + 1) {\n          lVar6 = 1;\n          if ((uVar7 & 1) != 0) {\n            lVar6 = lVar8;\n          }\n          *(long *)((long)pvVar4 + uVar7 * 8) = lVar6;\n        }\n      }\n      if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n        __stack_chk_fail();\n      }\n      return;\n    }\n    lVar6 = 0;\n    do {\n      if (*(long *)(*(long *)(param_1 + lVar8 * 0x10) + lVar6 * 8) == 1) {\n        iVar9 = (int)lVar6;\n        goto LAB_0010118d;\n      }\n      lVar6 = lVar6 + 1;\n    } while ((int)lVar6 < param_2);\n    lVar8 = lVar8 + 1;\n  } while( true );\n}\n# What is the source code?\n",
+  "input_tokens": 890,
+  "output_tokens": 357,
+  "latency_s": 6.65,
+  "wall_seconds": 6.64845127298031,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_129_minPath",
+  "job_id": "5ebd396e35136782292b54f54466e12a5ec1870669161d870c1c2a62a4e6ccce",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074491,
+ "source_sha256": "e55c1eadb5704e49e86d411edbfaf22a2fc1e19ea3757fa68055f4aa3780d889",
+ "output_sha256": "ee8735d3b6713af1ce52c47dac63a08b98e8f0ded2148d3c05c39bb27cc86445"
+}

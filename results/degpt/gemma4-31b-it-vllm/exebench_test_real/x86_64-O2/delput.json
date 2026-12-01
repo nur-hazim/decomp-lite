@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "delput",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 8.37,
+ "input_tokens": 853,
+ "output_tokens": 364,
+ "worker_job_id": "8f70c3e66b9637b0a90c848052a059ad38c87dd7f28f2bee0366cc11ae8283fc",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001680",
+ "input_binary_sha256": "f4f1ddef87859e8b381a8cec97456b917b2011dc326245a5bfc07f135a1b6b6c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void write_to_circular_buffer(undefined4 value, long buffer, int *buffer_control)\n{\n  // Retrieve current write index from the pointer\n  int write_index = *buffer_control;\n\n  // Store the value at the calculated offset in the buffer\n  *(undefined4 *)(buffer + (long)write_index * 4) = value;\n\n  // Increment the index for the next operation\n  write_index++;\n\n  // Check if index has reached or exceeded the buffer capacity (stored at param_3[2])\n  if (buffer_control[2] <= write_index) {\n    // Wrap the index back to the start (circular buffer logic)\n    write_index -= buffer_control[2];\n  }\n\n  // Update the stored index value\n  *buffer_control = write_index;\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_00101100(undefined4 param_1,long param_2,int *param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  \\n  iVar2 = *param_3;\\n  iVar1 = param_3[2];\\n  *(undefined4 *)(param_2 + (long)iVar2 * 4) = param_1;\\n  iVar2 = iVar2 + 1;\\n  if (iVar1 <= iVar2) {\\n    iVar2 = iVar2 - iVar1;\\n  }\\n  *param_3 = iVar2;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_00101100(undefined4 param_1,long param_2,int *param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  \\n  iVar2 = *param_3;\\n  iVar1 = param_3[2];\\n  *(undefined4 *)(param_2 + (long)iVar2 * 4) = param_1;\\n  iVar2 = iVar2 + 1;\\n  if (iVar1 <= iVar2) {\\n    iVar2 = iVar2 - iVar1;\\n  }\\n  *param_3 = iVar2;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_00101100(undefined4 param_1, long param_2, int *param_3)\\n{\\n  int index = *param_3;\\n  *(undefined4 *)(param_2 + (long)index * 4) = param_1;\\n  index++;\\n  if (param_3[2] <= index) {\\n    index -= param_3[2];\\n  }\\n  *param_3 = index;\\n}\",\n      \"advisor_response\": \"void FUN_00101100(undefined4 param_1, long param_2, int *param_3)\\n{\\n  int index = *param_3;\\n  *(undefined4 *)(param_2 + (long)index * 4) = param_1;\\n  index++;\\n  if (param_3[2] <= index) {\\n    index -= param_3[2];\\n  }\\n  *param_3 = index;\\n}\",\n      \"operator\": \"void FUN_00101100(undefined4 param_1, long param_2, int *param_3)\\n{\\n  int index = *param_3;\\n  *(undefined4 *)(param_2 + (long)index * 4) = param_1;\\n  index++;\\n  if (param_3[2] <= index) {\\n    index -= param_3[2];\\n  }\\n  *param_3 = index;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_00101100(undefined4 param_1, long param_2, int *param_3)\\n{\\n  int index = *param_3;\\n  *(undefined4 *)(param_2 + (long)index * 4) = param_1;\\n  index++;\\n  if (param_3[2] <= index) {\\n    index -= param_3[2];\\n  }\\n  *param_3 = index;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_00101100(undefined4 param_1, long param_2, int *param_3)\\n{\\n  int index = *param_3;\\n  *(undefined4 *)(param_2 + (long)index * 4) = param_1;\\n  index++;\\n  if (param_3[2] <= index) {\\n    index -= param_3[2];\\n  }\\n  *param_3 = index;\\n}\",\n      \"advisor\": \"\\nvoid FUN_00101100(undefined4 param_1, long param_2, int *param_3)\\n{\\n  // Retrieve current write index from the pointer\\n  int index = *param_3;\\n\\n  // Store the value at the calculated offset in the buffer\\n  *(undefined4 *)(param_2 + (long)index * 4) = param_1;\\n\\n  // Increment the index for the next operation\\n  index++;\\n\\n  // Check if index has reached or exceeded the buffer capacity (stored at param_3[2])\\n  if (param_3[2] <= index) {\\n    // Wrap the index back to the start (circular buffer logic)\\n    index -= param_3[2];\\n  }\\n\\n  // Update the stored index value\\n  *param_3 = index;\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_00101100(undefined4 param_1, long param_2, int *param_3)\\n{\\n  // Retrieve current write index from the pointer\\n  int index = *param_3;\\n\\n  // Store the value at the calculated offset in the buffer\\n  *(undefined4 *)(param_2 + (long)index * 4) = param_1;\\n\\n  // Increment the index for the next operation\\n  index++;\\n\\n  // Check if index has reached or exceeded the buffer capacity (stored at param_3[2])\\n  if (param_3[2] <= index) {\\n    // Wrap the index back to the start (circular buffer logic)\\n    index -= param_3[2];\\n  }\\n\\n  // Update the stored index value\\n  *param_3 = index;\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_00101100(undefined4 param_1, long param_2, int *param_3)\\n{\\n  // Retrieve current write index from the pointer\\n  int index = *param_3;\\n\\n  // Store the value at the calculated offset in the buffer\\n  *(undefined4 *)(param_2 + (long)index * 4) = param_1;\\n\\n  // Increment the index for the next operation\\n  index++;\\n\\n  // Check if index has reached or exceeded the buffer capacity (stored at param_3[2])\\n  if (param_3[2] <= index) {\\n    // Wrap the index back to the start (circular buffer logic)\\n    index -= param_3[2];\\n  }\\n\\n  // Update the stored index value\\n  *param_3 = index;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_00101100(undefined4 param_1, long param_2, int *param_3)\\n{\\n  // Retrieve current write index from the pointer\\n  int index = *param_3;\\n\\n  // Store the value at the calculated offset in the buffer\\n  *(undefined4 *)(param_2 + (long)index * 4) = param_1;\\n\\n  // Increment the index for the next operation\\n  index++;\\n\\n  // Check if index has reached or exceeded the buffer capacity (stored at param_3[2])\\n  if (param_3[2] <= index) {\\n    // Wrap the index back to the start (circular buffer logic)\\n    index -= param_3[2];\\n  }\\n\\n  // Update the stored index value\\n  *param_3 = index;\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_00101100(undefined4 param_1, long param_2, int *param_3)\\n{\\n  // Retrieve current write index from the pointer\\n  int index = *param_3;\\n\\n  // Store the value at the calculated offset in the buffer\\n  *(undefined4 *)(param_2 + (long)index * 4) = param_1;\\n\\n  // Increment the index for the next operation\\n  index++;\\n\\n  // Check if index has reached or exceeded the buffer capacity (stored at param_3[2])\\n  if (param_3[2] <= index) {\\n    // Wrap the index back to the start (circular buffer logic)\\n    index -= param_3[2];\\n  }\\n\\n  // Update the stored index value\\n  *param_3 = index;\\n}\\n\",\n      \"advisor\": \"\\nvoid write_to_circular_buffer(undefined4 value, long buffer, int *buffer_control)\\n{\\n  // Retrieve current write index from the pointer\\n  int write_index = *buffer_control;\\n\\n  // Store the value at the calculated offset in the buffer\\n  *(undefined4 *)(buffer + (long)write_index * 4) = value;\\n\\n  // Increment the index for the next operation\\n  write_index++;\\n\\n  // Check if index has reached or exceeded the buffer capacity (stored at param_3[2])\\n  if (buffer_control[2] <= write_index) {\\n    // Wrap the index back to the start (circular buffer logic)\\n    write_index -= buffer_control[2];\\n  }\\n\\n  // Update the stored index value\\n  *buffer_control = write_index;\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_00101100\\\": \\\"write_to_circular_buffer\\\", \\\"param_1\\\": \\\"value\\\", \\\"param_2\\\": \\\"buffer\\\", \\\"param_3\\\": \\\"buffer_control\\\", \\\"index\\\": \\\"write_index\\\"}\",\n      \"operator\": \"\\nvoid write_to_circular_buffer(undefined4 value, long buffer, int *buffer_control)\\n{\\n  // Retrieve current write index from the pointer\\n  int write_index = *buffer_control;\\n\\n  // Store the value at the calculated offset in the buffer\\n  *(undefined4 *)(buffer + (long)write_index * 4) = value;\\n\\n  // Increment the index for the next operation\\n  write_index++;\\n\\n  // Check if index has reached or exceeded the buffer capacity (stored at param_3[2])\\n  if (buffer_control[2] <= write_index) {\\n    // Wrap the index back to the start (circular buffer logic)\\n    write_index -= buffer_control[2];\\n  }\\n\\n  // Update the stored index value\\n  *buffer_control = write_index;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid write_to_circular_buffer(undefined4 value, long buffer, int *buffer_control)\\n{\\n  // Retrieve current write index from the pointer\\n  int write_index = *buffer_control;\\n\\n  // Store the value at the calculated offset in the buffer\\n  *(undefined4 *)(buffer + (long)write_index * 4) = value;\\n\\n  // Increment the index for the next operation\\n  write_index++;\\n\\n  // Check if index has reached or exceeded the buffer capacity (stored at param_3[2])\\n  if (buffer_control[2] <= write_index) {\\n    // Wrap the index back to the start (circular buffer logic)\\n    write_index -= buffer_control[2];\\n  }\\n\\n  // Update the stored index value\\n  *buffer_control = write_index;\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid write_to_circular_buffer(undefined4 value, long buffer, int *buffer_control)\\n{\\n  // Retrieve current write index from the pointer\\n  int write_index = *buffer_control;\\n\\n  // Store the value at the calculated offset in the buffer\\n  *(undefined4 *)(buffer + (long)write_index * 4) = value;\\n\\n  // Increment the index for the next operation\\n  write_index++;\\n\\n  // Check if index has reached or exceeded the buffer capacity (stored at param_3[2])\\n  if (buffer_control[2] <= write_index) {\\n    // Wrap the index back to the start (circular buffer logic)\\n    write_index -= buffer_control[2];\\n  }\\n\\n  // Update the stored index value\\n  *buffer_control = write_index;\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_00101100(undefined4 param_1,long param_2,int *param_3)\n\n{\n  int iVar1;\n  int iVar2;\n  \n  iVar2 = *param_3;\n  iVar1 = param_3[2];\n  *(undefined4 *)(param_2 + (long)iVar2 * 4) = param_1;\n  iVar2 = iVar2 + 1;\n  if (iVar1 <= iVar2) {\n    iVar2 = iVar2 - iVar1;\n  }\n  *param_3 = iVar2;\n  return;\n}\n\n",
+  "input_tokens": 853,
+  "output_tokens": 364,
+  "latency_s": 8.37,
+  "wall_seconds": 8.370751324109733,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 8.37,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001680",
+  "job_id": "8f70c3e66b9637b0a90c848052a059ad38c87dd7f28f2bee0366cc11ae8283fc",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795568451,
+ "source_sha256": "0dd3f4f4fa2f1115afd289e0e6b1ef7734f1b6266f294fd65b06ed01b9bca449",
+ "output_sha256": "daf107416ea2e6afad3e0d35393d934ab8c2413166523c373c228eb0e49e563a"
+}

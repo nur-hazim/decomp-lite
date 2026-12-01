@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "lib3ds_vector_max",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 8.48,
+ "input_tokens": 870,
+ "output_tokens": 374,
+ "worker_job_id": "66bff6ba857e130a9adf6624b42427d63d81570076959cd91ca4b2f3604d3b62",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001242",
+ "input_binary_sha256": "c39a9db11179621513106f5d0c0846342446474b39cd630ecd1a0c45f3252317",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void elementwise_max(long dest_array, long src_array)\n{\n  // Iterate through two float arrays of 3 elements each (0xc bytes total)\n  for (long offset = 0; offset != 0xc; offset += 4) {\n    // Load float value from the second array (source)\n    float src_val = *(float *)(src_array + offset);\n    \n    // Compare source value with the value in the first array (destination)\n    if (*(float *)(dest_array + offset) < src_val) {\n      // Update destination with the larger value (Element-wise Maximum)\n      *(float *)(dest_array + offset) = src_val;\n    }\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(long param_1,long param_2)\\n\\n{\\n  float fVar1;\\n  long lVar2;\\n  \\n  lVar2 = 0;\\n  do {\\n    fVar1 = *(float *)(param_2 + lVar2);\\n    if (*(float *)(param_1 + lVar2) <= fVar1 && fVar1 != *(float *)(param_1 + lVar2)) {\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n    lVar2 = lVar2 + 4;\\n  } while (lVar2 != 0xc);\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(long param_1,long param_2)\\n\\n{\\n  float fVar1;\\n  long lVar2;\\n  \\n  lVar2 = 0;\\n  do {\\n    fVar1 = *(float *)(param_2 + lVar2);\\n    if (*(float *)(param_1 + lVar2) <= fVar1 && fVar1 != *(float *)(param_1 + lVar2)) {\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n    lVar2 = lVar2 + 4;\\n  } while (lVar2 != 0xc);\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(long param_1, long param_2)\\n{\\n  for (long lVar2 = 0; lVar2 != 0xc; lVar2 += 4) {\\n    float fVar1 = *(float *)(param_2 + lVar2);\\n    if (*(float *)(param_1 + lVar2) < fVar1) {\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n  }\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(long param_1, long param_2)\\n{\\n  for (long lVar2 = 0; lVar2 != 0xc; lVar2 += 4) {\\n    float fVar1 = *(float *)(param_2 + lVar2);\\n    if (*(float *)(param_1 + lVar2) < fVar1) {\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n  }\\n}\",\n      \"operator\": \"void FUN_001010f9(long param_1, long param_2)\\n{\\n  for (long lVar2 = 0; lVar2 != 0xc; lVar2 += 4) {\\n    float fVar1 = *(float *)(param_2 + lVar2);\\n    if (*(float *)(param_1 + lVar2) < fVar1) {\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(long param_1, long param_2)\\n{\\n  for (long lVar2 = 0; lVar2 != 0xc; lVar2 += 4) {\\n    float fVar1 = *(float *)(param_2 + lVar2);\\n    if (*(float *)(param_1 + lVar2) < fVar1) {\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(long param_1, long param_2)\\n{\\n  for (long lVar2 = 0; lVar2 != 0xc; lVar2 += 4) {\\n    float fVar1 = *(float *)(param_2 + lVar2);\\n    if (*(float *)(param_1 + lVar2) < fVar1) {\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n  }\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(long param_1, long param_2)\\n{\\n  // Iterate through two float arrays of 3 elements each (0xc bytes total)\\n  for (long lVar2 = 0; lVar2 != 0xc; lVar2 += 4) {\\n    // Load float value from the second array (source)\\n    float fVar1 = *(float *)(param_2 + lVar2);\\n    \\n    // Compare source value with the value in the first array (destination)\\n    if (*(float *)(param_1 + lVar2) < fVar1) {\\n      // Update destination with the larger value (Element-wise Maximum)\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(long param_1, long param_2)\\n{\\n  // Iterate through two float arrays of 3 elements each (0xc bytes total)\\n  for (long lVar2 = 0; lVar2 != 0xc; lVar2 += 4) {\\n    // Load float value from the second array (source)\\n    float fVar1 = *(float *)(param_2 + lVar2);\\n    \\n    // Compare source value with the value in the first array (destination)\\n    if (*(float *)(param_1 + lVar2) < fVar1) {\\n      // Update destination with the larger value (Element-wise Maximum)\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n  }\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(long param_1, long param_2)\\n{\\n  // Iterate through two float arrays of 3 elements each (0xc bytes total)\\n  for (long lVar2 = 0; lVar2 != 0xc; lVar2 += 4) {\\n    // Load float value from the second array (source)\\n    float fVar1 = *(float *)(param_2 + lVar2);\\n    \\n    // Compare source value with the value in the first array (destination)\\n    if (*(float *)(param_1 + lVar2) < fVar1) {\\n      // Update destination with the larger value (Element-wise Maximum)\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(long param_1, long param_2)\\n{\\n  // Iterate through two float arrays of 3 elements each (0xc bytes total)\\n  for (long lVar2 = 0; lVar2 != 0xc; lVar2 += 4) {\\n    // Load float value from the second array (source)\\n    float fVar1 = *(float *)(param_2 + lVar2);\\n    \\n    // Compare source value with the value in the first array (destination)\\n    if (*(float *)(param_1 + lVar2) < fVar1) {\\n      // Update destination with the larger value (Element-wise Maximum)\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(long param_1, long param_2)\\n{\\n  // Iterate through two float arrays of 3 elements each (0xc bytes total)\\n  for (long lVar2 = 0; lVar2 != 0xc; lVar2 += 4) {\\n    // Load float value from the second array (source)\\n    float fVar1 = *(float *)(param_2 + lVar2);\\n    \\n    // Compare source value with the value in the first array (destination)\\n    if (*(float *)(param_1 + lVar2) < fVar1) {\\n      // Update destination with the larger value (Element-wise Maximum)\\n      *(float *)(param_1 + lVar2) = fVar1;\\n    }\\n  }\\n}\\n\",\n      \"advisor\": \"\\nvoid elementwise_max(long dest_array, long src_array)\\n{\\n  // Iterate through two float arrays of 3 elements each (0xc bytes total)\\n  for (long offset = 0; offset != 0xc; offset += 4) {\\n    // Load float value from the second array (source)\\n    float src_val = *(float *)(src_array + offset);\\n    \\n    // Compare source value with the value in the first array (destination)\\n    if (*(float *)(dest_array + offset) < src_val) {\\n      // Update destination with the larger value (Element-wise Maximum)\\n      *(float *)(dest_array + offset) = src_val;\\n    }\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"elementwise_max\\\", \\\"param_1\\\": \\\"dest_array\\\", \\\"param_2\\\": \\\"src_array\\\", \\\"lVar2\\\": \\\"offset\\\", \\\"fVar1\\\": \\\"src_val\\\"}\",\n      \"operator\": \"\\nvoid elementwise_max(long dest_array, long src_array)\\n{\\n  // Iterate through two float arrays of 3 elements each (0xc bytes total)\\n  for (long offset = 0; offset != 0xc; offset += 4) {\\n    // Load float value from the second array (source)\\n    float src_val = *(float *)(src_array + offset);\\n    \\n    // Compare source value with the value in the first array (destination)\\n    if (*(float *)(dest_array + offset) < src_val) {\\n      // Update destination with the larger value (Element-wise Maximum)\\n      *(float *)(dest_array + offset) = src_val;\\n    }\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid elementwise_max(long dest_array, long src_array)\\n{\\n  // Iterate through two float arrays of 3 elements each (0xc bytes total)\\n  for (long offset = 0; offset != 0xc; offset += 4) {\\n    // Load float value from the second array (source)\\n    float src_val = *(float *)(src_array + offset);\\n    \\n    // Compare source value with the value in the first array (destination)\\n    if (*(float *)(dest_array + offset) < src_val) {\\n      // Update destination with the larger value (Element-wise Maximum)\\n      *(float *)(dest_array + offset) = src_val;\\n    }\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid elementwise_max(long dest_array, long src_array)\\n{\\n  // Iterate through two float arrays of 3 elements each (0xc bytes total)\\n  for (long offset = 0; offset != 0xc; offset += 4) {\\n    // Load float value from the second array (source)\\n    float src_val = *(float *)(src_array + offset);\\n    \\n    // Compare source value with the value in the first array (destination)\\n    if (*(float *)(dest_array + offset) < src_val) {\\n      // Update destination with the larger value (Element-wise Maximum)\\n      *(float *)(dest_array + offset) = src_val;\\n    }\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1,long param_2)\n\n{\n  float fVar1;\n  long lVar2;\n  \n  lVar2 = 0;\n  do {\n    fVar1 = *(float *)(param_2 + lVar2);\n    if (*(float *)(param_1 + lVar2) <= fVar1 && fVar1 != *(float *)(param_1 + lVar2)) {\n      *(float *)(param_1 + lVar2) = fVar1;\n    }\n    lVar2 = lVar2 + 4;\n  } while (lVar2 != 0xc);\n  return;\n}\n\n",
+  "input_tokens": 870,
+  "output_tokens": 374,
+  "latency_s": 8.48,
+  "wall_seconds": 8.477794975002325,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 8.48,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001242",
+  "job_id": "66bff6ba857e130a9adf6624b42427d63d81570076959cd91ca4b2f3604d3b62",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795625850,
+ "source_sha256": "f42e04c02e68f96b7868c79bf96ee5769a5534ec7ee32f7634bc6deeeb047544",
+ "output_sha256": "c1418fb51966d1267a67d0e8c640863b81de0215dbd028da9ddb9cd406304ed7"
+}

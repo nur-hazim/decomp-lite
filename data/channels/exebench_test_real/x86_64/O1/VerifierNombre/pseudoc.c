@@ -1,0 +1,24 @@
+
+undefined8 FUN_001010f9(char *param_1,int *param_2)
+
+{
+  char cVar1;
+  
+  *param_2 = 0;
+  cVar1 = *param_1;
+  while( true ) {
+    if (cVar1 == '\0') {
+      return 1;
+    }
+    param_1 = param_1 + 1;
+    if (9 < (byte)(cVar1 - 0x30U)) break;
+    *param_2 = cVar1 + -0x30 + *param_2 * 10;
+    cVar1 = *param_1;
+  }
+  if (cVar1 != '-') {
+    return 0;
+  }
+  *param_2 = -*param_2;
+  return 1;
+}
+

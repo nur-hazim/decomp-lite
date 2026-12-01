@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sprint_number_nonlocalized",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 37.91,
+ "input_tokens": 6398,
+ "output_tokens": 1495,
+ "worker_job_id": "37e52f39545342b0fe64bcf3e4cc4195e136cb63d025950e8d23914235d3a272",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000223",
+ "input_binary_sha256": "2916018fb5c3da9fb95285e249501117ec293a94360c48b99bfd5cf885ecf90b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int convert_double_to_string(double value, char *buffer)\n{\n  int pos;\n  int integer_part;\n  int fractional_part;\n  int divisor;\n  int digit;\n  bool has_digits;\n\n  has_digits = false;\n  pos = 0;\n  divisor = 1000000000;\n  integer_part = (int)value;\n\n  if (value < 0.0) {\n    buffer[pos++] = '-'; //fixed\n    if (integer_part < 0) {\n      integer_part = -integer_part;\n    }\n  }\n\n  for (int i = 10; i != 0; i--) {\n    digit = integer_part / divisor; //fixed\n    integer_part = integer_part % divisor;\n    if ((digit != 0) || (has_digits)) {\n      buffer[pos++] = (char)digit + '0'; //fixed\n      has_digits = true;\n    }\n    divisor = divisor / 10;\n  }\n\n  if (!has_digits) {\n    buffer[pos++] = '0'; //fixed\n  }\n\n  divisor = 100000000;\n  fractional_part = (int)((value - (double)((int)value)) * 1000000000.0);\n  if (fractional_part < 0) {\n    fractional_part = -fractional_part;\n  }\n\n  if (fractional_part == 0) {\n    buffer[pos] = '\\0'; //fixed\n  }\n  else {\n    buffer[pos++] = '.'; //fixed\n    for (int i = 9; i != 0; i--) { //fixed\n      digit = fractional_part / divisor; //fixed\n      fractional_part = fractional_part % divisor;\n      buffer[pos++] = (char)digit + '0'; //fixed\n      divisor = divisor / 10;\n    }\n    buffer[pos] = '\\0'; //fixed\n    \n    while (pos > 0 && buffer[pos - 1] == '0') { //fixed\n      buffer[--pos] = '\\0';\n    }\n  }\n  return pos;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_001010f9(double param_1,undefined1 *param_2)\\n\\n{\\n  bool bVar1; //I4\\n  int iVar2; //I4\\n  double dVar3; //I4\\n  int local_24;\\n  int local_20;\\n  int local_1c;\\n  int local_18;\\n  \\n  bVar1 = false;\\n  local_20 = 0;\\n  local_18 = 1000000000;\\n  local_1c = (int)param_1;\\n  dVar3 = (double)local_1c;\\n  iVar2 = local_20; //I4\\n  if (param_1 < 0.0) {\\n    local_20 = 1;\\n    *param_2 = 0x2d; //I2\\n    iVar2 = 1; //I4\\n    if (local_1c < 0) {\\n      local_1c = -local_1c;\\n      iVar2 = local_20; //I4\\n    }\\n  }\\n  local_20 = iVar2; //I4\\n  for (local_24 = 10; local_24 != 0; local_24 = local_24 + -1) {\\n    iVar2 = local_1c / local_18; //I4\\n    local_1c = local_1c % local_18;\\n    if ((iVar2 != 0) || (bVar1)) {\\n      param_2[local_20] = (char)iVar2 + '0';\\n      bVar1 = true;\\n      local_20 = local_20 + 1;\\n    }\\n    local_18 = local_18 / 10;\\n  }\\n  if (!bVar1) {\\n    param_2[local_20] = 0x30; //I2\\n    local_20 = local_20 + 1;\\n  }\\n  local_18 = 100000000;\\n  local_1c = (int)((param_1 - dVar3) * 1000000000.0);\\n  if (local_1c < 0) {\\n    local_1c = -local_1c;\\n  }\\n  if (local_1c == 0) {\\n    param_2[local_20] = 0;\\n  }\\n  else {\\n    param_2[local_20] = 0x2e;\\n    iVar2 = local_20; //Distortion type I4\\n    for (local_24 = 9; local_20 = iVar2 + 1, local_24 != 0; local_24 = local_24 + -1) { //Distortion type I3\\n      iVar2 = local_1c / local_18; //Distortion type I4\\n      local_1c = local_1c % local_18;\\n      param_2[local_20] = (char)iVar2 + '0';\\n      local_18 = local_18 / 10;\\n      iVar2 = local_20; //Distortion type I4\\n    }\\n    param_2[local_20] = 0;\\n    for (local_20 = iVar2; 0 < local_20; local_20 = local_20 + -1) {\\n      if (param_2[local_20] != '0') {\\n        return local_20 + 1;\\n      }\\n      param_2[local_20] = 0;\\n    }\\n  }\\n  return local_20;\\n}\",\n  \"output\": \"Output:\\nint convert_double_to_string(double value, char *buffer)\\n{\\n  int pos;\\n  int integer_part;\\n  int fractional_part;\\n  int divisor;\\n  int digit;\\n  bool has_digits;\\n\\n  has_digits = false;\\n  pos = 0;\\n  divisor = 1000000000;\\n  integer_part = (int)value;\\n\\n  if (value < 0.0) {\\n    buffer[pos++] = '-'; //fixed\\n    if (integer_part < 0) {\\n      integer_part = -integer_part;\\n    }\\n  }\\n\\n  for (int i = 10; i != 0; i--) {\\n    digit = integer_part / divisor; //fixed\\n    integer_part = integer_part % divisor;\\n    if ((digit != 0) || (has_digits)) {\\n      buffer[pos++] = (char)digit + '0'; //fixed\\n      has_digits = true;\\n    }\\n    divisor = divisor / 10;\\n  }\\n\\n  if (!has_digits) {\\n    buffer[pos++] = '0'; //fixed\\n  }\\n\\n  divisor = 100000000;\\n  fractional_part = (int)((value - (double)((int)value)) * 1000000000.0);\\n  if (fractional_part < 0) {\\n    fractional_part = -fractional_part;\\n  }\\n\\n  if (fractional_part == 0) {\\n    buffer[pos] = '\\\\0'; //fixed\\n  }\\n  else {\\n    buffer[pos++] = '.'; //fixed\\n    for (int i = 9; i != 0; i--) { //fixed\\n      digit = fractional_part / divisor; //fixed\\n      fractional_part = fractional_part % divisor;\\n      buffer[pos++] = (char)digit + '0'; //fixed\\n      divisor = divisor / 10;\\n    }\\n    buffer[pos] = '\\\\0'; //fixed\\n    \\n    while (pos > 0 && buffer[pos - 1] == '0') { //fixed\\n      buffer[--pos] = '\\\\0';\\n    }\\n  }\\n  return pos;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 6398,\n    \"completion_tokens\": 1495,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_001010f9(double param_1,undefined1 *param_2)\n\n{\n  bool bVar1;\n  int iVar2;\n  double dVar3;\n  int local_24;\n  int local_20;\n  int local_1c;\n  int local_18;\n  \n  bVar1 = false;\n  local_20 = 0;\n  local_18 = 1000000000;\n  local_1c = (int)param_1;\n  dVar3 = (double)local_1c;\n  iVar2 = local_20;\n  if (param_1 < 0.0) {\n    local_20 = 1;\n    *param_2 = 0x2d;\n    iVar2 = 1;\n    if (local_1c < 0) {\n      local_1c = -local_1c;\n      iVar2 = local_20;\n    }\n  }\n  local_20 = iVar2;\n  for (local_24 = 10; local_24 != 0; local_24 = local_24 + -1) {\n    iVar2 = local_1c / local_18;\n    local_1c = local_1c % local_18;\n    if ((iVar2 != 0) || (bVar1)) {\n      param_2[local_20] = (char)iVar2 + '0';\n      bVar1 = true;\n      local_20 = local_20 + 1;\n    }\n    local_18 = local_18 / 10;\n  }\n  if (!bVar1) {\n    param_2[local_20] = 0x30;\n    local_20 = local_20 + 1;\n  }\n  local_18 = 100000000;\n  local_1c = (int)((param_1 - dVar3) * 1000000000.0);\n  if (local_1c < 0) {\n    local_1c = -local_1c;\n  }\n  if (local_1c == 0) {\n    param_2[local_20] = 0;\n  }\n  else {\n    param_2[local_20] = 0x2e;\n    iVar2 = local_20;\n    for (local_24 = 9; local_20 = iVar2 + 1, local_24 != 0; local_24 = local_24 + -1) {\n      iVar2 = local_1c / local_18;\n      local_1c = local_1c % local_18;\n      param_2[local_20] = (char)iVar2 + '0';\n      local_18 = local_18 / 10;\n      iVar2 = local_20;\n    }\n    param_2[local_20] = 0;\n    for (local_20 = iVar2; 0 < local_20; local_20 = local_20 + -1) {\n      if (param_2[local_20] != '0') {\n        return local_20 + 1;\n      }\n      param_2[local_20] = 0;\n    }\n  }\n  return local_20;\n}\n\n",
+  "input_tokens": 6398,
+  "output_tokens": 1495,
+  "latency_s": 37.91,
+  "wall_seconds": 37.91469248099929,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 37.91,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000223",
+  "job_id": "37e52f39545342b0fe64bcf3e4cc4195e136cb63d025950e8d23914235d3a272",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795615161,
+ "source_sha256": "ae041d43ea485c6bba1a74dfa25dc235bfbf2a75cef32189966cccdc52322830",
+ "output_sha256": "b2c1540591700183e8aa302f2eb7881feda9894f550707d806fc8e28bce1f061"
+}

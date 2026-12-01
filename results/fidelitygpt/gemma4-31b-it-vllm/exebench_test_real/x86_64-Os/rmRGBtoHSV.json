@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "rmRGBtoHSV",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 43.1,
+ "input_tokens": 6545,
+ "output_tokens": 1776,
+ "worker_job_id": "fe3a878a460e26a61c24d9121f68133c29f70e03f3d9d445c10c99b0d664ee16",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001751",
+ "input_binary_sha256": "096fda9d18166f042f8364c7df1e8c9193839853746d3f9f63f1accfa145d47d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_normalized_values(float val1, float val2, float val3, float *out_res1, float *out_res2, float *out_res3)\n{\n  double max_val;\n  double min_val;\n  double ratio;\n  double diff_val;\n  double result_val;\n\n  // Determine the maximum value among the three inputs\n  if (val2 < val1) {\n    max_val = (double)val3;\n    if (val3 < val1) {\n      max_val = (double)val1;\n    }\n  }\n  else {\n    max_val = (double)val2;\n    if (val2 <= val3) {\n      max_val = (double)val3;\n    }\n  }\n\n  // Determine the minimum value among the three inputs\n  min_val = (double)val1;\n  if (val2 < min_val) {\n    min_val = (double)val2;\n  }\n  if (val3 < min_val) {\n    min_val = (double)val3;\n  }\n\n  if (max_val == 0.0) {\n    result_val = 0.0;\n    ratio = 0.0;\n  }\n  else {\n    result_val = 0.0;\n    diff_val = max_val - min_val;\n    ratio = diff_val / max_val;\n    if (ratio != 0.0) {\n      // Calculate relative differences based on which value is the maximum\n      if (val1 == (float)max_val) {\n        result_val = ((max_val - (double)val5) / diff_val) - ((max_val - (double)val2) / diff_val);\n      }\n      else {\n        double d1 = (max_val - (double)val1) / diff_val;\n        double d2 = (max_val - (double)val2) / diff_val;\n        double d3 = (max_val - (double)val3) / diff_val;\n        \n        if (val2 == (float)max_val) {\n          result_val = (d1 + 1.0) - d3; // Assuming _DAT_00102000 is 1.0\n        }\n        else if (val3 == (float)max_val) {\n          result_val = (d2 + 1.0) - d1; // Assuming _DAT_00102008 is 1.0\n        }\n      }\n      \n      result_val = 2.0 * result_val; // Assuming DAT_00102010 is 2.0\n      if (result_val < 0.0) {\n        result_val = result_val + 1.0; // Assuming DAT_00102018 is 1.0\n      }\n    }\n  }\n\n  *out_res1 = (float)(result_val / 1.0); // Assuming DAT_00102018 is 1.0\n  *out_res2 = (float)ratio;\n  *out_res3 = (float)max_val;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nvoid FUN_001010f9(float param_1,float param_2,float param_3,float *param_4,float *param_5,\\n                 float *param_6)\\n\\n{\\n  double dVar1;\\n  double dVar2;\\n  double dVar3;\\n  double dVar4; //Distortion type I4\\n  double dVar5; //Distortion type I4\\n  double dVar6; //Distortion type I4\\n  double dVar7;\\n  double dVar8;\\n  double dVar9; //Distortion type I4\\n  undefined4 in_XMM10_Da; //Distortion type I6\\n  undefined4 in_XMM10_Db; //Distortion type I6\\n  \\n  dVar8 = (double)CONCAT44(in_XMM10_Db,in_XMM10_Da); //Distortion type I6\\n  dVar6 = (double)param_1;\\n  dVar4 = (double)param_2;\\n  dVar5 = (double)param_3;\\n  if (param_2 < param_1) {\\n    dVar1 = dVar5;\\n    if (param_3 < param_1) {\\n      dVar1 = dVar6;\\n    }\\n  }\\n  else {\\n    dVar1 = dVar4;\\n    if (param_2 <= param_3) {\\n      dVar1 = dVar5;\\n    }\\n    dVar9 = dVar6;\\n    if (param_1 < param_2) goto LAB_00101137; //Distortion type I3\\n  }\\n  dVar9 = dVar4;\\nLAB_00101137:\\n  if (dVar5 <= dVar9) {\\n    dVar9 = dVar5;\\n  }\\n  if (dVar1 == 0.0) {\\n    dVar3 = 0.0;\\n    dVar2 = 0.0;\\n  }\\n  else {\\n    dVar2 = 0.0;\\n    dVar9 = dVar1 - dVar9;\\n    dVar3 = dVar9 / dVar1;\\n    if (dVar3 != 0.0) {\\n      dVar2 = (dVar1 - dVar4) / dVar9; //Distortion type I4\\n      dVar7 = (dVar1 - dVar5) / dVar9; //Distortion type I4\\n      if (dVar6 == dVar1) { //Distortion type I4\\n        dVar8 = dVar7 - dVar2;\\n      }\\n      else {\\n        dVar9 = (dVar1 - dVar6) / dVar9; //Distortion type I4\\n        if (dVar4 == dVar1) { //Distortion type I4\\n          dVar8 = (dVar9 + _DAT_00102000) - dVar7; //Distortion type I2\\n        }\\n        else if (dVar5 == dVar1) { //Distortion type I4\\n          dVar8 = (dVar2 + _DAT_00102008) - dVar9; //Distortion type I2\\n        }\\n      }\\n      dVar2 = DAT_00102010 * dVar8; //Distortion type I2\\n      if (dVar2 < 0.0) {\\n        dVar2 = dVar2 + DAT_00102018; //Distortion type I2\\n      }\\n    }\\n  }\\n  *param_4 = (float)(dVar2 / DAT_00102018); //Distortion type I2\\n  *param_5 = (float)dVar3;\\n  *param_6 = (float)dVar1;\\n  return; //Distortion type I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid calculate_normalized_values(float val1, float val2, float val3, float *out_res1, float *out_res2, float *out_res3)\\n{\\n  double max_val;\\n  double min_val;\\n  double ratio;\\n  double diff_val;\\n  double result_val;\\n\\n  // Determine the maximum value among the three inputs\\n  if (val2 < val1) {\\n    max_val = (double)val3;\\n    if (val3 < val1) {\\n      max_val = (double)val1;\\n    }\\n  }\\n  else {\\n    max_val = (double)val2;\\n    if (val2 <= val3) {\\n      max_val = (double)val3;\\n    }\\n  }\\n\\n  // Determine the minimum value among the three inputs\\n  min_val = (double)val1;\\n  if (val2 < min_val) {\\n    min_val = (double)val2;\\n  }\\n  if (val3 < min_val) {\\n    min_val = (double)val3;\\n  }\\n\\n  if (max_val == 0.0) {\\n    result_val = 0.0;\\n    ratio = 0.0;\\n  }\\n  else {\\n    result_val = 0.0;\\n    diff_val = max_val - min_val;\\n    ratio = diff_val / max_val;\\n    if (ratio != 0.0) {\\n      // Calculate relative differences based on which value is the maximum\\n      if (val1 == (float)max_val) {\\n        result_val = ((max_val - (double)val5) / diff_val) - ((max_val - (double)val2) / diff_val);\\n      }\\n      else {\\n        double d1 = (max_val - (double)val1) / diff_val;\\n        double d2 = (max_val - (double)val2) / diff_val;\\n        double d3 = (max_val - (double)val3) / diff_val;\\n        \\n        if (val2 == (float)max_val) {\\n          result_val = (d1 + 1.0) - d3; // Assuming _DAT_00102000 is 1.0\\n        }\\n        else if (val3 == (float)max_val) {\\n          result_val = (d2 + 1.0) - d1; // Assuming _DAT_00102008 is 1.0\\n        }\\n      }\\n      \\n      result_val = 2.0 * result_val; // Assuming DAT_00102010 is 2.0\\n      if (result_val < 0.0) {\\n        result_val = result_val + 1.0; // Assuming DAT_00102018 is 1.0\\n      }\\n    }\\n  }\\n\\n  *out_res1 = (float)(result_val / 1.0); // Assuming DAT_00102018 is 1.0\\n  *out_res2 = (float)ratio;\\n  *out_res3 = (float)max_val;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 6545,\n    \"completion_tokens\": 1776,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_001010f9(float param_1,float param_2,float param_3,float *param_4,float *param_5,\n                 float *param_6)\n\n{\n  double dVar1;\n  double dVar2;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  undefined4 in_XMM10_Da;\n  undefined4 in_XMM10_Db;\n  \n  dVar8 = (double)CONCAT44(in_XMM10_Db,in_XMM10_Da);\n  dVar6 = (double)param_1;\n  dVar4 = (double)param_2;\n  dVar5 = (double)param_3;\n  if (param_2 < param_1) {\n    dVar1 = dVar5;\n    if (param_3 < param_1) {\n      dVar1 = dVar6;\n    }\n  }\n  else {\n    dVar1 = dVar4;\n    if (param_2 <= param_3) {\n      dVar1 = dVar5;\n    }\n    dVar9 = dVar6;\n    if (param_1 < param_2) goto LAB_00101137;\n  }\n  dVar9 = dVar4;\nLAB_00101137:\n  if (dVar5 <= dVar9) {\n    dVar9 = dVar5;\n  }\n  if (dVar1 == 0.0) {\n    dVar3 = 0.0;\n    dVar2 = 0.0;\n  }\n  else {\n    dVar2 = 0.0;\n    dVar9 = dVar1 - dVar9;\n    dVar3 = dVar9 / dVar1;\n    if (dVar3 != 0.0) {\n      dVar2 = (dVar1 - dVar4) / dVar9;\n      dVar7 = (dVar1 - dVar5) / dVar9;\n      if (dVar6 == dVar1) {\n        dVar8 = dVar7 - dVar2;\n      }\n      else {\n        dVar9 = (dVar1 - dVar6) / dVar9;\n        if (dVar4 == dVar1) {\n          dVar8 = (dVar9 + _DAT_00102000) - dVar7;\n        }\n        else if (dVar5 == dVar1) {\n          dVar8 = (dVar2 + _DAT_00102008) - dVar9;\n        }\n      }\n      dVar2 = DAT_00102010 * dVar8;\n      if (dVar2 < 0.0) {\n        dVar2 = dVar2 + DAT_00102018;\n      }\n    }\n  }\n  *param_4 = (float)(dVar2 / DAT_00102018);\n  *param_5 = (float)dVar3;\n  *param_6 = (float)dVar1;\n  return;\n}\n\n",
+  "input_tokens": 6545,
+  "output_tokens": 1776,
+  "latency_s": 43.1,
+  "wall_seconds": 43.09702660000039,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 43.1,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001751",
+  "job_id": "fe3a878a460e26a61c24d9121f68133c29f70e03f3d9d445c10c99b0d664ee16",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795614689,
+ "source_sha256": "06603e1427477429269a21177365a4659c95ff1513a27d34adbd452cdda15810",
+ "output_sha256": "f00038e5dee345b265f31c1c75691d0a9be987981579a549c336d545f2e34f2f"
+}

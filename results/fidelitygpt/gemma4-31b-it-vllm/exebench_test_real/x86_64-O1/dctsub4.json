@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "dctsub4",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 12.36,
+ "input_tokens": 1899,
+ "output_tokens": 463,
+ "worker_job_id": "e92c904a08dc4d99a498f8b09b927e487e23106c121b781a2d87701e32f1d96f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001674",
+ "input_binary_sha256": "06f5aa13c055485b5bb1c654e3839c9867d6d8c684dfc95582f8a7aed15d7924",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void rotate_and_scale(int axis, float *vector)\n{\n  float cos_theta = DAT_00102000;\n  float sin_theta = DAT_00102004;\n  float scale_factor = DAT_00102008;\n  float temp;\n\n  if (axis >> 1 == 2) {\n    temp = vector[1];\n    vector[1] = temp * cos_theta + vector[3] * sin_theta;\n    vector[3] = temp * sin_theta - vector[3] * cos_theta;\n  }\n  \n  vector[axis >> 1] *= scale_factor;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(int param_1,long param_2)\\n\\n{\\n  float *pfVar1;\\n  float fVar2;\\n  float fVar3;\\n  float fVar4;\\n  \\n  fVar4 = DAT_00102004; // I2\\n  fVar3 = DAT_00102000; // I2\\n  if (param_1 >> 1 == 2) {\\n    fVar2 = *(float *)(param_2 + 4); // I1\\n    *(float *)(param_2 + 4) = fVar2 * DAT_00102000 + *(float *)(param_2 + 0xc) * DAT_00102004; // I1, I2\\n    *(float *)(param_2 + 0xc) = fVar2 * fVar4 - *(float *)(param_2 + 0xc) * fVar3; // I1\\n  }\\n  pfVar1 = (float *)(param_2 + (long)(param_1 >> 1) * 4); // I1\\n  *pfVar1 = DAT_00102008 * *pfVar1; // I2\\n  return; // I5\\n}\",\n  \"output\": \"Output:\\nvoid rotate_and_scale(int axis, float *vector)\\n{\\n  float cos_theta = DAT_00102000;\\n  float sin_theta = DAT_00102004;\\n  float scale_factor = DAT_00102008;\\n  float temp;\\n\\n  if (axis >> 1 == 2) {\\n    temp = vector[1];\\n    vector[1] = temp * cos_theta + vector[3] * sin_theta;\\n    vector[3] = temp * sin_theta - vector[3] * cos_theta;\\n  }\\n  \\n  vector[axis >> 1] *= scale_factor;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1899,\n    \"completion_tokens\": 463,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(int param_1,long param_2)\n\n{\n  float *pfVar1;\n  float fVar2;\n  float fVar3;\n  float fVar4;\n  \n  fVar4 = DAT_00102004;\n  fVar3 = DAT_00102000;\n  if (param_1 >> 1 == 2) {\n    fVar2 = *(float *)(param_2 + 4);\n    *(float *)(param_2 + 4) = fVar2 * DAT_00102000 + *(float *)(param_2 + 0xc) * DAT_00102004;\n    *(float *)(param_2 + 0xc) = fVar2 * fVar4 - *(float *)(param_2 + 0xc) * fVar3;\n  }\n  pfVar1 = (float *)(param_2 + (long)(param_1 >> 1) * 4);\n  *pfVar1 = DAT_00102008 * *pfVar1;\n  return;\n}\n\n",
+  "input_tokens": 1899,
+  "output_tokens": 463,
+  "latency_s": 12.36,
+  "wall_seconds": 12.360258628148586,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 12.36,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001674",
+  "job_id": "e92c904a08dc4d99a498f8b09b927e487e23106c121b781a2d87701e32f1d96f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795568327,
+ "source_sha256": "b03b9710504ab69c549443af734534e240aab7b4c6305176073498c3cd179341",
+ "output_sha256": "3d6a8ca8aca49fec8534890ec16fa4a88a1e9e799d073cff2c2ef6b53203ae50"
+}

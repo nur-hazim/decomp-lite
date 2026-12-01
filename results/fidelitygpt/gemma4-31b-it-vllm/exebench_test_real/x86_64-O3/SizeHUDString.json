@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "SizeHUDString",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 17.39,
+ "input_tokens": 2050,
+ "output_tokens": 708,
+ "worker_job_id": "17424e4e9e01e375b721961e997ccc02d311ec8c44660fb381b534aab0270697",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000955",
+ "input_binary_sha256": "d3fd326ae9b7532b30a0baf116c06f9c4cb6938059e2fa31310b2fff53033322",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_buffer_sizes(char *input_str, int *max_line_len, int *total_len)\n{\n  char current_char;\n  int current_line_len;\n  int max_len;\n  int total_chars;\n  \n  current_char = *input_str;\n  if (current_char == '\\0') {\n    *max_line_len = 0;\n    *total_len = 8;\n    return; //fixed\n  }\n  current_line_len = 0;\n  max_len = 0;\n  total_chars = 1;\n  do {\n    while (current_char == '\\n') {\n      current_char = *input_str; //fixed\n      input_str++;\n      total_chars++;\n      current_line_len = 0;\n      if (current_char == '\\0') break; //fixed\n    }\n    current_line_len++;\n    if (max_len < current_line_len) {\n      max_len = current_line_len;\n    }\n    current_char = *input_str; //fixed\n    input_str++;\n  } while (current_char != '\\0');\n  \n  *max_line_len = max_len << 3;\n  *total_len = total_chars << 3;\n  return; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(char *param_1,int *param_2,int *param_3)\\n\\n{\\n  char cVar1;\\n  int iVar2;\\n  int iVar3;\\n  int iVar4;\\n  \\n  cVar1 = *param_1;\\n  if (cVar1 == '\\\\0') {\\n    *param_2 = 0;\\n    *param_3 = 8;\\n    return; //Distortion type 5\\n  }\\n  iVar2 = 0;\\n  iVar3 = 0;\\n  iVar4 = 1;\\n  do {\\n    while (cVar1 == '\\\\n') {\\n      cVar1 = param_1[1]; //Distortion type 1\\n      param_1 = param_1 + 1;\\n      iVar4 = iVar4 + 1;\\n      iVar2 = 0;\\n      if (cVar1 == '\\\\0') goto LAB_0010114c; //Distortion type 3\\n    }\\n    iVar2 = iVar2 + 1;\\n    if (iVar3 < iVar2) {\\n      iVar3 = iVar2;\\n    }\\n    cVar1 = param_1[1]; //Distortion type 1\\n    param_1 = param_1 + 1;\\n  } while (cVar1 != '\\\\0');\\nLAB_0010114c:\\n  *param_2 = iVar3 << 3;\\n  *param_3 = iVar4 << 3;\\n  return; //Distortion type 5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_buffer_sizes(char *input_str, int *max_line_len, int *total_len)\\n{\\n  char current_char;\\n  int current_line_len;\\n  int max_len;\\n  int total_chars;\\n  \\n  current_char = *input_str;\\n  if (current_char == '\\\\0') {\\n    *max_line_len = 0;\\n    *total_len = 8;\\n    return; //fixed\\n  }\\n  current_line_len = 0;\\n  max_len = 0;\\n  total_chars = 1;\\n  do {\\n    while (current_char == '\\\\n') {\\n      current_char = *input_str; //fixed\\n      input_str++;\\n      total_chars++;\\n      current_line_len = 0;\\n      if (current_char == '\\\\0') break; //fixed\\n    }\\n    current_line_len++;\\n    if (max_len < current_line_len) {\\n      max_len = current_line_len;\\n    }\\n    current_char = *input_str; //fixed\\n    input_str++;\\n  } while (current_char != '\\\\0');\\n  \\n  *max_line_len = max_len << 3;\\n  *total_len = total_chars << 3;\\n  return; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2050,\n    \"completion_tokens\": 708,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(char *param_1,int *param_2,int *param_3)\n\n{\n  char cVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  \n  cVar1 = *param_1;\n  if (cVar1 == '\\0') {\n    *param_2 = 0;\n    *param_3 = 8;\n    return;\n  }\n  iVar2 = 0;\n  iVar3 = 0;\n  iVar4 = 1;\n  do {\n    while (cVar1 == '\\n') {\n      cVar1 = param_1[1];\n      param_1 = param_1 + 1;\n      iVar4 = iVar4 + 1;\n      iVar2 = 0;\n      if (cVar1 == '\\0') goto LAB_0010114c;\n    }\n    iVar2 = iVar2 + 1;\n    if (iVar3 < iVar2) {\n      iVar3 = iVar2;\n    }\n    cVar1 = param_1[1];\n    param_1 = param_1 + 1;\n  } while (cVar1 != '\\0');\nLAB_0010114c:\n  *param_2 = iVar3 << 3;\n  *param_3 = iVar4 << 3;\n  return;\n}\n\n",
+  "input_tokens": 2050,
+  "output_tokens": 708,
+  "latency_s": 17.39,
+  "wall_seconds": 17.389465840999037,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 17.39,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000955",
+  "job_id": "17424e4e9e01e375b721961e997ccc02d311ec8c44660fb381b534aab0270697",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795560914,
+ "source_sha256": "50d56aadbc9cb93d93949a701e3a76f91af6f43f81864374e9e230b032ef2ff1",
+ "output_sha256": "8c3ffdc39fbf2f1573b23f2015cc717327f25eb0eb7ab672e22abaa5c1fe7ff7"
+}

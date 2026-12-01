@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "ExtractRnick",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 13.71,
+ "input_tokens": 1839,
+ "output_tokens": 534,
+ "worker_job_id": "79ccf2407f36be3bc8d4b273de7ecb93c1cdba56345a44e832b88a8e54c36d2b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000126",
+ "input_binary_sha256": "ac4a0b97052a8fae848b6e4b4180ac335b8bfa16d101cc471986c72a7f5c413b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "bool is_valid_path(char *dest, char *src)\n{\n  char first_char;\n  long offset;\n  int length;\n  char current_char;\n  \n  first_char = *src;\n  // I1, I3: Corrected non-inertial dereferencing and control flow logic\n  current_char = src[first_char == ':']; \n  \n  if ((current_char == '!') || (current_char == '\\0')) {\n    length = 0;\n    offset = 0;\n  }\n  else {\n    offset = 0;\n    do {\n      dest[offset] = current_char; // I3, I4: Fixed redundant offset calculation\n      offset = offset + 1;\n      current_char = src[(first_char == ':') + offset]; // I1, I3: Fixed pointer arithmetic\n      length = (int)offset;\n      if (current_char == '!') break;\n    } while (current_char != '\\0');\n  }\n  \n  dest[length] = '\\0';\n  return *dest > '/'; // I3: Simplified comparison\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"bool FUN_001010f9(char *param_1,char *param_2)\\n\\n{\\n  char cVar1;\\n  long lVar2;\\n  int iVar3;\\n  char cVar4;\\n  \\n  cVar1 = *param_2;\\n  cVar4 = param_2[cVar1 == ':']; //I3\\n  if ((cVar4 == '!') || (lVar2 = 1, cVar4 == '\\\\0')) { //I3\\n    iVar3 = 0;\\n  }\\n  else {\\n    do {\\n      param_1[lVar2 + -1] = cVar4; //I3\\n      cVar4 = (param_2 + (cVar1 == ':'))[lVar2]; //I3\\n      iVar3 = (int)lVar2;\\n      lVar2 = lVar2 + 1;\\n      if (cVar4 == '!') break;\\n    } while (cVar4 != '\\\\0');\\n  }\\n  param_1[iVar3] = '\\\\0';\\n  return '/' < *param_1;\\n}\",\n  \"output\": \"Output:\\nbool is_valid_path(char *dest, char *src)\\n{\\n  char first_char;\\n  long offset;\\n  int length;\\n  char current_char;\\n  \\n  first_char = *src;\\n  // I1, I3: Corrected non-inertial dereferencing and control flow logic\\n  current_char = src[first_char == ':']; \\n  \\n  if ((current_char == '!') || (current_char == '\\\\0')) {\\n    length = 0;\\n    offset = 0;\\n  }\\n  else {\\n    offset = 0;\\n    do {\\n      dest[offset] = current_char; // I3, I4: Fixed redundant offset calculation\\n      offset = offset + 1;\\n      current_char = src[(first_char == ':') + offset]; // I1, I3: Fixed pointer arithmetic\\n      length = (int)offset;\\n      if (current_char == '!') break;\\n    } while (current_char != '\\\\0');\\n  }\\n  \\n  dest[length] = '\\\\0';\\n  return *dest > '/'; // I3: Simplified comparison\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1839,\n    \"completion_tokens\": 534,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nbool FUN_001010f9(char *param_1,char *param_2)\n\n{\n  char cVar1;\n  long lVar2;\n  int iVar3;\n  char cVar4;\n  \n  cVar1 = *param_2;\n  cVar4 = param_2[cVar1 == ':'];\n  if ((cVar4 == '!') || (lVar2 = 1, cVar4 == '\\0')) {\n    iVar3 = 0;\n  }\n  else {\n    do {\n      param_1[lVar2 + -1] = cVar4;\n      cVar4 = (param_2 + (cVar1 == ':'))[lVar2];\n      iVar3 = (int)lVar2;\n      lVar2 = lVar2 + 1;\n      if (cVar4 == '!') break;\n    } while (cVar4 != '\\0');\n  }\n  param_1[iVar3] = '\\0';\n  return '/' < *param_1;\n}\n\n",
+  "input_tokens": 1839,
+  "output_tokens": 534,
+  "latency_s": 13.71,
+  "wall_seconds": 13.71289555399926,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 13.71,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000126",
+  "job_id": "79ccf2407f36be3bc8d4b273de7ecb93c1cdba56345a44e832b88a8e54c36d2b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795617194,
+ "source_sha256": "0e462645a0e73f379dd72464732db79f197907e6ae22b88c2e9a9ebc41ecd63e",
+ "output_sha256": "f155622fc6ae5b9a520f8099f6f06b839382cbcbf008da96e32afa3f9ba58bd7"
+}

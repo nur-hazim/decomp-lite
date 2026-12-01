@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hunt",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 38.86,
+ "input_tokens": 5539,
+ "output_tokens": 1484,
+ "worker_job_id": "970dcb378e18fdbae93980502a42a17733c64ecdb1ac22cd256131afc861fc2f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000694",
+ "input_binary_sha256": "ca41ae44964464cae874f6756bab11e4d8a9f21c8928fc8217dd749c8430c4a0",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_threshold_index(float target, float *data_array, unsigned long array_size, unsigned long *result_index)\n{\n  float current_val;\n  bool is_ascending;\n  unsigned long low;\n  unsigned long high;\n  unsigned long mid;\n  unsigned long step;\n\n  current_val = data_array[array_size];\n  is_ascending = data_array[0] <= current_val && current_val != data_array[0];\n  \n  high = *result_index;\n  low = high - 1;\n\n  if (low < array_size) {\n    if ((is_ascending == (data_array[high] <= target))) {\n      if (high == array_size) {\n        return;\n      }\n      high = high + 1;\n      step = 1;\n      do {\n        if (is_ascending != (data_array[high] <= target)) goto BINARY_SEARCH;\n        *result_index = high;\n        step = step * 2;\n        high = high + step;\n      } while (high <= array_size);\n      high = array_size + 1;\n    }\n    else {\n      if (high == 1) {\n        *result_index = 0;\n        return;\n      }\n      *result_index = low;\n      if (is_ascending == (target < data_array[low])) {\n        step = 1;\n        do {\n          high = low;\n          if (high <= step * 2) {\n            *result_index = 0;\n            break;\n          }\n          low = high - step * 2;\n          *result_index = low;\n          step = step * 2;\n        } while (is_ascending == (target < data_array[low]));\n      }\n    }\n  }\n  else {\n    *result_index = 0;\n    high = array_size + 1;\n  }\n\nBINARY_SEARCH:\n  do {\n    high = high;\n    do {\n      low = high;\n      if (low - *result_index == 1) {\n        return;\n      }\n      mid = (*result_index + low) >> 1;\n    } while (is_ascending != (data_array[mid] <= target && target != data_array[mid]));\n    *result_index = mid;\n  } while (true);\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(float param_1,long param_2,ulong param_3,ulong *param_4)\\n\\n{\\n  float *pfVar1; //I4\\n  float fVar2; //I4\\n  bool bVar3; //I4\\n  long lVar4; //I4\\n  ulong uVar5; //I4\\n  ulong uVar6; //I4\\n  ulong uVar7; //I4\\n  \\n  fVar2 = *(float *)(param_2 + param_3 * 4); //I1\\n  bVar3 = *(float *)(param_2 + 4) <= fVar2 && fVar2 != *(float *)(param_2 + 4); //I1\\n  uVar7 = *param_4;\\n  uVar6 = uVar7 - 1;\\n  if (uVar6 < param_3) {\\n    if (bVar3 == *(float *)(param_2 + uVar7 * 4) <= param_1) { //I1\\n      if (uVar7 == param_3) {\\n        return;\\n      }\\n      uVar7 = uVar7 + 1;\\n      lVar4 = 1;\\n      do {\\n        if (bVar3 != *(float *)(param_2 + uVar7 * 4) <= param_1) goto LAB_001011c7; //I1\\n        *param_4 = uVar7;\\n        lVar4 = lVar4 * 2;\\n        uVar7 = uVar7 + lVar4;\\n      } while (uVar7 <= param_3);\\n      uVar7 = param_3 + 1;\\n    }\\n    else {\\n      if (uVar7 == 1) {\\n        *param_4 = 0;\\n        return;\\n      }\\n      *param_4 = uVar6;\\n      if (bVar3 == param_1 < *(float *)(param_2 + uVar6 * 4)) { //I1\\n        uVar5 = 1;\\n        do {\\n          uVar7 = uVar6;\\n          if (uVar7 <= uVar5 * 2) {\\n            *param_4 = 0;\\n            break;\\n          }\\n          uVar6 = uVar7 + uVar5 * -2;\\n          *param_4 = uVar6;\\n          uVar5 = uVar5 * 2;\\n        } while (bVar3 == param_1 < *(float *)(param_2 + uVar6 * 4)); //I1\\n      }\\n}\\n}\\nelse {\\n  *param_4 = 0;\\n  uVar7 = param_3 + 1; //I4\\n}\\nLAB_001011c7:\\ndo {\\n  uVar6 = uVar7; //I4\\n  do {\\n    uVar7 = uVar6; //I4\\n    if (uVar7 - *param_4 == 1) {\\n      return;\\n    }\\n    uVar6 = *param_4 + uVar7 >> 1; //I4\\n    pfVar1 = (float *)(param_2 + uVar6 * 4); //I1, I4\\n  } while (bVar3 != (*pfVar1 <= param_1 && param_1 != *pfVar1)); //I4\\n  *param_4 = uVar6; //I4\\n} while( true );\",\n  \"output\": \"Output:\\n\\nvoid find_threshold_index(float target, float *data_array, unsigned long array_size, unsigned long *result_index)\\n{\\n  float current_val;\\n  bool is_ascending;\\n  unsigned long low;\\n  unsigned long high;\\n  unsigned long mid;\\n  unsigned long step;\\n\\n  current_val = data_array[array_size];\\n  is_ascending = data_array[0] <= current_val && current_val != data_array[0];\\n  \\n  high = *result_index;\\n  low = high - 1;\\n\\n  if (low < array_size) {\\n    if ((is_ascending == (data_array[high] <= target))) {\\n      if (high == array_size) {\\n        return;\\n      }\\n      high = high + 1;\\n      step = 1;\\n      do {\\n        if (is_ascending != (data_array[high] <= target)) goto BINARY_SEARCH;\\n        *result_index = high;\\n        step = step * 2;\\n        high = high + step;\\n      } while (high <= array_size);\\n      high = array_size + 1;\\n    }\\n    else {\\n      if (high == 1) {\\n        *result_index = 0;\\n        return;\\n      }\\n      *result_index = low;\\n      if (is_ascending == (target < data_array[low])) {\\n        step = 1;\\n        do {\\n          high = low;\\n          if (high <= step * 2) {\\n            *result_index = 0;\\n            break;\\n          }\\n          low = high - step * 2;\\n          *result_index = low;\\n          step = step * 2;\\n        } while (is_ascending == (target < data_array[low]));\\n      }\\n    }\\n  }\\n  else {\\n    *result_index = 0;\\n    high = array_size + 1;\\n  }\\n\\nBINARY_SEARCH:\\n  do {\\n    high = high;\\n    do {\\n      low = high;\\n      if (low - *result_index == 1) {\\n        return;\\n      }\\n      mid = (*result_index + low) >> 1;\\n    } while (is_ascending != (data_array[mid] <= target && target != data_array[mid]));\\n    *result_index = mid;\\n  } while (true);\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5539,\n    \"completion_tokens\": 1484,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(float param_1,long param_2,ulong param_3,ulong *param_4)\n\n{\n  float *pfVar1;\n  float fVar2;\n  bool bVar3;\n  long lVar4;\n  ulong uVar5;\n  ulong uVar6;\n  ulong uVar7;\n  \n  fVar2 = *(float *)(param_2 + param_3 * 4);\n  bVar3 = *(float *)(param_2 + 4) <= fVar2 && fVar2 != *(float *)(param_2 + 4);\n  uVar7 = *param_4;\n  uVar6 = uVar7 - 1;\n  if (uVar6 < param_3) {\n    if (bVar3 == *(float *)(param_2 + uVar7 * 4) <= param_1) {\n      if (uVar7 == param_3) {\n        return;\n      }\n      uVar7 = uVar7 + 1;\n      lVar4 = 1;\n      do {\n        if (bVar3 != *(float *)(param_2 + uVar7 * 4) <= param_1) goto LAB_001011c7;\n        *param_4 = uVar7;\n        lVar4 = lVar4 * 2;\n        uVar7 = uVar7 + lVar4;\n      } while (uVar7 <= param_3);\n      uVar7 = param_3 + 1;\n    }\n    else {\n      if (uVar7 == 1) {\n        *param_4 = 0;\n        return;\n      }\n      *param_4 = uVar6;\n      if (bVar3 == param_1 < *(float *)(param_2 + uVar6 * 4)) {\n        uVar5 = 1;\n        do {\n          uVar7 = uVar6;\n          if (uVar7 <= uVar5 * 2) {\n            *param_4 = 0;\n            break;\n          }\n          uVar6 = uVar7 + uVar5 * -2;\n          *param_4 = uVar6;\n          uVar5 = uVar5 * 2;\n        } while (bVar3 == param_1 < *(float *)(param_2 + uVar6 * 4));\n      }\n    }\n  }\n  else {\n    *param_4 = 0;\n    uVar7 = param_3 + 1;\n  }\nLAB_001011c7:\n  do {\n    uVar6 = uVar7;\n    do {\n      uVar7 = uVar6;\n      if (uVar7 - *param_4 == 1) {\n        return;\n      }\n      uVar6 = *param_4 + uVar7 >> 1;\n      pfVar1 = (float *)(param_2 + uVar6 * 4);\n    } while (bVar3 != (*pfVar1 <= param_1 && param_1 != *pfVar1));\n    *param_4 = uVar6;\n  } while( true );\n}\n\n",
+  "input_tokens": 5539,
+  "output_tokens": 1484,
+  "latency_s": 38.86,
+  "wall_seconds": 38.86404522399971,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 38.86,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000694",
+  "job_id": "970dcb378e18fdbae93980502a42a17733c64ecdb1ac22cd256131afc861fc2f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795609655,
+ "source_sha256": "f3ddd749383408e5d4970f095ab1a90f125c09dfb3d9067bf765a5119b311950",
+ "output_sha256": "6603c5fdb2404401a60e4f0e73ac2f10131509cb82ec4824885b9f6f477948a6"
+}

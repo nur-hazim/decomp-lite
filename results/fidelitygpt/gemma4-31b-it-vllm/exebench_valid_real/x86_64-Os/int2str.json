@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "int2str",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 30.56,
+ "input_tokens": 5290,
+ "output_tokens": 1186,
+ "worker_job_id": "830460278e7c55219b39aa910aec608ae5c20f9637438af2c3bc22dfb9848a53",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001985",
+ "input_binary_sha256": "a750efc7336d2f3c0eb6f744d934f110afca6ce610011ede7eb3a6e0ce3d729d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *convert_to_base(uint value, char *out_buf, uint base)\n{\n  char temp_buf[33];\n  long stack_canary;\n  char *ptr;\n  int is_negative;\n  ulong u_value;\n  uint remaining;\n\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28); //fixed\n  \n  for (int i = 0; i < 33; i++) {\n    temp_buf[i] = '\\0';\n  }\n\n  if (base - 2 < 0x23) {\n    is_negative = (base == 10) && (value & 0x80000000);\n    if (is_negative) {\n      value = -value;\n    }\n\n    ptr = temp_buf;\n    u_value = (ulong)value;\n    do {\n      *ptr = \"0123456789abcdefghijklmnopqrstuvwxyz\"[u_value % base]; //fixed\n      ptr++;\n      remaining = (uint)u_value;\n      u_value = u_value / base;\n    } while (base <= remaining);\n\n    if (is_negative) {\n      *ptr = '-';\n      ptr++; //fixed\n    }\n\n    char *dest = out_buf;\n    while (ptr > temp_buf) {\n      ptr--;\n      *dest = *ptr;\n      dest++;\n    }\n    *dest = '\\0'; //fixed\n  }\n  else {\n    *out_buf = '\\0';\n  }\n\n  if (stack_canary == *(long *)(in_FS_OFFSET + 0x28)) { //fixed\n    return out_buf;\n  }\n  \n  __stack_chk_fail(); //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"char * FUN_00101119(uint param_1,char *param_2,uint param_3)\\n\\n{\\n  char cVar1;\\n  byte bVar2; //I4\\n  char *pcVar3; //I4\\n  char *pcVar4; //I4\\n  long lVar5;\\n  char *pcVar6; //I4\\n  uint uVar7; //I4\\n  ulong uVar8; //I4\\n  long in_FS_OFFSET;\\n  char local_31 [33];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  pcVar6 = local_31;\\n  for (lVar5 = 0x21; lVar5 != 0; lVar5 = lVar5 + -1) {\\n    *pcVar6 = '\\\\0';\\n    pcVar6 = pcVar6 + 1;\\n  }\\n  if (param_3 - 2 < 0x23) {\\n    bVar2 = param_3 == 10 & (byte)(param_1 >> 0x1f);\\n    if (bVar2 != 0) {\\n      param_1 = -param_1;\\n    }\\n    pcVar6 = local_31;\\n    uVar8 = (ulong)param_1;\\n    do {\\n      pcVar4 = pcVar6;\\n      pcVar6 = pcVar4 + 1;\\n      *pcVar4 = \\\"0123456789abcdefghijklmnopqrstuvwxyz\\\"[uVar8 % (ulong)param_3]; //I1\\n      uVar7 = (uint)uVar8;\\n      uVar8 = uVar8 / param_3;\\n    } while (param_3 <= uVar7);\\n    pcVar3 = param_2;\\n    if (bVar2 != 0) {\\n      *pcVar6 = '-';\\n      pcVar6 = pcVar4 + 2; //I1\\n    }\\n    do {\\n      pcVar6 = pcVar6 + -1;\\n      pcVar4 = pcVar3;\\n      if (pcVar6 < local_31) break;\\n      cVar1 = *pcVar6;\\n      pcVar4 = pcVar3 + 1;\\n      *pcVar3 = cVar1;\\n      pcVar3 = pcVar4;\\n    } while (cVar1 != '\\\\0');\\n*pcVar4 = '\\\\0'; //I4\\n}\\nelse {\\n*param_2 = '\\\\0';\\n}\\nif (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //I1\\nreturn param_2;\\n}\\n/* WARNING: Subroutine does not return */\\n__stack_chk_fail(); //I6\",\n  \"output\": \"Output:\\nchar *convert_to_base(uint value, char *out_buf, uint base)\\n{\\n  char temp_buf[33];\\n  long stack_canary;\\n  char *ptr;\\n  int is_negative;\\n  ulong u_value;\\n  uint remaining;\\n\\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28); //fixed\\n  \\n  for (int i = 0; i < 33; i++) {\\n    temp_buf[i] = '\\\\0';\\n  }\\n\\n  if (base - 2 < 0x23) {\\n    is_negative = (base == 10) && (value & 0x80000000);\\n    if (is_negative) {\\n      value = -value;\\n    }\\n\\n    ptr = temp_buf;\\n    u_value = (ulong)value;\\n    do {\\n      *ptr = \\\"0123456789abcdefghijklmnopqrstuvwxyz\\\"[u_value % base]; //fixed\\n      ptr++;\\n      remaining = (uint)u_value;\\n      u_value = u_value / base;\\n    } while (base <= remaining);\\n\\n    if (is_negative) {\\n      *ptr = '-';\\n      ptr++; //fixed\\n    }\\n\\n    char *dest = out_buf;\\n    while (ptr > temp_buf) {\\n      ptr--;\\n      *dest = *ptr;\\n      dest++;\\n    }\\n    *dest = '\\\\0'; //fixed\\n  }\\n  else {\\n    *out_buf = '\\\\0';\\n  }\\n\\n  if (stack_canary == *(long *)(in_FS_OFFSET + 0x28)) { //fixed\\n    return out_buf;\\n  }\\n  \\n  __stack_chk_fail(); //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 5290,\n    \"completion_tokens\": 1186,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nchar * FUN_00101119(uint param_1,char *param_2,uint param_3)\n\n{\n  char cVar1;\n  byte bVar2;\n  char *pcVar3;\n  char *pcVar4;\n  long lVar5;\n  char *pcVar6;\n  uint uVar7;\n  ulong uVar8;\n  long in_FS_OFFSET;\n  char local_31 [33];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  pcVar6 = local_31;\n  for (lVar5 = 0x21; lVar5 != 0; lVar5 = lVar5 + -1) {\n    *pcVar6 = '\\0';\n    pcVar6 = pcVar6 + 1;\n  }\n  if (param_3 - 2 < 0x23) {\n    bVar2 = param_3 == 10 & (byte)(param_1 >> 0x1f);\n    if (bVar2 != 0) {\n      param_1 = -param_1;\n    }\n    pcVar6 = local_31;\n    uVar8 = (ulong)param_1;\n    do {\n      pcVar4 = pcVar6;\n      pcVar6 = pcVar4 + 1;\n      *pcVar4 = \"0123456789abcdefghijklmnopqrstuvwxyz\"[uVar8 % (ulong)param_3];\n      uVar7 = (uint)uVar8;\n      uVar8 = uVar8 / param_3;\n    } while (param_3 <= uVar7);\n    pcVar3 = param_2;\n    if (bVar2 != 0) {\n      *pcVar6 = '-';\n      pcVar6 = pcVar4 + 2;\n    }\n    do {\n      pcVar6 = pcVar6 + -1;\n      pcVar4 = pcVar3;\n      if (pcVar6 < local_31) break;\n      cVar1 = *pcVar6;\n      pcVar4 = pcVar3 + 1;\n      *pcVar3 = cVar1;\n      pcVar3 = pcVar4;\n    } while (cVar1 != '\\0');\n    *pcVar4 = '\\0';\n  }\n  else {\n    *param_2 = '\\0';\n  }\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return param_2;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 5290,
+  "output_tokens": 1186,
+  "latency_s": 30.56,
+  "wall_seconds": 30.56478788700042,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 30.56,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001985",
+  "job_id": "830460278e7c55219b39aa910aec608ae5c20f9637438af2c3bc22dfb9848a53",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795624882,
+ "source_sha256": "a79417747097265de916a9859277634f03a6762ef9ef57e4e0cc9009a3543fc1",
+ "output_sha256": "0cc96c84aac73774104844dc1fd7de46c439af674d2f9f4e7d7e15576a0e4697"
+}

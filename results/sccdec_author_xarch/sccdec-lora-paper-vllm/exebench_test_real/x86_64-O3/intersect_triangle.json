@@ -1,0 +1,108 @@
+{
+ "repo": "exebench_test_real",
+ "function": "intersect_triangle",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.14,
+ "input_tokens": 1463,
+ "output_tokens": 794,
+ "worker_job_id": "b18e1c5e9c69e5148d9c8295c5bca285bb3369b98ddc4818c0292cbba883464b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001959",
+ "input_binary_sha256": "18823d3298c7397e4f8c7ce40dc8d234efe64941133c9ed1e745801f38bd0973",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " int\nintersect_ray_triangle(double *orig, double *dir, double *v0, double *v1, double *v2,\n        double *t, double *u, double *v, double *w) {\n    double a, f, u1, u2, v1, v2, d;\n    double edge1[3], edge2[3], tvec[3], pvec[3], qvec[3];\n    double det, inv_det;\n\n    edge1[0] = v1[0] - v0[0];\n    edge1[1] = v1[1] - v0[1];\n    edge1[2] = v1[2] - v0[2];\n    edge2[0] = v2[0] - v0[0];\n    edge2[1] = v2[1] - v0[1];\n    edge2[2] = v2[2] - v0[2];\n\n    pvec[0] = dir[1] * edge2[2] - dir[2] * edge2[1];\n    pvec[1] = dir[2] * edge2[0] - dir[0] * edge2[2];\n    pvec[2] = dir[0] * edge2[1] - dir[1] * edge2[0];\n\n    det = edge1[0] * pvec[0] + edge1[1] * pvec[1] + edge1[2] * pvec[2];\n    if (det > -0.000001 && det < 0.000001)\n        return 0;\n    inv_det = 1.0 / det;\n\n    tvec[0] = orig[0] - v0[0];\n    tvec[1] = orig[1] - v0[1];\n    tvec[2] = orig[2] - v0[2];\n\n    u1 = tvec[0] * pvec[0] + tvec[1] * pvec[1] + tvec[2] * pvec[2];\n    u1 *= inv_det;\n    if (u1 < 0.0 || u1 > 1.0)\n        return 0;\n\n    qvec[0] = tvec[1] * edge1[2] - tvec[2] * edge1[1];\n    qvec[1] = tvec[2] * edge1[0] - tvec[0] * edge1[2];\n    qvec[2] = tvec[0] * edge1[1] - tvec[1] * edge1[0];\n\n    v1 = dir[0] * qvec[0] + dir[1] * qvec[1] + dir[2] * qvec[2];\n    v1 *= inv_det;\n    if (v1 < 0.0 || u1 + v1 > 1.0)\n        return 0;\n\n    f = edge2[0] * qvec[0] + edge2[1] * qvec[1] + edge2[2] * qvec[2];\n    f *= inv_det;\n\n    *t = f;\n    *u = u1;\n    *v = v1;\n    *w = 1.0 - u1 - v1;\n\n    return 1;\n}\n",
+  "raw_text": " int\nintersect_ray_triangle(double *orig, double *dir, double *v0, double *v1, double *v2,\n        double *t, double *u, double *v, double *w) {\n    double a, f, u1, u2, v1, v2, d;\n    double edge1[3], edge2[3], tvec[3], pvec[3], qvec[3];\n    double det, inv_det;\n\n    edge1[0] = v1[0] - v0[0];\n    edge1[1] = v1[1] - v0[1];\n    edge1[2] = v1[2] - v0[2];\n    edge2[0] = v2[0] - v0[0];\n    edge2[1] = v2[1] - v0[1];\n    edge2[2] = v2[2] - v0[2];\n\n    pvec[0] = dir[1] * edge2[2] - dir[2] * edge2[1];\n    pvec[1] = dir[2] * edge2[0] - dir[0] * edge2[2];\n    pvec[2] = dir[0] * edge2[1] - dir[1] * edge2[0];\n\n    det = edge1[0] * pvec[0] + edge1[1] * pvec[1] + edge1[2] * pvec[2];\n    if (det > -0.000001 && det < 0.000001)\n        return 0;\n    inv_det = 1.0 / det;\n\n    tvec[0] = orig[0] - v0[0];\n    tvec[1] = orig[1] - v0[1];\n    tvec[2] = orig[2] - v0[2];\n\n    u1 = tvec[0] * pvec[0] + tvec[1] * pvec[1] + tvec[2] * pvec[2];\n    u1 *= inv_det;\n    if (u1 < 0.0 || u1 > 1.0)\n        return 0;\n\n    qvec[0] = tvec[1] * edge1[2] - tvec[2] * edge1[1];\n    qvec[1] = tvec[2] * edge1[0] - tvec[0] * edge1[2];\n    qvec[2] = tvec[0] * edge1[1] - tvec[1] * edge1[0];\n\n    v1 = dir[0] * qvec[0] + dir[1] * qvec[1] + dir[2] * qvec[2];\n    v1 *= inv_det;\n    if (v1 < 0.0 || u1 + v1 > 1.0)\n        return 0;\n\n    f = edge2[0] * qvec[0] + edge2[1] * qvec[1] + edge2[2] * qvec[2];\n    f *= inv_det;\n\n    *t = f;\n    *u = u1;\n    *v = v1;\n    *w = 1.0 - u1 - v1;\n\n    return 1;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\nmovsd  0x8(%rdx),%xmm15\\nmovsd  0x10(%rdx),%xmm14\\nmov    %rsi,%rax\\nmovsd  0x8(%r8),%xmm6\\nmovsd  0x10(%r8),%xmm5\\nmovsd  0x8(%rax),%xmm4\\nmovsd  0x10(%rax),%xmm13\\nsubsd  %xmm15,%xmm6\\nsubsd  %xmm14,%xmm5\\nmovsd  (%rdx),%xmm9\\nmovsd  (%r8),%xmm2\\nmovsd  (%rax),%xmm0\\nmovsd  (%rcx),%xmm7\\nsubsd  %xmm9,%xmm2\\nmovsd  0x8(%rcx),%xmm3\\nmovsd  0x10(%rcx),%xmm8\\nmovapd %xmm5,%xmm1\\nmovapd %xmm6,%xmm10\\nsubsd  %xmm9,%xmm7\\nmov    0x8(%rsp),%rsi\\nmulsd  %xmm13,%xmm10\\nsubsd  %xmm15,%xmm3\\nsubsd  %xmm14,%xmm8\\nmulsd  %xmm4,%xmm1\\nmulsd  %xmm2,%xmm13\\nmulsd  %xmm2,%xmm4\\nsubsd  %xmm10,%xmm1\\nmovapd %xmm5,%xmm10\\nmulsd  %xmm0,%xmm10\\nmulsd  %xmm6,%xmm0\\nsubsd  %xmm10,%xmm13\\nmovapd %xmm3,%xmm10\\nsubsd  %xmm4,%xmm0\\nmovapd %xmm7,%xmm4\\nmulsd  %xmm1,%xmm4\\nmulsd  %xmm13,%xmm10\\naddsd  %xmm10,%xmm4\\nmovapd %xmm8,%xmm10\\nmulsd  %xmm0,%xmm10\\naddsd  %xmm10,%xmm4\\ncomisd 0xe31(%rip),%xmm4\\njbe    11e5\\nmovsd  0xe2e(%rip),%xmm10\\ncomisd %xmm4,%xmm10\\nja     12f0\\nmovsd  0xe22(%rip),%xmm11\\nmovsd  (%rdi),%xmm10\\nmovapd %xmm11,%xmm12\\nsubsd  %xmm9,%xmm10\\nmovsd  0x8(%rdi),%xmm9\\ndivsd  %xmm4,%xmm12\\nmovsd  0x10(%rdi),%xmm4\\nsubsd  %xmm15,%xmm9\\nmulsd  %xmm10,%xmm1\\nsubsd  %xmm14,%xmm4\\nmulsd  %xmm9,%xmm13\\nmulsd  %xmm4,%xmm0\\naddsd  %xmm13,%xmm1\\npxor   %xmm13,%xmm13\\naddsd  %xmm1,%xmm0\\nmulsd  %xmm12,%xmm0\\ncomisd %xmm0,%xmm13\\nmovsd  %xmm0,(%rsi)\\nja     12f0\\ncomisd %xmm11,%xmm0\\nja     12f0\\nmovapd %xmm8,%xmm1\\nmovapd %xmm3,%xmm0\\nmulsd  %xmm4,%xmm0\\nmulsd  %xmm9,%xmm1\\nmulsd  %xmm7,%xmm4\\nmulsd  %xmm10,%xmm8\\nmulsd  %xmm9,%xmm7\\nmulsd  %xmm10,%xmm3\\nsubsd  %xmm0,%xmm1\\nmovsd  (%rax),%xmm0\\nsubsd  %xmm8,%xmm4\\nmulsd  %xmm1,%xmm0\\nsubsd  %xmm7,%xmm3\\nmovsd  0x8(%rax),%xmm7\\nmulsd  %xmm4,%xmm7\\naddsd  %xmm7,%xmm0\\nmovsd  0x10(%rax),%xmm7\\nmov    0x10(%rsp),%rax\\nmulsd  %xmm3,%xmm7\\naddsd  %xmm7,%xmm0\\nmulsd  %xmm12,%xmm0\\ncomisd %xmm0,%xmm13\\nmovsd  %xmm0,(%rax)\\nja     12f0\\naddsd  (%rsi),%xmm0\\ncomisd %xmm11,%xmm0\\nja     12f0\\nmulsd  %xmm1,%xmm2\\nmov    $0x1,%eax\\nmulsd  %xmm4,%xmm6\\nmulsd  %xmm3,%xmm5\\naddsd  %xmm6,%xmm2\\naddsd  %xmm5,%xmm2\\nmulsd  %xmm12,%xmm2\\nmovsd  %xmm2,(%r9)\\nret\\nnopw   0x0(%rax,%rax,1)\\nxor    %eax,%eax\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 1463,
+  "output_tokens": 794,
+  "latency_s": 8.14,
+  "wall_seconds": 8.15714146800019,
+  "llm_calls": 1,
+  "sidecars": {
+   ".pass1.c": " int\nintersect_ray_triangle(double *orig, double *dir, double *v0, double *v1, double *v2,\n        double *t, double *u, double *v, double *w) {\n    double a, f, u1, u2, v1, v2, d;\n    double edge1[3], edge2[3], tvec[3], pvec[3], qvec[3];\n    double det, inv_det;\n\n    edge1[0] = v1[0] - v0[0];\n    edge1[1] = v1[1] - v0[1];\n    edge1[2] = v1[2] - v0[2];\n    edge2[0] = v2[0] - v0[0];\n    edge2[1] = v2[1] - v0[1];\n    edge2[2] = v2[2] - v0[2];\n\n    pvec[0] = dir[1] * edge2[2] - dir[2] * edge2[1];\n    pvec[1] = dir[2] * edge2[0] - dir[0] * edge2[2];\n    pvec[2] = dir[0] * edge2[1] - dir[1] * edge2[0];\n\n    det = edge1[0] * pvec[0] + edge1[1] * pvec[1] + edge1[2] * pvec[2];\n    if (det > -0.000001 && det < 0.000001)\n        return 0;\n    inv_det = 1.0 / det;\n\n    tvec[0] = orig[0] - v0[0];\n    tvec[1] = orig[1] - v0[1];\n    tvec[2] = orig[2] - v0[2];\n\n    u1 = tvec[0] * pvec[0] + tvec[1] * pvec[1] + tvec[2] * pvec[2];\n    u1 *= inv_det;\n    if (u1 < 0.0 || u1 > 1.0)\n        return 0;\n\n    qvec[0] = tvec[1] * edge1[2] - tvec[2] * edge1[1];\n    qvec[1] = tvec[2] * edge1[0] - tvec[0] * edge1[2];\n    qvec[2] = tvec[0] * edge1[1] - tvec[1] * edge1[0];\n\n    v1 = dir[0] * qvec[0] + dir[1] * qvec[1] + dir[2] * qvec[2];\n    v1 *= inv_det;\n    if (v1 < 0.0 || u1 + v1 > 1.0)\n        return 0;\n\n    f = edge2[0] * qvec[0] + edge2[1] * qvec[1] + edge2[2] * qvec[2];\n    f *= inv_det;\n\n    *t = f;\n    *u = u1;\n    *v = v1;\n    *w = 1.0 - u1 - v1;\n\n    return 1;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": false,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": \"example_none\",\n  \"skip_detail\": \"gcc produced no shared object for C\\u2081: /home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_hgveh79j/code.c: In function \\u2018intersect_triangle\\u2019:\\n/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_hgveh79j/code.c:6:26: error: \\u2018v1\\u2019 redeclared as different kind of symbol\\n    6 |     double a, f, u1, u\",\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": null,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-o8p4z25a/input.asm\",\n  \"query_asm_chars\": 2061,\n  \"example_path\": null,\n  \"example_chars\": null,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": null,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 2117,\n      \"latency_s\": 8.14,\n      \"input_tokens\": 1463,\n      \"output_tokens\": 794\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": false,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": "example_none",
+   "skip_detail": "gcc produced no shared object for C\u2081: /home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_hgveh79j/code.c: In function \u2018intersect_triangle\u2019:\n/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_hgveh79j/code.c:6:26: error: \u2018v1\u2019 redeclared as different kind of symbol\n    6 |     double a, f, u1, u",
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": null,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-o8p4z25a/input.asm",
+   "query_asm_chars": 2061,
+   "example_path": null,
+   "example_chars": null,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": null,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 2117,
+     "latency_s": 8.14,
+     "input_tokens": 1463,
+     "output_tokens": 794
+    }
+   ]
+  },
+  "source_key": "test_real:ex001959",
+  "job_id": "b18e1c5e9c69e5148d9c8295c5bca285bb3369b98ddc4818c0292cbba883464b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795655020,
+ "source_sha256": "a90d525c472de8a3542be921a81bae0d16e9ba1462940558fdca5e57bc0e1e3c",
+ "output_sha256": "6e84744a096e913361ed0b9357c00e31d8fb0d30671cb4f1650fc0e660d19296"
+}

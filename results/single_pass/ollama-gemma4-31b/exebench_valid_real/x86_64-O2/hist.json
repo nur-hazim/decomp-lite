@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "hist",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001100 <sub_1100>:\n    1100:\tf3 0f 1e fa          \tendbr64\n    1104:\t89 d1                \tmov    %edx,%ecx\n    1106:\t4c 8d 4e 10          \tlea    0x10(%rsi),%r9\n    110a:\t45 31 c0             \txor    %r8d,%r8d\n    110d:\t0f 1f 00             \tnopl   (%rax)\n    1110:\t49 8d 71 f0          \tlea    -0x10(%r9),%rsi\n    1114:\t8b 06                \tmov    (%rsi),%eax\n    1116:\t48 83 c6 04          \tadd    $0x4,%rsi\n    111a:\td3 f8                \tsar    %cl,%eax\n    111c:\t83 e0 03             \tand    $0x3,%eax\n    111f:\tc1 e0 09             \tshl    $0x9,%eax\n    1122:\t41 8d 44 00 01       \tlea    0x1(%r8,%rax,1),%eax\n    1127:\t48 98                \tcltq\n    1129:\t83 04 87 01          \taddl   $0x1,(%rdi,%rax,4)\n    112d:\t4c 39 ce             \tcmp    %r9,%rsi\n    1130:\t75 e2                \tjne    1114\n    1132:\t41 83 c0 01          \tadd    $0x1,%r8d\n    1136:\t4c 8d 4e 10          \tlea    0x10(%rsi),%r9\n    113a:\t41 81 f8 00 02 00 00 \tcmp    $0x200,%r8d\n    1141:\t75 cd                \tjne    1110\n    1143:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stdint.h>\n\nvoid update_histogram(int32_t *counts, int32_t *data, int32_t shift) {\n    for (int32_t r8 = 0; r8 < 512; ++r8) {\n        for (int32_t i = 0; i < 4; ++i) {\n            int32_t val = data[r8 * 4 + i];\n            int32_t bucket = (val >> shift) & 3;\n            int32_t index = r8 + (bucket * 512) + 1;\n            counts[index]++;\n        }\n    }\n}",
+   "latency_s": 56.76,
+   "input_tokens": 895,
+   "output_tokens": 2664,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 56.76,
+ "input_tokens": 895,
+ "output_tokens": 2664,
+ "finished_at": 1794938493
+}

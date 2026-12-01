@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "RGBtoHSV",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 6.49,
+ "input_tokens": 3128,
+ "output_tokens": 609,
+ "worker_job_id": "7b205902c9be54f58b87fab8ffb330627c93bf32b76db496526d042dab29a299",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001284",
+ "input_binary_sha256": "0a16a0dc69e8f2f67591e4ea893011d7e35f31cde90dcd10e8449fbf0ca68671",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void\nget_min_max_avg(float min, float max, float avg, float *min_out, float *max_out, float *avg_out)\n{\n    float min_val, max_val, avg_val;\n    if (avg > max) {\n        if (min > max) {\n            min_val = max;\n            max_val = avg;\n        } else {\n            min_val = min;\n            max_val = avg;\n        }\n    } else {\n        if (min > avg) {\n            min_val = avg;\n            max_val = max;\n        } else {\n            min_val = min;\n            max_val = max;\n        }\n    }\n    *avg_out = min_val;\n    if (min_val == 0) {\n        *max_out = 0;\n        *min_out = 0;\n    } else {\n        *max_out = (max_val - min_val) / min_val;\n        *min_out = (max_val - avg) / (max_val - min_val) * 100;\n        if (*min_out < 0)\n            *min_out += 100;\n    }\n}\n",
+  "raw_text": " void\nget_min_max_avg(float min, float max, float avg, float *min_out, float *max_out, float *avg_out)\n{\n    float min_val, max_val, avg_val;\n    if (avg > max) {\n        if (min > max) {\n            min_val = max;\n            max_val = avg;\n        } else {\n            min_val = min;\n            max_val = avg;\n        }\n    } else {\n        if (min > avg) {\n            min_val = avg;\n            max_val = max;\n        } else {\n            min_val = min;\n            max_val = max;\n        }\n    }\n    *avg_out = min_val;\n    if (min_val == 0) {\n        *max_out = 0;\n        *min_out = 0;\n    } else {\n        *max_out = (max_val - min_val) / min_val;\n        *min_out = (max_val - avg) / (max_val - min_val) * 100;\n        if (*min_out < 0)\n            *min_out += 100;\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<RGBtoHSV>:\\nendbr64\\ncomiss %xmm1,%xmm2\\njbe    1120 <RGBtoHSV+0x20>\\ncomiss %xmm1,%xmm0\\njbe    1190 <RGBtoHSV+0x90>\\nmovaps %xmm1,%xmm0\\nmovaps %xmm2,%xmm1\\njmp    112a <RGBtoHSV+0x2a>\\nnopw   0x0(%rax,%rax,1)\\nmovaps %xmm2,%xmm5\\nminss  %xmm0,%xmm5\\nmovaps %xmm5,%xmm0\\npxor   %xmm3,%xmm3\\nucomiss %xmm3,%xmm0\\njp     1150 <RGBtoHSV+0x50>\\njne    1150 <RGBtoHSV+0x50>\\npxor   %xmm3,%xmm3\\nmovaps %xmm3,%xmm1\\nmovss  %xmm0,(%rdi)\\nmovss  %xmm3,(%rsi)\\nmovss  %xmm1,(%rdx)\\nret\\nnopl   0x0(%rax)\\nmovaps %xmm1,%xmm4\\nsubss  %xmm2,%xmm1\\nmovss  0xea1(%rip),%xmm2\\nsubss  %xmm0,%xmm4\\ndivss  %xmm4,%xmm1\\nmovaps %xmm4,%xmm3\\npxor   %xmm4,%xmm4\\ndivss  %xmm0,%xmm3\\nmulss  %xmm2,%xmm1\\ncomiss %xmm1,%xmm4\\njbe    113c <RGBtoHSV+0x3c>\\naddss  %xmm2,%xmm1\\nmovss  %xmm0,(%rdi)\\nmovss  %xmm3,(%rsi)\\nmovss  %xmm1,(%rdx)\\nret\\nnopl   0x0(%rax)\\nmovaps %xmm2,%xmm1\\njmp    112a <RGBtoHSV+0x2a>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void\\nget_min_max_avg(float min, float max, float avg, float *min_out, float *max_out, float *avg_out)\\n{\\n    float min_val, max_val, avg_val;\\n    if (avg > max) {\\n        if (min > max) {\\n            min_val = max;\\n            max_val = avg;\\n        } else {\\n            min_val = min;\\n            max_val = avg;\\n        }\\n    } else {\\n        if (min > avg) {\\n            min_val = avg;\\n            max_val = max;\\n        } else {\\n            min_val = min;\\n            max_val = max;\\n        }\\n    }\\n    *min_out = min_val;\\n    if (min_val == 0) {\\n        *max_out = 0;\\n        *avg_out = 0;\\n    } else {\\n        *max_out = (max_val - min_val) / min_val;\\n        *avg_out = (max_val - avg) / (max_val - min_val) * 100;\\n        if (*avg_out < 0)\\n            *avg_out += 100;\\n    }\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\ncomiss %xmm1,%xmm2\\njbe    11d0\\ncomiss %xmm0,%xmm1\\nja     1170\\nmovaps %xmm1,%xmm4\\nmovaps %xmm2,%xmm3\\ncomiss %xmm3,%xmm0\\njbe    117b\\npxor   %xmm3,%xmm3\\nmovss  %xmm0,(%rdx)\\nucomiss %xmm3,%xmm0\\njp     1130\\nje     1200\\nmovaps %xmm0,%xmm5\\nsubss  %xmm4,%xmm5\\nmovaps %xmm5,%xmm3\\ndivss  %xmm0,%xmm3\\nmovss  %xmm3,(%rsi)\\nsubss  %xmm2,%xmm1\\nmovaps %xmm1,%xmm0\\ndivss  %xmm5,%xmm0\\nmulss  0xeb7(%rip),%xmm0\\npxor   %xmm1,%xmm1\\ncomiss %xmm0,%xmm1\\njbe    1166\\naddss  0xeaa(%rip),%xmm0\\nmovss  %xmm0,(%rdi)\\nret\\nnopl   0x0(%rax,%rax,1)\\nmovaps %xmm2,%xmm3\\nmovaps %xmm0,%xmm4\\ncomiss %xmm3,%xmm0\\nja     111d\\npxor   %xmm5,%xmm5\\nmovss  %xmm3,(%rdx)\\nucomiss %xmm5,%xmm3\\njp     118a\\nje     1200\\nmovaps %xmm3,%xmm5\\nucomiss %xmm0,%xmm3\\nsubss  %xmm4,%xmm5\\nmovaps %xmm5,%xmm4\\ndivss  %xmm3,%xmm4\\nmovss  %xmm4,(%rsi)\\njp     11a3\\nje     1142\\nucomiss %xmm3,%xmm1\\njp     1250\\njne    1250\\nsubss  %xmm0,%xmm2\\nmovss  0xe46(%rip),%xmm0\\ndivss  %xmm5,%xmm2\\naddss  %xmm2,%xmm0\\njmp    114d\\nnopl   0x0(%rax,%rax,1)\\ncomiss %xmm0,%xmm2\\nja     1218\\nmovaps %xmm2,%xmm5\\nmovaps %xmm2,%xmm4\\ncmpltss %xmm1,%xmm5\\nmovaps %xmm5,%xmm3\\nandps  %xmm5,%xmm4\\nandps  %xmm1,%xmm5\\nandnps %xmm2,%xmm3\\norps   %xmm3,%xmm4\\norps   %xmm5,%xmm3\\njmp    1118\\nnopw   0x0(%rax,%rax,1)\\nmovss  0xdf8(%rip),%xmm0\\nmovl   $0x0,(%rsi)\\nmovss  %xmm0,(%rdi)\\nret\\nnopl   0x0(%rax,%rax,1)\\ncomiss %xmm2,%xmm1\\nmovaps %xmm0,%xmm4\\nmovaps %xmm1,%xmm3\\nja     1118\\npxor   %xmm3,%xmm3\\nmovss  %xmm2,(%rdx)\\nucomiss %xmm3,%xmm2\\njp     1236\\nje     1200\\nmovaps %xmm2,%xmm5\\nsubss  %xmm0,%xmm5\\nmovaps %xmm5,%xmm3\\ndivss  %xmm2,%xmm3\\nmovss  %xmm3,(%rsi)\\nmovaps %xmm2,%xmm3\\njmp    11a3\\nsubss  %xmm1,%xmm0\\ndivss  %xmm5,%xmm0\\naddss  0xda8(%rip),%xmm0\\njmp    114d\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 3128,
+  "output_tokens": 609,
+  "latency_s": 6.49,
+  "wall_seconds": 6.517082803002268,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void\nget_min_max_avg(float min, float max, float avg, float *min_out, float *max_out, float *avg_out)\n{\n    float min_val, max_val, avg_val;\n    if (avg > max) {\n        if (min > max) {\n            min_val = max;\n            max_val = avg;\n        } else {\n            min_val = min;\n            max_val = avg;\n        }\n    } else {\n        if (min > avg) {\n            min_val = avg;\n            max_val = max;\n        } else {\n            min_val = min;\n            max_val = max;\n        }\n    }\n    *min_out = min_val;\n    if (min_val == 0) {\n        *max_out = 0;\n        *avg_out = 0;\n    } else {\n        *max_out = (max_val - min_val) / min_val;\n        *avg_out = (max_val - avg) / (max_val - min_val) * 100;\n        if (*avg_out < 0)\n            *avg_out += 100;\n    }\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-j135_xq2/input.asm\",\n  \"query_asm_chars\": 1661,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O3/gcc/none/ex001284/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/RGBtoHSV.asm\",\n  \"example_chars\": 845,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1717,\n      \"latency_s\": 3.22,\n      \"input_tokens\": 1114,\n      \"output_tokens\": 306\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 3400,\n      \"latency_s\": 3.27,\n      \"input_tokens\": 2014,\n      \"output_tokens\": 303\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-j135_xq2/input.asm",
+   "query_asm_chars": 1661,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O3/gcc/none/ex001284/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/RGBtoHSV.asm",
+   "example_chars": 845,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1717,
+     "latency_s": 3.22,
+     "input_tokens": 1114,
+     "output_tokens": 306
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 3400,
+     "latency_s": 3.27,
+     "input_tokens": 2014,
+     "output_tokens": 303
+    }
+   ]
+  },
+  "source_key": "valid_real:ex001284",
+  "job_id": "7b205902c9be54f58b87fab8ffb330627c93bf32b76db496526d042dab29a299",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795658357,
+ "source_sha256": "ae29872d6b01cffa78395dabd0d2ec18a799eb66b4578086113896e26ef00153",
+ "output_sha256": "080ef7052c79b3a51c9f7994c5e993ad01adbd9a29fd5e2ac894f08f759dd076"
+}

@@ -1,0 +1,12 @@
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <stdint.h>
+
+typedef uint8_t undefined1;
+
+void setDflag(long param_1)
+{
+  *(undefined1 *)(param_1 + 4) = 0x31;
+  return;
+}

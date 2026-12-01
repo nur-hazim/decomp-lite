@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "strBracketMatch",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 52.12,
+ "input_tokens": 6939,
+ "output_tokens": 2073,
+ "worker_job_id": "4c68e38b1fa215c5ea702ab3d1f446d3aa4b95a33e27f5214219d49865c02495",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001397",
+ "input_binary_sha256": "9c1fd21a096f3c367e310b43defd2daf31b0e8ac3a60cf66eee4ed9dcfbf3b6b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_parentheses_indices(char *str, int *indices, int *count, int *total_found, int max_indices)\n{\n  char current_char;\n  int current_pos = 0;\n  char quote_char = '\\0';\n  int paren_depth = 0;\n  int found_count = 0;\n\n  if (str == NULL) return;\n\n  current_char = *str;\n  if (current_char == '\\0') {\n    if (count) *count = -1;\n    if (total_found) *total_found = -1;\n    return;\n  }\n\n  // The original decompiled code had a strange param_1 = param_1 + -1; \n  // and param_1[2] access, which is a common distortion of pointer arithmetic.\n  // We normalize this to standard string traversal.\n\n  while (current_char != '\\0') {\n    if (quote_char == '\\0') {\n      switch (current_char) {\n        case '\\\"':\n        case '\\'':\n          quote_char = current_char;\n          break;\n        case '(':\n          paren_depth++;\n          if (paren_depth == 1) {\n            if (max_indices < 0 || found_count <= max_indices) {\n              if (indices) {\n                indices[found_count] = current_pos;\n                found_count++;\n              }\n            }\n          }\n          break;\n        case ')':\n          paren_depth--;\n          if (paren_depth == 0) {\n            if (max_indices < 0 || found_count < max_indices) {\n              if (indices) {\n                indices[found_count] = current_pos;\n                found_count++;\n              }\n            }\n            if (count) *count = found_count - 1;\n            if (total_found) *total_found = current_pos;\n            return; // fixed\n          }\n          break;\n        case ',':\n          if (paren_depth == 1) {\n            if (max_indices < 0 || found_count <= max_indices) {\n              if (indices) {\n                indices[found_count] = current_pos;\n                found_count++;\n              }\n            }\n          }\n          break;\n      }\n    } else {\n      // Handle quoted strings\n      if (current_char == quote_char) {\n        // Check for escape character\n        if (current_pos == 0 || *(str + current_pos - 1) != '\\\\') {\n          quote_char = '\\0';\n        }\n      }\n    }\n\n    str++;\n    current_char = *str;\n    current_pos++;\n  }\n\n  if (count) *count = -1;\n  if (total_found) *total_found = -1;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101160(char *param_1,long param_2,int *param_3,int *param_4,int param_5)\\n\\n{\\n  char cVar1; //I4\\n  int iVar2;\\n  char cVar3;\\n  long lVar4; //I4\\n  char cVar5;\\n  int iVar6; //I4\\n  int iVar7;\\n  \\n  cVar3 = *param_1;\\n  if (cVar3 != '\\\\0') {\\n    param_1 = param_1 + -1;\\n    cVar5 = '\\\\0';\\n    if (param_2 == 0) {\\n      iVar2 = 0;\\n      iVar7 = 0;\\n      do {\\n        switch(cVar3) {\\n        case '\\\\\\\"':\\n        case '\\\\'':\\n          cVar5 = cVar3;\\n          break;\\n        default:\\n          cVar5 = '\\\\0';\\n          break;\\n        case '(':\\n          iVar7 = iVar7 + 1;\\n          break;\\n        case ')':\\n          iVar7 = iVar7 + -1;\\n          if (iVar7 == 0) {\\n            iVar7 = 0;\\n            goto LAB_0010126c; //I3\\n          }\\n        }\\n        while( true ) { //I3\\n          cVar3 = param_1[2]; //I1\\n          param_1 = param_1 + 1;\\n          iVar2 = iVar2 + 1;\\n          if (cVar3 == '\\\\0') goto LAB_001011d8; //I3\\n          if (cVar5 == '\\\\0') break;\\n          if ((cVar5 == cVar3) && (*param_1 != '\\\\\\\\')) {\\n            cVar5 = '\\\\0';\\n          }\\n        }\\n      } while( true ); //I3\\n    }\\n    iVar7 = 0; //I4\\n    iVar2 = 0;\\n    iVar6 = 0; //I4\\n    do {\\n      while (cVar5 == '\\\\0') {\\n        switch(cVar3) {\\n        case '\\\\\\\"':\\n        case '\\\\'':\\n          cVar1 = param_1[2]; //I4\\n          cVar5 = cVar3;\\n          goto joined_r0x0010123f; //I3\\n        case '(':\\n          iVar6 = iVar6 + 1; //I4\\n          if (iVar6 == 1) { //I4\\nLAB_0010121e:\\n            if ((-1 < param_5) && (param_5 <= iVar7)) break; //I4\\n            lVar4 = (long)iVar7; //I4\\n            iVar7 = iVar7 + 1; //I4\\n            *(int *)(param_2 + lVar4 * 4) = iVar2; //I1\\n            cVar1 = param_1[2]; //I4\\n          }\\n          else {\\n            cVar1 = param_1[2]; //I4\\n          }\\n          goto joined_r0x0010123f; //I3\\n        case ')':\\n          iVar6 = iVar6 + -1; //I4\\n          if (iVar6 == 0) { //I4\\n            if ((param_5 < 0) || (iVar7 < param_5)) { //I4\\n              lVar4 = (long)iVar7; //I4\\n              iVar7 = iVar7 + 1; //I4\\n              *(int *)(param_2 + lVar4 * 4) = iVar2; //I1\\n            }\\nLAB_0010126c:\\n            if (param_3 != (int *)0x0) {\\n              *param_3 = iVar7 + -1; //I4\\n            }\\n            if (param_4 == (int *)0x0) {\\n              return;\\n            }\\n            *param_4 = iVar2;\\n            return;\\n          }\\n          break;\\n        case ',':\\n          if (iVar6 == 1) goto LAB_0010121e; //I3\\n        }\\nswitchD_001011b9_caseD_23:\\n        cVar1 = param_1[2]; //I1\\njoined_r0x0010123f:\\n        cVar3 = cVar1; //I4\\n        iVar2 = iVar2 + 1;\\n        param_1 = param_1 + 1;\\n        if (cVar3 == '\\\\0') goto LAB_001011d8; //I3\\n      }\\n      if (cVar3 != cVar5) goto switchD_001011b9_caseD_23; //I3\\n      if (*param_1 != '\\\\\\\\') {\\n        cVar5 = '\\\\0';\\n      }\\n      cVar3 = param_1[2]; //I1\\n      param_1 = param_1 + 1;\\n      iVar2 = iVar2 + 1;\\n    } while (cVar3 != '\\\\0');\\n  }\\nLAB_001011d8:\\n  if (param_3 != (int *)0x0) {\\n    *param_3 = -1;\\n  }\\n  if (param_4 != (int *)0x0) {\\n    *param_4 = -1;\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid find_parentheses_indices(char *str, int *indices, int *count, int *total_found, int max_indices)\\n{\\n  char current_char;\\n  int current_pos = 0;\\n  char quote_char = '\\\\0';\\n  int paren_depth = 0;\\n  int found_count = 0;\\n\\n  if (str == NULL) return;\\n\\n  current_char = *str;\\n  if (current_char == '\\\\0') {\\n    if (count) *count = -1;\\n    if (total_found) *total_found = -1;\\n    return;\\n  }\\n\\n  // The original decompiled code had a strange param_1 = param_1 + -1; \\n  // and param_1[2] access, which is a common distortion of pointer arithmetic.\\n  // We normalize this to standard string traversal.\\n\\n  while (current_char != '\\\\0') {\\n    if (quote_char == '\\\\0') {\\n      switch (current_char) {\\n        case '\\\\\\\"':\\n        case '\\\\'':\\n          quote_char = current_char;\\n          break;\\n        case '(':\\n          paren_depth++;\\n          if (paren_depth == 1) {\\n            if (max_indices < 0 || found_count <= max_indices) {\\n              if (indices) {\\n                indices[found_count] = current_pos;\\n                found_count++;\\n              }\\n            }\\n          }\\n          break;\\n        case ')':\\n          paren_depth--;\\n          if (paren_depth == 0) {\\n            if (max_indices < 0 || found_count < max_indices) {\\n              if (indices) {\\n                indices[found_count] = current_pos;\\n                found_count++;\\n              }\\n            }\\n            if (count) *count = found_count - 1;\\n            if (total_found) *total_found = current_pos;\\n            return; // fixed\\n          }\\n          break;\\n        case ',':\\n          if (paren_depth == 1) {\\n            if (max_indices < 0 || found_count <= max_indices) {\\n              if (indices) {\\n                indices[found_count] = current_pos;\\n                found_count++;\\n              }\\n            }\\n          }\\n          break;\\n      }\\n    } else {\\n      // Handle quoted strings\\n      if (current_char == quote_char) {\\n        // Check for escape character\\n        if (current_pos == 0 || *(str + current_pos - 1) != '\\\\\\\\') {\\n          quote_char = '\\\\0';\\n        }\\n      }\\n    }\\n\\n    str++;\\n    current_char = *str;\\n    current_pos++;\\n  }\\n\\n  if (count) *count = -1;\\n  if (total_found) *total_found = -1;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6939,\n    \"completion_tokens\": 2073,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101160(char *param_1,long param_2,int *param_3,int *param_4,int param_5)\n\n{\n  char cVar1;\n  int iVar2;\n  char cVar3;\n  long lVar4;\n  char cVar5;\n  int iVar6;\n  int iVar7;\n  \n  cVar3 = *param_1;\n  if (cVar3 != '\\0') {\n    param_1 = param_1 + -1;\n    cVar5 = '\\0';\n    if (param_2 == 0) {\n      iVar2 = 0;\n      iVar7 = 0;\n      do {\n        switch(cVar3) {\n        case '\\\"':\n        case '\\'':\n          cVar5 = cVar3;\n          break;\n        default:\n          cVar5 = '\\0';\n          break;\n        case '(':\n          iVar7 = iVar7 + 1;\n          break;\n        case ')':\n          iVar7 = iVar7 + -1;\n          if (iVar7 == 0) {\n            iVar7 = 0;\n            goto LAB_0010126c;\n          }\n        }\n        while( true ) {\n          cVar3 = param_1[2];\n          param_1 = param_1 + 1;\n          iVar2 = iVar2 + 1;\n          if (cVar3 == '\\0') goto LAB_001011d8;\n          if (cVar5 == '\\0') break;\n          if ((cVar5 == cVar3) && (*param_1 != '\\\\')) {\n            cVar5 = '\\0';\n          }\n        }\n      } while( true );\n    }\n    iVar7 = 0;\n    iVar2 = 0;\n    iVar6 = 0;\n    do {\n      while (cVar5 == '\\0') {\n        switch(cVar3) {\n        case '\\\"':\n        case '\\'':\n          cVar1 = param_1[2];\n          cVar5 = cVar3;\n          goto joined_r0x0010123f;\n        case '(':\n          iVar6 = iVar6 + 1;\n          if (iVar6 == 1) {\nLAB_0010121e:\n            if ((-1 < param_5) && (param_5 <= iVar7)) break;\n            lVar4 = (long)iVar7;\n            iVar7 = iVar7 + 1;\n            *(int *)(param_2 + lVar4 * 4) = iVar2;\n            cVar1 = param_1[2];\n          }\n          else {\n            cVar1 = param_1[2];\n          }\n          goto joined_r0x0010123f;\n        case ')':\n          iVar6 = iVar6 + -1;\n          if (iVar6 == 0) {\n            if ((param_5 < 0) || (iVar7 < param_5)) {\n              lVar4 = (long)iVar7;\n              iVar7 = iVar7 + 1;\n              *(int *)(param_2 + lVar4 * 4) = iVar2;\n            }\nLAB_0010126c:\n            if (param_3 != (int *)0x0) {\n              *param_3 = iVar7 + -1;\n            }\n            if (param_4 == (int *)0x0) {\n              return;\n            }\n            *param_4 = iVar2;\n            return;\n          }\n          break;\n        case ',':\n          if (iVar6 == 1) goto LAB_0010121e;\n        }\nswitchD_001011b9_caseD_23:\n        cVar1 = param_1[2];\njoined_r0x0010123f:\n        cVar3 = cVar1;\n        iVar2 = iVar2 + 1;\n        param_1 = param_1 + 1;\n        if (cVar3 == '\\0') goto LAB_001011d8;\n      }\n      if (cVar3 != cVar5) goto switchD_001011b9_caseD_23;\n      if (*param_1 != '\\\\') {\n        cVar5 = '\\0';\n      }\n      cVar3 = param_1[2];\n      param_1 = param_1 + 1;\n      iVar2 = iVar2 + 1;\n    } while (cVar3 != '\\0');\n  }\nLAB_001011d8:\n  if (param_3 != (int *)0x0) {\n    *param_3 = -1;\n  }\n  if (param_4 != (int *)0x0) {\n    *param_4 = -1;\n  }\n  return;\n}\n\n",
+  "input_tokens": 6939,
+  "output_tokens": 2073,
+  "latency_s": 52.12,
+  "wall_seconds": 52.12078655699952,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 52.12,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "test_real:ex001397",
+  "job_id": "4c68e38b1fa215c5ea702ab3d1f446d3aa4b95a33e27f5214219d49865c02495",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795615571,
+ "source_sha256": "6c9d315796eee22e41019ec270c875ce73ddf89f536f1bc55fa497742560691c",
+ "output_sha256": "3dfa574d6dead273d7fdabb2ed3936884aac2aad47cf5088ca33bd73a92ca081"
+}

@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "get_hex",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n00000000000010f9 <sub_10f9>:\n    10f9:\tf3 0f 1e fa          \tendbr64\n    10fd:\t41 89 f1             \tmov    %esi,%r9d\n    1100:\t48 89 d6             \tmov    %rdx,%rsi\n    1103:\t49 89 cb             \tmov    %rcx,%r11\n    1106:\tc7 02 00 00 00 00    \tmovl   $0x0,(%rdx)\n    110c:\t49 63 c1             \tmovslq %r9d,%rax\n    110f:\t45 8d 51 07          \tlea    0x7(%r9),%r10d\n    1113:\teb 26                \tjmp    113b\n    1115:\t44 8d 42 bf          \tlea    -0x41(%rdx),%r8d\n    1119:\t41 80 f8 05          \tcmp    $0x5,%r8b\n    111d:\t77 3f                \tja     115e\n    111f:\t8b 16                \tmov    (%rsi),%edx\n    1121:\tc1 e2 04             \tshl    $0x4,%edx\n    1124:\t89 16                \tmov    %edx,(%rsi)\n    1126:\t44 0f be 04 07       \tmovsbl (%rdi,%rax,1),%r8d\n    112b:\t42 8d 54 02 c9       \tlea    -0x37(%rdx,%r8,1),%edx\n    1130:\t89 16                \tmov    %edx,(%rsi)\n    1132:\t41 39 c2             \tcmp    %eax,%r10d\n    1135:\t7c 50                \tjl     1187\n    1137:\t48 83 c0 01          \tadd    $0x1,%rax\n    113b:\t89 c1                \tmov    %eax,%ecx\n    113d:\t0f b6 14 07          \tmovzbl (%rdi,%rax,1),%edx\n    1141:\t44 8d 42 d0          \tlea    -0x30(%rdx),%r8d\n    1145:\t41 80 f8 09          \tcmp    $0x9,%r8b\n    1149:\t77 ca                \tja     1115\n    114b:\t8b 16                \tmov    (%rsi),%edx\n    114d:\tc1 e2 04             \tshl    $0x4,%edx\n    1150:\t89 16                \tmov    %edx,(%rsi)\n    1152:\t44 0f be 04 07       \tmovsbl (%rdi,%rax,1),%r8d\n    1157:\t42 8d 54 02 d0       \tlea    -0x30(%rdx,%r8,1),%edx\n    115c:\teb d2                \tjmp    1130\n    115e:\t83 ea 61             \tsub    $0x61,%edx\n    1161:\t80 fa 05             \tcmp    $0x5,%dl\n    1164:\t77 13                \tja     1179\n    1166:\t8b 16                \tmov    (%rsi),%edx\n    1168:\tc1 e2 04             \tshl    $0x4,%edx\n    116b:\t89 16                \tmov    %edx,(%rsi)\n    116d:\t44 0f be 04 07       \tmovsbl (%rdi,%rax,1),%r8d\n    1172:\t42 8d 54 02 a9       \tlea    -0x57(%rdx,%r8,1),%edx\n    1177:\teb b7                \tjmp    1130\n    1179:\t44 29 c8             \tsub    %r9d,%eax\n    117c:\t41 89 03             \tmov    %eax,(%r11)\n    117f:\t41 8d 41 07          \tlea    0x7(%r9),%eax\n    1183:\t39 c1                \tcmp    %eax,%ecx\n    1185:\t7e 18                \tjle    119f\n    1187:\t41 c7 03 08 00 00 00 \tmovl   $0x8,(%r11)\n    118e:\t83 c1 01             \tadd    $0x1,%ecx\n    1191:\t41 83 c1 01          \tadd    $0x1,%r9d\n    1195:\t41 39 c9             \tcmp    %ecx,%r9d\n    1198:\t0f 9c c0             \tsetl   %al\n    119b:\t0f b6 c0             \tmovzbl %al,%eax\n    119e:\tc3                   \tret\n    119f:\t83 c1 01             \tadd    $0x1,%ecx\n    11a2:\teb ed                \tjmp    1191\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nint parse_hex_segment(const char *str, int len, unsigned int *state, int *result) {\n    *state = 0;\n    int i = len;\n    int original_len = len;\n\n    while (i <= len + 7) {\n        unsigned char c = (unsigned char)str[i];\n        int val;\n\n        if (c >= '0' && c <= '9') {\n            val = c - '0';\n        } else if (c >= 'A' && c <= 'F') {\n            val = c - 'A' + 10;\n        } else if (c >= 'a' && c <= 'f') {\n            val = c - 'a' + 10;\n        } else {\n            *result = i - len;\n            int final_i = i;\n            int final_len = original_len;\n            return (final_len + 1 < final_i + 1);\n        }\n\n        *state = (*state << 4) | (unsigned int)val;\n        i++;\n    }\n\n    *result = 8;\n    int final_i = i;\n    int final_len = original_len;\n    return (final_len + 1 < final_i + 1);\n}",
+   "latency_s": 169.03,
+   "input_tokens": 1802,
+   "output_tokens": 8102,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 169.03,
+ "input_tokens": 1802,
+ "output_tokens": 8102,
+ "finished_at": 1794849971
+}

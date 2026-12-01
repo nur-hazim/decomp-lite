@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_70_strange_sort_list",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 33.81,
+ "input_tokens": 8370,
+ "output_tokens": 1348,
+ "worker_job_id": "5a3a64eac449cfa7f1d56b5295ab941379f0ce782d3b3474d2571a835839490f",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_70_strange_sort_list",
+ "input_binary_sha256": "1ba4e27a182c17c9b6c167b877bc00fe33163264a6b389835b5fa53fe81c4e36",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *data;\n    size_t size;\n} Result;\n\nResult FUN_00101159(long *input_array, size_t count)\n{\n    Result res = {NULL, 0};\n    \n    if (count != 0) {\n        size_t total_size = count * sizeof(long);\n        long *temp_array = (long *)malloc(total_size);\n        \n        if (temp_array != NULL) {\n            memcpy(temp_array, input_array, total_size);\n            \n            // Selection Sort to sort the array in ascending order\n            for (size_t i = 0; i < count - 1; i++) {\n                size_t min_idx = i;\n                for (size_t j = i + 1; j < count; j++) {\n                    if (temp_array[j] < temp_array[min_idx]) {\n                        min_idx = j;\n                    }\n                }\n                long temp_val = temp_array[i];\n                temp_array[i] = temp_array[min_idx];\n                temp_array[min_idx] = temp_val;\n            }\n            \n            long *reordered_array = (long *)malloc(total_size);\n            if (reordered_array != NULL) {\n                size_t left = 0;\n                size_t right = count - 1;\n                for (size_t i = 0; i < count; i++) {\n                    if ((i & 1) == 0) {\n                        reordered_array[i] = temp_array[left++];\n                    } else {\n                        reordered_array[i] = temp_array[right--];\n                    }\n                }\n                res.data = reordered_array;\n                res.size = count;\n            }\n            free(temp_array);\n        }\n    }\n    \n    return res; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101159(undefined8 param_1,ulong param_2)\\n\\n{\\n  ulong uVar1; //I4\\n  long *plVar2; //I4\\n  size_t __size;\\n  void *__ptr;\\n  void *pvVar3;\\n  ulong uVar4; //I4\\n  undefined8 uVar5; //I4\\n  ulong uVar6; //I4\\n  long lVar7; //I4\\n  ulong uVar8; //I4\\n  undefined1 auVar9 [16]; //I4\\n  \\n  if (param_2 != 0) {\\n    __size = param_2 * 8;\\n    __ptr = malloc(__size);\\n    if (__ptr != (void *)0x0) {\\n      __memcpy_chk(__ptr,param_1,__size,__size);\\n      uVar8 = param_2 - 1;\\n      uVar4 = 0;\\n      while (uVar4 < uVar8) {\\n        uVar1 = uVar4 + 1;\\n        uVar6 = uVar1;\\n        while( true ) {\\n          plVar2 = (long *)((long)__ptr + uVar4 * 8); //I1\\n          lVar7 = *plVar2;\\n          if (param_2 <= uVar6) break;\\n          if (*(long *)((long)__ptr + uVar6 * 8) < lVar7) { //I1\\n            uVar4 = uVar6;\\n          }\\n          uVar6 = uVar6 + 1;\\n        }\\n        *plVar2 = *(long *)((long)__ptr + uVar1 * 8 + -8); //I1\\n        *(long *)((long)__ptr + uVar1 * 8 + -8) = lVar7; //I1\\n        uVar4 = uVar1;\\n      }\\n      pvVar3 = malloc(__size);\\n      lVar7 = 0;\\n      uVar4 = 0;\\n      if (pvVar3 != (void *)0x0) {\\n        do {\\n          if ((uVar4 & 1) == 0) {\\n            uVar5 = *(undefined8 *)((long)__ptr + lVar7 * 8); //I1\\n            lVar7 = lVar7 + 1;\\n          }\\n          else {\\n            uVar5 = *(undefined8 *)((long)__ptr + uVar8 * 8); //I1\\n            uVar8 = uVar8 - 1;\\n          }\\n          *(undefined8 *)((long)pvVar3 + uVar4 * 8) = uVar5; //I1\\n          uVar4 = uVar4 + 1;\\n        } while (param_2 != uVar4);\\n        free(__ptr);\\n        goto LAB_0010122d;\\n      }\\n      free(__ptr);\\n    }\\n  }\\n  pvVar3 = (void *)0x0;\\n  param_2 = 0;\\nLAB_0010122d:\\n  auVar9._8_8_ = param_2; //I1\\n  auVar9._0_8_ = pvVar3; //I1\\n  return auVar9;\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *data;\\n    size_t size;\\n} Result;\\n\\nResult FUN_00101159(long *input_array, size_t count)\\n{\\n    Result res = {NULL, 0};\\n    \\n    if (count != 0) {\\n        size_t total_size = count * sizeof(long);\\n        long *temp_array = (long *)malloc(total_size);\\n        \\n        if (temp_array != NULL) {\\n            memcpy(temp_array, input_array, total_size);\\n            \\n            // Selection Sort to sort the array in ascending order\\n            for (size_t i = 0; i < count - 1; i++) {\\n                size_t min_idx = i;\\n                for (size_t j = i + 1; j < count; j++) {\\n                    if (temp_array[j] < temp_array[min_idx]) {\\n                        min_idx = j;\\n                    }\\n                }\\n                long temp_val = temp_array[i];\\n                temp_array[i] = temp_array[min_idx];\\n                temp_array[min_idx] = temp_val;\\n            }\\n            \\n            long *reordered_array = (long *)malloc(total_size);\\n            if (reordered_array != NULL) {\\n                size_t left = 0;\\n                size_t right = count - 1;\\n                for (size_t i = 0; i < count; i++) {\\n                    if ((i & 1) == 0) {\\n                        reordered_array[i] = temp_array[left++];\\n                    } else {\\n                        reordered_array[i] = temp_array[right--];\\n                    }\\n                }\\n                res.data = reordered_array;\\n                res.size = count;\\n            }\\n            free(temp_array);\\n        }\\n    }\\n    \\n    return res; //fixed\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 8370,\n    \"completion_tokens\": 1348,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101159(undefined8 param_1,ulong param_2)\n\n{\n  ulong uVar1;\n  long *plVar2;\n  size_t __size;\n  void *__ptr;\n  void *pvVar3;\n  ulong uVar4;\n  undefined8 uVar5;\n  ulong uVar6;\n  long lVar7;\n  ulong uVar8;\n  undefined1 auVar9 [16];\n  \n  if (param_2 != 0) {\n    __size = param_2 * 8;\n    __ptr = malloc(__size);\n    if (__ptr != (void *)0x0) {\n      __memcpy_chk(__ptr,param_1,__size,__size);\n      uVar8 = param_2 - 1;\n      uVar4 = 0;\n      while (uVar4 < uVar8) {\n        uVar1 = uVar4 + 1;\n        uVar6 = uVar1;\n        while( true ) {\n          plVar2 = (long *)((long)__ptr + uVar4 * 8);\n          lVar7 = *plVar2;\n          if (param_2 <= uVar6) break;\n          if (*(long *)((long)__ptr + uVar6 * 8) < lVar7) {\n            uVar4 = uVar6;\n          }\n          uVar6 = uVar6 + 1;\n        }\n        *plVar2 = *(long *)((long)__ptr + uVar1 * 8 + -8);\n        *(long *)((long)__ptr + uVar1 * 8 + -8) = lVar7;\n        uVar4 = uVar1;\n      }\n      pvVar3 = malloc(__size);\n      lVar7 = 0;\n      uVar4 = 0;\n      if (pvVar3 != (void *)0x0) {\n        do {\n          if ((uVar4 & 1) == 0) {\n            uVar5 = *(undefined8 *)((long)__ptr + lVar7 * 8);\n            lVar7 = lVar7 + 1;\n          }\n          else {\n            uVar5 = *(undefined8 *)((long)__ptr + uVar8 * 8);\n            uVar8 = uVar8 - 1;\n          }\n          *(undefined8 *)((long)pvVar3 + uVar4 * 8) = uVar5;\n          uVar4 = uVar4 + 1;\n        } while (param_2 != uVar4);\n        free(__ptr);\n        goto LAB_0010122d;\n      }\n      free(__ptr);\n    }\n  }\n  pvVar3 = (void *)0x0;\n  param_2 = 0;\nLAB_0010122d:\n  auVar9._8_8_ = param_2;\n  auVar9._0_8_ = pvVar3;\n  return auVar9;\n}\n\n",
+  "input_tokens": 8370,
+  "output_tokens": 1348,
+  "latency_s": 33.81,
+  "wall_seconds": 33.80594625399681,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 33.81,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_70_strange_sort_list",
+  "job_id": "5a3a64eac449cfa7f1d56b5295ab941379f0ce782d3b3474d2571a835839490f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796094484,
+ "source_sha256": "ebdd07f30720748613a618c66a8088cf51e46372d1ca2b5767f489269a4a0f05",
+ "output_sha256": "a799258b853fc49e53628b3f17fb910c34a58b7b81e13a25a0b8a8b56d6606b0"
+}

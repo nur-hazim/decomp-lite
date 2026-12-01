@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utf8_decode_v2",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.42,
+ "input_tokens": 954,
+ "output_tokens": 670,
+ "worker_job_id": "cd6686a58f253202fcc995ad9d0468921c20257ba641b34443774b9703647f85",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001921",
+ "input_binary_sha256": "e1bed07a6e87735036a649168693256979b6ee3810ea52665b75448ca0b857db",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int sub_1160(char *src, size_t src_len, size_t *bytes_read)\n{\n int c;\n\n if (src_len == 0) {\n  if (bytes_read != NULL)\n   *bytes_read = 0;\n  return -1;\n }\n\n c = *(unsigned char *)src;\n if (c < 0x80) {\n  if (bytes_read != NULL)\n   *bytes_read = 1;\n  return c;\n }\n\n if ((c & 0xe0) == 0xc0) {\n  if (src_len < 2) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (src[1] == 0) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (bytes_read != NULL)\n   *bytes_read = 2;\n  return ((c & 0x1f) << 6) | (src[1] & 0x3f);\n }\n\n if ((c & 0xf0) == 0xe0) {\n  if (src_len < 3) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (src[1] == 0 || src[2] == 0) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (bytes_read != NULL)\n   *bytes_read = 3;\n  return ((c & 0x0f) << 12) | ((src[1] & 0x3f) << 6) | (src[2] & 0x3f);\n }\n\n if ((c & 0xf8) == 0xf0) {\n  if (src_len < 4) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (src[1] == 0 || src[2] == 0 || src[3] == 0) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (bytes_read != NULL)\n   *bytes_read = 4;\n  return ((c & 0x07) << 18) | ((src[1] & 0x3f) << 12) | ((src[2] & 0x3f) << 6) | (src[3] & 0x3f);\n }\n\n if (bytes_read != NULL)\n  *bytes_read = 1;\n return c & 0x7f;\n}\n",
+  "raw_text": "int sub_1160(char *src, size_t src_len, size_t *bytes_read)\n{\n int c;\n\n if (src_len == 0) {\n  if (bytes_read != NULL)\n   *bytes_read = 0;\n  return -1;\n }\n\n c = *(unsigned char *)src;\n if (c < 0x80) {\n  if (bytes_read != NULL)\n   *bytes_read = 1;\n  return c;\n }\n\n if ((c & 0xe0) == 0xc0) {\n  if (src_len < 2) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (src[1] == 0) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (bytes_read != NULL)\n   *bytes_read = 2;\n  return ((c & 0x1f) << 6) | (src[1] & 0x3f);\n }\n\n if ((c & 0xf0) == 0xe0) {\n  if (src_len < 3) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (src[1] == 0 || src[2] == 0) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (bytes_read != NULL)\n   *bytes_read = 3;\n  return ((c & 0x0f) << 12) | ((src[1] & 0x3f) << 6) | (src[2] & 0x3f);\n }\n\n if ((c & 0xf8) == 0xf0) {\n  if (src_len < 4) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (src[1] == 0 || src[2] == 0 || src[3] == 0) {\n   if (bytes_read != NULL)\n    *bytes_read = 0;\n   return -1;\n  }\n  if (bytes_read != NULL)\n   *bytes_read = 4;\n  return ((c & 0x07) << 18) | ((src[1] & 0x3f) << 12) | ((src[2] & 0x3f) << 6) | (src[3] & 0x3f);\n }\n\n if (bytes_read != NULL)\n  *bytes_read = 1;\n return c & 0x7f;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1160>:\nendbr64\nmov    %rdi,%rcx\ntest   %rsi,%rsi\nje     1228\nmovzbl (%rdi),%eax\ntest   %al,%al\nje     1228\njns    1210\nmovsbl %al,%edi\nand    $0xe0,%eax\ncmp    $0xc0,%eax\nje     1280\nmov    %edi,%eax\nand    $0xf0,%eax\ncmp    $0xe0,%eax\nje     1240\nand    $0xf8,%edi\ncmp    $0xf0,%edi\njne    1228\ntest   %rdx,%rdx\nje     11c0\nmovq   $0x4,(%rdx)\ncmp    $0x3,%rsi\njbe    1234\nmovzbl 0x1(%rcx),%edx\ntest   %dl,%dl\nje     1234\nmovzbl 0x2(%rcx),%esi\ntest   %sil,%sil\nje     1234\nmovzbl 0x3(%rcx),%edi\ntest   %dil,%dil\nje     1234\nmovsbl (%rcx),%eax\nshl    $0xc,%edx\nand    $0x3f,%edi\nshl    $0x6,%esi\nand    $0x3f000,%edx\nand    $0xfc0,%esi\nshl    $0xf,%eax\nand    $0x38000,%eax\nor     %edx,%eax\nor     %edi,%eax\nor     %esi,%eax\nret\nnopw   0x0(%rax,%rax,1)\ntest   %rdx,%rdx\nje     121f\nmovq   $0x1,(%rdx)\nmovzbl (%rdi),%eax\nand    $0x7f,%eax\nret\nnopl   0x0(%rax,%rax,1)\ntest   %rdx,%rdx\nje     1234\nmovq   $0x0,(%rdx)\nmov    $0xffffffff,%eax\nret\nnopw   0x0(%rax,%rax,1)\ntest   %rdx,%rdx\nje     124c\nmovq   $0x3,(%rdx)\ncmp    $0x2,%rsi\njbe    1234\nmovzbl 0x1(%rcx),%edx\ntest   %dl,%dl\nje     1234\nmovzbl 0x2(%rcx),%esi\ntest   %sil,%sil\nje     1234\nmovsbl (%rcx),%eax\nshl    $0x6,%edx\nand    $0x3f,%esi\nand    $0xfc0,%edx\nshl    $0xc,%eax\nmovzwl %ax,%eax\nor     %edx,%eax\nor     %esi,%eax\nret\nnopl   (%rax)\ntest   %rdx,%rdx\nje     128c\nmovq   $0x2,(%rdx)\ncmp    $0x1,%rsi\nje     1234\nmovzbl 0x1(%rcx),%edx\ntest   %dl,%dl\nje     1234\nmovsbl (%rcx),%eax\nand    $0x3f,%edx\nshl    $0x6,%eax\nand    $0x7c0,%eax\nor     %edx,%eax\nret\n# What is the source code?\n",
+  "input_tokens": 954,
+  "output_tokens": 670,
+  "latency_s": 6.42,
+  "wall_seconds": 6.417848382996453,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex001921",
+  "job_id": "cd6686a58f253202fcc995ad9d0468921c20257ba641b34443774b9703647f85",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795650098,
+ "source_sha256": "9b02c38460b16563af5743c6497b05273b83009aeadf7d4eca318a49f279ff67",
+ "output_sha256": "cd64bb5aea73e2bfdacbcfb4b2eb6bc3c93df271a75d937da99335aff5ac564d"
+}

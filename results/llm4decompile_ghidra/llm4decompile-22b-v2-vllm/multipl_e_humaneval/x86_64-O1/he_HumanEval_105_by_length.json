@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_105_by_length",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.11,
+ "input_tokens": 1292,
+ "output_tokens": 516,
+ "worker_job_id": "504f0c5ad33bda7265a662430f69e95704de54a1300430c1a662aa31fd1c2471",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_105_by_length",
+ "input_binary_sha256": "770f7b0c97e7cdbeef356fd3277da961822c3ddb8ba4df770d119a2575922490",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Ranking getRanking(struct Card *c, size_t size)\n{\n    struct Ranking r;\n    r.size = 0;\n    r.rank = NULL;\n\n    size_t count = 0;\n    for (size_t i = 0; i < size; i++)\n        if (c[i].value >= 1 && c[i].value <= 9)\n            count++;\n\n    if (count == 0)\n        return r;\n\n    size_t *tmp = malloc(sizeof(size_t) * count);\n    size_t j = 0;\n    for (size_t i = 0; i < size; i++)\n        if (c[i].value >= 1 && c[i].value <= 9)\n            tmp[j++] = c[i].value;\n\n    for (size_t i = 0; i < count - 1; i++)\n    {\n        size_t min = i;\n        for (size_t j = i + 1; j < count; j++)\n            if (tmp[j] < tmp[min])\n                min = j;\n\n        size_t t = tmp[min];\n        tmp[min] = tmp[i];\n        tmp[i] = t;\n    }\n\n    for (size_t i = 0; i < count / 2; i++)\n    {\n        size_t t = tmp[i];\n        tmp[i] = tmp[count - 1 - i];\n        tmp[count - 1 - i] = t;\n    }\n\n    char *rank[] = {\n        \"\",\n        \"One\",\n        \"Two\",\n        \"Three\",\n        \"Four\",\n        \"Five\",\n        \"Six\",\n        \"Seven\",\n        \"Eight\",\n        \"Nine\"\n    };\n\n    r.size = count;\n    r.rank = malloc(sizeof(char *) * count);\n    for (size_t i = 0; i < count; i++)\n        r.rank[i] = rank[tmp[i]];\n\n    free(tmp);\n\n    return r;\n}\n",
+  "raw_text": " struct Ranking getRanking(struct Card *c, size_t size)\n{\n    struct Ranking r;\n    r.size = 0;\n    r.rank = NULL;\n\n    size_t count = 0;\n    for (size_t i = 0; i < size; i++)\n        if (c[i].value >= 1 && c[i].value <= 9)\n            count++;\n\n    if (count == 0)\n        return r;\n\n    size_t *tmp = malloc(sizeof(size_t) * count);\n    size_t j = 0;\n    for (size_t i = 0; i < size; i++)\n        if (c[i].value >= 1 && c[i].value <= 9)\n            tmp[j++] = c[i].value;\n\n    for (size_t i = 0; i < count - 1; i++)\n    {\n        size_t min = i;\n        for (size_t j = i + 1; j < count; j++)\n            if (tmp[j] < tmp[min])\n                min = j;\n\n        size_t t = tmp[min];\n        tmp[min] = tmp[i];\n        tmp[i] = t;\n    }\n\n    for (size_t i = 0; i < count / 2; i++)\n    {\n        size_t t = tmp[i];\n        tmp[i] = tmp[count - 1 - i];\n        tmp[count - 1 - i] = t;\n    }\n\n    char *rank[] = {\n        \"\",\n        \"One\",\n        \"Two\",\n        \"Three\",\n        \"Four\",\n        \"Five\",\n        \"Six\",\n        \"Seven\",\n        \"Eight\",\n        \"Nine\"\n    };\n\n    r.size = count;\n    r.rank = malloc(sizeof(char *) * count);\n    for (size_t i = 0; i < count; i++)\n        r.rank[i] = rank[tmp[i]];\n\n    free(tmp);\n\n    return r;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101159(long *param_1,long param_2)\n\n{\n  long *plVar1;\n  undefined8 uVar2;\n  void *__ptr;\n  ulong uVar3;\n  ulong uVar4;\n  long lVar5;\n  ulong uVar6;\n  undefined8 *puVar7;\n  ulong uVar8;\n  long *plVar9;\n  void *pvVar10;\n  long in_FS_OFFSET;\n  undefined1 auVar11 [16];\n  char *local_88 [4];\n  undefined *local_68;\n  undefined *local_60;\n  undefined *local_58;\n  char *local_50;\n  char *local_48;\n  undefined *local_40;\n  long local_30;\n  \n  local_30 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_2 == 0) {\n    pvVar10 = (void *)0x0;\n    uVar4 = 0;\n  }\n  else {\n    plVar1 = param_1 + param_2;\n    uVar8 = 0;\n    plVar9 = param_1;\n    do {\n      uVar8 = uVar8 + (*plVar9 - 1U < 9);\n      plVar9 = plVar9 + 1;\n    } while (plVar9 != plVar1);\n    pvVar10 = (void *)0x0;\n    uVar4 = 0;\n    if (uVar8 != 0) {\n      __ptr = malloc(uVar8 * 8);\n      lVar5 = 0;\n      do {\n        if (*param_1 - 1U < 9) {\n          *(long *)((long)__ptr + lVar5 * 8) = *param_1;\n          lVar5 = lVar5 + 1;\n        }\n        param_1 = param_1 + 1;\n      } while (plVar1 != param_1);\n      if (uVar8 != 1) {\n        uVar4 = 0;\n        do {\n          uVar6 = uVar4 + 1;\n          uVar3 = uVar6;\n          if (uVar6 < uVar8) {\n            do {\n              if (*(long *)((long)__ptr + uVar3 * 8) < *(long *)((long)__ptr + uVar4 * 8)) {\n                uVar4 = uVar3;\n              }\n              uVar3 = uVar3 + 1;\n            } while (uVar8 != uVar3);\n          }\n          puVar7 = (undefined8 *)((long)__ptr + uVar4 * 8);\n          uVar2 = *puVar7;\n          *puVar7 = *(undefined8 *)((long)__ptr + uVar6 * 8 + -8);\n          *(undefined8 *)((long)__ptr + uVar6 * 8 + -8) = uVar2;\n          uVar4 = uVar6;\n        } while (uVar6 != uVar8 - 1);\n        puVar7 = (undefined8 *)((long)__ptr + (uVar8 - 1) * 8);\n        uVar4 = 0;\n        do {\n          uVar2 = *(undefined8 *)((long)__ptr + uVar4 * 8);\n          *(undefined8 *)((long)__ptr + uVar4 * 8) = *puVar7;\n          *puVar7 = uVar2;\n          uVar4 = uVar4 + 1;\n          puVar7 = puVar7 + -1;\n        } while (uVar4 < uVar8 >> 1);\n      }\n      local_88[0] = \"\";\n      local_88[1] = \"One\";\n      local_88[2] = \"Two\";\n      local_88[3] = \"Three\";\n      local_68 = &DAT_0010200e;\n      local_60 = &DAT_00102013;\n      local_58 = &DAT_00102018;\n      local_50 = \"Seven\";\n      local_48 = \"Eight\";\n      local_40 = &DAT_00102028;\n      pvVar10 = malloc(uVar8 * 8);\n      uVar4 = 0;\n      do {\n        *(char **)((long)pvVar10 + uVar4 * 8) = local_88[*(long *)((long)__ptr + uVar4 * 8)];\n        uVar4 = uVar4 + 1;\n      } while (uVar8 != uVar4);\n      free(__ptr);\n    }\n  }\n  if (local_30 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  auVar11._8_8_ = uVar4;\n  auVar11._0_8_ = pvVar10;\n  return auVar11;\n}\n# What is the source code?\n",
+  "input_tokens": 1292,
+  "output_tokens": 516,
+  "latency_s": 10.11,
+  "wall_seconds": 10.106845816015266,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_105_by_length",
+  "job_id": "504f0c5ad33bda7265a662430f69e95704de54a1300430c1a662aa31fd1c2471",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074249,
+ "source_sha256": "da3639ea34bad3ef7db2461b29bfcc98996031fb6c664746ee9b666937d64e11",
+ "output_sha256": "d1a489434faca362efdcecf869a1d9f7633d41643639b5b36e182da4073a6d2b"
+}

@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "compter_mots",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.1,
+ "input_tokens": 665,
+ "output_tokens": 273,
+ "worker_job_id": "04ef424dd712fccc570798391c18abd5eff25eebcc8fe25a5f99906260005484",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002010",
+ "input_binary_sha256": "5a657a0885d23b3b180518b3023e5d02104565cbd745b72c0a4f307ba8852c6e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\ncount_words(char *line, size_t *maxlen)\n{\n size_t len, max, words;\n char in_string;\n\n len = strlen(line) - 1;\n while(line[len] == ' ')\n  line[len--] = '\\0';\n while(*line == ' ')\n  line++;\n if(*line == '\\0') {\n  *maxlen = 0;\n  return 0;\n }\n\n in_string = 0;\n max = 0;\n words = 1;\n for(len = 0; *line != '\\0'; line++) {\n  if(*line == '\"' || *line == '\\'') {\n   in_string = !in_string;\n   continue;\n  }\n  if(*line == ' ' && !in_string) {\n   if(len > max)\n    max = len;\n   len = 0;\n   words++;\n   while(*line == ' ')\n    line++;\n   line--;\n   continue;\n  }\n  len++;\n }\n if(len > max)\n  max = len;\n *maxlen = max;\n return words;\n}\n",
+  "raw_text": " int\ncount_words(char *line, size_t *maxlen)\n{\n size_t len, max, words;\n char in_string;\n\n len = strlen(line) - 1;\n while(line[len] == ' ')\n  line[len--] = '\\0';\n while(*line == ' ')\n  line++;\n if(*line == '\\0') {\n  *maxlen = 0;\n  return 0;\n }\n\n in_string = 0;\n max = 0;\n words = 1;\n for(len = 0; *line != '\\0'; line++) {\n  if(*line == '\"' || *line == '\\'') {\n   in_string = !in_string;\n   continue;\n  }\n  if(*line == ' ' && !in_string) {\n   if(len > max)\n    max = len;\n   len = 0;\n   words++;\n   while(*line == ' ')\n    line++;\n   line--;\n   continue;\n  }\n  len++;\n }\n if(len > max)\n  max = len;\n *maxlen = max;\n return words;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nint FUN_00101180(char *param_1,ulong *param_2)\n\n{\n  char cVar1;\n  size_t sVar2;\n  char *pcVar3;\n  bool bVar4;\n  ulong uVar5;\n  ulong uVar6;\n  int iVar7;\n  \n  sVar2 = strlen(param_1);\n  pcVar3 = param_1 + (sVar2 - 1);\n  if (*pcVar3 != ' ') goto LAB_001011bc;\n  do {\n    *pcVar3 = '\\0';\n    pcVar3 = pcVar3 + -1;\n  } while (*pcVar3 == ' ');\n  cVar1 = *param_1;\n  while (cVar1 == ' ') {\n    param_1 = param_1 + 1;\nLAB_001011bc:\n    cVar1 = *param_1;\n  }\n  if (cVar1 == '\\0') {\n    *param_2 = 0;\n    return 0;\n  }\n  uVar6 = 0;\n  uVar5 = 0;\n  bVar4 = false;\n  iVar7 = 1;\n  do {\n    while ((cVar1 != '\\\"' && (cVar1 != '\\''))) {\n      if ((cVar1 != ' ') || (bVar4)) {\n        cVar1 = param_1[1];\n        uVar5 = uVar5 + 1;\n        param_1 = param_1 + 1;\n      }\n      else {\n        cVar1 = *param_1;\n        if (uVar6 < uVar5) {\n          uVar6 = uVar5;\n        }\n        iVar7 = iVar7 + 1;\n        while (cVar1 == ' ') {\n          pcVar3 = param_1 + 1;\n          param_1 = param_1 + 1;\n          cVar1 = *pcVar3;\n        }\n        uVar5 = 0;\n        bVar4 = false;\n      }\n      if (cVar1 == '\\0') goto LAB_00101210;\n    }\n    cVar1 = param_1[1];\n    bVar4 = (bool)(bVar4 ^ 1);\n    param_1 = param_1 + 1;\n  } while (cVar1 != '\\0');\nLAB_00101210:\n  if (uVar5 < uVar6) {\n    uVar5 = uVar6;\n  }\n  *param_2 = uVar5;\n  return iVar7;\n}\n# What is the source code?\n",
+  "input_tokens": 665,
+  "output_tokens": 273,
+  "latency_s": 5.1,
+  "wall_seconds": 5.095187498256564,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex002010",
+  "job_id": "04ef424dd712fccc570798391c18abd5eff25eebcc8fe25a5f99906260005484",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795557288,
+ "source_sha256": "f73b36384e529dfe4f53846fe4c5a8192fa4aa21fc473a008a8d5ac9a6a2df1d",
+ "output_sha256": "e65f5e3e2cb294f92e87512c468a0cb56474cd19c36ee18a870443ef9698469c"
+}

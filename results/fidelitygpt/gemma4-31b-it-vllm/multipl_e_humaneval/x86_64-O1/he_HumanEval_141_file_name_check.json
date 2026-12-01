@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_141_file_name_check",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 26.95,
+ "input_tokens": 2494,
+ "output_tokens": 1108,
+ "worker_job_id": "de91cf7d1e03be670feb4c8f513db3c478340b484d3c1642741d17c1f6a8b643",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_141_file_name_check",
+ "input_binary_sha256": "7eae836032b9b91069c1121b08d828643f57d07a3770ef1f70a87422da96ac10",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *check_file_extension(char *filename)\n{\n  size_t len;\n  char *result;\n  size_t i;\n  int digit_count;\n  int dot_count;\n  size_t dot_pos;\n  \n  len = strlen(filename);\n  result = \"Invalid\"; // Assuming DAT_00102000 is a string like \"Invalid\"\n  if (len != 0) {\n    i = 0;\n    dot_pos = 0xffffffff;\n    dot_count = 0;\n    digit_count = 0;\n    do {\n      if ((unsigned char)(filename[i] - '0') < 10) { //fixed I2\n        digit_count = digit_count + 1;\n      }\n      else if (filename[i] == '.') { //fixed I2\n        dot_count = dot_count + 1;\n        dot_pos = i;\n      }\n      i = i + 1;\n    } while (len != i);\n    if ((dot_count == 1 && digit_count < 4) && ((int)dot_pos != 0)) {\n      if ((unsigned char)(*filename & 0xdf) + 0xbf < 0x1a) { //fixed I2\n        char *extension = filename + (int)dot_pos + 1;\n        if (strcmp(extension, \"txt\") == 0) {\n          result = \"Valid\"; // Assuming DAT_00102003 is \"Valid\"\n        }\n        else if (strcmp(extension, \"exe\") == 0) {\n          result = \"Valid\"; //fixed I4\n        }\n        else if (strcmp(extension, \"dll\") == 0) {\n          result = \"Valid\"; //fixed I4\n        }\n        else {\n          result = \"Invalid\";\n        }\n      }\n    }\n    else {\n      result = \"Invalid\";\n    }\n  }\n  return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined * FUN_00101139(byte *param_1)\\n\\n{\\n  size_t sVar1;\\n  undefined *puVar2; // I4 Redundant code\\n  ulong uVar3;\\n  int iVar4;\\n  int iVar5;\\n  ulong uVar6;\\n  \\n  sVar1 = strlen((char *)param_1);\\n  puVar2 = &DAT_00102000;\\n  if (sVar1 != 0) {\\n    uVar3 = 0;\\n    uVar6 = 0xffffffff;\\n    iVar5 = 0;\\n    iVar4 = 0;\\n    do {\\n      if ((byte)(param_1[uVar3] - 0x30) < 10) { // I2 Character and string literal issues\\n        iVar4 = iVar4 + 1;\\n      }\\n      else if (param_1[uVar3] == 0x2e) { // I2 Character and string literal issues\\n        iVar5 = iVar5 + 1;\\n        uVar6 = uVar3 & 0xffffffff;\\n      }\\n      uVar3 = uVar3 + 1;\\n    } while (sVar1 != uVar3);\\n    if ((iVar5 == 1 && iVar4 < 4) && ((int)uVar6 != 0)) {\\n      puVar2 = &DAT_00102000;\\n      if ((byte)((*param_1 & 0xdf) + 0xbf) < 0x1a) { // I2 Character and string literal issues\\n        param_1 = param_1 + (long)(int)uVar6 + 1;\\n        iVar4 = strcmp((char *)param_1,\\\"txt\\\");\\n        puVar2 = &DAT_00102003; // I4 Redundant code\\n        if (iVar4 != 0) {\\n          iVar4 = strcmp((char *)param_1,\\\"exe\\\");\\n          puVar2 = &DAT_00102003; // I4 Redundant code\\n          if (iVar4 != 0) {\\n            iVar4 = strcmp((char *)param_1,\\\"dll\\\");\\n            puVar2 = &DAT_00102003; // I4 Redundant code\\n            if (iVar4 != 0) {\\n              puVar2 = &DAT_00102000;\\n            }\\n          }\\n        }\\n      }\\n    }\\n    else {\\n      puVar2 = &DAT_00102000;\\n    }\\n  }\\n  return puVar2;\\n}\",\n  \"output\": \"Output:\\nchar *check_file_extension(char *filename)\\n{\\n  size_t len;\\n  char *result;\\n  size_t i;\\n  int digit_count;\\n  int dot_count;\\n  size_t dot_pos;\\n  \\n  len = strlen(filename);\\n  result = \\\"Invalid\\\"; // Assuming DAT_00102000 is a string like \\\"Invalid\\\"\\n  if (len != 0) {\\n    i = 0;\\n    dot_pos = 0xffffffff;\\n    dot_count = 0;\\n    digit_count = 0;\\n    do {\\n      if ((unsigned char)(filename[i] - '0') < 10) { //fixed I2\\n        digit_count = digit_count + 1;\\n      }\\n      else if (filename[i] == '.') { //fixed I2\\n        dot_count = dot_count + 1;\\n        dot_pos = i;\\n      }\\n      i = i + 1;\\n    } while (len != i);\\n    if ((dot_count == 1 && digit_count < 4) && ((int)dot_pos != 0)) {\\n      if ((unsigned char)(*filename & 0xdf) + 0xbf < 0x1a) { //fixed I2\\n        char *extension = filename + (int)dot_pos + 1;\\n        if (strcmp(extension, \\\"txt\\\") == 0) {\\n          result = \\\"Valid\\\"; // Assuming DAT_00102003 is \\\"Valid\\\"\\n        }\\n        else if (strcmp(extension, \\\"exe\\\") == 0) {\\n          result = \\\"Valid\\\"; //fixed I4\\n        }\\n        else if (strcmp(extension, \\\"dll\\\") == 0) {\\n          result = \\\"Valid\\\"; //fixed I4\\n        }\\n        else {\\n          result = \\\"Invalid\\\";\\n        }\\n      }\\n    }\\n    else {\\n      result = \\\"Invalid\\\";\\n    }\\n  }\\n  return result;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2494,\n    \"completion_tokens\": 1108,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined * FUN_00101139(byte *param_1)\n\n{\n  size_t sVar1;\n  undefined *puVar2;\n  ulong uVar3;\n  int iVar4;\n  int iVar5;\n  ulong uVar6;\n  \n  sVar1 = strlen((char *)param_1);\n  puVar2 = &DAT_00102000;\n  if (sVar1 != 0) {\n    uVar3 = 0;\n    uVar6 = 0xffffffff;\n    iVar5 = 0;\n    iVar4 = 0;\n    do {\n      if ((byte)(param_1[uVar3] - 0x30) < 10) {\n        iVar4 = iVar4 + 1;\n      }\n      else if (param_1[uVar3] == 0x2e) {\n        iVar5 = iVar5 + 1;\n        uVar6 = uVar3 & 0xffffffff;\n      }\n      uVar3 = uVar3 + 1;\n    } while (sVar1 != uVar3);\n    if ((iVar5 == 1 && iVar4 < 4) && ((int)uVar6 != 0)) {\n      puVar2 = &DAT_00102000;\n      if ((byte)((*param_1 & 0xdf) + 0xbf) < 0x1a) {\n        param_1 = param_1 + (long)(int)uVar6 + 1;\n        iVar4 = strcmp((char *)param_1,\"txt\");\n        puVar2 = &DAT_00102003;\n        if (iVar4 != 0) {\n          iVar4 = strcmp((char *)param_1,\"exe\");\n          puVar2 = &DAT_00102003;\n          if (iVar4 != 0) {\n            iVar4 = strcmp((char *)param_1,\"dll\");\n            puVar2 = &DAT_00102003;\n            if (iVar4 != 0) {\n              puVar2 = &DAT_00102000;\n            }\n          }\n        }\n      }\n    }\n    else {\n      puVar2 = &DAT_00102000;\n    }\n  }\n  return puVar2;\n}\n\n",
+  "input_tokens": 2494,
+  "output_tokens": 1108,
+  "latency_s": 26.95,
+  "wall_seconds": 26.94946287199855,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 26.95,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_141_file_name_check",
+  "job_id": "de91cf7d1e03be670feb4c8f513db3c478340b484d3c1642741d17c1f6a8b643",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796082767,
+ "source_sha256": "18a3b23ed88e28d1c434f72b774f83a80ea37cba3ae20a39ccca7626beaa9d0c",
+ "output_sha256": "76a7b2781db83da5c494874e281cf91147c5d0d703a18a67865ac38b5ce76a0e"
+}

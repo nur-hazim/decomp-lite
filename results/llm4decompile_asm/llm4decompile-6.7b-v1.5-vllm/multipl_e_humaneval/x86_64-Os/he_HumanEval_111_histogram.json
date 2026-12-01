@@ -1,0 +1,61 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_111_histogram",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.16,
+ "input_tokens": 1150,
+ "output_tokens": 410,
+ "worker_job_id": "f1d2fb19c0b1f22651f549b226f75f94d5064457df0854a072dba97501c56015",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_111_histogram",
+ "input_binary_sha256": "27ce310f9a221efc2fed708cb72e1581087fac3d869d20e09b2f5ae5a5d66949",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct char_count sub_1139(char *s) {\n    struct char_count result;\n    result.chars = NULL;\n    result.counts = NULL;\n    result.size = 0;\n\n    if (s == NULL) {\n        return result;\n    }\n\n    int counts[26] = {0};\n    for (int i = 0; s[i] != '\\0'; i++) {\n        char c = s[i];\n        if (c >= 'a' && c <= 'z') {\n            counts[c - 'a']++;\n        }\n    }\n\n    int max = 0;\n    for (int i = 0; i < 26; i++) {\n        if (counts[i] > max) {\n            max = counts[i];\n        }\n    }\n\n    int size = 0;\n    for (int i = 0; i < 26; i++) {\n        if (counts[i] == max) {\n            size++;\n        }\n    }\n\n    result.size = size;\n    result.chars = malloc(size * sizeof(char *));\n    result.counts = malloc(size * sizeof(int));\n\n    int index = 0;\n    for (int i = 0; i < 26; i++) {\n        if (counts[i] == max) {\n            char *c = malloc(2 * sizeof(char));\n            c[0] = i + 'a';\n            c[1] = '\\0';\n            result.chars[index] = c;\n            result.counts[index] = max;\n            index++;\n        }\n    }\n\n    return result;\n}\n",
+  "raw_text": "struct char_count sub_1139(char *s) {\n    struct char_count result;\n    result.chars = NULL;\n    result.counts = NULL;\n    result.size = 0;\n\n    if (s == NULL) {\n        return result;\n    }\n\n    int counts[26] = {0};\n    for (int i = 0; s[i] != '\\0'; i++) {\n        char c = s[i];\n        if (c >= 'a' && c <= 'z') {\n            counts[c - 'a']++;\n        }\n    }\n\n    int max = 0;\n    for (int i = 0; i < 26; i++) {\n        if (counts[i] > max) {\n            max = counts[i];\n        }\n    }\n\n    int size = 0;\n    for (int i = 0; i < 26; i++) {\n        if (counts[i] == max) {\n            size++;\n        }\n    }\n\n    result.size = size;\n    result.chars = malloc(size * sizeof(char *));\n    result.counts = malloc(size * sizeof(int));\n\n    int index = 0;\n    for (int i = 0; i < 26; i++) {\n        if (counts[i] == max) {\n            char *c = malloc(2 * sizeof(char));\n            c[0] = i + 'a';\n            c[1] = '\\0';\n            result.chars[index] = c;\n            result.counts[index] = max;\n            index++;\n        }\n    }\n\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1139>:\nendbr64\npush   %r15\npush   %r14\npush   %r13\npush   %r12\npush   %rbp\nmov    %rdi,%rbp\npush   %rbx\nsub    $0x88,%rsp\nmov    %fs:0x28,%rax\nmov    %rax,0x78(%rsp)\nxor    %eax,%eax\ntest   %rsi,%rsi\njne    1173\nxor    %r15d,%r15d\nxor    %r12d,%r12d\nxor    %ebx,%ebx\njmp    124c\nlea    0x10(%rsp),%rdi\nmov    $0x1a,%ecx\nxor    %eax,%eax\nrep stos %eax,%es:(%rdi)\nlea    0x10(%rsp),%r14\nmovsbl (%rsi),%eax\ntest   %al,%al\nje     11a3\nlea    -0x61(%rax),%edx\ncmp    $0x19,%dl\nja     119e\nsub    $0x61,%eax\ncltq\nincl   0x10(%rsp,%rax,4)\ninc    %rsi\njmp    1186\nxor    %eax,%eax\nxor    %edx,%edx\nmov    (%r14,%rax,4),%ecx\ncmp    %ecx,%edx\ncmovl  %ecx,%edx\ninc    %rax\ncmp    $0x1a,%rax\njne    11a7\ntest   %edx,%edx\nje     1166\nxor    %eax,%eax\nxor    %ebx,%ebx\ncmp    %edx,(%r14,%rax,4)\njne    11c9\ninc    %ebx\ninc    %rax\ncmp    $0x1a,%rax\njne    11c1\nmovslq %ebx,%rbx\nmov    %edx,(%rsp)\nxor    %r13d,%r13d\nlea    0x0(,%rbx,8),%r12\nmov    %r12,%rdi\ncall   1070 <malloc@plt>\nmov    %r12,%rdi\nmov    %rax,%r15\ncall   1070 <malloc@plt>\nmovslq (%rsp),%r8\nxor    %ecx,%ecx\nmov    %rax,%r12\nmov    %r8,%rdx\ncmp    %edx,(%r14,%r13,4)\njne    1243\nmov    $0x2,%edi\nmov    %r8,0x8(%rsp)\nmov    %ecx,0x4(%rsp)\nmov    %edx,(%rsp)\ncall   1070 <malloc@plt>\nlea    0x61(%r13),%esi\nmov    0x8(%rsp),%r8\nmov    (%rsp),%edx\nmov    %sil,(%rax)\nmovslq 0x4(%rsp),%rsi\nmovb   $0x0,0x1(%rax)\nmov    %rax,(%r15,%rsi,8)\nmov    %rsi,%rcx\nmov    %r8,(%r12,%rsi,8)\ninc    %ecx\ninc    %r13\ncmp    $0x1a,%r13\njne    1202\nmov    %r15,0x0(%rbp)\nmov    %r12,0x8(%rbp)\nmov    %rbx,0x10(%rbp)\nmov    0x78(%rsp),%rax\nsub    %fs:0x28,%rax\nje     126d\ncall   1060 <__stack_chk_fail@plt>\nadd    $0x88,%rsp\nmov    %rbp,%rax\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\npop    %r15\nret\n# What is the source code?\n",
+  "input_tokens": 1150,
+  "output_tokens": 410,
+  "latency_s": 4.16,
+  "wall_seconds": 4.157909811008722,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "humaneval:HumanEval_111_histogram",
+  "job_id": "f1d2fb19c0b1f22651f549b226f75f94d5064457df0854a072dba97501c56015",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796100021,
+ "source_sha256": "b612034ed56ec2baf8d6ec4e137ae729c1353affd2e14402d51f5697b2bd6847",
+ "output_sha256": "a1087528d9afb107732d44c912592d26d6e50c47a3732b9296cb58ddf3e133fc"
+}

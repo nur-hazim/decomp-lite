@@ -1,0 +1,72 @@
+{
+ "repo": "exebench_test_real",
+ "function": "utf8_get_next",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sk2decompile-struct-vllm",
+ "pipeline": "sk2decompile",
+ "spec": {
+  "method": "sk2decompile",
+  "model": "sk2decompile-struct-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 15.18,
+ "input_tokens": 1544,
+ "output_tokens": 1268,
+ "worker_job_id": "7f3863f817dd0101371008d126c43bf3c3bdda62ff47be2eae372975cea45a60",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000540",
+ "input_binary_sha256": "380a675138bda2e057fc4d330c8af40c5fade3f42b9f0e357b9d7c8fed2bb0ea",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int _utf8_decode(unsigned char *p, unsigned int *c) {\n  unsigned char c1 = p[0];\n  if (c1 < 0x80) {\n    if (c) *c = c1;\n    return 1;\n  } else if (c1 < 0xc2) {\n    if (c) *c = c1;\n    return 1;\n  } else if (c1 < 0xe0) {\n    unsigned char c2 = p[1];\n    if (c2 >= 0x80 && c2 < 0xc0) {\n      if (c) *c = ((c1 & 0x1f) << 6) | (c2 & 0x3f);\n      return 2;\n    }\n  } else if (c1 < 0xf0) {\n    unsigned char c2 = p[1];\n    unsigned char c2_max;\n    if (c1 == 0xe0)\n      c2_max = 0xbf;\n    else if (c2 < 0x80 || c1 == 0xed)\n      c2_max = 0x9f;\n    else\n      c2_max = 0xbf;\n    if (c2 <= c2_max && p[2] >= 0x80 && p[2] < 0xc0) {\n      if (c) *c = ((c1 & 0x0f) << 12) | ((c2 & 0x3f) << 6) | (p[2] & 0x3f);\n      return 3;\n    }\n  } else if (c1 < 0xf5) {\n    unsigned char c2 = p[1];\n    unsigned char c2_max;\n    if (c1 == 0xf0)\n      c2_max = 0x9f;\n    else if (c2 < 0x80 || c1 == 0xf4)\n      c2_max = 0x8f;\n    else\n      c2_max = 0xbf;\n    if (c2 <= c2_max && p[2] >= 0x80 && p[2] < 0xc0 && p[3] >= 0x80 &&\n        p[3] < 0xc0) {\n      if (c)\n        *c = ((c1 & 0x07) << 18) | ((c2 & 0x3f) << 12) | ((p[2] & 0x3f) << 6) |\n             (p[3] & 0x3f);\n      return 4;\n    }\n  }\n  if (c) *c = c1;\n  return 1;\n}\n",
+  "raw_text": "int _utf8_decode(unsigned char *p, unsigned int *c) {\n  unsigned char c1 = p[0];\n  if (c1 < 0x80) {\n    if (c) *c = c1;\n    return 1;\n  } else if (c1 < 0xc2) {\n    if (c) *c = c1;\n    return 1;\n  } else if (c1 < 0xe0) {\n    unsigned char c2 = p[1];\n    if (c2 >= 0x80 && c2 < 0xc0) {\n      if (c) *c = ((c1 & 0x1f) << 6) | (c2 & 0x3f);\n      return 2;\n    }\n  } else if (c1 < 0xf0) {\n    unsigned char c2 = p[1];\n    unsigned char c2_max;\n    if (c1 == 0xe0)\n      c2_max = 0xbf;\n    else if (c2 < 0x80 || c1 == 0xed)\n      c2_max = 0x9f;\n    else\n      c2_max = 0xbf;\n    if (c2 <= c2_max && p[2] >= 0x80 && p[2] < 0xc0) {\n      if (c) *c = ((c1 & 0x0f) << 12) | ((c2 & 0x3f) << 6) | (p[2] & 0x3f);\n      return 3;\n    }\n  } else if (c1 < 0xf5) {\n    unsigned char c2 = p[1];\n    unsigned char c2_max;\n    if (c1 == 0xf0)\n      c2_max = 0x9f;\n    else if (c2 < 0x80 || c1 == 0xf4)\n      c2_max = 0x8f;\n    else\n      c2_max = 0xbf;\n    if (c2 <= c2_max && p[2] >= 0x80 && p[2] < 0xc0 && p[3] >= 0x80 &&\n        p[3] < 0xc0) {\n      if (c)\n        *c = ((c1 & 0x07) << 18) | ((c2 & 0x3f) << 12) | ((p[2] & 0x3f) << 6) |\n             (p[3] & 0x3f);\n      return 4;\n    }\n  }\n  if (c) *c = c1;\n  return 1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the normalized code:\nint func1(unsigned char *var1, unsigned int *var2) {\n  unsigned char var3 = var1[0];\n  if (var3 < 0x80) {\n    if (var2) *var2 = var3;\n    return 1;\n  } else if (var3 < 0xc2) {\n    if (var2) *var2 = var3;\n    return 1;\n  } else if (var3 < 0xe0) {\n    unsigned char var4 = var1[1];\n    if (var4 >= 0x80 && var4 < 0xc0) {\n      if (var2) *var2 = ((var3 & 0x1f) << 6) | (var4 & 0x3f);\n      return 2;\n    }\n  } else if (var3 < 0xf0) {\n    unsigned char var4 = var1[1];\n    unsigned char var5;\n    if (var3 == 0xe0)\n      var5 = 0xbf;\n    else if (var4 < 0x80 || var3 == 0xed)\n      var5 = 0x9f;\n    else\n      var5 = 0xbf;\n    if (var4 <= var5 && var1[2] >= 0x80 && var1[2] < 0xc0) {\n      if (var2) *var2 = ((var3 & 0x0f) << 12) | ((var4 & 0x3f) << 6) | (var1[2] & 0x3f);\n      return 3;\n    }\n  } else if (var3 < 0xf5) {\n    unsigned char var4 = var1[1];\n    unsigned char var5;\n    if (var3 == 0xf0)\n      var5 = 0x9f;\n    else if (var4 < 0x80 || var3 == 0xf4)\n      var5 = 0x8f;\n    else\n      var5 = 0xbf;\n    if (var4 <= var5 && var1[2] >= 0x80 && var1[2] < 0xc0 && var1[3] >= 0x80 &&\n        var1[3] < 0xc0) {\n      if (var2)\n        *var2 = ((var3 & 0x07) << 18) | ((var4 & 0x3f) << 12) |\n                ((var1[2] & 0x3f) << 6) | (var1[3] & 0x3f);\n      return 4;\n    }\n  }\n  if (var2) *var2 = var3;\n  return 1;\n}\n# What is the source code?\n",
+  "input_tokens": 1544,
+  "output_tokens": 1268,
+  "latency_s": 15.18,
+  "wall_seconds": 15.179789054003777,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "pseudo_source": "ghidra",
+   "ghidra_normalized": true,
+   "pseudo_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-g85cx85k/pseudoc.c",
+   "struct_ir": "int func1(unsigned char *var1, unsigned int *var2) {\n  unsigned char var3 = var1[0];\n  if (var3 < 0x80) {\n    if (var2) *var2 = var3;\n    return 1;\n  } else if (var3 < 0xc2) {\n    if (var2) *var2 = var3;\n    return 1;\n  } else if (var3 < 0xe0) {\n    unsigned char var4 = var1[1];\n    if (var4 >= 0x80 && var4 < 0xc0) {\n      if (var2) *var2 = ((var3 & 0x1f) << 6) | (var4 & 0x3f);\n      return 2;\n    }\n  } else if (var3 < 0xf0) {\n    unsigned char var4 = var1[1];\n    unsigned char var5;\n    if (var3 == 0xe0)\n      var5 = 0xbf;\n    else if (var4 < 0x80 || var3 == 0xed)\n      var5 = 0x9f;\n    else\n      var5 = 0xbf;\n    if (var4 <= var5 && var1[2] >= 0x80 && var1[2] < 0xc0) {\n      if (var2) *var2 = ((var3 & 0x0f) << 12) | ((var4 & 0x3f) << 6) | (var1[2] & 0x3f);\n      return 3;\n    }\n  } else if (var3 < 0xf5) {\n    unsigned char var4 = var1[1];\n    unsigned char var5;\n    if (var3 == 0xf0)\n      var5 = 0x9f;\n    else if (var4 < 0x80 || var3 == 0xf4)\n      var5 = 0x8f;\n    else\n      var5 = 0xbf;\n    if (var4 <= var5 && var1[2] >= 0x80 && var1[2] < 0xc0 && var1[3] >= 0x80 &&\n        var1[3] < 0xc0) {\n      if (var2)\n        *var2 = ((var3 & 0x07) << 18) | ((var4 & 0x3f) << 12) |\n                ((var1[2] & 0x3f) << 6) | (var1[3] & 0x3f);\n      return 4;\n    }\n  }\n  if (var2) *var2 = var3;\n  return 1;\n}",
+   "struct_prompt": "# This is the assembly code:\nuint64_t FUN_00101160(unsigned char *param_1, unsigned int *param_2)\n{\n  unsigned char bVar1;\n  unsigned int uVar2;\n  unsigned int uVar3;\n  bVar1 = *param_1;\n  uVar2 = (unsigned int)bVar1;\n  if (-1 < (char)bVar1) {\n    if (param_2 == (unsigned int *)0) {\n      return 1;\n    }\n    goto LAB_001011f7;\n  }\n  if (193 < bVar1) {\n    if (bVar1 < 224) {\n      if ((unsigned char)(param_1[1] + 128) < 64) {\n        if (param_2 != (unsigned int *)0) {\n          *param_2 = (bVar1 & 31) << 6 | param_1[1] & 63;\n        }\n        return 2;\n      }\n    } else if (bVar1 < 240) {\n      uVar2 = (unsigned int)param_1[1];\n      if (bVar1 == 224) {\n        uVar3 = 191;\n        if (159 < uVar2) goto LAB_001011a1;\n      } else if (127 < param_1[1]) {\n        uVar3 = 159;\n        if (bVar1 != 237) {\n          uVar3 = 191;\n        }\n      LAB_001011a1:\n        if ((uVar2 <= uVar3) && ((unsigned char)(param_1[2] + 128) < 64)) {\n          if (param_2 != (unsigned int *)0) {\n            *param_2 = (bVar1 & 15) << 12 | (uVar2 & 63) << 6 | param_1[2] & 63;\n          }\n          return 3;\n        }\n      }\n    } else if (bVar1 < 245) {\n      uVar2 = (unsigned int)param_1[1];\n      if (bVar1 == 240) {\n        uVar3 = 191;\n        if (143 < uVar2) goto LAB_00101262;\n      } else if (127 < param_1[1]) {\n        uVar3 = 143;\n        if (bVar1 != 244) {\n          uVar3 = 191;\n        }\n      LAB_00101262:\n        if (((uVar2 <= uVar3) && ((unsigned char)(param_1[2] + 128) < 64)) &&\n            ((unsigned char)(param_1[3] + 128) < 64)) {\n          if (param_2 != (unsigned int *)0) {\n            *param_2 = (bVar1 & 7) << 18 | (uVar2 & 63) << 12 |\n                       param_1[3] & 63 | (param_1[2] & 63) << 6;\n          }\n          return 4;\n        }\n      }\n    }\n  }\n  if (param_2 == (unsigned int *)0) {\n    return 1;\n  }\n  uVar2 = -(unsigned int)bVar1;\nLAB_001011f7:\n  *param_2 = uVar2;\n  return 1;\n}\n# What is the source code?\n",
+   "pseudo_latency_s": 0.01,
+   "struct_latency_s": 7.7,
+   "ident_latency_s": 7.47,
+   "ident_model_key": "sk2decompile-ident-vllm"
+  },
+  "source_key": "test_real:ex000540",
+  "job_id": "7f3863f817dd0101371008d126c43bf3c3bdda62ff47be2eae372975cea45a60",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795639384,
+ "source_sha256": "64dc2c7f6e5fcf8ce5acc52da48efb220f68a7e68a905b94a41352309acd52a6",
+ "output_sha256": "ba769ac533520125169486e6198e3d3c90eca9886bdd24888f80c5621338e025"
+}

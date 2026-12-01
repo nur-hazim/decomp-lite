@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "polyder",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.78,
+ "input_tokens": 2184,
+ "output_tokens": 777,
+ "worker_job_id": "0ce32c83f0d794cb061b84d0e2ae8d3e80478a1730e213698d26c119fcb303f1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000644",
+ "input_binary_sha256": "0236c293587e14dd51f2a32a0ac12f9cc091790b3c7fefb1543950035742fbb0",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void update_vector_transform(float *vector)\n{\n  float scale_x;\n  float scale_y;\n  float scale_z;\n  float scale_w;\n  float temp_val;\n  \n  scale_x = GLOBAL_SCALE_X; //fixed\n  scale_y = GLOBAL_SCALE_Y; //fixed\n  scale_z = GLOBAL_SCALE_Z; //fixed\n  scale_w = GLOBAL_SCALE_W; //fixed\n  \n  temp_val = vector[0] * GLOBAL_COEFF_0; //fixed\n  vector[0] = temp_val; //fixed\n  vector[1] = vector[2] * GLOBAL_COEFF_1; //fixed\n  vector[2] = vector[3] * GLOBAL_COEFF_2; //fixed\n  vector[3] = vector[4] * GLOBAL_COEFF_3; //fixed\n  \n  vector[4] = vector[5] * scale_x; //fixed\n  vector[5] = vector[6] * scale_y; //fixed\n  \n  temp_val = GLOBAL_COEFF_4 * vector[7]; //fixed\n  vector[7] = 0.0f;\n  vector[6] = temp_val;\n  \n  return; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nvoid FUN_00101100(float *param_1)\\n\\n{\\n  float fVar1;\\n  float fVar2;\\n  float fVar3;\\n  float fVar4;\\n  float fVar5;\\n  \\n  fVar1 = DAT_00102010._4_4_; //I6 Use of non-typed symbols\\n  fVar2 = (float)DAT_00102010; //I6 Use of non-typed symbols\\n  fVar3 = param_1[2] * _UNK_00102004; //I6 Use of non-typed symbols\\n  fVar4 = param_1[3] * _UNK_00102008; //I6 Use of non-typed symbols\\n  fVar5 = param_1[4] * _UNK_0010200c; //I6 Use of non-typed symbols\\n  *param_1 = param_1[1] * _DAT_00102000; //I6 Use of non-typed symbols\\n  param_1[1] = fVar3;\\n  param_1[2] = fVar4;\\n  param_1[3] = fVar5;\\n  *(ulong *)(param_1 + 4) = //I1 Non-inertial dereferencing\\n       CONCAT44((float)((ulong)*(undefined8 *)(param_1 + 5) >> 0x20) * fVar1, //I1 Non-inertial dereferencing\\n                (float)*(undefined8 *)(param_1 + 5) * fVar2); //I1 Non-inertial dereferencing\\n  fVar2 = DAT_00102018 * param_1[7]; //I6 Use of non-typed symbols\\n  param_1[7] = 0.0;\\n  param_1[6] = fVar2;\\n  return; //I5 Return exceptions\\n}\",\n  \"output\": \"Output:\\nvoid update_vector_transform(float *vector)\\n{\\n  float scale_x;\\n  float scale_y;\\n  float scale_z;\\n  float scale_w;\\n  float temp_val;\\n  \\n  scale_x = GLOBAL_SCALE_X; //fixed\\n  scale_y = GLOBAL_SCALE_Y; //fixed\\n  scale_z = GLOBAL_SCALE_Z; //fixed\\n  scale_w = GLOBAL_SCALE_W; //fixed\\n  \\n  temp_val = vector[0] * GLOBAL_COEFF_0; //fixed\\n  vector[0] = temp_val; //fixed\\n  vector[1] = vector[2] * GLOBAL_COEFF_1; //fixed\\n  vector[2] = vector[3] * GLOBAL_COEFF_2; //fixed\\n  vector[3] = vector[4] * GLOBAL_COEFF_3; //fixed\\n  \\n  vector[4] = vector[5] * scale_x; //fixed\\n  vector[5] = vector[6] * scale_y; //fixed\\n  \\n  temp_val = GLOBAL_COEFF_4 * vector[7]; //fixed\\n  vector[7] = 0.0f;\\n  vector[6] = temp_val;\\n  \\n  return; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2184,\n    \"completion_tokens\": 777,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_00101100(float *param_1)\n\n{\n  float fVar1;\n  float fVar2;\n  float fVar3;\n  float fVar4;\n  float fVar5;\n  \n  fVar1 = DAT_00102010._4_4_;\n  fVar2 = (float)DAT_00102010;\n  fVar3 = param_1[2] * _UNK_00102004;\n  fVar4 = param_1[3] * _UNK_00102008;\n  fVar5 = param_1[4] * _UNK_0010200c;\n  *param_1 = param_1[1] * _DAT_00102000;\n  param_1[1] = fVar3;\n  param_1[2] = fVar4;\n  param_1[3] = fVar5;\n  *(ulong *)(param_1 + 4) =\n       CONCAT44((float)((ulong)*(undefined8 *)(param_1 + 5) >> 0x20) * fVar1,\n                (float)*(undefined8 *)(param_1 + 5) * fVar2);\n  fVar2 = DAT_00102018 * param_1[7];\n  param_1[7] = 0.0;\n  param_1[6] = fVar2;\n  return;\n}\n\n",
+  "input_tokens": 2184,
+  "output_tokens": 777,
+  "latency_s": 19.78,
+  "wall_seconds": 19.780652626999654,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.78,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000644",
+  "job_id": "0ce32c83f0d794cb061b84d0e2ae8d3e80478a1730e213698d26c119fcb303f1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795613448,
+ "source_sha256": "e29a3d95f0a9f42797ed60a830708ce55f086ff329ad0448b46a182ab3e8cb7c",
+ "output_sha256": "a37e7d290284eb3d1835ee8280fb2aaae37b6946a2492e47253a62ec2e949dad"
+}

@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "FAT_parse_directory",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n00000000000010f9 <sub_10f9>:\n    10f9:\tf3 0f 1e fa          \tendbr64\n    10fd:\t48 8b 02             \tmov    (%rdx),%rax\n    1100:\t48 39 f0             \tcmp    %rsi,%rax\n    1103:\t73 18                \tjae    111d\n    1105:\t80 3c 07 5c          \tcmpb   $0x5c,(%rdi,%rax,1)\n    1109:\t74 12                \tje     111d\n    110b:\t48 83 c0 01          \tadd    $0x1,%rax\n    110f:\t48 89 02             \tmov    %rax,(%rdx)\n    1112:\t48 39 f0             \tcmp    %rsi,%rax\n    1115:\t75 ee                \tjne    1105\n    1117:\tb8 00 00 00 00       \tmov    $0x0,%eax\n    111c:\tc3                   \tret\n    111d:\t48 39 c6             \tcmp    %rax,%rsi\n    1120:\t74 29                \tje     114b\n    1122:\t4c 8d 40 01          \tlea    0x1(%rax),%r8\n    1126:\t4c 89 02             \tmov    %r8,(%rdx)\n    1129:\t48 83 c0 02          \tadd    $0x2,%rax\n    112d:\t48 89 01             \tmov    %rax,(%rcx)\n    1130:\t48 39 f0             \tcmp    %rsi,%rax\n    1133:\t73 12                \tjae    1147\n    1135:\t80 3c 07 5c          \tcmpb   $0x5c,(%rdi,%rax,1)\n    1139:\t74 0c                \tje     1147\n    113b:\t48 83 c0 01          \tadd    $0x1,%rax\n    113f:\t48 89 01             \tmov    %rax,(%rcx)\n    1142:\t48 39 f0             \tcmp    %rsi,%rax\n    1145:\t72 ee                \tjb     1135\n    1147:\t48 2b 02             \tsub    (%rdx),%rax\n    114a:\tc3                   \tret\n    114b:\tb8 00 00 00 00       \tmov    $0x0,%eax\n    1150:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nlong long find_escaped_segment(const char *str, size_t len, size_t *pos1, size_t *pos2) {\n    size_t i = *pos1;\n\n    while (i < len) {\n        if (str[i] == '\\\\') {\n            break;\n        }\n        i++;\n        *pos1 = i;\n    }\n\n    if (i >= len) {\n        if (i == len) {\n            return 0;\n        }\n        // If i > len, the assembly continues to the second part of the function.\n    } else {\n        // Found a backslash at index i\n        goto found_backslash;\n    }\n\n    // This part is reached if i > len initially\n    goto found_backslash;\n\nfound_backslash:\n    if (i == len) {\n        return 0;\n    }\n\n    *pos1 = i + 1;\n    size_t j = i + 2;\n    *pos2 = j;\n\n    while (j < len) {\n        if (str[j] == '\\\\') {\n            break;\n        }\n        j++;\n        *pos2 = j;\n    }\n\n    return (long long)(j - *pos1);\n}",
+   "latency_s": 104.56,
+   "input_tokens": 1074,
+   "output_tokens": 5491,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 104.56,
+ "input_tokens": 1074,
+ "output_tokens": 5491,
+ "finished_at": 1794901866
+}

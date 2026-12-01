@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_149_sorted_list_sum",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.98,
+ "input_tokens": 2205,
+ "output_tokens": 851,
+ "worker_job_id": "fbed91eed30187e2427fd051111166f4ac35b3184169f731d2d143a653d22785",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_149_sorted_list_sum",
+ "input_binary_sha256": "f1ed55b75436b89ef378aecf74c090d2321478400f172c5fe5e8562f55c5eb68",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result {\n  void *ptr;\n  size_t count;\n};\n\nstruct Result FUN_001011e7(char **input_array, ulong array_size)\n{\n  char **filtered_list;\n  char *current_str;\n  size_t filtered_count;\n  ulong i;\n  struct Result res;\n\n  if ((input_array == NULL) || (array_size == 0)) {\n    filtered_list = NULL;\n    filtered_count = 0;\n  }\n  else {\n    filtered_list = malloc(array_size * sizeof(char *));\n    if (filtered_list == NULL) {\n      filtered_count = 0;\n    }\n    else {\n      i = 0;\n      filtered_count = 0;\n      do {\n        current_str = input_array[i]; //fixed\n        if (current_str != NULL) {\n          if ((strlen(current_str) & 1) == 0) {\n            filtered_list[filtered_count] = current_str; //fixed\n            filtered_count = filtered_count + 1;\n          }\n        }\n        i = i + 1;\n      } while (i < array_size);\n\n      if (filtered_count == 0) {\n        free(filtered_list);\n        filtered_list = NULL;\n      }\n      else {\n        qsort(filtered_list, filtered_count, sizeof(char *), FUN_00101199);\n      }\n    }\n  }\n  res.ptr = filtered_list; //fixed\n  res.count = filtered_count; //fixed\n  return res; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_001011e7(long param_1,ulong param_2)\\n\\n{\\n  char *__s;\\n  void *__ptr;\\n  size_t sVar1;\\n  ulong uVar2;\\n  size_t __nmemb;\\n  undefined1 auVar3 [16];\\n  \\n  if ((param_1 == 0) || (param_2 == 0)) {\\n    __ptr = (void *)0x0;\\n    __nmemb = 0;\\n  }\\n  else {\\n    __ptr = malloc(param_2 * 8);\\n    if (__ptr == (void *)0x0) {\\n      __nmemb = 0;\\n    }\\n    else {\\n      uVar2 = 0;\\n      __nmemb = 0;\\n      do {\\n        __s = *(char **)(param_1 + uVar2 * 8); //Distortion I1\\n        if (__s != (char *)0x0) {\\n          sVar1 = strlen(__s);\\n          if ((sVar1 & 1) == 0) {\\n            *(char **)((long)__ptr + __nmemb * 8) = __s; //Distortion I1\\n            __nmemb = __nmemb + 1;\\n          }\\n        }\\n        uVar2 = uVar2 + 1;\\n      } while (uVar2 < param_2);\\n      if (__nmemb == 0) {\\n        free(__ptr);\\n        __ptr = (void *)0x0;\\n      }\\n      else {\\n        qsort(__ptr,__nmemb,8,FUN_00101199);\\n      }\\n    }\\n  }\\n  auVar3._8_8_ = __nmemb; //Distortion I1\\n  auVar3._0_8_ = __ptr; //Distortion I1\\n  return auVar3;\\n}\",\n  \"output\": \"Output:\\nstruct Result {\\n  void *ptr;\\n  size_t count;\\n};\\n\\nstruct Result FUN_001011e7(char **input_array, ulong array_size)\\n{\\n  char **filtered_list;\\n  char *current_str;\\n  size_t filtered_count;\\n  ulong i;\\n  struct Result res;\\n\\n  if ((input_array == NULL) || (array_size == 0)) {\\n    filtered_list = NULL;\\n    filtered_count = 0;\\n  }\\n  else {\\n    filtered_list = malloc(array_size * sizeof(char *));\\n    if (filtered_list == NULL) {\\n      filtered_count = 0;\\n    }\\n    else {\\n      i = 0;\\n      filtered_count = 0;\\n      do {\\n        current_str = input_array[i]; //fixed\\n        if (current_str != NULL) {\\n          if ((strlen(current_str) & 1) == 0) {\\n            filtered_list[filtered_count] = current_str; //fixed\\n            filtered_count = filtered_count + 1;\\n          }\\n        }\\n        i = i + 1;\\n      } while (i < array_size);\\n\\n      if (filtered_count == 0) {\\n        free(filtered_list);\\n        filtered_list = NULL;\\n      }\\n      else {\\n        qsort(filtered_list, filtered_count, sizeof(char *), FUN_00101199);\\n      }\\n    }\\n  }\\n  res.ptr = filtered_list; //fixed\\n  res.count = filtered_count; //fixed\\n  return res; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2205,\n    \"completion_tokens\": 851,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_001011e7(long param_1,ulong param_2)\n\n{\n  char *__s;\n  void *__ptr;\n  size_t sVar1;\n  ulong uVar2;\n  size_t __nmemb;\n  undefined1 auVar3 [16];\n  \n  if ((param_1 == 0) || (param_2 == 0)) {\n    __ptr = (void *)0x0;\n    __nmemb = 0;\n  }\n  else {\n    __ptr = malloc(param_2 * 8);\n    if (__ptr == (void *)0x0) {\n      __nmemb = 0;\n    }\n    else {\n      uVar2 = 0;\n      __nmemb = 0;\n      do {\n        __s = *(char **)(param_1 + uVar2 * 8);\n        if (__s != (char *)0x0) {\n          sVar1 = strlen(__s);\n          if ((sVar1 & 1) == 0) {\n            *(char **)((long)__ptr + __nmemb * 8) = __s;\n            __nmemb = __nmemb + 1;\n          }\n        }\n        uVar2 = uVar2 + 1;\n      } while (uVar2 < param_2);\n      if (__nmemb == 0) {\n        free(__ptr);\n        __ptr = (void *)0x0;\n      }\n      else {\n        qsort(__ptr,__nmemb,8,FUN_00101199);\n      }\n    }\n  }\n  auVar3._8_8_ = __nmemb;\n  auVar3._0_8_ = __ptr;\n  return auVar3;\n}\n\n",
+  "input_tokens": 2205,
+  "output_tokens": 851,
+  "latency_s": 20.98,
+  "wall_seconds": 20.97632977500325,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 20.98,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_149_sorted_list_sum",
+  "job_id": "fbed91eed30187e2427fd051111166f4ac35b3184169f731d2d143a653d22785",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796083767,
+ "source_sha256": "4e1d4187ce3e36a3b5f92a9df3fca3d617a7588724183852357f28b3edba4fab",
+ "output_sha256": "7e3f314ad4e87f9d5e52a6f7f7fab1933cdf490da52d96200d3cbd61b59fc481"
+}

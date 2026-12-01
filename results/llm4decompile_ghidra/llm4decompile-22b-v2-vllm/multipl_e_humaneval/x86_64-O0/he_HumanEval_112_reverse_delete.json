@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_112_reverse_delete",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.34,
+ "input_tokens": 700,
+ "output_tokens": 366,
+ "worker_job_id": "d1282e49d9a82ade59041b527a47d0fcaf91b4d883e36e730d7f5c56ae3be3aa",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_112_reverse_delete",
+ "input_binary_sha256": "69ff050cde1d7f57b427b673c6a8092ffa42193f189a1799b75dad7f705cd134",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct RETURN_TYPE remove_chars(char *str1, char *str2)\n{\n    struct RETURN_TYPE result;\n    size_t str1_len = strlen(str1);\n    size_t str2_len = strlen(str2);\n    char *str = malloc(str1_len + 1);\n    if (str == NULL)\n    {\n        result.success = false;\n        return result;\n    }\n    size_t new_len = 0;\n    for (size_t i = 0; i < str1_len; i++)\n    {\n        bool exists = false;\n        for (size_t j = 0; j < str2_len; j++)\n        {\n            if (str1[i] == str2[j])\n            {\n                exists = true;\n                break;\n            }\n        }\n        if (!exists)\n        {\n            str[new_len] = str1[i];\n            new_len++;\n        }\n    }\n    str[new_len] = '\\0';\n    result.success = true;\n    result.string = str;\n    bool palindrome = true;\n    for (size_t i = 0; i < new_len - 1; i++)\n    {\n        if (str[i] != str[new_len - 1 - i])\n        {\n            palindrome = false;\n            break;\n        }\n    }\n    result.palindrome = palindrome;\n    return result;\n}\n",
+  "raw_text": " struct RETURN_TYPE remove_chars(char *str1, char *str2)\n{\n    struct RETURN_TYPE result;\n    size_t str1_len = strlen(str1);\n    size_t str2_len = strlen(str2);\n    char *str = malloc(str1_len + 1);\n    if (str == NULL)\n    {\n        result.success = false;\n        return result;\n    }\n    size_t new_len = 0;\n    for (size_t i = 0; i < str1_len; i++)\n    {\n        bool exists = false;\n        for (size_t j = 0; j < str2_len; j++)\n        {\n            if (str1[i] == str2[j])\n            {\n                exists = true;\n                break;\n            }\n        }\n        if (!exists)\n        {\n            str[new_len] = str1[i];\n            new_len++;\n        }\n    }\n    str[new_len] = '\\0';\n    result.success = true;\n    result.string = str;\n    bool palindrome = true;\n    for (size_t i = 0; i < new_len - 1; i++)\n    {\n        if (str[i] != str[new_len - 1 - i])\n        {\n            palindrome = false;\n            break;\n        }\n    }\n    result.palindrome = palindrome;\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101139(char *param_1,char *param_2)\n\n{\n  bool bVar1;\n  size_t sVar2;\n  size_t sVar3;\n  void *pvVar4;\n  long lVar5;\n  undefined1 auVar6 [16];\n  undefined1 local_59;\n  ulong local_58;\n  ulong local_50;\n  ulong local_48;\n  ulong local_40;\n  ulong local_38;\n  uint7 uStack_f;\n  \n  sVar2 = strlen(param_1);\n  sVar3 = strlen(param_2);\n  pvVar4 = malloc(sVar2 + 1);\n  if (pvVar4 == (void *)0x0) {\n    pvVar4 = (void *)0x0;\n    lVar5 = (ulong)uStack_f << 8;\n  }\n  else {\n    local_58 = 0;\n    for (local_50 = 0; local_50 < sVar2; local_50 = local_50 + 1) {\n      bVar1 = false;\n      for (local_48 = 0; local_48 < sVar3; local_48 = local_48 + 1) {\n        if (param_1[local_50] == param_2[local_48]) {\n          bVar1 = true;\n          break;\n        }\n      }\n      if (!bVar1) {\n        *(char *)((long)pvVar4 + local_58) = param_1[local_50];\n        local_58 = local_58 + 1;\n      }\n    }\n    *(undefined1 *)(local_58 + (long)pvVar4) = 0;\n    local_59 = 1;\n    if (local_58 == 0) {\n      local_59 = 1;\n    }\n    else {\n      for (local_40 = 0; local_38 = local_58 - 1, local_40 < local_38; local_40 = local_40 + 1) {\n        if (*(char *)(local_40 + (long)pvVar4) != *(char *)(local_38 + (long)pvVar4)) {\n          local_59 = 0;\n          break;\n        }\n        local_58 = local_38;\n      }\n    }\n    lVar5 = CONCAT71(uStack_f,local_59);\n  }\n  auVar6._8_8_ = lVar5;\n  auVar6._0_8_ = pvVar4;\n  return auVar6;\n}\n# What is the source code?\n",
+  "input_tokens": 700,
+  "output_tokens": 366,
+  "latency_s": 7.34,
+  "wall_seconds": 7.344237127981614,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_112_reverse_delete",
+  "job_id": "d1282e49d9a82ade59041b527a47d0fcaf91b4d883e36e730d7f5c56ae3be3aa",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074297,
+ "source_sha256": "e19daa865abd4d6a16095b9cf667964e42dfc1e6645675987ef3b77d64413046",
+ "output_sha256": "87399decdb0ab0420c90d5d9bdbe146003ba48a742ec0f91ab0bdb4cb0b17a37"
+}

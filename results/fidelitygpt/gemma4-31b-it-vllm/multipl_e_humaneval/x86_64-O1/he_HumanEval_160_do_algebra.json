@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_160_do_algebra",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 54.4,
+ "input_tokens": 11758,
+ "output_tokens": 2186,
+ "worker_job_id": "68cbcb06c5b0fdc3a13c64a427202b42bec64d3097cf030c91da80ecab1c8d01",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_160_do_algebra",
+ "input_binary_sha256": "29dca212285164f73fda9eba3b518d94c84654ee6c39091a8a69757756b1dcdf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "undefined8 FUN_001012a0(undefined8 *input_list, long list_size, undefined8 *value_list, long capacity)\n{\n  char *current_str;\n  int current_len;\n  int compare_len;\n  int is_special_marker;\n  undefined8 *stack_ptr;\n  void *temp_stack;\n  undefined8 result;\n  int stack_top;\n  int i;\n  int j;\n  undefined8 current_val;\n\n  result = 0;\n  if (capacity != 0) {\n    stack_ptr = malloc(capacity * 8);\n    temp_stack = malloc(capacity * 8);\n    if (stack_ptr == NULL || temp_stack == NULL) {\n      if (stack_ptr != NULL) {\n        free(stack_ptr);\n      }\n      if (temp_stack != NULL) {\n        free(temp_stack);\n      }\n      result = 0;\n    }\n    else {\n      stack_ptr[0] = *value_list;\n      if (list_size == 0) {\n        i = 0;\n      }\n      else {\n        stack_top = -1;\n        i = 0;\n        do {\n          current_str = (char *)input_list[i]; //fixed I1\n          current_val = value_list[i + 1]; //fixed I1\n          current_len = FUN_00101159(current_str);\n          is_special_marker = strcmp(current_str, \"**\");\n          \n          if (stack_top >= 0) {\n            j = i;\n            do {\n              undefined8 top_val = ((undefined8 *)temp_stack)[stack_top]; //fixed I1\n              compare_len = FUN_00101159(top_val);\n              if ((compare_len < current_len) || (current_len == compare_len && is_special_marker == 0)) {\n                goto LAB_001013ce;\n              }\n              stack_ptr[j - 1] = FUN_001011db(stack_ptr[j - 1], stack_ptr[j], top_val); //fixed I1\n              stack_top--;\n              j--;\n            } while (stack_top != -1);\n            i = j - 1;\n          }\nLAB_001013ce:\n          stack_top++;\n          ((undefined8 *)temp_stack)[stack_top] = (undefined8 *)current_str; //fixed I1\n          i = i + 1;\n          stack_ptr[i] = current_val; //fixed I1\n        } while (i < list_size);\n\n        if (stack_top >= 0) {\n          do {\n            stack_ptr[i - 1] = FUN_001011db(stack_ptr[i - 1], stack_ptr[i], ((undefined8 *)temp_stack)[stack_top]); //fixed I1\n            stack_top--;\n            i--;\n          } while (i != (int)(stack_ptr - (stack_ptr + (long)i + (-1 - (long)stack_top)))); //fixed I1\n        }\n      }\n      result = stack_ptr[i]; //fixed I1\n      free(stack_ptr);\n      free(temp_stack);\n    }\n  }\n  return result;\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_001012a0(undefined8 *param_1,long param_2,undefined8 *param_3,long param_4)\\n\\n{\\n  char *__s1;\\n  int iVar1;\\n  int iVar2;\\n  int iVar3;\\n  undefined8 *__ptr;\\n  void *__ptr_00; //I4\\n  undefined8 uVar4; //I4\\n  long lVar5; //I4\\n  int iVar6; //I4\\n  long lVar7; //I4\\n  undefined8 *puVar8; //I4\\n  undefined8 *puVar9; //I4\\n  undefined8 uVar10; //I4\\n  uint uVar11; //I4\\n  undefined8 *local_68; //I4\\n  undefined8 *local_58; //I4\\n  \\n  uVar10 = 0; //I4\\n  if (param_4 != 0) {\\n    __ptr = malloc(param_4 * 8);\\n    __ptr_00 = malloc(param_4 * 8); //I4\\n    if ((__ptr == (undefined8 *)0x0) || (__ptr_00 == (void *)0x0)) { //I4\\n      if (__ptr != (undefined8 *)0x0) {\\n        free(__ptr);\\n      }\\n      if (__ptr_00 == (void *)0x0) { //I4\\n        uVar10 = 0; //I4\\n      }\\n      else {\\n        free(__ptr_00); //I4\\n        uVar10 = 0; //I4\\n      }\\n    }\\n    else {\\n      *__ptr = *param_3;\\n      if (param_2 == 0) {\\n        iVar2 = 0;\\n      }\\n      else {\\n        uVar11 = 0xffffffff; //I4\\n        iVar2 = 0;\\n        local_68 = param_1; //I4\\n        do {\\n          iVar6 = iVar2; //I4\\n          local_58 = param_3 + 1; //I4\\n          __s1 = (char *)*local_68; //I1\\n          uVar10 = *local_58; //I1\\n          iVar2 = FUN_00101159(__s1);\\n          iVar3 = strcmp(__s1,\\\"**\\\");\\n          if (-1 < (int)uVar11) {\\n            lVar7 = (long)iVar6; //I4\\n            lVar5 = (int)uVar11 - lVar7; //I4\\n            do {\\n              iVar6 = (int)lVar7; //I4\\n              uVar4 = *(undefined8 *)((long)__ptr_00 + lVar7 * 8 + lVar5 * 8); //I1\\n              iVar1 = FUN_00101159(uVar4);\\n              if ((iVar1 < iVar2) || ((iVar2 == iVar1 && (iVar3 == 0)))) goto LAB_001013ce;\\n              uVar4 = FUN_001011db(__ptr[lVar7 + -1],__ptr[lVar7],uVar4); //I1\\n              __ptr[lVar7 + -1] = uVar4; //I1\\n              uVar11 = uVar11 - 1;\\n              lVar7 = lVar7 + -1;\\n            } while (uVar11 != 0xffffffff);\\n            iVar6 = iVar6 + -1;\\n          }\\nLAB_001013ce:\\n          uVar11 = uVar11 + 1;\\n          puVar9 = (undefined8 *)((long)__ptr_00 + (long)(int)uVar11 * 8); //I1\\n          *puVar9 = __s1;\\n          iVar2 = iVar6 + 1;\\n          puVar8 = __ptr + iVar2; //I1\\n          *puVar8 = uVar10;\\n          local_68 = local_68 + 1;\\n          param_3 = local_58;\\n        } while (local_68 != param_1 + param_2);\\n        if (-1 < (int)uVar11) {\\n          do {\\n            uVar10 = FUN_001011db(puVar8[-1],*puVar8,*puVar9); //I1\\n            puVar8[-1] = uVar10; //I1\\n            puVar9 = puVar9 + -1;\\n            puVar8 = puVar8 + -1;\\n          } while (puVar8 != __ptr + (long)iVar2 + (-1 - (ulong)uVar11)); //I1\\n          iVar2 = iVar6 - uVar11;\\n        }\\n      }\\n      uVar10 = __ptr[iVar2]; //I1\\n      free(__ptr);\\n      free(__ptr_00);\\n    }\\n  }\\n  return uVar10;\",\n  \"output\": \"Output:\\n\\n```c\\nundefined8 FUN_001012a0(undefined8 *input_list, long list_size, undefined8 *value_list, long capacity)\\n{\\n  char *current_str;\\n  int current_len;\\n  int compare_len;\\n  int is_special_marker;\\n  undefined8 *stack_ptr;\\n  void *temp_stack;\\n  undefined8 result;\\n  int stack_top;\\n  int i;\\n  int j;\\n  undefined8 current_val;\\n\\n  result = 0;\\n  if (capacity != 0) {\\n    stack_ptr = malloc(capacity * 8);\\n    temp_stack = malloc(capacity * 8);\\n    if (stack_ptr == NULL || temp_stack == NULL) {\\n      if (stack_ptr != NULL) {\\n        free(stack_ptr);\\n      }\\n      if (temp_stack != NULL) {\\n        free(temp_stack);\\n      }\\n      result = 0;\\n    }\\n    else {\\n      stack_ptr[0] = *value_list;\\n      if (list_size == 0) {\\n        i = 0;\\n      }\\n      else {\\n        stack_top = -1;\\n        i = 0;\\n        do {\\n          current_str = (char *)input_list[i]; //fixed I1\\n          current_val = value_list[i + 1]; //fixed I1\\n          current_len = FUN_00101159(current_str);\\n          is_special_marker = strcmp(current_str, \\\"**\\\");\\n          \\n          if (stack_top >= 0) {\\n            j = i;\\n            do {\\n              undefined8 top_val = ((undefined8 *)temp_stack)[stack_top]; //fixed I1\\n              compare_len = FUN_00101159(top_val);\\n              if ((compare_len < current_len) || (current_len == compare_len && is_special_marker == 0)) {\\n                goto LAB_001013ce;\\n              }\\n              stack_ptr[j - 1] = FUN_001011db(stack_ptr[j - 1], stack_ptr[j], top_val); //fixed I1\\n              stack_top--;\\n              j--;\\n            } while (stack_top != -1);\\n            i = j - 1;\\n          }\\nLAB_001013ce:\\n          stack_top++;\\n          ((undefined8 *)temp_stack)[stack_top] = (undefined8 *)current_str; //fixed I1\\n          i = i + 1;\\n          stack_ptr[i] = current_val; //fixed I1\\n        } while (i < list_size);\\n\\n        if (stack_top >= 0) {\\n          do {\\n            stack_ptr[i - 1] = FUN_001011db(stack_ptr[i - 1], stack_ptr[i], ((undefined8 *)temp_stack)[stack_top]); //fixed I1\\n            stack_top--;\\n            i--;\\n          } while (i != (int)(stack_ptr - (stack_ptr + (long)i + (-1 - (long)stack_top)))); //fixed I1\\n        }\\n      }\\n      result = stack_ptr[i]; //fixed I1\\n      free(stack_ptr);\\n      free(temp_stack);\\n    }\\n  }\\n  return result;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 11758,\n    \"completion_tokens\": 2186,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_001012a0(undefined8 *param_1,long param_2,undefined8 *param_3,long param_4)\n\n{\n  char *__s1;\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  undefined8 *__ptr;\n  void *__ptr_00;\n  undefined8 uVar4;\n  long lVar5;\n  int iVar6;\n  long lVar7;\n  undefined8 *puVar8;\n  undefined8 *puVar9;\n  undefined8 uVar10;\n  uint uVar11;\n  undefined8 *local_68;\n  undefined8 *local_58;\n  \n  uVar10 = 0;\n  if (param_4 != 0) {\n    __ptr = malloc(param_4 * 8);\n    __ptr_00 = malloc(param_4 * 8);\n    if ((__ptr == (undefined8 *)0x0) || (__ptr_00 == (void *)0x0)) {\n      if (__ptr != (undefined8 *)0x0) {\n        free(__ptr);\n      }\n      if (__ptr_00 == (void *)0x0) {\n        uVar10 = 0;\n      }\n      else {\n        free(__ptr_00);\n        uVar10 = 0;\n      }\n    }\n    else {\n      *__ptr = *param_3;\n      if (param_2 == 0) {\n        iVar2 = 0;\n      }\n      else {\n        uVar11 = 0xffffffff;\n        iVar2 = 0;\n        local_68 = param_1;\n        do {\n          iVar6 = iVar2;\n          local_58 = param_3 + 1;\n          __s1 = (char *)*local_68;\n          uVar10 = *local_58;\n          iVar2 = FUN_00101159(__s1);\n          iVar3 = strcmp(__s1,\"**\");\n          if (-1 < (int)uVar11) {\n            lVar7 = (long)iVar6;\n            lVar5 = (int)uVar11 - lVar7;\n            do {\n              iVar6 = (int)lVar7;\n              uVar4 = *(undefined8 *)((long)__ptr_00 + lVar7 * 8 + lVar5 * 8);\n              iVar1 = FUN_00101159(uVar4);\n              if ((iVar1 < iVar2) || ((iVar2 == iVar1 && (iVar3 == 0)))) goto LAB_001013ce;\n              uVar4 = FUN_001011db(__ptr[lVar7 + -1],__ptr[lVar7],uVar4);\n              __ptr[lVar7 + -1] = uVar4;\n              uVar11 = uVar11 - 1;\n              lVar7 = lVar7 + -1;\n            } while (uVar11 != 0xffffffff);\n            iVar6 = iVar6 + -1;\n          }\nLAB_001013ce:\n          uVar11 = uVar11 + 1;\n          puVar9 = (undefined8 *)((long)__ptr_00 + (long)(int)uVar11 * 8);\n          *puVar9 = __s1;\n          iVar2 = iVar6 + 1;\n          puVar8 = __ptr + iVar2;\n          *puVar8 = uVar10;\n          local_68 = local_68 + 1;\n          param_3 = local_58;\n        } while (local_68 != param_1 + param_2);\n        if (-1 < (int)uVar11) {\n          do {\n            uVar10 = FUN_001011db(puVar8[-1],*puVar8,*puVar9);\n            puVar8[-1] = uVar10;\n            puVar9 = puVar9 + -1;\n            puVar8 = puVar8 + -1;\n          } while (puVar8 != __ptr + (long)iVar2 + (-1 - (ulong)uVar11));\n          iVar2 = iVar6 - uVar11;\n        }\n      }\n      uVar10 = __ptr[iVar2];\n      free(__ptr);\n      free(__ptr_00);\n    }\n  }\n  return uVar10;\n}\n\n",
+  "input_tokens": 11758,
+  "output_tokens": 2186,
+  "latency_s": 54.4,
+  "wall_seconds": 54.40275466296589,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 54.4,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_160_do_algebra",
+  "job_id": "68cbcb06c5b0fdc3a13c64a427202b42bec64d3097cf030c91da80ecab1c8d01",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796085336,
+ "source_sha256": "13daa524a6cebb0f68541036a2a34005253e39fd4abe2908279ee01f8b10b6e4",
+ "output_sha256": "b902935819581e222ff103f4a2a2edbac84b28fc8d1c1ed996ab8a1d2cb32edf"
+}

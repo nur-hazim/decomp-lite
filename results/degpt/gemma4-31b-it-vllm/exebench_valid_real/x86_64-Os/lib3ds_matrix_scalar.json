@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "lib3ds_matrix_scalar",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 7.95,
+ "input_tokens": 879,
+ "output_tokens": 360,
+ "worker_job_id": "3c4c41b3ea9bd0e9e507aabf5200a32f2ad55049663c2bf10aabc7940956b5ec",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000249",
+ "input_binary_sha256": "200f77218721255ce3a998b8576d8385e03a57c59c6ae24bae0134d09accc2fe",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void scale_memory_block(float scale_factor, long current_address)\n{\n  // Calculate the end address of the memory block (64 bytes from start)\n  long end_address = current_address + 0x40;\n\n  // Iterate through the memory block in chunks\n  while (current_address != end_address) {\n    // Process 4 floating-point numbers (16 bytes) per iteration\n    for (int index = 0; index < 4; index++) {\n      // Multiply the float at the current offset by the scale factor\n      *(float *)(current_address + index * 4) *= scale_factor;\n    }\n    // Advance the pointer by 16 bytes to the next chunk\n    current_address += 0x10;\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(float param_1,long param_2)\\n\\n{\\n  long lVar1;\\n  long lVar2;\\n  \\n  lVar1 = param_2 + 0x40;\\n  do {\\n    lVar2 = 0;\\n    do {\\n      *(float *)(param_2 + lVar2 * 4) = *(float *)(param_2 + lVar2 * 4) * param_1;\\n      lVar2 = lVar2 + 1;\\n    } while (lVar2 != 4);\\n    param_2 = param_2 + 0x10;\\n  } while (param_2 != lVar1);\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(float param_1,long param_2)\\n\\n{\\n  long lVar1;\\n  long lVar2;\\n  \\n  lVar1 = param_2 + 0x40;\\n  do {\\n    lVar2 = 0;\\n    do {\\n      *(float *)(param_2 + lVar2 * 4) = *(float *)(param_2 + lVar2 * 4) * param_1;\\n      lVar2 = lVar2 + 1;\\n    } while (lVar2 != 4);\\n    param_2 = param_2 + 0x10;\\n  } while (param_2 != lVar1);\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(float param_1, long param_2)\\n{\\n  long end = param_2 + 0x40;\\n  while (param_2 != end) {\\n    for (int i = 0; i < 4; i++) {\\n      *(float *)(param_2 + i * 4) *= param_1;\\n    }\\n    param_2 += 0x10;\\n  }\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(float param_1, long param_2)\\n{\\n  long end = param_2 + 0x40;\\n  while (param_2 != end) {\\n    for (int i = 0; i < 4; i++) {\\n      *(float *)(param_2 + i * 4) *= param_1;\\n    }\\n    param_2 += 0x10;\\n  }\\n}\",\n      \"operator\": \"void FUN_001010f9(float param_1, long param_2)\\n{\\n  long end = param_2 + 0x40;\\n  while (param_2 != end) {\\n    for (int i = 0; i < 4; i++) {\\n      *(float *)(param_2 + i * 4) *= param_1;\\n    }\\n    param_2 += 0x10;\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(float param_1, long param_2)\\n{\\n  long end = param_2 + 0x40;\\n  while (param_2 != end) {\\n    for (int i = 0; i < 4; i++) {\\n      *(float *)(param_2 + i * 4) *= param_1;\\n    }\\n    param_2 += 0x10;\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(float param_1, long param_2)\\n{\\n  long end = param_2 + 0x40;\\n  while (param_2 != end) {\\n    for (int i = 0; i < 4; i++) {\\n      *(float *)(param_2 + i * 4) *= param_1;\\n    }\\n    param_2 += 0x10;\\n  }\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(float param_1, long param_2)\\n{\\n  // Calculate the end address of the memory block (64 bytes from start)\\n  long end = param_2 + 0x40;\\n\\n  // Iterate through the memory block in chunks\\n  while (param_2 != end) {\\n    // Process 4 floating-point numbers (16 bytes) per iteration\\n    for (int i = 0; i < 4; i++) {\\n      // Multiply the float at the current offset by the scale factor\\n      *(float *)(param_2 + i * 4) *= param_1;\\n    }\\n    // Advance the pointer by 16 bytes to the next chunk\\n    param_2 += 0x10;\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(float param_1, long param_2)\\n{\\n  // Calculate the end address of the memory block (64 bytes from start)\\n  long end = param_2 + 0x40;\\n\\n  // Iterate through the memory block in chunks\\n  while (param_2 != end) {\\n    // Process 4 floating-point numbers (16 bytes) per iteration\\n    for (int i = 0; i < 4; i++) {\\n      // Multiply the float at the current offset by the scale factor\\n      *(float *)(param_2 + i * 4) *= param_1;\\n    }\\n    // Advance the pointer by 16 bytes to the next chunk\\n    param_2 += 0x10;\\n  }\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(float param_1, long param_2)\\n{\\n  // Calculate the end address of the memory block (64 bytes from start)\\n  long end = param_2 + 0x40;\\n\\n  // Iterate through the memory block in chunks\\n  while (param_2 != end) {\\n    // Process 4 floating-point numbers (16 bytes) per iteration\\n    for (int i = 0; i < 4; i++) {\\n      // Multiply the float at the current offset by the scale factor\\n      *(float *)(param_2 + i * 4) *= param_1;\\n    }\\n    // Advance the pointer by 16 bytes to the next chunk\\n    param_2 += 0x10;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(float param_1, long param_2)\\n{\\n  // Calculate the end address of the memory block (64 bytes from start)\\n  long end = param_2 + 0x40;\\n\\n  // Iterate through the memory block in chunks\\n  while (param_2 != end) {\\n    // Process 4 floating-point numbers (16 bytes) per iteration\\n    for (int i = 0; i < 4; i++) {\\n      // Multiply the float at the current offset by the scale factor\\n      *(float *)(param_2 + i * 4) *= param_1;\\n    }\\n    // Advance the pointer by 16 bytes to the next chunk\\n    param_2 += 0x10;\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(float param_1, long param_2)\\n{\\n  // Calculate the end address of the memory block (64 bytes from start)\\n  long end = param_2 + 0x40;\\n\\n  // Iterate through the memory block in chunks\\n  while (param_2 != end) {\\n    // Process 4 floating-point numbers (16 bytes) per iteration\\n    for (int i = 0; i < 4; i++) {\\n      // Multiply the float at the current offset by the scale factor\\n      *(float *)(param_2 + i * 4) *= param_1;\\n    }\\n    // Advance the pointer by 16 bytes to the next chunk\\n    param_2 += 0x10;\\n  }\\n}\\n\",\n      \"advisor\": \"\\nvoid scale_memory_block(float scale_factor, long current_address)\\n{\\n  // Calculate the end address of the memory block (64 bytes from start)\\n  long end_address = current_address + 0x40;\\n\\n  // Iterate through the memory block in chunks\\n  while (current_address != end_address) {\\n    // Process 4 floating-point numbers (16 bytes) per iteration\\n    for (int index = 0; index < 4; index++) {\\n      // Multiply the float at the current offset by the scale factor\\n      *(float *)(current_address + index * 4) *= scale_factor;\\n    }\\n    // Advance the pointer by 16 bytes to the next chunk\\n    current_address += 0x10;\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"scale_memory_block\\\", \\\"param_1\\\": \\\"scale_factor\\\", \\\"param_2\\\": \\\"current_address\\\", \\\"end\\\": \\\"end_address\\\", \\\"i\\\": \\\"index\\\"}\",\n      \"operator\": \"\\nvoid scale_memory_block(float scale_factor, long current_address)\\n{\\n  // Calculate the end address of the memory block (64 bytes from start)\\n  long end_address = current_address + 0x40;\\n\\n  // Iterate through the memory block in chunks\\n  while (current_address != end_address) {\\n    // Process 4 floating-point numbers (16 bytes) per iteration\\n    for (int index = 0; index < 4; index++) {\\n      // Multiply the float at the current offset by the scale factor\\n      *(float *)(current_address + index * 4) *= scale_factor;\\n    }\\n    // Advance the pointer by 16 bytes to the next chunk\\n    current_address += 0x10;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid scale_memory_block(float scale_factor, long current_address)\\n{\\n  // Calculate the end address of the memory block (64 bytes from start)\\n  long end_address = current_address + 0x40;\\n\\n  // Iterate through the memory block in chunks\\n  while (current_address != end_address) {\\n    // Process 4 floating-point numbers (16 bytes) per iteration\\n    for (int index = 0; index < 4; index++) {\\n      // Multiply the float at the current offset by the scale factor\\n      *(float *)(current_address + index * 4) *= scale_factor;\\n    }\\n    // Advance the pointer by 16 bytes to the next chunk\\n    current_address += 0x10;\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid scale_memory_block(float scale_factor, long current_address)\\n{\\n  // Calculate the end address of the memory block (64 bytes from start)\\n  long end_address = current_address + 0x40;\\n\\n  // Iterate through the memory block in chunks\\n  while (current_address != end_address) {\\n    // Process 4 floating-point numbers (16 bytes) per iteration\\n    for (int index = 0; index < 4; index++) {\\n      // Multiply the float at the current offset by the scale factor\\n      *(float *)(current_address + index * 4) *= scale_factor;\\n    }\\n    // Advance the pointer by 16 bytes to the next chunk\\n    current_address += 0x10;\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(float param_1,long param_2)\n\n{\n  long lVar1;\n  long lVar2;\n  \n  lVar1 = param_2 + 0x40;\n  do {\n    lVar2 = 0;\n    do {\n      *(float *)(param_2 + lVar2 * 4) = *(float *)(param_2 + lVar2 * 4) * param_1;\n      lVar2 = lVar2 + 1;\n    } while (lVar2 != 4);\n    param_2 = param_2 + 0x10;\n  } while (param_2 != lVar1);\n  return;\n}\n\n",
+  "input_tokens": 879,
+  "output_tokens": 360,
+  "latency_s": 7.95,
+  "wall_seconds": 7.9452757830003975,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 7.95,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000249",
+  "job_id": "3c4c41b3ea9bd0e9e507aabf5200a32f2ad55049663c2bf10aabc7940956b5ec",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795625828,
+ "source_sha256": "3f8204db02a3bfacab382c327994b37417102d5647f00c729eedd6289dcb3113",
+ "output_sha256": "41ced67cfe7534e94b85df0368d3b9a5d97b16bb751a6b098aedf96fb69d11cd"
+}

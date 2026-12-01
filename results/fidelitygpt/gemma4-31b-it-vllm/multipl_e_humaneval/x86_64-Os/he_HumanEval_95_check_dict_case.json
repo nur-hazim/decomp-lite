@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_95_check_dict_case",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 27.21,
+ "input_tokens": 2517,
+ "output_tokens": 1129,
+ "worker_job_id": "1a12409eaf3baeb736cb25cd6995b315cbd5743acfb3b298dd86a3d26be0bbb2",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_95_check_dict_case",
+ "input_binary_sha256": "fe7fa99973668407c9e6655fc265ab437d39f4c929186e28027d389f16e1e647",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char check_string_conditions(char **string_array, long array_size)\n{\n  char current_char;\n  char found_flag;\n  char *current_str;\n  long index;\n\n  if (array_size != 0) {\n    index = 0;\n    while (index < array_size && (current_str = string_array[index]) != NULL) { //fixed I1, I4\n      found_flag = '\\0';\n      for (; (current_char = *current_str) != '\\0'; current_str++) {\n        if ((unsigned char)(current_char + 0xbf) < 0x1a) { //fixed I3\n          goto VALIDATE_SECOND_PASS;\n        }\n        if ((unsigned char)(current_char + 0x9f) < 0x1a) {\n          found_flag = '\\x01';\n        }\n      }\n      if (found_flag == '\\0') break;\n      index++;\n    }\n  }\n  return '\\0';\n\nVALIDATE_SECOND_PASS: //fixed I3\n  index = 0;\n  while (index < array_size) { //fixed I3, I4\n    current_str = string_array[index]; //fixed I1\n    found_flag = '\\0';\n    if (current_str == NULL) {\n      return '\\0';\n    }\n    for (; (current_char = *current_str) != '\\0'; current_str++) {\n      if ((unsigned char)(current_char + 0x9f) < 0x1a) {\n        return '\\0';\n      }\n      if ((unsigned char)(current_char + 0xbf) < 0x1a) {\n        found_flag = '\\x01';\n      }\n    }\n    if (found_flag == '\\0') break;\n    index++;\n  }\n  return found_flag; //fixed I5\n} //fixed I6\n",
+  "raw_text": "{\n  \"detected\": \"char FUN_001010f9(void)\\n\\n{\\n  char cVar1;\\n  char cVar2;\\n  char *pcVar3;\\n  long lVar4; // I4 Redundant code\\n  long in_stack_00000008; // I6 Use of non-typed symbols\\n  long in_stack_00000018; // I6 Use of non-typed symbols\\n  \\n  if (in_stack_00000018 != 0) {\\n    lVar4 = 0;\\n    while (pcVar3 = *(char **)(in_stack_00000008 + lVar4 * 8), pcVar3 != (char *)0x0) { // I1 Non-inertial dereferencing\\n      cVar2 = '\\\\0';\\n      for (; cVar1 = *pcVar3, cVar1 != '\\\\0'; pcVar3 = pcVar3 + 1) {\\n        if ((byte)(cVar1 + 0xbfU) < 0x1a) goto LAB_0010114e; // I3 Obfuscated control flow reconstruction\\n        if ((byte)(cVar1 + 0x9fU) < 0x1a) {\\n          cVar2 = '\\\\x01';\\n        }\\n      }\\n      if (cVar2 == '\\\\0') break;\\n      lVar4 = lVar4 + 1;\\n      if (in_stack_00000018 == lVar4) {\\n        return cVar2;\\n      }\\n    }\\nLAB_0010114e:\\n    lVar4 = 0;\\n    while( true ) { // I3 Obfuscated control flow reconstruction\\n      pcVar3 = *(char **)(in_stack_00000008 + lVar4 * 8); // I1 Non-inertial dereferencing\\n      cVar2 = '\\\\0';\\n      if (pcVar3 == (char *)0x0) {\\n        return '\\\\0';\\n      }\\n      for (; cVar1 = *pcVar3, cVar1 != '\\\\0'; pcVar3 = pcVar3 + 1) {\\n        if ((byte)(cVar1 + 0x9fU) < 0x1a) {\\n          return '\\\\0';\\n        }\\n        if ((byte)(cVar1 + 0xbfU) < 0x1a) {\\n          cVar2 = '\\\\x01';\\n        }\\n      }\\n      if (cVar2 == '\\\\0') break;\\n      lVar4 = lVar4 + 1;\\n      if (in_stack_00000018 == lVar4) {\\n        return cVar2;\\n      }\\n    }\\n  }\\n  return '\\\\0';\\n}\",\n  \"output\": \"Output:\\nchar check_string_conditions(char **string_array, long array_size)\\n{\\n  char current_char;\\n  char found_flag;\\n  char *current_str;\\n  long index;\\n\\n  if (array_size != 0) {\\n    index = 0;\\n    while (index < array_size && (current_str = string_array[index]) != NULL) { //fixed I1, I4\\n      found_flag = '\\\\0';\\n      for (; (current_char = *current_str) != '\\\\0'; current_str++) {\\n        if ((unsigned char)(current_char + 0xbf) < 0x1a) { //fixed I3\\n          goto VALIDATE_SECOND_PASS;\\n        }\\n        if ((unsigned char)(current_char + 0x9f) < 0x1a) {\\n          found_flag = '\\\\x01';\\n        }\\n      }\\n      if (found_flag == '\\\\0') break;\\n      index++;\\n    }\\n  }\\n  return '\\\\0';\\n\\nVALIDATE_SECOND_PASS: //fixed I3\\n  index = 0;\\n  while (index < array_size) { //fixed I3, I4\\n    current_str = string_array[index]; //fixed I1\\n    found_flag = '\\\\0';\\n    if (current_str == NULL) {\\n      return '\\\\0';\\n    }\\n    for (; (current_char = *current_str) != '\\\\0'; current_str++) {\\n      if ((unsigned char)(current_char + 0x9f) < 0x1a) {\\n        return '\\\\0';\\n      }\\n      if ((unsigned char)(current_char + 0xbf) < 0x1a) {\\n        found_flag = '\\\\x01';\\n      }\\n    }\\n    if (found_flag == '\\\\0') break;\\n    index++;\\n  }\\n  return found_flag; //fixed I5\\n} //fixed I6\",\n  \"usage\": {\n    \"prompt_tokens\": 2517,\n    \"completion_tokens\": 1129,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nchar FUN_001010f9(void)\n\n{\n  char cVar1;\n  char cVar2;\n  char *pcVar3;\n  long lVar4;\n  long in_stack_00000008;\n  long in_stack_00000018;\n  \n  if (in_stack_00000018 != 0) {\n    lVar4 = 0;\n    while (pcVar3 = *(char **)(in_stack_00000008 + lVar4 * 8), pcVar3 != (char *)0x0) {\n      cVar2 = '\\0';\n      for (; cVar1 = *pcVar3, cVar1 != '\\0'; pcVar3 = pcVar3 + 1) {\n        if ((byte)(cVar1 + 0xbfU) < 0x1a) goto LAB_0010114e;\n        if ((byte)(cVar1 + 0x9fU) < 0x1a) {\n          cVar2 = '\\x01';\n        }\n      }\n      if (cVar2 == '\\0') break;\n      lVar4 = lVar4 + 1;\n      if (in_stack_00000018 == lVar4) {\n        return cVar2;\n      }\n    }\nLAB_0010114e:\n    lVar4 = 0;\n    while( true ) {\n      pcVar3 = *(char **)(in_stack_00000008 + lVar4 * 8);\n      cVar2 = '\\0';\n      if (pcVar3 == (char *)0x0) {\n        return '\\0';\n      }\n      for (; cVar1 = *pcVar3, cVar1 != '\\0'; pcVar3 = pcVar3 + 1) {\n        if ((byte)(cVar1 + 0x9fU) < 0x1a) {\n          return '\\0';\n        }\n        if ((byte)(cVar1 + 0xbfU) < 0x1a) {\n          cVar2 = '\\x01';\n        }\n      }\n      if (cVar2 == '\\0') break;\n      lVar4 = lVar4 + 1;\n      if (in_stack_00000018 == lVar4) {\n        return cVar2;\n      }\n    }\n  }\n  return '\\0';\n}\n\n",
+  "input_tokens": 2517,
+  "output_tokens": 1129,
+  "latency_s": 27.21,
+  "wall_seconds": 27.205723937950097,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 27.21,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_95_check_dict_case",
+  "job_id": "1a12409eaf3baeb736cb25cd6995b315cbd5743acfb3b298dd86a3d26be0bbb2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796097788,
+ "source_sha256": "77c44d12904db1cd7acc445c25f784bcdf26008b9bb2c5ac49dbca79f938facf",
+ "output_sha256": "2a457d68c32e7d9d556494e6d2242fede841de8072090147396c6814ae1c4d51"
+}

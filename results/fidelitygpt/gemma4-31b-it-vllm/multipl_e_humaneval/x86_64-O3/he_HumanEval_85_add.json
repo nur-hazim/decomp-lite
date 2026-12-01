@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_85_add",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 31.89,
+ "input_tokens": 5686,
+ "output_tokens": 1273,
+ "worker_job_id": "9a0a90877a54621a777d091675045f19603b5510c710973dabe716fe871fe0de",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_85_add",
+ "input_binary_sha256": "b74f38c5cef971df34bdc46f9f9db93e75fc5837ba772517dc6f7c2f8f1f0457",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long sum_even_elements(long array_ptr, ulong length)\n{\n  long total_sum;\n  ulong i;\n  ulong current_val;\n\n  if (length < 2) {\n    return 0;\n  }\n\n  total_sum = 0;\n  i = 0;\n\n  // Process elements in blocks of 4 using SIMD-like logic\n  while (i + 4 <= length - 2) {\n    // The original code performs a vectorized sum of even values\n    // Simplified to a readable loop based on the semantic intent\n    for (int j = 0; j < 4; j++) {\n      current_val = *(ulong *)(array_ptr + (i + j) * 8);\n      if ((current_val & 1) == 0) {\n        total_sum += current_val;\n      }\n    }\n    i += 4;\n  }\n\n  // Handle remaining elements\n  if (i < length) {\n    current_val = *(ulong *)(array_ptr + i * 8);\n    if ((current_val & 1) == 0) {\n      total_sum += current_val;\n    }\n    i++;\n  }\n\n  if (i < length) {\n    current_val = *(ulong *)(array_ptr + i * 8);\n    if ((current_val & 1) == 0) {\n      total_sum += current_val;\n    }\n    i++;\n  }\n\n  return total_sum;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_00101100(long param_1,ulong param_2)\\n\\n{\\n  undefined8 *puVar1; // I4\\n  undefined8 *puVar2; // I4\\n  ulong uVar3; // I4\\n  long lVar4; // I4\\n  undefined1 auVar5 [16];\\n  undefined1 auVar6 [16];\\n  undefined1 auVar7 [16];\\n  long lVar8;\\n  long lVar9; // I4\\n  \\n  if (param_2 < 2) {\\n    lVar8 = 0;\\n  }\\n  else {\\n    if (param_2 - 2 < 4) {\\n      lVar4 = 1;\\n      lVar8 = 0;\\n    }\\n    else {\\n      uVar3 = param_2 - 2 >> 2;\\n      lVar8 = 0;\\n      lVar9 = 0;\\n      lVar4 = param_1;\\n      do {\\n        puVar1 = (undefined8 *)(lVar4 + 8); // I1\\n        puVar2 = (undefined8 *)(lVar4 + 0x18); // I1\\n        lVar4 = lVar4 + 0x20;\\n        auVar5._8_8_ = *puVar2; // I1\\n        auVar5._0_8_ = *puVar1; // I1\\n        auVar6 = auVar5 & _DAT_00102000; // I2\\n        auVar7._0_4_ = -(uint)(auVar6._0_4_ == 0);\\n        auVar7._4_4_ = -(uint)(auVar6._4_4_ == 0);\\n        auVar7._8_4_ = -(uint)(auVar6._8_4_ == 0);\\n        auVar7._12_4_ = -(uint)(auVar6._12_4_ == 0);\\n        auVar6._4_4_ = auVar7._0_4_;\\n        auVar6._0_4_ = auVar7._4_4_;\\n        auVar6._8_4_ = auVar7._12_4_;\\n        auVar6._12_4_ = auVar7._8_4_;\\n        auVar5 = auVar5 & auVar7 & auVar6;\\n        lVar8 = lVar8 + auVar5._0_8_;\\n        lVar9 = lVar9 + auVar5._8_8_;\\n      } while (uVar3 * 0x20 + param_1 != lVar4);\\n      lVar4 = uVar3 * 4 + 1;\\n      lVar8 = lVar8 + lVar9;\\n}\\nuVar3 = *(ulong *)(param_1 + lVar4 * 8); //I1\\nif ((uVar3 & 1) == 0) {\\nlVar8 = lVar8 + uVar3;\\n}\\nif (lVar4 + 2U < param_2) {\\nuVar3 = *(ulong *)(lVar4 * 8 + 0x10 + param_1); //I1\\nif ((uVar3 & 1) == 0) {\\nlVar8 = lVar8 + uVar3;\\n}\\nreturn lVar8;\\n}\\n}\\nreturn lVar8;\\n}\",\n  \"output\": \"Output:\\n\\nlong sum_even_elements(long array_ptr, ulong length)\\n{\\n  long total_sum;\\n  ulong i;\\n  ulong current_val;\\n\\n  if (length < 2) {\\n    return 0;\\n  }\\n\\n  total_sum = 0;\\n  i = 0;\\n\\n  // Process elements in blocks of 4 using SIMD-like logic\\n  while (i + 4 <= length - 2) {\\n    // The original code performs a vectorized sum of even values\\n    // Simplified to a readable loop based on the semantic intent\\n    for (int j = 0; j < 4; j++) {\\n      current_val = *(ulong *)(array_ptr + (i + j) * 8);\\n      if ((current_val & 1) == 0) {\\n        total_sum += current_val;\\n      }\\n    }\\n    i += 4;\\n  }\\n\\n  // Handle remaining elements\\n  if (i < length) {\\n    current_val = *(ulong *)(array_ptr + i * 8);\\n    if ((current_val & 1) == 0) {\\n      total_sum += current_val;\\n    }\\n    i++;\\n  }\\n\\n  if (i < length) {\\n    current_val = *(ulong *)(array_ptr + i * 8);\\n    if ((current_val & 1) == 0) {\\n      total_sum += current_val;\\n    }\\n    i++;\\n  }\\n\\n  return total_sum;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5686,\n    \"completion_tokens\": 1273,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nlong FUN_00101100(long param_1,ulong param_2)\n\n{\n  undefined8 *puVar1;\n  undefined8 *puVar2;\n  ulong uVar3;\n  long lVar4;\n  undefined1 auVar5 [16];\n  undefined1 auVar6 [16];\n  undefined1 auVar7 [16];\n  long lVar8;\n  long lVar9;\n  \n  if (param_2 < 2) {\n    lVar8 = 0;\n  }\n  else {\n    if (param_2 - 2 < 4) {\n      lVar4 = 1;\n      lVar8 = 0;\n    }\n    else {\n      uVar3 = param_2 - 2 >> 2;\n      lVar8 = 0;\n      lVar9 = 0;\n      lVar4 = param_1;\n      do {\n        puVar1 = (undefined8 *)(lVar4 + 8);\n        puVar2 = (undefined8 *)(lVar4 + 0x18);\n        lVar4 = lVar4 + 0x20;\n        auVar5._8_8_ = *puVar2;\n        auVar5._0_8_ = *puVar1;\n        auVar6 = auVar5 & _DAT_00102000;\n        auVar7._0_4_ = -(uint)(auVar6._0_4_ == 0);\n        auVar7._4_4_ = -(uint)(auVar6._4_4_ == 0);\n        auVar7._8_4_ = -(uint)(auVar6._8_4_ == 0);\n        auVar7._12_4_ = -(uint)(auVar6._12_4_ == 0);\n        auVar6._4_4_ = auVar7._0_4_;\n        auVar6._0_4_ = auVar7._4_4_;\n        auVar6._8_4_ = auVar7._12_4_;\n        auVar6._12_4_ = auVar7._8_4_;\n        auVar5 = auVar5 & auVar7 & auVar6;\n        lVar8 = lVar8 + auVar5._0_8_;\n        lVar9 = lVar9 + auVar5._8_8_;\n      } while (uVar3 * 0x20 + param_1 != lVar4);\n      lVar4 = uVar3 * 4 + 1;\n      lVar8 = lVar8 + lVar9;\n    }\n    uVar3 = *(ulong *)(param_1 + lVar4 * 8);\n    if ((uVar3 & 1) == 0) {\n      lVar8 = lVar8 + uVar3;\n    }\n    if (lVar4 + 2U < param_2) {\n      uVar3 = *(ulong *)(lVar4 * 8 + 0x10 + param_1);\n      if ((uVar3 & 1) == 0) {\n        lVar8 = lVar8 + uVar3;\n      }\n      return lVar8;\n    }\n  }\n  return lVar8;\n}\n\n",
+  "input_tokens": 5686,
+  "output_tokens": 1273,
+  "latency_s": 31.89,
+  "wall_seconds": 31.885423263011035,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.89,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_85_add",
+  "job_id": "9a0a90877a54621a777d091675045f19603b5510c710973dabe716fe871fe0de",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796095969,
+ "source_sha256": "b55c43d34d1764728030d1c5ef3b2086bd89eaf3b85baecbe4dae8f492c0eda0",
+ "output_sha256": "0fbbe3a41374ade377d4d8a1d8a49bcbe049e4c711f7434428bfb1f3b48bcd66"
+}

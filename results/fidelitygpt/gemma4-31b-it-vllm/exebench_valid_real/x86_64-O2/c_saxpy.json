@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "c_saxpy",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 23.39,
+ "input_tokens": 2534,
+ "output_tokens": 910,
+ "worker_job_id": "9b6da6b7c8f79a13a8f0b90eedf3f22f0078475c22de5a8147f8bac3647d671b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001241",
+ "input_binary_sha256": "383e18b753dd69cae404ed41a1894d024383c68d894451c520605703b7257587",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void scale_vector(double scale_factor, uint length, double *src, double *dst)\n{\n  uint i;\n\n  if (length > 0) {\n    if (!isnan(scale_factor) && scale_factor != 0.0) {\n      uint remainder = length & 3;\n      if (remainder != 0) {\n        for (i = 1; i <= remainder; ++i) {\n          dst[i - 1] = src[i - 1] * scale_factor + dst[i - 1];\n        }\n        i = remainder + 1;\n      }\n      else {\n        i = 0;\n      }\n\n      while (i <= length) {\n        dst[i] = src[i] * scale_factor + dst[i];\n        dst[i + 1] = src[i + 1] * scale_factor + dst[i + 1];\n        dst[i + 2] = src[i + 2] * scale_factor + dst[i + 2];\n        dst[i + 3] = src[i + 3] * scale_factor + dst[i + 3];\n        i += 4;\n      }\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(double param_1,uint param_2,long param_3,long param_4)\\n\\n{\\n  long lVar1; // I4\\n  bool bVar2;\\n  double *pdVar3;\\n  uint uVar4;\\n  int iVar5;\\n  long lVar6;\\n  \\n  if (0 < (int)param_2) {\\n    bVar2 = !NAN(param_1);\\n    if (param_1 != 0.0) {\\n      bVar2 = (int)param_2 < 1;\\n    }\\n    if (!bVar2) {\\n      uVar4 = param_2 & 3;\\n      if (uVar4 == 0) {\\n        iVar5 = 1;\\n      }\\n      else {\\n        lVar6 = 1;\\n        do {\\n          *(double *)(param_4 + -8 + lVar6 * 8) = // I1\\n               *(double *)(param_3 + -8 + lVar6 * 8) * param_1 + // I1\\n               *(double *)(param_4 + -8 + lVar6 * 8); // I1\\n          lVar6 = lVar6 + 1;\\n        } while ((int)lVar6 <= (int)uVar4);\\n        iVar5 = uVar4 + 1;\\n        if ((int)param_2 < iVar5) {\\n          return; // I5\\n        }\\n      }\\n      lVar6 = (long)iVar5;\\n      pdVar3 = (double *)(param_4 + lVar6 * 8); // I1\\n      do {\\n        pdVar3[-1] = *(double *)(param_3 + -8 + lVar6 * 8) * param_1 + pdVar3[-1]; // I1\\n        *pdVar3 = *(double *)(param_3 + lVar6 * 8) * param_1 + *pdVar3; // I1\\n        pdVar3[1] = *(double *)(param_3 + 8 + lVar6 * 8) * param_1 + pdVar3[1]; // I1\\n        lVar1 = lVar6 * 8; // I4\\n        lVar6 = lVar6 + 4;\\n        pdVar3[2] = *(double *)(param_3 + 0x10 + lVar1) * param_1 + pdVar3[2]; // I1\\n        pdVar3 = pdVar3 + 4;\\n      } while ((int)lVar6 <= (int)param_2);\\n    }\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\nvoid scale_vector(double scale_factor, uint length, double *src, double *dst)\\n{\\n  uint i;\\n\\n  if (length > 0) {\\n    if (!isnan(scale_factor) && scale_factor != 0.0) {\\n      uint remainder = length & 3;\\n      if (remainder != 0) {\\n        for (i = 1; i <= remainder; ++i) {\\n          dst[i - 1] = src[i - 1] * scale_factor + dst[i - 1];\\n        }\\n        i = remainder + 1;\\n      }\\n      else {\\n        i = 0;\\n      }\\n\\n      while (i <= length) {\\n        dst[i] = src[i] * scale_factor + dst[i];\\n        dst[i + 1] = src[i + 1] * scale_factor + dst[i + 1];\\n        dst[i + 2] = src[i + 2] * scale_factor + dst[i + 2];\\n        dst[i + 3] = src[i + 3] * scale_factor + dst[i + 3];\\n        i += 4;\\n      }\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2534,\n    \"completion_tokens\": 910,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(double param_1,uint param_2,long param_3,long param_4)\n\n{\n  long lVar1;\n  bool bVar2;\n  double *pdVar3;\n  uint uVar4;\n  int iVar5;\n  long lVar6;\n  \n  if (0 < (int)param_2) {\n    bVar2 = !NAN(param_1);\n    if (param_1 != 0.0) {\n      bVar2 = (int)param_2 < 1;\n    }\n    if (!bVar2) {\n      uVar4 = param_2 & 3;\n      if (uVar4 == 0) {\n        iVar5 = 1;\n      }\n      else {\n        lVar6 = 1;\n        do {\n          *(double *)(param_4 + -8 + lVar6 * 8) =\n               *(double *)(param_3 + -8 + lVar6 * 8) * param_1 +\n               *(double *)(param_4 + -8 + lVar6 * 8);\n          lVar6 = lVar6 + 1;\n        } while ((int)lVar6 <= (int)uVar4);\n        iVar5 = uVar4 + 1;\n        if ((int)param_2 < iVar5) {\n          return;\n        }\n      }\n      lVar6 = (long)iVar5;\n      pdVar3 = (double *)(param_4 + lVar6 * 8);\n      do {\n        pdVar3[-1] = *(double *)(param_3 + -8 + lVar6 * 8) * param_1 + pdVar3[-1];\n        *pdVar3 = *(double *)(param_3 + lVar6 * 8) * param_1 + *pdVar3;\n        pdVar3[1] = *(double *)(param_3 + 8 + lVar6 * 8) * param_1 + pdVar3[1];\n        lVar1 = lVar6 * 8;\n        lVar6 = lVar6 + 4;\n        pdVar3[2] = *(double *)(param_3 + 0x10 + lVar1) * param_1 + pdVar3[2];\n        pdVar3 = pdVar3 + 4;\n      } while ((int)lVar6 <= (int)param_2);\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 2534,
+  "output_tokens": 910,
+  "latency_s": 23.39,
+  "wall_seconds": 23.386415016000683,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 23.39,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001241",
+  "job_id": "9b6da6b7c8f79a13a8f0b90eedf3f22f0078475c22de5a8147f8bac3647d671b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795619984,
+ "source_sha256": "11cc97d5f2a95ba422b694c532ac539d43e0caa2b66f8f98aafe40440c915981",
+ "output_sha256": "4cadd3ef25e3ca392f6370aa527c9936dafd16d0d2e83e882f7ffb3c22308d8e"
+}

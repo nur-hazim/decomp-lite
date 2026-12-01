@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_37_sort_even",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.35,
+ "input_tokens": 1069,
+ "output_tokens": 524,
+ "worker_job_id": "581b57d93f2bdd3cade7d507625be767c9176d9ef6a2df8dabf96add2bd32733",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_37_sort_even",
+ "input_binary_sha256": "6f308c0221bad7edb7717b2df7e7b452c4a5cbbdf3fe3b3bf41cb134a20d0534",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "SortResult MergeSort(SortResult arr)\n{\n    if (arr.length == 0)\n    {\n        return arr;\n    }\n\n    SortResult result;\n    result.data = (int64_t*)malloc(arr.length * sizeof(int64_t));\n\n\n    size_t half = (arr.length + 1) / 2;\n    SortResult* halves = (SortResult*)malloc(half * sizeof(SortResult));\n    if (!result.data || !halves)\n    {\n        if (result.data) free(result.data);\n        if (halves) free(halves);\n        result.length = 0;\n        return result;\n    }\n\n\n    size_t curr_half = 0;\n    for (size_t i = 0; i < arr.length; i++)\n    {\n        if (i % 2 == 0)\n        {\n            halves[curr_half].data = arr.data[i];\n            halves[curr_half].length++;\n        }\n        else\n        {\n            curr_half++;\n        }\n    }\n\n\n    for (size_t i = 1; i < half; i++)\n    {\n        int64_t curr = halves[i].data;\n        int j = i - 1;\n        while (j >= 0 && halves[j].data > curr)\n        {\n            halves[j + 1].data = halves[j].data;\n            j--;\n        }\n        halves[j + 1].data = curr;\n    }\n\n\n    size_t left_index = 0;\n    size_t right_index = 0;\n    for (size_t i = 0; i < arr.length; i++)\n    {\n        if (i % 2 == 0)\n        {\n            result.data[i] = halves[left_index].data;\n            left_index++;\n        }\n        else\n        {\n            result.data[i] = arr.data[right_index];\n            right_index++;\n        }\n    }\n\n    free(halves);\n    return result;\n}\n",
+  "raw_text": " SortResult MergeSort(SortResult arr)\n{\n    if (arr.length == 0)\n    {\n        return arr;\n    }\n\n    SortResult result;\n    result.data = (int64_t*)malloc(arr.length * sizeof(int64_t));\n\n\n    size_t half = (arr.length + 1) / 2;\n    SortResult* halves = (SortResult*)malloc(half * sizeof(SortResult));\n    if (!result.data || !halves)\n    {\n        if (result.data) free(result.data);\n        if (halves) free(halves);\n        result.length = 0;\n        return result;\n    }\n\n\n    size_t curr_half = 0;\n    for (size_t i = 0; i < arr.length; i++)\n    {\n        if (i % 2 == 0)\n        {\n            halves[curr_half].data = arr.data[i];\n            halves[curr_half].length++;\n        }\n        else\n        {\n            curr_half++;\n        }\n    }\n\n\n    for (size_t i = 1; i < half; i++)\n    {\n        int64_t curr = halves[i].data;\n        int j = i - 1;\n        while (j >= 0 && halves[j].data > curr)\n        {\n            halves[j + 1].data = halves[j].data;\n            j--;\n        }\n        halves[j + 1].data = curr;\n    }\n\n\n    size_t left_index = 0;\n    size_t right_index = 0;\n    for (size_t i = 0; i < arr.length; i++)\n    {\n        if (i % 2 == 0)\n        {\n            result.data[i] = halves[left_index].data;\n            left_index++;\n        }\n        else\n        {\n            result.data[i] = arr.data[right_index];\n            right_index++;\n        }\n    }\n\n    free(halves);\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101140(long param_1,ulong param_2)\n\n{\n  long *plVar1;\n  void *__ptr;\n  void *__ptr_00;\n  ulong uVar2;\n  uint uVar3;\n  long lVar4;\n  ulong uVar5;\n  long *plVar6;\n  int iVar7;\n  ulong uVar8;\n  undefined1 auVar9 [16];\n  \n  if (param_2 != 0) {\n    __ptr = malloc(param_2 * 8);\n    uVar8 = param_2 + 1 >> 1;\n    __ptr_00 = malloc(uVar8 * 8);\n    if (__ptr != (void *)0x0) {\n      if (__ptr_00 != (void *)0x0) {\n        lVar4 = 0;\n        uVar2 = 0;\n        do {\n          if ((uVar2 & 1) == 0) {\n            *(undefined8 *)((long)__ptr_00 + lVar4 * 8) = *(undefined8 *)(param_1 + uVar2 * 8);\n            lVar4 = lVar4 + 1;\n          }\n          uVar2 = uVar2 + 1;\n        } while (param_2 != uVar2);\n        uVar2 = 0;\n        if (1 < uVar8) {\n          do {\n            lVar4 = *(long *)((long)__ptr_00 + uVar2 * 8 + 8);\n            iVar7 = (int)uVar2;\n            uVar5 = uVar2 & 0xffffffff;\n            if (iVar7 < 0) {\n              plVar6 = (long *)((long)__ptr_00 + (long)(iVar7 + 1) * 8);\n            }\n            else {\n              plVar1 = (long *)((long)__ptr_00 + (long)iVar7 * 8);\n              do {\n                plVar6 = plVar1;\n                if (*plVar6 <= lVar4) {\n                  plVar6 = (long *)((long)__ptr_00 + (long)((int)uVar5 + 1) * 8);\n                  break;\n                }\n                uVar3 = (int)uVar5 - 1;\n                uVar5 = (ulong)uVar3;\n                plVar6[1] = *plVar6;\n                plVar1 = plVar6 + -1;\n              } while (uVar3 != 0xffffffff);\n            }\n            uVar2 = uVar2 + 1;\n            *plVar6 = lVar4;\n          } while (uVar8 - 1 != uVar2);\n        }\n        uVar8 = 0;\n        lVar4 = 0;\n        do {\n          while ((uVar8 & 1) != 0) {\n            *(undefined8 *)((long)__ptr + uVar8 * 8) = *(undefined8 *)(param_1 + uVar8 * 8);\n            uVar8 = uVar8 + 1;\n            if (param_2 == uVar8) goto LAB_00101278;\n          }\n          *(undefined8 *)((long)__ptr + uVar8 * 8) = *(undefined8 *)((long)__ptr_00 + lVar4 * 8);\n          uVar8 = uVar8 + 1;\n          lVar4 = lVar4 + 1;\n        } while (param_2 != uVar8);\nLAB_00101278:\n        free(__ptr_00);\n        goto LAB_0010115c;\n      }\n      if (__ptr != (void *)0x0) {\n        free(__ptr);\n      }\n    }\n    if (__ptr_00 != (void *)0x0) {\n      free(__ptr_00);\n    }\n  }\n  __ptr = (void *)0x0;\n  param_2 = 0;\nLAB_0010115c:\n  auVar9._8_8_ = param_2;\n  auVar9._0_8_ = __ptr;\n  return auVar9;\n}\n# What is the source code?\n",
+  "input_tokens": 1069,
+  "output_tokens": 524,
+  "latency_s": 10.35,
+  "wall_seconds": 10.354204995033797,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_37_sort_even",
+  "job_id": "581b57d93f2bdd3cade7d507625be767c9176d9ef6a2df8dabf96add2bd32733",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075015,
+ "source_sha256": "b957cf7915dabab1292aab22d4f9875591b4f8e258b0ee80414b2b645f92297d",
+ "output_sha256": "f60ba47c522a921c86caff5b51a979373c48710718a201861b6a91384461580b"
+}

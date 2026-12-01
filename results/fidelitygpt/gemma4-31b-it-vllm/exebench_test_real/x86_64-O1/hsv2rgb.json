@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hsv2rgb",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 33.14,
+ "input_tokens": 4235,
+ "output_tokens": 1263,
+ "worker_job_id": "5b764dc7114b3f0d4ad8e395cb84fbad243fe399f04b88b4422bcf9e1c147b3b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000652",
+ "input_binary_sha256": "dba5fcc7bf26d59e772acddc1c229ca89cf08e8e45c2b94496145b5d28092383",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_color_components(int hue, int saturation, int value, int *red, int *green, int *blue)\n{\n  int hue_normalized;\n  int r_component;\n  int g_component;\n  int b_component;\n  int sector;\n\n  // Normalize hue to be within [0, 3599] (assuming 600 units per sector)\n  while (hue < 0) {\n    hue += 3600;\n  }\n  while (hue >= 3600) {\n    hue -= 3600;\n  }\n\n  if (saturation == 0) {\n    *red = value;\n    *green = value;\n    *blue = value;\n    return;\n  }\n\n  sector = hue / 600;\n  hue_normalized = hue % 600;\n\n  r_component = ((255 - saturation) * value) / 255;\n  g_component = ((153600 - hue_normalized * saturation) * value) / 153600;\n  b_component = ((153600 - saturation * (600 - hue_normalized)) * value) / 153600;\n\n  switch (sector) {\n    case 0:\n      *red = value;\n      *green = b_component;\n      *blue = r_component;\n      break;\n    case 1:\n      *red = g_component;\n      *green = value;\n      *blue = r_component;\n      break;\n    case 2:\n      *red = r_component;\n      *green = value;\n      *blue = b_component;\n      break;\n    case 3:\n      *red = r_component;\n      *green = g_component;\n      *blue = value;\n      break;\n    case 4:\n      *red = b_component;\n      *green = r_component;\n      *blue = value;\n      break;\n    case 5:\n      *red = value;\n      *green = r_component;\n      *blue = g_component;\n      break;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(int param_1,int param_2,int param_3,int *param_4,int *param_5,int *param_6)\\n\\n{\\n  int iVar1; //Distortion type 4\\n  int iVar2;\\n  int iVar3;\\n  int iVar4;\\n  int iVar5; //Distortion type 4\\n  \\n  if (param_1 < 0) {\\n    do {\\n      param_1 = param_1 + 0xe10;\\n    } while (param_1 < 0);\\n  }\\n  else {\\n    for (; 0xe0f < param_1; param_1 = param_1 + -0xe10) { //Distortion type 3\\n    }\\n  }\\n  if (param_2 == 0) {\\n    *param_4 = param_3;\\n    *param_5 = param_3;\\n    *param_6 = param_3;\\n    return;\\n  }\\n  iVar1 = param_1 >> 0x1f;\\n  iVar5 = param_1 / 600 + iVar1;\\n  param_1 = param_1 + (iVar5 - iVar1) * -600;\\n  iVar2 = ((0xff - param_2) * param_3) / 0xff;\\n  iVar3 = ((0x255a8 - param_1 * param_2) * param_3) / 0x255a8;\\n  iVar4 = ((0x255a8 - param_2 * (600 - param_1)) * param_3) / 0x255a8;\\n  switch(iVar5 - iVar1) {\\n  case 0:\\n    *param_4 = param_3;\\n    *param_5 = iVar4;\\n    *param_6 = iVar2;\\n    break;\\n  case 1:\\n    *param_4 = iVar3;\\n    *param_5 = param_3;\\n    *param_6 = iVar2;\\n    break;\\n  case 2:\\n    *param_4 = iVar2;\\n    *param_5 = param_3;\\n    *param_6 = iVar4;\\n    break;\\n  case 3:\\n    *param_4 = iVar2;\\n    *param_5 = iVar3;\\n    *param_6 = param_3;\\n    break;\\n  case 4:\\n    *param_4 = iVar4;\\n    *param_5 = iVar2;\\n    *param_6 = param_3;\\n    break;\\n  case 5:\\n    *param_4 = param_3;\\n    *param_5 = iVar2;\\n    *param_6 = iVar3;\\n  }\\n  return; //Distortion type 5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_color_components(int hue, int saturation, int value, int *red, int *green, int *blue)\\n{\\n  int hue_normalized;\\n  int r_component;\\n  int g_component;\\n  int b_component;\\n  int sector;\\n\\n  // Normalize hue to be within [0, 3599] (assuming 600 units per sector)\\n  while (hue < 0) {\\n    hue += 3600;\\n  }\\n  while (hue >= 3600) {\\n    hue -= 3600;\\n  }\\n\\n  if (saturation == 0) {\\n    *red = value;\\n    *green = value;\\n    *blue = value;\\n    return;\\n  }\\n\\n  sector = hue / 600;\\n  hue_normalized = hue % 600;\\n\\n  r_component = ((255 - saturation) * value) / 255;\\n  g_component = ((153600 - hue_normalized * saturation) * value) / 153600;\\n  b_component = ((153600 - saturation * (600 - hue_normalized)) * value) / 153600;\\n\\n  switch (sector) {\\n    case 0:\\n      *red = value;\\n      *green = b_component;\\n      *blue = r_component;\\n      break;\\n    case 1:\\n      *red = g_component;\\n      *green = value;\\n      *blue = r_component;\\n      break;\\n    case 2:\\n      *red = r_component;\\n      *green = value;\\n      *blue = b_component;\\n      break;\\n    case 3:\\n      *red = r_component;\\n      *green = g_component;\\n      *blue = value;\\n      break;\\n    case 4:\\n      *red = b_component;\\n      *green = r_component;\\n      *blue = value;\\n      break;\\n    case 5:\\n      *red = value;\\n      *green = r_component;\\n      *blue = g_component;\\n      break;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 4235,\n    \"completion_tokens\": 1263,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(int param_1,int param_2,int param_3,int *param_4,int *param_5,int *param_6)\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  int iVar5;\n  \n  if (param_1 < 0) {\n    do {\n      param_1 = param_1 + 0xe10;\n    } while (param_1 < 0);\n  }\n  else {\n    for (; 0xe0f < param_1; param_1 = param_1 + -0xe10) {\n    }\n  }\n  if (param_2 == 0) {\n    *param_4 = param_3;\n    *param_5 = param_3;\n    *param_6 = param_3;\n    return;\n  }\n  iVar1 = param_1 >> 0x1f;\n  iVar5 = param_1 / 600 + iVar1;\n  param_1 = param_1 + (iVar5 - iVar1) * -600;\n  iVar2 = ((0xff - param_2) * param_3) / 0xff;\n  iVar3 = ((0x255a8 - param_1 * param_2) * param_3) / 0x255a8;\n  iVar4 = ((0x255a8 - param_2 * (600 - param_1)) * param_3) / 0x255a8;\n  switch(iVar5 - iVar1) {\n  case 0:\n    *param_4 = param_3;\n    *param_5 = iVar4;\n    *param_6 = iVar2;\n    break;\n  case 1:\n    *param_4 = iVar3;\n    *param_5 = param_3;\n    *param_6 = iVar2;\n    break;\n  case 2:\n    *param_4 = iVar2;\n    *param_5 = param_3;\n    *param_6 = iVar4;\n    break;\n  case 3:\n    *param_4 = iVar2;\n    *param_5 = iVar3;\n    *param_6 = param_3;\n    break;\n  case 4:\n    *param_4 = iVar4;\n    *param_5 = iVar2;\n    *param_6 = param_3;\n    break;\n  case 5:\n    *param_4 = param_3;\n    *param_5 = iVar2;\n    *param_6 = iVar3;\n  }\n  return;\n}\n\n",
+  "input_tokens": 4235,
+  "output_tokens": 1263,
+  "latency_s": 33.14,
+  "wall_seconds": 33.14216070400016,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 33.14,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000652",
+  "job_id": "5b764dc7114b3f0d4ad8e395cb84fbad243fe399f04b88b4422bcf9e1c147b3b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795609456,
+ "source_sha256": "166a0d25342b79e78b9783545302cc666354adbce59fa0e670dd3962695ca1b2",
+ "output_sha256": "ab7b3755032a826448b3f43c20e0f50fa80946330f36b27402c1728a152ff9f2"
+}

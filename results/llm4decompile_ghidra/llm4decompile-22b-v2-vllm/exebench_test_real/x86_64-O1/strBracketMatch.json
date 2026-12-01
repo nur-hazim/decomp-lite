@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "strBracketMatch",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 9.67,
+ "input_tokens": 772,
+ "output_tokens": 517,
+ "worker_job_id": "91b8f557f8ab234d3e4fcdb90f4a792d8eccbe3232c7e30452004c4eeb4abf96",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001397",
+ "input_binary_sha256": "0520585c9d2b8c4f07451321821f04d6fb8de1652c36c9518934f6d1739c30d3",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void FUN_0010112e(\n  char *lpsz,\n  int *aCommas,\n  int *pnCommas,\n  int *pnLength,\n  int nMaxCommas\n)\n{\n  int nCommaCount = 0;\n  int nParenDepth = 0;\n  int nLength = 0;\n  char cQuoteChar = 0;\n  char *lpsz2 = lpsz - 1;\n\n  while(*++lpsz2)\n  {\n    if( cQuoteChar )\n    {\n      if( *lpsz2 == cQuoteChar && *(lpsz2-1) != '\\\\' )\n        cQuoteChar = 0;\n      nLength++;\n      continue;\n    }\n    switch(*lpsz2)\n    {\n      case '(':\n        nParenDepth++;\n        if( aCommas && nParenDepth == 1 && (nMaxCommas < 0 || nCommaCount < nMaxCommas) )\n          aCommas[nCommaCount++] = nLength;\n        break;\n      case ')':\n        nParenDepth--;\n        if( !nParenDepth )\n        {\n          if( aCommas && (nMaxCommas < 0 || nCommaCount < nMaxCommas) )\n            aCommas[nCommaCount++] = nLength;\n          if( pnCommas )\n            *pnCommas = nCommaCount-1;\n          if( pnLength )\n            *pnLength = nLength;\n          return;\n        }\n        break;\n      case '\\'':\n      case '\"':\n        cQuoteChar = *lpsz2;\n        break;\n      case ',':\n        if( aCommas && nParenDepth == 1 && (nMaxCommas < 0 || nCommaCount < nMaxCommas) )\n          aCommas[nCommaCount++] = nLength;\n        break;\n    }\n    nLength++;\n  }\n  if( pnCommas )\n    *pnCommas = -1;\n  if( pnLength )\n    *pnLength = -1;\n}\n",
+  "raw_text": " void FUN_0010112e(\n  char *lpsz,\n  int *aCommas,\n  int *pnCommas,\n  int *pnLength,\n  int nMaxCommas\n)\n{\n  int nCommaCount = 0;\n  int nParenDepth = 0;\n  int nLength = 0;\n  char cQuoteChar = 0;\n  char *lpsz2 = lpsz - 1;\n\n  while(*++lpsz2)\n  {\n    if( cQuoteChar )\n    {\n      if( *lpsz2 == cQuoteChar && *(lpsz2-1) != '\\\\' )\n        cQuoteChar = 0;\n      nLength++;\n      continue;\n    }\n    switch(*lpsz2)\n    {\n      case '(':\n        nParenDepth++;\n        if( aCommas && nParenDepth == 1 && (nMaxCommas < 0 || nCommaCount < nMaxCommas) )\n          aCommas[nCommaCount++] = nLength;\n        break;\n      case ')':\n        nParenDepth--;\n        if( !nParenDepth )\n        {\n          if( aCommas && (nMaxCommas < 0 || nCommaCount < nMaxCommas) )\n            aCommas[nCommaCount++] = nLength;\n          if( pnCommas )\n            *pnCommas = nCommaCount-1;\n          if( pnLength )\n            *pnLength = nLength;\n          return;\n        }\n        break;\n      case '\\'':\n      case '\"':\n        cQuoteChar = *lpsz2;\n        break;\n      case ',':\n        if( aCommas && nParenDepth == 1 && (nMaxCommas < 0 || nCommaCount < nMaxCommas) )\n          aCommas[nCommaCount++] = nLength;\n        break;\n    }\n    nLength++;\n  }\n  if( pnCommas )\n    *pnCommas = -1;\n  if( pnLength )\n    *pnLength = -1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_0010112e(char *param_1,long param_2,int *param_3,int *param_4,int param_5)\n\n{\n  char *pcVar1;\n  char cVar2;\n  int iVar3;\n  int iVar4;\n  char cVar5;\n  int iVar6;\n  \n  cVar2 = *param_1;\n  if (cVar2 != '\\0') {\n    cVar5 = '\\0';\n    iVar3 = 0;\n    iVar4 = 0;\n    iVar6 = 0;\n    pcVar1 = param_1 + -1;\n    do {\n      if (cVar5 == '\\0') {\n        switch(cVar2) {\n        case '\\\"':\n        case '\\'':\n          cVar5 = cVar2;\n          break;\n        case '(':\n          iVar6 = iVar6 + 1;\n          if (((param_2 != 0) && (iVar6 == 1)) && ((param_5 < 0 || (iVar3 < param_5)))) {\n            *(int *)(param_2 + (long)iVar3 * 4) = iVar4;\n            iVar3 = iVar3 + 1;\n            iVar6 = 1;\n          }\n          break;\n        case ')':\n          iVar6 = iVar6 + -1;\n          if (iVar6 == 0) {\n            if ((param_2 != 0) && ((param_5 < 0 || (iVar3 < param_5)))) {\n              *(int *)(param_2 + (long)iVar3 * 4) = iVar4;\n              iVar3 = iVar3 + 1;\n            }\n            if (param_3 != (int *)0x0) {\n              *param_3 = iVar3 + -1;\n            }\n            if (param_4 == (int *)0x0) {\n              return;\n            }\n            *param_4 = iVar4;\n            return;\n          }\n          break;\n        case ',':\n          if (((param_2 != 0) && (iVar6 == 1)) && ((param_5 < 0 || (iVar3 < param_5)))) {\n            *(int *)(param_2 + (long)iVar3 * 4) = iVar4;\n            iVar3 = iVar3 + 1;\n            iVar6 = 1;\n          }\n        }\n      }\n      else if ((cVar2 == cVar5) && (*pcVar1 != '\\\\')) {\n        cVar5 = '\\0';\n      }\n      iVar4 = iVar4 + 1;\n      cVar2 = pcVar1[2];\n      pcVar1 = pcVar1 + 1;\n    } while (cVar2 != '\\0');\n  }\n  if (param_3 != (int *)0x0) {\n    *param_3 = -1;\n  }\n  if (param_4 != (int *)0x0) {\n    *param_4 = -1;\n  }\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 772,
+  "output_tokens": 517,
+  "latency_s": 9.67,
+  "wall_seconds": 9.66833634627983,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001397",
+  "job_id": "91b8f557f8ab234d3e4fcdb90f4a792d8eccbe3232c7e30452004c4eeb4abf96",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556591,
+ "source_sha256": "6c9d315796eee22e41019ec270c875ce73ddf89f536f1bc55fa497742560691c",
+ "output_sha256": "861f94f9718d4fe8799ba40e74744f2b8136c0ef1bad5265c1ce70b83e4da8ae"
+}

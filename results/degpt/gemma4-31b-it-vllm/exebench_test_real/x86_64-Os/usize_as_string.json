@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "usize_as_string",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 9.45,
+ "input_tokens": 1136,
+ "output_tokens": 418,
+ "worker_job_id": "4218a136213b4c6b7601bba5e124aea0bb27666349789f6ac135a974f183aa0d",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001935",
+ "input_binary_sha256": "0b367aa4c9a4d4770816c928b6aa600b3ddf90484f825510eb3c2d1a57564bad",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char * uint64_to_str(ulong value, long buffer, long *out_len)\n{\n  // Set the end of the buffer to a null terminator\n  char *ptr = (char *)(buffer + 0x40);\n  *ptr = 0;\n\n  // Convert the number to a string in reverse order\n  do {\n    *--ptr = (char)(value % 10) + '0';\n    value /= 10;\n  } while (value > 9);\n\n  // Calculate and store the length of the resulting string\n  *out_len = (buffer + 0x40) - (long)ptr;\n  \n  // Return the pointer to the start of the string\n  return ptr;\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nchar * FUN_001010f9(ulong param_1,long param_2,long *param_3)\\n\\n{\\n  bool bVar1;\\n  undefined1 auVar2 [16];\\n  char *pcVar3;\\n  \\n  *(undefined1 *)(param_2 + 0x40) = 0;\\n  pcVar3 = (char *)(param_2 + 0x40);\\n  do {\\n    pcVar3 = pcVar3 + -1;\\n    auVar2._8_8_ = 0;\\n    auVar2._0_8_ = param_1;\\n    *pcVar3 = (char)param_1 + '0' + SUB161(auVar2 / ZEXT816(10),0) * -10;\\n    bVar1 = 9 < param_1;\\n    param_1 = SUB168(auVar2 / ZEXT816(10),0);\\n  } while (bVar1);\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  return pcVar3;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nchar * FUN_001010f9(ulong param_1,long param_2,long *param_3)\\n\\n{\\n  bool bVar1;\\n  undefined1 auVar2 [16];\\n  char *pcVar3;\\n  \\n  *(undefined1 *)(param_2 + 0x40) = 0;\\n  pcVar3 = (char *)(param_2 + 0x40);\\n  do {\\n    pcVar3 = pcVar3 + -1;\\n    auVar2._8_8_ = 0;\\n    auVar2._0_8_ = param_1;\\n    *pcVar3 = (char)param_1 + '0' + SUB161(auVar2 / ZEXT816(10),0) * -10;\\n    bVar1 = 9 < param_1;\\n    param_1 = SUB168(auVar2 / ZEXT816(10),0);\\n  } while (bVar1);\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  return pcVar3;\\n}\\n\\n\",\n      \"advisor\": \"char * FUN_001010f9(ulong param_1, long param_2, long *param_3)\\n{\\n  char *pcVar3 = (char *)(param_2 + 0x40);\\n  *pcVar3 = 0;\\n\\n  do {\\n    *--pcVar3 = (char)(param_1 % 10) + '0';\\n    param_1 /= 10;\\n  } while (param_1 > 9);\\n\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  return pcVar3;\\n}\",\n      \"advisor_response\": \"char * FUN_001010f9(ulong param_1, long param_2, long *param_3)\\n{\\n  char *pcVar3 = (char *)(param_2 + 0x40);\\n  *pcVar3 = 0;\\n\\n  do {\\n    *--pcVar3 = (char)(param_1 % 10) + '0';\\n    param_1 /= 10;\\n  } while (param_1 > 9);\\n\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  return pcVar3;\\n}\",\n      \"operator\": \"char * FUN_001010f9(ulong param_1, long param_2, long *param_3)\\n{\\n  char *pcVar3 = (char *)(param_2 + 0x40);\\n  *pcVar3 = 0;\\n\\n  do {\\n    *--pcVar3 = (char)(param_1 % 10) + '0';\\n    param_1 /= 10;\\n  } while (param_1 > 9);\\n\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  return pcVar3;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"char * FUN_001010f9(ulong param_1, long param_2, long *param_3)\\n{\\n  char *pcVar3 = (char *)(param_2 + 0x40);\\n  *pcVar3 = 0;\\n\\n  do {\\n    *--pcVar3 = (char)(param_1 % 10) + '0';\\n    param_1 /= 10;\\n  } while (param_1 > 9);\\n\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  return pcVar3;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"char * FUN_001010f9(ulong param_1, long param_2, long *param_3)\\n{\\n  char *pcVar3 = (char *)(param_2 + 0x40);\\n  *pcVar3 = 0;\\n\\n  do {\\n    *--pcVar3 = (char)(param_1 % 10) + '0';\\n    param_1 /= 10;\\n  } while (param_1 > 9);\\n\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  return pcVar3;\\n}\",\n      \"advisor\": \"\\nchar * FUN_001010f9(ulong param_1, long param_2, long *param_3)\\n{\\n  // Set the end of the buffer to a null terminator\\n  char *pcVar3 = (char *)(param_2 + 0x40);\\n  *pcVar3 = 0;\\n\\n  // Convert the number to a string in reverse order\\n  do {\\n    *--pcVar3 = (char)(param_1 % 10) + '0';\\n    param_1 /= 10;\\n  } while (param_1 > 9);\\n\\n  // Calculate and store the length of the resulting string\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  \\n  // Return the pointer to the start of the string\\n  return pcVar3;\\n}\\n\",\n      \"advisor_response\": \"\\nchar * FUN_001010f9(ulong param_1, long param_2, long *param_3)\\n{\\n  // Set the end of the buffer to a null terminator\\n  char *pcVar3 = (char *)(param_2 + 0x40);\\n  *pcVar3 = 0;\\n\\n  // Convert the number to a string in reverse order\\n  do {\\n    *--pcVar3 = (char)(param_1 % 10) + '0';\\n    param_1 /= 10;\\n  } while (param_1 > 9);\\n\\n  // Calculate and store the length of the resulting string\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  \\n  // Return the pointer to the start of the string\\n  return pcVar3;\\n}\\n\",\n      \"operator\": \"\\nchar * FUN_001010f9(ulong param_1, long param_2, long *param_3)\\n{\\n  // Set the end of the buffer to a null terminator\\n  char *pcVar3 = (char *)(param_2 + 0x40);\\n  *pcVar3 = 0;\\n\\n  // Convert the number to a string in reverse order\\n  do {\\n    *--pcVar3 = (char)(param_1 % 10) + '0';\\n    param_1 /= 10;\\n  } while (param_1 > 9);\\n\\n  // Calculate and store the length of the resulting string\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  \\n  // Return the pointer to the start of the string\\n  return pcVar3;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nchar * FUN_001010f9(ulong param_1, long param_2, long *param_3)\\n{\\n  // Set the end of the buffer to a null terminator\\n  char *pcVar3 = (char *)(param_2 + 0x40);\\n  *pcVar3 = 0;\\n\\n  // Convert the number to a string in reverse order\\n  do {\\n    *--pcVar3 = (char)(param_1 % 10) + '0';\\n    param_1 /= 10;\\n  } while (param_1 > 9);\\n\\n  // Calculate and store the length of the resulting string\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  \\n  // Return the pointer to the start of the string\\n  return pcVar3;\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nchar * FUN_001010f9(ulong param_1, long param_2, long *param_3)\\n{\\n  // Set the end of the buffer to a null terminator\\n  char *pcVar3 = (char *)(param_2 + 0x40);\\n  *pcVar3 = 0;\\n\\n  // Convert the number to a string in reverse order\\n  do {\\n    *--pcVar3 = (char)(param_1 % 10) + '0';\\n    param_1 /= 10;\\n  } while (param_1 > 9);\\n\\n  // Calculate and store the length of the resulting string\\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\\n  \\n  // Return the pointer to the start of the string\\n  return pcVar3;\\n}\\n\",\n      \"advisor\": \"\\nchar * uint64_to_str(ulong value, long buffer, long *out_len)\\n{\\n  // Set the end of the buffer to a null terminator\\n  char *ptr = (char *)(buffer + 0x40);\\n  *ptr = 0;\\n\\n  // Convert the number to a string in reverse order\\n  do {\\n    *--ptr = (char)(value % 10) + '0';\\n    value /= 10;\\n  } while (value > 9);\\n\\n  // Calculate and store the length of the resulting string\\n  *out_len = (buffer + 0x40) - (long)ptr;\\n  \\n  // Return the pointer to the start of the string\\n  return ptr;\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"uint64_to_str\\\", \\\"param_1\\\": \\\"value\\\", \\\"param_2\\\": \\\"buffer\\\", \\\"param_3\\\": \\\"out_len\\\", \\\"pcVar3\\\": \\\"ptr\\\"}\",\n      \"operator\": \"\\nchar * uint64_to_str(ulong value, long buffer, long *out_len)\\n{\\n  // Set the end of the buffer to a null terminator\\n  char *ptr = (char *)(buffer + 0x40);\\n  *ptr = 0;\\n\\n  // Convert the number to a string in reverse order\\n  do {\\n    *--ptr = (char)(value % 10) + '0';\\n    value /= 10;\\n  } while (value > 9);\\n\\n  // Calculate and store the length of the resulting string\\n  *out_len = (buffer + 0x40) - (long)ptr;\\n  \\n  // Return the pointer to the start of the string\\n  return ptr;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nchar * uint64_to_str(ulong value, long buffer, long *out_len)\\n{\\n  // Set the end of the buffer to a null terminator\\n  char *ptr = (char *)(buffer + 0x40);\\n  *ptr = 0;\\n\\n  // Convert the number to a string in reverse order\\n  do {\\n    *--ptr = (char)(value % 10) + '0';\\n    value /= 10;\\n  } while (value > 9);\\n\\n  // Calculate and store the length of the resulting string\\n  *out_len = (buffer + 0x40) - (long)ptr;\\n  \\n  // Return the pointer to the start of the string\\n  return ptr;\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nchar * uint64_to_str(ulong value, long buffer, long *out_len)\\n{\\n  // Set the end of the buffer to a null terminator\\n  char *ptr = (char *)(buffer + 0x40);\\n  *ptr = 0;\\n\\n  // Convert the number to a string in reverse order\\n  do {\\n    *--ptr = (char)(value % 10) + '0';\\n    value /= 10;\\n  } while (value > 9);\\n\\n  // Calculate and store the length of the resulting string\\n  *out_len = (buffer + 0x40) - (long)ptr;\\n  \\n  // Return the pointer to the start of the string\\n  return ptr;\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nchar * FUN_001010f9(ulong param_1,long param_2,long *param_3)\n\n{\n  bool bVar1;\n  undefined1 auVar2 [16];\n  char *pcVar3;\n  \n  *(undefined1 *)(param_2 + 0x40) = 0;\n  pcVar3 = (char *)(param_2 + 0x40);\n  do {\n    pcVar3 = pcVar3 + -1;\n    auVar2._8_8_ = 0;\n    auVar2._0_8_ = param_1;\n    *pcVar3 = (char)param_1 + '0' + SUB161(auVar2 / ZEXT816(10),0) * -10;\n    bVar1 = 9 < param_1;\n    param_1 = SUB168(auVar2 / ZEXT816(10),0);\n  } while (bVar1);\n  *param_3 = (param_2 + 0x40) - (long)pcVar3;\n  return pcVar3;\n}\n\n",
+  "input_tokens": 1136,
+  "output_tokens": 418,
+  "latency_s": 9.45,
+  "wall_seconds": 9.452364963999571,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 9.45,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001935",
+  "job_id": "4218a136213b4c6b7601bba5e124aea0bb27666349789f6ac135a974f183aa0d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795616492,
+ "source_sha256": "0da3c495ab534c871d7a3b22f4e264889f931eab60600008f022d83f85ccd736",
+ "output_sha256": "5e439775716e66b082db41bfbabb85663dd7ec5f80c8a1f0f432820ebd7e9ba7"
+}

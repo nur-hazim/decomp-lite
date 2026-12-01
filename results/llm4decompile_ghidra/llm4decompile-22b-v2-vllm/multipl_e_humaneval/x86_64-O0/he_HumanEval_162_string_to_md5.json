@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_162_string_to_md5",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 30.88,
+ "input_tokens": 2544,
+ "output_tokens": 1044,
+ "worker_job_id": "0f74fe8addd95bc6e487d49228cdbe6d0953c1eb755fa87454f871e6baf332fd",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_162_string_to_md5",
+ "input_binary_sha256": "dcd481f85f1db43c5b6fab1c3778d92e013f57d086bed9fe4771344606d540f5",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct digest_result\nFUN_00101215(const char *arg)\n{\n  struct digest_result res;\n  unsigned char *buf;\n  size_t len;\n  size_t size;\n  int i, j, k;\n  uint32_t a, b, c, d, e;\n  uint32_t f, g, h;\n  uint32_t x[16];\n  uint32_t T[64];\n\n  if (arg == NULL || *arg == '\\0') {\n    res.size = 0;\n    res.digest = NULL;\n    return res;\n  }\n\n  for (i = 0; i < 64; i++) {\n    T[i] = (uint32_t) (0xffffffff * fabs (sin (i + 1)));\n  }\n\n  len = strlen (arg);\n  size = len + (64 - (len % 64)) + 9;\n  buf = malloc (size);\n  if (buf == NULL) {\n    res.size = 0;\n    res.digest = NULL;\n    return res;\n  }\n\n  memcpy (buf, arg, len);\n  buf[len] = 0x80;\n  memset (buf + len + 1, 0, size - len - 9);\n  for (i = 0; i < 8; i++) {\n    buf[size - 8 + i] = (len * 8) >> (i * 8);\n  }\n\n  a = 0x67452301;\n  b = 0xefcdab89;\n  c = 0x98badcfe;\n  d = 0x10325476;\n  e = 0xc3d2e1f0;\n\n  for (i = 0; i < size; i += 64) {\n    for (j = 0; j < 16; j++) {\n      x[j] =\n        buf[i + j * 4] | (buf[i + j * 4 + 1] << 8) |\n        (buf[i + j * 4 + 2] << 16) | (buf[i + j * 4 + 3] << 24);\n    }\n\n    f = b;\n    g = c;\n    h = d;\n\n    for (j = 0; j < 64; j++) {\n      if (j < 16) {\n        k = j;\n      } else if (j < 32) {\n        k = (5 * j + 1) % 16;\n      } else if (j < 48) {\n        k = (3 * j + 5) % 16;\n      } else {\n        k = (7 * j) % 16;\n      }\n\n      uint32_t temp =\n        d +\n        ((f & g) | (~f & h)) +\n        x[k] +\n        T[j];\n      d = c;\n      c = b;\n      b = f + ((a + temp) << (15 * (j % 4)));\n      a = e;\n      e = d;\n    }\n\n    a += b;\n    b += c;\n    c += d;\n    d += e;\n  }\n\n  free (buf);\n\n  buf = malloc (33);\n  if (buf == NULL) {\n    res.size = 0;\n    res.digest = NULL;\n    return res;\n  }\n\n  x[0] = a;\n  x[1] = b;\n  x[2] = c;\n  x[3] = d;\n  x[4] = e;\n\n  for (i = 0, j = 0; i < 4; i++) {\n    for (k = 0; k < 4; k++) {\n      sprintf (buf + j, \"%02x\", (x[i] >> (k * 8)) & 0xff);\n      j += 2;\n    }\n  }\n\n  buf[32] = '\\0';\n\n  res.size = 32;\n  res.digest = buf;\n  return res;\n}\n",
+  "raw_text": " struct digest_result\nFUN_00101215(const char *arg)\n{\n  struct digest_result res;\n  unsigned char *buf;\n  size_t len;\n  size_t size;\n  int i, j, k;\n  uint32_t a, b, c, d, e;\n  uint32_t f, g, h;\n  uint32_t x[16];\n  uint32_t T[64];\n\n  if (arg == NULL || *arg == '\\0') {\n    res.size = 0;\n    res.digest = NULL;\n    return res;\n  }\n\n  for (i = 0; i < 64; i++) {\n    T[i] = (uint32_t) (0xffffffff * fabs (sin (i + 1)));\n  }\n\n  len = strlen (arg);\n  size = len + (64 - (len % 64)) + 9;\n  buf = malloc (size);\n  if (buf == NULL) {\n    res.size = 0;\n    res.digest = NULL;\n    return res;\n  }\n\n  memcpy (buf, arg, len);\n  buf[len] = 0x80;\n  memset (buf + len + 1, 0, size - len - 9);\n  for (i = 0; i < 8; i++) {\n    buf[size - 8 + i] = (len * 8) >> (i * 8);\n  }\n\n  a = 0x67452301;\n  b = 0xefcdab89;\n  c = 0x98badcfe;\n  d = 0x10325476;\n  e = 0xc3d2e1f0;\n\n  for (i = 0; i < size; i += 64) {\n    for (j = 0; j < 16; j++) {\n      x[j] =\n        buf[i + j * 4] | (buf[i + j * 4 + 1] << 8) |\n        (buf[i + j * 4 + 2] << 16) | (buf[i + j * 4 + 3] << 24);\n    }\n\n    f = b;\n    g = c;\n    h = d;\n\n    for (j = 0; j < 64; j++) {\n      if (j < 16) {\n        k = j;\n      } else if (j < 32) {\n        k = (5 * j + 1) % 16;\n      } else if (j < 48) {\n        k = (3 * j + 5) % 16;\n      } else {\n        k = (7 * j) % 16;\n      }\n\n      uint32_t temp =\n        d +\n        ((f & g) | (~f & h)) +\n        x[k] +\n        T[j];\n      d = c;\n      c = b;\n      b = f + ((a + temp) << (15 * (j % 4)));\n      a = e;\n      e = d;\n    }\n\n    a += b;\n    b += c;\n    c += d;\n    d += e;\n  }\n\n  free (buf);\n\n  buf = malloc (33);\n  if (buf == NULL) {\n    res.size = 0;\n    res.digest = NULL;\n    return res;\n  }\n\n  x[0] = a;\n  x[1] = b;\n  x[2] = c;\n  x[3] = d;\n  x[4] = e;\n\n  for (i = 0, j = 0; i < 4; i++) {\n    for (k = 0; k < 4; k++) {\n      sprintf (buf + j, \"%02x\", (x[i] >> (k * 8)) & 0xff);\n      j += 2;\n    }\n  }\n\n  buf[32] = '\\0';\n\n  res.size = 32;\n  res.digest = buf;\n  return res;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined8 * FUN_00101215(undefined8 *param_1,char *param_2)\n\n{\n  uint uVar1;\n  uint uVar2;\n  uint uVar3;\n  uint uVar4;\n  uint uVar5;\n  undefined1 auVar6 [16];\n  int iVar7;\n  size_t __n;\n  size_t __size;\n  void *pvVar8;\n  long in_FS_OFFSET;\n  double dVar9;\n  int local_224;\n  int local_220;\n  uint local_21c;\n  uint local_218;\n  uint local_214;\n  uint local_210;\n  int local_20c;\n  uint local_208;\n  uint local_204;\n  uint local_200;\n  int local_1fc;\n  int local_1f8;\n  int local_1f4;\n  ulong local_1d8;\n  undefined8 local_1a8;\n  undefined8 uStack_1a0;\n  undefined8 local_198;\n  undefined1 local_188 [16];\n  undefined8 uStack_180;\n  undefined8 local_178;\n  uint local_168 [16];\n  int aiStack_128 [66];\n  long local_20;\n  \n  auVar6 = _local_1a8;\n  local_20 = *(long *)(in_FS_OFFSET + 0x28);\n  if ((param_2 == (char *)0x0) || (*param_2 == '\\0')) {\n    *param_1 = 0;\n    param_1[1] = 0;\n    param_1[2] = 0;\n    param_1[3] = 0;\n    param_1[4] = 0;\n    param_1[5] = 0;\n    param_1[6] = 0;\n  }\n  else {\n    for (local_224 = 0; local_224 < 0x40; local_224 = local_224 + 1) {\n      dVar9 = sin((double)(local_224 + 1));\n      aiStack_128[local_224] = (int)(long)(DAT_00102020 * (double)((ulong)dVar9 & DAT_00102010));\n    }\n    __n = strlen(param_2);\n    __size = __n + (0x77U - (int)__n & 0x3f) + 9;\n    pvVar8 = malloc(__size);\n    if (pvVar8 == (void *)0x0) {\n      *param_1 = 0;\n      param_1[1] = 0;\n      param_1[2] = 0;\n      param_1[3] = 0;\n      param_1[4] = 0;\n      param_1[5] = 0;\n      param_1[6] = 0;\n    }\n    else {\n      memcpy(pvVar8,param_2,__n);\n      *(undefined1 *)(__n + (long)pvVar8) = 0x80;\n      memset((void *)((long)pvVar8 + __n + 1),0,(__size - __n) - 9);\n      for (local_220 = 0; local_220 < 8; local_220 = local_220 + 1) {\n        *(char *)((long)pvVar8 + __size + (long)local_220 + -8) =\n             (char)((__n << 3) >> ((byte)(local_220 << 3) & 0x3f));\n      }\n      local_21c = 0x67452301;\n      local_218 = 0xefcdab89;\n      local_214 = 0x98badcfe;\n      local_210 = 0x10325476;\n      for (local_1d8 = 0; uVar5 = local_210, uVar3 = local_214, uVar2 = local_218, uVar1 = local_21c\n          , local_1d8 < __size; local_1d8 = local_1d8 + 0x40) {\n        for (local_20c = 0; local_20c < 0x10; local_20c = local_20c + 1) {\n          local_168[local_20c] =\n               CONCAT13(*(undefined1 *)((long)pvVar8 + local_1d8 + (long)(local_20c << 2) + 3),\n                        CONCAT12(*(undefined1 *)\n                                  ((long)pvVar8 + local_1d8 + (long)(local_20c << 2) + 2),\n                                 CONCAT11(*(undefined1 *)\n                                           ((long)pvVar8 + local_1d8 + (long)(local_20c << 2) + 1),\n                                          *(undefined1 *)\n                                           ((long)pvVar8 + (long)(local_20c << 2) + local_1d8))));\n        }\n        for (local_208 = 0; uVar4 = local_210, (int)local_208 < 0x40; local_208 = local_208 + 1) {\n          if ((int)local_208 < 0x10) {\n            local_204 = ~local_218 & local_210 | local_218 & local_214;\n            local_200 = local_208;\n          }\n          else if ((int)local_208 < 0x20) {\n            local_204 = ~local_210 & local_214 | local_218 & local_210;\n            local_200 = (int)(local_208 * 5 + 1) % 0x10;\n          }\n          else if ((int)local_208 < 0x30) {\n            local_204 = local_218 ^ local_214 ^ local_210;\n            local_200 = (int)(local_208 * 3 + 5) % 0x10;\n          }\n          else {\n            local_204 = (~local_210 | local_218) ^ local_214;\n            local_200 = (int)(local_208 * 7) % 0x10;\n          }\n          local_210 = local_214;\n          local_214 = local_218;\n          iVar7 = FUN_001011f9(local_168[local_200] +\n                               local_21c + local_204 + aiStack_128[(int)local_208],\n                               *(undefined4 *)(&DAT_00102040 + (long)(int)local_208 * 4));\n          local_218 = local_218 + iVar7;\n          local_21c = uVar4;\n        }\n        local_21c = local_21c + uVar1;\n        local_218 = local_218 + uVar2;\n        local_214 = local_214 + uVar3;\n        local_210 = local_210 + uVar5;\n      }\n      free(pvVar8);\n      pvVar8 = malloc(0x21);\n      if (pvVar8 == (void *)0x0) {\n        *param_1 = 0;\n        param_1[1] = 0;\n        param_1[2] = 0;\n        param_1[3] = 0;\n        param_1[4] = 0;\n        param_1[5] = 0;\n        param_1[6] = 0;\n      }\n      else {\n        local_168[0] = local_21c;\n        local_168[1] = local_218;\n        local_168[2] = local_214;\n        local_168[3] = local_210;\n        local_1fc = 0;\n        for (local_1f8 = 0; local_1f8 < 4; local_1f8 = local_1f8 + 1) {\n          uVar1 = local_168[local_1f8];\n          for (local_1f4 = 0; local_1f4 < 4; local_1f4 = local_1f4 + 1) {\n            sprintf((char *)((long)local_1fc + (long)pvVar8),\"%02x\",\n                    (ulong)(uVar1 >> ((byte)(local_1f4 << 3) & 0x1f) & 0xff));\n            local_1fc = local_1fc + 2;\n          }\n        }\n        *(undefined1 *)((long)pvVar8 + 0x20) = 0;\n        local_1a8._0_4_ = 4;\n        uStack_1a0 = auVar6._8_8_;\n        *param_1 = local_1a8;\n        param_1[1] = uStack_1a0;\n        param_1[2] = local_198;\n        param_1[3] = pvVar8;\n        param_1[4] = 0x20;\n        param_1[5] = uStack_180;\n        param_1[6] = local_178;\n      }\n    }\n  }\n  if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return param_1;\n}\n# What is the source code?\n",
+  "input_tokens": 2544,
+  "output_tokens": 1044,
+  "latency_s": 30.88,
+  "wall_seconds": 30.88037237804383,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_162_string_to_md5",
+  "job_id": "0f74fe8addd95bc6e487d49228cdbe6d0953c1eb755fa87454f871e6baf332fd",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074826,
+ "source_sha256": "c6bfdebeb30bc758ded470ba134de14919b0223a6c345f2b2093f37def413f25",
+ "output_sha256": "1dad1ac53ded5d67e2774c327d6e5b46d02c4c5b5a9ac1c2d3547f256b81e8e4"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "dsplint",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 58.65,
+ "input_tokens": 8310,
+ "output_tokens": 2483,
+ "worker_job_id": "0f91e74cd7b7b7c4a0ddc4e4716ef18cf46452f09784ec931e3821e429a4a157",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001425",
+ "input_binary_sha256": "5b6babb0eb0c2c7fa9ce0e5cdc538e6508d81af63cf524e931869650f160f3b1",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int interpolate_value(double target_x, double *x_coords, long y_vals_low, long y_vals_high, int num_elements, double *result)\n{\n  int low_idx;\n  int high_idx;\n  int mid_idx;\n  double range_x;\n  double weight_high;\n  double weight_low;\n  \n  if (num_elements == g_last_num_elements) {\n    if (x_coords[g_high_idx - 1] <= target_x) {\n      low_idx = g_low_idx;\n      if (x_coords[g_high_idx - 1] <= target_x) {\n        low_idx = g_high_idx;\n        if (num_elements - 1 <= g_high_idx) {\n          low_idx = num_elements - 1;\n        }\n        g_high_idx = low_idx + 1;\n        if (x_coords[g_high_idx - 1] <= target_x) {\n          g_high_idx = num_elements;\n        }\n        if (x_coords[g_high_idx - 1] < target_x) {\n          g_low_idx = low_idx;\n          return 2;\n        }\n      }\n    }\n    else {\n      g_high_idx = g_low_idx;\n      if (g_low_idx < 2) {\n        g_high_idx = 2;\n      }\n      g_low_idx = g_high_idx - 1;\n      if (target_x < x_coords[g_low_idx - 1]) {\n        g_low_idx = 1;\n      }\n      if (target_x < x_coords[g_low_idx - 1]) {\n        return 1;\n      }\n    }\n  }\n  else {\n    g_low_idx = 1;\n    if (target_x < *x_coords) {\n      g_last_num_elements = num_elements;\n      g_low_idx = 1;\n      g_high_idx = num_elements;\n      return 1;\n    }\n    g_high_idx = num_elements;\n    g_last_num_elements = num_elements;\n    if (x_coords[num_elements - 1] < target_x) {\n      g_low_idx = 1;\n      return 2;\n    }\n  }\n\n  while (1 < g_high_idx - g_low_idx) {\n    mid_idx = (g_low_idx + g_high_idx) / 2;\n    if (target_x < x_coords[mid_idx - 1]) {\n      g_high_idx = mid_idx;\n    }\n    else {\n      g_low_idx = mid_idx;\n    }\n  }\n\n  range_x = x_coords[g_high_idx - 1] - x_coords[g_low_idx - 1];\n  if (0.0 < range_x) {\n    weight_high = (x_coords[g_high_idx - 1] - target_x) / range_x;\n    weight_low = (target_x - x_coords[g_low_idx - 1]) / range_x;\n    \n    *result = (range_x * range_x *\n               ((weight_high * weight_high - g_coeff_a) * weight_high *\n                ((double *)y_vals_high)[g_low_idx - 1] +\n               ((double *)y_vals_high)[g_high_idx - 1] *\n               (weight_low * weight_low - g_coeff_a) * weight_low)) / g_coeff_b +\n               ((double *)y_vals_low)[g_low_idx - 1] * weight_high +\n               ((double *)y_vals_low)[g_high_idx - 1] * weight_low;\n    return 0;\n  }\n  else {\n    return 3;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8\\nFUN_001010f9(double param_1,double *param_2,long param_3,long param_4,int param_5,double *param_6)\\n\\n{\\n  int iVar1; //I4\\n  int iVar2; //I4\\n  undefined8 uVar3; //I4\\n  double dVar4; //I4\\n  double dVar5; //I4\\n  double dVar6; //I4\\n  \\n  if (param_5 == DAT_0010400c) {\\n    if (param_2[(long)DAT_00104010 + -1] <= param_1) { //I1\\n      iVar1 = DAT_00104010;\\n      if (param_2[(long)DAT_00104014 + -1] <= param_1) { //I1\\n        iVar1 = DAT_00104014;\\n        if (param_5 + -1 <= DAT_00104014) {\\n          iVar1 = param_5 + -1;\\n        }\\n        DAT_00104014 = iVar1 + 1;\\n        if (param_2[(long)DAT_00104014 + -1] <= param_1) { //I1\\n          DAT_00104014 = param_5;\\n        }\\n        if (param_2[(long)DAT_00104014 + -1] < param_1) { //I1\\n          DAT_00104010 = iVar1;\\n          return 2;\\n        }\\n      }\\n    }\\n    else {\\n      DAT_00104014 = DAT_00104010;\\n      if (DAT_00104010 < 2) {\\n        DAT_00104014 = 2;\\n      }\\n      DAT_00104010 = DAT_00104014 + -1;\\n      if (param_1 < param_2[(long)DAT_00104010 + -1]) { //I1\\n        DAT_00104010 = 1;\\n      }\\n      iVar1 = DAT_00104010;\\n      if (param_1 < param_2[(long)DAT_00104010 + -1]) { //I1\\n        return 1;\\n      }\\n    }\\n  }\\n  else {\\n    DAT_00104010 = 1;\\n    if (param_1 < *param_2) {\\n      DAT_0010400c = param_5;\\n      DAT_00104010 = 1;\\n      DAT_00104014 = param_5;\\n      return 1;\\n    }\\n    iVar1 = DAT_00104010; //I4\\n    DAT_00104014 = param_5;\\n    DAT_0010400c = param_5;\\n    if (param_2[(long)param_5 + -1] < param_1) { //I1\\n      DAT_00104010 = 1;\\n      return 2;\\n    }\\n  }\\n  while (DAT_00104010 = iVar1, 1 < DAT_00104014 - DAT_00104010) { //I3\\n    iVar2 = (DAT_00104010 + DAT_00104014) / 2; //I4\\n    iVar1 = iVar2; //I4\\n    if (param_1 < param_2[(long)iVar2 + -1]) { //I1\\n      iVar1 = DAT_00104010; //I4\\n      DAT_00104014 = iVar2;\\n    }\\n  }\\n  dVar4 = param_2[(long)DAT_00104014 + -1] - param_2[(long)DAT_00104010 + -1]; //I1, I4\\n  if (0.0 < dVar4) {\\n    dVar5 = (param_2[(long)DAT_00104014 + -1] - param_1) / dVar4; //I1, I4\\n    dVar6 = (param_1 - param_2[(long)DAT_00104010 + -1]) / dVar4; //I1, I4\\n    *param_6 = (dVar4 * dVar4 *\\n               ((dVar5 * dVar5 - DAT_00102000) * dVar5 *\\n                *(double *)(param_4 + -8 + (long)DAT_00104010 * 8) + //I1\\n               *(double *)(param_4 + -8 + (long)DAT_00104014 * 8) * //I1\\n               (dVar6 * dVar6 - DAT_00102000) * dVar6)) / DAT_00102008 +\\n               *(double *)(param_3 + -8 + (long)DAT_00104010 * 8) * dVar5 + //I1\\n               *(double *)(param_3 + -8 + (long)DAT_00104014 * 8) * dVar6; //I1\\n    uVar3 = 0; //I4\\n  }\\n  else {\\n    uVar3 = 3; //I4\\n  }\\n  return uVar3;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nint interpolate_value(double target_x, double *x_coords, long y_vals_low, long y_vals_high, int num_elements, double *result)\\n{\\n  int low_idx;\\n  int high_idx;\\n  int mid_idx;\\n  double range_x;\\n  double weight_high;\\n  double weight_low;\\n  \\n  if (num_elements == g_last_num_elements) {\\n    if (x_coords[g_high_idx - 1] <= target_x) {\\n      low_idx = g_low_idx;\\n      if (x_coords[g_high_idx - 1] <= target_x) {\\n        low_idx = g_high_idx;\\n        if (num_elements - 1 <= g_high_idx) {\\n          low_idx = num_elements - 1;\\n        }\\n        g_high_idx = low_idx + 1;\\n        if (x_coords[g_high_idx - 1] <= target_x) {\\n          g_high_idx = num_elements;\\n        }\\n        if (x_coords[g_high_idx - 1] < target_x) {\\n          g_low_idx = low_idx;\\n          return 2;\\n        }\\n      }\\n    }\\n    else {\\n      g_high_idx = g_low_idx;\\n      if (g_low_idx < 2) {\\n        g_high_idx = 2;\\n      }\\n      g_low_idx = g_high_idx - 1;\\n      if (target_x < x_coords[g_low_idx - 1]) {\\n        g_low_idx = 1;\\n      }\\n      if (target_x < x_coords[g_low_idx - 1]) {\\n        return 1;\\n      }\\n    }\\n  }\\n  else {\\n    g_low_idx = 1;\\n    if (target_x < *x_coords) {\\n      g_last_num_elements = num_elements;\\n      g_low_idx = 1;\\n      g_high_idx = num_elements;\\n      return 1;\\n    }\\n    g_high_idx = num_elements;\\n    g_last_num_elements = num_elements;\\n    if (x_coords[num_elements - 1] < target_x) {\\n      g_low_idx = 1;\\n      return 2;\\n    }\\n  }\\n\\n  while (1 < g_high_idx - g_low_idx) {\\n    mid_idx = (g_low_idx + g_high_idx) / 2;\\n    if (target_x < x_coords[mid_idx - 1]) {\\n      g_high_idx = mid_idx;\\n    }\\n    else {\\n      g_low_idx = mid_idx;\\n    }\\n  }\\n\\n  range_x = x_coords[g_high_idx - 1] - x_coords[g_low_idx - 1];\\n  if (0.0 < range_x) {\\n    weight_high = (x_coords[g_high_idx - 1] - target_x) / range_x;\\n    weight_low = (target_x - x_coords[g_low_idx - 1]) / range_x;\\n    \\n    *result = (range_x * range_x *\\n               ((weight_high * weight_high - g_coeff_a) * weight_high *\\n                ((double *)y_vals_high)[g_low_idx - 1] +\\n               ((double *)y_vals_high)[g_high_idx - 1] *\\n               (weight_low * weight_low - g_coeff_a) * weight_low)) / g_coeff_b +\\n               ((double *)y_vals_low)[g_low_idx - 1] * weight_high +\\n               ((double *)y_vals_low)[g_high_idx - 1] * weight_low;\\n    return 0;\\n  }\\n  else {\\n    return 3;\\n  }\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 8310,\n    \"completion_tokens\": 2483,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8\nFUN_001010f9(double param_1,double *param_2,long param_3,long param_4,int param_5,double *param_6)\n\n{\n  int iVar1;\n  int iVar2;\n  undefined8 uVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  \n  if (param_5 == DAT_0010400c) {\n    if (param_2[(long)DAT_00104010 + -1] <= param_1) {\n      iVar1 = DAT_00104010;\n      if (param_2[(long)DAT_00104014 + -1] <= param_1) {\n        iVar1 = DAT_00104014;\n        if (param_5 + -1 <= DAT_00104014) {\n          iVar1 = param_5 + -1;\n        }\n        DAT_00104014 = iVar1 + 1;\n        if (param_2[(long)DAT_00104014 + -1] <= param_1) {\n          DAT_00104014 = param_5;\n        }\n        if (param_2[(long)DAT_00104014 + -1] < param_1) {\n          DAT_00104010 = iVar1;\n          return 2;\n        }\n      }\n    }\n    else {\n      DAT_00104014 = DAT_00104010;\n      if (DAT_00104010 < 2) {\n        DAT_00104014 = 2;\n      }\n      DAT_00104010 = DAT_00104014 + -1;\n      if (param_1 < param_2[(long)DAT_00104010 + -1]) {\n        DAT_00104010 = 1;\n      }\n      iVar1 = DAT_00104010;\n      if (param_1 < param_2[(long)DAT_00104010 + -1]) {\n        return 1;\n      }\n    }\n  }\n  else {\n    DAT_00104010 = 1;\n    if (param_1 < *param_2) {\n      DAT_0010400c = param_5;\n      DAT_00104010 = 1;\n      DAT_00104014 = param_5;\n      return 1;\n    }\n    iVar1 = DAT_00104010;\n    DAT_00104014 = param_5;\n    DAT_0010400c = param_5;\n    if (param_2[(long)param_5 + -1] < param_1) {\n      DAT_00104010 = 1;\n      return 2;\n    }\n  }\n  while (DAT_00104010 = iVar1, 1 < DAT_00104014 - DAT_00104010) {\n    iVar2 = (DAT_00104010 + DAT_00104014) / 2;\n    iVar1 = iVar2;\n    if (param_1 < param_2[(long)iVar2 + -1]) {\n      iVar1 = DAT_00104010;\n      DAT_00104014 = iVar2;\n    }\n  }\n  dVar4 = param_2[(long)DAT_00104014 + -1] - param_2[(long)DAT_00104010 + -1];\n  if (0.0 < dVar4) {\n    dVar5 = (param_2[(long)DAT_00104014 + -1] - param_1) / dVar4;\n    dVar6 = (param_1 - param_2[(long)DAT_00104010 + -1]) / dVar4;\n    *param_6 = (dVar4 * dVar4 *\n               ((dVar5 * dVar5 - DAT_00102000) * dVar5 *\n                *(double *)(param_4 + -8 + (long)DAT_00104010 * 8) +\n               *(double *)(param_4 + -8 + (long)DAT_00104014 * 8) *\n               (dVar6 * dVar6 - DAT_00102000) * dVar6)) / DAT_00102008 +\n               *(double *)(param_3 + -8 + (long)DAT_00104010 * 8) * dVar5 +\n               *(double *)(param_3 + -8 + (long)DAT_00104014 * 8) * dVar6;\n    uVar3 = 0;\n  }\n  else {\n    uVar3 = 3;\n  }\n  return uVar3;\n}\n\n",
+  "input_tokens": 8310,
+  "output_tokens": 2483,
+  "latency_s": 58.65,
+  "wall_seconds": 58.654201393947005,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 58.65,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001425",
+  "job_id": "0f91e74cd7b7b7c4a0ddc4e4716ef18cf46452f09784ec931e3821e429a4a157",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795568816,
+ "source_sha256": "9338d6aac376b814473d817b2af0a7acd7790c34d0792687872aafca75660b75",
+ "output_sha256": "d41612c7ab25838cbd9f1b33e91449ca0faddd54eee43772b8d299d01b40115f"
+}

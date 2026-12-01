@@ -1,0 +1,110 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_1_separate_paren_groups",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 12.14,
+ "input_tokens": 954,
+ "output_tokens": 398,
+ "worker_job_id": "e01e185a1dddbfa0dc648b8aa9674666c83ec7695f8881e07d1ca0257c50a1d2",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+ "input_binary_sha256": "9186183688e600f95e3cef90998a67b47106e64b135e69e126a287d9f3211b4c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "\nstruct Assistant sub_1199(char *s) {\n    size_t len = strlen(s);\n    char *buf = malloc(len + 1);\n    if (buf == NULL) {\n        return (struct Assistant) { NULL, 0 };\n    }\n    size_t i = 0;\n    size_t j = 0;\n    size_t k = 0;\n    int lvl = 0;\n    while (i < len) {\n        char c = s[i];\n        if (c == ' ') {\n            i++;\n            continue;\n        }\n        buf[j++] = c;\n        if (c == '(') {\n            lvl++;\n        } else if (c == ')') {\n            lvl--;\n            if (lvl == 0 && j > 0) {\n                buf[j] = '\\0';\n                char *arg = malloc(j + 1);\n                if (arg == NULL) {\n                    free(buf);\n                    return (struct Assistant) { NULL, 0 };\n                }\n                __memcpy_chk(arg, buf, j + 1, j + 1);\n                k++;\n                struct Assistant *args = realloc(buf, k * sizeof(struct Assistant));\n                if (args == NULL) {\n                    free(arg);\n                    free(buf);\n                    return (struct Assistant) { NULL, 0 };\n                }\n                args[k - 1] = sub_1199(arg);\n                buf = args;\n                j = 0;\n            }\n        }\n        i++;\n    }\n    return (struct Assistant) { buf, k };\n}\n",
+  "raw_text": "\nstruct Assistant sub_1199(char *s) {\n    size_t len = strlen(s);\n    char *buf = malloc(len + 1);\n    if (buf == NULL) {\n        return (struct Assistant) { NULL, 0 };\n    }\n    size_t i = 0;\n    size_t j = 0;\n    size_t k = 0;\n    int lvl = 0;\n    while (i < len) {\n        char c = s[i];\n        if (c == ' ') {\n            i++;\n            continue;\n        }\n        buf[j++] = c;\n        if (c == '(') {\n            lvl++;\n        } else if (c == ')') {\n            lvl--;\n            if (lvl == 0 && j > 0) {\n                buf[j] = '\\0';\n                char *arg = malloc(j + 1);\n                if (arg == NULL) {\n                    free(buf);\n                    return (struct Assistant) { NULL, 0 };\n                }\n                __memcpy_chk(arg, buf, j + 1, j + 1);\n                k++;\n                struct Assistant *args = realloc(buf, k * sizeof(struct Assistant));\n                if (args == NULL) {\n                    free(arg);\n                    free(buf);\n                    return (struct Assistant) { NULL, 0 };\n                }\n                args[k - 1] = sub_1199(arg);\n                buf = args;\n                j = 0;\n            }\n        }\n        i++;\n    }\n    return (struct Assistant) { buf, k };\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_1199>:\\nendbr64\\npush   %r15\\npush   %r14\\npush   %r13\\nxor    %r13d,%r13d\\npush   %r12\\npush   %rbp\\npush   %rbx\\nmov    %rdi,%rbx\\nsub    $0x18,%rsp\\ncall   10a0 <strlen@plt>\\nlea    0x1(%rax),%rdi\\nmov    %rax,%r12\\ncall   10c0 <malloc@plt>\\nmov    %rax,%rbp\\ntest   %rax,%rax\\nje     1297\\nlea    (%rbx,%r12,1),%rax\\nxor    %r14d,%r14d\\nxor    %edx,%edx\\nmov    %rax,(%rsp)\\nxor    %eax,%eax\\nmov    (%rsp),%rcx\\ncmp    %rcx,%rbx\\nje     128c\\nmov    (%rbx),%cl\\ncmp    $0x20,%cl\\nje     1284\\nmov    %cl,0x0(%rbp,%rdx,1)\\nlea    0x1(%rdx),%rsi\\ncmp    $0x28,%cl\\njne    1206\\ninc    %eax\\njmp    120d\\ncmp    $0x29,%cl\\njne    120d\\ndec    %eax\\ntest   %eax,%eax\\njne    1281\\ntest   %rsi,%rsi\\nje     1281\\nmovb   $0x0,0x0(%rbp,%rsi,1)\\nlea    0x2(%rdx),%r15\\nmov    %r15,%rdi\\ncall   10c0 <malloc@plt>\\nmov    %rax,%r12\\ntest   %rax,%rax\\nje     127b\\nmov    %r15,%rdx\\nmov    %r15,%rcx\\nmov    %rbp,%rsi\\nmov    %rax,%rdi\\ncall   10b0 <__memcpy_chk@plt>\\nlea    0x1(%r13),%r15\\nmov    %r14,%rdi\\nlea    0x0(,%r15,8),%rdx\\nmov    %rdx,%rsi\\nmov    %rdx,0x8(%rsp)\\ncall   10d0 <realloc@plt>\\ntest   %rax,%rax\\nje     1273\\nmov    0x8(%rsp),%rdx\\nmov    %r15,%r13\\nmov    %rax,%r14\\nmov    %r12,-0x8(%rax,%rdx,1)\\njmp    127b\\nmov    %r12,%rdi\\ncall   1090 <free@plt>\\nxor    %edx,%edx\\nxor    %eax,%eax\\njmp    1284\\nmov    %rsi,%rdx\\ninc    %rbx\\njmp    11dd\\nmov    %rbp,%rdi\\nmov    %r14,%rbp\\ncall   1090 <free@plt>\\nadd    $0x18,%rsp\\nmov    %rbp,%rax\\nmov    %r13,%rdx\\npop    %rbx\\npop    %rbp\\npop    %r12\\npop    %r13\\npop    %r14\\npop    %r15\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 954,
+  "output_tokens": 398,
+  "latency_s": 12.14,
+  "wall_seconds": 12.164882187964395,
+  "llm_calls": 1,
+  "sidecars": {
+   ".pass1.c": "\nstruct Assistant sub_1199(char *s) {\n    size_t len = strlen(s);\n    char *buf = malloc(len + 1);\n    if (buf == NULL) {\n        return (struct Assistant) { NULL, 0 };\n    }\n    size_t i = 0;\n    size_t j = 0;\n    size_t k = 0;\n    int lvl = 0;\n    while (i < len) {\n        char c = s[i];\n        if (c == ' ') {\n            i++;\n            continue;\n        }\n        buf[j++] = c;\n        if (c == '(') {\n            lvl++;\n        } else if (c == ')') {\n            lvl--;\n            if (lvl == 0 && j > 0) {\n                buf[j] = '\\0';\n                char *arg = malloc(j + 1);\n                if (arg == NULL) {\n                    free(buf);\n                    return (struct Assistant) { NULL, 0 };\n                }\n                __memcpy_chk(arg, buf, j + 1, j + 1);\n                k++;\n                struct Assistant *args = realloc(buf, k * sizeof(struct Assistant));\n                if (args == NULL) {\n                    free(arg);\n                    free(buf);\n                    return (struct Assistant) { NULL, 0 };\n                }\n                args[k - 1] = sub_1199(arg);\n                buf = args;\n                j = 0;\n            }\n        }\n        i++;\n    }\n    return (struct Assistant) { buf, k };\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": false,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": \"example_none\",\n  \"skip_detail\": \"gcc produced no shared object for C\\u2081: /home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/scx_ex_x86_64_hqdermng/code.c:31:18: error: return type is an incomplete type\\n   31 | struct Assistant he_HumanEval_1_separate_paren_groups(char *s) {\\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\n/home/ubuntu/sok_study/d\",\n  \"stripped\": true,\n  \"oracle_suite\": \"humaneval\",\n  \"example_context\": \"original_types_and_helpers\",\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": null,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/cell-6c12_ei5/input.asm\",\n  \"query_asm_chars\": 1481,\n  \"example_path\": null,\n  \"example_chars\": null,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": null,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1537,\n      \"latency_s\": 12.14,\n      \"input_tokens\": 954,\n      \"output_tokens\": 398\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": false,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": "example_none",
+   "skip_detail": "gcc produced no shared object for C\u2081: /home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/scx_ex_x86_64_hqdermng/code.c:31:18: error: return type is an incomplete type\n   31 | struct Assistant he_HumanEval_1_separate_paren_groups(char *s) {\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/home/ubuntu/sok_study/d",
+   "stripped": true,
+   "oracle_suite": "humaneval",
+   "example_context": "original_types_and_helpers",
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": null,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/cell-6c12_ei5/input.asm",
+   "query_asm_chars": 1481,
+   "example_path": null,
+   "example_chars": null,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": null,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1537,
+     "latency_s": 12.14,
+     "input_tokens": 954,
+     "output_tokens": 398
+    }
+   ]
+  },
+  "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+  "job_id": "e01e185a1dddbfa0dc648b8aa9674666c83ec7695f8881e07d1ca0257c50a1d2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796105114,
+ "source_sha256": "5e1475c2837f2ad67fb9d4b45756ac99190794ea3c3cf6f1a6c01f561ef5a5f2",
+ "output_sha256": "53677aa5bd9f478219e07532f005fbe0ceddbeeff5b7ef2a18d8b59c7c3df1e1"
+}

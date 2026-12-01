@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "base_conversion",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 25.28,
+ "input_tokens": 4990,
+ "output_tokens": 994,
+ "worker_job_id": "69fb6824be7a95e3344fa1ae5ab16d693567aa2655eed8b8388f89b41cef8b30",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000560",
+ "input_binary_sha256": "0186ea1c9f77b6dc6775fb8d0537023183bc67e540eb640dce4bcb23d4d36210",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void int_to_base_n_string(int value, int base, char *buffer)\n{\n  int remainder;\n  int index = 0;\n  char *current_pos;\n\n  current_pos = buffer;\n  if (value == 0) {\n    buffer[0] = '0';\n    buffer[1] = '\\0';\n    return;\n  }\n\n  while (true) {\n    remainder = value % base;\n    if (remainder < 0) {\n      remainder -= base;\n    }\n    value = (value - remainder) / base;\n\n    if (remainder < 10) {\n      *current_pos = (char)remainder + '0';\n    }\n    else {\n      *current_pos = (char)remainder + '7'; // Likely mapping to 'A'-'Z' or similar\n    }\n\n    if (value == 0) break;\n    current_pos++;\n    index++;\n  }\n  buffer[index + 1] = '\\0';\n\n  // Reverse the string to get the correct order\n  int left = 0;\n  int right = index;\n  while (left < right) {\n    char temp = buffer[left];\n    buffer[left] = buffer[right];\n    buffer[right] = temp;\n    left++;\n    right--;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(int param_1,int param_2,char *param_3)\\n\\n{\\n  byte bVar1; //I4\\n  byte bVar2; //I4\\n  byte *pbVar3; //I4\\n  int iVar4;\\n  long lVar5; //I4\\n  int iVar6;\\n  int iVar7;\\n  char *pcVar8; //I4\\n  \\n  pcVar8 = param_3;\\n  iVar7 = 0;\\n  if (param_1 == 0) {\\n    param_3[0] = '0';\\n    param_3[1] = '\\\\0';\\n    return;\\n  }\\n  while( true ) {\\n    iVar4 = param_1 % param_2;\\n    iVar6 = iVar4 - param_2;\\n    if (-1 < iVar4) {\\n      iVar6 = iVar4;\\n    }\\n    param_1 = (param_1 - iVar6) / param_2;\\n    if (iVar6 < 10) {\\n      *pcVar8 = (char)iVar6 + '0';\\n    }\\n    else {\\n      *pcVar8 = (char)iVar6 + '7';\\n    }\\n    if (param_1 == 0) break;\\n    pcVar8 = pcVar8 + 1;\\n    iVar7 = iVar7 + 1;\\n  }\\n  lVar5 = 0;\\n  param_3[iVar7 + 1] = '\\\\0';\\n  pbVar3 = (byte *)(param_3 + iVar7); //I1\\n  if (iVar7 != 0) {\\n    do {\\n      bVar2 = *pbVar3;\\n      bVar1 = param_3[lVar5];\\n      *pbVar3 = bVar2 ^ bVar1;\\n      bVar2 = bVar2 ^ bVar1 ^ param_3[lVar5];\\n      param_3[lVar5] = bVar2;\\n      lVar5 = lVar5 + 1;\\n      *pbVar3 = *pbVar3 ^ bVar2;\\n      pbVar3 = pbVar3 + -1;  //I1\\n} while ((int)lVar5 < iVar7 - (int)lVar5); //I3\\n}\\nreturn; //I5\",\n  \"output\": \"Output:\\nvoid int_to_base_n_string(int value, int base, char *buffer)\\n{\\n  int remainder;\\n  int index = 0;\\n  char *current_pos;\\n\\n  current_pos = buffer;\\n  if (value == 0) {\\n    buffer[0] = '0';\\n    buffer[1] = '\\\\0';\\n    return;\\n  }\\n\\n  while (true) {\\n    remainder = value % base;\\n    if (remainder < 0) {\\n      remainder -= base;\\n    }\\n    value = (value - remainder) / base;\\n\\n    if (remainder < 10) {\\n      *current_pos = (char)remainder + '0';\\n    }\\n    else {\\n      *current_pos = (char)remainder + '7'; // Likely mapping to 'A'-'Z' or similar\\n    }\\n\\n    if (value == 0) break;\\n    current_pos++;\\n    index++;\\n  }\\n  buffer[index + 1] = '\\\\0';\\n\\n  // Reverse the string to get the correct order\\n  int left = 0;\\n  int right = index;\\n  while (left < right) {\\n    char temp = buffer[left];\\n    buffer[left] = buffer[right];\\n    buffer[right] = temp;\\n    left++;\\n    right--;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 4990,\n    \"completion_tokens\": 994,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(int param_1,int param_2,char *param_3)\n\n{\n  byte bVar1;\n  byte bVar2;\n  byte *pbVar3;\n  int iVar4;\n  long lVar5;\n  int iVar6;\n  int iVar7;\n  char *pcVar8;\n  \n  pcVar8 = param_3;\n  iVar7 = 0;\n  if (param_1 == 0) {\n    param_3[0] = '0';\n    param_3[1] = '\\0';\n    return;\n  }\n  while( true ) {\n    iVar4 = param_1 % param_2;\n    iVar6 = iVar4 - param_2;\n    if (-1 < iVar4) {\n      iVar6 = iVar4;\n    }\n    param_1 = (param_1 - iVar6) / param_2;\n    if (iVar6 < 10) {\n      *pcVar8 = (char)iVar6 + '0';\n    }\n    else {\n      *pcVar8 = (char)iVar6 + '7';\n    }\n    if (param_1 == 0) break;\n    pcVar8 = pcVar8 + 1;\n    iVar7 = iVar7 + 1;\n  }\n  lVar5 = 0;\n  param_3[iVar7 + 1] = '\\0';\n  pbVar3 = (byte *)(param_3 + iVar7);\n  if (iVar7 != 0) {\n    do {\n      bVar2 = *pbVar3;\n      bVar1 = param_3[lVar5];\n      *pbVar3 = bVar2 ^ bVar1;\n      bVar2 = bVar2 ^ bVar1 ^ param_3[lVar5];\n      param_3[lVar5] = bVar2;\n      lVar5 = lVar5 + 1;\n      *pbVar3 = *pbVar3 ^ bVar2;\n      pbVar3 = pbVar3 + -1;\n    } while ((int)lVar5 < iVar7 - (int)lVar5);\n  }\n  return;\n}\n\n",
+  "input_tokens": 4990,
+  "output_tokens": 994,
+  "latency_s": 25.28,
+  "wall_seconds": 25.28137280140072,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 25.28,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000560",
+  "job_id": "69fb6824be7a95e3344fa1ae5ab16d693567aa2655eed8b8388f89b41cef8b30",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795561206,
+ "source_sha256": "16045cae340ba6dfea9b5eff127020a196598b880e9f2696a9630ed456893554",
+ "output_sha256": "f345d326004401733145c5a5858ce65bdb15214f291009dfca4c195b8547f100"
+}

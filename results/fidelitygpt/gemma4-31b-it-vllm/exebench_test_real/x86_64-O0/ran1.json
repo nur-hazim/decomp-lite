@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ran1",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 24.26,
+ "input_tokens": 2456,
+ "output_tokens": 1012,
+ "worker_job_id": "723cd2791f13fb6a5a1451a5c90dbcd0fc704a82d79eb6ca99df69e2fe0fb90c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000773",
+ "input_binary_sha256": "aa730d2ca31fa52deb86e329ad07ae31fa3f9c8d51860dbf3e66381ed2894339",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void initialize_and_update_state(long *seed, int reset)\n{\n  int i;\n  \n  if (reset != 0) {\n    g_state_val = 0;\n  }\n  if ((*seed < 1) || (g_state_val == 0)) {\n    if (*seed < 0) {\n      *seed = -*seed;\n    }\n    else {\n      *seed = 1;\n    }\n    for (i = 39; i >= 0; i--) {\n      *seed = (*seed / 129745) * -2147483647 + *seed * 16775;\n      if (*seed < 0) {\n        *seed = *seed + 2147483647;\n      }\n      if (i < 32) {\n        g_state_table[i] = *seed; //fixed\n      }\n    }\n    g_state_val = g_state_table[0]; //fixed\n  }\n  *seed = (*seed / 129745) * -2147483647 + *seed * 16775;\n  if (*seed < 0) {\n    *seed = *seed + 2147483647;\n  }\n  if (g_state_val < 0) {\n    g_state_val = g_state_val + 67108863;\n  }\n  int index = (int)(g_state_val >> 26);\n  g_state_val = g_state_table[index]; //fixed\n  g_state_table[index] = *seed; //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nvoid FUN_0010116e(long *param_1,int param_2)\\n\\n{\\n  int iVar1;\\n  int local_18;\\n  \\n  if (param_2 != 0) {\\n    DAT_00104028 = 0;\\n  }\\n  if ((*param_1 < 1) || (DAT_00104028 == 0)) {\\n    if (*param_1 < 0) {\\n      *param_1 = -*param_1;\\n    }\\n    else {\\n      *param_1 = 1;\\n    }\\n    for (local_18 = 0x27; -1 < local_18; local_18 = local_18 + -1) {\\n      *param_1 = (*param_1 / 0x1f31d) * -0x7fffffff + *param_1 * 0x41a7;\\n      if (*param_1 < 0) {\\n        *param_1 = *param_1 + 0x7fffffff;\\n      }\\n      if (local_18 < 0x20) {\\n        (&DAT_00104040)[local_18] = *param_1; //Distortion type I1\\n      }\\n    }\\n    DAT_00104028 = DAT_00104040;\\n  }\\n  *param_1 = (*param_1 / 0x1f31d) * -0x7fffffff + *param_1 * 0x41a7;\\n  if (*param_1 < 0) {\\n    *param_1 = *param_1 + 0x7fffffff;\\n  }\\n  if (DAT_00104028 < 0) {\\n    DAT_00104028 = DAT_00104028 + 0x3ffffff;\\n  }\\n  iVar1 = (int)(DAT_00104028 >> 0x1a);\\n  DAT_00104028 = (&DAT_00104040)[iVar1]; //Distortion type I1\\n  (&DAT_00104040)[iVar1] = *param_1; //Distortion type I1\\n  return; //Distortion type I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid initialize_and_update_state(long *seed, int reset)\\n{\\n  int i;\\n  \\n  if (reset != 0) {\\n    g_state_val = 0;\\n  }\\n  if ((*seed < 1) || (g_state_val == 0)) {\\n    if (*seed < 0) {\\n      *seed = -*seed;\\n    }\\n    else {\\n      *seed = 1;\\n    }\\n    for (i = 39; i >= 0; i--) {\\n      *seed = (*seed / 129745) * -2147483647 + *seed * 16775;\\n      if (*seed < 0) {\\n        *seed = *seed + 2147483647;\\n      }\\n      if (i < 32) {\\n        g_state_table[i] = *seed; //fixed\\n      }\\n    }\\n    g_state_val = g_state_table[0]; //fixed\\n  }\\n  *seed = (*seed / 129745) * -2147483647 + *seed * 16775;\\n  if (*seed < 0) {\\n    *seed = *seed + 2147483647;\\n  }\\n  if (g_state_val < 0) {\\n    g_state_val = g_state_val + 67108863;\\n  }\\n  int index = (int)(g_state_val >> 26);\\n  g_state_val = g_state_table[index]; //fixed\\n  g_state_table[index] = *seed; //fixed\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2456,\n    \"completion_tokens\": 1012,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_0010116e(long *param_1,int param_2)\n\n{\n  int iVar1;\n  int local_18;\n  \n  if (param_2 != 0) {\n    DAT_00104028 = 0;\n  }\n  if ((*param_1 < 1) || (DAT_00104028 == 0)) {\n    if (*param_1 < 0) {\n      *param_1 = -*param_1;\n    }\n    else {\n      *param_1 = 1;\n    }\n    for (local_18 = 0x27; -1 < local_18; local_18 = local_18 + -1) {\n      *param_1 = (*param_1 / 0x1f31d) * -0x7fffffff + *param_1 * 0x41a7;\n      if (*param_1 < 0) {\n        *param_1 = *param_1 + 0x7fffffff;\n      }\n      if (local_18 < 0x20) {\n        (&DAT_00104040)[local_18] = *param_1;\n      }\n    }\n    DAT_00104028 = DAT_00104040;\n  }\n  *param_1 = (*param_1 / 0x1f31d) * -0x7fffffff + *param_1 * 0x41a7;\n  if (*param_1 < 0) {\n    *param_1 = *param_1 + 0x7fffffff;\n  }\n  if (DAT_00104028 < 0) {\n    DAT_00104028 = DAT_00104028 + 0x3ffffff;\n  }\n  iVar1 = (int)(DAT_00104028 >> 0x1a);\n  DAT_00104028 = (&DAT_00104040)[iVar1];\n  (&DAT_00104040)[iVar1] = *param_1;\n  return;\n}\n\n",
+  "input_tokens": 2456,
+  "output_tokens": 1012,
+  "latency_s": 24.26,
+  "wall_seconds": 24.260549394999543,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 24.26,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000773",
+  "job_id": "723cd2791f13fb6a5a1451a5c90dbcd0fc704a82d79eb6ca99df69e2fe0fb90c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795613849,
+ "source_sha256": "930c31a7a1ad5ae34f40f604e347ec0adda36ba4cd20f91467fc7a2771bc1da0",
+ "output_sha256": "d9e0e0fbf4cbcee39ff5412c219721f7ee55b7f9bc98449e39bcf6197d062aaa"
+}

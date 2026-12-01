@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "read_hci_event",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.98,
+ "input_tokens": 2207,
+ "output_tokens": 803,
+ "worker_job_id": "4432fa6c7eddf729f29a4ec4fbc2d8899ff8f4b1e8dfcb804c26bb4ce07dd92d",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001827",
+ "input_binary_sha256": "82166e34e284a8e94622f4c1aa69cb722884bec828f962ee9265c13aa3e251fd",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int read_packet(int fd, char *buffer, int max_len)\n{\n  ssize_t bytes_read;\n  unsigned int payload_len;\n  int current_pos;\n  \n  if (max_len < 1) {\n    return -1;\n  }\n\n  do {\n    bytes_read = read(fd, buffer, 1);\n    if (bytes_read < 1) {\n      return -1;\n    }\n  } while (buffer[0] != 0x04);\n\n  current_pos = 1;\n  while (current_pos < 3) { //fixed I3\n    bytes_read = read(fd, buffer + current_pos, 3 - current_pos);\n    if (bytes_read < 1) {\n      return -1;\n    }\n    current_pos += bytes_read;\n  }\n\n  if ((unsigned char)buffer[2] < (unsigned int)(max_len - 3)) {\n    payload_len = (unsigned char)buffer[2];\n  }\n  else {\n    payload_len = max_len - 3;\n  }\n\n  while (current_pos < 3 + payload_len) { //fixed I3\n    bytes_read = read(fd, buffer + current_pos, (3 + payload_len) - current_pos);\n    if (bytes_read < 1) {\n      return -1;\n    }\n    current_pos += bytes_read;\n  }\n\n  return current_pos;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_00101119(int param_1,char *param_2,int param_3)\\n\\n{\\n  ssize_t sVar1;\\n  uint local_14;\\n  int local_10;\\n  \\n  if (param_3 < 1) {\\n    local_10 = -1;\\n  }\\n  else {\\n    do {\\n      sVar1 = read(param_1,param_2,1);\\n      if ((int)sVar1 < 1) {\\n        return -1;\\n      }\\n    } while (*param_2 != '\\\\x04');\\n    for (local_10 = 1; local_10 < 3; local_10 = local_10 + (int)sVar1) { //I3 Obfuscated control flow reconstruction\\n      sVar1 = read(param_1,param_2 + local_10,(ulong)(3 - local_10));\\n      if ((int)sVar1 < 1) {\\n        return -1;\\n      }\\n    }\\n    if ((int)(uint)(byte)param_2[2] < param_3 + -3) {\\n      local_14 = (uint)(byte)param_2[2];\\n    }\\n    else {\\n      local_14 = param_3 - 3;\\n    }\\n    for (; local_10 + -2 <= (int)local_14; local_10 = local_10 + (int)sVar1) { //I3 Obfuscated control flow reconstruction\\n      sVar1 = read(param_1,param_2 + local_10,(ulong)(local_14 - (local_10 + -3)));\\n      if ((int)sVar1 < 1) {\\n        return -1;\\n      }\\n    }\\n  }\\n  return local_10;\\n}\",\n  \"output\": \"Output:\\nint read_packet(int fd, char *buffer, int max_len)\\n{\\n  ssize_t bytes_read;\\n  unsigned int payload_len;\\n  int current_pos;\\n  \\n  if (max_len < 1) {\\n    return -1;\\n  }\\n\\n  do {\\n    bytes_read = read(fd, buffer, 1);\\n    if (bytes_read < 1) {\\n      return -1;\\n    }\\n  } while (buffer[0] != 0x04);\\n\\n  current_pos = 1;\\n  while (current_pos < 3) { //fixed I3\\n    bytes_read = read(fd, buffer + current_pos, 3 - current_pos);\\n    if (bytes_read < 1) {\\n      return -1;\\n    }\\n    current_pos += bytes_read;\\n  }\\n\\n  if ((unsigned char)buffer[2] < (unsigned int)(max_len - 3)) {\\n    payload_len = (unsigned char)buffer[2];\\n  }\\n  else {\\n    payload_len = max_len - 3;\\n  }\\n\\n  while (current_pos < 3 + payload_len) { //fixed I3\\n    bytes_read = read(fd, buffer + current_pos, (3 + payload_len) - current_pos);\\n    if (bytes_read < 1) {\\n      return -1;\\n    }\\n    current_pos += bytes_read;\\n  }\\n\\n  return current_pos;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2207,\n    \"completion_tokens\": 803,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_00101119(int param_1,char *param_2,int param_3)\n\n{\n  ssize_t sVar1;\n  uint local_14;\n  int local_10;\n  \n  if (param_3 < 1) {\n    local_10 = -1;\n  }\n  else {\n    do {\n      sVar1 = read(param_1,param_2,1);\n      if ((int)sVar1 < 1) {\n        return -1;\n      }\n    } while (*param_2 != '\\x04');\n    for (local_10 = 1; local_10 < 3; local_10 = local_10 + (int)sVar1) {\n      sVar1 = read(param_1,param_2 + local_10,(ulong)(3 - local_10));\n      if ((int)sVar1 < 1) {\n        return -1;\n      }\n    }\n    if ((int)(uint)(byte)param_2[2] < param_3 + -3) {\n      local_14 = (uint)(byte)param_2[2];\n    }\n    else {\n      local_14 = param_3 - 3;\n    }\n    for (; local_10 + -2 <= (int)local_14; local_10 = local_10 + (int)sVar1) {\n      sVar1 = read(param_1,param_2 + local_10,(ulong)(local_14 - (local_10 + -3)));\n      if ((int)sVar1 < 1) {\n        return -1;\n      }\n    }\n  }\n  return local_10;\n}\n\n",
+  "input_tokens": 2207,
+  "output_tokens": 803,
+  "latency_s": 19.98,
+  "wall_seconds": 19.979622890999963,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.98,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001827",
+  "job_id": "4432fa6c7eddf729f29a4ec4fbc2d8899ff8f4b1e8dfcb804c26bb4ce07dd92d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795614294,
+ "source_sha256": "88cf194b528e2f280dd8bfe3f8527f1c006ea5b3bb57820b280d0fa9ffc3d2c3",
+ "output_sha256": "833fa9212f90da536e323d43937eb0a33511ec6953540033d79a1eee6eb8a941"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "ISORegexp__get_cclass",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 33.98,
+ "input_tokens": 4459,
+ "output_tokens": 1369,
+ "worker_job_id": "cec88d14cd8665aabc5a63486e48e1fce7e9b5da82eb9aad39f04e726610a631",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000633",
+ "input_binary_sha256": "462195690e051b1648202b7f75541256d2ac869c0842da325f37012d783e9293",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint64_t parse_format_string(char *buffer, int offset, int *length, int *start_pos, int *end_pos, uint *has_caret)\n{\n  char current_char;\n  \n  *has_caret = (buffer[offset] == '^'); //fixed I1\n  if (*has_caret) {\n    offset++;\n  }\n\n  current_char = buffer[offset]; //fixed I1\n  if (current_char == '%') {\n    offset++;\n    *length = 2;\n    current_char = buffer[offset]; //fixed I1\n    \n    if (current_char == 'd') {\n      return 2; //fixed I4\n    }\n    if (current_char == 'P') {\n      return 7;\n    }\n    if (current_char == 'c') {\n      return 1;\n    }\n    if (current_char == 'C') {\n      return 4; //fixed I4\n    }\n    if (current_char == 'i') {\n      return 5; //fixed I4\n    }\n    if (current_char == 'p') {\n      return 6;\n    }\n    if (current_char == 't') {\n      return 9;\n    }\n    \n    *start_pos = offset;\n    *end_pos = offset;\n    return 8;\n  }\n\n  if (current_char == '[') {\n    *start_pos = offset + 2;\n    int current_pos = offset; //fixed I4\n    do {\n      if (buffer[current_pos] == '\\0') break; //fixed I1, I4\n      current_pos++; //fixed I4\n    } while (buffer[current_pos] != ']'); //fixed I1, I4\n    \n    *end_pos = current_pos - 1; //fixed I4\n    *length = (current_pos - *start_pos) + 1; //fixed I4\n  }\n  else {\n    if (current_char == ' ') {\n      *length = 1;\n      return 3;\n    }\n    *length = 1;\n    *start_pos = offset;\n    *end_pos = offset;\n  }\n  return 8;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8\\nFUN_001010f9(long param_1,int param_2,int *param_3,int *param_4,int *param_5,uint *param_6)\\n\\n{\\n  char cVar1;\\n  long lVar2; //Distortion type 4\\n  undefined8 uVar3; //Distortion type 4\\n  long lVar4; //Distortion type 4\\n  bool bVar5; //Distortion type 4\\n  \\n  bVar5 = *(char *)(param_1 + param_2) == '^'; //Distortion type 1\\n  if (bVar5) {\\n    param_2 = param_2 + 1;\\n  }\\n  *param_6 = (uint)bVar5;\\n  cVar1 = *(char *)(param_1 + param_2); //Distortion type 1\\n  if (cVar1 == '%') {\\n    param_2 = param_2 + 1;\\n    *param_3 = 2;\\n    cVar1 = *(char *)(param_1 + param_2); //Distortion type 1\\n    uVar3 = 2;\\n    if (cVar1 != 'd') {\\n      if (cVar1 < 'e') {\\n        if (cVar1 == 'P') {\\n          return 7;\\n        }\\n        if (cVar1 == 'c') {\\n          return 1;\\n        }\\n        uVar3 = 4;\\n        bVar5 = cVar1 == 'C';\\n      }\\n      else {\\n        if (cVar1 == 'p') {\\n          return 6;\\n        }\\n        if (cVar1 == 't') {\\n          return 9;\\n        }\\n        uVar3 = 5;\\n        bVar5 = cVar1 == 'i';\\n      }\\n      if (!bVar5) {\\n        *param_4 = param_2;\\n        *param_5 = param_2;\\n        return 8;\\n      }\\n    }\\n    return uVar3;\\n  }\\n  if (cVar1 == '[') { //Distortion type 4\\n    *param_4 = param_2 + 2;\\n    lVar2 = (long)param_2; //Distortion type 4\\n    do {\\n      lVar4 = lVar2; //Distortion type 4\\n      if (*(char *)(param_1 + lVar4) == '\\\\0') break; //Distortion type 1\\n      lVar2 = lVar4 + 1; //Distortion type 4\\n    } while (*(char *)(param_1 + lVar4) != ']'); //Distortion type 1\\n    *param_5 = (int)lVar4 + -1; //Distortion type 4\\n    *param_3 = ((int)lVar4 - *param_4) + 1; //Distortion type 4\\n  }\\n  else {\\n    if (cVar1 == ' ') { //Distortion type 4\\n      *param_3 = 1;\\n      return 3;\\n    }\\n    *param_3 = 1;\\n    *param_4 = param_2;\\n    *param_5 = param_2;\\n  }\\n  return 8;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nuint64_t parse_format_string(char *buffer, int offset, int *length, int *start_pos, int *end_pos, uint *has_caret)\\n{\\n  char current_char;\\n  \\n  *has_caret = (buffer[offset] == '^'); //fixed I1\\n  if (*has_caret) {\\n    offset++;\\n  }\\n\\n  current_char = buffer[offset]; //fixed I1\\n  if (current_char == '%') {\\n    offset++;\\n    *length = 2;\\n    current_char = buffer[offset]; //fixed I1\\n    \\n    if (current_char == 'd') {\\n      return 2; //fixed I4\\n    }\\n    if (current_char == 'P') {\\n      return 7;\\n    }\\n    if (current_char == 'c') {\\n      return 1;\\n    }\\n    if (current_char == 'C') {\\n      return 4; //fixed I4\\n    }\\n    if (current_char == 'i') {\\n      return 5; //fixed I4\\n    }\\n    if (current_char == 'p') {\\n      return 6;\\n    }\\n    if (current_char == 't') {\\n      return 9;\\n    }\\n    \\n    *start_pos = offset;\\n    *end_pos = offset;\\n    return 8;\\n  }\\n\\n  if (current_char == '[') {\\n    *start_pos = offset + 2;\\n    int current_pos = offset; //fixed I4\\n    do {\\n      if (buffer[current_pos] == '\\\\0') break; //fixed I1, I4\\n      current_pos++; //fixed I4\\n    } while (buffer[current_pos] != ']'); //fixed I1, I4\\n    \\n    *end_pos = current_pos - 1; //fixed I4\\n    *length = (current_pos - *start_pos) + 1; //fixed I4\\n  }\\n  else {\\n    if (current_char == ' ') {\\n      *length = 1;\\n      return 3;\\n    }\\n    *length = 1;\\n    *start_pos = offset;\\n    *end_pos = offset;\\n  }\\n  return 8;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 4459,\n    \"completion_tokens\": 1369,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8\nFUN_001010f9(long param_1,int param_2,int *param_3,int *param_4,int *param_5,uint *param_6)\n\n{\n  char cVar1;\n  long lVar2;\n  undefined8 uVar3;\n  long lVar4;\n  bool bVar5;\n  \n  bVar5 = *(char *)(param_1 + param_2) == '^';\n  if (bVar5) {\n    param_2 = param_2 + 1;\n  }\n  *param_6 = (uint)bVar5;\n  cVar1 = *(char *)(param_1 + param_2);\n  if (cVar1 == '%') {\n    param_2 = param_2 + 1;\n    *param_3 = 2;\n    cVar1 = *(char *)(param_1 + param_2);\n    uVar3 = 2;\n    if (cVar1 != 'd') {\n      if (cVar1 < 'e') {\n        if (cVar1 == 'P') {\n          return 7;\n        }\n        if (cVar1 == 'c') {\n          return 1;\n        }\n        uVar3 = 4;\n        bVar5 = cVar1 == 'C';\n      }\n      else {\n        if (cVar1 == 'p') {\n          return 6;\n        }\n        if (cVar1 == 't') {\n          return 9;\n        }\n        uVar3 = 5;\n        bVar5 = cVar1 == 'i';\n      }\n      if (!bVar5) {\n        *param_4 = param_2;\n        *param_5 = param_2;\n        return 8;\n      }\n    }\n    return uVar3;\n  }\n  if (cVar1 == '[') {\n    *param_4 = param_2 + 2;\n    lVar2 = (long)param_2;\n    do {\n      lVar4 = lVar2;\n      if (*(char *)(param_1 + lVar4) == '\\0') break;\n      lVar2 = lVar4 + 1;\n    } while (*(char *)(param_1 + lVar4) != ']');\n    *param_5 = (int)lVar4 + -1;\n    *param_3 = ((int)lVar4 - *param_4) + 1;\n  }\n  else {\n    if (cVar1 == ' ') {\n      *param_3 = 1;\n      return 3;\n    }\n    *param_3 = 1;\n    *param_4 = param_2;\n    *param_5 = param_2;\n  }\n  return 8;\n}\n\n",
+  "input_tokens": 4459,
+  "output_tokens": 1369,
+  "latency_s": 33.98,
+  "wall_seconds": 33.97933368399936,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 33.98,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000633",
+  "job_id": "cec88d14cd8665aabc5a63486e48e1fce7e9b5da82eb9aad39f04e726610a631",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795617700,
+ "source_sha256": "8cafacaf86fb4b37836176261c4053372e7e5ce14d46bc50744812023c775dc1",
+ "output_sha256": "9e912483550266f1b41e559d36413ac94b6cc3e5574177300d376db6c5f5e051"
+}

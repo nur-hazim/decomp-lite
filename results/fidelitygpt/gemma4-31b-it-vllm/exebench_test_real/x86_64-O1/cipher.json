@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "cipher",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 67.86,
+ "input_tokens": 11878,
+ "output_tokens": 2748,
+ "worker_job_id": "74e464086e1095e0d581d5ab2de0be0e227b0a2efeb1d40aab9359f15d92964d",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001819",
+ "input_binary_sha256": "19f8c782e6a2ffefbaededbb42a358adde912744d09961422a06d3dc5ff6fa51",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint encrypt_string(char *str, uint key1, int key2)\n{\n  int i;\n  uint len;\n  uint shift_val;\n  int digit_shift;\n  uint mode;\n  char *ptr;\n  char temp;\n  uint rem;\n  int processed_len;\n\n  if (str == NULL || *str == '\\0') {\n    len = 1;\n  }\n  else {\n    len = 0;\n    while (str[len] != '\\0') {\n      len++;\n    }\n    len++; // Include null terminator or adjust for length\n    if (len > 0x401) {\n      str[0x401] = '\\0';\n      len = 0x401;\n    }\n  }\n\n  shift_val = key1 % 0x1a + 0x1a;\n  digit_shift = key2 % 10 + 10;\n  mode = (key1 < 0) ? (key1 & 1) : 0;\n\n  if (len > 0) {\n    ptr = str;\n    do {\n      temp = *ptr;\n      if ((unsigned char)(temp + 0xbf) < 0x1a) { // Uppercase check\n        i = (shift_val - 0x41 + (int)temp) % 0x1a;\n        if (mode == 0) {\n          temp = (((i - 0x41) & 1) == 0) ? 0x61 : 0x61 + 0x20; // Simplified logic\n        }\n        else {\n          temp = (((i - 0x41) & 1) == 0) ? 0x41 : 0x41 + 0x20;\n        }\n        *ptr = (char)i + temp;\n      }\n      else if ((unsigned char)(temp + 0x9f) < 0x1a) { // Lowercase check\n        i = (shift_val - 0x61 + (int)temp) % 0x1a;\n        if (mode == 0) {\n          temp = (((i - 0x41) & 1) == 0) ? 0x41 : 0x41 + 0x20;\n        }\n        else {\n          temp = (((i - 0x41) & 1) == 0) ? 0x61 : 0x61 + 0x20;\n        }\n        *ptr = (char)i + temp;\n      }\n      else if ((unsigned char)(temp - 0x30) < 10) { // Digit check\n        i = digit_shift - 0x30 + (int)temp;\n        *ptr = (char)(i % 10) + '0';\n      }\n      ptr++;\n    } while (ptr != str + len);\n  }\n\n  rem = len % 4;\n  processed_len = len - rem;\n\n  if (processed_len >= 4) {\n    ptr = str;\n    for (i = 0; i < processed_len; i += 4) {\n      temp = ptr[0];\n      ptr[0] = ptr[2];\n      ptr[2] = temp;\n      temp = ptr[1];\n      ptr[1] = ptr[3];\n      ptr[3] = temp;\n      ptr += 4;\n    }\n  }\n\n  if (rem == 2) {\n    temp = str[processed_len];\n    str[processed_len] = str[processed_len + 1];\n    str[processed_len + 1] = temp;\n  }\n  else if (rem == 3) {\n    temp = str[processed_len];\n    str[processed_len] = str[processed_len + 2];\n    str[processed_len + 2] = temp;\n  }\n\n  return len;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"uint FUN_001010f9(char *param_1,uint param_2,int param_3)\\n\\n{\\n  int iVar1; // I4\\n  long lVar2; // I4\\n  long lVar3; // I4\\n  uint uVar4; // I4\\n  char *pcVar5; // I4\\n  char cVar6; // I4\\n  uint uVar7; // I4\\n  int iVar8; // I4\\n  int iVar9; // I4\\n  \\n  if (*param_1 == '\\\\0') {\\n    uVar4 = 1;\\nLAB_0010119b:\\n    iVar9 = (int)param_2 % 0x1a + 0x1a;\\n    iVar8 = param_3 % 10 + 10;\\n    uVar7 = 0;\\n    if ((int)param_2 < 0) {\\nLAB_00101176:\\n      uVar7 = param_2 & 1;\\n      goto LAB_0010117c; // I3\\n    }\\nLAB_00101184:\\n    pcVar5 = param_1;\\n    do {\\n      cVar6 = *pcVar5;\\n      if ((byte)(cVar6 + 0xbfU) < 0x1a) {\\n        iVar1 = (iVar9 + -0x41 + (int)cVar6) % 0x1a;\\n        if (uVar7 == 0) {\\n          cVar6 = (-((iVar1 - 0x41U & 1) == 0) & 0xe0U) + 0x61;\\n        }\\n        else {\\n          cVar6 = (-((iVar1 - 0x41U & 1) == 0) & 0x20U) + 0x41;\\n        }\\n        *pcVar5 = (char)iVar1 + cVar6;\\n      }\\n      else if ((byte)(cVar6 + 0x9fU) < 0x1a) {\\n        iVar1 = (iVar9 + -0x61 + (int)cVar6) % 0x1a;\\n        if (uVar7 == 0) {\\n          cVar6 = (-((iVar1 - 0x41U & 1) == 0) & 0x20U) + 0x41;\\n        }\\n        else {\\n          cVar6 = (-((iVar1 - 0x41U & 1) == 0) & 0xe0U) + 0x61;\\n        }\\n        *pcVar5 = (char)iVar1 + cVar6;\\n      }\\n      else if ((byte)(cVar6 - 0x30U) < 10) {\\n        iVar1 = iVar8 + -0x30 + (int)cVar6;\\n        *pcVar5 = (char)iVar1 + (char)(iVar1 / 10) * -10 + '0';\\n      }\\n      pcVar5 = pcVar5 + 1;\\n    } while (pcVar5 != param_1 + (int)uVar4); //I1\\n    iVar9 = (int)uVar4 % 4;\\n    iVar1 = uVar4 - iVar9;\\n    iVar8 = 0;\\n    if (iVar1 < 1) goto LAB_00101314;\\nLAB_00101379:\\n    uVar7 = iVar1 - 1U >> 2;\\n    pcVar5 = param_1;\\n    do {\\n      cVar6 = *pcVar5;\\n      *pcVar5 = pcVar5[2]; //I1\\n      pcVar5[2] = cVar6; //I1\\n      cVar6 = pcVar5[1]; //I1\\n      pcVar5[1] = pcVar5[3]; //I1\\n      pcVar5[3] = cVar6; //I1\\n      pcVar5 = pcVar5 + 4;\\n    } while (pcVar5 != param_1 + (ulong)(uVar7 * 4) + 4); //I1\\n    iVar8 = uVar7 * 4 + 4;\\n  }\\n  else {\\n    lVar3 = 0;\\n    do {\\n      lVar2 = lVar3; //I4\\n      lVar3 = lVar2 + 1; //I4\\n    } while (param_1[lVar3] != '\\\\0');\\n    uVar4 = (int)lVar2 + 2;\\n    if (0x401 < (int)uVar4) {\\n      param_1[0x401] = '\\\\0';\\n      uVar4 = 0x401;\\n      goto LAB_0010119b;\\n    }\\n    iVar9 = (int)param_2 % 0x1a + 0x1a;\\n    iVar8 = param_3 % 10 + 10;\\n    uVar7 = 0;\\n    if ((int)param_2 < 0) goto LAB_00101176;\\nLAB_0010117c:\\n    if (0 < (int)uVar4) goto LAB_00101184;\\n    iVar9 = (int)uVar4 % 4;\\n    iVar1 = uVar4 - iVar9;\\n    if (0 < iVar1) goto LAB_00101379;\\n    iVar8 = 0;\\n  }\\n  if ((uVar4 & 3) == 0) {\\n    return uVar4;\\n  }\\nLAB_00101314:\\n  if (iVar9 == 2) {\\n    cVar6 = param_1[iVar8]; //I4\\n    param_1[iVar8] = param_1[(long)iVar8 + 1];\\n    param_1[(long)iVar8 + 1] = cVar6; //I4\\n  }\\n  else if (iVar9 == 3) {\\n    cVar6 = param_1[iVar8]; //I4\\n    param_1[iVar8] = param_1[(long)iVar8 + 2];\\n    param_1[(long)iVar8 + 2] = cVar6; //I4\\n  }\\n  return uVar4;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nuint encrypt_string(char *str, uint key1, int key2)\\n{\\n  int i;\\n  uint len;\\n  uint shift_val;\\n  int digit_shift;\\n  uint mode;\\n  char *ptr;\\n  char temp;\\n  uint rem;\\n  int processed_len;\\n\\n  if (str == NULL || *str == '\\\\0') {\\n    len = 1;\\n  }\\n  else {\\n    len = 0;\\n    while (str[len] != '\\\\0') {\\n      len++;\\n    }\\n    len++; // Include null terminator or adjust for length\\n    if (len > 0x401) {\\n      str[0x401] = '\\\\0';\\n      len = 0x401;\\n    }\\n  }\\n\\n  shift_val = key1 % 0x1a + 0x1a;\\n  digit_shift = key2 % 10 + 10;\\n  mode = (key1 < 0) ? (key1 & 1) : 0;\\n\\n  if (len > 0) {\\n    ptr = str;\\n    do {\\n      temp = *ptr;\\n      if ((unsigned char)(temp + 0xbf) < 0x1a) { // Uppercase check\\n        i = (shift_val - 0x41 + (int)temp) % 0x1a;\\n        if (mode == 0) {\\n          temp = (((i - 0x41) & 1) == 0) ? 0x61 : 0x61 + 0x20; // Simplified logic\\n        }\\n        else {\\n          temp = (((i - 0x41) & 1) == 0) ? 0x41 : 0x41 + 0x20;\\n        }\\n        *ptr = (char)i + temp;\\n      }\\n      else if ((unsigned char)(temp + 0x9f) < 0x1a) { // Lowercase check\\n        i = (shift_val - 0x61 + (int)temp) % 0x1a;\\n        if (mode == 0) {\\n          temp = (((i - 0x41) & 1) == 0) ? 0x41 : 0x41 + 0x20;\\n        }\\n        else {\\n          temp = (((i - 0x41) & 1) == 0) ? 0x61 : 0x61 + 0x20;\\n        }\\n        *ptr = (char)i + temp;\\n      }\\n      else if ((unsigned char)(temp - 0x30) < 10) { // Digit check\\n        i = digit_shift - 0x30 + (int)temp;\\n        *ptr = (char)(i % 10) + '0';\\n      }\\n      ptr++;\\n    } while (ptr != str + len);\\n  }\\n\\n  rem = len % 4;\\n  processed_len = len - rem;\\n\\n  if (processed_len >= 4) {\\n    ptr = str;\\n    for (i = 0; i < processed_len; i += 4) {\\n      temp = ptr[0];\\n      ptr[0] = ptr[2];\\n      ptr[2] = temp;\\n      temp = ptr[1];\\n      ptr[1] = ptr[3];\\n      ptr[3] = temp;\\n      ptr += 4;\\n    }\\n  }\\n\\n  if (rem == 2) {\\n    temp = str[processed_len];\\n    str[processed_len] = str[processed_len + 1];\\n    str[processed_len + 1] = temp;\\n  }\\n  else if (rem == 3) {\\n    temp = str[processed_len];\\n    str[processed_len] = str[processed_len + 2];\\n    str[processed_len + 2] = temp;\\n  }\\n\\n  return len;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 11878,\n    \"completion_tokens\": 2748,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nuint FUN_001010f9(char *param_1,uint param_2,int param_3)\n\n{\n  int iVar1;\n  long lVar2;\n  long lVar3;\n  uint uVar4;\n  char *pcVar5;\n  char cVar6;\n  uint uVar7;\n  int iVar8;\n  int iVar9;\n  \n  if (*param_1 == '\\0') {\n    uVar4 = 1;\nLAB_0010119b:\n    iVar9 = (int)param_2 % 0x1a + 0x1a;\n    iVar8 = param_3 % 10 + 10;\n    uVar7 = 0;\n    if ((int)param_2 < 0) {\nLAB_00101176:\n      uVar7 = param_2 & 1;\n      goto LAB_0010117c;\n    }\nLAB_00101184:\n    pcVar5 = param_1;\n    do {\n      cVar6 = *pcVar5;\n      if ((byte)(cVar6 + 0xbfU) < 0x1a) {\n        iVar1 = (iVar9 + -0x41 + (int)cVar6) % 0x1a;\n        if (uVar7 == 0) {\n          cVar6 = (-((iVar1 - 0x41U & 1) == 0) & 0xe0U) + 0x61;\n        }\n        else {\n          cVar6 = (-((iVar1 - 0x41U & 1) == 0) & 0x20U) + 0x41;\n        }\n        *pcVar5 = (char)iVar1 + cVar6;\n      }\n      else if ((byte)(cVar6 + 0x9fU) < 0x1a) {\n        iVar1 = (iVar9 + -0x61 + (int)cVar6) % 0x1a;\n        if (uVar7 == 0) {\n          cVar6 = (-((iVar1 - 0x41U & 1) == 0) & 0x20U) + 0x41;\n        }\n        else {\n          cVar6 = (-((iVar1 - 0x41U & 1) == 0) & 0xe0U) + 0x61;\n        }\n        *pcVar5 = (char)iVar1 + cVar6;\n      }\n      else if ((byte)(cVar6 - 0x30U) < 10) {\n        iVar1 = iVar8 + -0x30 + (int)cVar6;\n        *pcVar5 = (char)iVar1 + (char)(iVar1 / 10) * -10 + '0';\n      }\n      pcVar5 = pcVar5 + 1;\n    } while (pcVar5 != param_1 + (int)uVar4);\n    iVar9 = (int)uVar4 % 4;\n    iVar1 = uVar4 - iVar9;\n    iVar8 = 0;\n    if (iVar1 < 1) goto LAB_00101314;\nLAB_00101379:\n    uVar7 = iVar1 - 1U >> 2;\n    pcVar5 = param_1;\n    do {\n      cVar6 = *pcVar5;\n      *pcVar5 = pcVar5[2];\n      pcVar5[2] = cVar6;\n      cVar6 = pcVar5[1];\n      pcVar5[1] = pcVar5[3];\n      pcVar5[3] = cVar6;\n      pcVar5 = pcVar5 + 4;\n    } while (pcVar5 != param_1 + (ulong)(uVar7 * 4) + 4);\n    iVar8 = uVar7 * 4 + 4;\n  }\n  else {\n    lVar3 = 0;\n    do {\n      lVar2 = lVar3;\n      lVar3 = lVar2 + 1;\n    } while (param_1[lVar3] != '\\0');\n    uVar4 = (int)lVar2 + 2;\n    if (0x401 < (int)uVar4) {\n      param_1[0x401] = '\\0';\n      uVar4 = 0x401;\n      goto LAB_0010119b;\n    }\n    iVar9 = (int)param_2 % 0x1a + 0x1a;\n    iVar8 = param_3 % 10 + 10;\n    uVar7 = 0;\n    if ((int)param_2 < 0) goto LAB_00101176;\nLAB_0010117c:\n    if (0 < (int)uVar4) goto LAB_00101184;\n    iVar9 = (int)uVar4 % 4;\n    iVar1 = uVar4 - iVar9;\n    if (0 < iVar1) goto LAB_00101379;\n    iVar8 = 0;\n  }\n  if ((uVar4 & 3) == 0) {\n    return uVar4;\n  }\nLAB_00101314:\n  if (iVar9 == 2) {\n    cVar6 = param_1[iVar8];\n    param_1[iVar8] = param_1[(long)iVar8 + 1];\n    param_1[(long)iVar8 + 1] = cVar6;\n  }\n  else if (iVar9 == 3) {\n    cVar6 = param_1[iVar8];\n    param_1[iVar8] = param_1[(long)iVar8 + 2];\n    param_1[(long)iVar8 + 2] = cVar6;\n  }\n  return uVar4;\n}\n\n",
+  "input_tokens": 11878,
+  "output_tokens": 2748,
+  "latency_s": 67.86,
+  "wall_seconds": 67.86387820029631,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 67.86,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "test_real:ex001819",
+  "job_id": "74e464086e1095e0d581d5ab2de0be0e227b0a2efeb1d40aab9359f15d92964d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795567185,
+ "source_sha256": "24cb1e7eeb31dcebf7e9d899e4059e71a232e384d071683c75657515afb93528",
+ "output_sha256": "75134eefb5bd73279558b501cd72d5d07f46c60ee26e3fd217ebd41b6a2e83b6"
+}

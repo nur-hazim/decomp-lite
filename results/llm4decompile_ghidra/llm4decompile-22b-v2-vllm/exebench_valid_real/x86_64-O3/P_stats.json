@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "P_stats",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.35,
+ "input_tokens": 578,
+ "output_tokens": 554,
+ "worker_job_id": "ac905d81253d31f9e8c234ef765abe8312b7bdf5e668db69c594685fc1e299f4",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001364",
+ "input_binary_sha256": "b3179fbf163c4f9491498e66a31fb24292268b064d6341d0cd5fcea869ac2f00",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nFUN_00101160(float * pfInput, int * piNumPeaks, int * piMaxPeakLen,\n     int * piMaxPeakPos, float * pfMaxPeakAmp,\n     int * piMaxPeakLoc, int * piNumPeaksAboveThresh,\n     int * piPeakLocs)\n{\n  int i;\n  int iNumAboveThresh;\n  int iPeakLen;\n  int iPeakLoc;\n  float fPeakMag;\n\n  *piNumPeaks = 0;\n  *piMaxPeakAmp = 0;\n  *pfMaxPeakAmp = 0.0;\n  *piMaxPeakLen = 0;\n  *piMaxPeakPos = 0;\n\n  for (i = 0; i < 24; i++) {\n    fPeakMag = pfInput[i];\n    if (fPeakMag > 0.0) {\n      *piNumPeaks += 1;\n      if (fPeakMag > *pfMaxPeakAmp) {\n *pfMaxPeakAmp = fPeakMag;\n *piMaxPeakAmp = i;\n      }\n    }\n  }\n\n  iNumAboveThresh = 0;\n  iPeakLen = 0;\n  iPeakLoc = 0;\n  for (i = 0; i < 24; i++) {\n    fPeakMag = pfInput[i];\n    piPeakLocs[i] = 0;\n    if (fPeakMag > 0.0) {\n      piPeakLocs[i] = 1;\n      iNumAboveThresh++;\n    } else {\n      if (iNumAboveThresh > *piMaxPeakLen) {\n *piMaxPeakLen = iNumAboveThresh;\n *piMaxPeakPos = i - iNumAboveThresh;\n      }\n      iNumAboveThresh = 0;\n    }\n  }\n\n  if (iNumAboveThresh > *piMaxPeakLen) {\n    *piMaxPeakLen = iNumAboveThresh;\n    *piMaxPeakPos = i - iNumAboveThresh;\n  }\n\n}\n",
+  "raw_text": " void\nFUN_00101160(float * pfInput, int * piNumPeaks, int * piMaxPeakLen,\n     int * piMaxPeakPos, float * pfMaxPeakAmp,\n     int * piMaxPeakLoc, int * piNumPeaksAboveThresh,\n     int * piPeakLocs)\n{\n  int i;\n  int iNumAboveThresh;\n  int iPeakLen;\n  int iPeakLoc;\n  float fPeakMag;\n\n  *piNumPeaks = 0;\n  *piMaxPeakAmp = 0;\n  *pfMaxPeakAmp = 0.0;\n  *piMaxPeakLen = 0;\n  *piMaxPeakPos = 0;\n\n  for (i = 0; i < 24; i++) {\n    fPeakMag = pfInput[i];\n    if (fPeakMag > 0.0) {\n      *piNumPeaks += 1;\n      if (fPeakMag > *pfMaxPeakAmp) {\n *pfMaxPeakAmp = fPeakMag;\n *piMaxPeakAmp = i;\n      }\n    }\n  }\n\n  iNumAboveThresh = 0;\n  iPeakLen = 0;\n  iPeakLoc = 0;\n  for (i = 0; i < 24; i++) {\n    fPeakMag = pfInput[i];\n    piPeakLocs[i] = 0;\n    if (fPeakMag > 0.0) {\n      piPeakLocs[i] = 1;\n      iNumAboveThresh++;\n    } else {\n      if (iNumAboveThresh > *piMaxPeakLen) {\n *piMaxPeakLen = iNumAboveThresh;\n *piMaxPeakPos = i - iNumAboveThresh;\n      }\n      iNumAboveThresh = 0;\n    }\n  }\n\n  if (iNumAboveThresh > *piMaxPeakLen) {\n    *piMaxPeakLen = iNumAboveThresh;\n    *piMaxPeakPos = i - iNumAboveThresh;\n  }\n\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_00101160(long param_1,int *param_2,int *param_3,int *param_4,float *param_5,\n                 undefined4 *param_6,undefined8 param_7,long param_8)\n\n{\n  float fVar1;\n  int iVar2;\n  long lVar3;\n  int iVar4;\n  int iVar5;\n  \n  *param_2 = 0;\n  lVar3 = 0;\n  *param_6 = 0;\n  *param_5 = 0.0;\n  *param_3 = 0;\n  *param_4 = 0;\n  do {\n    fVar1 = *(float *)(param_1 + lVar3 * 4);\n    if ((0.0 < fVar1) && (*param_2 = *param_2 + 1, *param_5 <= fVar1 && fVar1 != *param_5)) {\n      *param_5 = fVar1;\n      *param_6 = (int)lVar3;\n    }\n    lVar3 = lVar3 + 1;\n  } while (lVar3 != 0x18);\n  lVar3 = 0;\n  iVar4 = 0;\n  do {\n    fVar1 = *(float *)(param_1 + lVar3 * 4);\n    *(undefined4 *)(param_8 + lVar3 * 4) = 0;\n    iVar2 = (int)lVar3;\n    if (0.0 < fVar1) {\n      *(undefined4 *)(param_8 + lVar3 * 4) = 1;\n      iVar4 = iVar4 + 1;\n    }\n    else if (*param_3 < iVar4) {\n      *param_3 = iVar4;\n      iVar5 = iVar2 - iVar4;\n      iVar4 = 0;\n      *param_4 = iVar5;\n    }\n    lVar3 = lVar3 + 1;\n  } while (lVar3 != 0x18);\n  if (*param_3 < iVar4) {\n    *param_3 = iVar4;\n    *param_4 = (iVar2 + 1) - iVar4;\n  }\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 578,
+  "output_tokens": 554,
+  "latency_s": 10.35,
+  "wall_seconds": 10.349602664355189,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex001364",
+  "job_id": "ac905d81253d31f9e8c234ef765abe8312b7bdf5e668db69c594685fc1e299f4",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556974,
+ "source_sha256": "9c8047bc892de27892874bd082a2db6f79c08f6c60be687bb917b16fe825fccf",
+ "output_sha256": "bc15b217be5d6336cbd6442e55737a0d296f749bf271ad0ec31c66db4ee24ca6"
+}

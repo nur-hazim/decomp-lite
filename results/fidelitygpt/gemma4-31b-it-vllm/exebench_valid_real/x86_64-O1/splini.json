@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "splini",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 30.51,
+ "input_tokens": 2673,
+ "output_tokens": 1305,
+ "worker_job_id": "bec495d640c1a102589179c6b01db1e039952345946a786dccd25abcd108224a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000036",
+ "input_binary_sha256": "50eb1fddac0e80bff59eb96b9fbed07a550fb66c51fcadc0da6f10cfa017c304",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_integral(double upper_limit, double *x_coords, long y_values_1, long y_values_2, int num_points, double *result)\n{\n  double current_sum;\n  long i;\n  double x_prev;\n  double x_mid;\n  double x_curr;\n  double delta_x;\n  double term_a;\n  double term_b;\n\n  if ((num_points < 2) || (upper_limit <= x_coords[0])) {\n    current_sum = 0.0;\n  }\n  else {\n    i = 1;\n    current_sum = 0.0;\n    x_prev = x_coords[0];\n    do {\n      x_mid = upper_limit;\n      if ((i < num_points - 1) && (x_coords[i] <= upper_limit)) {\n        x_mid = x_coords[i];\n      }\n      x_curr = x_coords[i];\n      delta_x = x_curr - x_prev;\n      term_a = (x_curr - x_mid) / delta_x;\n      term_b = (x_mid - x_prev) / delta_x;\n      \n      double a2 = term_a * term_a;\n      double b2 = term_b * term_b;\n\n      current_sum = current_sum + ((((b2 * b2 * DAT_00102008 - b2 * DAT_00102010) *\n                         ((double *)y_values_2)[i] //fixed\n                        + (a2 * DAT_00102010 - (a2 * a2 + DAT_00102000) * DAT_00102008) *\n                        ((double *)y_values_2)[i - 1]) * delta_x * delta_x) / DAT_00102018 +\n                      (DAT_00102000 - a2) * ((double *)y_values_1)[i - 1] //fixed\n                      * DAT_00102010 + b2 * ((double *)y_values_1)[i] //fixed\n                      * DAT_00102010) * delta_x;\n      i = i + 1;\n      x_prev = x_curr;\n    } while (i < num_points && x_curr < upper_limit);\n  }\n  *result = current_sum;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010112e(double param_1,double *param_2,long param_3,long param_4,int param_5,\\n                 double *param_6)\\n\\n{\\n  double dVar1;\\n  int iVar2;\\n  long lVar3;\\n  double dVar4;\\n  double dVar5;\\n  double dVar6;\\n  double dVar7;\\n  double dVar8;\\n  \\n  if ((param_5 < 2) || (param_1 <= *param_2)) {\\n    dVar7 = 0.0;\\n  }\\n  else {\\n    lVar3 = 1;\\n    dVar7 = 0.0;\\n    dVar5 = *param_2;\\n    do {\\n      iVar2 = (int)lVar3; // I4 Redundant code\\n      dVar4 = param_1;\\n      if ((iVar2 < param_5 + -1) && (param_2[lVar3] <= param_1)) {\\n        dVar4 = param_2[lVar3];\\n      }\\n      dVar1 = param_2[lVar3];\\n      dVar6 = dVar1 - dVar5;\\n      dVar8 = (dVar1 - dVar4) / dVar6;\\n      dVar5 = (dVar4 - dVar5) / dVar6;\\n      dVar8 = dVar8 * dVar8;\\n      dVar5 = dVar5 * dVar5;\\n      dVar7 = dVar7 + ((((dVar5 * dVar5 * DAT_00102008 - dVar5 * DAT_00102010) *\\n                         *(double *)(param_4 + lVar3 * 8) // I1 Non-inertial dereferencing\\n                        + (dVar8 * DAT_00102010 - (dVar8 * dVar8 + DAT_00102000) * DAT_00102008) *\\n                        *(double *)(param_4 + -8 + lVar3 * 8)) * dVar6 * dVar6) / DAT_00102018 +\\n                      (DAT_00102000 - dVar8) * *(double *)(param_3 + -8 + lVar3 * 8) // I1 Non-inertial dereferencing\\n                      * DAT_00102010 + dVar5 * *(double *)(param_3 + lVar3 * 8) // I1 Non-inertial dereferencing\\n                      * DAT_00102010) * dVar6;\\n      lVar3 = lVar3 + 1;\\n      dVar5 = dVar1;\\n    } while (iVar2 + 1 < param_5 && dVar1 < param_1);\\n  }\\n  *param_6 = dVar7;\\n  return; // I5 Return exceptions\\n}\",\n  \"output\": \"Output:\\n\\nvoid calculate_integral(double upper_limit, double *x_coords, long y_values_1, long y_values_2, int num_points, double *result)\\n{\\n  double current_sum;\\n  long i;\\n  double x_prev;\\n  double x_mid;\\n  double x_curr;\\n  double delta_x;\\n  double term_a;\\n  double term_b;\\n\\n  if ((num_points < 2) || (upper_limit <= x_coords[0])) {\\n    current_sum = 0.0;\\n  }\\n  else {\\n    i = 1;\\n    current_sum = 0.0;\\n    x_prev = x_coords[0];\\n    do {\\n      x_mid = upper_limit;\\n      if ((i < num_points - 1) && (x_coords[i] <= upper_limit)) {\\n        x_mid = x_coords[i];\\n      }\\n      x_curr = x_coords[i];\\n      delta_x = x_curr - x_prev;\\n      term_a = (x_curr - x_mid) / delta_x;\\n      term_b = (x_mid - x_prev) / delta_x;\\n      \\n      double a2 = term_a * term_a;\\n      double b2 = term_b * term_b;\\n\\n      current_sum = current_sum + ((((b2 * b2 * DAT_00102008 - b2 * DAT_00102010) *\\n                         ((double *)y_values_2)[i] //fixed\\n                        + (a2 * DAT_00102010 - (a2 * a2 + DAT_00102000) * DAT_00102008) *\\n                        ((double *)y_values_2)[i - 1]) * delta_x * delta_x) / DAT_00102018 +\\n                      (DAT_00102000 - a2) * ((double *)y_values_1)[i - 1] //fixed\\n                      * DAT_00102010 + b2 * ((double *)y_values_1)[i] //fixed\\n                      * DAT_00102010) * delta_x;\\n      i = i + 1;\\n      x_prev = x_curr;\\n    } while (i < num_points && x_curr < upper_limit);\\n  }\\n  *result = current_sum;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2673,\n    \"completion_tokens\": 1305,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010112e(double param_1,double *param_2,long param_3,long param_4,int param_5,\n                 double *param_6)\n\n{\n  double dVar1;\n  int iVar2;\n  long lVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  double dVar8;\n  \n  if ((param_5 < 2) || (param_1 <= *param_2)) {\n    dVar7 = 0.0;\n  }\n  else {\n    lVar3 = 1;\n    dVar7 = 0.0;\n    dVar5 = *param_2;\n    do {\n      iVar2 = (int)lVar3;\n      dVar4 = param_1;\n      if ((iVar2 < param_5 + -1) && (param_2[lVar3] <= param_1)) {\n        dVar4 = param_2[lVar3];\n      }\n      dVar1 = param_2[lVar3];\n      dVar6 = dVar1 - dVar5;\n      dVar8 = (dVar1 - dVar4) / dVar6;\n      dVar5 = (dVar4 - dVar5) / dVar6;\n      dVar8 = dVar8 * dVar8;\n      dVar5 = dVar5 * dVar5;\n      dVar7 = dVar7 + ((((dVar5 * dVar5 * DAT_00102008 - dVar5 * DAT_00102010) *\n                         *(double *)(param_4 + lVar3 * 8) +\n                        (dVar8 * DAT_00102010 - (dVar8 * dVar8 + DAT_00102000) * DAT_00102008) *\n                        *(double *)(param_4 + -8 + lVar3 * 8)) * dVar6 * dVar6) / DAT_00102018 +\n                      (DAT_00102000 - dVar8) * *(double *)(param_3 + -8 + lVar3 * 8) * DAT_00102010\n                      + dVar5 * *(double *)(param_3 + lVar3 * 8) * DAT_00102010) * dVar6;\n      lVar3 = lVar3 + 1;\n      dVar5 = dVar1;\n    } while (iVar2 + 1 < param_5 && dVar1 < param_1);\n  }\n  *param_6 = dVar7;\n  return;\n}\n\n",
+  "input_tokens": 2673,
+  "output_tokens": 1305,
+  "latency_s": 30.51,
+  "wall_seconds": 30.513450770999043,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 30.51,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000036",
+  "job_id": "bec495d640c1a102589179c6b01db1e039952345946a786dccd25abcd108224a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795629809,
+ "source_sha256": "03c143589933972482f3f5bc33d5a3fe8d61df0c9342545bf5e81b46a62c6fd7",
+ "output_sha256": "2107423e41b61ad5bb0fb40d833c5978ec806756e7da6870d2e819874a8e268a"
+}

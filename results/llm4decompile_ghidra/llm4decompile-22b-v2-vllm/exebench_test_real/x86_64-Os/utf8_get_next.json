@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "utf8_get_next",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 12.81,
+ "input_tokens": 938,
+ "output_tokens": 685,
+ "worker_job_id": "b398899a4b0e50475c9382f1521e3a74a99378057b429f3b621e2483c2e047fd",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000540",
+ "input_binary_sha256": "cc678680fd500acc0f70761a5287f18a98c4a1c441aa76eeefd0464a4da37b86",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\nutf8_to_uc(const unsigned char *src, int *result)\n{\n    int length;\n    int uc;\n\n    if (src[0] < 0x80) {\n        length = 1;\n        uc = src[0];\n    } else if (src[0] < 0xc2) {\n        length = 1;\n        uc = -src[0];\n    } else if (src[0] < 0xe0) {\n        if (src[1] < 0x80 || src[1] > 0xbf) {\n            length = 1;\n            uc = -src[0];\n        } else {\n            length = 2;\n            uc = ((src[0] & 0x1f) << 6) | (src[1] & 0x3f);\n        }\n    } else if (src[0] < 0xf0) {\n        if (src[1] < 0x80 ||\n            (src[0] == 0xe0 && src[1] > 0x9f) ||\n            (src[0] == 0xed && src[1] > 0x9f) ||\n            src[1] > 0xbf) {\n            length = 1;\n            uc = -src[0];\n        } else {\n            length = 3;\n            uc = ((src[0] & 0x0f) << 12) | ((src[1] & 0x3f) << 6) |\n                 (src[2] & 0x3f);\n        }\n    } else if (src[0] < 0xf5) {\n        if (src[1] < 0x80 ||\n            (src[0] == 0xf0 && src[1] > 0x8f) ||\n            (src[0] == 0xf4 && src[1] > 0x8f) ||\n            src[1] > 0xbf || src[2] < 0x80 || src[2] > 0xbf ||\n            src[3] < 0x80 || src[3] > 0xbf) {\n            length = 1;\n            uc = -src[0];\n        } else {\n            length = 4;\n            uc = ((src[0] & 0x07) << 18) | ((src[1] & 0x3f) << 12) |\n                 ((src[2] & 0x3f) << 6) | (src[3] & 0x3f);\n        }\n    } else {\n        length = 1;\n        uc = -src[0];\n    }\n\n    if (result) {\n        *result = uc;\n    }\n\n    return length;\n}\n",
+  "raw_text": " int\nutf8_to_uc(const unsigned char *src, int *result)\n{\n    int length;\n    int uc;\n\n    if (src[0] < 0x80) {\n        length = 1;\n        uc = src[0];\n    } else if (src[0] < 0xc2) {\n        length = 1;\n        uc = -src[0];\n    } else if (src[0] < 0xe0) {\n        if (src[1] < 0x80 || src[1] > 0xbf) {\n            length = 1;\n            uc = -src[0];\n        } else {\n            length = 2;\n            uc = ((src[0] & 0x1f) << 6) | (src[1] & 0x3f);\n        }\n    } else if (src[0] < 0xf0) {\n        if (src[1] < 0x80 ||\n            (src[0] == 0xe0 && src[1] > 0x9f) ||\n            (src[0] == 0xed && src[1] > 0x9f) ||\n            src[1] > 0xbf) {\n            length = 1;\n            uc = -src[0];\n        } else {\n            length = 3;\n            uc = ((src[0] & 0x0f) << 12) | ((src[1] & 0x3f) << 6) |\n                 (src[2] & 0x3f);\n        }\n    } else if (src[0] < 0xf5) {\n        if (src[1] < 0x80 ||\n            (src[0] == 0xf0 && src[1] > 0x8f) ||\n            (src[0] == 0xf4 && src[1] > 0x8f) ||\n            src[1] > 0xbf || src[2] < 0x80 || src[2] > 0xbf ||\n            src[3] < 0x80 || src[3] > 0xbf) {\n            length = 1;\n            uc = -src[0];\n        } else {\n            length = 4;\n            uc = ((src[0] & 0x07) << 18) | ((src[1] & 0x3f) << 12) |\n                 ((src[2] & 0x3f) << 6) | (src[3] & 0x3f);\n        }\n    } else {\n        length = 1;\n        uc = -src[0];\n    }\n\n    if (result) {\n        *result = uc;\n    }\n\n    return length;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined8 FUN_0010112c(byte *param_1,uint *param_2)\n\n{\n  byte bVar1;\n  uint uVar2;\n  uint uVar3;\n  \n  bVar1 = *param_1;\n  uVar2 = (uint)bVar1;\n  if (-1 < (char)bVar1) {\n    if (param_2 == (uint *)0x0) {\n      return 1;\n    }\n    goto LAB_0010114c;\n  }\n  if (0xc1 < bVar1) {\n    if (bVar1 < 0xe0) {\n      if ((byte)(param_1[1] + 0x80) < 0x40) {\n        if (param_2 != (uint *)0x0) {\n          *param_2 = (bVar1 & 0x1f) << 6 | param_1[1] & 0x3f;\n        }\n        return 2;\n      }\n    }\n    else if (bVar1 < 0xf0) {\n      uVar2 = (uint)param_1[1];\n      if (bVar1 == 0xe0) {\n        uVar3 = 0xbf;\n        if (0x9f < uVar2) goto LAB_001011a7;\n      }\n      else if (0x7f < param_1[1]) {\n        uVar3 = 0x9f;\n        if (bVar1 != 0xed) {\n          uVar3 = 0xbf;\n        }\nLAB_001011a7:\n        if ((uVar2 <= uVar3) && ((byte)(param_1[2] + 0x80) < 0x40)) {\n          if (param_2 != (uint *)0x0) {\n            *param_2 = (bVar1 & 0xf) << 0xc | (uVar2 & 0x3f) << 6 | param_1[2] & 0x3f;\n          }\n          return 3;\n        }\n      }\n    }\n    else if (bVar1 < 0xf5) {\n      uVar2 = (uint)param_1[1];\n      if (bVar1 == 0xf0) {\n        uVar3 = 0xbf;\n        if (0x8f < uVar2) goto LAB_0010120b;\n      }\n      else if (0x7f < param_1[1]) {\n        uVar3 = 0x8f;\n        if (bVar1 != 0xf4) {\n          uVar3 = 0xbf;\n        }\nLAB_0010120b:\n        if (((uVar2 <= uVar3) && ((byte)(param_1[2] + 0x80) < 0x40)) &&\n           ((byte)(param_1[3] + 0x80) < 0x40)) {\n          if (param_2 != (uint *)0x0) {\n            *param_2 = (bVar1 & 7) << 0x12 | (uVar2 & 0x3f) << 0xc | param_1[3] & 0x3f |\n                       (param_1[2] & 0x3f) << 6;\n          }\n          return 4;\n        }\n      }\n    }\n  }\n  if (param_2 == (uint *)0x0) {\n    return 1;\n  }\n  uVar2 = -(uint)bVar1;\nLAB_0010114c:\n  *param_2 = uVar2;\n  return 1;\n}\n# What is the source code?\n",
+  "input_tokens": 938,
+  "output_tokens": 685,
+  "latency_s": 12.81,
+  "wall_seconds": 12.809801825787872,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex000540",
+  "job_id": "b398899a4b0e50475c9382f1521e3a74a99378057b429f3b621e2483c2e047fd",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556749,
+ "source_sha256": "64dc2c7f6e5fcf8ce5acc52da48efb220f68a7e68a905b94a41352309acd52a6",
+ "output_sha256": "ce432359d94af1b7c3538586b6b19753efe351b868d003ecb2aabf012dfa4144"
+}

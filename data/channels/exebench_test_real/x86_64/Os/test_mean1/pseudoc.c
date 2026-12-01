@@ -1,0 +1,19 @@
+
+void FUN_0010112c(double *param_1,long param_2,int param_3)
+
+{
+  long lVar1;
+  double dVar2;
+  double dVar3;
+  
+  dVar2 = 0.0;
+  dVar3 = 0.0;
+  for (lVar1 = 0; (int)lVar1 < param_3 * 2; lVar1 = lVar1 + 2) {
+    dVar3 = dVar3 + *(double *)(param_2 + lVar1 * 8);
+    dVar2 = dVar2 + *(double *)(param_2 + 8 + lVar1 * 8);
+  }
+  *param_1 = dVar3 / (double)param_3;
+  param_1[1] = dVar2 / (double)param_3;
+  return;
+}
+

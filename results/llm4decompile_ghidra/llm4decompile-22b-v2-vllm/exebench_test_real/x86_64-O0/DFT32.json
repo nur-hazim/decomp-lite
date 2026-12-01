@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "DFT32",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 26.16,
+ "input_tokens": 1916,
+ "output_tokens": 1370,
+ "worker_job_id": "a1c2125870370b3ad8915cb727c1ceec9467db944aa9e86135787f8c3e429177",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000855",
+ "input_binary_sha256": "b317c072f3723826d251f03a58f6bea4d4b82f857e7b573e36de3609e52b1833",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void FFT_F(float *dat, float *w)\n{\n    int n, m, j, k, a, b;\n    float s, t, u;\n\n    n = 32;\n    m = n >> 1;\n\n\n    for (j = 0; j < n; j += 4) {\n        a = j;\n        b = j + 1;\n        s = dat[a] + dat[b];\n        t = dat[a] - dat[b];\n        a = j + 2;\n        b = j + 3;\n        u = dat[a] + dat[b];\n        dat[a] = dat[a] - dat[b];\n        dat[b] = s - u;\n        dat[a] += dat[a];\n        dat[b] += dat[b];\n        dat[j] = s + u;\n        dat[j + 1] = t + dat[a];\n        dat[j + 2] = s - u;\n        dat[j + 3] = t - dat[a];\n    }\n\n\n    for (j = 0; j < n; j += 8) {\n        a = j;\n        b = j + 4;\n        s = dat[a] + dat[b];\n        dat[b] = dat[a] - dat[b];\n        dat[a] = s;\n        a = j + 2;\n        b = j + 6;\n        s = dat[a] + dat[b];\n        dat[b] = dat[a] - dat[b];\n        dat[a] = s;\n        a = j + 1;\n        b = j + 5;\n        s = dat[a] + dat[b];\n        t = dat[a] - dat[b];\n        a = j + 3;\n        b = j + 7;\n        u = dat[a] + dat[b];\n        dat[a] = dat[a] - dat[b];\n        dat[b] = s - u;\n        dat[a] += dat[a];\n        dat[b] += dat[b];\n        dat[j + 1] = s + u;\n        dat[j + 5] = t + dat[a];\n        dat[j + 3] = s - u;\n        dat[j + 7] = t - dat[a];\n    }\n\n\n    for (j = 0; j < n; j += 16) {\n        a = j;\n        b = j + 8;\n        s = dat[a] + dat[b];\n        dat[b] = dat[a] - dat[b];\n        dat[a] = s;\n        a = j + 4;\n        b = j + 12;\n        s = dat[a] + dat[b];\n        dat[b] = dat[a] - dat[b];\n        dat[a] = s;\n        a = j + 1;\n        b = j + 9;\n        k = 2;\n        for (u = 0.5; u < m; u *= 2) {\n            s = dat[a] + dat[b];\n            t = dat[a] - dat[b];\n            a = j;\n            b = j + k;\n            dat[b] = dat[a] - dat[b];\n            dat[a] = s;\n            dat[b] += dat[b];\n            dat[j + k] = s + t;\n            dat[j + k + 1] = s - t;\n            k <<= 1;\n        }\n    }\n\n\n    a = 0;\n    b = 16;\n    s = dat[a] + dat[b];\n    dat[b] = dat[a] - dat[b];\n    dat[a] = s;\n    a = 8;\n    b = 24;\n    s = dat[a] + dat[b];\n    dat[b] = dat[a] - dat[b];\n    dat[a] = s;\n    a = 1;\n    b = 17;\n    k = 2;\n    for (u = 0.5; u < m; u *= 2) {\n        s = dat[a] + dat[b];\n        t = dat[a] - dat[b];\n        a = 0;\n        b = k;\n        dat[b] = dat[a] - dat[b];\n        dat[a] = s;\n        dat[b] += dat[b];\n        dat[k] = s + t;\n        dat[k + 1] = s - t;\n        k <<= 1;\n    }\n\n\n    j = 0;\n    for (k = 1; k < m; k += 2) {\n        a = j;\n        b = k;\n        s = w[b] * dat[a + 1] + w[b + 1] * dat[a];\n        t = w[b] * dat[a] - w[b + 1] * dat[a + 1];\n        a = j + m;\n        b = k + m;\n        u = dat[a] + dat[b];\n        dat[b] = dat[a] - dat[b];\n        dat[a] = u;\n        dat[j + k] = s + dat[b];\n        dat[j + k + 1] = t + dat[b + 1];\n        dat[j + k + m] = s - dat[b];\n        dat[j + k + m + 1] = t - dat[b + 1];\n    }\n}\n",
+  "raw_text": " void FFT_F(float *dat, float *w)\n{\n    int n, m, j, k, a, b;\n    float s, t, u;\n\n    n = 32;\n    m = n >> 1;\n\n\n    for (j = 0; j < n; j += 4) {\n        a = j;\n        b = j + 1;\n        s = dat[a] + dat[b];\n        t = dat[a] - dat[b];\n        a = j + 2;\n        b = j + 3;\n        u = dat[a] + dat[b];\n        dat[a] = dat[a] - dat[b];\n        dat[b] = s - u;\n        dat[a] += dat[a];\n        dat[b] += dat[b];\n        dat[j] = s + u;\n        dat[j + 1] = t + dat[a];\n        dat[j + 2] = s - u;\n        dat[j + 3] = t - dat[a];\n    }\n\n\n    for (j = 0; j < n; j += 8) {\n        a = j;\n        b = j + 4;\n        s = dat[a] + dat[b];\n        dat[b] = dat[a] - dat[b];\n        dat[a] = s;\n        a = j + 2;\n        b = j + 6;\n        s = dat[a] + dat[b];\n        dat[b] = dat[a] - dat[b];\n        dat[a] = s;\n        a = j + 1;\n        b = j + 5;\n        s = dat[a] + dat[b];\n        t = dat[a] - dat[b];\n        a = j + 3;\n        b = j + 7;\n        u = dat[a] + dat[b];\n        dat[a] = dat[a] - dat[b];\n        dat[b] = s - u;\n        dat[a] += dat[a];\n        dat[b] += dat[b];\n        dat[j + 1] = s + u;\n        dat[j + 5] = t + dat[a];\n        dat[j + 3] = s - u;\n        dat[j + 7] = t - dat[a];\n    }\n\n\n    for (j = 0; j < n; j += 16) {\n        a = j;\n        b = j + 8;\n        s = dat[a] + dat[b];\n        dat[b] = dat[a] - dat[b];\n        dat[a] = s;\n        a = j + 4;\n        b = j + 12;\n        s = dat[a] + dat[b];\n        dat[b] = dat[a] - dat[b];\n        dat[a] = s;\n        a = j + 1;\n        b = j + 9;\n        k = 2;\n        for (u = 0.5; u < m; u *= 2) {\n            s = dat[a] + dat[b];\n            t = dat[a] - dat[b];\n            a = j;\n            b = j + k;\n            dat[b] = dat[a] - dat[b];\n            dat[a] = s;\n            dat[b] += dat[b];\n            dat[j + k] = s + t;\n            dat[j + k + 1] = s - t;\n            k <<= 1;\n        }\n    }\n\n\n    a = 0;\n    b = 16;\n    s = dat[a] + dat[b];\n    dat[b] = dat[a] - dat[b];\n    dat[a] = s;\n    a = 8;\n    b = 24;\n    s = dat[a] + dat[b];\n    dat[b] = dat[a] - dat[b];\n    dat[a] = s;\n    a = 1;\n    b = 17;\n    k = 2;\n    for (u = 0.5; u < m; u *= 2) {\n        s = dat[a] + dat[b];\n        t = dat[a] - dat[b];\n        a = 0;\n        b = k;\n        dat[b] = dat[a] - dat[b];\n        dat[a] = s;\n        dat[b] += dat[b];\n        dat[k] = s + t;\n        dat[k + 1] = s - t;\n        k <<= 1;\n    }\n\n\n    j = 0;\n    for (k = 1; k < m; k += 2) {\n        a = j;\n        b = k;\n        s = w[b] * dat[a + 1] + w[b + 1] * dat[a];\n        t = w[b] * dat[a] - w[b + 1] * dat[a + 1];\n        a = j + m;\n        b = k + m;\n        u = dat[a] + dat[b];\n        dat[b] = dat[a] - dat[b];\n        dat[a] = u;\n        dat[j + k] = s + dat[b];\n        dat[j + k + 1] = t + dat[b + 1];\n        dat[j + k + m] = s - dat[b];\n        dat[j + k + m + 1] = t - dat[b + 1];\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_001010f9(float *param_1,long param_2)\n\n{\n  float fVar1;\n  float fVar2;\n  float fVar3;\n  float fVar4;\n  float fVar5;\n  int local_34;\n  int local_30;\n  int local_2c;\n  \n  for (local_34 = 0; local_34 < 0x20; local_34 = local_34 + 4) {\n    fVar5 = param_1[local_34] + param_1[(long)local_34 + 1];\n    fVar2 = param_1[local_34] - param_1[(long)local_34 + 1];\n    fVar3 = param_1[(long)local_34 + 2] + param_1[(long)local_34 + 3];\n    fVar1 = param_1[(long)local_34 + 2] - param_1[(long)local_34 + 3];\n    param_1[local_34] = fVar5 + fVar3;\n    param_1[(long)local_34 + 2] = fVar5 - fVar3;\n    param_1[(long)local_34 + 1] = fVar2 + fVar1;\n    param_1[(long)local_34 + 3] = fVar2 - fVar1;\n  }\n  for (local_34 = 0; local_34 < 0x20; local_34 = local_34 + 8) {\n    fVar5 = param_1[local_34];\n    fVar2 = param_1[(long)local_34 + 4];\n    param_1[local_34] = fVar5 + fVar2;\n    param_1[(long)local_34 + 4] = fVar5 - fVar2;\n    fVar5 = param_1[(long)local_34 + 2];\n    param_1[(long)local_34 + 2] = fVar5 + param_1[(long)local_34 + 6];\n    param_1[(long)local_34 + 6] = fVar5 - param_1[(long)local_34 + 6];\n    fVar5 = param_1[(long)local_34 + 1];\n    fVar2 = DAT_00102000 * (param_1[(long)local_34 + 5] + param_1[(long)local_34 + 7]);\n    fVar3 = DAT_00102000 * (param_1[(long)local_34 + 5] - param_1[(long)local_34 + 7]);\n    param_1[(long)local_34 + 1] = fVar5 + fVar2;\n    param_1[(long)local_34 + 5] = fVar5 - fVar2;\n    fVar5 = param_1[(long)local_34 + 3];\n    param_1[(long)local_34 + 3] = fVar5 + fVar3;\n    param_1[(long)local_34 + 7] = fVar5 - fVar3;\n  }\n  for (local_34 = 0; local_34 < 0x20; local_34 = local_34 + 0x10) {\n    local_2c = 2;\n    fVar5 = param_1[local_34];\n    fVar2 = param_1[(long)local_34 + 8];\n    param_1[local_34] = fVar5 + fVar2;\n    param_1[(long)local_34 + 8] = fVar5 - fVar2;\n    fVar5 = param_1[(long)local_34 + 4];\n    param_1[(long)local_34 + 4] = fVar5 + param_1[(long)local_34 + 0xc];\n    param_1[(long)local_34 + 0xc] = fVar5 - param_1[(long)local_34 + 0xc];\n    for (local_30 = 1; local_30 < 4; local_30 = local_30 + 1) {\n      fVar5 = *(float *)(param_2 + (long)local_2c * 4);\n      fVar2 = *(float *)(param_2 + ((long)local_2c + 8) * 4);\n      fVar3 = param_1[local_30 + local_34];\n      fVar1 = param_1[(long)(local_34 - local_30) + 8];\n      fVar4 = param_1[(long)(local_34 - local_30) + 0x10] * fVar5 +\n              param_1[(long)(local_30 + local_34) + 8] * fVar2;\n      fVar5 = param_1[(long)(local_30 + local_34) + 8] * fVar5 -\n              param_1[(long)(local_34 - local_30) + 0x10] * fVar2;\n      local_2c = local_2c + 2;\n      param_1[local_30 + local_34] = fVar3 + fVar4;\n      param_1[(long)(local_30 + local_34) + 8] = fVar3 - fVar4;\n      param_1[(long)(local_34 - local_30) + 8] = fVar1 + fVar5;\n      param_1[(long)(local_34 - local_30) + 0x10] = fVar1 - fVar5;\n    }\n  }\n  local_2c = 1;\n  fVar5 = *param_1;\n  *param_1 = fVar5 + param_1[0x10];\n  param_1[0x10] = fVar5 - param_1[0x10];\n  fVar5 = param_1[8];\n  param_1[8] = fVar5 + param_1[0x18];\n  param_1[0x18] = fVar5 - param_1[0x18];\n  for (local_30 = 1; local_30 < 8; local_30 = local_30 + 1) {\n    fVar5 = *(float *)(param_2 + (long)local_2c * 4);\n    fVar2 = *(float *)(param_2 + ((long)local_2c + 8) * 4);\n    fVar3 = param_1[local_30];\n    fVar1 = param_1[(long)-local_30 + 0x10];\n    fVar4 = param_1[(long)-local_30 + 0x20] * fVar5 + param_1[(long)local_30 + 0x10] * fVar2;\n    fVar5 = param_1[(long)local_30 + 0x10] * fVar5 - param_1[(long)-local_30 + 0x20] * fVar2;\n    local_2c = local_2c + 1;\n    param_1[local_30] = fVar3 + fVar4;\n    param_1[(long)local_30 + 0x10] = fVar3 - fVar4;\n    param_1[(long)-local_30 + 0x10] = fVar1 + fVar5;\n    param_1[(long)-local_30 + 0x20] = fVar1 - fVar5;\n  }\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 1916,
+  "output_tokens": 1370,
+  "latency_s": 26.16,
+  "wall_seconds": 26.16241591842845,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex000855",
+  "job_id": "a1c2125870370b3ad8915cb727c1ceec9467db944aa9e86135787f8c3e429177",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795554818,
+ "source_sha256": "829e543c745e71ab21f6448760892a19b60208124a75e6b872184dcc497bece3",
+ "output_sha256": "b96e3a21c743d19fd3e6cc93205e3ad936cc651028dfd7c62f5598e344ef4d05"
+}

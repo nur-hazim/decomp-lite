@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "extract",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 10.99,
+ "input_tokens": 4998,
+ "output_tokens": 1088,
+ "worker_job_id": "3672eaf753975dd372feef1e987bcdabaa2e84da1e12251ff02372d9ed551199",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001386",
+ "input_binary_sha256": "0a078e2d3bfefac89f7f080ffa3d86fbe084b8aa7074314896b6c6acb738cf10",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void\nget_text_bounds(char *text, int text_len, int max_width, int max_height,\n               int max_lines, int *x, int *y)\n{\n  int i, j, k;\n  *x = 0;\n  *y = 0;\n  for (i = 0; i < max_width; i++) {\n    if (i >= text_len)\n      break;\n    if (text[i] != 0xCB || text[i+1] != 0xBE)\n      break;\n  }\n  if (i >= text_len) {\n    *y = text_len;\n    return;\n  }\n  for (j = i+1; j < text_len; j++) {\n    if (text[j-1] != 0xCB || text[j] != 0xBE)\n      break;\n  }\n  for (k = 1; k < max_height; k++) {\n    if (j >= text_len)\n      break;\n    if (text[j] != 0xCB || text[j+1] != 0xBD)\n      break;\n    j += 2;\n  }\n  if (j >= text_len) {\n    *x = i;\n    *y = j - i;\n    return;\n  }\n  for (i = j; i < text_len; i++) {\n    if (text[i-1] != 0xCB || text[i] != 0xBC)\n      break;\n  }\n  for (k = 1; k < max_lines; k++) {\n    if (i >= text_len)\n      break;\n    if (text[i] != 0xCB || text[i+1] != 0xBD)\n      break;\n    i += 2;\n  }\n  if (i >= text_len) {\n    *x = j;\n    *y = i - j;\n    return;\n  }\n  for (j = i; j < text_len; j++) {\n    if (text[j-1] != 0xCB || text[j] != 0xBC)\n      break;\n  }\n  *x = i;\n  *y = j - i;\n}\n",
+  "raw_text": " void\nget_text_bounds(char *text, int text_len, int max_width, int max_height,\n               int max_lines, int *x, int *y)\n{\n  int i, j, k;\n  *x = 0;\n  *y = 0;\n  for (i = 0; i < max_width; i++) {\n    if (i >= text_len)\n      break;\n    if (text[i] != 0xCB || text[i+1] != 0xBE)\n      break;\n  }\n  if (i >= text_len) {\n    *y = text_len;\n    return;\n  }\n  for (j = i+1; j < text_len; j++) {\n    if (text[j-1] != 0xCB || text[j] != 0xBE)\n      break;\n  }\n  for (k = 1; k < max_height; k++) {\n    if (j >= text_len)\n      break;\n    if (text[j] != 0xCB || text[j+1] != 0xBD)\n      break;\n    j += 2;\n  }\n  if (j >= text_len) {\n    *x = i;\n    *y = j - i;\n    return;\n  }\n  for (i = j; i < text_len; i++) {\n    if (text[i-1] != 0xCB || text[i] != 0xBC)\n      break;\n  }\n  for (k = 1; k < max_lines; k++) {\n    if (i >= text_len)\n      break;\n    if (text[i] != 0xCB || text[i+1] != 0xBD)\n      break;\n    i += 2;\n  }\n  if (i >= text_len) {\n    *x = j;\n    *y = i - j;\n    return;\n  }\n  for (j = i; j < text_len; j++) {\n    if (text[j-1] != 0xCB || text[j] != 0xBC)\n      break;\n  }\n  *x = i;\n  *y = j - i;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<extract>:\\nendbr64\\nmovl   $0x0,(%r9)\\ntest   %esi,%esi\\njle    111d <extract+0x1d>\\ncmp    $0x1,%esi\\nje     111d <extract+0x1d>\\nmovl   $0x1,(%r9)\\nxor    %esi,%esi\\nmov    0x8(%rsp),%rax\\nmov    %esi,(%rax)\\nret\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void\\nget_text_bounds(char *text, int text_len, int max_width, int max_height,\\n               int max_lines, int *x, int *y)\\n{\\n  int i, j, k;\\n  *x = 0;\\n  *y = 0;\\n  for (i = 0; i < max_width; i++) {\\n    if (i >= text_len)\\n      break;\\n    if (text[i] != 0xCB || text[i+1] != 0xBE)\\n      break;\\n  }\\n  if (i >= text_len) {\\n    *y = text_len;\\n    return;\\n  }\\n  for (j = i+1; j < text_len; j++) {\\n    if (text[j-1] != 0xCB || text[j] != 0xBE)\\n      break;\\n  }\\n  for (k = 1; k < max_height; k++) {\\n    if (j >= text_len)\\n      break;\\n    if (text[j] != 0xCB || text[j+1] != 0xBD)\\n      break;\\n    j += 2;\\n  }\\n  if (j >= text_len) {\\n    *x = i;\\n    *y = j - i;\\n    return;\\n  }\\n  for (i = j; i < text_len; i++) {\\n    if (text[i-1] != 0xCB || text[i] != 0xBC)\\n      break;\\n  }\\n  for (k = 1; k < max_lines; k++) {\\n    if (i >= text_len)\\n      break;\\n    if (text[i] != 0xCB || text[i+1] != 0xBD)\\n      break;\\n    i += 2;\\n  }\\n  if (i >= text_len) {\\n    *x = j;\\n    *y = i - j;\\n    return;\\n  }\\n  for (j = i; j < text_len; j++) {\\n    if (text[j-1] != 0xCB || text[j] != 0xBC)\\n      break;\\n  }\\n  *x = i;\\n  *y = j - i;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\npush   %rbx\\nmov    0x10(%rsp),%r11\\nmov    %edx,%ebx\\nmov    %ecx,%r10d\\nmovl   $0x0,(%r9)\\nmovl   $0x0,(%r11)\\ntest   %edx,%edx\\njle    128c\\ncmp    $0x1,%edx\\nje     134e\\nmov    $0x1,%edx\\nxor    %eax,%eax\\nnopl   (%rax)\\ncmp    %eax,%esi\\njle    128a\\ncltq\\njmp    1154\\nnopl   0x0(%rax)\\nadd    $0x1,%rax\\ncmp    %eax,%esi\\njle    128a\\ncmpb   $0xcb,(%rdi,%rax,1)\\njne    1148\\ncmpb   $0xbe,0x1(%rdi,%rax,1)\\njne    1148\\nadd    $0x1,%edx\\nadd    $0x2,%eax\\ncmp    %edx,%ebx\\njne    1138\\ncmp    %eax,%esi\\njle    12ff\\nlea    0x1(%rax),%edx\\nmov    %eax,%ecx\\nmovslq %edx,%rdx\\nadd    %rdi,%rdx\\njmp    118b\\nadd    $0x1,%ecx\\nadd    $0x1,%rdx\\ncmp    %ecx,%esi\\nje     1196\\ncmpb   $0xcb,-0x1(%rdx)\\njne    1180\\ncmpb   $0xbe,(%rdx)\\njne    1180\\ntest   %r10d,%r10d\\njle    12bd\\ncmp    $0x1,%r10d\\nje     11ec\\nmov    $0x1,%edx\\nnopw   0x0(%rax,%rax,1)\\ncmp    %eax,%esi\\njle    128a\\ncltq\\njmp    11cc\\nnopl   0x0(%rax)\\nadd    $0x1,%rax\\ncmp    %eax,%esi\\njle    128a\\ncmpb   $0xcb,(%rdi,%rax,1)\\njne    11c0\\ncmpb   $0xbd,0x1(%rdi,%rax,1)\\njne    11c0\\nadd    $0x2,%eax\\ncmp    %eax,%ecx\\njl     128a\\nadd    $0x1,%edx\\ncmp    %edx,%r10d\\njne    11b0\\ncmp    %eax,%ecx\\njg     12cf\\nmov    %eax,%ebx\\ntest   %r8d,%r8d\\njle    1320\\ncmp    $0x1,%r8d\\nje     124a\\nmov    $0x1,%r10d\\ncmp    %eax,%ecx\\njle    1236\\nmovslq %eax,%rdx\\nlea    0x1(%rdi,%rdx,1),%rdx\\njmp    122b\\nnopl   0x0(%rax)\\nadd    $0x1,%eax\\nadd    $0x1,%rdx\\ncmp    %eax,%ecx\\nje     1236\\ncmpb   $0xcb,-0x1(%rdx)\\njne    1220\\ncmpb   $0xbc,(%rdx)\\njne    1220\\ncmp    %eax,%esi\\njle    128a\\nadd    $0x1,%eax\\ncmp    %eax,%ebx\\njl     128a\\nadd    $0x1,%r10d\\ncmp    %r10d,%r8d\\njne    120b\\ncmp    %eax,%ebx\\njle    1370\\nmovslq %eax,%rdx\\nlea    0x1(%rdi,%rdx,1),%rcx\\nmov    %eax,%edx\\njmp    126f\\nxchg   %ax,%ax\\nadd    $0x1,%edx\\nadd    $0x1,%rcx\\ncmp    %edx,%ebx\\nje     1370\\ncmpb   $0xcb,-0x1(%rcx)\\njne    1260\\ncmpb   $0xbc,(%rcx)\\njne    1260\\ncmp    %edx,%ebx\\njle    1370\\nsub    %eax,%edx\\nmov    %eax,(%r9)\\nmov    %edx,(%r11)\\npop    %rbx\\nret\\njne    128a\\nmov    %ecx,%eax\\nor     %r8d,%eax\\nje     12b8\\nxor    %eax,%eax\\ntest   %esi,%esi\\njg     1173\\ntest   %ecx,%ecx\\njle    137a\\ncmp    $0x1,%ecx\\njne    128a\\nxor    %ecx,%ecx\\njmp    11f6\\nnopl   0x0(%rax,%rax,1)\\nmov    %esi,(%r11)\\npop    %rbx\\nret\\ntest   %r10d,%r10d\\njne    128a\\ntest   %r8d,%r8d\\nje     1344\\ncmp    %eax,%ecx\\njle    139e\\nlea    0x1(%rax),%edx\\nmov    %eax,%ebx\\nmovslq %edx,%rdx\\nadd    %rdi,%rdx\\njmp    12ef\\nnopl   0x0(%rax)\\nadd    $0x1,%ebx\\nadd    $0x1,%rdx\\ncmp    %ebx,%ecx\\nje     11f6\\ncmpb   $0xcb,-0x1(%rdx)\\njne    12e0\\ncmpb   $0xbd,(%rdx)\\njne    12e0\\njmp    11f6\\nmov    %eax,%ecx\\ntest   %r10d,%r10d\\njle    12bd\\ncmp    $0x1,%r10d\\njne    11a5\\nmov    %eax,%ebx\\njmp    11f6\\nnopw   0x0(%rax,%rax,1)\\njne    128a\\nmov    %ebx,%edx\\nmov    %eax,(%r9)\\nsub    %eax,%edx\\nmov    %edx,(%r11)\\njmp    124a\\njne    128a\\nxor    %ebx,%ebx\\ntest   %r8d,%r8d\\njne    1385\\nxor    %ecx,%ecx\\nsub    %eax,%ecx\\nmov    %eax,(%r9)\\nmov    %ecx,(%r11)\\npop    %rbx\\nret\\nxor    %eax,%eax\\ntest   %esi,%esi\\njg     1173\\ntest   %ecx,%ecx\\njle    1335\\nsub    $0x1,%r10d\\njne    128a\\nxor    %ecx,%ecx\\nxor    %ebx,%ebx\\njmp    11f6\\nnop\\nsub    %eax,%ebx\\nmov    %eax,(%r9)\\nmov    %ebx,(%r11)\\npop    %rbx\\nret\\njne    128a\\ntest   %r8d,%r8d\\nje     1342\\ntest   %r8d,%r8d\\njle    128a\\nmov    %ebx,%eax\\ncmp    $0x1,%r8d\\nje     1370\\nmov    %r10d,%ecx\\njmp    1205\\nmov    %eax,%ebx\\nmov    %ecx,%r10d\\njmp    1385\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 4998,
+  "output_tokens": 1088,
+  "latency_s": 10.99,
+  "wall_seconds": 11.020428625000932,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void\nget_text_bounds(char *text, int text_len, int max_width, int max_height,\n               int max_lines, int *x, int *y)\n{\n  int i, j, k;\n  *x = 0;\n  *y = 0;\n  for (i = 0; i < max_width; i++) {\n    if (i >= text_len)\n      break;\n    if (text[i] != 0xCB || text[i+1] != 0xBE)\n      break;\n  }\n  if (i >= text_len) {\n    *y = text_len;\n    return;\n  }\n  for (j = i+1; j < text_len; j++) {\n    if (text[j-1] != 0xCB || text[j] != 0xBE)\n      break;\n  }\n  for (k = 1; k < max_height; k++) {\n    if (j >= text_len)\n      break;\n    if (text[j] != 0xCB || text[j+1] != 0xBD)\n      break;\n    j += 2;\n  }\n  if (j >= text_len) {\n    *x = i;\n    *y = j - i;\n    return;\n  }\n  for (i = j; i < text_len; i++) {\n    if (text[i-1] != 0xCB || text[i] != 0xBC)\n      break;\n  }\n  for (k = 1; k < max_lines; k++) {\n    if (i >= text_len)\n      break;\n    if (text[i] != 0xCB || text[i+1] != 0xBD)\n      break;\n    i += 2;\n  }\n  if (i >= text_len) {\n    *x = j;\n    *y = i - j;\n    return;\n  }\n  for (j = i; j < text_len; j++) {\n    if (text[j-1] != 0xCB || text[j] != 0xBC)\n      break;\n  }\n  *x = i;\n  *y = j - i;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-546kr3uo/input.asm\",\n  \"query_asm_chars\": 3305,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O3/gcc/none/ex001386/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/extract.asm\",\n  \"example_chars\": 204,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 3361,\n      \"latency_s\": 5.37,\n      \"input_tokens\": 2155,\n      \"output_tokens\": 544\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 4725,\n      \"latency_s\": 5.62,\n      \"input_tokens\": 2843,\n      \"output_tokens\": 544\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-546kr3uo/input.asm",
+   "query_asm_chars": 3305,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O3/gcc/none/ex001386/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/extract.asm",
+   "example_chars": 204,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 3361,
+     "latency_s": 5.37,
+     "input_tokens": 2155,
+     "output_tokens": 544
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 4725,
+     "latency_s": 5.62,
+     "input_tokens": 2843,
+     "output_tokens": 544
+    }
+   ]
+  },
+  "source_key": "valid_real:ex001386",
+  "job_id": "3672eaf753975dd372feef1e987bcdabaa2e84da1e12251ff02372d9ed551199",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795659747,
+ "source_sha256": "549e7650ec94aeec2660f3469661aac34af70cda844c4b83a093d7407418bf29",
+ "output_sha256": "2e9f8cd29ad265a404044e6d52077a5989ab5e15af8ad88bdac2280a98fdbc45"
+}

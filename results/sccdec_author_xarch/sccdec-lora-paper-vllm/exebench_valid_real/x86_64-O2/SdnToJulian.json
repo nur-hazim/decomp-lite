@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "SdnToJulian",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 25.12,
+ "input_tokens": 2773,
+ "output_tokens": 1061,
+ "worker_job_id": "e1d46cf79505a81ef95238e5efbbb53e95d442b3c126f496ddf2e583f057d888",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000040",
+ "input_binary_sha256": "ee6f1fc3b6eba963a13aca1c4e080daec4be022d159301d180b538771a64f0f9",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void\nget_time(long day, int *hour, int *minute, int *second)\n{\n    long days_since_epoch;\n    long days_in_month;\n    int leap_year;\n    int y;\n    int m;\n    int d;\n    int h;\n    int min;\n    int s;\n\n    if (day <= 0) {\n        *hour = 0;\n        *minute = 0;\n        *second = 0;\n        return;\n    }\n\n    days_since_epoch = day + 7194249;\n    if (days_since_epoch < 0 || days_since_epoch > 29219599) {\n        *hour = 0;\n        *minute = 0;\n        *second = 0;\n        return;\n    }\n\n    y = 1970;\n    leap_year = 0;\n    while (1) {\n        days_in_month = get_days_in_month(y, leap_year);\n        if (days_since_epoch < days_in_month)\n            break;\n        days_since_epoch -= days_in_month;\n        y++;\n        leap_year = is_leap_year(y);\n    }\n    m = 1;\n    while (1) {\n        days_in_month = get_days_in_month(y, leap_year);\n        if (days_since_epoch < days_in_month)\n            break;\n        days_since_epoch -= days_in_month;\n        m++;\n    }\n    d = days_since_epoch + 1;\n\n    days_since_epoch = (y - 1970) * 365 + d;\n    if (is_leap_year(y))\n        days_since_epoch++;\n    h = (days_since_epoch * 24 + 12) / 1461;\n    min = (days_since_epoch * 24 + 12) % 1461 * 4 % 1440 / 60;\n    s = (days_since_epoch * 24 + 12) % 1461 * 4 % 1440 % 60 * 10 / 60;\n    if (s == 0)\n        s = 1;\n    if (h >= 24) {\n        h -= 24;\n        if (--m < 1) {\n            m = 12;\n            y--;\n        }\n    }\n    *hour = h;\n    *minute = min;\n    *second = s;\n}\n",
+  "raw_text": " void\nget_time(long day, int *hour, int *minute, int *second)\n{\n    long days_since_epoch;\n    long days_in_month;\n    int leap_year;\n    int y;\n    int m;\n    int d;\n    int h;\n    int min;\n    int s;\n\n    if (day <= 0) {\n        *hour = 0;\n        *minute = 0;\n        *second = 0;\n        return;\n    }\n\n    days_since_epoch = day + 7194249;\n    if (days_since_epoch < 0 || days_since_epoch > 29219599) {\n        *hour = 0;\n        *minute = 0;\n        *second = 0;\n        return;\n    }\n\n    y = 1970;\n    leap_year = 0;\n    while (1) {\n        days_in_month = get_days_in_month(y, leap_year);\n        if (days_since_epoch < days_in_month)\n            break;\n        days_since_epoch -= days_in_month;\n        y++;\n        leap_year = is_leap_year(y);\n    }\n    m = 1;\n    while (1) {\n        days_in_month = get_days_in_month(y, leap_year);\n        if (days_since_epoch < days_in_month)\n            break;\n        days_since_epoch -= days_in_month;\n        m++;\n    }\n    d = days_since_epoch + 1;\n\n    days_since_epoch = (y - 1970) * 365 + d;\n    if (is_leap_year(y))\n        days_since_epoch++;\n    h = (days_since_epoch * 24 + 12) / 1461;\n    min = (days_since_epoch * 24 + 12) % 1461 * 4 % 1440 / 60;\n    s = (days_since_epoch * 24 + 12) % 1461 * 4 % 1440 % 60 * 10 / 60;\n    if (s == 0)\n        s = 1;\n    if (h >= 24) {\n        h -= 24;\n        if (--m < 1) {\n            m = 12;\n            y--;\n        }\n    }\n    *hour = h;\n    *minute = min;\n    *second = s;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<SdnToJulian>:\\nendbr64\\npush   %r15\\nmov    %rsi,%r15\\npush   %r14\\nmov    %rdx,%r14\\npush   %r13\\npush   %r12\\npush   %rbp\\npush   %rbx\\nsub    $0x18,%rsp\\nmov    %rcx,0x8(%rsp)\\ntest   %rdi,%rdi\\njle    11d0 <SdnToJulian+0x90>\\nlea    0x6dc689(%rdi),%rbx\\ncmp    $0x1bddb0f,%rbx\\njg     11d0 <SdnToJulian+0x90>\\nmov    $0x7b2,%ebp\\nxor    %r12d,%r12d\\njmp    1192 <SdnToJulian+0x52>\\nnopl   0x0(%rax)\\nadd    $0x1,%ebp\\nsub    %rax,%rbx\\nxor    %eax,%eax\\nmov    %ebp,%edi\\ncall   1060 <is_leap_year@plt>\\nmov    %eax,%r12d\\nmov    %r12d,%esi\\nmov    %ebp,%edi\\nxor    %eax,%eax\\ncall   1070 <get_days_in_month@plt>\\ncltq\\ncmp    %rbx,%rax\\njle    1180 <SdnToJulian+0x40>\\nmov    $0x1,%r13d\\njmp    11b7 <SdnToJulian+0x77>\\nnopl   (%rax)\\nsub    %rax,%rbx\\nadd    $0x1,%r13d\\nmov    %r12d,%esi\\nmov    %ebp,%edi\\nxor    %eax,%eax\\ncall   1070 <get_days_in_month@plt>\\ncltq\\ncmp    %rbx,%rax\\njle    11b0 <SdnToJulian+0x70>\\nadd    $0x1,%ebx\\njmp    11d7 <SdnToJulian+0x97>\\nnop\\nxor    %ebp,%ebp\\nxor    %r13d,%r13d\\nxor    %ebx,%ebx\\nmov    0x8(%rsp),%rax\\nmov    %ebp,(%r15)\\nmov    %r13d,(%r14)\\nmov    %ebx,(%rax)\\nadd    $0x18,%rsp\\npop    %rbx\\npop    %rbp\\npop    %r12\\npop    %r13\\npop    %r14\\npop    %r15\\nret\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void\\nget_date(long day, int *year, int *month, int *day_of_month)\\n{\\n    long days_since_epoch;\\n    int days_in_month;\\n    int leap_year;\\n    int y;\\n    int m;\\n    int d;\\n\\n    if (day <= 0) {\\n        *year = 0;\\n        *month = 0;\\n        *day_of_month = 0;\\n        return;\\n    }\\n\\n    days_since_epoch = day + 7194249;\\n    if (days_since_epoch < 0 || days_since_epoch > 29219599) {\\n        *year = 0;\\n        *month = 0;\\n        *day_of_month = 0;\\n        return;\\n    }\\n\\n    y = 1970;\\n    leap_year = 0;\\n    while (1) {\\n        days_in_month = get_days_in_month(y, leap_year);\\n        if (days_since_epoch < days_in_month)\\n            break;\\n        days_since_epoch -= days_in_month;\\n        y++;\\n        leap_year = is_leap_year(y);\\n    }\\n    m = 1;\\n    while (1) {\\n        days_in_month = get_days_in_month(y, leap_year);\\n        if (days_since_epoch < days_in_month)\\n            break;\\n        days_since_epoch -= days_in_month;\\n        m++;\\n    }\\n    d = days_since_epoch + 1;\\n    *year = y;\\n    *month = m;\\n    *day_of_month = d;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\nmov    %rsi,%r10\\nmov    %rdx,%r9\\nmov    %rcx,%r8\\ntest   %rdi,%rdi\\njle    11f0\\nmovabs $0x2000000000000000,%rax\\nmovabs $0x3fffffffffff82ad,%rdx\\nff ff 3f\\nadd    %rdi,%rax\\ncmp    %rax,%rdx\\njb     11f0\\nlea    0x1f54b(,%rdi,4),%rcx\\nmovabs $0xb36d8397914268c9,%rax\\n83 6d b3\\nmul    %rcx\\nmov    $0x80000000,%eax\\nmov    %rdx,%rdi\\nshr    $0xa,%rdi\\nadd    %rdi,%rax\\nshr    $0x20,%rax\\njne    11f0\\nimul   $0x5b5,%rdi,%rax\\npush   %rbx\\nmov    %edi,%r11d\\nsub    %rax,%rcx\\nmovabs $0x358ae0358ae0358b,%rax\\ne0 8a 35\\nsar    $0x2,%rcx\\nlea    0x2(%rcx,%rcx,4),%ebx\\nmovslq %ebx,%rcx\\nmul    %rcx\\nmov    %rdx,%rsi\\nshr    $0x5,%rsi\\nlea    (%rsi,%rsi,8),%rax\\nmov    %rax,%rdx\\nshl    $0x4,%rdx\\nadd    %rdx,%rax\\nsub    %rax,%rcx\\nmovabs $0xcccccccccccccccd,%rax\\ncc cc cc\\nmul    %rcx\\nshr    $0x2,%rdx\\nlea    0x1(%rdx),%eax\\nlea    0x3(%rsi),%edx\\ncmp    $0x5f9,%ebx\\njle    11c8\\nlea    0x1(%rdi),%r11d\\nlea    -0x9(%rsi),%edx\\nlea    -0x12c0(%r11),%ecx\\nsub    $0x12c1,%r11d\\npop    %rbx\\ntest   %ecx,%ecx\\ncmovle %r11d,%ecx\\nmov    %ecx,(%r10)\\nmov    %edx,(%r9)\\nmov    %eax,(%r8)\\nret\\nnopw   0x0(%rax,%rax,1)\\nxor    %ecx,%ecx\\nxor    %edx,%edx\\nxor    %eax,%eax\\nmov    %ecx,(%r10)\\nmov    %edx,(%r9)\\nmov    %eax,(%r8)\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 2773,
+  "output_tokens": 1061,
+  "latency_s": 25.12,
+  "wall_seconds": 25.14658317100111,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void\nget_date(long day, int *year, int *month, int *day_of_month)\n{\n    long days_since_epoch;\n    int days_in_month;\n    int leap_year;\n    int y;\n    int m;\n    int d;\n\n    if (day <= 0) {\n        *year = 0;\n        *month = 0;\n        *day_of_month = 0;\n        return;\n    }\n\n    days_since_epoch = day + 7194249;\n    if (days_since_epoch < 0 || days_since_epoch > 29219599) {\n        *year = 0;\n        *month = 0;\n        *day_of_month = 0;\n        return;\n    }\n\n    y = 1970;\n    leap_year = 0;\n    while (1) {\n        days_in_month = get_days_in_month(y, leap_year);\n        if (days_since_epoch < days_in_month)\n            break;\n        days_since_epoch -= days_in_month;\n        y++;\n        leap_year = is_leap_year(y);\n    }\n    m = 1;\n    while (1) {\n        days_in_month = get_days_in_month(y, leap_year);\n        if (days_since_epoch < days_in_month)\n            break;\n        days_since_epoch -= days_in_month;\n        m++;\n    }\n    d = days_since_epoch + 1;\n    *year = y;\n    *month = m;\n    *day_of_month = d;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-ucdd1vif/input.asm\",\n  \"query_asm_chars\": 1184,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O2/gcc/none/ex000040/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/SdnToJulian.asm\",\n  \"example_chars\": 1159,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1240,\n      \"latency_s\": 5.73,\n      \"input_tokens\": 802,\n      \"output_tokens\": 420\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 3491,\n      \"latency_s\": 19.39,\n      \"input_tokens\": 1971,\n      \"output_tokens\": 641\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-ucdd1vif/input.asm",
+   "query_asm_chars": 1184,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O2/gcc/none/ex000040/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/SdnToJulian.asm",
+   "example_chars": 1159,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1240,
+     "latency_s": 5.73,
+     "input_tokens": 802,
+     "output_tokens": 420
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 3491,
+     "latency_s": 19.39,
+     "input_tokens": 1971,
+     "output_tokens": 641
+    }
+   ]
+  },
+  "source_key": "valid_real:ex000040",
+  "job_id": "e1d46cf79505a81ef95238e5efbbb53e95d442b3c126f496ddf2e583f057d888",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795658487,
+ "source_sha256": "eb6a4c61dcb5900f7c1f55280cf00a70f25060476cc449d236ae2800660ce7f3",
+ "output_sha256": "4cbd3a12eaecdfe6cb7238fdd73fd1ad06bf72b11ea322ca72c1b9b8c4de9e5d"
+}

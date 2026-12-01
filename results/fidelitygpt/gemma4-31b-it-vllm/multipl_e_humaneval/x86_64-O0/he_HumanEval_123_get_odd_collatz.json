@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_123_get_odd_collatz",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 28.52,
+ "input_tokens": 2738,
+ "output_tokens": 1153,
+ "worker_job_id": "46a8b7bd54806988740cd6ea2f47d6cf794edd4822dc106efb595347ce9b185e",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_123_get_odd_collatz",
+ "input_binary_sha256": "5a0d4b6e12cddb7650428de8fb02b44ab9e7ca899e0c9965ccdb5c786f178460",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    ulong *elements;\n    uint64_t size;\n} Vector;\n\nVector FUN_00101139(ulong n)\n{\n    Vector vec;\n    uint64_t capacity = 16;\n    uint64_t count = 0;\n    ulong *array = malloc(0x80);\n    ulong current = n;\n\n    while (current != 1) {\n        if ((current & 1) != 0) {\n            if (count == capacity) {\n                array = realloc(array, capacity << 4); // fixed I4\n                capacity = capacity * 2;\n            }\n            array[count] = current; // fixed I1\n            count = count + 1;\n        }\n        if ((current & 1) == 0) {\n            current = current / 2;\n        }\n        else {\n            current = current * 3 + 1;\n        }\n    }\n\n    if (count == capacity) {\n        array = realloc(array, (capacity + 1) * 8);\n    }\n    array[count] = 1; // fixed I1\n    count = count + 1;\n\n    for (uint64_t i = 1; i < count; i++) {\n        ulong temp = array[i]; // fixed I1, I4\n        uint64_t j = i;\n        while (j > 0 && temp < array[j - 1]) { // fixed I1, I3\n            array[j] = array[j - 1]; // fixed I1\n            j = j - 1;\n        }\n        array[j] = temp; // fixed I1\n    }\n\n    vec.elements = array; // fixed I1\n    vec.size = count; // fixed I1\n    return vec; // fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101139(ulong param_1)\\n\\n{\\n  long lVar1; // I4\\n  undefined1 auVar2 [16];\\n  ulong uVar3;\\n  undefined8 local_58;\\n  undefined8 local_50;\\n  undefined8 local_48;\\n  undefined8 local_40;\\n  undefined8 local_38;\\n  undefined8 local_30;\\n  \\n  local_58 = 0x10;\\n  local_50 = 0;\\n  local_48 = malloc(0x80);\\n  local_40 = param_1;\\n  while (local_40 != 1) {\\n    if ((local_40 & 1) != 0) {\\n      if (local_50 == local_58) {\\n        local_48 = realloc(local_48,local_58 << 4);\\n        local_58 = local_58 * 2;\\n      }\\n      *(ulong *)(local_50 * 8 + (long)local_48) = local_40; // I1\\n      local_50 = local_50 + 1;\\n    }\\n    if ((local_40 & 1) == 0) {\\n      local_40 = (long)local_40 / 2;\\n    }\\n    else {\\n      local_40 = local_40 * 3 + 1;\\n    }\\n  }\\n  if (local_50 == local_58) {\\n    local_48 = realloc(local_48,(local_58 + 1) * 8);\\n  }\\n  *(undefined8 *)((long)local_48 + local_50 * 8) = 1; // I1\\n  for (local_38 = 1; local_38 < local_50 + 1U; local_38 = local_38 + 1) {\\n    lVar1 = *(long *)((long)local_48 + local_38 * 8); // I1\\n    uVar3 = local_38;\\n    while ((local_30 = uVar3 - 1, -1 < (long)local_30 &&\\n           (lVar1 < *(long *)((long)local_48 + local_30 * 8)))) { // I1\\n      *(undefined8 *)((long)local_48 + uVar3 * 8) = *(undefined8 *)((long)local_48 + local_30 * 8); // I1\\n      uVar3 = local_30;\\n    }\\n    *(long *)(uVar3 * 8 + (long)local_48) = lVar1; // I1\\n  }\\n  auVar2._8_8_ = local_50 + 1U; // I1\\n  auVar2._0_8_ = local_48; // I1\\n  return auVar2;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    ulong *elements;\\n    uint64_t size;\\n} Vector;\\n\\nVector FUN_00101139(ulong n)\\n{\\n    Vector vec;\\n    uint64_t capacity = 16;\\n    uint64_t count = 0;\\n    ulong *array = malloc(0x80);\\n    ulong current = n;\\n\\n    while (current != 1) {\\n        if ((current & 1) != 0) {\\n            if (count == capacity) {\\n                array = realloc(array, capacity << 4); // fixed I4\\n                capacity = capacity * 2;\\n            }\\n            array[count] = current; // fixed I1\\n            count = count + 1;\\n        }\\n        if ((current & 1) == 0) {\\n            current = current / 2;\\n        }\\n        else {\\n            current = current * 3 + 1;\\n        }\\n    }\\n\\n    if (count == capacity) {\\n        array = realloc(array, (capacity + 1) * 8);\\n    }\\n    array[count] = 1; // fixed I1\\n    count = count + 1;\\n\\n    for (uint64_t i = 1; i < count; i++) {\\n        ulong temp = array[i]; // fixed I1, I4\\n        uint64_t j = i;\\n        while (j > 0 && temp < array[j - 1]) { // fixed I1, I3\\n            array[j] = array[j - 1]; // fixed I1\\n            j = j - 1;\\n        }\\n        array[j] = temp; // fixed I1\\n    }\\n\\n    vec.elements = array; // fixed I1\\n    vec.size = count; // fixed I1\\n    return vec; // fixed I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2738,\n    \"completion_tokens\": 1153,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101139(ulong param_1)\n\n{\n  long lVar1;\n  undefined1 auVar2 [16];\n  ulong uVar3;\n  undefined8 local_58;\n  undefined8 local_50;\n  undefined8 local_48;\n  undefined8 local_40;\n  undefined8 local_38;\n  undefined8 local_30;\n  \n  local_58 = 0x10;\n  local_50 = 0;\n  local_48 = malloc(0x80);\n  local_40 = param_1;\n  while (local_40 != 1) {\n    if ((local_40 & 1) != 0) {\n      if (local_50 == local_58) {\n        local_48 = realloc(local_48,local_58 << 4);\n        local_58 = local_58 * 2;\n      }\n      *(ulong *)(local_50 * 8 + (long)local_48) = local_40;\n      local_50 = local_50 + 1;\n    }\n    if ((local_40 & 1) == 0) {\n      local_40 = (long)local_40 / 2;\n    }\n    else {\n      local_40 = local_40 * 3 + 1;\n    }\n  }\n  if (local_50 == local_58) {\n    local_48 = realloc(local_48,(local_58 + 1) * 8);\n  }\n  *(undefined8 *)((long)local_48 + local_50 * 8) = 1;\n  for (local_38 = 1; local_38 < local_50 + 1U; local_38 = local_38 + 1) {\n    lVar1 = *(long *)((long)local_48 + local_38 * 8);\n    uVar3 = local_38;\n    while ((local_30 = uVar3 - 1, -1 < (long)local_30 &&\n           (lVar1 < *(long *)((long)local_48 + local_30 * 8)))) {\n      *(undefined8 *)((long)local_48 + uVar3 * 8) = *(undefined8 *)((long)local_48 + local_30 * 8);\n      uVar3 = local_30;\n    }\n    *(long *)(uVar3 * 8 + (long)local_48) = lVar1;\n  }\n  auVar2._8_8_ = local_50 + 1U;\n  auVar2._0_8_ = local_48;\n  return auVar2;\n}\n\n",
+  "input_tokens": 2738,
+  "output_tokens": 1153,
+  "latency_s": 28.52,
+  "wall_seconds": 28.515259818988852,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 28.52,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_123_get_odd_collatz",
+  "job_id": "46a8b7bd54806988740cd6ea2f47d6cf794edd4822dc106efb595347ce9b185e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796079752,
+ "source_sha256": "97b934f4ec58a95c2cc3c0dfd6060902393a3c618c501d9216ce6df763441f2a",
+ "output_sha256": "398af6d1fb4c54f419590a0e176fc22ef597eb52354add731e6c0b72fcfee3e5"
+}

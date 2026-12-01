@@ -1,0 +1,61 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_19_sort_numbers",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 9.03,
+ "input_tokens": 2750,
+ "output_tokens": 835,
+ "worker_job_id": "9ac472d96ca966c626406214beca175bd05ee50bcaebed198d789bac8bc0ef15",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_19_sort_numbers",
+ "input_binary_sha256": "c98d043c36f313dafd7da9aeb7bc404e9a73643cd2282c3d5f512baf9439bf50",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *sub_11f9(char *s)\n{\n if (s == NULL || *s == '\\0')\n  return malloc(1);\n\n char *delimiters[] = { \" \", \".\", \",\", \":\", \";\", \"!\", \"?\", \"(\", \")\", \"\\\"\", \"'\" };\n size_t delim_count = sizeof(delimiters) / sizeof(delimiters[0]);\n\n size_t s_len = strlen(s) + 1;\n char *s_copy = malloc(s_len);\n if (s_copy == NULL)\n  return NULL;\n __strcpy_chk(s_copy, s, s_len);\n\n char **tokens = malloc(strlen(s) * sizeof(char *));\n if (tokens == NULL)\n {\n  free(s_copy);\n  return NULL;\n }\n\n char *token = strtok(s_copy, \" \");\n int token_count = 0;\n while (token != NULL)\n {\n  tokens[token_count] = token;\n  token = strtok(NULL, \" \");\n  token_count++;\n }\n\n if (token_count == 0)\n {\n  free(s_copy);\n  free(tokens);\n  return malloc(1);\n }\n\n int *token_delim_indexes = malloc(token_count * sizeof(int));\n if (token_delim_indexes == NULL)\n {\n  free(s_copy);\n  free(tokens);\n  return NULL;\n }\n\n for (int i = 0; i < token_count; i++)\n {\n  token_delim_indexes[i] = -1;\n  for (int j = 0; j < delim_count; j++)\n  {\n   if (!strcmp(tokens[i], delimiters[j]))\n   {\n    token_delim_indexes[i] = j;\n    break;\n   }\n  }\n }\n\n for (int i = 0; i < token_count; i++)\n {\n  for (int j = i + 1; j < token_count; j++)\n  {\n   if (token_delim_indexes[i] > token_delim_indexes[j])\n   {\n    int temp = token_delim_indexes[i];\n    token_delim_indexes[i] = token_delim_indexes[j];\n    token_delim_indexes[j] = temp;\n   }\n  }\n }\n\n free(s_copy);\n free(tokens);\n free(token_delim_indexes);\n\n size_t result_len = 0;\n for (int i = 0; i < token_count; i++)\n {\n  result_len += strlen(delimiters[token_delim_indexes[i]]);\n  if (i < token_count - 1)\n   result_len++;\n }\n result_len++;\n\n char *result = malloc(result_len);\n if (result == NULL)\n  return NULL;\n result[0] = '\\0';\n\n for (int i = 0; i < token_count; i++)\n {\n  strcat_s(result, result_len, delimiters[token_delim_indexes[i]]);\n  if (i < token_count - 1)\n   strcat_s(result, result_len, \" \");\n }\n\n return result;\n}\n",
+  "raw_text": "char *sub_11f9(char *s)\n{\n if (s == NULL || *s == '\\0')\n  return malloc(1);\n\n char *delimiters[] = { \" \", \".\", \",\", \":\", \";\", \"!\", \"?\", \"(\", \")\", \"\\\"\", \"'\" };\n size_t delim_count = sizeof(delimiters) / sizeof(delimiters[0]);\n\n size_t s_len = strlen(s) + 1;\n char *s_copy = malloc(s_len);\n if (s_copy == NULL)\n  return NULL;\n __strcpy_chk(s_copy, s, s_len);\n\n char **tokens = malloc(strlen(s) * sizeof(char *));\n if (tokens == NULL)\n {\n  free(s_copy);\n  return NULL;\n }\n\n char *token = strtok(s_copy, \" \");\n int token_count = 0;\n while (token != NULL)\n {\n  tokens[token_count] = token;\n  token = strtok(NULL, \" \");\n  token_count++;\n }\n\n if (token_count == 0)\n {\n  free(s_copy);\n  free(tokens);\n  return malloc(1);\n }\n\n int *token_delim_indexes = malloc(token_count * sizeof(int));\n if (token_delim_indexes == NULL)\n {\n  free(s_copy);\n  free(tokens);\n  return NULL;\n }\n\n for (int i = 0; i < token_count; i++)\n {\n  token_delim_indexes[i] = -1;\n  for (int j = 0; j < delim_count; j++)\n  {\n   if (!strcmp(tokens[i], delimiters[j]))\n   {\n    token_delim_indexes[i] = j;\n    break;\n   }\n  }\n }\n\n for (int i = 0; i < token_count; i++)\n {\n  for (int j = i + 1; j < token_count; j++)\n  {\n   if (token_delim_indexes[i] > token_delim_indexes[j])\n   {\n    int temp = token_delim_indexes[i];\n    token_delim_indexes[i] = token_delim_indexes[j];\n    token_delim_indexes[j] = temp;\n   }\n  }\n }\n\n free(s_copy);\n free(tokens);\n free(token_delim_indexes);\n\n size_t result_len = 0;\n for (int i = 0; i < token_count; i++)\n {\n  result_len += strlen(delimiters[token_delim_indexes[i]]);\n  if (i < token_count - 1)\n   result_len++;\n }\n result_len++;\n\n char *result = malloc(result_len);\n if (result == NULL)\n  return NULL;\n result[0] = '\\0';\n\n for (int i = 0; i < token_count; i++)\n {\n  strcat_s(result, result_len, delimiters[token_delim_indexes[i]]);\n  if (i < token_count - 1)\n   strcat_s(result, result_len, \" \");\n }\n\n return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_11f9>:\nendbr64\npush   %r15\npush   %r14\npush   %r13\npush   %r12\npush   %rbp\npush   %rbx\nsub    $0x78,%rsp\nmov    %fs:0x28,%rax\nmov    %rax,0x68(%rsp)\nxor    %eax,%eax\ntest   %rdi,%rdi\nje     1228\nmov    %rdi,%rbx\ncmpb   $0x0,(%rdi)\njne    1263\nmov    $0x1,%edi\ncall   1110 <malloc@plt>\nmov    %rax,%r13\ntest   %rax,%rax\nje     123d\nmovb   $0x0,(%rax)\nmov    0x68(%rsp),%rax\nsub    %fs:0x28,%rax\njne    159d\nmov    %r13,%rax\nadd    $0x78,%rsp\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\npop    %r15\nret\nlea    0xd96(%rip),%rax\nmov    %rax,0x10(%rsp)\nlea    0xd8f(%rip),%rax\nmov    %rax,0x18(%rsp)\nlea    0xd87(%rip),%rax\nmov    %rax,0x20(%rsp)\nlea    0xd7f(%rip),%rax\nmov    %rax,0x28(%rsp)\nlea    0xd79(%rip),%rax\nmov    %rax,0x30(%rsp)\nlea    0xd72(%rip),%rax\nmov    %rax,0x38(%rsp)\nlea    0xd6b(%rip),%rax\nmov    %rax,0x40(%rsp)\nlea    0xd63(%rip),%rax\nmov    %rax,0x48(%rsp)\nlea    0xd5d(%rip),%rax\nmov    %rax,0x50(%rsp)\nlea    0xd57(%rip),%rax\nmov    %rax,0x58(%rsp)\ncall   10e0 <strlen@plt>\nlea    0x1(%rax),%rbp\nmov    %rbp,%rdi\ncall   1110 <malloc@plt>\nmov    %rax,0x8(%rsp)\ntest   %rax,%rax\nje     1532\nmov    %rbp,%rdx\nmov    %rbx,%rsi\nmov    %rax,%rdi\ncall   1120 <__strcpy_chk@plt>\nmov    %rbx,%rdi\ncall   10e0 <strlen@plt>\nlea    0x0(,%rax,8),%rdi\ncall   1110 <malloc@plt>\nmov    %rax,(%rsp)\ntest   %rax,%rax\nje     13de\nlea    0xd01(%rip),%rsi\nmov    0x8(%rsp),%rdi\ncall   1130 <strtok@plt>\nmov    %rax,%r12\ntest   %rax,%rax\nje     13f1\nmov    (%rsp),%r13\nmov    $0x0,%ebx\nlea    0xcdb(%rip),%r14\nmov    %ebx,%ebp\nadd    $0x1,%ebx\nmov    %r12,0x0(%r13)\nmov    %r14,%rsi\nmov    $0x0,%edi\ncall   1130 <strtok@plt>\nmov    %rax,%r12\nadd    $0x8,%r13\ntest   %rax,%rax\njne    1357\ntest   %ebx,%ebx\nje     13f1\nmovslq %ebx,%rdi\nshl    $0x2,%rdi\ncall   1110 <malloc@plt>\nmov    %rax,%r15\ntest   %rax,%rax\nje     1422\nmov    $0x0,%r14d\ntest   %ebx,%ebx\njg     144d\nmov    $0x1,%edi\ncall   1110 <malloc@plt>\nmov    %rax,%r13\ntest   %rax,%rax\nje     14d5\nmovb   $0x0,0x0(%r13)\nmov    0x8(%rsp),%rdi\ncall   10d0 <free@plt>\nmov    (%rsp),%rdi\ncall   10d0 <free@plt>\nmov    %r15,%rdi\ncall   10d0 <free@plt>\njmp    123d\nmov    0x8(%rsp),%rdi\ncall   10d0 <free@plt>\nmov    (%rsp),%r13\njmp    123d\nmov    0x8(%rsp),%rdi\ncall   10d0 <free@plt>\nmov    (%rsp),%rdi\ncall   10d0 <free@plt>\nmov    $0x1,%edi\ncall   1110 <malloc@plt>\nmov    %rax,%r13\ntest   %rax,%rax\nje     123d\nmovb   $0x0,(%rax)\njmp    123d\nmov    0x8(%rsp),%rdi\ncall   10d0 <free@plt>\nmov    (%rsp),%rdi\ncall   10d0 <free@plt>\nmov    %r15,%r13\njmp    123d\nmov    %ebx,(%r15,%r14,4)\nadd    $0x1,%r14\nlea    -0x1(%r14),%eax\ncmp    %eax,%ebp\njle    147f\nmovl   $0xffffffff,(%r15,%r14,4)\nff\nmov    (%rsp),%rax\nmov    (%rax,%r14,8),%r13\nmov    $0x0,%ebx\nmov    0x10(%rsp,%rbx,8),%rsi\nmov    %r13,%rdi\ncall   1100 <strcmp@plt>\ntest   %eax,%eax\nje     143d\nadd    $0x1,%rbx\ncmp    $0xa,%rbx\njne    1462\njmp    1441\ntest   %ebp,%ebp\njle    153c\nlea    0x4(%r15),%rsi\nmovslq %ebp,%r9\nmov    $0x0,%r8d\nmov    %rsi,%r10\njmp    14bf\nadd    $0x4,%rax\ncmp    %rdi,%rax\nje     14b2\nmov    -0x4(%rsi),%edx\nmov    (%rax),%ecx\ncmp    %ecx,%edx\njle    1499\nmov    %ecx,-0x4(%rsi)\nmov    %edx,(%rax)\njmp    1499\nadd    $0x1,%r8\nadd    $0x4,%rsi\ncmp    %r9,%r8\nje     153c\ncmp    %r8d,%ebp\njle    14b2\nmov    %ebp,%eax\nsub    %r8d,%eax\nadd    %r8,%rax\nlea    (%r10,%rax,4),%rdi\nmov    %rsi,%rax\njmp    14a2\nmov    0x8(%rsp),%rdi\ncall   10d0 <free@plt>\nmov    (%rsp),%rdi\ncall   10d0 <free@plt>\nmov    %r15,%rdi\ncall   10d0 <free@plt>\nmov    %r12,%r13\njmp    123d\nadd    $0x1,%r12\nlea    -0x1(%r12),%eax\ncmp    %ebp,%eax\njge    13be\nmovslq (%r15,%r12,4),%rax\nmov    0x10(%rsp,%rax,8),%rsi\nmov    %rbx,%rdx\nmov    %r13,%rdi\ncall   10c0 <__strcat_chk@plt>\ncmp    %r12d,%ebp\njle    14f8\nmov    %rbx,%rdx\nmov    %r14,%rsi\nmov    %r13,%rdi\ncall   10c0 <__strcat_chk@plt>\njmp    14f8\nmov    0x8(%rsp),%r13\njmp    123d\nmov    $0x0,%r13d\nmov    $0x0,%ebx\nmovslq (%r15,%r13,4),%rax\nmov    0x10(%rsp,%rax,8),%rdi\ncall   10e0 <strlen@plt>\nadd    %rax,%rbx\ncmp    %r13d,%ebp\nsetg   %al\nmovzbl %al,%eax\nadd    %rax,%rbx\nadd    $0x1,%r13\nlea    -0x1(%r13),%eax\ncmp    %ebp,%eax\njl     1547\nadd    $0x1,%rbx\nmov    %rbx,%rdi\ncall   1110 <malloc@plt>\nmov    %rax,%r13\ntest   %rax,%rax\nje     14d5\nmovb   $0x0,(%rax)\nmov    $0x0,%r12d\nlea    0xa9a(%rip),%r14\njmp    1509\ncall   10f0 <__stack_chk_fail@plt>\n# What is the source code?\n",
+  "input_tokens": 2750,
+  "output_tokens": 835,
+  "latency_s": 9.03,
+  "wall_seconds": 9.025471866014414,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "humaneval:HumanEval_19_sort_numbers",
+  "job_id": "9ac472d96ca966c626406214beca175bd05ee50bcaebed198d789bac8bc0ef15",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796101305,
+ "source_sha256": "24b79652da8b343ce3527af806459bd6d4804bd506c48314f8470982f6e96fa4",
+ "output_sha256": "42b42ff131f097255d9cd139bc4fe37a25b7439bebc6bab3017ecd50ee074a74"
+}

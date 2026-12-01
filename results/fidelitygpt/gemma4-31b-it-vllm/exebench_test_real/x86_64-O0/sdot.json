@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sdot",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 3,
+ "latency_s": 42.65,
+ "input_tokens": 4298,
+ "output_tokens": 1754,
+ "worker_job_id": "974ece4db93a7577c5f8d29e332148048edc84ae2668509a16cba750690c8b8e",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001697",
+ "input_binary_sha256": "177713e51ed1aece441b2234d493c3ab8c2c954fceb0c5561a112bb242f55767",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_dot_product(long length, float *array1, long step1, float *array2, long step2)\n{\n  float sum = 0.0;\n  if (0 < length) {\n    if ((step1 == 1) && (step2 == 1)) {\n      long remainder = length % 5;\n      if (remainder != 0) {\n        for (long i = 0; i < remainder; i++) {\n          sum = sum + array1[i] * array2[i]; //fixed\n        }\n        if (length < 5) {\n          global_result = sum;\n          return; //fixed\n        }\n      }\n      long start_index = remainder + 1;\n      for (long i = start_index; i <= length; i = i + 5) {\n        sum = sum + array1[i - 1] * array2[i - 1] + //fixed\n                       array2[i] * array1[i] + //fixed\n                       array2[i + 1] * array1[i + 1] + //fixed\n                       array2[i + 2] * array1[i + 2] + //fixed\n                       array2[i + 3] * array1[i + 3]; //fixed\n      }\n    }\n    else {\n      long idx2 = 1;\n      long idx1 = 1;\n      if (step1 < 0) {\n        idx1 = (1 - length) * step1 + 1;\n      }\n      if (step2 < 0) {\n        idx2 = (1 - length) * step2 + 1;\n      }\n      for (long i = 1; i <= length; i = i + 1) {\n        sum = sum + array1[idx1 - 1] * array2[idx2 - 1]; //fixed\n        idx1 = step1 + idx1;\n        idx2 = step2 + idx2;\n      }\n    }\n  }\n  global_result = sum; //fixed\n  return; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(long param_1,long param_2,long param_3,long param_4,long param_5)\\n\\n{\\n  DAT_00104010 = 0.0;\\n  if (0 < param_1) {\\n    if ((param_3 == 1) && (param_5 == 1)) {\\n      DAT_00104030 = param_1 % 5;\\n      if (DAT_00104030 != 0) {\\n        for (DAT_00104028 = 0; DAT_00104028 < DAT_00104030; DAT_00104028 = DAT_00104028 + 1) {\\n          DAT_00104010 = DAT_00104010 +\\n                         *(float *)(param_2 + DAT_00104028 * 4) * //Distortion I1\\n                         *(float *)(param_4 + DAT_00104028 * 4); //Distortion I1\\n        }\\n        if (param_1 < 5) {\\n          DAT_0010400c = DAT_00104010;\\n          return; //Distortion I5\\n        }\\n      }\\n      DAT_00104038 = DAT_00104030 + 1;\\n      for (DAT_00104028 = DAT_00104038; DAT_00104028 <= param_1; DAT_00104028 = DAT_00104028 + 5) {\\n        DAT_00104010 = DAT_00104010 +\\n                       *(float *)(param_2 + DAT_00104028 * 4 + -4) * //Distortion I1\\n                       *(float *)(param_4 + DAT_00104028 * 4 + -4) + //Distortion I1\\n                       *(float *)(param_4 + DAT_00104028 * 4) * //Distortion I1\\n                       *(float *)(param_2 + DAT_00104028 * 4) + //Distortion I1\\n                       *(float *)(param_4 + (DAT_00104028 + 1) * 4) * //Distortion I1\\n                       *(float *)(param_2 + (DAT_00104028 + 1) * 4) + //Distortion I1\\n                       *(float *)(param_4 + (DAT_00104028 + 2) * 4) * //Distortion I1\\n                       *(float *)(param_2 + (DAT_00104028 + 2) * 4) + //Distortion I1\\n                       *(float *)(param_4 + (DAT_00104028 + 3) * 4) * //Distortion I1\\n                       *(float *)(param_2 + (DAT_00104028 + 3) * 4); //Distortion I1\\n      }\\n    }\\n    else {\\n      DAT_00104018 = 1;\\n      DAT_00104020 = 1;\\n      if (param_3 < 0) {\\n        DAT_00104020 = (1 - param_1) * param_3 + 1;\\n      }\\n      if (param_5 < 0) {\\n        DAT_00104018 = (1 - param_1) * param_5 + 1;\\n      }\\n      for (DAT_00104028 = 1; DAT_00104028 <= param_1; DAT_00104028 = DAT_00104028 + 1) {\\n        DAT_00104010 = DAT_00104010 +\\n                       *(float *)(param_2 + DAT_00104020 * 4 + -4) * //Distortion I1\\n                       *(float *)(param_4 + DAT_00104018 * 4 + -4); //Distortion I1\\n        DAT_00104020 = param_3 + DAT_00104020;\\n        DAT_00104018 = param_5 + DAT_00104018;\\n      }\\n}\\n}\\nDAT_0010400c = DAT_00104010; //I2\\nreturn; //I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid calculate_dot_product(long length, float *array1, long step1, float *array2, long step2)\\n{\\n  float sum = 0.0;\\n  if (0 < length) {\\n    if ((step1 == 1) && (step2 == 1)) {\\n      long remainder = length % 5;\\n      if (remainder != 0) {\\n        for (long i = 0; i < remainder; i++) {\\n          sum = sum + array1[i] * array2[i]; //fixed\\n        }\\n        if (length < 5) {\\n          global_result = sum;\\n          return; //fixed\\n        }\\n      }\\n      long start_index = remainder + 1;\\n      for (long i = start_index; i <= length; i = i + 5) {\\n        sum = sum + array1[i - 1] * array2[i - 1] + //fixed\\n                       array2[i] * array1[i] + //fixed\\n                       array2[i + 1] * array1[i + 1] + //fixed\\n                       array2[i + 2] * array1[i + 2] + //fixed\\n                       array2[i + 3] * array1[i + 3]; //fixed\\n      }\\n    }\\n    else {\\n      long idx2 = 1;\\n      long idx1 = 1;\\n      if (step1 < 0) {\\n        idx1 = (1 - length) * step1 + 1;\\n      }\\n      if (step2 < 0) {\\n        idx2 = (1 - length) * step2 + 1;\\n      }\\n      for (long i = 1; i <= length; i = i + 1) {\\n        sum = sum + array1[idx1 - 1] * array2[idx2 - 1]; //fixed\\n        idx1 = step1 + idx1;\\n        idx2 = step2 + idx2;\\n      }\\n    }\\n  }\\n  global_result = sum; //fixed\\n  return; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 4298,\n    \"completion_tokens\": 1754,\n    \"calls\": 3\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1,long param_2,long param_3,long param_4,long param_5)\n\n{\n  DAT_00104010 = 0.0;\n  if (0 < param_1) {\n    if ((param_3 == 1) && (param_5 == 1)) {\n      DAT_00104030 = param_1 % 5;\n      if (DAT_00104030 != 0) {\n        for (DAT_00104028 = 0; DAT_00104028 < DAT_00104030; DAT_00104028 = DAT_00104028 + 1) {\n          DAT_00104010 = DAT_00104010 +\n                         *(float *)(param_2 + DAT_00104028 * 4) *\n                         *(float *)(param_4 + DAT_00104028 * 4);\n        }\n        if (param_1 < 5) {\n          DAT_0010400c = DAT_00104010;\n          return;\n        }\n      }\n      DAT_00104038 = DAT_00104030 + 1;\n      for (DAT_00104028 = DAT_00104038; DAT_00104028 <= param_1; DAT_00104028 = DAT_00104028 + 5) {\n        DAT_00104010 = DAT_00104010 +\n                       *(float *)(param_2 + DAT_00104028 * 4 + -4) *\n                       *(float *)(param_4 + DAT_00104028 * 4 + -4) +\n                       *(float *)(param_4 + DAT_00104028 * 4) *\n                       *(float *)(param_2 + DAT_00104028 * 4) +\n                       *(float *)(param_4 + (DAT_00104028 + 1) * 4) *\n                       *(float *)(param_2 + (DAT_00104028 + 1) * 4) +\n                       *(float *)(param_4 + (DAT_00104028 + 2) * 4) *\n                       *(float *)(param_2 + (DAT_00104028 + 2) * 4) +\n                       *(float *)(param_4 + (DAT_00104028 + 3) * 4) *\n                       *(float *)(param_2 + (DAT_00104028 + 3) * 4);\n      }\n    }\n    else {\n      DAT_00104018 = 1;\n      DAT_00104020 = 1;\n      if (param_3 < 0) {\n        DAT_00104020 = (1 - param_1) * param_3 + 1;\n      }\n      if (param_5 < 0) {\n        DAT_00104018 = (1 - param_1) * param_5 + 1;\n      }\n      for (DAT_00104028 = 1; DAT_00104028 <= param_1; DAT_00104028 = DAT_00104028 + 1) {\n        DAT_00104010 = DAT_00104010 +\n                       *(float *)(param_2 + DAT_00104020 * 4 + -4) *\n                       *(float *)(param_4 + DAT_00104018 * 4 + -4);\n        DAT_00104020 = param_3 + DAT_00104020;\n        DAT_00104018 = param_5 + DAT_00104018;\n      }\n    }\n  }\n  DAT_0010400c = DAT_00104010;\n  return;\n}\n\n",
+  "input_tokens": 4298,
+  "output_tokens": 1754,
+  "latency_s": 42.65,
+  "wall_seconds": 42.654575750999356,
+  "llm_calls": 3,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 42.65,
+   "fidelity_llm_calls": 3
+  },
+  "source_key": "test_real:ex001697",
+  "job_id": "974ece4db93a7577c5f8d29e332148048edc84ae2668509a16cba750690c8b8e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795614858,
+ "source_sha256": "ded70bf3fa206a3a3331d2da0ab1806859440ee6b891662074cc345597a98cd9",
+ "output_sha256": "ae4524d16bbc617921809cf1cc39200e3129665e179a1ffd61004a82d273de05"
+}

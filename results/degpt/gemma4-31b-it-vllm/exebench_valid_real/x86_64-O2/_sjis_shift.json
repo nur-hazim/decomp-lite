@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "_sjis_shift",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 10.54,
+ "input_tokens": 1045,
+ "output_tokens": 471,
+ "worker_job_id": "e0ed9113b31b83a3d7c057fad89a50762202811d81e6951bdec2bd40af614d64",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000544",
+ "input_binary_sha256": "55950529873693434e2ffcc8c5eafad8badc67b6b1699dedadcd58aa1c8b3033",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void update_values(uint *target_val, int *counter_val)\n{\n  // Extract the least significant byte of the second parameter\n  byte low_byte = (byte)*counter_val;\n  \n  // Determine decrement value for param_2 based on threshold 0x9f\n  int decrement_amount = (low_byte < 0x9f) ? (0x1f - ((int)(char)low_byte >> 31)) : 0x7e;\n\n  // Perform complex arithmetic on param_1 involving masking and conditional offsets\n  *target_val = ((*target_val & 0xff) - ((-(uint)((byte)*target_val < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(low_byte < 0x9f);\n  \n  // Update param_2 by subtracting the calculated decrement value\n  *counter_val = *counter_val - decrement_amount;\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_00101160(uint *param_1,int *param_2)\\n\\n{\\n  int iVar1;\\n  byte bVar2;\\n  \\n  iVar1 = 0x7e;\\n  bVar2 = (byte)*param_2;\\n  if (bVar2 < 0x9f) {\\n    iVar1 = 0x1f - ((int)(char)bVar2 >> 0x1f);\\n  }\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 -\\n             (uint)(bVar2 < 0x9f);\\n  *param_2 = *param_2 - iVar1;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_00101160(uint *param_1,int *param_2)\\n\\n{\\n  int iVar1;\\n  byte bVar2;\\n  \\n  iVar1 = 0x7e;\\n  bVar2 = (byte)*param_2;\\n  if (bVar2 < 0x9f) {\\n    iVar1 = 0x1f - ((int)(char)bVar2 >> 0x1f);\\n  }\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 -\\n             (uint)(bVar2 < 0x9f);\\n  *param_2 = *param_2 - iVar1;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_00101160(uint *param_1, int *param_2)\\n{\\n  byte bVar2 = (byte)*param_2;\\n  int iVar1 = (bVar2 < 0x9f) ? (0x1f - ((int)(char)bVar2 >> 31)) : 0x7e;\\n\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(bVar2 < 0x9f);\\n  *param_2 = *param_2 - iVar1;\\n}\",\n      \"advisor_response\": \"void FUN_00101160(uint *param_1, int *param_2)\\n{\\n  byte bVar2 = (byte)*param_2;\\n  int iVar1 = (bVar2 < 0x9f) ? (0x1f - ((int)(char)bVar2 >> 31)) : 0x7e;\\n\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(bVar2 < 0x9f);\\n  *param_2 = *param_2 - iVar1;\\n}\",\n      \"operator\": \"void FUN_00101160(uint *param_1, int *param_2)\\n{\\n  byte bVar2 = (byte)*param_2;\\n  int iVar1 = (bVar2 < 0x9f) ? (0x1f - ((int)(char)bVar2 >> 31)) : 0x7e;\\n\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(bVar2 < 0x9f);\\n  *param_2 = *param_2 - iVar1;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_00101160(uint *param_1, int *param_2)\\n{\\n  byte bVar2 = (byte)*param_2;\\n  int iVar1 = (bVar2 < 0x9f) ? (0x1f - ((int)(char)bVar2 >> 31)) : 0x7e;\\n\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(bVar2 < 0x9f);\\n  *param_2 = *param_2 - iVar1;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_00101160(uint *param_1, int *param_2)\\n{\\n  byte bVar2 = (byte)*param_2;\\n  int iVar1 = (bVar2 < 0x9f) ? (0x1f - ((int)(char)bVar2 >> 31)) : 0x7e;\\n\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(bVar2 < 0x9f);\\n  *param_2 = *param_2 - iVar1;\\n}\",\n      \"advisor\": \"\\nvoid FUN_00101160(uint *param_1, int *param_2)\\n{\\n  // Extract the least significant byte of the second parameter\\n  byte bVar2 = (byte)*param_2;\\n  \\n  // Determine decrement value for param_2 based on threshold 0x9f\\n  int iVar1 = (bVar2 < 0x9f) ? (0x1f - ((int)(char)bVar2 >> 31)) : 0x7e;\\n\\n  // Perform complex arithmetic on param_1 involving masking and conditional offsets\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(bVar2 < 0x9f);\\n  \\n  // Update param_2 by subtracting the calculated decrement value\\n  *param_2 = *param_2 - iVar1;\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_00101160(uint *param_1, int *param_2)\\n{\\n  // Extract the least significant byte of the second parameter\\n  byte bVar2 = (byte)*param_2;\\n  \\n  // Determine decrement value for param_2 based on threshold 0x9f\\n  int iVar1 = (bVar2 < 0x9f) ? (0x1f - ((int)(char)bVar2 >> 31)) : 0x7e;\\n\\n  // Perform complex arithmetic on param_1 involving masking and conditional offsets\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(bVar2 < 0x9f);\\n  \\n  // Update param_2 by subtracting the calculated decrement value\\n  *param_2 = *param_2 - iVar1;\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_00101160(uint *param_1, int *param_2)\\n{\\n  // Extract the least significant byte of the second parameter\\n  byte bVar2 = (byte)*param_2;\\n  \\n  // Determine decrement value for param_2 based on threshold 0x9f\\n  int iVar1 = (bVar2 < 0x9f) ? (0x1f - ((int)(char)bVar2 >> 31)) : 0x7e;\\n\\n  // Perform complex arithmetic on param_1 involving masking and conditional offsets\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(bVar2 < 0x9f);\\n  \\n  // Update param_2 by subtracting the calculated decrement value\\n  *param_2 = *param_2 - iVar1;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_00101160(uint *param_1, int *param_2)\\n{\\n  // Extract the least significant byte of the second parameter\\n  byte bVar2 = (byte)*param_2;\\n  \\n  // Determine decrement value for param_2 based on threshold 0x9f\\n  int iVar1 = (bVar2 < 0x9f) ? (0x1f - ((int)(char)bVar2 >> 31)) : 0x7e;\\n\\n  // Perform complex arithmetic on param_1 involving masking and conditional offsets\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(bVar2 < 0x9f);\\n  \\n  // Update param_2 by subtracting the calculated decrement value\\n  *param_2 = *param_2 - iVar1;\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_00101160(uint *param_1, int *param_2)\\n{\\n  // Extract the least significant byte of the second parameter\\n  byte bVar2 = (byte)*param_2;\\n  \\n  // Determine decrement value for param_2 based on threshold 0x9f\\n  int iVar1 = (bVar2 < 0x9f) ? (0x1f - ((int)(char)bVar2 >> 31)) : 0x7e;\\n\\n  // Perform complex arithmetic on param_1 involving masking and conditional offsets\\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(bVar2 < 0x9f);\\n  \\n  // Update param_2 by subtracting the calculated decrement value\\n  *param_2 = *param_2 - iVar1;\\n}\\n\",\n      \"advisor\": \"\\nvoid update_values(uint *target_val, int *counter_val)\\n{\\n  // Extract the least significant byte of the second parameter\\n  byte low_byte = (byte)*counter_val;\\n  \\n  // Determine decrement value for param_2 based on threshold 0x9f\\n  int decrement_amount = (low_byte < 0x9f) ? (0x1f - ((int)(char)low_byte >> 31)) : 0x7e;\\n\\n  // Perform complex arithmetic on param_1 involving masking and conditional offsets\\n  *target_val = ((*target_val & 0xff) - ((-(uint)((byte)*target_val < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(low_byte < 0x9f);\\n  \\n  // Update param_2 by subtracting the calculated decrement value\\n  *counter_val = *counter_val - decrement_amount;\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_00101160\\\": \\\"update_values\\\", \\\"param_1\\\": \\\"target_val\\\", \\\"param_2\\\": \\\"counter_val\\\", \\\"bVar2\\\": \\\"low_byte\\\", \\\"iVar1\\\": \\\"decrement_amount\\\"}\",\n      \"operator\": \"\\nvoid update_values(uint *target_val, int *counter_val)\\n{\\n  // Extract the least significant byte of the second parameter\\n  byte low_byte = (byte)*counter_val;\\n  \\n  // Determine decrement value for param_2 based on threshold 0x9f\\n  int decrement_amount = (low_byte < 0x9f) ? (0x1f - ((int)(char)low_byte >> 31)) : 0x7e;\\n\\n  // Perform complex arithmetic on param_1 involving masking and conditional offsets\\n  *target_val = ((*target_val & 0xff) - ((-(uint)((byte)*target_val < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(low_byte < 0x9f);\\n  \\n  // Update param_2 by subtracting the calculated decrement value\\n  *counter_val = *counter_val - decrement_amount;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid update_values(uint *target_val, int *counter_val)\\n{\\n  // Extract the least significant byte of the second parameter\\n  byte low_byte = (byte)*counter_val;\\n  \\n  // Determine decrement value for param_2 based on threshold 0x9f\\n  int decrement_amount = (low_byte < 0x9f) ? (0x1f - ((int)(char)low_byte >> 31)) : 0x7e;\\n\\n  // Perform complex arithmetic on param_1 involving masking and conditional offsets\\n  *target_val = ((*target_val & 0xff) - ((-(uint)((byte)*target_val < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(low_byte < 0x9f);\\n  \\n  // Update param_2 by subtracting the calculated decrement value\\n  *counter_val = *counter_val - decrement_amount;\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid update_values(uint *target_val, int *counter_val)\\n{\\n  // Extract the least significant byte of the second parameter\\n  byte low_byte = (byte)*counter_val;\\n  \\n  // Determine decrement value for param_2 based on threshold 0x9f\\n  int decrement_amount = (low_byte < 0x9f) ? (0x1f - ((int)(char)low_byte >> 31)) : 0x7e;\\n\\n  // Perform complex arithmetic on param_1 involving masking and conditional offsets\\n  *target_val = ((*target_val & 0xff) - ((-(uint)((byte)*target_val < 0xa0) & 0xffffffc0) + 0xb0)) * 2 - (uint)(low_byte < 0x9f);\\n  \\n  // Update param_2 by subtracting the calculated decrement value\\n  *counter_val = *counter_val - decrement_amount;\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_00101160(uint *param_1,int *param_2)\n\n{\n  int iVar1;\n  byte bVar2;\n  \n  iVar1 = 0x7e;\n  bVar2 = (byte)*param_2;\n  if (bVar2 < 0x9f) {\n    iVar1 = 0x1f - ((int)(char)bVar2 >> 0x1f);\n  }\n  *param_1 = ((*param_1 & 0xff) - ((-(uint)((byte)*param_1 < 0xa0) & 0xffffffc0) + 0xb0)) * 2 -\n             (uint)(bVar2 < 0x9f);\n  *param_2 = *param_2 - iVar1;\n  return;\n}\n\n",
+  "input_tokens": 1045,
+  "output_tokens": 471,
+  "latency_s": 10.54,
+  "wall_seconds": 10.543156331001228,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 10.54,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000544",
+  "job_id": "e0ed9113b31b83a3d7c057fad89a50762202811d81e6951bdec2bd40af614d64",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795619078,
+ "source_sha256": "b7d8d26543c36c19c18d46634248f0f78c5e06fe690d3bd63f973a0322eaf009",
+ "output_sha256": "097c31f69ede96d7e168d751ffd2192f71b1d0ace246b6a22acca149e4d69073"
+}

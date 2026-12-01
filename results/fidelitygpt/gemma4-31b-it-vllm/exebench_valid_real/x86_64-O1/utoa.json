@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utoa",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 44.28,
+ "input_tokens": 6676,
+ "output_tokens": 1800,
+ "worker_job_id": "6b0da4fa8b1e0fa611829a6fb9a5ac075acf678c35eea204c106e25db9b6150f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000562",
+ "input_binary_sha256": "0d7fb89952d4131dff49b3a0a98fc28d41421b4bd0247a7b357e839787fcd822",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int format_number(char *output_buf, unsigned long value, int base, undefined4 param_3, undefined8 param_4, undefined8 *param_5)\n{\n  char buffer[11];\n  long stack_canary;\n  char *ptr;\n  int length;\n  unsigned long divisor;\n  char *lookup_table;\n  \n  stack_canary = __stack_chk_guard;\n  \n  // I2: Restore string literals from hex constants\n  char lower_hex[] = \"0123456789abcdef\";\n  char upper_hex[] = \"0123456789ABCDEF\";\n\n  switch(base) {\n    case 0x58: // 'X'\n      lookup_table = upper_hex;\n      divisor = 16;\n      break;\n    case 100: // 'd'\n    case 0x69: // 'i'\n    case 0x75: // 'u'\n      divisor = 10;\n      break;\n    case 0x6f: // 'o'\n      divisor = 8;\n      break;\n    case 0x78: // 'x'\n      lookup_table = lower_hex;\n      divisor = 16;\n      break;\n    default:\n      length = -1;\n      goto STACK_CHECK;\n  }\n\n  // I4: Remove redundant variables and simplify loop logic\n  ptr = buffer + 2;\n  do {\n    if (divisor == 10) {\n      *ptr = (value % 10) + '0';\n    }\n    else if (divisor == 16) {\n      // I1: Correct non-inertial dereferencing to array access\n      *ptr = lookup_table[value & 0xf];\n    }\n    else {\n      *ptr = (value & 7) + '0';\n    }\n    ptr++;\n    value /= divisor;\n  } while (divisor <= value);\n\n  // I3: Reconstruct control flow for string copying\n  char *dest = output_buf;\n  char *src = buffer + 2; // Start from the first digit written\n  \n  // The original logic suggests a reverse fill or specific offset; \n  // simplifying to a standard string copy based on the pointer movement\n  while (src < ptr) {\n    *dest++ = *src++;\n  }\n  *dest = '\\0';\n  length = (int)(dest - output_buf);\n\nSTACK_CHECK:\n  // I1: Fix stack canary check\n  if (stack_canary != __stack_chk_guard) {\n    __stack_chk_fail();\n  }\n  return length;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_0010114e(char *param_1,ulong param_2,undefined4 param_3,undefined8 param_4,\\n                undefined8 param_5,undefined8 *param_6)\\n\\n{\\n  char cVar1; //I4\\n  int iVar2; //I4\\n  char *pcVar3; //I4\\n  char *pcVar4; //I4\\n  uint uVar5; //I4\\n  uint uVar6; //I4\\n  ulong uVar7; //I4\\n  char *pcVar8; //I4\\n  long in_FS_OFFSET;\\n  undefined8 local_d8;\\n  undefined8 local_d0;\\n  undefined1 local_c8;\\n  undefined8 local_b8;\\n  undefined8 local_b0;\\n  undefined1 local_a8;\\n  char local_1b [11];\\n  long local_10; //I4\\n  \\n  param_2 = param_2 & 0xffffffff;\\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  local_d8 = 0x3736353433323130; //I2\\n  local_d0 = 0x6665646362613938; //I2\\n  local_c8 = 0;\\n  local_b8 = 0x3736353433323130; //I2\\n  local_b0 = 0x4645444342413938; //I2\\n  local_a8 = 0;\\n  switch(param_3) {\\n  case 0x58:\\n    param_6 = &local_b8;\\n    uVar7 = 0x10;\\n    break;\\n  default:\\n    iVar2 = -1;\\n    goto LAB_001012a3;\\n  case 100:\\n  case 0x69:\\n  case 0x75:\\n    uVar7 = 10;\\n    break;\\n  case 0x6f:\\n    uVar7 = 8;\\n    break;\\n  case 0x78:\\n    uVar7 = 0x10;\\n    param_6 = &local_d8;\\n  }\\n  pcVar8 = local_1b + 2;\\n  do {\\n    pcVar3 = pcVar8; //Distortion type I4\\n    uVar6 = (uint)uVar7; //Distortion type I4\\n    uVar5 = (uint)param_2; //Distortion type I4\\n    if (uVar6 == 10) {\\n      cVar1 = (byte)param_2 + (char)(param_2 / 10) * -10 + '0'; //Distortion type I4\\n    }\\n    else if (uVar6 == 0x10) {\\n      cVar1 = *(char *)((long)param_6 + (ulong)(uVar5 & 0xf)); //Distortion type I1\\n    }\\n    else {\\n      cVar1 = ((byte)param_2 & 7) + 0x30; //Distortion type I4\\n    }\\n    pcVar8 = pcVar3 + -1;\\n    *pcVar3 = cVar1;\\n    param_2 = param_2 / uVar7;\\n  } while (uVar6 <= uVar5);\\n  pcVar4 = param_1;\\n  if (pcVar3 < local_1b + 3) {\\n    do {\\n      *pcVar4 = *pcVar3;\\n      pcVar3 = pcVar3 + 1;\\n      pcVar4 = pcVar4 + 1;\\n    } while (pcVar3 != local_1b + 3);\\n    pcVar4 = param_1 + (long)(local_1b + (2 - (long)pcVar8));\\n  }\\n  *pcVar4 = '\\\\0';\\n  iVar2 = (int)pcVar4 - (int)param_1; //Distortion type I4\\nLAB_001012a3:\\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //Distortion type I1\\n    return iVar2;\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail();\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nint format_number(char *output_buf, unsigned long value, int base, undefined4 param_3, undefined8 param_4, undefined8 *param_5)\\n{\\n  char buffer[11];\\n  long stack_canary;\\n  char *ptr;\\n  int length;\\n  unsigned long divisor;\\n  char *lookup_table;\\n  \\n  stack_canary = __stack_chk_guard;\\n  \\n  // I2: Restore string literals from hex constants\\n  char lower_hex[] = \\\"0123456789abcdef\\\";\\n  char upper_hex[] = \\\"0123456789ABCDEF\\\";\\n\\n  switch(base) {\\n    case 0x58: // 'X'\\n      lookup_table = upper_hex;\\n      divisor = 16;\\n      break;\\n    case 100: // 'd'\\n    case 0x69: // 'i'\\n    case 0x75: // 'u'\\n      divisor = 10;\\n      break;\\n    case 0x6f: // 'o'\\n      divisor = 8;\\n      break;\\n    case 0x78: // 'x'\\n      lookup_table = lower_hex;\\n      divisor = 16;\\n      break;\\n    default:\\n      length = -1;\\n      goto STACK_CHECK;\\n  }\\n\\n  // I4: Remove redundant variables and simplify loop logic\\n  ptr = buffer + 2;\\n  do {\\n    if (divisor == 10) {\\n      *ptr = (value % 10) + '0';\\n    }\\n    else if (divisor == 16) {\\n      // I1: Correct non-inertial dereferencing to array access\\n      *ptr = lookup_table[value & 0xf];\\n    }\\n    else {\\n      *ptr = (value & 7) + '0';\\n    }\\n    ptr++;\\n    value /= divisor;\\n  } while (divisor <= value);\\n\\n  // I3: Reconstruct control flow for string copying\\n  char *dest = output_buf;\\n  char *src = buffer + 2; // Start from the first digit written\\n  \\n  // The original logic suggests a reverse fill or specific offset; \\n  // simplifying to a standard string copy based on the pointer movement\\n  while (src < ptr) {\\n    *dest++ = *src++;\\n  }\\n  *dest = '\\\\0';\\n  length = (int)(dest - output_buf);\\n\\nSTACK_CHECK:\\n  // I1: Fix stack canary check\\n  if (stack_canary != __stack_chk_guard) {\\n    __stack_chk_fail();\\n  }\\n  return length;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6676,\n    \"completion_tokens\": 1800,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_0010114e(char *param_1,ulong param_2,undefined4 param_3,undefined8 param_4,\n                undefined8 param_5,undefined8 *param_6)\n\n{\n  char cVar1;\n  int iVar2;\n  char *pcVar3;\n  char *pcVar4;\n  uint uVar5;\n  uint uVar6;\n  ulong uVar7;\n  char *pcVar8;\n  long in_FS_OFFSET;\n  undefined8 local_d8;\n  undefined8 local_d0;\n  undefined1 local_c8;\n  undefined8 local_b8;\n  undefined8 local_b0;\n  undefined1 local_a8;\n  char local_1b [11];\n  long local_10;\n  \n  param_2 = param_2 & 0xffffffff;\n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  local_d8 = 0x3736353433323130;\n  local_d0 = 0x6665646362613938;\n  local_c8 = 0;\n  local_b8 = 0x3736353433323130;\n  local_b0 = 0x4645444342413938;\n  local_a8 = 0;\n  switch(param_3) {\n  case 0x58:\n    param_6 = &local_b8;\n    uVar7 = 0x10;\n    break;\n  default:\n    iVar2 = -1;\n    goto LAB_001012a3;\n  case 100:\n  case 0x69:\n  case 0x75:\n    uVar7 = 10;\n    break;\n  case 0x6f:\n    uVar7 = 8;\n    break;\n  case 0x78:\n    uVar7 = 0x10;\n    param_6 = &local_d8;\n  }\n  pcVar8 = local_1b + 2;\n  do {\n    pcVar3 = pcVar8;\n    uVar6 = (uint)uVar7;\n    uVar5 = (uint)param_2;\n    if (uVar6 == 10) {\n      cVar1 = (byte)param_2 + (char)(param_2 / 10) * -10 + '0';\n    }\n    else if (uVar6 == 0x10) {\n      cVar1 = *(char *)((long)param_6 + (ulong)(uVar5 & 0xf));\n    }\n    else {\n      cVar1 = ((byte)param_2 & 7) + 0x30;\n    }\n    pcVar8 = pcVar3 + -1;\n    *pcVar3 = cVar1;\n    param_2 = param_2 / uVar7;\n  } while (uVar6 <= uVar5);\n  pcVar4 = param_1;\n  if (pcVar3 < local_1b + 3) {\n    do {\n      *pcVar4 = *pcVar3;\n      pcVar3 = pcVar3 + 1;\n      pcVar4 = pcVar4 + 1;\n    } while (pcVar3 != local_1b + 3);\n    pcVar4 = param_1 + (long)(local_1b + (2 - (long)pcVar8));\n  }\n  *pcVar4 = '\\0';\n  iVar2 = (int)pcVar4 - (int)param_1;\nLAB_001012a3:\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return iVar2;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 6676,
+  "output_tokens": 1800,
+  "latency_s": 44.28,
+  "wall_seconds": 44.28449715399984,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 44.28,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000562",
+  "job_id": "6b0da4fa8b1e0fa611829a6fb9a5ac075acf678c35eea204c106e25db9b6150f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795631650,
+ "source_sha256": "f496d586a64ddc563c469330ff95cab5ea7ff7775912df0abba4fb663387e6cd",
+ "output_sha256": "a34888be257e65b031bca2d5b5c9249807cf79f1db5d67d521194950e96c118b"
+}

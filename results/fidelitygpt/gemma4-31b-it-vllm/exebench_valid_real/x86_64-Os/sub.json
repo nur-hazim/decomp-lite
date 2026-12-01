@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sub",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 37.46,
+ "input_tokens": 6925,
+ "output_tokens": 1573,
+ "worker_job_id": "4791745a5a55c4ffd595d3a54e2fb06816d6507f57fa87bad4b3a99835a07819",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000471",
+ "input_binary_sha256": "6f5c23419cfa14e0b25dd9de274601b36cfc3834ea63eca294ca2c89feb034f4",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "ulong encrypt_string(char *str, uint key, int salt, int length)\n{\n  long index = 0;\n  uint is_uppercase = key >> 0x1f & key;\n  ulong result = (long)salt / 10 & 0xffffffff;\n\n  while (index < length) {\n    char current_char = str[index]; //fixed I1\n    int char_val = (int)current_char;\n\n    if ((byte)(current_char + 0xbfU) < 0x1a) {\n      int offset = (int)((int)key % 0x1a - 0x27 + char_val) % 0x1a;\n      uint case_bit = -(uint)(((int)offset - 0x41U & 1) == 0);\n      \n      uint base_char = (is_uppercase == 0) ? ((case_bit & 0xffffffe0) + 'a') : ((case_bit & 0x20) + 'A'); //fixed I2\n      \n      result = (ulong)base_char;\n      str[index] = (char)offset + (char)base_char; //fixed I1\n    }\n    else if ((byte)(current_char + 0x9fU) < 0x1a) {\n      int offset = (int)((int)key % 0x1a - 0x47 + char_val) % 0x1a;\n      uint case_bit = (int)offset - 0x41U & 1;\n      byte sign_bit = -(case_bit == 0);\n      \n      char base_char = (is_uppercase == 0) ? ((sign_bit & 0x20) + 'A') : ((sign_bit & 0xe0) + 'a'); //fixed I2\n      \n      str[index] = (char)offset + base_char; //fixed I1\n    }\n    else {\n      int digit_val = char_val - 0x30U;\n      result = (ulong)digit_val;\n      if ((byte)digit_val < 10) {\n        int modified_digit = salt % 10 - 0x26 + char_val; //fixed I2\n        result = (long)modified_digit / 10 & 0xffffffff;\n        str[index] = (char)(modified_digit % 10) + '0'; //fixed I1\n      }\n    }\n    index++;\n  } //fixed I3\n  return result; //fixed I5\n} //fixed I4, I6\n",
+  "raw_text": "{\n  \"detected\": \"ulong FUN_001010f9(long param_1,uint param_2,int param_3,int param_4)\\n\\n{\\n  long lVar1; //I4\\n  byte bVar2; //I4\\n  uint uVar3; //I4\\n  ulong uVar4; //I4\\n  int iVar5; //I4\\n  char cVar6; //I4\\n  long lVar7;\\n  uint uVar8;\\n  \\n  uVar8 = param_2 >> 0x1f & param_2;\\n  lVar7 = 0;\\n  uVar4 = (long)param_3 / 10 & 0xffffffff; //I4\\n  do {\\n    if (param_4 <= (int)lVar7) {\\n      return uVar4;\\n    }\\n    cVar6 = *(char *)(param_1 + lVar7); //I1\\n    iVar5 = (int)cVar6;\\n    if ((byte)(cVar6 + 0xbfU) < 0x1a) {\\n      lVar1 = (long)((int)param_2 % 0x1a + -0x27 + iVar5) % 0x1a;\\n      uVar3 = -(uint)(((int)lVar1 - 0x41U & 1) == 0);\\n      if (uVar8 == 0) {\\n        uVar3 = (uVar3 & 0xffffffe0) + 0x61; //I2\\n      }\\n      else {\\n        uVar3 = (uVar3 & 0x20) + 0x41; //I2\\n      }\\n      uVar4 = (ulong)uVar3;\\n      cVar6 = (char)lVar1 + (char)uVar3;\\nLAB_001011ba:\\n      *(char *)(param_1 + lVar7) = cVar6; //I1\\n    }\\n    else {\\n      if ((byte)(cVar6 + 0x9fU) < 0x1a) {\\n        lVar1 = (long)((int)param_2 % 0x1a + -0x47 + iVar5) % 0x1a;\\n        uVar3 = (int)lVar1 - 0x41U & 1;\\n        uVar4 = (ulong)uVar3; //I4\\n        bVar2 = -(uVar3 == 0);\\n        if (uVar8 == 0) {\\n          cVar6 = (bVar2 & 0x20) + 0x41; //I2\\n        }\\n        else {\\n          cVar6 = (bVar2 & 0xe0) + 0x61; //I2\\n        }\\n        cVar6 = (char)lVar1 + cVar6;\\n        goto LAB_001011ba; //I3\\n      }\\n      uVar4 = (ulong)(iVar5 - 0x30U); //I4\\n      if ((byte)(iVar5 - 0x30U) < 10) {\\n        iVar5 = param_3 % 10 + -0x26 + iVar5; //I2\\n        uVar4 = (long)iVar5 / 10 & 0xffffffff; //I4\\n        cVar6 = (char)(iVar5 % 10) + '0';\\n        goto LAB_001011ba; //I3\\n      }\\n    }\\n    lVar7 = lVar7 + 1;\\n  } while( true ); //I3\\n}\",\n  \"output\": \"Output:\\n\\nulong encrypt_string(char *str, uint key, int salt, int length)\\n{\\n  long index = 0;\\n  uint is_uppercase = key >> 0x1f & key;\\n  ulong result = (long)salt / 10 & 0xffffffff;\\n\\n  while (index < length) {\\n    char current_char = str[index]; //fixed I1\\n    int char_val = (int)current_char;\\n\\n    if ((byte)(current_char + 0xbfU) < 0x1a) {\\n      int offset = (int)((int)key % 0x1a - 0x27 + char_val) % 0x1a;\\n      uint case_bit = -(uint)(((int)offset - 0x41U & 1) == 0);\\n      \\n      uint base_char = (is_uppercase == 0) ? ((case_bit & 0xffffffe0) + 'a') : ((case_bit & 0x20) + 'A'); //fixed I2\\n      \\n      result = (ulong)base_char;\\n      str[index] = (char)offset + (char)base_char; //fixed I1\\n    }\\n    else if ((byte)(current_char + 0x9fU) < 0x1a) {\\n      int offset = (int)((int)key % 0x1a - 0x47 + char_val) % 0x1a;\\n      uint case_bit = (int)offset - 0x41U & 1;\\n      byte sign_bit = -(case_bit == 0);\\n      \\n      char base_char = (is_uppercase == 0) ? ((sign_bit & 0x20) + 'A') : ((sign_bit & 0xe0) + 'a'); //fixed I2\\n      \\n      str[index] = (char)offset + base_char; //fixed I1\\n    }\\n    else {\\n      int digit_val = char_val - 0x30U;\\n      result = (ulong)digit_val;\\n      if ((byte)digit_val < 10) {\\n        int modified_digit = salt % 10 - 0x26 + char_val; //fixed I2\\n        result = (long)modified_digit / 10 & 0xffffffff;\\n        str[index] = (char)(modified_digit % 10) + '0'; //fixed I1\\n      }\\n    }\\n    index++;\\n  } //fixed I3\\n  return result; //fixed I5\\n} //fixed I4, I6\",\n  \"usage\": {\n    \"prompt_tokens\": 6925,\n    \"completion_tokens\": 1573,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nulong FUN_001010f9(long param_1,uint param_2,int param_3,int param_4)\n\n{\n  long lVar1;\n  byte bVar2;\n  uint uVar3;\n  ulong uVar4;\n  int iVar5;\n  char cVar6;\n  long lVar7;\n  uint uVar8;\n  \n  uVar8 = param_2 >> 0x1f & param_2;\n  lVar7 = 0;\n  uVar4 = (long)param_3 / 10 & 0xffffffff;\n  do {\n    if (param_4 <= (int)lVar7) {\n      return uVar4;\n    }\n    cVar6 = *(char *)(param_1 + lVar7);\n    iVar5 = (int)cVar6;\n    if ((byte)(cVar6 + 0xbfU) < 0x1a) {\n      lVar1 = (long)((int)param_2 % 0x1a + -0x27 + iVar5) % 0x1a;\n      uVar3 = -(uint)(((int)lVar1 - 0x41U & 1) == 0);\n      if (uVar8 == 0) {\n        uVar3 = (uVar3 & 0xffffffe0) + 0x61;\n      }\n      else {\n        uVar3 = (uVar3 & 0x20) + 0x41;\n      }\n      uVar4 = (ulong)uVar3;\n      cVar6 = (char)lVar1 + (char)uVar3;\nLAB_001011ba:\n      *(char *)(param_1 + lVar7) = cVar6;\n    }\n    else {\n      if ((byte)(cVar6 + 0x9fU) < 0x1a) {\n        lVar1 = (long)((int)param_2 % 0x1a + -0x47 + iVar5) % 0x1a;\n        uVar3 = (int)lVar1 - 0x41U & 1;\n        uVar4 = (ulong)uVar3;\n        bVar2 = -(uVar3 == 0);\n        if (uVar8 == 0) {\n          cVar6 = (bVar2 & 0x20) + 0x41;\n        }\n        else {\n          cVar6 = (bVar2 & 0xe0) + 0x61;\n        }\n        cVar6 = (char)lVar1 + cVar6;\n        goto LAB_001011ba;\n      }\n      uVar4 = (ulong)(iVar5 - 0x30U);\n      if ((byte)(iVar5 - 0x30U) < 10) {\n        iVar5 = param_3 % 10 + -0x26 + iVar5;\n        uVar4 = (long)iVar5 / 10 & 0xffffffff;\n        cVar6 = (char)(iVar5 % 10) + '0';\n        goto LAB_001011ba;\n      }\n    }\n    lVar7 = lVar7 + 1;\n  } while( true );\n}\n\n",
+  "input_tokens": 6925,
+  "output_tokens": 1573,
+  "latency_s": 37.46,
+  "wall_seconds": 37.46293195799808,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 37.46,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000471",
+  "job_id": "4791745a5a55c4ffd595d3a54e2fb06816d6507f57fa87bad4b3a99835a07819",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630671,
+ "source_sha256": "f6db616551f363010ab23ea56bf4593f192496628baaa20636efcf12b1f8062d",
+ "output_sha256": "ef363db864e612fe51eaf2feefaeb423e540ffc7edb9dc0965683c497a22da7f"
+}

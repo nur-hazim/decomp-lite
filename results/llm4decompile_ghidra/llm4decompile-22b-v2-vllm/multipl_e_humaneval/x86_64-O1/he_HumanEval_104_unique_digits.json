@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_104_unique_digits",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.99,
+ "input_tokens": 944,
+ "output_tokens": 479,
+ "worker_job_id": "011582b6fa26438516a4d5a539c328467228206aff3677f7fd60cb6e495caf6a",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_104_unique_digits",
+ "input_binary_sha256": "d3b998a0d4e1d6c41c2b92a96291176b6c7e0072c8434f40df9410a7c86240e1",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct IDS\nget_ids(uint64_t *arr, uint64_t arr_len)\n{\n  struct IDS res = { .ids = NULL, .len = 0 };\n  uint64_t *tmp = NULL, tmp_len = 0;\n  uint64_t i, j;\n\n  if (arr_len == 0) {\n    return res;\n  }\n\n  tmp = malloc(arr_len * sizeof(uint64_t));\n  if (tmp == NULL) {\n    return res;\n  }\n\n  for (i = 0; i < arr_len; i++) {\n    uint64_t n = arr[i];\n    uint64_t m = n;\n\n    if (n == 0) {\n      continue;\n    }\n\n    while (n > 0) {\n      if (n % 10 == 0) {\n        goto next;\n      }\n      n /= 10;\n    }\n\n    tmp[tmp_len++] = m;\n\n  next:\n    continue;\n  }\n\n  for (i = 1; i < tmp_len; i++) {\n    uint64_t key = tmp[i];\n    j = i - 1;\n    while((j >= 0) && (tmp[j] > key)) {\n      tmp[j + 1] = tmp[j];\n      j = j - 1;\n    }\n    tmp[j + 1] = key;\n  }\n\n  if (tmp_len > 0) {\n    res.ids = malloc(tmp_len * sizeof(uint64_t));\n    if (res.ids != NULL) {\n      __memcpy_chk(res.ids, tmp, tmp_len * sizeof(uint64_t), tmp_len * sizeof(uint64_t));\n      res.len = tmp_len;\n    }\n  }\n\n  free(tmp);\n\n  return res;\n}\n",
+  "raw_text": " struct IDS\nget_ids(uint64_t *arr, uint64_t arr_len)\n{\n  struct IDS res = { .ids = NULL, .len = 0 };\n  uint64_t *tmp = NULL, tmp_len = 0;\n  uint64_t i, j;\n\n  if (arr_len == 0) {\n    return res;\n  }\n\n  tmp = malloc(arr_len * sizeof(uint64_t));\n  if (tmp == NULL) {\n    return res;\n  }\n\n  for (i = 0; i < arr_len; i++) {\n    uint64_t n = arr[i];\n    uint64_t m = n;\n\n    if (n == 0) {\n      continue;\n    }\n\n    while (n > 0) {\n      if (n % 10 == 0) {\n        goto next;\n      }\n      n /= 10;\n    }\n\n    tmp[tmp_len++] = m;\n\n  next:\n    continue;\n  }\n\n  for (i = 1; i < tmp_len; i++) {\n    uint64_t key = tmp[i];\n    j = i - 1;\n    while((j >= 0) && (tmp[j] > key)) {\n      tmp[j + 1] = tmp[j];\n      j = j - 1;\n    }\n    tmp[j + 1] = key;\n  }\n\n  if (tmp_len > 0) {\n    res.ids = malloc(tmp_len * sizeof(uint64_t));\n    if (res.ids != NULL) {\n      __memcpy_chk(res.ids, tmp, tmp_len * sizeof(uint64_t), tmp_len * sizeof(uint64_t));\n      res.len = tmp_len;\n    }\n  }\n\n  free(tmp);\n\n  return res;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101159(ulong *param_1,long param_2)\n\n{\n  size_t __size;\n  ulong *puVar1;\n  ulong uVar2;\n  long lVar3;\n  long lVar4;\n  bool bVar5;\n  ulong uVar6;\n  void *__ptr;\n  long lVar7;\n  ulong uVar8;\n  long lVar9;\n  void *pvVar10;\n  undefined1 auVar11 [16];\n  \n  pvVar10 = (void *)0x0;\n  uVar8 = 0;\n  if (param_2 == 0) goto LAB_00101175;\n  __ptr = malloc(param_2 * 8);\n  if (__ptr == (void *)0x0) {\n    uVar8 = 0;\n    pvVar10 = (void *)0x0;\n    goto LAB_00101175;\n  }\n  puVar1 = param_1 + param_2;\n  uVar8 = 0;\n  do {\n    uVar2 = *param_1;\n    if (uVar2 != 0) {\n      uVar6 = uVar2;\n      if (0 < (long)uVar2) {\n        do {\n          if ((uVar6 & 1) == 0) goto LAB_001011c6;\n          bVar5 = 9 < (long)uVar6;\n          uVar6 = (long)uVar6 / 10;\n        } while (bVar5);\n      }\n      *(ulong *)((long)__ptr + uVar8 * 8) = uVar2;\n      uVar8 = uVar8 + 1;\n    }\nLAB_001011c6:\n    param_1 = param_1 + 1;\n  } while (param_1 != puVar1);\n  if (uVar8 < 2) {\n    if (uVar8 != 0) goto LAB_00101264;\n    pvVar10 = (void *)0x0;\n  }\n  else {\n    lVar9 = 0;\n    do {\n      lVar3 = *(long *)((long)__ptr + lVar9 * 8 + 8);\n      lVar7 = lVar9;\n      if (-1 < lVar9) {\n        do {\n          lVar4 = *(long *)((long)__ptr + lVar7 * 8);\n          if (lVar4 <= lVar3) break;\n          *(long *)((long)__ptr + lVar7 * 8 + 8) = lVar4;\n          lVar7 = lVar7 + -1;\n        } while (lVar7 != -1);\n      }\n      *(long *)((long)__ptr + lVar7 * 8 + 8) = lVar3;\n      lVar9 = lVar9 + 1;\n    } while (lVar9 != uVar8 - 1);\nLAB_00101264:\n    __size = uVar8 * 8;\n    pvVar10 = malloc(__size);\n    if (pvVar10 == (void *)0x0) {\n      free(__ptr);\n      uVar8 = 0;\n      goto LAB_00101175;\n    }\n    __memcpy_chk(pvVar10,__ptr,__size,__size);\n  }\n  free(__ptr);\nLAB_00101175:\n  auVar11._8_8_ = uVar8;\n  auVar11._0_8_ = pvVar10;\n  return auVar11;\n}\n# What is the source code?\n",
+  "input_tokens": 944,
+  "output_tokens": 479,
+  "latency_s": 8.99,
+  "wall_seconds": 8.990150041994639,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_104_unique_digits",
+  "job_id": "011582b6fa26438516a4d5a539c328467228206aff3677f7fd60cb6e495caf6a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074239,
+ "source_sha256": "2dca3f4331fa3d9f2b45f81978f0de82cd7b8005abffec8ac5823e760fd7674f",
+ "output_sha256": "db00eb2f01670c3aa36c2dc4169e99291e9164e1aa42299777f8d558c65b4b4c"
+}

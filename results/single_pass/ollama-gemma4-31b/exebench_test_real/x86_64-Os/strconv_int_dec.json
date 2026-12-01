@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "strconv_int_dec",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n00000000000010f9 <sub_10f9>:\n    10f9:\tf3 0f 1e fa          \tendbr64\n    10fd:\t49 89 f0             \tmov    %rsi,%r8\n    1100:\t85 ff                \ttest   %edi,%edi\n    1102:\t75 07                \tjne    110b\n    1104:\t66 c7 06 30 00       \tmovw   $0x30,(%rsi)\n    1109:\teb 52                \tjmp    115d\n    110b:\tbe 00 00 00 00       \tmov    $0x0,%esi\n    1110:\t79 0b                \tjns    111d\n    1112:\t41 c6 00 2d          \tmovb   $0x2d,(%r8)\n    1116:\tf7 df                \tneg    %edi\n    1118:\tbe 01 00 00 00       \tmov    $0x1,%esi\n    111d:\tb9 01 00 00 00       \tmov    $0x1,%ecx\n    1122:\t89 f8                \tmov    %edi,%eax\n    1124:\t99                   \tcltd\n    1125:\tf7 f9                \tidiv   %ecx\n    1127:\t83 f8 09             \tcmp    $0x9,%eax\n    112a:\t7e 05                \tjle    1131\n    112c:\t6b c9 0a             \timul   $0xa,%ecx,%ecx\n    112f:\teb f1                \tjmp    1122\n    1131:\t4c 01 c6             \tadd    %r8,%rsi\n    1134:\t41 b9 0a 00 00 00    \tmov    $0xa,%r9d\n    113a:\t85 c9                \ttest   %ecx,%ecx\n    113c:\t74 1c                \tje     115a\n    113e:\t89 f8                \tmov    %edi,%eax\n    1140:\t48 ff c6             \tinc    %rsi\n    1143:\t99                   \tcltd\n    1144:\tf7 f9                \tidiv   %ecx\n    1146:\t99                   \tcltd\n    1147:\t41 f7 f9             \tidiv   %r9d\n    114a:\t89 c8                \tmov    %ecx,%eax\n    114c:\t83 c2 30             \tadd    $0x30,%edx\n    114f:\t88 56 ff             \tmov    %dl,-0x1(%rsi)\n    1152:\t99                   \tcltd\n    1153:\t41 f7 f9             \tidiv   %r9d\n    1156:\t89 c1                \tmov    %eax,%ecx\n    1158:\teb e0                \tjmp    113a\n    115a:\tc6 06 00             \tmovb   $0x0,(%rsi)\n    115d:\t4c 89 c0             \tmov    %r8,%rax\n    1160:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nchar *int_to_str(int n, char *s) {\n    int i = 0;\n    if (n == 0) {\n        s[0] = '0';\n        s[1] = '\\0';\n        return s;\n    }\n\n    if (n < 0) {\n        s[i++] = '-';\n        n = -n;\n    }\n\n    int divisor = 1;\n    while (n / divisor > 9) {\n        divisor *= 10;\n    }\n\n    while (divisor > 0) {\n        s[i++] = (char)((n / divisor) % 10 + '0');\n        divisor /= 10;\n    }\n\n    s[i] = '\\0';\n    return s;\n}",
+   "latency_s": 79.1,
+   "input_tokens": 1226,
+   "output_tokens": 4150,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 79.1,
+ "input_tokens": 1226,
+ "output_tokens": 4150,
+ "finished_at": 1794889546
+}

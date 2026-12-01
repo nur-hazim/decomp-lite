@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "luaG_getline",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 26.2,
+ "input_tokens": 2627,
+ "output_tokens": 1116,
+ "worker_job_id": "ffbeccc1cc31641d58374688d19710f85d4a2c564ca93a4dc704a6e5e8d85ae5",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002068",
+ "input_binary_sha256": "61f80b99b1f4f58b521945dcffd98ca2bd4e1a22b955fb55430ba991694ec600",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int find_index(int *array, int target, int default_val, int *index_ptr)\n{\n  int current_idx;\n  int result_val;\n\n  if (array == NULL || target == -1) {\n    return -1; //fixed\n  }\n\n  if (index_ptr == NULL) {\n    current_idx = 0;\n  }\n  else {\n    current_idx = *index_ptr;\n  }\n\n  result_val = default_val;\n  if (array[current_idx] < 0) { //fixed\n    result_val = default_val - array[current_idx]; //fixed\n    current_idx++;\n  }\n\n  while (target < array[current_idx]) { //fixed\n    result_val--;\n    current_idx--;\n    if (array[current_idx] < 0) { //fixed\n      result_val += array[current_idx]; //fixed\n      current_idx--;\n    }\n  }\n\n  while (true) { //fixed\n    int next_val = result_val + 1;\n    int next_idx = current_idx + 1;\n    int check_idx = next_idx;\n\n    if (array[next_idx] < 0) { //fixed\n      check_idx = current_idx + 2;\n      next_val -= array[next_idx]; //fixed\n    }\n\n    if (target < array[check_idx]) break; //fixed\n    result_val = next_val;\n    current_idx = check_idx;\n  }\n\n  if (index_ptr != NULL) {\n    *index_ptr = current_idx;\n  }\n\n  return result_val; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_0010116e(long param_1,int param_2,int param_3,int *param_4)\\n\\n{\\n  int iVar1;\\n  undefined4 local_28; // I4 Redundant code\\n  undefined4 local_14; // I4 Redundant code\\n  undefined4 local_10; // I4 Redundant code\\n  undefined4 local_c; // I4 Redundant code\\n  \\n  if ((param_1 == 0) || (param_2 == -1)) {\\n    local_28 = -1;\\n  }\\n  else {\\n    if (param_4 == (int *)0x0) {\\n      iVar1 = 0;\\n    }\\n    else {\\n      iVar1 = *param_4;\\n    }\\n    local_28 = param_3;\\n    if (*(int *)(param_1 + (long)iVar1 * 4) < 0) { // I1 Non-inertial dereferencing\\n      local_28 = param_3 - *(int *)(param_1 + (long)iVar1 * 4); // I1 Non-inertial dereferencing\\n      iVar1 = iVar1 + 1;\\n    }\\n    while (local_14 = iVar1, param_2 < *(int *)(param_1 + (long)local_14 * 4)) { // I1 Non-inertial dereferencing\\n      local_28 = local_28 + -1;\\n      iVar1 = local_14 + -1;\\n      if (*(int *)(param_1 + (long)iVar1 * 4) < 0) { // I1 Non-inertial dereferencing\\n        local_28 = local_28 + *(int *)(param_1 + (long)iVar1 * 4); // I1 Non-inertial dereferencing\\n        iVar1 = local_14 + -2;\\n      }\\n    }\\n    while( true ) { // I3 Obfuscated control flow reconstruction\\n      local_10 = local_28 + 1;\\n      iVar1 = local_14 + 1;\\n      local_c = iVar1;\\n      if (*(int *)(param_1 + (long)iVar1 * 4) < 0) { // I1 Non-inertial dereferencing\\n        local_c = local_14 + 2;\\n        local_10 = local_10 - *(int *)(param_1 + (long)iVar1 * 4); // I1 Non-inertial dereferencing\\n      }\\n      if (param_2 < *(int *)(param_1 + (long)local_c * 4)) break; // I1 Non-inertial dereferencing\\n      local_28 = local_10;\\n      local_14 = local_c;\\n    }\\n    if (param_4 != (int *)0x0) {\\n      *param_4 = local_14;\\n    }\\n  }\\n  return local_28;\\n}\",\n  \"output\": \"Output:\\nint find_index(int *array, int target, int default_val, int *index_ptr)\\n{\\n  int current_idx;\\n  int result_val;\\n\\n  if (array == NULL || target == -1) {\\n    return -1; //fixed\\n  }\\n\\n  if (index_ptr == NULL) {\\n    current_idx = 0;\\n  }\\n  else {\\n    current_idx = *index_ptr;\\n  }\\n\\n  result_val = default_val;\\n  if (array[current_idx] < 0) { //fixed\\n    result_val = default_val - array[current_idx]; //fixed\\n    current_idx++;\\n  }\\n\\n  while (target < array[current_idx]) { //fixed\\n    result_val--;\\n    current_idx--;\\n    if (array[current_idx] < 0) { //fixed\\n      result_val += array[current_idx]; //fixed\\n      current_idx--;\\n    }\\n  }\\n\\n  while (true) { //fixed\\n    int next_val = result_val + 1;\\n    int next_idx = current_idx + 1;\\n    int check_idx = next_idx;\\n\\n    if (array[next_idx] < 0) { //fixed\\n      check_idx = current_idx + 2;\\n      next_val -= array[next_idx]; //fixed\\n    }\\n\\n    if (target < array[check_idx]) break; //fixed\\n    result_val = next_val;\\n    current_idx = check_idx;\\n  }\\n\\n  if (index_ptr != NULL) {\\n    *index_ptr = current_idx;\\n  }\\n\\n  return result_val; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2627,\n    \"completion_tokens\": 1116,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_0010116e(long param_1,int param_2,int param_3,int *param_4)\n\n{\n  int iVar1;\n  undefined4 local_28;\n  undefined4 local_14;\n  undefined4 local_10;\n  undefined4 local_c;\n  \n  if ((param_1 == 0) || (param_2 == -1)) {\n    local_28 = -1;\n  }\n  else {\n    if (param_4 == (int *)0x0) {\n      iVar1 = 0;\n    }\n    else {\n      iVar1 = *param_4;\n    }\n    local_28 = param_3;\n    if (*(int *)(param_1 + (long)iVar1 * 4) < 0) {\n      local_28 = param_3 - *(int *)(param_1 + (long)iVar1 * 4);\n      iVar1 = iVar1 + 1;\n    }\n    while (local_14 = iVar1, param_2 < *(int *)(param_1 + (long)local_14 * 4)) {\n      local_28 = local_28 + -1;\n      iVar1 = local_14 + -1;\n      if (*(int *)(param_1 + (long)iVar1 * 4) < 0) {\n        local_28 = local_28 + *(int *)(param_1 + (long)iVar1 * 4);\n        iVar1 = local_14 + -2;\n      }\n    }\n    while( true ) {\n      local_10 = local_28 + 1;\n      iVar1 = local_14 + 1;\n      local_c = iVar1;\n      if (*(int *)(param_1 + (long)iVar1 * 4) < 0) {\n        local_c = local_14 + 2;\n        local_10 = local_10 - *(int *)(param_1 + (long)iVar1 * 4);\n      }\n      if (param_2 < *(int *)(param_1 + (long)local_c * 4)) break;\n      local_28 = local_10;\n      local_14 = local_c;\n    }\n    if (param_4 != (int *)0x0) {\n      *param_4 = local_14;\n    }\n  }\n  return local_28;\n}\n\n",
+  "input_tokens": 2627,
+  "output_tokens": 1116,
+  "latency_s": 26.2,
+  "wall_seconds": 26.198939875001088,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 26.2,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex002068",
+  "job_id": "ffbeccc1cc31641d58374688d19710f85d4a2c564ca93a4dc704a6e5e8d85ae5",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795625907,
+ "source_sha256": "7044c3907ac33743e1aa57903ce534b907793ba9e5e888d6de6fcb679b27814a",
+ "output_sha256": "9af115347784011fbdff78b52c8965a8cde6c95289bc7bf24861784413a59a19"
+}

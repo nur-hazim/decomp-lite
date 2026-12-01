@@ -1,0 +1,7 @@
+void set_global_value(undefined8 *output_ptr)
+{
+  /* Assign the value of the global data at address 0x00102000 to the memory location pointed to by param_1 */
+  *output_ptr = g_global_config;
+  
+  return;
+}

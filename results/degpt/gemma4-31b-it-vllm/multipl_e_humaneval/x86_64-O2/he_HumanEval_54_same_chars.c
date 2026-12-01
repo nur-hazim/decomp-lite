@@ -1,0 +1,32 @@
+ulong are_anagrams(byte *str1, byte *str2, undefined8 unused_1, undefined8 unused_2)
+{
+  char set1[256] = {0}; // Bitmask/frequency array for first string
+  char set2[264] = {0}; // Bitmask/frequency array for second string
+  ulong is_match;
+
+  // Null pointer check: return 1 if both are null, 0 otherwise
+  if (str1 == (byte *)0x0 || str2 == (byte *)0x0) {
+    return (str1 == str2);
+  }
+
+  is_match = 0;
+  // Mark presence of each character found in the first string
+  while (*str1) {
+    set1[*str1] = 1;
+    str1++;
+  }
+  // Mark presence of each character found in the second string
+  while (*str2) {
+    set2[*str2] = 1;
+    str2++;
+  }
+
+  // Compare the two character sets to see if they contain the same unique characters
+  for (int i = 0; i < 256; i++) {
+    if (set1[i] != set2[i]) {
+      return is_match; // Return 0 if a mismatch is found
+    }
+  }
+
+  return 1; // Return 1 if character sets are identical
+}

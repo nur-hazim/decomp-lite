@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "argConvGlpara",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 13.67,
+ "input_tokens": 1935,
+ "output_tokens": 513,
+ "worker_job_id": "1e30abedd2d0571bcf9c8c9e032eaf9150e1e82e7cea6051858167e4fb975e00",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001154",
+ "input_binary_sha256": "77674ebd7755ed6677cbcf4e2c81d0b6ff1dfca226645342c94b1b45cd038be5",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void copy_matrix_data(double *src, float *dst)\n{\n  int i;\n  int j;\n  \n  for (i = 0; i < 3; i++) {\n    for (j = 0; j < 4; j++) {\n      dst[i * 4 + j] = (float)src[i * 4 + j]; //fixed\n    }\n    src += 4; // Adjusted based on the 0x20 (32 bytes) offset per row\n  }\n  dst[12] = 0; //fixed\n  dst[7] = 0; //fixed\n  dst[3] = 0; //fixed\n  dst[15] = 1.0f; //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(long param_1,long param_2)\\n\\n{\\n  long lVar1;\\n  long lVar2;\\n  float *pfVar3;\\n  long lVar4;\\n  \\n  lVar4 = 0;\\n  do {\\n    pfVar3 = (float *)(param_2 + lVar4 * 4); //I1\\n    lVar2 = 0;\\n    do {\\n      lVar1 = lVar2 * 8;\\n      lVar2 = lVar2 + 1;\\n      *pfVar3 = (float)*(double *)(param_1 + lVar1); //I1\\n      pfVar3 = pfVar3 + 4;\\n    } while (lVar2 != 4);\\n    lVar4 = lVar4 + 1;\\n    param_1 = param_1 + 0x20;\\n  } while (lVar4 != 3);\\n  *(undefined4 *)(param_2 + 0x2c) = 0; //I1\\n  *(undefined4 *)(param_2 + 0x1c) = 0; //I1\\n  *(undefined4 *)(param_2 + 0x0c) = 0; //I1\\n  *(undefined4 *)(param_2 + 0x3c) = 0x3f800000; //I1 I2\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid copy_matrix_data(double *src, float *dst)\\n{\\n  int i;\\n  int j;\\n  \\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 4; j++) {\\n      dst[i * 4 + j] = (float)src[i * 4 + j]; //fixed\\n    }\\n    src += 4; // Adjusted based on the 0x20 (32 bytes) offset per row\\n  }\\n  dst[12] = 0; //fixed\\n  dst[7] = 0; //fixed\\n  dst[3] = 0; //fixed\\n  dst[15] = 1.0f; //fixed\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1935,\n    \"completion_tokens\": 513,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1,long param_2)\n\n{\n  long lVar1;\n  long lVar2;\n  float *pfVar3;\n  long lVar4;\n  \n  lVar4 = 0;\n  do {\n    pfVar3 = (float *)(param_2 + lVar4 * 4);\n    lVar2 = 0;\n    do {\n      lVar1 = lVar2 * 8;\n      lVar2 = lVar2 + 1;\n      *pfVar3 = (float)*(double *)(param_1 + lVar1);\n      pfVar3 = pfVar3 + 4;\n    } while (lVar2 != 4);\n    lVar4 = lVar4 + 1;\n    param_1 = param_1 + 0x20;\n  } while (lVar4 != 3);\n  *(undefined4 *)(param_2 + 0x2c) = 0;\n  *(undefined4 *)(param_2 + 0x1c) = 0;\n  *(undefined4 *)(param_2 + 0xc) = 0;\n  *(undefined4 *)(param_2 + 0x3c) = 0x3f800000;\n  return;\n}\n\n",
+  "input_tokens": 1935,
+  "output_tokens": 513,
+  "latency_s": 13.67,
+  "wall_seconds": 13.671635126000183,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 13.67,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001154",
+  "job_id": "1e30abedd2d0571bcf9c8c9e032eaf9150e1e82e7cea6051858167e4fb975e00",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795619273,
+ "source_sha256": "174295da62b23fd3e05249498a9f6f4cff4c9db4c9f692670ddd6f63592b40ec",
+ "output_sha256": "fd17764661af31c6b88b5971eb949f48d892d3221717e0575565846693779256"
+}

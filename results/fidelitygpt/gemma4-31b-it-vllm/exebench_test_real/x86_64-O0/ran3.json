@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ran3",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 52.26,
+ "input_tokens": 6804,
+ "output_tokens": 2129,
+ "worker_job_id": "d7ae4070bf73fd5f9c937000f438b835d20e5f81e725a2c73be1869ce9e5285b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000119",
+ "input_binary_sha256": "b9524fd476c3d32f741cca98c2ca14fe977cf7ce037e55006128ce7f1c12b1c3",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "double FUN_0010116e(long *seed)\n{\n  int i;\n  int j;\n  int k;\n  long current_val;\n  long next_val;\n  \n  if ((*seed < 0) || (DAT_00104024 == 0)) {\n    DAT_00104024 = 1;\n    long abs_seed = (*seed < 0) ? -*seed : *seed;\n    _DAT_001041f8 = (0x9a4ec86 - abs_seed) % 1000000000;\n    \n    current_val = 1;\n    next_val = _DAT_001041f8;\n    for (i = 1; i < 0x37; i++) {\n      int index = (i * 0x15) % 0x37;\n      DAT_00104040[index] = current_val; //fixed\n      current_val = next_val - current_val;\n      if (current_val < 0) {\n        current_val = current_val + 1000000000; //fixed\n      }\n      next_val = DAT_00104040[index]; //fixed\n    }\n    for (j = 1; j < 5; j++) {\n      for (i = 1; i < 0x38; i++) {\n        DAT_00104040[i] = DAT_00104040[i] - DAT_00104040[(i + 0x1e) % 0x37 + 1]; //fixed\n        if (DAT_00104040[i] < 0) { //fixed\n          DAT_00104040[i] = DAT_00104040[i] + 1000000000; //fixed\n        }\n      }\n    }\n    DAT_00104200 = 0;\n    DAT_00104204 = 0x1f;\n    *seed = 1;\n  }\n  \n  DAT_00104200 = DAT_00104200 + 1;\n  if (DAT_00104200 == 0x38) {\n    DAT_00104200 = 1;\n  }\n  DAT_00104204 = DAT_00104204 + 1;\n  if (DAT_00104204 == 0x38) {\n    DAT_00104204 = 1;\n  }\n  \n  long diff = DAT_00104040[DAT_00104200] - DAT_00104040[DAT_00104204]; //fixed\n  if (diff < 0) {\n    diff = diff + 1000000000;\n  }\n  DAT_00104040[DAT_00104200] = diff; //fixed\n  \n  return (double)(DAT_00102000 * (double)diff); //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nundefined8 FUN_0010116e(long *param_1)\\n\\n{\\n  int iVar1; //I4\\n  long lVar2; //I4\\n  long lVar3; //I4\\n  int local_24;\\n  int local_20;\\n  long local_18; //I4\\n  long local_10; //I4\\n  \\n  if ((*param_1 < 0) || (DAT_00104024 == 0)) {\\n    DAT_00104024 = 1;\\n    lVar3 = -*param_1;\\n    lVar2 = *param_1;\\n    if (-1 < lVar3) {\\n      lVar2 = lVar3;\\n    }\\n    _DAT_001041f8 = (0x9a4ec86 - lVar2) % 1000000000; //I2\\n    local_10 = 1;\\n    local_18 = _DAT_001041f8;\\n    for (local_24 = 1; local_24 < 0x37; local_24 = local_24 + 1) {\\n      iVar1 = (local_24 * 0x15) % 0x37;\\n      *(long *)(&DAT_00104040 + (long)iVar1 * 8) = local_10; //I1\\n      local_10 = local_18 - local_10;\\n      if (local_10 < 0) {\\n        local_10 = local_10 + 1000000000; //I2\\n      }\\n      local_18 = *(long *)(&DAT_00104040 + (long)iVar1 * 8); //I1\\n    }\\n    for (local_20 = 1; local_20 < 5; local_20 = local_20 + 1) {\\n      for (local_24 = 1; local_24 < 0x38; local_24 = local_24 + 1) {\\n        *(long *)(&DAT_00104040 + (long)local_24 * 8) = //I1\\n             *(long *)(&DAT_00104040 + (long)local_24 * 8) - //I1\\n             *(long *)(&DAT_00104040 + (long)((local_24 + 0x1e) % 0x37 + 1) * 8); //I1\\n        if (*(long *)(&DAT_00104040 + (long)local_24 * 8) < 0) { //I1\\n          *(long *)(&DAT_00104040 + (long)local_24 * 8) = //I1\\n               *(long *)(&DAT_00104040 + (long)local_24 * 8) + 1000000000; //I1, I2\\n        }\\n      }\\n    }\\n    DAT_00104200 = 0;\\n    DAT_00104204 = 0x1f;\\n    *param_1 = 1;\\n  }\\n  DAT_00104200 = DAT_00104200 + 1;\\n  if (DAT_00104200 == 0x38) {\\n    DAT_00104200 = 1;\\n  }\\n  DAT_00104204 = DAT_00104204 + 1;\\n  if (DAT_00104204 == 0x38) {\\n    DAT_00104204 = 1;\\n  }\\n  local_18 = *(long *)(&DAT_00104040 + (long)DAT_00104200 * 8) - //I1\\n             *(long *)(&DAT_00104040 + (long)DAT_00104204 * 8); //I1\\n  if (local_18 < 0) {\\n    local_18 = local_18 + 1000000000;\\n  }\\n  *(long *)(&DAT_00104040 + (long)DAT_00104200 * 8) = local_18; //I1\\n  return CONCAT44((int)((ulong)(DAT_00102000 * (double)local_18) >> 0x20), //I6\\n                  (float)(DAT_00102000 * (double)local_18)); //I6\\n}\",\n  \"output\": \"Output:\\n\\ndouble FUN_0010116e(long *seed)\\n{\\n  int i;\\n  int j;\\n  int k;\\n  long current_val;\\n  long next_val;\\n  \\n  if ((*seed < 0) || (DAT_00104024 == 0)) {\\n    DAT_00104024 = 1;\\n    long abs_seed = (*seed < 0) ? -*seed : *seed;\\n    _DAT_001041f8 = (0x9a4ec86 - abs_seed) % 1000000000;\\n    \\n    current_val = 1;\\n    next_val = _DAT_001041f8;\\n    for (i = 1; i < 0x37; i++) {\\n      int index = (i * 0x15) % 0x37;\\n      DAT_00104040[index] = current_val; //fixed\\n      current_val = next_val - current_val;\\n      if (current_val < 0) {\\n        current_val = current_val + 1000000000; //fixed\\n      }\\n      next_val = DAT_00104040[index]; //fixed\\n    }\\n    for (j = 1; j < 5; j++) {\\n      for (i = 1; i < 0x38; i++) {\\n        DAT_00104040[i] = DAT_00104040[i] - DAT_00104040[(i + 0x1e) % 0x37 + 1]; //fixed\\n        if (DAT_00104040[i] < 0) { //fixed\\n          DAT_00104040[i] = DAT_00104040[i] + 1000000000; //fixed\\n        }\\n      }\\n    }\\n    DAT_00104200 = 0;\\n    DAT_00104204 = 0x1f;\\n    *seed = 1;\\n  }\\n  \\n  DAT_00104200 = DAT_00104200 + 1;\\n  if (DAT_00104200 == 0x38) {\\n    DAT_00104200 = 1;\\n  }\\n  DAT_00104204 = DAT_00104204 + 1;\\n  if (DAT_00104204 == 0x38) {\\n    DAT_00104204 = 1;\\n  }\\n  \\n  long diff = DAT_00104040[DAT_00104200] - DAT_00104040[DAT_00104204]; //fixed\\n  if (diff < 0) {\\n    diff = diff + 1000000000;\\n  }\\n  DAT_00104040[DAT_00104200] = diff; //fixed\\n  \\n  return (double)(DAT_00102000 * (double)diff); //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 6804,\n    \"completion_tokens\": 2129,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined8 FUN_0010116e(long *param_1)\n\n{\n  int iVar1;\n  long lVar2;\n  long lVar3;\n  int local_24;\n  int local_20;\n  long local_18;\n  long local_10;\n  \n  if ((*param_1 < 0) || (DAT_00104024 == 0)) {\n    DAT_00104024 = 1;\n    lVar3 = -*param_1;\n    lVar2 = *param_1;\n    if (-1 < lVar3) {\n      lVar2 = lVar3;\n    }\n    _DAT_001041f8 = (0x9a4ec86 - lVar2) % 1000000000;\n    local_10 = 1;\n    local_18 = _DAT_001041f8;\n    for (local_24 = 1; local_24 < 0x37; local_24 = local_24 + 1) {\n      iVar1 = (local_24 * 0x15) % 0x37;\n      *(long *)(&DAT_00104040 + (long)iVar1 * 8) = local_10;\n      local_10 = local_18 - local_10;\n      if (local_10 < 0) {\n        local_10 = local_10 + 1000000000;\n      }\n      local_18 = *(long *)(&DAT_00104040 + (long)iVar1 * 8);\n    }\n    for (local_20 = 1; local_20 < 5; local_20 = local_20 + 1) {\n      for (local_24 = 1; local_24 < 0x38; local_24 = local_24 + 1) {\n        *(long *)(&DAT_00104040 + (long)local_24 * 8) =\n             *(long *)(&DAT_00104040 + (long)local_24 * 8) -\n             *(long *)(&DAT_00104040 + (long)((local_24 + 0x1e) % 0x37 + 1) * 8);\n        if (*(long *)(&DAT_00104040 + (long)local_24 * 8) < 0) {\n          *(long *)(&DAT_00104040 + (long)local_24 * 8) =\n               *(long *)(&DAT_00104040 + (long)local_24 * 8) + 1000000000;\n        }\n      }\n    }\n    DAT_00104200 = 0;\n    DAT_00104204 = 0x1f;\n    *param_1 = 1;\n  }\n  DAT_00104200 = DAT_00104200 + 1;\n  if (DAT_00104200 == 0x38) {\n    DAT_00104200 = 1;\n  }\n  DAT_00104204 = DAT_00104204 + 1;\n  if (DAT_00104204 == 0x38) {\n    DAT_00104204 = 1;\n  }\n  local_18 = *(long *)(&DAT_00104040 + (long)DAT_00104200 * 8) -\n             *(long *)(&DAT_00104040 + (long)DAT_00104204 * 8);\n  if (local_18 < 0) {\n    local_18 = local_18 + 1000000000;\n  }\n  *(long *)(&DAT_00104040 + (long)DAT_00104200 * 8) = local_18;\n  return CONCAT44((int)((ulong)(DAT_00102000 * (double)local_18) >> 0x20),\n                  (float)(DAT_00102000 * (double)local_18));\n}\n\n",
+  "input_tokens": 6804,
+  "output_tokens": 2129,
+  "latency_s": 52.26,
+  "wall_seconds": 52.26482993500031,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 52.26,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000119",
+  "job_id": "d7ae4070bf73fd5f9c937000f438b835d20e5f81e725a2c73be1869ce9e5285b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795614047,
+ "source_sha256": "515a33d297eb75ed2a2ffea2ac02a38b6a97cfca01df1f413623cdf2dcb64371",
+ "output_sha256": "6870e481820c1968737759bd393dbc3b1ba5edc3b7a3c4ce6dac40e165186eb2"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_87_get_row",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 31.15,
+ "input_tokens": 6432,
+ "output_tokens": 1234,
+ "worker_job_id": "d3f73da51fa79cb2891b979e3f2e2669deca76d859c3ee5d347414b59095cea0",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_87_get_row",
+ "input_binary_sha256": "29983cfc8da6184bcc242a10bacec01917ebd2f4bd3408ec1a4f7ad13f020781",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *ptr;\n    long count;\n} Result;\n\nResult FUN_00101119(long **data_table, long table_size, long target_val)\n{\n    Result res;\n    long match_count = 0;\n    void *result_buffer = NULL;\n\n    if (table_size == 0) {\n        res.ptr = NULL;\n        res.count = 0;\n        return res;\n    }\n\n    // First pass: Count occurrences of target_val\n    for (long i = 0; i < table_size; i++) {\n        long *array = data_table[i * 2];\n        long size = data_table[i * 2 + 1];\n        for (long j = 0; j < size; j++) {\n            if (array[j] == target_val) {\n                match_count++;\n            }\n        }\n    }\n\n    if (match_count != 0) {\n        result_buffer = malloc(match_count * 16);\n    }\n\n    // Second pass: Store indices of matches\n    long result_idx = 0;\n    for (long i = 0; i < table_size; i++) {\n        long *array = data_table[i * 2];\n        long size = data_table[i * 2 + 1];\n        for (long j = size - 1; j >= 0; j--) {\n            if (array[j] == target_val) {\n                long *entry = (long *)((char *)result_buffer + (result_idx * 16));\n                entry[0] = i;\n                entry[1] = j;\n                result_idx++;\n            }\n        }\n    }\n\n    res.ptr = result_buffer;\n    res.count = match_count;\n    return res;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101119(long *param_1,long param_2,long param_3)\\n\\n{\\n  long *plVar1; //I4\\n  long lVar2;\\n  long *plVar3;\\n  void *pvVar4;\\n  long *plVar5;\\n  long lVar6;\\n  long lVar7;\\n  long lVar8;\\n  long lVar9; //I4\\n  undefined1 auVar10 [16]; //I4\\n  \\n  if (param_2 == 0) {\\n    pvVar4 = (void *)0x0;\\n    lVar7 = 0;\\n  }\\n  else {\\n    lVar7 = 0;\\n    plVar5 = param_1;\\n    do {\\n      plVar3 = (long *)*plVar5; //I1\\n      if (plVar5[1] != 0) { //I1\\n        plVar1 = plVar3 + plVar5[1]; //I1\\n        do {\\n          lVar7 = lVar7 + (ulong)(*plVar3 == param_3); //I1\\n          plVar3 = plVar3 + 1;\\n        } while (plVar3 != plVar1);\\n      }\\n      plVar5 = plVar5 + 2; //I1\\n    } while (plVar5 != param_1 + param_2 * 2); //I1\\n    pvVar4 = (void *)0x0;\\n    if (lVar7 != 0) {\\n      pvVar4 = malloc(lVar7 << 4);\\n    }\\n    lVar9 = 0;\\n    lVar8 = 0;\\n    do {\\n      lVar2 = *param_1; //I1\\n      lVar6 = param_1[1] + -1; //I1\\n      if (-1 < lVar6) {\\n        do {\\n          if (*(long *)(lVar2 + lVar6 * 8) == param_3) { //I1\\n            plVar5 = (long *)(lVar8 * 0x10 + (long)pvVar4); //I1\\n            *plVar5 = lVar9; //I1\\n            plVar5[1] = lVar6; //I1\\n            lVar8 = lVar8 + 1;\\n          }\\nlVar6 = lVar6 + -1;\\n} while (lVar6 != -1);\\n}\\nlVar9 = lVar9 + 1;\\nparam_1 = param_1 + 2;\\n} while (param_2 != lVar9);\\n}\\nauVar10._8_8_ = lVar7; //I1\\nauVar10._0_8_ = pvVar4; //I1\\nreturn auVar10;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *ptr;\\n    long count;\\n} Result;\\n\\nResult FUN_00101119(long **data_table, long table_size, long target_val)\\n{\\n    Result res;\\n    long match_count = 0;\\n    void *result_buffer = NULL;\\n\\n    if (table_size == 0) {\\n        res.ptr = NULL;\\n        res.count = 0;\\n        return res;\\n    }\\n\\n    // First pass: Count occurrences of target_val\\n    for (long i = 0; i < table_size; i++) {\\n        long *array = data_table[i * 2];\\n        long size = data_table[i * 2 + 1];\\n        for (long j = 0; j < size; j++) {\\n            if (array[j] == target_val) {\\n                match_count++;\\n            }\\n        }\\n    }\\n\\n    if (match_count != 0) {\\n        result_buffer = malloc(match_count * 16);\\n    }\\n\\n    // Second pass: Store indices of matches\\n    long result_idx = 0;\\n    for (long i = 0; i < table_size; i++) {\\n        long *array = data_table[i * 2];\\n        long size = data_table[i * 2 + 1];\\n        for (long j = size - 1; j >= 0; j--) {\\n            if (array[j] == target_val) {\\n                long *entry = (long *)((char *)result_buffer + (result_idx * 16));\\n                entry[0] = i;\\n                entry[1] = j;\\n                result_idx++;\\n            }\\n        }\\n    }\\n\\n    res.ptr = result_buffer;\\n    res.count = match_count;\\n    return res;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6432,\n    \"completion_tokens\": 1234,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101119(long *param_1,long param_2,long param_3)\n\n{\n  long *plVar1;\n  long lVar2;\n  long *plVar3;\n  void *pvVar4;\n  long *plVar5;\n  long lVar6;\n  long lVar7;\n  long lVar8;\n  long lVar9;\n  undefined1 auVar10 [16];\n  \n  if (param_2 == 0) {\n    pvVar4 = (void *)0x0;\n    lVar7 = 0;\n  }\n  else {\n    lVar7 = 0;\n    plVar5 = param_1;\n    do {\n      plVar3 = (long *)*plVar5;\n      if (plVar5[1] != 0) {\n        plVar1 = plVar3 + plVar5[1];\n        do {\n          lVar7 = lVar7 + (ulong)(*plVar3 == param_3);\n          plVar3 = plVar3 + 1;\n        } while (plVar3 != plVar1);\n      }\n      plVar5 = plVar5 + 2;\n    } while (plVar5 != param_1 + param_2 * 2);\n    pvVar4 = (void *)0x0;\n    if (lVar7 != 0) {\n      pvVar4 = malloc(lVar7 << 4);\n    }\n    lVar9 = 0;\n    lVar8 = 0;\n    do {\n      lVar2 = *param_1;\n      lVar6 = param_1[1] + -1;\n      if (-1 < lVar6) {\n        do {\n          if (*(long *)(lVar2 + lVar6 * 8) == param_3) {\n            plVar5 = (long *)(lVar8 * 0x10 + (long)pvVar4);\n            *plVar5 = lVar9;\n            plVar5[1] = lVar6;\n            lVar8 = lVar8 + 1;\n          }\n          lVar6 = lVar6 + -1;\n        } while (lVar6 != -1);\n      }\n      lVar9 = lVar9 + 1;\n      param_1 = param_1 + 2;\n    } while (param_2 != lVar9);\n  }\n  auVar10._8_8_ = lVar7;\n  auVar10._0_8_ = pvVar4;\n  return auVar10;\n}\n\n",
+  "input_tokens": 6432,
+  "output_tokens": 1234,
+  "latency_s": 31.15,
+  "wall_seconds": 31.14783571404405,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.15,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_87_get_row",
+  "job_id": "d3f73da51fa79cb2891b979e3f2e2669deca76d859c3ee5d347414b59095cea0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796096227,
+ "source_sha256": "c9c36cb08f3e58109974d38d1fd3f78ea1edd903c55220f7cdaad4ccf3b2c71b",
+ "output_sha256": "8915094714fe6348bbd0f595b309d4048c4dd0bb2a8a52e4d87ce391db0b6b2c"
+}

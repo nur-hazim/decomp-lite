@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_1_separate_paren_groups",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.58,
+ "input_tokens": 869,
+ "output_tokens": 414,
+ "worker_job_id": "2a7796e876693e890a4ab313cda7621a77f7627c0bf0b07019a8f88835e3fc5f",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+ "input_binary_sha256": "56d32625a9377db4f37e8d903725ae18b32d18d25b81e7b4c1ac18177cfb44da",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct split_result split_string(const char *str)\n{\n    struct split_result result = { NULL, 0 };\n    size_t length = strlen(str);\n    char *buffer = malloc(length + 1);\n    if (buffer == NULL) {\n        return result;\n    }\n\n    size_t buffer_index = 0;\n    int nesting_level = 0;\n    for (size_t i = 0; i < length; i++) {\n        char c = str[i];\n        if (c != ' ') {\n            buffer[buffer_index++] = c;\n            if (c == '(') {\n                nesting_level++;\n            } else if (c == ')') {\n                nesting_level--;\n            }\n\n            if (nesting_level == 0 && buffer_index > 0) {\n                buffer[buffer_index] = '\\0';\n                char *token = malloc(buffer_index + 1);\n                if (token == NULL) {\n                    buffer_index = 0;\n                    continue;\n                }\n\n                memcpy(token, buffer, buffer_index + 1);\n\n                char **new_tokens = realloc(result.tokens, (result.token_count + 1) * sizeof(char *));\n                if (new_tokens == NULL) {\n                    free(token);\n                    buffer_index = 0;\n                    continue;\n                }\n\n                result.tokens = new_tokens;\n                result.tokens[result.token_count++] = token;\n                buffer_index = 0;\n            }\n        }\n    }\n\n    free(buffer);\n    return result;\n}\n",
+  "raw_text": " struct split_result split_string(const char *str)\n{\n    struct split_result result = { NULL, 0 };\n    size_t length = strlen(str);\n    char *buffer = malloc(length + 1);\n    if (buffer == NULL) {\n        return result;\n    }\n\n    size_t buffer_index = 0;\n    int nesting_level = 0;\n    for (size_t i = 0; i < length; i++) {\n        char c = str[i];\n        if (c != ' ') {\n            buffer[buffer_index++] = c;\n            if (c == '(') {\n                nesting_level++;\n            } else if (c == ')') {\n                nesting_level--;\n            }\n\n            if (nesting_level == 0 && buffer_index > 0) {\n                buffer[buffer_index] = '\\0';\n                char *token = malloc(buffer_index + 1);\n                if (token == NULL) {\n                    buffer_index = 0;\n                    continue;\n                }\n\n                memcpy(token, buffer, buffer_index + 1);\n\n                char **new_tokens = realloc(result.tokens, (result.token_count + 1) * sizeof(char *));\n                if (new_tokens == NULL) {\n                    free(token);\n                    buffer_index = 0;\n                    continue;\n                }\n\n                result.tokens = new_tokens;\n                result.tokens[result.token_count++] = token;\n                buffer_index = 0;\n            }\n        }\n    }\n\n    free(buffer);\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_001011a0(char *param_1)\n\n{\n  long lVar1;\n  char *pcVar2;\n  char cVar3;\n  size_t sVar4;\n  void *__ptr;\n  void *__ptr_00;\n  void *pvVar5;\n  int iVar6;\n  long lVar7;\n  long lVar8;\n  void *__ptr_01;\n  undefined1 auVar9 [16];\n  \n  sVar4 = strlen(param_1);\n  __ptr = malloc(sVar4 + 1);\n  if (__ptr == (void *)0x0) {\n    __ptr_01 = (void *)0x0;\n    lVar8 = 0;\n  }\n  else {\n    if (sVar4 == 0) {\n      __ptr_01 = (void *)0x0;\n      lVar8 = 0;\n    }\n    else {\n      pcVar2 = param_1 + sVar4;\n      __ptr_01 = (void *)0x0;\n      lVar8 = 0;\n      iVar6 = 0;\n      lVar7 = 0;\n      do {\n        while (cVar3 = *param_1, cVar3 == ' ') {\nLAB_00101273:\n          param_1 = param_1 + 1;\n          if (pcVar2 == param_1) goto LAB_001012ac;\n        }\n        *(char *)((long)__ptr + lVar7) = cVar3;\n        lVar1 = lVar7 + 1;\n        if (cVar3 == '(') {\n          iVar6 = iVar6 + 1;\n        }\n        else {\n          iVar6 = iVar6 - (uint)(cVar3 == ')');\n        }\n        if ((iVar6 == 0) && (lVar1 != 0)) {\n          *(undefined1 *)((long)__ptr + lVar1) = 0;\n          __ptr_00 = malloc(lVar7 + 2U);\n          if (__ptr_00 != (void *)0x0) {\n            __memcpy_chk(__ptr_00,__ptr,lVar7 + 2U);\n            sVar4 = (lVar8 + 1) * 8;\n            pvVar5 = realloc(__ptr_01,sVar4);\n            if (pvVar5 != (void *)0x0) {\n              iVar6 = 0;\n              *(void **)((long)pvVar5 + (sVar4 - 8)) = __ptr_00;\n              lVar7 = 0;\n              lVar8 = lVar8 + 1;\n              __ptr_01 = pvVar5;\n              goto LAB_00101273;\n            }\n            free(__ptr_00);\n          }\n          lVar7 = 0;\n          iVar6 = 0;\n          goto LAB_00101273;\n        }\n        param_1 = param_1 + 1;\n        lVar7 = lVar1;\n      } while (pcVar2 != param_1);\n    }\nLAB_001012ac:\n    free(__ptr);\n  }\n  auVar9._8_8_ = lVar8;\n  auVar9._0_8_ = __ptr_01;\n  return auVar9;\n}\n# What is the source code?\n",
+  "input_tokens": 869,
+  "output_tokens": 414,
+  "latency_s": 7.58,
+  "wall_seconds": 7.580828842998017,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+  "job_id": "2a7796e876693e890a4ab313cda7621a77f7627c0bf0b07019a8f88835e3fc5f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074907,
+ "source_sha256": "5e1475c2837f2ad67fb9d4b45756ac99190794ea3c3cf6f1a6c01f561ef5a5f2",
+ "output_sha256": "51b007a6e1d2859b9cf002bb162dee99c6e5901407d1ac401763dc07ec95c056"
+}

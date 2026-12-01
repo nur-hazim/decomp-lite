@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_96_count_up_to",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.72,
+ "input_tokens": 695,
+ "output_tokens": 345,
+ "worker_job_id": "bafca6ab6502d2ee78b41a17780ecef18a08671cd36520dd91c39cd2adb26cc3",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_96_count_up_to",
+ "input_binary_sha256": "af4568e1690974b18e25589e06a8be6ac752a870005692190b987f3bfd39926f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct primes_t sieve_of_eratosthenes(long n) {\n    struct primes_t result = {0, NULL};\n    if (n <= 2) return result;\n\n    char *sieve = malloc(n);\n    if (sieve == NULL) return result;\n    __memset_chk(sieve, 1, n, n);\n    sieve[0] = sieve[1] = 0;\n\n    for (long i = 2; i * i < n; i++) {\n        if (sieve[i]) {\n            for (long j = i * i; j < n; j += i) {\n                sieve[j] = 0;\n            }\n        }\n    }\n\n    for (long i = 2; i < n; i++) {\n        if (sieve[i]) {\n            result.count++;\n        }\n    }\n\n    result.list = malloc(result.count * sizeof(long));\n    if (result.list == NULL && result.count != 0) {\n        free(sieve);\n        result.count = 0;\n        return result;\n    }\n\n    long j = 0;\n    for (long i = 2; i < n; i++) {\n        if (sieve[i]) {\n            result.list[j++] = i;\n        }\n    }\n\n    free(sieve);\n    return result;\n}\n",
+  "raw_text": " struct primes_t sieve_of_eratosthenes(long n) {\n    struct primes_t result = {0, NULL};\n    if (n <= 2) return result;\n\n    char *sieve = malloc(n);\n    if (sieve == NULL) return result;\n    __memset_chk(sieve, 1, n, n);\n    sieve[0] = sieve[1] = 0;\n\n    for (long i = 2; i * i < n; i++) {\n        if (sieve[i]) {\n            for (long j = i * i; j < n; j += i) {\n                sieve[j] = 0;\n            }\n        }\n    }\n\n    for (long i = 2; i < n; i++) {\n        if (sieve[i]) {\n            result.count++;\n        }\n    }\n\n    result.list = malloc(result.count * sizeof(long));\n    if (result.list == NULL && result.count != 0) {\n        free(sieve);\n        result.count = 0;\n        return result;\n    }\n\n    long j = 0;\n    for (long i = 2; i < n; i++) {\n        if (sieve[i]) {\n            result.list[j++] = i;\n        }\n    }\n\n    free(sieve);\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101159(size_t param_1)\n\n{\n  undefined1 *__ptr;\n  char *pcVar1;\n  size_t sVar2;\n  long lVar3;\n  long lVar4;\n  void *pvVar5;\n  undefined1 auVar6 [16];\n  \n  if ((long)param_1 < 3) {\n    pvVar5 = (void *)0x0;\n    lVar4 = 0;\n  }\n  else {\n    __ptr = malloc(param_1);\n    if (__ptr == (undefined1 *)0x0) {\n      lVar4 = 0;\n      pvVar5 = (void *)0x0;\n    }\n    else {\n      __memset_chk(__ptr,1,param_1,param_1);\n      __ptr[1] = 0;\n      *__ptr = 0;\n      if (4 < (long)param_1) {\n        lVar3 = 2;\n        lVar4 = 4;\n        do {\n          if (__ptr[lVar3] != '\\0') {\n            for (; lVar4 < (long)param_1; lVar4 = lVar4 + lVar3) {\n              __ptr[lVar4] = 0;\n            }\n          }\n          lVar3 = lVar3 + 1;\n          lVar4 = lVar3 * lVar3;\n        } while (lVar4 < (long)param_1);\n      }\n      pcVar1 = __ptr + 2;\n      lVar4 = 0;\n      do {\n        lVar4 = (lVar4 + 1) - (ulong)(*pcVar1 == '\\0');\n        pcVar1 = pcVar1 + 1;\n      } while (__ptr + param_1 != pcVar1);\n      pvVar5 = malloc(lVar4 * 8);\n      if ((pvVar5 == (void *)0x0) && (lVar4 != 0)) {\n        free(__ptr);\n        lVar4 = 0;\n      }\n      else {\n        sVar2 = 2;\n        lVar3 = 0;\n        do {\n          if (__ptr[sVar2] != '\\0') {\n            *(size_t *)((long)pvVar5 + lVar3 * 8) = sVar2;\n            lVar3 = lVar3 + 1;\n          }\n          sVar2 = sVar2 + 1;\n        } while (param_1 != sVar2);\n        free(__ptr);\n      }\n    }\n  }\n  auVar6._8_8_ = lVar4;\n  auVar6._0_8_ = pvVar5;\n  return auVar6;\n}\n# What is the source code?\n",
+  "input_tokens": 695,
+  "output_tokens": 345,
+  "latency_s": 6.72,
+  "wall_seconds": 6.717573281028308,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_96_count_up_to",
+  "job_id": "bafca6ab6502d2ee78b41a17780ecef18a08671cd36520dd91c39cd2adb26cc3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075376,
+ "source_sha256": "851d7febae3913b20c4ec248417138b37436b78da4be247a4f12cd668a8bfe4a",
+ "output_sha256": "3ca2b36586d996d2430fe86331a02f74b22fca1ce79c1c1ac1b37f04aa42a9ae"
+}

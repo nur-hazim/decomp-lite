@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "rmHSVtoRGB",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 38.91,
+ "input_tokens": 6147,
+ "output_tokens": 1613,
+ "worker_job_id": "14d614f9d50b20e5f3413958e827be05c0aa5832f4d6c9a914fa190177396ca2",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001088",
+ "input_binary_sha256": "9c14900b598d8ba0c6786e1f197e234af0c4151d987ce420aae1b894e1b17a39",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_coordinates(float angle, float scale, float magnitude, float *out_x, float *out_y, float *out_z)\n{\n  float x, y, z;\n\n  if (magnitude == 0.0f) {\n    x = 0.0f;\n    y = 0.0f;\n    z = 0.0f;\n  }\n  else {\n    if (scale == 0.0f) {\n      *out_x = magnitude;\n      *out_y = magnitude;\n      *out_z = magnitude;\n      return;\n    }\n\n    float normalized_angle = angle * 0.15915494f; // fixed I2: _DAT_00102018 is likely 1/(2*PI)\n    if (0.15915494f <= normalized_angle) { // fixed I2\n      float val = (float)((1.0 - (double)scale) * (double)magnitude); // fixed I2: _DAT_00102020 is likely 1.0\n      x = magnitude;\n      y = magnitude;\n      z = val;\n    }\n    else {\n      float frac = normalized_angle - (float)(int)normalized_angle;\n      float val_base = (float)((1.0 - (double)scale) * (double)magnitude); // fixed I2\n      float val_frac1 = (float)((1.0 - (double)(scale * frac)) * (double)magnitude); // fixed I2\n      float val_frac2 = (float)((1.0 - (1.0 - (double)frac) * (double)scale) * (double)magnitude); // fixed I2\n\n      switch((int)normalized_angle) {\n        case 0:\n          x = val_frac2;\n          y = magnitude;\n          z = val_base;\n          break;\n        case 1:\n          x = magnitude;\n          y = val_frac1;\n          z = val_base;\n          break;\n        case 2:\n          x = val_base;\n          y = val_frac2;\n          z = val_base;\n          break;\n        case 3:\n          x = val_frac1;\n          y = val_base;\n          z = magnitude;\n          break;\n        case 4:\n          x = val_base;\n          y = val_frac2;\n          z = magnitude;\n          break;\n        case 5:\n          x = val_base;\n          y = magnitude;\n          z = val_frac1;\n          break;\n        default:\n          x = 0.0f;\n          y = 0.0f;\n          z = 0.0f;\n          break;\n      }\n    }\n  }\n  *out_x = x; // fixed I4\n  *out_y = y; // fixed I4\n  *out_z = z; // fixed I4\n} // fixed I5\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(float param_1,float param_2,float param_3,float *param_4,float *param_5,\\n                 float *param_6)\\n\\n{\\n  float fVar1; //I4\\n  float fVar2; //I4\\n  float fVar3; //I4\\n  float fVar4; //I4\\n  float fVar5; //I4\\n  double dVar6; //I4\\n  \\n  if (param_3 == 0.0) {\\n    fVar1 = 0.0;\\n    fVar2 = 0.0;\\n    fVar4 = 0.0;\\n  }\\n  else {\\n    if (param_2 == 0.0) {\\n      *param_4 = param_3;\\n      *param_5 = param_3;\\n      *param_6 = param_3;\\n      return;\\n    }\\n    param_1 = param_1 * _DAT_00102018; //I2\\n    if (_DAT_00102018 <= param_1) { //I2\\n      fVar1 = (float)((DAT_00102020 - (double)param_2) * (double)param_3); //I2\\n      fVar2 = param_3;\\n      fVar4 = fVar1;\\n    }\\n    else {\\n      dVar6 = (double)param_3;\\n      fVar1 = param_1 - (float)(int)param_1;\\n      fVar4 = (float)((DAT_00102020 - (double)param_2) * dVar6); //I2\\n      fVar3 = (float)((DAT_00102020 - (double)(param_2 * fVar1)) * dVar6); //I2\\n      fVar5 = (float)((DAT_00102020 - (DAT_00102020 - (double)fVar1) * (double)param_2) * dVar6); //I2\\n      fVar1 = param_3;\\n      fVar2 = fVar3;\\n      switch((int)param_1) {\\n      case 0:\\n        fVar1 = fVar5;\\n        fVar2 = param_3;\\n        break;\\n      case 1:\\n        break;\\n      case 2:\\n        fVar2 = fVar4;\\n        fVar4 = fVar5;\\n        break;\\n      case 3:\\n        fVar1 = fVar3; //I4\\n        fVar2 = fVar4; //I4\\n        fVar4 = param_3;\\n        break;\\n      case 4:\\n        fVar1 = fVar4; //I4\\n        fVar2 = fVar5; //I4\\n        fVar4 = param_3;\\n        break;\\n      case 5:\\n        fVar1 = fVar4; //I4\\n        fVar2 = param_3;\\n        fVar4 = fVar3; //I4\\n        break;\\n      default:\\n        fVar1 = 0.0; //I4\\n        fVar2 = 0.0; //I4\\n        fVar4 = 0.0;\\n      }\\n    }\\n  }\\n  *param_4 = fVar2; //I4\\n  *param_5 = fVar1; //I4\\n  *param_6 = fVar4;\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid calculate_coordinates(float angle, float scale, float magnitude, float *out_x, float *out_y, float *out_z)\\n{\\n  float x, y, z;\\n\\n  if (magnitude == 0.0f) {\\n    x = 0.0f;\\n    y = 0.0f;\\n    z = 0.0f;\\n  }\\n  else {\\n    if (scale == 0.0f) {\\n      *out_x = magnitude;\\n      *out_y = magnitude;\\n      *out_z = magnitude;\\n      return;\\n    }\\n\\n    float normalized_angle = angle * 0.15915494f; // fixed I2: _DAT_00102018 is likely 1/(2*PI)\\n    if (0.15915494f <= normalized_angle) { // fixed I2\\n      float val = (float)((1.0 - (double)scale) * (double)magnitude); // fixed I2: _DAT_00102020 is likely 1.0\\n      x = magnitude;\\n      y = magnitude;\\n      z = val;\\n    }\\n    else {\\n      float frac = normalized_angle - (float)(int)normalized_angle;\\n      float val_base = (float)((1.0 - (double)scale) * (double)magnitude); // fixed I2\\n      float val_frac1 = (float)((1.0 - (double)(scale * frac)) * (double)magnitude); // fixed I2\\n      float val_frac2 = (float)((1.0 - (1.0 - (double)frac) * (double)scale) * (double)magnitude); // fixed I2\\n\\n      switch((int)normalized_angle) {\\n        case 0:\\n          x = val_frac2;\\n          y = magnitude;\\n          z = val_base;\\n          break;\\n        case 1:\\n          x = magnitude;\\n          y = val_frac1;\\n          z = val_base;\\n          break;\\n        case 2:\\n          x = val_base;\\n          y = val_frac2;\\n          z = val_base;\\n          break;\\n        case 3:\\n          x = val_frac1;\\n          y = val_base;\\n          z = magnitude;\\n          break;\\n        case 4:\\n          x = val_base;\\n          y = val_frac2;\\n          z = magnitude;\\n          break;\\n        case 5:\\n          x = val_base;\\n          y = magnitude;\\n          z = val_frac1;\\n          break;\\n        default:\\n          x = 0.0f;\\n          y = 0.0f;\\n          z = 0.0f;\\n          break;\\n      }\\n    }\\n  }\\n  *out_x = x; // fixed I4\\n  *out_y = y; // fixed I4\\n  *out_z = z; // fixed I4\\n} // fixed I5\",\n  \"usage\": {\n    \"prompt_tokens\": 6147,\n    \"completion_tokens\": 1613,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_00101100(float param_1,float param_2,float param_3,float *param_4,float *param_5,\n                 float *param_6)\n\n{\n  float fVar1;\n  float fVar2;\n  float fVar3;\n  float fVar4;\n  float fVar5;\n  double dVar6;\n  \n  if (param_3 == 0.0) {\n    fVar1 = 0.0;\n    fVar2 = 0.0;\n    fVar4 = 0.0;\n  }\n  else {\n    if (param_2 == 0.0) {\n      *param_4 = param_3;\n      *param_5 = param_3;\n      *param_6 = param_3;\n      return;\n    }\n    param_1 = param_1 * _DAT_00102018;\n    if (_DAT_00102018 <= param_1) {\n      fVar1 = (float)((DAT_00102020 - (double)param_2) * (double)param_3);\n      fVar2 = param_3;\n      fVar4 = fVar1;\n    }\n    else {\n      dVar6 = (double)param_3;\n      fVar1 = param_1 - (float)(int)param_1;\n      fVar4 = (float)((DAT_00102020 - (double)param_2) * dVar6);\n      fVar3 = (float)((DAT_00102020 - (double)(param_2 * fVar1)) * dVar6);\n      fVar5 = (float)((DAT_00102020 - (DAT_00102020 - (double)fVar1) * (double)param_2) * dVar6);\n      fVar1 = param_3;\n      fVar2 = fVar3;\n      switch((int)param_1) {\n      case 0:\n        fVar1 = fVar5;\n        fVar2 = param_3;\n        break;\n      case 1:\n        break;\n      case 2:\n        fVar2 = fVar4;\n        fVar4 = fVar5;\n        break;\n      case 3:\n        fVar1 = fVar3;\n        fVar2 = fVar4;\n        fVar4 = param_3;\n        break;\n      case 4:\n        fVar1 = fVar4;\n        fVar2 = fVar5;\n        fVar4 = param_3;\n        break;\n      case 5:\n        fVar1 = fVar4;\n        fVar2 = param_3;\n        fVar4 = fVar3;\n        break;\n      default:\n        fVar1 = 0.0;\n        fVar2 = 0.0;\n        fVar4 = 0.0;\n      }\n    }\n  }\n  *param_4 = fVar2;\n  *param_5 = fVar1;\n  *param_6 = fVar4;\n  return;\n}\n\n",
+  "input_tokens": 6147,
+  "output_tokens": 1613,
+  "latency_s": 38.91,
+  "wall_seconds": 38.90797264700086,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 38.91,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001088",
+  "job_id": "14d614f9d50b20e5f3413958e827be05c0aa5832f4d6c9a914fa190177396ca2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795628365,
+ "source_sha256": "8002b5565f3bf6435eea643dc887aa309e7d7854fca461c6b8393e9417169c51",
+ "output_sha256": "c1a7b63d835a05c9f8294e7f0117d9857d7a77424524accf6ce96caca1e6a5bf"
+}

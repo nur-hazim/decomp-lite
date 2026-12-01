@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "utf8_get_next",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 13.48,
+ "input_tokens": 4132,
+ "output_tokens": 1336,
+ "worker_job_id": "cd0cbc0b9c8fc8c68282a6b4fab7f9e5b4b06d9268249404c0193a030967154a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000540",
+ "input_binary_sha256": "380a675138bda2e057fc4d330c8af40c5fade3f42b9f0e357b9d7c8fed2bb0ea",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " int sub_1160(const char *src, int *dst) {\n    unsigned char c = (unsigned char) *src++;\n    if (c < 0x80) {\n        if (dst)\n            *dst = -c;\n        return 1;\n    } else if (c < 0xC2) {\n        return 0;\n    } else if (c < 0xE0) {\n        if (c == 0xE0 && (unsigned char) *src < 0xA0)\n            return 0;\n        if ((unsigned char) *src < 0x80 || (c == 0xED && (unsigned char) *src > 0x9F) || (c == 0xEF && (unsigned char) *src > 0xBF))\n            return 0;\n        if (dst)\n            *dst = ((c & 0x1F) << 6) | (*src & 0x3F);\n        return 2;\n    } else if (c < 0xF0) {\n        if (c == 0xF0 && (unsigned char) *src < 0x90)\n            return 0;\n        if ((unsigned char) *src < 0x80 || (c == 0xF4 && (unsigned char) *src > 0x8F) || (c == 0xF7 && (unsigned char) *src > 0xBF))\n            return 0;\n        if ((unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80)\n            return 0;\n        if (dst)\n            *dst = ((c & 0x0F) << 12) | ((*src++ & 0x3F) << 6) | (*src & 0x3F);\n        return 3;\n    } else if (c < 0xF5) {\n        if (c == 0xF5 && (unsigned char) *src < 0x90)\n            return 0;\n        if ((unsigned char) *src < 0x80 || (c == 0xF5 && (unsigned char) *src > 0x8F) || (c == 0xF6 && (unsigned char) *src > 0xBF))\n            return 0;\n        if ((unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80)\n            return 0;\n        if (dst)\n            *dst = ((c & 0x0F) << 18) | ((*src++ & 0x3F) << 12) | ((*src++ & 0x3F) << 6) | (*src & 0x3F);\n        return 4;\n    } else {\n        return 0;\n    }\n}\n",
+  "raw_text": " int sub_1160(const char *src, int *dst) {\n    unsigned char c = (unsigned char) *src++;\n    if (c < 0x80) {\n        if (dst)\n            *dst = -c;\n        return 1;\n    } else if (c < 0xC2) {\n        return 0;\n    } else if (c < 0xE0) {\n        if (c == 0xE0 && (unsigned char) *src < 0xA0)\n            return 0;\n        if ((unsigned char) *src < 0x80 || (c == 0xED && (unsigned char) *src > 0x9F) || (c == 0xEF && (unsigned char) *src > 0xBF))\n            return 0;\n        if (dst)\n            *dst = ((c & 0x1F) << 6) | (*src & 0x3F);\n        return 2;\n    } else if (c < 0xF0) {\n        if (c == 0xF0 && (unsigned char) *src < 0x90)\n            return 0;\n        if ((unsigned char) *src < 0x80 || (c == 0xF4 && (unsigned char) *src > 0x8F) || (c == 0xF7 && (unsigned char) *src > 0xBF))\n            return 0;\n        if ((unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80)\n            return 0;\n        if (dst)\n            *dst = ((c & 0x0F) << 12) | ((*src++ & 0x3F) << 6) | (*src & 0x3F);\n        return 3;\n    } else if (c < 0xF5) {\n        if (c == 0xF5 && (unsigned char) *src < 0x90)\n            return 0;\n        if ((unsigned char) *src < 0x80 || (c == 0xF5 && (unsigned char) *src > 0x8F) || (c == 0xF6 && (unsigned char) *src > 0xBF))\n            return 0;\n        if ((unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80)\n            return 0;\n        if (dst)\n            *dst = ((c & 0x0F) << 18) | ((*src++ & 0x3F) << 12) | ((*src++ & 0x3F) << 6) | (*src & 0x3F);\n        return 4;\n    } else {\n        return 0;\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<utf8_get_next>:\\nendbr64\\nmovsbl (%rdi),%eax\\nmov    %rdi,%rdx\\ntest   %al,%al\\njns    1160 <utf8_get_next+0x60>\\nxor    %ecx,%ecx\\ncmp    $0xc1,%al\\njbe    115d <utf8_get_next+0x5d>\\ncmp    $0xdf,%al\\njbe    1178 <utf8_get_next+0x78>\\ncmp    $0xef,%al\\nja     11a0 <utf8_get_next+0xa0>\\ncmpb   $0x0,0x1(%rdi)\\njns    115d <utf8_get_next+0x5d>\\ncmpb   $0x0,0x2(%rdi)\\njns    115d <utf8_get_next+0x5d>\\nmovzbl 0x3(%rdi),%edi\\ntest   %dil,%dil\\njns    115d <utf8_get_next+0x5d>\\ntest   %rsi,%rsi\\nje     1158 <utf8_get_next+0x58>\\nmovzbl 0x4(%rdx),%edx\\nshl    $0x6,%edi\\nshl    $0xc,%eax\\nand    $0xfc0,%edi\\nand    $0xf000,%eax\\nand    $0x3f,%edx\\nor     %edi,%edx\\nor     %edx,%eax\\nmov    %eax,(%rsi)\\nmov    $0x3,%ecx\\nmov    %ecx,%eax\\nret\\ntest   %rsi,%rsi\\nje     1169 <utf8_get_next+0x69>\\nneg    %eax\\nmov    %eax,(%rsi)\\nmov    $0x1,%ecx\\nmov    %ecx,%eax\\nret\\nnopl   0x0(%rax)\\nmovzbl 0x1(%rdi),%edx\\ntest   %dl,%dl\\njns    115d <utf8_get_next+0x5d>\\ntest   %rsi,%rsi\\nje     1194 <utf8_get_next+0x94>\\nshl    $0x6,%eax\\nand    $0x3f,%edx\\nand    $0x7c0,%eax\\nor     %edx,%eax\\nmov    %eax,(%rsi)\\nmov    $0x2,%ecx\\njmp    115d <utf8_get_next+0x5d>\\nnopl   0x0(%rax,%rax,1)\\ncmp    $0xf4,%al\\nja     115d <utf8_get_next+0x5d>\\ncmpb   $0x0,0x1(%rdi)\\njns    115d <utf8_get_next+0x5d>\\ncmpb   $0x0,0x2(%rdi)\\njns    115d <utf8_get_next+0x5d>\\ncmpb   $0x0,0x3(%rdi)\\njns    115d <utf8_get_next+0x5d>\\nmovzbl 0x4(%rdi),%edi\\ntest   %dil,%dil\\njns    115d <utf8_get_next+0x5d>\\ntest   %rsi,%rsi\\nje     11f1 <utf8_get_next+0xf1>\\nmovsbl 0x5(%rdx),%ecx\\nshl    $0xc,%edi\\nmovzbl 0x6(%rdx),%edx\\nshl    $0x12,%eax\\nand    $0x3f000,%edi\\nand    $0x3c0000,%eax\\nshl    $0x6,%ecx\\nand    $0x3f,%edx\\nand    $0xfc0,%ecx\\nor     %edi,%ecx\\nor     %ecx,%edx\\nor     %edx,%eax\\nmov    %eax,(%rsi)\\nmov    $0x4,%ecx\\njmp    115d <utf8_get_next+0x5d>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"int sub_1160(const char *src, int *dst) {\\n    unsigned char c = (unsigned char) *src++;\\n    if (c < 0x80) {\\n        if (dst)\\n            *dst = -c;\\n        return 1;\\n    } else if (c < 0xC2) {\\n        return 0;\\n    } else if (c < 0xE0) {\\n        if (c == 0xE0 && (unsigned char) *src < 0xA0)\\n            return 0;\\n        if ((unsigned char) *src < 0x80 || (c == 0xED && (unsigned char) *src > 0x9F) || (c == 0xEF && (unsigned char) *src > 0xBF))\\n            return 0;\\n        if (dst)\\n            *dst = ((c & 0x1F) << 6) | (*src & 0x3F);\\n        return 2;\\n    } else if (c < 0xF0) {\\n        if (c == 0xF0 && (unsigned char) *src < 0x90)\\n            return 0;\\n        if ((unsigned char) *src < 0x80 || (c == 0xF4 && (unsigned char) *src > 0x8F) || (c == 0xF7 && (unsigned char) *src > 0xBF))\\n            return 0;\\n        if ((unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80)\\n            return 0;\\n        if (dst)\\n            *dst = ((c & 0x0F) << 12) | ((*src++ & 0x3F) << 6) | (*src & 0x3F);\\n        return 3;\\n    } else if (c < 0xF5) {\\n        if (c == 0xF5 && (unsigned char) *src < 0x90)\\n            return 0;\\n        if ((unsigned char) *src < 0x80 || (c == 0xF5 && (unsigned char) *src > 0x8F) || (c == 0xF6 && (unsigned char) *src > 0xBF))\\n            return 0;\\n        if ((unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80)\\n            return 0;\\n        if (dst)\\n            *dst = ((c & 0x0F) << 18) | ((*src++ & 0x3F) << 12) | ((*src++ & 0x3F) << 6) | (*src & 0x3F);\\n        return 4;\\n    } else {\\n        return 0;\\n    }\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_1160>:\\nendbr64\\nmovzbl (%rdi),%eax\\ntest   %al,%al\\njns    1200\\ncmp    $0xc1,%al\\njbe    11f0\\ncmp    $0xdf,%al\\njbe    1210\\ncmp    $0xef,%al\\nja     1240\\nmovzbl 0x1(%rdi),%edx\\ncmp    $0xe0,%al\\nje     11e0\\ncmp    $0x7f,%edx\\njle    11f0\\ncmp    $0xed,%al\\nmov    $0x9f,%ecx\\nmov    $0xbf,%r8d\\ncmovne %r8d,%ecx\\ncmp    %ecx,%edx\\njg     11f0\\nmovzbl 0x2(%rdi),%ecx\\nlea    -0x80(%rcx),%edi\\ncmp    $0x3f,%dil\\nja     11f0\\ntest   %rsi,%rsi\\nje     11d1\\nshl    $0xc,%eax\\nshl    $0x6,%edx\\nand    $0x3f,%ecx\\nand    $0xf000,%eax\\nand    $0xfc0,%edx\\nor     %edx,%eax\\nor     %ecx,%eax\\nmov    %eax,(%rsi)\\nmov    $0x3,%eax\\nret\\nnopw   0x0(%rax,%rax,1)\\nmov    $0xbf,%ecx\\ncmp    $0x9f,%edx\\njg     11a1\\nnopl   (%rax)\\ntest   %rsi,%rsi\\nje     11f9\\nneg    %eax\\nmov    %eax,(%rsi)\\nmov    $0x1,%eax\\nret\\nnop\\ntest   %rsi,%rsi\\njne    11f7\\nmov    $0x1,%eax\\nret\\nnopl   0x0(%rax,%rax,1)\\nmovzbl 0x1(%rdi),%edx\\nlea    -0x80(%rdx),%ecx\\ncmp    $0x3f,%cl\\nja     11f0\\ntest   %rsi,%rsi\\nje     1230\\nshl    $0x6,%eax\\nand    $0x3f,%edx\\nand    $0x7c0,%eax\\nor     %edx,%eax\\nmov    %eax,(%rsi)\\nmov    $0x2,%eax\\nret\\ncs nopw 0x0(%rax,%rax,1)\\ncmp    $0xf4,%al\\nja     11f0\\nmovzbl 0x1(%rdi),%edx\\ncmp    $0xf0,%al\\nje     12c0\\ncmp    $0x7f,%edx\\njle    11f0\\ncmp    $0xf4,%al\\nmov    $0x8f,%ecx\\nmov    $0xbf,%r8d\\ncmovne %r8d,%ecx\\ncmp    %ecx,%edx\\njg     11f0\\nmovzbl 0x2(%rdi),%ecx\\nlea    -0x80(%rcx),%r8d\\ncmp    $0x3f,%r8b\\nja     11f0\\nmovzbl 0x3(%rdi),%edi\\nlea    -0x80(%rdi),%r8d\\ncmp    $0x3f,%r8b\\nja     11f0\\ntest   %rsi,%rsi\\nje     12b4\\nshl    $0x12,%eax\\nshl    $0xc,%edx\\nand    $0x3f,%edi\\nand    $0x1c0000,%eax\\nand    $0x3f000,%edx\\nshl    $0x6,%ecx\\nor     %edx,%eax\\nand    $0xfc0,%ecx\\nor     %edi,%eax\\nor     %ecx,%eax\\nmov    %eax,(%rsi)\\nmov    $0x4,%eax\\nret\\nnopw   0x0(%rax,%rax,1)\\nmov    $0xbf,%ecx\\ncmp    $0x8f,%edx\\njg     1262\\njmp    11f0\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 4132,
+  "output_tokens": 1336,
+  "latency_s": 13.48,
+  "wall_seconds": 13.515231548000884,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " int sub_1160(const char *src, int *dst) {\n    unsigned char c = (unsigned char) *src++;\n    if (c < 0x80) {\n        if (dst)\n            *dst = -c;\n        return 1;\n    } else if (c < 0xC2) {\n        return 0;\n    } else if (c < 0xE0) {\n        if (c == 0xE0 && (unsigned char) *src < 0xA0)\n            return 0;\n        if ((unsigned char) *src < 0x80 || (c == 0xED && (unsigned char) *src > 0x9F) || (c == 0xEF && (unsigned char) *src > 0xBF))\n            return 0;\n        if (dst)\n            *dst = ((c & 0x1F) << 6) | (*src & 0x3F);\n        return 2;\n    } else if (c < 0xF0) {\n        if (c == 0xF0 && (unsigned char) *src < 0x90)\n            return 0;\n        if ((unsigned char) *src < 0x80 || (c == 0xF4 && (unsigned char) *src > 0x8F) || (c == 0xF7 && (unsigned char) *src > 0xBF))\n            return 0;\n        if ((unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80)\n            return 0;\n        if (dst)\n            *dst = ((c & 0x0F) << 12) | ((*src++ & 0x3F) << 6) | (*src & 0x3F);\n        return 3;\n    } else if (c < 0xF5) {\n        if (c == 0xF5 && (unsigned char) *src < 0x90)\n            return 0;\n        if ((unsigned char) *src < 0x80 || (c == 0xF5 && (unsigned char) *src > 0x8F) || (c == 0xF6 && (unsigned char) *src > 0xBF))\n            return 0;\n        if ((unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80 || (unsigned char) *++src < 0x80)\n            return 0;\n        if (dst)\n            *dst = ((c & 0x0F) << 18) | ((*src++ & 0x3F) << 12) | ((*src++ & 0x3F) << 6) | (*src & 0x3F);\n        return 4;\n    } else {\n        return 0;\n    }\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-pan0p89m/input.asm\",\n  \"query_asm_chars\": 1784,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O3/gcc/none/ex000540/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/utf8_get_next.asm\",\n  \"example_chars\": 1764,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1840,\n      \"latency_s\": 6.52,\n      \"input_tokens\": 1164,\n      \"output_tokens\": 668\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 5257,\n      \"latency_s\": 6.96,\n      \"input_tokens\": 2968,\n      \"output_tokens\": 668\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-pan0p89m/input.asm",
+   "query_asm_chars": 1784,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O3/gcc/none/ex000540/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/utf8_get_next.asm",
+   "example_chars": 1764,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1840,
+     "latency_s": 6.52,
+     "input_tokens": 1164,
+     "output_tokens": 668
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 5257,
+     "latency_s": 6.96,
+     "input_tokens": 2968,
+     "output_tokens": 668
+    }
+   ]
+  },
+  "source_key": "test_real:ex000540",
+  "job_id": "cd0cbc0b9c8fc8c68282a6b4fab7f9e5b4b06d9268249404c0193a030967154a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795657666,
+ "source_sha256": "64dc2c7f6e5fcf8ce5acc52da48efb220f68a7e68a905b94a41352309acd52a6",
+ "output_sha256": "60dd7113ed900bdcd00a39723f32dd7fab52f8347b71b3f2a15274f72f799638"
+}

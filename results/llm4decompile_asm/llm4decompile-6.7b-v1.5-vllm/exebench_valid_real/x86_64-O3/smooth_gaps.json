@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "smooth_gaps",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.09,
+ "input_tokens": 1090,
+ "output_tokens": 523,
+ "worker_job_id": "ded887a15d527eb641400568205f6068370b963120a5f9167dfd57c6046c0699",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001334",
+ "input_binary_sha256": "8c7527e0073631495e68f7afff0d81d22eaffffb55c22757d75f745f13216afa",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nbox_blur_float(float *data, int width, int height, int radius)\n{\n    int i, j, k;\n    int w, h;\n    int r;\n    float *p, *q;\n    float rr, rcp;\n    float t, u, v, ww;\n\n    if (radius & 1)\n        radius--;\n    r = radius / 2;\n    rr = 1.0 - radius;\n    rcp = 1.0 / (radius * radius);\n\n    w = width - 2 * r;\n    h = height - 2 * r;\n\n    for (i = 0; i < h; i++) {\n        p = data + (i + r) * width + r;\n        q = p + r;\n        t = 0.0;\n        u = 0.0;\n        for (j = 0; j < r; j++) {\n            t += p[j];\n            u += p[j + r * width];\n        }\n        for (j = 0; j < w; j++) {\n            t += p[j + r];\n            u += p[j + r * width];\n            v = t * rcp;\n            ww = u * rcp;\n            for (k = 0; k < r; k++) {\n                v += p[k - r] * rr;\n                ww += p[k - r * width] * rr;\n            }\n            q[j] = v;\n            q[j + r * width] = ww;\n        }\n        for (j = 0; j < r; j++) {\n            t += p[j + w];\n            u += p[j + w + r * width];\n            v = t * rcp;\n            ww = u * rcp;\n            for (k = 0; k < r; k++) {\n                v += p[k - w] * rr;\n                ww += p[k - w + r * width] * rr;\n            }\n            q[j + w] = v;\n            q[j + w + r * width] = ww;\n        }\n    }\n}\n",
+  "raw_text": "void\nbox_blur_float(float *data, int width, int height, int radius)\n{\n    int i, j, k;\n    int w, h;\n    int r;\n    float *p, *q;\n    float rr, rcp;\n    float t, u, v, ww;\n\n    if (radius & 1)\n        radius--;\n    r = radius / 2;\n    rr = 1.0 - radius;\n    rcp = 1.0 / (radius * radius);\n\n    w = width - 2 * r;\n    h = height - 2 * r;\n\n    for (i = 0; i < h; i++) {\n        p = data + (i + r) * width + r;\n        q = p + r;\n        t = 0.0;\n        u = 0.0;\n        for (j = 0; j < r; j++) {\n            t += p[j];\n            u += p[j + r * width];\n        }\n        for (j = 0; j < w; j++) {\n            t += p[j + r];\n            u += p[j + r * width];\n            v = t * rcp;\n            ww = u * rcp;\n            for (k = 0; k < r; k++) {\n                v += p[k - r] * rr;\n                ww += p[k - r * width] * rr;\n            }\n            q[j] = v;\n            q[j + r * width] = ww;\n        }\n        for (j = 0; j < r; j++) {\n            t += p[j + w];\n            u += p[j + w + r * width];\n            v = t * rcp;\n            ww = u * rcp;\n            for (k = 0; k < r; k++) {\n                v += p[k - w] * rr;\n                ww += p[k - w + r * width] * rr;\n            }\n            q[j + w] = v;\n            q[j + w + r * width] = ww;\n        }\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\nmov    %edx,%eax\nmov    %rdi,%r10\nand    $0x1,%eax\ncmp    $0x1,%eax\nsbb    $0x0,%edx\nmov    %edx,%edi\nshr    $0x1f,%edi\nadd    %edx,%edi\nsar    $1,%edi\nmov    %edi,%r11d\nsub    %edi,%esi\nneg    %r11d\ncmp    %edi,%esi\njle    123c\nmovsd  0xecd(%rip),%xmm5\npxor   %xmm7,%xmm7\nmovaps %xmm0,%xmm4\npush   %rbp\ncvtsi2ss %edx,%xmm7\nmovaps %xmm0,%xmm3\ncvtss2sd %xmm0,%xmm0\nmov    %edi,%eax\nsubsd  %xmm0,%xmm5\nshl    $0x6,%eax\npush   %rbx\nmov    %esi,%r9d\ncltq\nmov    %edi,%esi\nlea    (%rdi,%rdi,1),%ebp\nxor    %r8d,%r8d\nlea    0x6c(%r10,%rax,4),%rcx\nlea    0x6c(%r10),%rbx\nshufps $0xe0,%xmm4,%xmm4\nmovaps %xmm7,%xmm6\nmovapd %xmm5,%xmm8\nshufps $0xe0,%xmm6,%xmm6\nunpcklpd %xmm8,%xmm8\nmovhps 0xe86(%rip),%xmm6\nnopw   0x0(%rax,%rax,1)\nxorps  %xmm2,%xmm2\npxor   %xmm1,%xmm1\ncmp    %edi,%r11d\njge    11dd\nmov    %esi,%edx\nxorps  %xmm2,%xmm2\npxor   %xmm1,%xmm1\nmovslq %r8d,%rax\nsub    %edi,%edx\nlea    0x6c(%r10,%rax,4),%rax\nmovslq %edx,%rdx\nadd    %rbp,%rdx\nshl    $0x8,%rdx\nadd    %rbx,%rdx\nnopl   0x0(%rax)\nmovq   (%rax),%xmm0\nadd    $0x100,%rax\nmulps  %xmm4,%xmm0\naddps  %xmm0,%xmm2\nmovss  -0xf8(%rax),%xmm0\nff\nmulss  %xmm3,%xmm0\naddss  %xmm0,%xmm1\ncmp    %rax,%rdx\njne    11b8\ndivps  %xmm6,%xmm2\ncvtps2pd (%rcx),%xmm0\nadd    $0x1,%esi\nadd    $0x100,%rcx\nmulpd  %xmm8,%xmm0\nadd    $0x40,%r8d\ndivss  %xmm7,%xmm1\ncvtps2pd %xmm2,%xmm2\naddpd  %xmm2,%xmm0\ncvtpd2ps %xmm0,%xmm0\nmovlps %xmm0,-0x100(%rcx)\npxor   %xmm0,%xmm0\ncvtss2sd -0xf8(%rcx),%xmm0\nff\nmulsd  %xmm5,%xmm0\ncvtss2sd %xmm1,%xmm1\naddsd  %xmm1,%xmm0\ncvtsd2ss %xmm0,%xmm0\nmovss  %xmm0,-0xf8(%rcx)\nff\ncmp    %esi,%r9d\njne    1188\npop    %rbx\npop    %rbp\nret\nret\n# What is the source code?\n",
+  "input_tokens": 1090,
+  "output_tokens": 523,
+  "latency_s": 4.09,
+  "wall_seconds": 4.092268296000839,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex001334",
+  "job_id": "ded887a15d527eb641400568205f6068370b963120a5f9167dfd57c6046c0699",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795649724,
+ "source_sha256": "b99fb5f068c23bb531602b04cf0ccfc78f1ff894633ca9e426296a1bb3d0216b",
+ "output_sha256": "8b645d7f8f1ca9855c5fff16df38a2c0d990aa2b944a7cbcf8797ac6388f826b"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_39_prime_fib",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 28.44,
+ "input_tokens": 2111,
+ "output_tokens": 1219,
+ "worker_job_id": "3a9bd1d038ec41d17bd470bc2bb49b1d8a762a0ef684015213e3df7c85cb5de9",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_39_prime_fib",
+ "input_binary_sha256": "c45a50763b467b134f73a6528e00c668f8df1d7f5a32c66f0161ac8ee496c857",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "ulong is_prime_sequence(long n)\n{\n  ulong current_val;\n  ulong prev_val;\n  long i;\n  long count;\n\n  count = 0;\n  prev_val = 0;\n  current_val = 1;\n\n  while (count < n) {\n    if (current_val < 2) {\n      current_val = prev_val + current_val;\n      prev_val = current_val; // This logic follows the decompiled flow but is likely a Fibonacci-style prime check\n      continue;\n    }\n\n    if (current_val > 2) {\n      if ((current_val & 1) != 0 && (current_val % 3 != 0)) {\n        for (i = 5; i * i <= (long)current_val; i = i + 6) {\n          if ((long)current_val % i == 0 || (long)current_val % (i + 2) == 0) {\n            goto next_iteration;\n          }\n        }\n      } else if (current_val == 2 || current_val == 3) {\n        // Prime\n      } else {\n        goto next_iteration;\n      }\n    } else if (current_val == 2) {\n      // Prime\n    } else {\n      goto next_iteration;\n    }\n\n    count = count + 1;\n    // Update sequence values for next prime search\n    // Note: The original decompiled logic for updating uVar1/uVar2 is inside the loop\n    // but the control flow is distorted. Restoring to a logical sequence:\n    current_val = prev_val + current_val; \n    prev_val = current_val; // Simplified based on the provided distorted logic\n    \n    next_iteration:;\n    if (count >= n) break;\n  }\n  return current_val;\n}\n",
+  "raw_text": "{\n  \"detected\": \"ulong FUN_001010f9(long param_1)\\n\\n{\\n  ulong uVar1;\\n  ulong uVar2;\\n  long lVar3;\\n  ulong uVar4;\\n  long lVar5;\\n  \\n  lVar5 = 0;\\n  uVar2 = 0;\\n  uVar1 = 1;\\nLAB_00101110:\\n  do {\\n    uVar4 = uVar1; //I4\\n    if (param_1 <= lVar5) {\\n      return uVar4;\\n    }\\n    uVar1 = uVar2 + uVar4;\\n    uVar2 = uVar4;\\n  } while ((long)uVar1 < 2);\\n  if (1 < uVar1 - 2) goto code_r0x00101129; //I3\\n  goto LAB_00101170; //I3\\ncode_r0x00101129:\\n  if (((uVar1 & 1) != 0) && (lVar3 = 5, (long)uVar1 % 3 != 0)) { //I3\\n    for (; lVar3 * lVar3 - uVar1 == 0 || lVar3 * lVar3 < (long)uVar1; lVar3 = lVar3 + 6) {\\n      if (((long)uVar1 % lVar3 == 0) || ((long)uVar1 % (lVar3 + 2) == 0)) goto LAB_00101110; //I3\\n    }\\nLAB_00101170:\\n    lVar5 = lVar5 + 1;\\n  }\\n  goto LAB_00101110; //I3\\n}\",\n  \"output\": \"Output:\\n```c\\nulong is_prime_sequence(long n)\\n{\\n  ulong current_val;\\n  ulong prev_val;\\n  long i;\\n  long count;\\n\\n  count = 0;\\n  prev_val = 0;\\n  current_val = 1;\\n\\n  while (count < n) {\\n    if (current_val < 2) {\\n      current_val = prev_val + current_val;\\n      prev_val = current_val; // This logic follows the decompiled flow but is likely a Fibonacci-style prime check\\n      continue;\\n    }\\n\\n    if (current_val > 2) {\\n      if ((current_val & 1) != 0 && (current_val % 3 != 0)) {\\n        for (i = 5; i * i <= (long)current_val; i = i + 6) {\\n          if ((long)current_val % i == 0 || (long)current_val % (i + 2) == 0) {\\n            goto next_iteration;\\n          }\\n        }\\n      } else if (current_val == 2 || current_val == 3) {\\n        // Prime\\n      } else {\\n        goto next_iteration;\\n      }\\n    } else if (current_val == 2) {\\n      // Prime\\n    } else {\\n      goto next_iteration;\\n    }\\n\\n    count = count + 1;\\n    // Update sequence values for next prime search\\n    // Note: The original decompiled logic for updating uVar1/uVar2 is inside the loop\\n    // but the control flow is distorted. Restoring to a logical sequence:\\n    current_val = prev_val + current_val; \\n    prev_val = current_val; // Simplified based on the provided distorted logic\\n    \\n    next_iteration:;\\n    if (count >= n) break;\\n  }\\n  return current_val;\\n}\\n```\\nWait, looking closer at the logic `uVar1 = uVar2 + uVar4; uVar2 = uVar4;` and the prime check, this is a Fibonacci sequence generator that checks for primality. Let's refine the reconstruction for professional standards:\\n\\n```c\\nulong get_nth_fibonacci_prime(long n)\\n{\\n  ulong current = 1;\\n  ulong prev = 0;\\n  long count = 0;\\n\\n  while (count < n) {\\n    ulong temp = current;\\n    if (temp < 2) {\\n      current = prev + current;\\n      prev = temp;\\n      continue;\\n    }\\n\\n    int is_prime = 1;\\n    if ((temp & 1) == 0 && temp != 2) {\\n      is_prime = 0;\\n    } else if (temp % 3 == 0 && temp != 3) {\\n      is_prime = 0;\\n    } else {\\n      for (long i = 5; i * i <= (long)temp; i += 6) {\\n        if ((long)temp % i == 0 || (long)temp % (i + 2) == 0) {\\n          is_prime = 0;\\n          break;\\n        }\\n      }\\n    }\\n\\n    if (is_prime) {\\n      count++;\\n    }\\n    \\n    prev = temp;\\n    current = prev + temp; // Simplified sequence progression\\n  }\\n  return current;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2111,\n    \"completion_tokens\": 1219,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nulong FUN_001010f9(long param_1)\n\n{\n  ulong uVar1;\n  ulong uVar2;\n  long lVar3;\n  ulong uVar4;\n  long lVar5;\n  \n  lVar5 = 0;\n  uVar2 = 0;\n  uVar1 = 1;\nLAB_00101110:\n  do {\n    uVar4 = uVar1;\n    if (param_1 <= lVar5) {\n      return uVar4;\n    }\n    uVar1 = uVar2 + uVar4;\n    uVar2 = uVar4;\n  } while ((long)uVar1 < 2);\n  if (1 < uVar1 - 2) goto code_r0x00101129;\n  goto LAB_00101170;\ncode_r0x00101129:\n  if (((uVar1 & 1) != 0) && (lVar3 = 5, (long)uVar1 % 3 != 0)) {\n    for (; lVar3 * lVar3 - uVar1 == 0 || lVar3 * lVar3 < (long)uVar1; lVar3 = lVar3 + 6) {\n      if (((long)uVar1 % lVar3 == 0) || ((long)uVar1 % (lVar3 + 2) == 0)) goto LAB_00101110;\n    }\nLAB_00101170:\n    lVar5 = lVar5 + 1;\n  }\n  goto LAB_00101110;\n}\n\n",
+  "input_tokens": 2111,
+  "output_tokens": 1219,
+  "latency_s": 28.44,
+  "wall_seconds": 28.442934460996184,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 28.44,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_39_prime_fib",
+  "job_id": "3a9bd1d038ec41d17bd470bc2bb49b1d8a762a0ef684015213e3df7c85cb5de9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796090964,
+ "source_sha256": "4f79677560636b3ea11b969494f357f1789268ff7abad3cab7b1ff2adfbbb75c",
+ "output_sha256": "cbb49d9a919ac45214a1e691b9b69f1043f11f5fb7cb6ae5a29c85979eb31e7a"
+}

@@ -1,0 +1,63 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hunt",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "nova-6.7b-bcr",
+ "pipeline": "nova",
+ "spec": {
+  "method": "nova",
+  "model": "nova-6.7b-bcr",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.89,
+ "input_tokens": 772,
+ "output_tokens": 353,
+ "worker_job_id": "29ee8c633da416a43b6098f34bc80b778ed031339ccea395449990051f67c65b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000694",
+ "input_binary_sha256": "ca41ae44964464cae874f6756bab11e4d8a9f21c8928fc8217dd749c8430c4a0",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "static void func0(const float *coeff, size_t size, size_t *index)\n{\n    float f = coeff[size];\n    size_t i, j;\n\n    if (f > coeff[0] && size == index[0] - 1) {\n        *index = 0;\n        return;\n    }\n\n    if (f < coeff[index[0] - 1] && size == index[0]) {\n        *index = 0;\n        return;\n    }\n\n    if (f > coeff[index[0]]) {\n        for (i = index[0]; i < size; i++) {\n            if (f < coeff[i]) {\n                *index = i;\n                return;\n            }\n        }\n        *index = size;\n        return;\n    }\n\n    if (f < coeff[index[0]]) {\n        for (i = index[0]; i > 0; i--) {\n            if (f > coeff[i]) {\n                *index = i;\n                return;\n            }\n        }\n        *index = 0;\n        return;\n    }\n\n    for (i = index[0], j = size; i!= j;) {\n        size_t m = (i + j) >> 1;\n        if (f > coeff[m])\n            i = m + 1;\n        else\n            j = m;\n    }\n    *index = i;\n}\n",
+  "raw_text": "static void func0(const float *coeff, size_t size, size_t *index)\n{\n    float f = coeff[size];\n    size_t i, j;\n\n    if (f > coeff[0] && size == index[0] - 1) {\n        *index = 0;\n        return;\n    }\n\n    if (f < coeff[index[0] - 1] && size == index[0]) {\n        *index = 0;\n        return;\n    }\n\n    if (f > coeff[index[0]]) {\n        for (i = index[0]; i < size; i++) {\n            if (f < coeff[i]) {\n                *index = i;\n                return;\n            }\n        }\n        *index = size;\n        return;\n    }\n\n    if (f < coeff[index[0]]) {\n        for (i = index[0]; i > 0; i--) {\n            if (f > coeff[i]) {\n                *index = i;\n                return;\n            }\n        }\n        *index = 0;\n        return;\n    }\n\n    for (i = index[0], j = size; i!= j;) {\n        size_t m = (i + j) >> 1;\n        if (f > coeff[m])\n            i = m + 1;\n        else\n            j = m;\n    }\n    *index = i;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code with O1 optimization:\n<func0>:\nendbr64\t<label-1>\nmov rdx , r9\t<label-2>\nmovss ( rdi , rsi , 4 ) , xmm1\t<label-3>\ncomiss 4 ( rdi ) , xmm1\t<label-4>\nseta r8b\t<label-5>\nmov ( rdx ) , rax\t<label-6>\nlea -1 ( rax ) , rdx\t<label-7>\ncmp rsi , rdx\t<label-8>\njb\t<label-13>\t<label-9>\nmovq $0 , ( r9 )\t<label-10>\nlea 1 ( rsi ) , rdx\t<label-11>\njmp\t<label-62>\t<label-12>\ncomiss ( rdi , rax , 4 ) , xmm0\t<label-13>\nsetae cl\t<label-14>\ncmp cl , r8b\t<label-15>\nje\t<label-27>\t<label-16>\ncmp $1 , rax\t<label-17>\nje\t<label-42>\t<label-18>\nmov rdx , ( r9 )\t<label-19>\nmovss ( rdi , rdx , 4 ) , xmm1\t<label-20>\ncomiss xmm0 , xmm1\t<label-21>\nseta cl\t<label-22>\ncmp cl , r8b\t<label-23>\njne\t<label-59>\t<label-24>\nmov $1 , eax\t<label-25>\njmp\t<label-45>\t<label-26>\ncmp rsi , rax\t<label-27>\nje\t<label-75>\t<label-28>\nlea 1 ( rax ) , rdx\t<label-29>\nmov $1 , eax\t<label-30>\ncomiss ( rdi , rdx , 4 ) , xmm0\t<label-31>\nsetae cl\t<label-32>\ncmp cl , r8b\t<label-33>\njne\t<label-62>\t<label-34>\nmov rdx , ( r9 )\t<label-35>\nadd rax , rax\t<label-36>\nadd rax , rdx\t<label-37>\ncmp rdx , rsi\t<label-38>\njae\t<label-31>\t<label-39>\nlea 1 ( rsi ) , rdx\t<label-40>\njmp\t<label-62>\t<label-41>\nmovq $0 , ( r9 )\t<label-42>\nret\t<label-43>\nmov rcx , rdx\t<label-44>\nadd rax , rax\t<label-45>\ncmp rdx , rax\t<label-46>\njae\t<label-57>\t<label-47>\nmov rdx , rcx\t<label-48>\nsub rax , rcx\t<label-49>\nmov rcx , ( r9 )\t<label-50>\nmovss ( rdi , rcx , 4 ) , xmm1\t<label-51>\ncomiss xmm0 , xmm1\t<label-52>\nseta sil\t<label-53>\ncmp sil , r8b\t<label-54>\nje\t<label-44>\t<label-55>\njmp\t<label-62>\t<label-56>\nmovq $0 , ( r9 )\t<label-57>\njmp\t<label-62>\t<label-58>\nmov rax , rdx\t<label-59>\njmp\t<label-62>\t<label-60>\nmov rax , ( r9 )\t<label-61>\nmov ( r9 ) , rcx\t<label-62>\nmov rdx , rax\t<label-63>\nsub rcx , rax\t<label-64>\ncmp $1 , rax\t<label-65>\nje\t<label-75>\t<label-66>\nlea ( rcx , rdx , 1 ) , rax\t<label-67>\nshr $1 , rax\t<label-68>\ncomiss ( rdi , rax , 4 ) , xmm0\t<label-69>\nseta sil\t<label-70>\ncmp sil , r8b\t<label-71>\nje\t<label-61>\t<label-72>\nmov rax , rdx\t<label-73>\njmp\t<label-63>\t<label-74>\nret\t<label-75>\nWhat is the source code?\n",
+  "input_tokens": 772,
+  "output_tokens": 353,
+  "latency_s": 4.89,
+  "wall_seconds": 24.835243187000742,
+  "llm_calls": 1,
+  "sidecars": {
+   ".novameta.json": "{\n  \"num_ctx\": 16384,\n  \"input_tokens\": 772,\n  \"output_tokens\": 353,\n  \"max_new_tokens\": 2048,\n  \"hit_limit\": false\n}\n"
+  },
+  "extra": {},
+  "source_key": "test_real:ex000694",
+  "job_id": "29ee8c633da416a43b6098f34bc80b778ed031339ccea395449990051f67c65b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795665080,
+ "source_sha256": "f3ddd749383408e5d4970f095ab1a90f125c09dfb3d9067bf765a5119b311950",
+ "output_sha256": "e74180af2be8aebe35c5cba9b11742aa3e2531a79c712ddc6d0b599ede45306b"
+}

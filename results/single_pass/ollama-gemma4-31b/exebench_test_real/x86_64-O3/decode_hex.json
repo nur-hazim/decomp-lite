@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "decode_hex",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001160 <sub_1160>:\n    1160:\tf3 0f 1e fa          \tendbr64\n    1164:\t49 89 d0             \tmov    %rdx,%r8\n    1167:\t85 f6                \ttest   %esi,%esi\n    1169:\t7e 51                \tjle    11bc\n    116b:\t48 63 f6             \tmovslq %esi,%rsi\n    116e:\t31 c0                \txor    %eax,%eax\n    1170:\t48 01 fe             \tadd    %rdi,%rsi\n    1173:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)\n    1178:\t0f be 17             \tmovsbl (%rdi),%edx\n    117b:\t89 d1                \tmov    %edx,%ecx\n    117d:\t83 ea 30             \tsub    $0x30,%edx\n    1180:\t83 fa 09             \tcmp    $0x9,%edx\n    1183:\t76 11                \tjbe    1196\n    1185:\t83 e1 eb             \tand    $0xffffffeb,%ecx\n    1188:\t0f be c9             \tmovsbl %cl,%ecx\n    118b:\t8d 51 bf             \tlea    -0x41(%rcx),%edx\n    118e:\t83 fa 05             \tcmp    $0x5,%edx\n    1191:\t77 25                \tja     11b8\n    1193:\t8d 51 c9             \tlea    -0x37(%rcx),%edx\n    1196:\tc1 e0 04             \tshl    $0x4,%eax\n    1199:\t48 83 c7 01          \tadd    $0x1,%rdi\n    119d:\t01 d0                \tadd    %edx,%eax\n    119f:\t48 39 fe             \tcmp    %rdi,%rsi\n    11a2:\t75 d4                \tjne    1178\n    11a4:\tba 01 00 00 00       \tmov    $0x1,%edx\n    11a9:\t4d 85 c0             \ttest   %r8,%r8\n    11ac:\t74 03                \tje     11b1\n    11ae:\t41 89 10             \tmov    %edx,(%r8)\n    11b1:\tc3                   \tret\n    11b2:\t66 0f 1f 44 00 00    \tnopw   0x0(%rax,%rax,1)\n    11b8:\t31 d2                \txor    %edx,%edx\n    11ba:\teb ed                \tjmp    11a9\n    11bc:\t31 c0                \txor    %eax,%eax\n    11be:\teb e4                \tjmp    11a4\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nunsigned int parse_hex_string(const char *str, int len, int *out) {\n    unsigned int sum = 0;\n    if (len <= 0) {\n        if (out != NULL) {\n            *out = 1;\n        }\n        return 0;\n    }\n\n    for (int i = 0; i < len; i++) {\n        unsigned char c = (unsigned char)str[i];\n        int val;\n\n        if (c >= '0' && c <= '9') {\n            val = c - '0';\n        } else {\n            int masked = c & ~4;\n            if (masked >= 'A' && masked <= 'A' + 5) {\n                val = masked - 0x37;\n            } else {\n                if (out != NULL) {\n                    *out = 0;\n                }\n                return sum;\n            }\n        }\n        sum = (sum << 4) + (unsigned int)val;\n    }\n\n    if (out != NULL) {\n        *out = 1;\n    }\n    return sum;\n}",
+   "latency_s": 178.34,
+   "input_tokens": 1161,
+   "output_tokens": 8619,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 178.34,
+ "input_tokens": 1161,
+ "output_tokens": 8619,
+ "finished_at": 1794838837
+}

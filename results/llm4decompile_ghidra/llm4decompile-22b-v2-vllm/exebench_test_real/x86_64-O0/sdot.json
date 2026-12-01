@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sdot",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 9.02,
+ "input_tokens": 1154,
+ "output_tokens": 445,
+ "worker_job_id": "a4e9b72406462b0dc9aee5c5817a8f2bde2c781c4ba1110760636266ce2b3fd1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001697",
+ "input_binary_sha256": "177713e51ed1aece441b2234d493c3ab8c2c954fceb0c5561a112bb242f55767",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float FUN_001010f9(long long n,float * __restrict x,long long incx,float * __restrict y,long long incy)\n{\nfloat tmp;\nfloat sum=0;\nlong i,m;\nlong ix,iy;\n\n\n\n\n\n\n\nif(n<=0)\n {\n sum=0;\n }\nelse if(incx==1&&incy==1)\n {\n m=n%5;\n if(m>0)\n  {\n  for(i=0;i<m;++i)\n   {\n   sum+=x[i]*y[i];\n   }\n  }\n if(n<5)\n  {\n  tmp=sum;\n  }\n else\n  {\n  ix=1;\n  iy=1;\n  for(i=m+1;i<=n;i+=5)\n   {\n   sum=sum+x[ix-1]*y[iy-1]+x[ix]*y[iy]+x[ix+1]*y[iy+1]+x[ix+2]*y[iy+2]+x[ix+3]*y[iy+3];\n   ix+=5;\n   iy+=5;\n   }\n  }\n }\nelse\n {\n\n\n\n\n\n\n\n ix=1;\n iy=1;\n if(incx<0)\n  {\n  ix=(1-n)*incx+1;\n  }\n if(incy<0)\n  {\n  iy=(1-n)*incy+1;\n  }\n for(i=1;i<=n;++i)\n  {\n  sum+=x[ix-1]*y[iy-1];\n  ix+=incx;\n  iy+=incy;\n  }\n }\ntmp=sum;\nreturn tmp;\n}\n",
+  "raw_text": " float FUN_001010f9(long long n,float * __restrict x,long long incx,float * __restrict y,long long incy)\n{\nfloat tmp;\nfloat sum=0;\nlong i,m;\nlong ix,iy;\n\n\n\n\n\n\n\nif(n<=0)\n {\n sum=0;\n }\nelse if(incx==1&&incy==1)\n {\n m=n%5;\n if(m>0)\n  {\n  for(i=0;i<m;++i)\n   {\n   sum+=x[i]*y[i];\n   }\n  }\n if(n<5)\n  {\n  tmp=sum;\n  }\n else\n  {\n  ix=1;\n  iy=1;\n  for(i=m+1;i<=n;i+=5)\n   {\n   sum=sum+x[ix-1]*y[iy-1]+x[ix]*y[iy]+x[ix+1]*y[iy+1]+x[ix+2]*y[iy+2]+x[ix+3]*y[iy+3];\n   ix+=5;\n   iy+=5;\n   }\n  }\n }\nelse\n {\n\n\n\n\n\n\n\n ix=1;\n iy=1;\n if(incx<0)\n  {\n  ix=(1-n)*incx+1;\n  }\n if(incy<0)\n  {\n  iy=(1-n)*incy+1;\n  }\n for(i=1;i<=n;++i)\n  {\n  sum+=x[ix-1]*y[iy-1];\n  ix+=incx;\n  iy+=incy;\n  }\n }\ntmp=sum;\nreturn tmp;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_001010f9(long param_1,long param_2,long param_3,long param_4,long param_5)\n\n{\n  DAT_00104010 = 0.0;\n  if (0 < param_1) {\n    if ((param_3 == 1) && (param_5 == 1)) {\n      DAT_00104030 = param_1 % 5;\n      if (DAT_00104030 != 0) {\n        for (DAT_00104028 = 0; DAT_00104028 < DAT_00104030; DAT_00104028 = DAT_00104028 + 1) {\n          DAT_00104010 = DAT_00104010 +\n                         *(float *)(param_2 + DAT_00104028 * 4) *\n                         *(float *)(param_4 + DAT_00104028 * 4);\n        }\n        if (param_1 < 5) {\n          DAT_0010400c = DAT_00104010;\n          return;\n        }\n      }\n      DAT_00104038 = DAT_00104030 + 1;\n      for (DAT_00104028 = DAT_00104038; DAT_00104028 <= param_1; DAT_00104028 = DAT_00104028 + 5) {\n        DAT_00104010 = DAT_00104010 +\n                       *(float *)(param_2 + DAT_00104028 * 4 + -4) *\n                       *(float *)(param_4 + DAT_00104028 * 4 + -4) +\n                       *(float *)(param_4 + DAT_00104028 * 4) *\n                       *(float *)(param_2 + DAT_00104028 * 4) +\n                       *(float *)(param_4 + (DAT_00104028 + 1) * 4) *\n                       *(float *)(param_2 + (DAT_00104028 + 1) * 4) +\n                       *(float *)(param_4 + (DAT_00104028 + 2) * 4) *\n                       *(float *)(param_2 + (DAT_00104028 + 2) * 4) +\n                       *(float *)(param_4 + (DAT_00104028 + 3) * 4) *\n                       *(float *)(param_2 + (DAT_00104028 + 3) * 4);\n      }\n    }\n    else {\n      DAT_00104018 = 1;\n      DAT_00104020 = 1;\n      if (param_3 < 0) {\n        DAT_00104020 = (1 - param_1) * param_3 + 1;\n      }\n      if (param_5 < 0) {\n        DAT_00104018 = (1 - param_1) * param_5 + 1;\n      }\n      for (DAT_00104028 = 1; DAT_00104028 <= param_1; DAT_00104028 = DAT_00104028 + 1) {\n        DAT_00104010 = DAT_00104010 +\n                       *(float *)(param_2 + DAT_00104020 * 4 + -4) *\n                       *(float *)(param_4 + DAT_00104018 * 4 + -4);\n        DAT_00104020 = param_3 + DAT_00104020;\n        DAT_00104018 = param_5 + DAT_00104018;\n      }\n    }\n  }\n  DAT_0010400c = DAT_00104010;\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 1154,
+  "output_tokens": 445,
+  "latency_s": 9.02,
+  "wall_seconds": 9.023043709807098,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001697",
+  "job_id": "a4e9b72406462b0dc9aee5c5817a8f2bde2c781c4ba1110760636266ce2b3fd1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556544,
+ "source_sha256": "ded70bf3fa206a3a3331d2da0ab1806859440ee6b891662074cc345597a98cd9",
+ "output_sha256": "2ab3fd43c727097ba7ec669f333a83d10b4f79833bc9c50859fe550079411be8"
+}

@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "linear_expansion_sum_zeroelim",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 23.6,
+ "input_tokens": 4863,
+ "output_tokens": 774,
+ "worker_job_id": "5ad3689deb304ec6e14f33260b9c761b51d837ce08e207cec3c96bd2c65d3b88",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001105",
+ "input_binary_sha256": "607bc83902225fce896c751bca19c966c2be7a2d0fdafa7984443cfe71771222",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void sub_112c(int n, double *a, int na, double *b, int nb, double *c)\n{\n    int ia, ib, ic;\n    double sa, sb, sc, t;\n    int i;\n    ia = 0;\n    ib = 0;\n    ic = 0;\n    sa = a[0];\n    sb = b[0];\n    if (((sa < 0.0) != (sb < 0.0)) || (sa < sb)) {\n        c[ic++] = sa - sb;\n        sa = a[++ia];\n        sb = b[0];\n    } else {\n        c[ic++] = sb - sa;\n        sa = a[0];\n        sb = b[++ib];\n    }\n    while (ia < n && ib < nb) {\n        if (((sa < 0.0) != (sb < 0.0)) || (sa < sb)) {\n            t = sa - sb;\n            sa = a[++ia] + t;\n            sb = b[ib] - t;\n        } else {\n            t = sb - sa;\n            sa = a[ia] + t;\n            sb = b[++ib] - t;\n        }\n        if (t != 0.0)\n            c[ic++] = t;\n    }\n    while (ia < n)\n        c[ic++] = a[ia++];\n    if (sa != 0.0)\n        c[ic++] = sa;\n    if (sb != 0.0)\n        c[ic++] = sb;\n}\n",
+  "raw_text": " void sub_112c(int n, double *a, int na, double *b, int nb, double *c)\n{\n    int ia, ib, ic;\n    double sa, sb, sc, t;\n    int i;\n    ia = 0;\n    ib = 0;\n    ic = 0;\n    sa = a[0];\n    sb = b[0];\n    if (((sa < 0.0) != (sb < 0.0)) || (sa < sb)) {\n        c[ic++] = sa - sb;\n        sa = a[++ia];\n        sb = b[0];\n    } else {\n        c[ic++] = sb - sa;\n        sa = a[0];\n        sb = b[++ib];\n    }\n    while (ia < n && ib < nb) {\n        if (((sa < 0.0) != (sb < 0.0)) || (sa < sb)) {\n            t = sa - sb;\n            sa = a[++ia] + t;\n            sb = b[ib] - t;\n        } else {\n            t = sb - sa;\n            sa = a[ia] + t;\n            sb = b[++ib] - t;\n        }\n        if (t != 0.0)\n            c[ic++] = t;\n    }\n    while (ia < n)\n        c[ic++] = a[ia++];\n    if (sa != 0.0)\n        c[ic++] = sa;\n    if (sb != 0.0)\n        c[ic++] = sb;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<linear_expansion_sum_zeroelim>:\\nendbr64\\npush   %rbx\\nmovsd  (%rsi),%xmm1\\nxorps  %xmm2,%xmm2\\nmov    %rsi,%rax\\nmovsd  (%rcx),%xmm0\\ncomisd %xmm1,%xmm2\\nseta   %sil\\ncomisd %xmm0,%xmm2\\nseta   %dl\\ncmp    %dl,%sil\\njne    1126 <linear_expansion_sum_zeroelim+0x2d>\\ncomisd %xmm1,%xmm0\\njbe    1141 <linear_expansion_sum_zeroelim+0x48>\\nsubsd  %xmm0,%xmm1\\nxor    %esi,%esi\\nmov    $0x1,%edx\\nmovsd  %xmm1,(%r9)\\nmovsd  0x8(%rax),%xmm1\\nmovsd  (%rcx),%xmm0\\njmp    115a <linear_expansion_sum_zeroelim+0x61>\\nsubsd  %xmm1,%xmm0\\nmov    $0x1,%esi\\nxor    %edx,%edx\\nmovsd  %xmm0,(%r9)\\nmovsd  (%rax),%xmm1\\nmovsd  0x8(%rcx),%xmm0\\nmov    $0x1,%r10d\\nxorps  %xmm3,%xmm3\\ncmp    %edi,%edx\\njge    11dc <linear_expansion_sum_zeroelim+0xe3>\\ncmp    %r8d,%esi\\njge    11dc <linear_expansion_sum_zeroelim+0xe3>\\ncomisd %xmm1,%xmm3\\nseta   %bl\\ncomisd %xmm0,%xmm3\\nseta   %r11b\\ncmp    %r11b,%bl\\njne    1186 <linear_expansion_sum_zeroelim+0x8d>\\ncomisd %xmm1,%xmm0\\njbe    11a7 <linear_expansion_sum_zeroelim+0xae>\\ninc    %edx\\nmovaps %xmm1,%xmm2\\nmovslq %edx,%r11\\nsubsd  %xmm0,%xmm2\\nmovsd  (%rax,%r11,8),%xmm1\\nmovslq %esi,%r11\\nmovsd  (%rcx,%r11,8),%xmm0\\naddsd  %xmm2,%xmm0\\njmp    11c6 <linear_expansion_sum_zeroelim+0xcd>\\nmovaps %xmm0,%xmm2\\nmovslq %edx,%r11\\ninc    %esi\\nsubsd  %xmm1,%xmm2\\nmovsd  (%rax,%r11,8),%xmm1\\nmovslq %esi,%r11\\nmovsd  (%rcx,%r11,8),%xmm0\\naddsd  %xmm2,%xmm1\\nucomisd %xmm3,%xmm2\\njp     11ce <linear_expansion_sum_zeroelim+0xd5>\\nje     1163 <linear_expansion_sum_zeroelim+0x6a>\\nmovslq %r10d,%r11\\ninc    %r10d\\nmovsd  %xmm2,(%r9,%r11,8)\\njmp    1163 <linear_expansion_sum_zeroelim+0x6a>\\nmovslq %edx,%rcx\\nmovslq %r10d,%rsi\\ncmp    %ecx,%edi\\njle    11f9 <linear_expansion_sum_zeroelim+0x100>\\nmovsd  (%rax,%rcx,8),%xmm2\\ninc    %rcx\\nmovsd  %xmm2,(%r9,%rsi,8)\\ninc    %rsi\\njmp    11e2 <linear_expansion_sum_zeroelim+0xe9>\\nmov    %edi,%eax\\nxorps  %xmm2,%xmm2\\nsub    %edx,%eax\\ncmp    %edi,%edx\\nmov    $0x0,%edx\\ncmovg  %edx,%eax\\nadd    %r10d,%eax\\nucomisd %xmm2,%xmm1\\njp     1215 <linear_expansion_sum_zeroelim+0x11c>\\nje     1220 <linear_expansion_sum_zeroelim+0x127>\\nmovslq %eax,%rdx\\ninc    %eax\\nmovsd  %xmm1,(%r9,%rdx,8)\\nxorps  %xmm1,%xmm1\\nucomisd %xmm1,%xmm0\\njp     122b <linear_expansion_sum_zeroelim+0x132>\\nje     1233 <linear_expansion_sum_zeroelim+0x13a>\\ncltq\\nmovsd  %xmm0,(%r9,%rax,8)\\npop    %rbx\\nret\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void sub_112c(int n, double *a, int na, double *b, int nb, double *c)\\n{\\n    int ia, ib, ic;\\n    double sa, sb, sc, t;\\n    int i;\\n    ia = 0;\\n    ib = 0;\\n    ic = 0;\\n    sa = a[0];\\n    sb = b[0];\\n    if (((sa < 0.0) != (sb < 0.0)) || (sa < sb)) {\\n        c[ic++] = sa - sb;\\n        sa = a[++ia];\\n        sb = b[0];\\n    } else {\\n        c[ic++] = sb - sa;\\n        sa = a[0];\\n        sb = b[++ib];\\n    }\\n    while (ia < n && ib < nb) {\\n        if (((sa < 0.0) != (sb < 0.0)) || (sa < sb)) {\\n            t = sa - sb;\\n            sa = a[++ia];\\n            sb = b[ib] + t;\\n        } else {\\n            t = sb - sa;\\n            sa = a[ia] + t;\\n            sb = b[++ib];\\n        }\\n        if (t != 0.0)\\n            c[ic++] = t;\\n    }\\n    while (ia < n)\\n        c[ic++] = a[ia++];\\n    if (sa != 0.0)\\n        c[ic++] = sa;\\n    if (sb != 0.0)\\n        c[ic++] = sb;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_112c>:\\nendbr64\\npush   %r12\\nmovsd  (%rsi),%xmm0\\nmov    %edx,%r10d\\nmov    %edi,%r9d\\npush   %rbp\\nmovq   0xebb(%rip),%xmm5\\nmov    %rcx,%rdi\\npush   %rbx\\nmovsd  (%rcx),%xmm1\\nmovaps %xmm0,%xmm2\\nxorps  %xmm5,%xmm2\\ncomisd %xmm0,%xmm1\\nseta   %dl\\ncomisd %xmm2,%xmm1\\nseta   %al\\ncmp    %al,%dl\\njne    1173\\nmovsd  0x8(%rsi),%xmm2\\nxor    %ecx,%ecx\\nmov    $0x1,%edx\\njmp    1185\\nmovaps %xmm0,%xmm2\\nxor    %edx,%edx\\nmovaps %xmm1,%xmm0\\nmovsd  0x8(%rcx),%xmm1\\nmov    $0x1,%ecx\\ncmp    %r9d,%edx\\njge    11da\\ncmp    %r10d,%ecx\\njge    11a9\\ncomisd %xmm2,%xmm1\\nmovaps %xmm2,%xmm3\\nxorps  %xmm5,%xmm3\\nseta   %r11b\\ncomisd %xmm3,%xmm1\\nseta   %al\\ncmp    %al,%r11b\\njne    11da\\nmovaps %xmm2,%xmm3\\ninc    %edx\\naddsd  %xmm0,%xmm3\\nmovslq %edx,%rax\\nmovaps %xmm3,%xmm4\\nsubsd  %xmm2,%xmm4\\nmovsd  (%rsi,%rax,8),%xmm2\\nsubsd  %xmm4,%xmm0\\nmov    $0x2,%r11d\\nlea    (%r9,%r10,1),%ebx\\nxorps  %xmm9,%xmm9\\nxor    %eax,%eax\\njmp    125a\\nmovaps %xmm1,%xmm3\\ninc    %ecx\\naddsd  %xmm0,%xmm3\\nmovslq %ecx,%rax\\nmovaps %xmm3,%xmm4\\nsubsd  %xmm1,%xmm4\\nmovsd  (%rdi,%rax,8),%xmm1\\nsubsd  %xmm4,%xmm0\\njmp    11c5\\ncmp    %r9d,%edx\\njge    127c\\ncmp    %r10d,%ecx\\njl     1261\\nmovaps %xmm0,%xmm4\\nmovaps %xmm0,%xmm7\\ninc    %edx\\naddsd  %xmm2,%xmm4\\nmovslq %edx,%rbp\\nmovaps %xmm4,%xmm6\\nsubsd  %xmm2,%xmm6\\nmovsd  (%rsi,%rbp,8),%xmm2\\nsubsd  %xmm6,%xmm7\\nmovaps %xmm3,%xmm6\\nucomisd %xmm9,%xmm7\\naddsd  %xmm4,%xmm6\\nmovaps %xmm6,%xmm8\\nmovaps %xmm6,%xmm10\\nsubsd  %xmm3,%xmm8\\nsubsd  %xmm8,%xmm10\\nsubsd  %xmm8,%xmm4\\nsubsd  %xmm10,%xmm3\\nmovaps %xmm3,%xmm0\\naddsd  %xmm4,%xmm0\\njp     129d\\njne    129d\\ninc    %r11d\\nmovaps %xmm6,%xmm3\\ncmp    %r11d,%ebx\\njg     11f8\\njmp    12aa\\ncomisd %xmm2,%xmm1\\nmovaps %xmm2,%xmm4\\nxorps  %xmm5,%xmm4\\nseta   %r12b\\ncomisd %xmm4,%xmm1\\nseta   %bpl\\ncmp    %bpl,%r12b\\nje     1202\\nmovaps %xmm0,%xmm4\\ninc    %ecx\\nmovaps %xmm0,%xmm7\\naddsd  %xmm1,%xmm4\\nmovslq %ecx,%rbp\\nmovaps %xmm4,%xmm6\\nsubsd  %xmm1,%xmm6\\nmovsd  (%rdi,%rbp,8),%xmm1\\nsubsd  %xmm6,%xmm7\\njmp    1221\\nmovslq %eax,%rbp\\ninc    %eax\\nmovsd  %xmm7,(%r8,%rbp,8)\\njmp    1254\\nxorps  %xmm1,%xmm1\\nucomisd %xmm1,%xmm0\\njp     12b5\\nje     12c0\\nmovslq %eax,%rdx\\ninc    %eax\\nmovsd  %xmm0,(%r8,%rdx,8)\\nxorps  %xmm0,%xmm0\\nmov    $0x1,%cl\\nucomisd %xmm0,%xmm3\\nsetp   %dl\\ncmovne %ecx,%edx\\ntest   %dl,%dl\\njne    12d7\\ntest   %eax,%eax\\njne    12e2\\nmovslq %eax,%rdx\\ninc    %eax\\nmovsd  %xmm3,(%r8,%rdx,8)\\npop    %rbx\\npop    %rbp\\npop    %r12\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 4863,
+  "output_tokens": 774,
+  "latency_s": 23.6,
+  "wall_seconds": 23.639944002003176,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void sub_112c(int n, double *a, int na, double *b, int nb, double *c)\n{\n    int ia, ib, ic;\n    double sa, sb, sc, t;\n    int i;\n    ia = 0;\n    ib = 0;\n    ic = 0;\n    sa = a[0];\n    sb = b[0];\n    if (((sa < 0.0) != (sb < 0.0)) || (sa < sb)) {\n        c[ic++] = sa - sb;\n        sa = a[++ia];\n        sb = b[0];\n    } else {\n        c[ic++] = sb - sa;\n        sa = a[0];\n        sb = b[++ib];\n    }\n    while (ia < n && ib < nb) {\n        if (((sa < 0.0) != (sb < 0.0)) || (sa < sb)) {\n            t = sa - sb;\n            sa = a[++ia];\n            sb = b[ib] + t;\n        } else {\n            t = sb - sa;\n            sa = a[ia] + t;\n            sb = b[++ib];\n        }\n        if (t != 0.0)\n            c[ic++] = t;\n    }\n    while (ia < n)\n        c[ic++] = a[ia++];\n    if (sa != 0.0)\n        c[ic++] = sa;\n    if (sb != 0.0)\n        c[ic++] = sb;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-dozbh0ug/input.asm\",\n  \"query_asm_chars\": 2326,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/Os/gcc/none/ex001105/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/linear_expansion_sum_zeroelim.asm\",\n  \"example_chars\": 2264,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 2382,\n      \"latency_s\": 11.55,\n      \"input_tokens\": 1549,\n      \"output_tokens\": 384\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 5557,\n      \"latency_s\": 12.05,\n      \"input_tokens\": 3314,\n      \"output_tokens\": 390\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-dozbh0ug/input.asm",
+   "query_asm_chars": 2326,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/Os/gcc/none/ex001105/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/linear_expansion_sum_zeroelim.asm",
+   "example_chars": 2264,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 2382,
+     "latency_s": 11.55,
+     "input_tokens": 1549,
+     "output_tokens": 384
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 5557,
+     "latency_s": 12.05,
+     "input_tokens": 3314,
+     "output_tokens": 390
+    }
+   ]
+  },
+  "source_key": "test_real:ex001105",
+  "job_id": "5ad3689deb304ec6e14f33260b9c761b51d837ce08e207cec3c96bd2c65d3b88",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795655926,
+ "source_sha256": "6a55b1a83d02bc399812a8dd39279992597303d423367410d53231c7fcd69885",
+ "output_sha256": "037debdd922e6ff83536b08573df7ebf2cac097c28e05730f984bc44e9774b82"
+}

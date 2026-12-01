@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_124_valid_date",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.2,
+ "input_tokens": 683,
+ "output_tokens": 415,
+ "worker_job_id": "70944dc9f4f9eff92572f40b22b3fba3d6c8cef1d439e025d9675ee5a9f9e10a",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_124_valid_date",
+ "input_binary_sha256": "72f03607e9a4dc5f418d963407ec87659f0fd6c212c0042943a0507df86bbda0",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\nis_valid_date(const char *date)\n{\n int year, month, day;\n\n if (!date || strlen(date) != 10)\n  return 0;\n\n if (!isdigit((unsigned char)date[0]) || !isdigit((unsigned char)date[1])\n  || date[2] != '-' || !isdigit((unsigned char)date[3])\n  || !isdigit((unsigned char)date[4]) || date[5] != '-'\n  || !isdigit((unsigned char)date[6]) || !isdigit((unsigned char)date[7])\n  || !isdigit((unsigned char)date[8]) || !isdigit((unsigned char)date[9]))\n  return 0;\n\n year = (date[0] - '0') * 10 + (date[1] - '0');\n month = (date[3] - '0') * 10 + (date[4] - '0');\n day = (date[6] - '0') * 10 + (date[7] - '0');\n\n if (year < 1 || year > 12)\n  return 0;\n\n if (month < 1 || month > 31)\n  return 0;\n\n if ((1 << year) & 0x15aa) {\n  if (day < 1 || day > 29)\n   return 0;\n } else if ((1 << year) & 0x0a50) {\n  if (day < 1 || day > 28)\n   return 0;\n } else {\n  if (day < 1 || day > 27)\n   return 0;\n }\n\n return 1;\n}\n",
+  "raw_text": " int\nis_valid_date(const char *date)\n{\n int year, month, day;\n\n if (!date || strlen(date) != 10)\n  return 0;\n\n if (!isdigit((unsigned char)date[0]) || !isdigit((unsigned char)date[1])\n  || date[2] != '-' || !isdigit((unsigned char)date[3])\n  || !isdigit((unsigned char)date[4]) || date[5] != '-'\n  || !isdigit((unsigned char)date[6]) || !isdigit((unsigned char)date[7])\n  || !isdigit((unsigned char)date[8]) || !isdigit((unsigned char)date[9]))\n  return 0;\n\n year = (date[0] - '0') * 10 + (date[1] - '0');\n month = (date[3] - '0') * 10 + (date[4] - '0');\n day = (date[6] - '0') * 10 + (date[7] - '0');\n\n if (year < 1 || year > 12)\n  return 0;\n\n if (month < 1 || month > 31)\n  return 0;\n\n if ((1 << year) & 0x15aa) {\n  if (day < 1 || day > 29)\n   return 0;\n } else if ((1 << year) & 0x0a50) {\n  if (day < 1 || day > 28)\n   return 0;\n } else {\n  if (day < 1 || day > 27)\n   return 0;\n }\n\n return 1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined4 FUN_00101120(char *param_1)\n\n{\n  int iVar1;\n  int iVar2;\n  undefined3 uVar3;\n  undefined4 uVar4;\n  undefined4 uVar5;\n  size_t sVar6;\n  ulong uVar7;\n  uint uVar8;\n  \n  if (param_1 == (char *)0x0) {\n    return 0;\n  }\n  sVar6 = strlen(param_1);\n  uVar5 = 0;\n  uVar4 = 0;\n  if (((((sVar6 == 10) && ((byte)(*param_1 - 0x30U) < 10)) && ((byte)(param_1[1] - 0x30U) < 10)) &&\n      ((uVar5 = uVar4, param_1[2] == '-' && ((byte)(param_1[3] - 0x30U) < 10)))) &&\n     (((byte)(param_1[4] - 0x30U) < 10 && ((param_1[5] == '-' && ((byte)(param_1[6] - 0x30U) < 10)))\n      ))) {\n    if ((9 < (byte)(param_1[7] - 0x30U)) ||\n       ((9 < (byte)(param_1[8] - 0x30U) || (9 < (byte)(param_1[9] - 0x30U))))) {\n      return 0;\n    }\n    iVar1 = param_1[1] + -0x30 + (*param_1 * 5 + -0xf0) * 2;\n    uVar5 = 0;\n    if (iVar1 - 1U < 0xc) {\n      iVar2 = param_1[3] * 5 + -0xf0;\n      uVar7 = 1L << ((byte)iVar1 & 0x3f);\n      uVar8 = param_1[4] + -0x31 + iVar2 * 2;\n      uVar3 = (undefined3)((uint)iVar2 >> 8);\n      if ((uVar7 & 0x15aa) != 0) {\n        return CONCAT31(uVar3,uVar8 < 0x1f);\n      }\n      uVar5 = CONCAT31(uVar3,uVar8 < 0x1e);\n      if ((uVar7 & 0xa50) == 0) {\n        return CONCAT31(uVar3,uVar8 < 0x1d);\n      }\n    }\n  }\n  return uVar5;\n}\n# What is the source code?\n",
+  "input_tokens": 683,
+  "output_tokens": 415,
+  "latency_s": 8.2,
+  "wall_seconds": 8.198391394980717,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_124_valid_date",
+  "job_id": "70944dc9f4f9eff92572f40b22b3fba3d6c8cef1d439e025d9675ee5a9f9e10a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074418,
+ "source_sha256": "e28c5fa6ed0ddfa3780b4547562cd90f503822e137afdfb54c0a2dedc9979824",
+ "output_sha256": "8497759bf01a24fd9d113aba5999c56c8c67509ea3d7bfa8e93c709e221095ea"
+}

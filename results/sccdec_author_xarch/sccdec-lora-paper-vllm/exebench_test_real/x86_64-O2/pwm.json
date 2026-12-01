@@ -1,0 +1,108 @@
+{
+ "repo": "exebench_test_real",
+ "function": "pwm",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.22,
+ "input_tokens": 1524,
+ "output_tokens": 512,
+ "worker_job_id": "40726e27b66418c81c8d6fd759401b23a0fa2c5848cea1fa5b03bb8c96b87eca",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001824",
+ "input_binary_sha256": "ad0d22cca3b78d918b0d77d57c49343cae667e54fa70527db4860e89a06f0bed",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void\ngsl_stats_moments_with_fixed_mean (const double data[], const size_t stride,\n                                 const size_t n, const double mean,\n                                 double *m2, double *m3, double *m4,\n                                 int norm)\n{\n  double m2_ = 0.0 ;\n  double m3_ = 0.0 ;\n  double m4_ = 0.0 ;\n  double delta ;\n  double delta_n ;\n  double delta_n2 ;\n  double term ;\n  size_t i ;\n\n  if (n == 0)\n    {\n      *m2 = 0.0 ;\n      *m3 = 0.0 ;\n      *m4 = 0.0 ;\n      return ;\n    }\n\n  if (mean == 0.0)\n    {\n      *m2 = 0.0 ;\n      *m3 = 0.0 ;\n      *m4 = 0.0 ;\n      return ;\n    }\n\n  for (i = 0; i < n; i++)\n    {\n      delta = (data[i*stride] - mean) ;\n      delta_n = delta / (n + 1) ;\n      delta_n2 = delta_n * delta_n ;\n      term = 1.0 - delta_n * m2_ ;\n\n      switch (norm)\n        {\n        case 0:\n          m2_ += delta * delta_n * n ;\n          m3_ += delta_n2 * m2_ - 3 * delta * m3_ ;\n          m4_ += delta_n2 * m3_ - 6 * delta * m4_ ;\n          break ;\n\n        case 1:\n          m2_ += delta * delta_n ;\n          m3_ += delta_n2 * delta ;\n          m4_ += delta_n2 * delta_n ;\n          break ;\n        }\n    }\n\n  *m2 = m2_ / n ;\n  *m3 = m3_ / (n * (n - 1)) ;\n  *m4 = m4_ / (n * (n - 1) * (n - 2)) ;\n}\n",
+  "raw_text": " void\ngsl_stats_moments_with_fixed_mean (const double data[], const size_t stride,\n                                 const size_t n, const double mean,\n                                 double *m2, double *m3, double *m4,\n                                 int norm)\n{\n  double m2_ = 0.0 ;\n  double m3_ = 0.0 ;\n  double m4_ = 0.0 ;\n  double delta ;\n  double delta_n ;\n  double delta_n2 ;\n  double term ;\n  size_t i ;\n\n  if (n == 0)\n    {\n      *m2 = 0.0 ;\n      *m3 = 0.0 ;\n      *m4 = 0.0 ;\n      return ;\n    }\n\n  if (mean == 0.0)\n    {\n      *m2 = 0.0 ;\n      *m3 = 0.0 ;\n      *m4 = 0.0 ;\n      return ;\n    }\n\n  for (i = 0; i < n; i++)\n    {\n      delta = (data[i*stride] - mean) ;\n      delta_n = delta / (n + 1) ;\n      delta_n2 = delta_n * delta_n ;\n      term = 1.0 - delta_n * m2_ ;\n\n      switch (norm)\n        {\n        case 0:\n          m2_ += delta * delta_n * n ;\n          m3_ += delta_n2 * m2_ - 3 * delta * m3_ ;\n          m4_ += delta_n2 * m3_ - 6 * delta * m4_ ;\n          break ;\n\n        case 1:\n          m2_ += delta * delta_n ;\n          m3_ += delta_n2 * delta ;\n          m4_ += delta_n2 * delta_n ;\n          break ;\n        }\n    }\n\n  *m2 = m2_ / n ;\n  *m3 = m3_ / (n * (n - 1)) ;\n  *m4 = m4_ / (n * (n - 1) * (n - 2)) ;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\nmovapd %xmm0,%xmm8\\npxor   %xmm0,%xmm0\\npxor   %xmm6,%xmm6\\nmov    %esi,%r8d\\nucomisd %xmm0,%xmm8\\ncvtsi2sd %r8d,%xmm6\\nmov    %rdx,%rsi\\nmov    %ecx,%edx\\nmov    $0x0,%ecx\\nsetnp  %al\\ncmovne %ecx,%eax\\ntest   %al,%al\\nje     1220\\nucomisd %xmm0,%xmm1\\nsetnp  %al\\ncmovne %ecx,%eax\\ntest   %al,%al\\nje     1220\\ntest   %r8d,%r8d\\njle    12c0\\npxor   %xmm4,%xmm4\\nlea    -0x1(%r8),%r9d\\nmov    %r8d,%r10d\\nxor    %eax,%eax\\nmovapd %xmm4,%xmm5\\nmovapd %xmm4,%xmm3\\nlea    -0x2(%r8),%ecx\\njmp    11a7\\nnopl   0x0(%rax)\\nmov    %r9d,%r8d\\npxor   %xmm1,%xmm1\\nsub    %eax,%r8d\\ncvtsi2sd %r8d,%xmm1\\nmov    %ecx,%r8d\\nsub    %eax,%r8d\\nmulsd  %xmm1,%xmm0\\npxor   %xmm1,%xmm1\\ncvtsi2sd %r8d,%xmm1\\naddsd  %xmm0,%xmm5\\nmulsd  %xmm1,%xmm0\\naddsd  %xmm0,%xmm4\\nadd    $0x1,%rax\\ncmp    %rax,%r10\\nje     11e7\\nmovsd  (%rdi,%rax,8),%xmm0\\naddsd  %xmm0,%xmm3\\ntest   %edx,%edx\\nje     1170\\ncmp    $0x1,%edx\\njne    119e\\npxor   %xmm1,%xmm1\\nlea    -0x1(%rax),%r8d\\ncvtsi2sd %eax,%xmm1\\nadd    $0x1,%rax\\nmulsd  %xmm1,%xmm0\\npxor   %xmm1,%xmm1\\ncvtsi2sd %r8d,%xmm1\\naddsd  %xmm0,%xmm5\\nmulsd  %xmm1,%xmm0\\naddsd  %xmm0,%xmm4\\ncmp    %rax,%r10\\njne    11a7\\ndivsd  %xmm6,%xmm5\\nimul   %r9d,%ecx\\npxor   %xmm0,%xmm0\\ncvtsi2sd %r9d,%xmm0\\ndivsd  %xmm6,%xmm4\\ndivsd  %xmm0,%xmm5\\npxor   %xmm0,%xmm0\\ncvtsi2sd %ecx,%xmm0\\ndivsd  %xmm6,%xmm3\\ndivsd  %xmm0,%xmm4\\nunpcklpd %xmm5,%xmm3\\nmovups %xmm3,(%rsi)\\nmovsd  %xmm4,0x10(%rsi)\\nret\\nnopl   (%rax)\\ntest   %r8d,%r8d\\njle    12c0\\npxor   %xmm4,%xmm4\\naddsd  %xmm6,%xmm1\\nlea    0x1(%r8),%ecx\\nmovsd  0xdc2(%rip),%xmm9\\nmov    $0x1,%eax\\nmovapd %xmm4,%xmm5\\nmovapd %xmm4,%xmm3\\njmp    1272\\nnopl   (%rax)\\nmovapd %xmm9,%xmm7\\nsubsd  %xmm0,%xmm7\\nmulsd  %xmm7,%xmm2\\nmulsd  %xmm2,%xmm7\\naddsd  %xmm2,%xmm5\\naddsd  %xmm7,%xmm4\\nadd    $0x1,%rax\\ncmp    %rax,%rcx\\nje     12af\\npxor   %xmm0,%xmm0\\nmovsd  -0x8(%rdi,%rax,8),%xmm2\\ncvtsi2sd %eax,%xmm0\\naddsd  %xmm2,%xmm3\\naddsd  %xmm8,%xmm0\\ndivsd  %xmm1,%xmm0\\ntest   %edx,%edx\\nje     1250\\ncmp    $0x1,%edx\\njne    1269\\nmulsd  %xmm0,%xmm2\\nadd    $0x1,%rax\\naddsd  %xmm2,%xmm5\\nmulsd  %xmm0,%xmm2\\naddsd  %xmm2,%xmm4\\ncmp    %rax,%rcx\\njne    1272\\nlea    -0x1(%r8),%r9d\\nlea    -0x2(%r8),%ecx\\njmp    11e7\\nnopl   0x0(%rax)\\npxor   %xmm4,%xmm4\\nlea    -0x1(%r8),%r9d\\nlea    -0x2(%r8),%ecx\\nmovapd %xmm4,%xmm5\\nmovapd %xmm4,%xmm3\\njmp    11e7\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 1524,
+  "output_tokens": 512,
+  "latency_s": 5.22,
+  "wall_seconds": 5.229778808999981,
+  "llm_calls": 1,
+  "sidecars": {
+   ".pass1.c": " void\ngsl_stats_moments_with_fixed_mean (const double data[], const size_t stride,\n                                 const size_t n, const double mean,\n                                 double *m2, double *m3, double *m4,\n                                 int norm)\n{\n  double m2_ = 0.0 ;\n  double m3_ = 0.0 ;\n  double m4_ = 0.0 ;\n  double delta ;\n  double delta_n ;\n  double delta_n2 ;\n  double term ;\n  size_t i ;\n\n  if (n == 0)\n    {\n      *m2 = 0.0 ;\n      *m3 = 0.0 ;\n      *m4 = 0.0 ;\n      return ;\n    }\n\n  if (mean == 0.0)\n    {\n      *m2 = 0.0 ;\n      *m3 = 0.0 ;\n      *m4 = 0.0 ;\n      return ;\n    }\n\n  for (i = 0; i < n; i++)\n    {\n      delta = (data[i*stride] - mean) ;\n      delta_n = delta / (n + 1) ;\n      delta_n2 = delta_n * delta_n ;\n      term = 1.0 - delta_n * m2_ ;\n\n      switch (norm)\n        {\n        case 0:\n          m2_ += delta * delta_n * n ;\n          m3_ += delta_n2 * m2_ - 3 * delta * m3_ ;\n          m4_ += delta_n2 * m3_ - 6 * delta * m4_ ;\n          break ;\n\n        case 1:\n          m2_ += delta * delta_n ;\n          m3_ += delta_n2 * delta ;\n          m4_ += delta_n2 * delta_n ;\n          break ;\n        }\n    }\n\n  *m2 = m2_ / n ;\n  *m3 = m3_ / (n * (n - 1)) ;\n  *m4 = m4_ / (n * (n - 1) * (n - 2)) ;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": false,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": \"example_none\",\n  \"skip_detail\": \"gcc produced no shared object for C\\u2081: /home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_aby54fez/code.c:3:33: error: unknown type name \\u2018size_t\\u2019\\n    3 | pwm (const double data[], const size_t stride,\\n      |                                 ^~~~~~\\n/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86\",\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": null,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-spuimj35/input.asm\",\n  \"query_asm_chars\": 2211,\n  \"example_path\": null,\n  \"example_chars\": null,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": null,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 2267,\n      \"latency_s\": 5.22,\n      \"input_tokens\": 1524,\n      \"output_tokens\": 512\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": false,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": "example_none",
+   "skip_detail": "gcc produced no shared object for C\u2081: /home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_aby54fez/code.c:3:33: error: unknown type name \u2018size_t\u2019\n    3 | pwm (const double data[], const size_t stride,\n      |                                 ^~~~~~\n/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86",
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": null,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-spuimj35/input.asm",
+   "query_asm_chars": 2211,
+   "example_path": null,
+   "example_chars": null,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": null,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 2267,
+     "latency_s": 5.22,
+     "input_tokens": 1524,
+     "output_tokens": 512
+    }
+   ]
+  },
+  "source_key": "test_real:ex001824",
+  "job_id": "40726e27b66418c81c8d6fd759401b23a0fa2c5848cea1fa5b03bb8c96b87eca",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795656405,
+ "source_sha256": "6f808a07d3308f7b5f89a11621758dc37e1d73e32849ddc247085ea7818a9894",
+ "output_sha256": "64950ee44c9a1dfb7e8360cf2610014cd38c3ad4c71660fc039e3cc0664a0826"
+}

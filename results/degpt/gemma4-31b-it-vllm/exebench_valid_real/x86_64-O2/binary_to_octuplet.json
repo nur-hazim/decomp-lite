@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "binary_to_octuplet",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 8.4,
+ "input_tokens": 894,
+ "output_tokens": 373,
+ "worker_job_id": "39f618567734e6e24e8c87bdfcc47ae7e12f98a485d9fa586fd942d4028d2018",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000623",
+ "input_binary_sha256": "c1770536d2cb3f8649ad049333cd96d312b5c1de93fb76d632009c5e96a3d89c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void byte_to_binary_string(char *buffer, byte value)\n{\n  byte bit_mask = 1;              // Bitmask starting at the least significant bit\n  char *current_pos = buffer + 7;  // Point to the end of the 8-character buffer\n\n  do {\n    // Convert the current bit of param_2 to '1' or '0' and store it\n    *current_pos = (value & bit_mask) ? '1' : '0';\n    \n    bit_mask *= 2;                // Shift mask to the next bit (left shift)\n    current_pos--;                  // Move pointer backwards to fill buffer from right to left\n  } while (current_pos >= buffer); // Continue until the start of the buffer is reached\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_00101100(char *param_1,byte param_2)\\n\\n{\\n  char *pcVar1;\\n  byte bVar2;\\n  byte bVar3;\\n  bool bVar4;\\n  \\n  bVar2 = 1;\\n  pcVar1 = param_1 + 7;\\n  do {\\n    bVar3 = param_2 & bVar2;\\n    bVar2 = bVar2 * '\\\\x02';\\n    *pcVar1 = '1' - (bVar3 == 0);\\n    bVar4 = param_1 != pcVar1;\\n    pcVar1 = pcVar1 + -1;\\n  } while (bVar4);\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_00101100(char *param_1,byte param_2)\\n\\n{\\n  char *pcVar1;\\n  byte bVar2;\\n  byte bVar3;\\n  bool bVar4;\\n  \\n  bVar2 = 1;\\n  pcVar1 = param_1 + 7;\\n  do {\\n    bVar3 = param_2 & bVar2;\\n    bVar2 = bVar2 * '\\\\x02';\\n    *pcVar1 = '1' - (bVar3 == 0);\\n    bVar4 = param_1 != pcVar1;\\n    pcVar1 = pcVar1 + -1;\\n  } while (bVar4);\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_00101100(char *param_1, byte param_2)\\n{\\n  byte bVar2 = 1;\\n  char *pcVar1 = param_1 + 7;\\n\\n  do {\\n    *pcVar1 = (param_2 & bVar2) ? '1' : '0';\\n    bVar2 *= 2;\\n    pcVar1--;\\n  } while (pcVar1 >= param_1);\\n}\",\n      \"advisor_response\": \"void FUN_00101100(char *param_1, byte param_2)\\n{\\n  byte bVar2 = 1;\\n  char *pcVar1 = param_1 + 7;\\n\\n  do {\\n    *pcVar1 = (param_2 & bVar2) ? '1' : '0';\\n    bVar2 *= 2;\\n    pcVar1--;\\n  } while (pcVar1 >= param_1);\\n}\",\n      \"operator\": \"void FUN_00101100(char *param_1, byte param_2)\\n{\\n  byte bVar2 = 1;\\n  char *pcVar1 = param_1 + 7;\\n\\n  do {\\n    *pcVar1 = (param_2 & bVar2) ? '1' : '0';\\n    bVar2 *= 2;\\n    pcVar1--;\\n  } while (pcVar1 >= param_1);\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_00101100(char *param_1, byte param_2)\\n{\\n  byte bVar2 = 1;\\n  char *pcVar1 = param_1 + 7;\\n\\n  do {\\n    *pcVar1 = (param_2 & bVar2) ? '1' : '0';\\n    bVar2 *= 2;\\n    pcVar1--;\\n  } while (pcVar1 >= param_1);\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_00101100(char *param_1, byte param_2)\\n{\\n  byte bVar2 = 1;\\n  char *pcVar1 = param_1 + 7;\\n\\n  do {\\n    *pcVar1 = (param_2 & bVar2) ? '1' : '0';\\n    bVar2 *= 2;\\n    pcVar1--;\\n  } while (pcVar1 >= param_1);\\n}\",\n      \"advisor\": \"\\nvoid FUN_00101100(char *param_1, byte param_2)\\n{\\n  byte bVar2 = 1;              // Bitmask starting at the least significant bit\\n  char *pcVar1 = param_1 + 7;  // Point to the end of the 8-character buffer\\n\\n  do {\\n    // Convert the current bit of param_2 to '1' or '0' and store it\\n    *pcVar1 = (param_2 & bVar2) ? '1' : '0';\\n    \\n    bVar2 *= 2;                // Shift mask to the next bit (left shift)\\n    pcVar1--;                  // Move pointer backwards to fill buffer from right to left\\n  } while (pcVar1 >= param_1); // Continue until the start of the buffer is reached\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_00101100(char *param_1, byte param_2)\\n{\\n  byte bVar2 = 1;              // Bitmask starting at the least significant bit\\n  char *pcVar1 = param_1 + 7;  // Point to the end of the 8-character buffer\\n\\n  do {\\n    // Convert the current bit of param_2 to '1' or '0' and store it\\n    *pcVar1 = (param_2 & bVar2) ? '1' : '0';\\n    \\n    bVar2 *= 2;                // Shift mask to the next bit (left shift)\\n    pcVar1--;                  // Move pointer backwards to fill buffer from right to left\\n  } while (pcVar1 >= param_1); // Continue until the start of the buffer is reached\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_00101100(char *param_1, byte param_2)\\n{\\n  byte bVar2 = 1;              // Bitmask starting at the least significant bit\\n  char *pcVar1 = param_1 + 7;  // Point to the end of the 8-character buffer\\n\\n  do {\\n    // Convert the current bit of param_2 to '1' or '0' and store it\\n    *pcVar1 = (param_2 & bVar2) ? '1' : '0';\\n    \\n    bVar2 *= 2;                // Shift mask to the next bit (left shift)\\n    pcVar1--;                  // Move pointer backwards to fill buffer from right to left\\n  } while (pcVar1 >= param_1); // Continue until the start of the buffer is reached\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_00101100(char *param_1, byte param_2)\\n{\\n  byte bVar2 = 1;              // Bitmask starting at the least significant bit\\n  char *pcVar1 = param_1 + 7;  // Point to the end of the 8-character buffer\\n\\n  do {\\n    // Convert the current bit of param_2 to '1' or '0' and store it\\n    *pcVar1 = (param_2 & bVar2) ? '1' : '0';\\n    \\n    bVar2 *= 2;                // Shift mask to the next bit (left shift)\\n    pcVar1--;                  // Move pointer backwards to fill buffer from right to left\\n  } while (pcVar1 >= param_1); // Continue until the start of the buffer is reached\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_00101100(char *param_1, byte param_2)\\n{\\n  byte bVar2 = 1;              // Bitmask starting at the least significant bit\\n  char *pcVar1 = param_1 + 7;  // Point to the end of the 8-character buffer\\n\\n  do {\\n    // Convert the current bit of param_2 to '1' or '0' and store it\\n    *pcVar1 = (param_2 & bVar2) ? '1' : '0';\\n    \\n    bVar2 *= 2;                // Shift mask to the next bit (left shift)\\n    pcVar1--;                  // Move pointer backwards to fill buffer from right to left\\n  } while (pcVar1 >= param_1); // Continue until the start of the buffer is reached\\n}\\n\",\n      \"advisor\": \"\\nvoid byte_to_binary_string(char *buffer, byte value)\\n{\\n  byte bit_mask = 1;              // Bitmask starting at the least significant bit\\n  char *current_pos = buffer + 7;  // Point to the end of the 8-character buffer\\n\\n  do {\\n    // Convert the current bit of param_2 to '1' or '0' and store it\\n    *current_pos = (value & bit_mask) ? '1' : '0';\\n    \\n    bit_mask *= 2;                // Shift mask to the next bit (left shift)\\n    current_pos--;                  // Move pointer backwards to fill buffer from right to left\\n  } while (current_pos >= buffer); // Continue until the start of the buffer is reached\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_00101100\\\": \\\"byte_to_binary_string\\\", \\\"param_1\\\": \\\"buffer\\\", \\\"param_2\\\": \\\"value\\\", \\\"bVar2\\\": \\\"bit_mask\\\", \\\"pcVar1\\\": \\\"current_pos\\\"}\",\n      \"operator\": \"\\nvoid byte_to_binary_string(char *buffer, byte value)\\n{\\n  byte bit_mask = 1;              // Bitmask starting at the least significant bit\\n  char *current_pos = buffer + 7;  // Point to the end of the 8-character buffer\\n\\n  do {\\n    // Convert the current bit of param_2 to '1' or '0' and store it\\n    *current_pos = (value & bit_mask) ? '1' : '0';\\n    \\n    bit_mask *= 2;                // Shift mask to the next bit (left shift)\\n    current_pos--;                  // Move pointer backwards to fill buffer from right to left\\n  } while (current_pos >= buffer); // Continue until the start of the buffer is reached\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid byte_to_binary_string(char *buffer, byte value)\\n{\\n  byte bit_mask = 1;              // Bitmask starting at the least significant bit\\n  char *current_pos = buffer + 7;  // Point to the end of the 8-character buffer\\n\\n  do {\\n    // Convert the current bit of param_2 to '1' or '0' and store it\\n    *current_pos = (value & bit_mask) ? '1' : '0';\\n    \\n    bit_mask *= 2;                // Shift mask to the next bit (left shift)\\n    current_pos--;                  // Move pointer backwards to fill buffer from right to left\\n  } while (current_pos >= buffer); // Continue until the start of the buffer is reached\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid byte_to_binary_string(char *buffer, byte value)\\n{\\n  byte bit_mask = 1;              // Bitmask starting at the least significant bit\\n  char *current_pos = buffer + 7;  // Point to the end of the 8-character buffer\\n\\n  do {\\n    // Convert the current bit of param_2 to '1' or '0' and store it\\n    *current_pos = (value & bit_mask) ? '1' : '0';\\n    \\n    bit_mask *= 2;                // Shift mask to the next bit (left shift)\\n    current_pos--;                  // Move pointer backwards to fill buffer from right to left\\n  } while (current_pos >= buffer); // Continue until the start of the buffer is reached\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_00101100(char *param_1,byte param_2)\n\n{\n  char *pcVar1;\n  byte bVar2;\n  byte bVar3;\n  bool bVar4;\n  \n  bVar2 = 1;\n  pcVar1 = param_1 + 7;\n  do {\n    bVar3 = param_2 & bVar2;\n    bVar2 = bVar2 * '\\x02';\n    *pcVar1 = '1' - (bVar3 == 0);\n    bVar4 = param_1 != pcVar1;\n    pcVar1 = pcVar1 + -1;\n  } while (bVar4);\n  return;\n}\n\n",
+  "input_tokens": 894,
+  "output_tokens": 373,
+  "latency_s": 8.4,
+  "wall_seconds": 8.397965550000663,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 8.4,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000623",
+  "job_id": "39f618567734e6e24e8c87bdfcc47ae7e12f98a485d9fa586fd942d4028d2018",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795619434,
+ "source_sha256": "188aea9eabe35b05b2c5ba2a1da10e55337eddcfe9d22cc1580a05de22c746ae",
+ "output_sha256": "4ab137d69b065bdefe496f5bf446b0b9532de2d2a060e25a93a7f155de37234b"
+}

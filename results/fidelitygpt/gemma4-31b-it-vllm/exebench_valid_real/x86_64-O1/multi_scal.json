@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "multi_scal",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 24.25,
+ "input_tokens": 2353,
+ "output_tokens": 991,
+ "worker_job_id": "b88baf80fcc2e00eeffaf84d63cd45f1faa63c3683c7a4b4d4426e9624887bfe",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002003",
+ "input_binary_sha256": "beb0e4fd8bc50b6c09fa4844364b85aa86dedd09f458413ea7592a480133841b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_dot_product(double *vec_a, int *idx_a, int *range_a, double *vec_b, int *idx_b, int *range_b,\n                           int start_a, int start_b, double *result, int *found)\n{\n  int i;\n  int j;\n  int end_a;\n  int end_b;\n  double sum;\n\n  int current_start_a = range_a[start_a]; //fixed I1\n  end_a = range_a[start_a + 1]; //fixed I1\n  current_start_b = range_b[start_b] - 1; //fixed I1 (Note: logic suggests range_b[start_b] is an upper bound)\n  end_b = range_b[start_b + 1] - 1; //fixed I1\n\n  if (current_start_a < end_a) {\n    i = current_start_a - 1;\n    j = current_start_b;\n    sum = 0.0;\n    do {\n      if (end_b <= j) break; //fixed I1\n      if (idx_a[i] == idx_b[j]) { //fixed I1\n        sum = sum + vec_a[i] * vec_b[j]; //fixed I1\n        i = i + 1;\n        j = j + 1;\n        *found = 1;\n      }\n      else if (idx_a[i] < idx_b[j]) { //fixed I1\n        i = i + 1;\n      }\n      else {\n        j = j + 1;\n      }\n    } while (i < end_a - 1);\n  }\n  else {\n    sum = 0.0;\n  }\n  *result = sum;\n} //fixed I5\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010112e(long param_1,long param_2,long param_3,long param_4,long param_5,long param_6,\\n                 int param_7,int param_8,double *param_9,undefined4 *param_10)\\n\\n{\\n  int *piVar1; //I4\\n  int iVar2;\\n  int iVar3;\\n  int iVar4;\\n  int iVar5;\\n  double dVar6;\\n  \\n  iVar5 = *(int *)(param_3 + (long)param_7 * 4); //I1\\n  iVar4 = *(int *)(param_6 + (long)param_8 * 4) + -1; //I1\\n  piVar1 = (int *)(param_3 + 4 + (long)param_7 * 4); //I1\\n  if (iVar5 < *piVar1) {\\n    iVar5 = iVar5 + -1;\\n    dVar6 = 0.0;\\n    do {\\n      if (*(int *)(param_6 + 4 + (long)param_8 * 4) + -1 <= iVar4) break; //I1\\n      iVar2 = *(int *)(param_2 + (long)iVar5 * 4); //I1\\n      iVar3 = *(int *)(param_5 + (long)iVar4 * 4); //I1\\n      if (iVar2 == iVar3) {\\n        dVar6 = dVar6 + *(double *)(param_1 + (long)iVar5 * 8) *\\n                        *(double *)(param_4 + (long)iVar4 * 8); //I1\\n        iVar5 = iVar5 + 1;\\n        iVar4 = iVar4 + 1;\\n        *param_10 = 1;\\n      }\\n      else if (iVar2 < iVar3) {\\n        iVar5 = iVar5 + 1;\\n      }\\n      else {\\n        iVar4 = iVar4 + 1;\\n      }\\n    } while (iVar5 < *piVar1 + -1);\\n  }\\n  else {\\n    dVar6 = 0.0;\\n  }\\n  *param_9 = dVar6;\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_dot_product(double *vec_a, int *idx_a, int *range_a, double *vec_b, int *idx_b, int *range_b,\\n                           int start_a, int start_b, double *result, int *found)\\n{\\n  int i;\\n  int j;\\n  int end_a;\\n  int end_b;\\n  double sum;\\n\\n  int current_start_a = range_a[start_a]; //fixed I1\\n  end_a = range_a[start_a + 1]; //fixed I1\\n  current_start_b = range_b[start_b] - 1; //fixed I1 (Note: logic suggests range_b[start_b] is an upper bound)\\n  end_b = range_b[start_b + 1] - 1; //fixed I1\\n\\n  if (current_start_a < end_a) {\\n    i = current_start_a - 1;\\n    j = current_start_b;\\n    sum = 0.0;\\n    do {\\n      if (end_b <= j) break; //fixed I1\\n      if (idx_a[i] == idx_b[j]) { //fixed I1\\n        sum = sum + vec_a[i] * vec_b[j]; //fixed I1\\n        i = i + 1;\\n        j = j + 1;\\n        *found = 1;\\n      }\\n      else if (idx_a[i] < idx_b[j]) { //fixed I1\\n        i = i + 1;\\n      }\\n      else {\\n        j = j + 1;\\n      }\\n    } while (i < end_a - 1);\\n  }\\n  else {\\n    sum = 0.0;\\n  }\\n  *result = sum;\\n} //fixed I5\",\n  \"usage\": {\n    \"prompt_tokens\": 2353,\n    \"completion_tokens\": 991,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010112e(long param_1,long param_2,long param_3,long param_4,long param_5,long param_6,\n                 int param_7,int param_8,double *param_9,undefined4 *param_10)\n\n{\n  int *piVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  int iVar5;\n  double dVar6;\n  \n  iVar5 = *(int *)(param_3 + (long)param_7 * 4);\n  iVar4 = *(int *)(param_6 + (long)param_8 * 4) + -1;\n  piVar1 = (int *)(param_3 + 4 + (long)param_7 * 4);\n  if (iVar5 < *piVar1) {\n    iVar5 = iVar5 + -1;\n    dVar6 = 0.0;\n    do {\n      if (*(int *)(param_6 + 4 + (long)param_8 * 4) + -1 <= iVar4) break;\n      iVar2 = *(int *)(param_2 + (long)iVar5 * 4);\n      iVar3 = *(int *)(param_5 + (long)iVar4 * 4);\n      if (iVar2 == iVar3) {\n        dVar6 = dVar6 + *(double *)(param_1 + (long)iVar5 * 8) *\n                        *(double *)(param_4 + (long)iVar4 * 8);\n        iVar5 = iVar5 + 1;\n        iVar4 = iVar4 + 1;\n        *param_10 = 1;\n      }\n      else if (iVar2 < iVar3) {\n        iVar5 = iVar5 + 1;\n      }\n      else {\n        iVar4 = iVar4 + 1;\n      }\n    } while (iVar5 < *piVar1 + -1);\n  }\n  else {\n    dVar6 = 0.0;\n  }\n  *param_9 = dVar6;\n  return;\n}\n\n",
+  "input_tokens": 2353,
+  "output_tokens": 991,
+  "latency_s": 24.25,
+  "wall_seconds": 24.252606787998957,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 24.25,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex002003",
+  "job_id": "b88baf80fcc2e00eeffaf84d63cd45f1faa63c3683c7a4b4d4426e9624887bfe",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795626424,
+ "source_sha256": "e2fc624268e70c280a8525ba9445b6f1185c55950aff93bf7828600e6a496969",
+ "output_sha256": "82ba440722904d5a6e5b734cf5927d7a89c1fb3dee53c910b0d19b306dbdd1f3"
+}

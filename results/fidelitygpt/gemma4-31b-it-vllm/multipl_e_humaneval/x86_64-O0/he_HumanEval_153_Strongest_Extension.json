@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_153_Strongest_Extension",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.57,
+ "input_tokens": 5007,
+ "output_tokens": 1388,
+ "worker_job_id": "0710dce7fa456a192e997f9302665afb7e8f709f7b68ab1c1becd36145693abf",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_153_Strongest_Extension",
+ "input_binary_sha256": "c14b4f0a231f081a89e7d8e499010176e57545ae5f4e0d7b22727c64eb038009",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void *find_max_alpha_diff_string(char *prefix, char **string_array, ulong array_size)\n{\n  char *max_str = NULL;\n  int max_diff = 0;\n  bool first_valid = true;\n  void *result = NULL;\n\n  if (prefix == NULL || string_array == NULL || array_size == 0) {\n    return NULL;\n  }\n\n  for (ulong i = 0; i < array_size; i++) {\n    char *current_str = string_array[i]; //fixed I1\n    if (current_str != NULL) {\n      int upper_count = 0;\n      int lower_count = 0;\n      for (long j = 0; current_str[j] != '\\0'; j++) {\n        if (current_str[j] >= 'A' && current_str[j] <= 'Z') {\n          upper_count++;\n        }\n        else if (current_str[j] > '`' && current_str[j] < '{') {\n          lower_count++;\n        }\n      }\n      int current_diff = upper_count - lower_count;\n      if (first_valid || current_diff > max_diff) {\n        first_valid = false;\n        max_diff = current_diff;\n        max_str = current_str;\n      }\n    }\n  }\n\n  if (max_str == NULL) {\n    return NULL;\n  }\n\n  size_t prefix_len = strlen(prefix);\n  size_t max_str_len = strlen(max_str); //fixed I4\n  result = malloc(max_str_len + prefix_len + 2);\n\n  if (result != NULL) {\n    memcpy(result, prefix, prefix_len);\n    ((char *)result)[prefix_len] = '.'; //fixed I1, I2\n    memcpy((char *)result + prefix_len + 1, max_str, max_str_len); //fixed I1\n    ((char *)result)[prefix_len + max_str_len + 1] = '\\0'; //fixed I1\n  }\n\n  return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_00101159(char *param_1,long param_2,ulong param_3)\\n\\n{\\n  char *pcVar1; // I4\\n  bool bVar2; // I4\\n  void *__dest;\\n  size_t __n;\\n  size_t __n_00; // I4\\n  int local_50;\\n  int local_4c; // I4\\n  int local_48; // I4\\n  char *local_40; // I4\\n  ulong local_38;\\n  long local_30;\\n  \\n  if (((param_1 == (char *)0x0) || (param_3 == 0)) || (param_2 == 0)) {\\n    __dest = (void *)0x0;\\n  }\\n  else {\\n    local_40 = (char *)0x0;\\n    local_50 = 0;\\n    bVar2 = true;\\n    for (local_38 = 0; local_38 < param_3; local_38 = local_38 + 1) {\\n      pcVar1 = *(char **)(param_2 + local_38 * 8); // I1\\n      if (pcVar1 != (char *)0x0) {\\n        local_4c = 0;\\n        local_48 = 0;\\n        for (local_30 = 0; pcVar1[local_30] != '\\\\0'; local_30 = local_30 + 1) {\\n          if ((pcVar1[local_30] < 'A') || ('Z' < pcVar1[local_30])) {\\n            if (('`' < pcVar1[local_30]) && (pcVar1[local_30] < '{')) {\\n              local_48 = local_48 + 1;\\n            }\\n          }\\n          else {\\n            local_4c = local_4c + 1;\\n          }\\n        }\\n        if ((bVar2) || (local_50 < local_4c - local_48)) {\\n          bVar2 = false;\\n          local_50 = local_4c - local_48;\\n          local_40 = pcVar1;\\n        }\\n      }\\n    }\\n    if (local_40 == (char *)0x0) {\\n      __dest = (void *)0x0;\\n    }\\n    else {\\n      __n = strlen(param_1);\\n  __n_00 = strlen(local_40); //Distortion type I4\\n  __dest = malloc(__n_00 + __n + 2);\\n  if (__dest == (void *)0x0) {\\n    __dest = (void *)0x0; //Distortion type I4\\n  }\\n  else {\\n    memcpy(__dest,param_1,__n);\\n    *(undefined1 *)(__n + (long)__dest) = 0x2e; //Distortion type I1, I2\\n    memcpy((void *)(__n + 1 + (long)__dest),local_40,__n_00); //Distortion type I1\\n    *(undefined1 *)((long)__dest + __n_00 + __n + 1) = 0; //Distortion type I1\\n  }\\n}\\nreturn __dest;\",\n  \"output\": \"Output:\\n\\nvoid *find_max_alpha_diff_string(char *prefix, char **string_array, ulong array_size)\\n{\\n  char *max_str = NULL;\\n  int max_diff = 0;\\n  bool first_valid = true;\\n  void *result = NULL;\\n\\n  if (prefix == NULL || string_array == NULL || array_size == 0) {\\n    return NULL;\\n  }\\n\\n  for (ulong i = 0; i < array_size; i++) {\\n    char *current_str = string_array[i]; //fixed I1\\n    if (current_str != NULL) {\\n      int upper_count = 0;\\n      int lower_count = 0;\\n      for (long j = 0; current_str[j] != '\\\\0'; j++) {\\n        if (current_str[j] >= 'A' && current_str[j] <= 'Z') {\\n          upper_count++;\\n        }\\n        else if (current_str[j] > '`' && current_str[j] < '{') {\\n          lower_count++;\\n        }\\n      }\\n      int current_diff = upper_count - lower_count;\\n      if (first_valid || current_diff > max_diff) {\\n        first_valid = false;\\n        max_diff = current_diff;\\n        max_str = current_str;\\n      }\\n    }\\n  }\\n\\n  if (max_str == NULL) {\\n    return NULL;\\n  }\\n\\n  size_t prefix_len = strlen(prefix);\\n  size_t max_str_len = strlen(max_str); //fixed I4\\n  result = malloc(max_str_len + prefix_len + 2);\\n\\n  if (result != NULL) {\\n    memcpy(result, prefix, prefix_len);\\n    ((char *)result)[prefix_len] = '.'; //fixed I1, I2\\n    memcpy((char *)result + prefix_len + 1, max_str, max_str_len); //fixed I1\\n    ((char *)result)[prefix_len + max_str_len + 1] = '\\\\0'; //fixed I1\\n  }\\n\\n  return result;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5007,\n    \"completion_tokens\": 1388,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_00101159(char *param_1,long param_2,ulong param_3)\n\n{\n  char *pcVar1;\n  bool bVar2;\n  void *__dest;\n  size_t __n;\n  size_t __n_00;\n  int local_50;\n  int local_4c;\n  int local_48;\n  char *local_40;\n  ulong local_38;\n  long local_30;\n  \n  if (((param_1 == (char *)0x0) || (param_3 == 0)) || (param_2 == 0)) {\n    __dest = (void *)0x0;\n  }\n  else {\n    local_40 = (char *)0x0;\n    local_50 = 0;\n    bVar2 = true;\n    for (local_38 = 0; local_38 < param_3; local_38 = local_38 + 1) {\n      pcVar1 = *(char **)(param_2 + local_38 * 8);\n      if (pcVar1 != (char *)0x0) {\n        local_4c = 0;\n        local_48 = 0;\n        for (local_30 = 0; pcVar1[local_30] != '\\0'; local_30 = local_30 + 1) {\n          if ((pcVar1[local_30] < 'A') || ('Z' < pcVar1[local_30])) {\n            if (('`' < pcVar1[local_30]) && (pcVar1[local_30] < '{')) {\n              local_48 = local_48 + 1;\n            }\n          }\n          else {\n            local_4c = local_4c + 1;\n          }\n        }\n        if ((bVar2) || (local_50 < local_4c - local_48)) {\n          bVar2 = false;\n          local_50 = local_4c - local_48;\n          local_40 = pcVar1;\n        }\n      }\n    }\n    if (local_40 == (char *)0x0) {\n      __dest = (void *)0x0;\n    }\n    else {\n      __n = strlen(param_1);\n      __n_00 = strlen(local_40);\n      __dest = malloc(__n_00 + __n + 2);\n      if (__dest == (void *)0x0) {\n        __dest = (void *)0x0;\n      }\n      else {\n        memcpy(__dest,param_1,__n);\n        *(undefined1 *)(__n + (long)__dest) = 0x2e;\n        memcpy((void *)(__n + 1 + (long)__dest),local_40,__n_00);\n        *(undefined1 *)((long)__dest + __n_00 + __n + 1) = 0;\n      }\n    }\n  }\n  return __dest;\n}\n\n",
+  "input_tokens": 5007,
+  "output_tokens": 1388,
+  "latency_s": 34.57,
+  "wall_seconds": 34.5708088229876,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.57,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_153_Strongest_Extension",
+  "job_id": "0710dce7fa456a192e997f9302665afb7e8f709f7b68ab1c1becd36145693abf",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796084230,
+ "source_sha256": "7027fd1478cfcd20d4342652ecb680a6afbde26bb3517b7d909cb75da4d95761",
+ "output_sha256": "e77c4b5a3c0bddd567e3ab565c8517dd80e153bd4c450738509c33c6aaf82b4a"
+}

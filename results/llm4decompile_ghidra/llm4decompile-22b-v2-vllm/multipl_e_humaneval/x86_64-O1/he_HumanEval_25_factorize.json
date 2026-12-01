@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_25_factorize",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.49,
+ "input_tokens": 755,
+ "output_tokens": 354,
+ "worker_job_id": "ce4781043c170a655b234aeb9165ab42af6f0e1c8800939acbc502deb0daff42",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_25_factorize",
+ "input_binary_sha256": "8de678ffeb645caf3a338f856cfc91865a6b0dd2ecb10e78538a5feb96515b8a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct prime_factor_set factorise(long n)\n{\n  struct prime_factor_set pfs;\n  pfs.count = 0;\n  pfs.factors = NULL;\n\n  if (n <= 1)\n    return pfs;\n\n  long alloc_size = 64;\n  pfs.factors = malloc(alloc_size * sizeof(long));\n  if (pfs.factors == NULL)\n    return pfs;\n\n  while (n % 2 == 0)\n  {\n    pfs.factors[pfs.count++] = 2;\n    n /= 2;\n  }\n\n  for (long i = 3; i * i <= n; i += 2)\n  {\n    while (n % i == 0)\n    {\n      pfs.factors[pfs.count++] = i;\n      n /= i;\n    }\n  }\n\n  if (n > 1)\n    pfs.factors[pfs.count++] = n;\n\n  if (pfs.count == 0)\n  {\n    free(pfs.factors);\n    pfs.factors = NULL;\n  }\n  else\n  {\n    long *new_ptr = realloc(pfs.factors, pfs.count * sizeof(long));\n    if (new_ptr != NULL)\n      pfs.factors = new_ptr;\n  }\n\n  return pfs;\n}\n",
+  "raw_text": " struct prime_factor_set factorise(long n)\n{\n  struct prime_factor_set pfs;\n  pfs.count = 0;\n  pfs.factors = NULL;\n\n  if (n <= 1)\n    return pfs;\n\n  long alloc_size = 64;\n  pfs.factors = malloc(alloc_size * sizeof(long));\n  if (pfs.factors == NULL)\n    return pfs;\n\n  while (n % 2 == 0)\n  {\n    pfs.factors[pfs.count++] = 2;\n    n /= 2;\n  }\n\n  for (long i = 3; i * i <= n; i += 2)\n  {\n    while (n % i == 0)\n    {\n      pfs.factors[pfs.count++] = i;\n      n /= i;\n    }\n  }\n\n  if (n > 1)\n    pfs.factors[pfs.count++] = n;\n\n  if (pfs.count == 0)\n  {\n    free(pfs.factors);\n    pfs.factors = NULL;\n  }\n  else\n  {\n    long *new_ptr = realloc(pfs.factors, pfs.count * sizeof(long));\n    if (new_ptr != NULL)\n      pfs.factors = new_ptr;\n  }\n\n  return pfs;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101159(ulong param_1)\n\n{\n  void *__ptr;\n  void *pvVar1;\n  long lVar2;\n  ulong uVar3;\n  long lVar4;\n  undefined1 auVar5 [16];\n  \n  if ((long)param_1 < 2) {\n    pvVar1 = (void *)0x0;\n    lVar4 = 0;\n    goto LAB_00101246;\n  }\n  __ptr = malloc(0x200);\n  if (__ptr == (void *)0x0) {\n    lVar4 = 0;\n    pvVar1 = __ptr;\n    goto LAB_00101246;\n  }\n  if ((param_1 & 1) == 0) {\n    lVar4 = 0;\n    do {\n      uVar3 = param_1;\n      lVar4 = lVar4 + 1;\n      *(undefined8 *)((long)__ptr + lVar4 * 8 + -8) = 2;\n      param_1 = (long)uVar3 / 2;\n    } while ((param_1 & 1) == 0);\n    if (0x11 < (long)uVar3) {\nLAB_001011bc:\n      lVar2 = 3;\n      do {\n        for (; (long)param_1 % lVar2 == 0; param_1 = (long)param_1 / lVar2) {\n          lVar4 = lVar4 + 1;\n          *(long *)((long)__ptr + lVar4 * 8 + -8) = lVar2;\n        }\n        lVar2 = lVar2 + 2;\n      } while (lVar2 * lVar2 - param_1 == 0 || lVar2 * lVar2 < (long)param_1);\n    }\n    if (1 < (long)param_1) goto LAB_00101206;\n  }\n  else {\n    lVar4 = 0;\n    if (8 < (long)param_1) goto LAB_001011bc;\nLAB_00101206:\n    *(ulong *)((long)__ptr + lVar4 * 8) = param_1;\n    lVar4 = lVar4 + 1;\n  }\n  if (lVar4 == 0) {\n    free(__ptr);\n    pvVar1 = (void *)0x0;\n  }\n  else {\n    pvVar1 = realloc(__ptr,lVar4 * 8);\n    if (pvVar1 == (void *)0x0) {\n      pvVar1 = __ptr;\n    }\n  }\nLAB_00101246:\n  auVar5._8_8_ = lVar4;\n  auVar5._0_8_ = pvVar1;\n  return auVar5;\n}\n# What is the source code?\n",
+  "input_tokens": 755,
+  "output_tokens": 354,
+  "latency_s": 6.49,
+  "wall_seconds": 6.4938100969884545,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_25_factorize",
+  "job_id": "ce4781043c170a655b234aeb9165ab42af6f0e1c8800939acbc502deb0daff42",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074931,
+ "source_sha256": "21aa2d3808f351008a37f4017b8f7d40d54626f4e1e863a0b0d7a7f7687b6d66",
+ "output_sha256": "e464f75f4c2ee93a037a1ea74ab66cb51038d16d296adb5ee3db38188657295c"
+}

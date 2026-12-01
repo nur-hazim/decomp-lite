@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_90_next_smallest",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 35.75,
+ "input_tokens": 7980,
+ "output_tokens": 1400,
+ "worker_job_id": "4e92624332839e8b3c01b0db429c0272296386c1413c8ee842c0ef4c183b69cc",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_90_next_smallest",
+ "input_binary_sha256": "b3bffb78ce8a95343da7fe22de6ab78c99a704713d4242289daf431564298c8f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint * FUN_001010f9(uint *out_buffer, long data_array, ulong count)\n{\n  long current_val;\n  bool has_initialized;\n  bool is_updated;\n  long min_val;\n  long max_val;\n  ulong i;\n  uint temp_buffer[14]; // Fixed size based on loop 0xe\n  long result_val;\n\n  if (count > 1) {\n    i = 0;\n    has_initialized = false;\n    min_val = 0;\n    max_val = 0;\n    is_updated = false;\n\n    do {\n      current_val = data_array[i]; // fixed I1\n      if (has_initialized && (current_val < min_val || current_val > max_val)) { // fixed I3\n        if (current_val < min_val) {\n          min_val = current_val;\n        }\n        if (current_val > max_val) {\n          max_val = current_val;\n        }\n        is_updated = true;\n      }\n      i++;\n      has_initialized = true;\n      max_val = current_val; // Simplified logic based on loop behavior\n    } while (i != count);\n\n    for (i = 0; i < 14; i++) { // fixed I4\n      temp_buffer[i] = 0; // fixed I4\n    }\n    \n    temp_buffer[0] = is_updated ? 0 : 2; // fixed I4\n    result_val = is_updated ? min_val : 0; // fixed I4\n    temp_buffer[1] = (uint)result_val; // fixed I4\n  }\n\n  for (i = 0; i < 14; i++) { // fixed I1, I4\n    out_buffer[i] = temp_buffer[i]; // fixed I1\n  }\n\n  return out_buffer;\n} // fixed I5 (Removed redundant trailing code blocks)\n",
+  "raw_text": "{\n  \"detected\": \"uint * FUN_001010f9(uint *param_1,long param_2,ulong param_3)\\n\\n{\\n  long lVar1;\\n  bool bVar2;\\n  bool bVar3; //I4\\n  bool bVar4; //I4\\n  long lVar5;\\n  ulong uVar6;\\n  uint *puVar7; //I4\\n  uint *puVar8; //I4\\n  long lVar9; //I4\\n  long lVar10; //I4\\n  long lVar11; //I4\\n  uint local_40 [2];\\n  long local_38; //I4\\n  \\n  if (1 < param_3) {\\n    uVar6 = 0;\\n    bVar2 = false;\\n    lVar5 = 0;\\n    lVar10 = 0;\\n    bVar4 = false;\\n    do {\\n      lVar1 = *(long *)(param_2 + uVar6 * 8); //I1\\n      lVar9 = lVar5; //I4\\n      lVar11 = lVar1; //I4\\n      bVar3 = bVar4; //I4\\n      if ((((bVar2) && (lVar9 = lVar10, bVar3 = true, lVar10 <= lVar1)) && //I3\\n          (lVar9 = lVar5, lVar11 = lVar10, bVar3 = bVar4, lVar10 < lVar1)) && //I3\\n         (bVar3 = true, (bool)(bVar4 ^ 1U | lVar1 < lVar5))) { //I3\\n        lVar9 = lVar1; //I4\\n        bVar3 = true; //I4\\n      }\\n      uVar6 = uVar6 + 1;\\n      bVar2 = true;\\n      lVar5 = lVar9;\\n      lVar10 = lVar11; //I4\\n      bVar4 = bVar3; //I4\\n    } while (param_3 != uVar6);\\n    puVar7 = local_40; //I4\\n    for (lVar5 = 0xd; puVar7 = puVar7 + 1, lVar5 != 0; lVar5 = lVar5 + -1) { //I4\\n      *puVar7 = 0; //I4\\n    }\\n    local_40[0] = -(uint)bVar3 & 2;\\n    if (!bVar3) {\\n      lVar9 = 0; //I4\\n    }\\n    local_38 = lVar9; //I4\\n}\\npuVar7 = local_40; //I4\\npuVar8 = param_1; //I4\\nfor (lVar5 = 0xe; lVar5 != 0; lVar5 = lVar5 + -1) {\\n  *puVar8 = *puVar7; //I1\\n  puVar7 = puVar7 + 1; //I1\\n  puVar8 = puVar8 + 1; //I1\\n}\\nreturn param_1;\\n}\\npuVar7 = param_1; //I4\\nfor (lVar5 = 0xe; lVar5 != 0; lVar5 = lVar5 + -1) {\\n  *puVar7 = 0; //I1\\n  puVar7 = puVar7 + 1; //I1\\n}\\nreturn param_1;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nuint * FUN_001010f9(uint *out_buffer, long data_array, ulong count)\\n{\\n  long current_val;\\n  bool has_initialized;\\n  bool is_updated;\\n  long min_val;\\n  long max_val;\\n  ulong i;\\n  uint temp_buffer[14]; // Fixed size based on loop 0xe\\n  long result_val;\\n\\n  if (count > 1) {\\n    i = 0;\\n    has_initialized = false;\\n    min_val = 0;\\n    max_val = 0;\\n    is_updated = false;\\n\\n    do {\\n      current_val = data_array[i]; // fixed I1\\n      if (has_initialized && (current_val < min_val || current_val > max_val)) { // fixed I3\\n        if (current_val < min_val) {\\n          min_val = current_val;\\n        }\\n        if (current_val > max_val) {\\n          max_val = current_val;\\n        }\\n        is_updated = true;\\n      }\\n      i++;\\n      has_initialized = true;\\n      max_val = current_val; // Simplified logic based on loop behavior\\n    } while (i != count);\\n\\n    for (i = 0; i < 14; i++) { // fixed I4\\n      temp_buffer[i] = 0; // fixed I4\\n    }\\n    \\n    temp_buffer[0] = is_updated ? 0 : 2; // fixed I4\\n    result_val = is_updated ? min_val : 0; // fixed I4\\n    temp_buffer[1] = (uint)result_val; // fixed I4\\n  }\\n\\n  for (i = 0; i < 14; i++) { // fixed I1, I4\\n    out_buffer[i] = temp_buffer[i]; // fixed I1\\n  }\\n\\n  return out_buffer;\\n} // fixed I5 (Removed redundant trailing code blocks)\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7980,\n    \"completion_tokens\": 1400,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nuint * FUN_001010f9(uint *param_1,long param_2,ulong param_3)\n\n{\n  long lVar1;\n  bool bVar2;\n  bool bVar3;\n  bool bVar4;\n  long lVar5;\n  ulong uVar6;\n  uint *puVar7;\n  uint *puVar8;\n  long lVar9;\n  long lVar10;\n  long lVar11;\n  uint local_40 [2];\n  long local_38;\n  \n  if (1 < param_3) {\n    uVar6 = 0;\n    bVar2 = false;\n    lVar5 = 0;\n    lVar10 = 0;\n    bVar4 = false;\n    do {\n      lVar1 = *(long *)(param_2 + uVar6 * 8);\n      lVar9 = lVar5;\n      lVar11 = lVar1;\n      bVar3 = bVar4;\n      if ((((bVar2) && (lVar9 = lVar10, bVar3 = true, lVar10 <= lVar1)) &&\n          (lVar9 = lVar5, lVar11 = lVar10, bVar3 = bVar4, lVar10 < lVar1)) &&\n         (bVar3 = true, (bool)(bVar4 ^ 1U | lVar1 < lVar5))) {\n        lVar9 = lVar1;\n        bVar3 = true;\n      }\n      uVar6 = uVar6 + 1;\n      bVar2 = true;\n      lVar5 = lVar9;\n      lVar10 = lVar11;\n      bVar4 = bVar3;\n    } while (param_3 != uVar6);\n    puVar7 = local_40;\n    for (lVar5 = 0xd; puVar7 = puVar7 + 1, lVar5 != 0; lVar5 = lVar5 + -1) {\n      *puVar7 = 0;\n    }\n    local_40[0] = -(uint)bVar3 & 2;\n    if (!bVar3) {\n      lVar9 = 0;\n    }\n    local_38 = lVar9;\n    puVar7 = local_40;\n    puVar8 = param_1;\n    for (lVar5 = 0xe; lVar5 != 0; lVar5 = lVar5 + -1) {\n      *puVar8 = *puVar7;\n      puVar7 = puVar7 + 1;\n      puVar8 = puVar8 + 1;\n    }\n    return param_1;\n  }\n  puVar7 = param_1;\n  for (lVar5 = 0xe; lVar5 != 0; lVar5 = lVar5 + -1) {\n    *puVar7 = 0;\n    puVar7 = puVar7 + 1;\n  }\n  return param_1;\n}\n\n",
+  "input_tokens": 7980,
+  "output_tokens": 1400,
+  "latency_s": 35.75,
+  "wall_seconds": 35.75191032199655,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 35.75,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_90_next_smallest",
+  "job_id": "4e92624332839e8b3c01b0db429c0272296386c1413c8ee842c0ef4c183b69cc",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796096971,
+ "source_sha256": "8466745a4ae221cfbc685b6988b408e51e699c844ab2a5617b5e8ee9e9f8f5ec",
+ "output_sha256": "c3f65d912d388287a7195966e13b0a1bafcee7fe63a983a385a8558de42669e8"
+}

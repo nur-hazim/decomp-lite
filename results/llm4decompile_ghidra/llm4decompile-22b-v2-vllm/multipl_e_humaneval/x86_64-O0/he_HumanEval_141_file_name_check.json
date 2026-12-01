@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_141_file_name_check",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.91,
+ "input_tokens": 635,
+ "output_tokens": 359,
+ "worker_job_id": "ca8a67e159962f6dc427a951c6e55039212aa6cc9110bd9ececfcca276516e34",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_141_file_name_check",
+ "input_binary_sha256": "7c91a887b6a307ea6251e349373f869ab76970a258f6a1454fd9e6c8c9a8dc05",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *\nget_file_extension(char *path)\n{\n  int n_digits = 0;\n  int n_periods = 0;\n  int last_period_pos = -1;\n  size_t path_length = strlen(path);\n  size_t i;\n\n  for (i = 0; i < path_length; i++)\n    {\n      if (path[i] >= '0' && path[i] <= '9')\n        {\n          n_digits++;\n        }\n      else if (path[i] == '.')\n        {\n          n_periods++;\n          last_period_pos = (int)i;\n        }\n    }\n\n  if (n_digits > 3)\n    {\n      return \"\";\n    }\n\n  if (n_periods != 1)\n    {\n      return \"\";\n    }\n\n  if (last_period_pos == 0)\n    {\n      return \"\";\n    }\n\n  if ((path[0] >= 'a' && path[0] <= 'z') ||\n      (path[0] >= 'A' && path[0] <= 'Z'))\n    {\n      char *extension = &path[last_period_pos + 1];\n\n      if (!strcmp(extension, \"txt\") ||\n          !strcmp(extension, \"exe\") ||\n          !strcmp(extension, \"dll\"))\n        {\n          return \".exe\";\n        }\n    }\n\n  return \"\";\n}\n",
+  "raw_text": " char *\nget_file_extension(char *path)\n{\n  int n_digits = 0;\n  int n_periods = 0;\n  int last_period_pos = -1;\n  size_t path_length = strlen(path);\n  size_t i;\n\n  for (i = 0; i < path_length; i++)\n    {\n      if (path[i] >= '0' && path[i] <= '9')\n        {\n          n_digits++;\n        }\n      else if (path[i] == '.')\n        {\n          n_periods++;\n          last_period_pos = (int)i;\n        }\n    }\n\n  if (n_digits > 3)\n    {\n      return \"\";\n    }\n\n  if (n_periods != 1)\n    {\n      return \"\";\n    }\n\n  if (last_period_pos == 0)\n    {\n      return \"\";\n    }\n\n  if ((path[0] >= 'a' && path[0] <= 'z') ||\n      (path[0] >= 'A' && path[0] <= 'Z'))\n    {\n      char *extension = &path[last_period_pos + 1];\n\n      if (!strcmp(extension, \"txt\") ||\n          !strcmp(extension, \"exe\") ||\n          !strcmp(extension, \"dll\"))\n        {\n          return \".exe\";\n        }\n    }\n\n  return \"\";\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined * FUN_00101139(char *param_1)\n\n{\n  char cVar1;\n  int iVar2;\n  size_t sVar3;\n  undefined *puVar4;\n  int local_2c;\n  int local_28;\n  int local_24;\n  ulong local_20;\n  \n  local_2c = 0;\n  local_28 = 0;\n  local_24 = -1;\n  sVar3 = strlen(param_1);\n  for (local_20 = 0; local_20 < sVar3; local_20 = local_20 + 1) {\n    if ((param_1[local_20] < '0') || ('9' < param_1[local_20])) {\n      if (param_1[local_20] == '.') {\n        local_28 = local_28 + 1;\n        local_24 = (int)local_20;\n      }\n    }\n    else {\n      local_2c = local_2c + 1;\n    }\n  }\n  if (local_2c < 4) {\n    if (local_28 == 1) {\n      if (local_24 == 0) {\n        puVar4 = &DAT_00102000;\n      }\n      else {\n        cVar1 = *param_1;\n        if (((cVar1 < 'a') || ('z' < cVar1)) && ((cVar1 < 'A' || ('Z' < cVar1)))) {\n          puVar4 = &DAT_00102000;\n        }\n        else {\n          param_1 = param_1 + (long)local_24 + 1;\n          iVar2 = strcmp(param_1,\"txt\");\n          if (((iVar2 != 0) && (iVar2 = strcmp(param_1,\"exe\"), iVar2 != 0)) &&\n             (iVar2 = strcmp(param_1,\"dll\"), iVar2 != 0)) {\n            return &DAT_00102000;\n          }\n          puVar4 = &DAT_0010200f;\n        }\n      }\n    }\n    else {\n      puVar4 = &DAT_00102000;\n    }\n  }\n  else {\n    puVar4 = &DAT_00102000;\n  }\n  return puVar4;\n}\n# What is the source code?\n",
+  "input_tokens": 635,
+  "output_tokens": 359,
+  "latency_s": 6.91,
+  "wall_seconds": 6.911910293041728,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_141_file_name_check",
+  "job_id": "ca8a67e159962f6dc427a951c6e55039212aa6cc9110bd9ececfcca276516e34",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074591,
+ "source_sha256": "18a3b23ed88e28d1c434f72b774f83a80ea37cba3ae20a39ccca7626beaa9d0c",
+ "output_sha256": "e6f7e1bbb403410a8f6650aeb280e128a7db829c9523fa18865914879f6daa05"
+}

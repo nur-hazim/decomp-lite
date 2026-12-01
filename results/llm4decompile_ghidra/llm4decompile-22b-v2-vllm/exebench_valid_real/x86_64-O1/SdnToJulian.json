@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "SdnToJulian",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 12.26,
+ "input_tokens": 615,
+ "output_tokens": 621,
+ "worker_job_id": "2b15700d302977118ed0b4219f5d2f586a72d4a1db67fd996ecbc36487788b3b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000040",
+ "input_binary_sha256": "8cbc8ccf61bf7933fe0c493fbf709f8706b4a6c44b8ca561523a0b8da2777ce7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\njd_to_date(long judate, int *year, int *month, int *day)\n{\n int z, l, n, i, j, k, day_of_year;\n int day_of_month, day_of_week;\n\n if (judate > 2147483647L) {\n  *year = 0;\n  *month = 0;\n  *day = 0;\n  return;\n }\n\n z = judate + 2400001L;\n l = z + 68569;\n n = 4 * l / 1461;\n l = l % 1461;\n\n if (l >= 36525) {\n  i = 4 * l / 1461;\n  l = l % 1461;\n } else {\n  i = 0;\n }\n\n day_of_year = l;\n\n k = (4 * day_of_year + 3) / 1461;\n day_of_year = day_of_year % 1461;\n\n l = (4 * day_of_year + 3) / 1461;\n day_of_year = day_of_year % 1461;\n\n j = 45 * day_of_year / 1461;\n day_of_month = day_of_year % 1461;\n\n day_of_week = (2 * (3 * n + 2) + 2 * i + j + 1) % 7;\n\n if (j < 186) {\n  i = (j + 1) / 31;\n  day_of_month = (j + 1) % 31;\n } else {\n  i = (j + 1) / 30;\n  day_of_month = (j + 1) % 30;\n }\n\n if (day_of_month == 0) {\n  day_of_month = 31;\n }\n\n if (i < 10) {\n  month = i + 3;\n } else {\n  month = i - 9;\n  ++n;\n }\n\n if (n % 100 != 0 || n % 400 == 0) {\n  year = n - 4716;\n } else {\n  year = n - 4715;\n }\n\n *year = year;\n *month = month;\n *day = day_of_month;\n}\n",
+  "raw_text": " void\njd_to_date(long judate, int *year, int *month, int *day)\n{\n int z, l, n, i, j, k, day_of_year;\n int day_of_month, day_of_week;\n\n if (judate > 2147483647L) {\n  *year = 0;\n  *month = 0;\n  *day = 0;\n  return;\n }\n\n z = judate + 2400001L;\n l = z + 68569;\n n = 4 * l / 1461;\n l = l % 1461;\n\n if (l >= 36525) {\n  i = 4 * l / 1461;\n  l = l % 1461;\n } else {\n  i = 0;\n }\n\n day_of_year = l;\n\n k = (4 * day_of_year + 3) / 1461;\n day_of_year = day_of_year % 1461;\n\n l = (4 * day_of_year + 3) / 1461;\n day_of_year = day_of_year % 1461;\n\n j = 45 * day_of_year / 1461;\n day_of_month = day_of_year % 1461;\n\n day_of_week = (2 * (3 * n + 2) + 2 * i + j + 1) % 7;\n\n if (j < 186) {\n  i = (j + 1) / 31;\n  day_of_month = (j + 1) % 31;\n } else {\n  i = (j + 1) / 30;\n  day_of_month = (j + 1) % 30;\n }\n\n if (day_of_month == 0) {\n  day_of_month = 31;\n }\n\n if (i < 10) {\n  month = i + 3;\n } else {\n  month = i - 9;\n  ++n;\n }\n\n if (n % 100 != 0 || n % 400 == 0) {\n  year = n - 4716;\n } else {\n  year = n - 4715;\n }\n\n *year = year;\n *month = month;\n *day = day_of_month;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_001010f9(long param_1,int *param_2,int *param_3,int *param_4)\n\n{\n  long lVar1;\n  int iVar2;\n  int iVar3;\n  long lVar4;\n  int iVar5;\n  int iVar6;\n  \n  if (param_1 < 1) {\n    iVar2 = 0;\n    iVar3 = 0;\n    iVar6 = 0;\n  }\n  else if (param_1 + 0x2000000000000000U < 0x3fffffffffff82ae) {\n    lVar4 = param_1 * 4 + 0x1f54b;\n    lVar1 = lVar4 / 0x5b5;\n    if (lVar1 + 0x80000000U >> 0x20 == 0) {\n      iVar5 = (int)lVar1;\n      lVar4 = lVar4 % 0x5b5;\n      lVar1 = lVar4 + 3;\n      if (-1 < lVar4) {\n        lVar1 = lVar4;\n      }\n      iVar6 = (int)(lVar1 >> 2) * 5 + 2;\n      iVar2 = iVar6 / 0x99;\n      iVar6 = (int)(((long)iVar6 % 0x99) / 5) + 1;\n      iVar3 = iVar2 + 3;\n      if (9 < iVar2) {\n        iVar5 = iVar5 + 1;\n        iVar3 = iVar2 + -9;\n      }\n      iVar2 = iVar5 + -0x12c0;\n      if (iVar5 + -0x12c0 < 1) {\n        iVar2 = iVar5 + -0x12c1;\n      }\n    }\n    else {\n      iVar2 = 0;\n      iVar3 = 0;\n      iVar6 = 0;\n    }\n  }\n  else {\n    iVar2 = 0;\n    iVar3 = 0;\n    iVar6 = 0;\n  }\n  *param_2 = iVar2;\n  *param_3 = iVar3;\n  *param_4 = iVar6;\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 615,
+  "output_tokens": 621,
+  "latency_s": 12.26,
+  "wall_seconds": 12.256074878852814,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000040",
+  "job_id": "2b15700d302977118ed0b4219f5d2f586a72d4a1db67fd996ecbc36487788b3b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795557033,
+ "source_sha256": "eb6a4c61dcb5900f7c1f55280cf00a70f25060476cc449d236ae2800660ce7f3",
+ "output_sha256": "1491e14532217fc976f25344ad317e94af91e7e06f47f21684466271f39f5c9b"
+}

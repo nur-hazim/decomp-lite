@@ -1,0 +1,3 @@
+void func0(float *x, float *y) {
+    *x = *y = -1.0f;
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_148_bf",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 42.63,
+ "input_tokens": 8136,
+ "output_tokens": 1734,
+ "worker_job_id": "28ad6844fc16a1b2ce35d6ddb466bead59f371356b4cfade56b01f3ef70daf0f",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_148_bf",
+ "input_binary_sha256": "3dfb7b629a4ccdad9695c9d45bb60ffccc4126fd658ed1f6ef5c2a852d50067e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *ptr;\n    long size;\n} Result;\n\nResult FUN_00101159(char *param_1, char *param_2)\n{\n    char *string_table[16];\n    int index_1 = -1;\n    int index_2 = -1;\n    int i;\n    Result res;\n    long stack_canary;\n\n    stack_canary = __stack_chk_guard;\n    \n    // Restore string table from data section\n    for (i = 0; i < 16; i++) {\n        string_table[i] = (char *)DAT_00104040[i];\n    }\n\n    // Find indices of param_1 and param_2 in the table\n    for (i = 0; i < 8; i++) {\n        if (strcmp(param_1, string_table[i]) == 0) {\n            index_1 = i;\n        }\n        if (strcmp(param_2, string_table[i]) == 0) {\n            index_2 = i;\n        }\n    }\n\n    res.ptr = NULL;\n    res.size = 0;\n\n    if (index_1 != -1 && index_2 != -1) {\n        int start = (index_1 < index_2) ? index_1 : index_2;\n        int end = (index_1 > index_2) ? index_1 : index_2;\n        int count = end - start - 1;\n\n        if (count > 0) {\n            char **subset = malloc(count * sizeof(char *));\n            if (subset != NULL) {\n                for (int j = 0; j < count; j++) {\n                    subset[j] = string_table[start + 1 + j];\n                }\n                res.ptr = subset;\n                res.size = (long)count;\n            }\n        }\n    }\n\n    if (stack_canary != __stack_chk_guard) {\n        __stack_chk_fail();\n    }\n\n    return res; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101159(char *param_1,char *param_2)\\n\\n{\\n  char *__s2;\\n  int iVar1;\\n  undefined1 *puVar2; //I4\\n  long lVar3;\\n  long lVar4; //I4\\n  uint uVar5; //I4\\n  ulong uVar6;\\n  undefined4 *puVar7;\\n  undefined1 *puVar8; //I4\\n  undefined8 *puVar9;\\n  undefined1 *puVar10; //I4\\n  int iVar11;\\n  ulong uVar12;\\n  int iVar13; //I4\\n  ulong uVar14;\\n  long in_FS_OFFSET; //I4\\n  byte bVar15; //I4\\n  undefined1 auVar16 [16]; //I4\\n  undefined8 local_80;\\n  undefined1 local_78 [56];\\n  long local_40;\\n  \\n  bVar15 = 0; //I4\\n  uVar14 = 0;\\n  uVar12 = 0xffffffff;\\n  uVar6 = 0xffffffff;\\n  local_40 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  puVar7 = &DAT_00104040; //I2\\n  puVar9 = &local_80;\\n  for (lVar3 = 0x10; lVar3 != 0; lVar3 = lVar3 + -1) {\\n    *(undefined4 *)puVar9 = *puVar7; //I1\\n    puVar7 = puVar7 + 1;\\n    puVar9 = (undefined8 *)((long)puVar9 + 4); //I1\\n  }\\n  do {\\n    __s2 = *(char **)(local_78 + uVar14 * 8 + -8); //I1\\n    iVar1 = strcmp(param_1,__s2);\\n    if (iVar1 == 0) {\\n      uVar6 = uVar14 & 0xffffffff;\\n    }\\n    iVar1 = strcmp(param_2,__s2);\\n    if (iVar1 == 0) {\\n      uVar12 = uVar14 & 0xffffffff;\\n    }\\n    uVar14 = uVar14 + 1;\\n  } while (uVar14 != 8);\\n  iVar1 = (int)uVar6; //I4\\n  if ((iVar1 != -1) && (iVar11 = (int)uVar12, iVar11 != -1)) { //I4\\n    iVar13 = iVar11; //I4\\n    if (iVar1 <= iVar11) {\\n      iVar13 = iVar1; //I4\\n    }\\n    if (iVar1 < iVar11) {\\n      iVar1 = iVar11;\\n    }\\n    uVar5 = (iVar1 - iVar13) - 1; //I4\\n    if (0 < (int)uVar5) {\\n      lVar3 = (long)(int)uVar5;\\n      puVar2 = malloc(lVar3 * 8);\\n      if (puVar2 != (undefined1 *)0x0) {\\n        puVar8 = local_78 + (long)iVar13 * 8; //I1\\n        puVar10 = puVar2; //I4\\n        for (lVar4 = (ulong)uVar5 << 3; lVar4 != 0; lVar4 = lVar4 + -1) { //I4\\n          *puVar10 = *puVar8;\\n          puVar8 = puVar8 + (ulong)bVar15 * -2 + 1; //I4\\n          puVar10 = puVar10 + (ulong)bVar15 * -2 + 1; //I4\\n        }\\n        goto LAB_0010122a;\\n      }\\n    }\\n  }\\n  puVar2 = (undefined1 *)0x0;\\n  lVar3 = 0;\\nLAB_0010122a:\\n  if (local_40 != *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail();\\n  }\\n  auVar16._8_8_ = lVar3; //I1\\n  auVar16._0_8_ = puVar2; //I1\\n  return auVar16; //I4\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *ptr;\\n    long size;\\n} Result;\\n\\nResult FUN_00101159(char *param_1, char *param_2)\\n{\\n    char *string_table[16];\\n    int index_1 = -1;\\n    int index_2 = -1;\\n    int i;\\n    Result res;\\n    long stack_canary;\\n\\n    stack_canary = __stack_chk_guard;\\n    \\n    // Restore string table from data section\\n    for (i = 0; i < 16; i++) {\\n        string_table[i] = (char *)DAT_00104040[i];\\n    }\\n\\n    // Find indices of param_1 and param_2 in the table\\n    for (i = 0; i < 8; i++) {\\n        if (strcmp(param_1, string_table[i]) == 0) {\\n            index_1 = i;\\n        }\\n        if (strcmp(param_2, string_table[i]) == 0) {\\n            index_2 = i;\\n        }\\n    }\\n\\n    res.ptr = NULL;\\n    res.size = 0;\\n\\n    if (index_1 != -1 && index_2 != -1) {\\n        int start = (index_1 < index_2) ? index_1 : index_2;\\n        int end = (index_1 > index_2) ? index_1 : index_2;\\n        int count = end - start - 1;\\n\\n        if (count > 0) {\\n            char **subset = malloc(count * sizeof(char *));\\n            if (subset != NULL) {\\n                for (int j = 0; j < count; j++) {\\n                    subset[j] = string_table[start + 1 + j];\\n                }\\n                res.ptr = subset;\\n                res.size = (long)count;\\n            }\\n        }\\n    }\\n\\n    if (stack_canary != __stack_chk_guard) {\\n        __stack_chk_fail();\\n    }\\n\\n    return res; //fixed\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 8136,\n    \"completion_tokens\": 1734,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101159(char *param_1,char *param_2)\n\n{\n  char *__s2;\n  int iVar1;\n  undefined1 *puVar2;\n  long lVar3;\n  long lVar4;\n  uint uVar5;\n  ulong uVar6;\n  undefined4 *puVar7;\n  undefined1 *puVar8;\n  undefined8 *puVar9;\n  undefined1 *puVar10;\n  int iVar11;\n  ulong uVar12;\n  int iVar13;\n  ulong uVar14;\n  long in_FS_OFFSET;\n  byte bVar15;\n  undefined1 auVar16 [16];\n  undefined8 local_80;\n  undefined1 local_78 [56];\n  long local_40;\n  \n  bVar15 = 0;\n  uVar14 = 0;\n  uVar12 = 0xffffffff;\n  uVar6 = 0xffffffff;\n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\n  puVar7 = &DAT_00104040;\n  puVar9 = &local_80;\n  for (lVar3 = 0x10; lVar3 != 0; lVar3 = lVar3 + -1) {\n    *(undefined4 *)puVar9 = *puVar7;\n    puVar7 = puVar7 + 1;\n    puVar9 = (undefined8 *)((long)puVar9 + 4);\n  }\n  do {\n    __s2 = *(char **)(local_78 + uVar14 * 8 + -8);\n    iVar1 = strcmp(param_1,__s2);\n    if (iVar1 == 0) {\n      uVar6 = uVar14 & 0xffffffff;\n    }\n    iVar1 = strcmp(param_2,__s2);\n    if (iVar1 == 0) {\n      uVar12 = uVar14 & 0xffffffff;\n    }\n    uVar14 = uVar14 + 1;\n  } while (uVar14 != 8);\n  iVar1 = (int)uVar6;\n  if ((iVar1 != -1) && (iVar11 = (int)uVar12, iVar11 != -1)) {\n    iVar13 = iVar11;\n    if (iVar1 <= iVar11) {\n      iVar13 = iVar1;\n    }\n    if (iVar1 < iVar11) {\n      iVar1 = iVar11;\n    }\n    uVar5 = (iVar1 - iVar13) - 1;\n    if (0 < (int)uVar5) {\n      lVar3 = (long)(int)uVar5;\n      puVar2 = malloc(lVar3 * 8);\n      if (puVar2 != (undefined1 *)0x0) {\n        puVar8 = local_78 + (long)iVar13 * 8;\n        puVar10 = puVar2;\n        for (lVar4 = (ulong)uVar5 << 3; lVar4 != 0; lVar4 = lVar4 + -1) {\n          *puVar10 = *puVar8;\n          puVar8 = puVar8 + (ulong)bVar15 * -2 + 1;\n          puVar10 = puVar10 + (ulong)bVar15 * -2 + 1;\n        }\n        goto LAB_0010122a;\n      }\n    }\n  }\n  puVar2 = (undefined1 *)0x0;\n  lVar3 = 0;\nLAB_0010122a:\n  if (local_40 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  auVar16._8_8_ = lVar3;\n  auVar16._0_8_ = puVar2;\n  return auVar16;\n}\n\n",
+  "input_tokens": 8136,
+  "output_tokens": 1734,
+  "latency_s": 42.63,
+  "wall_seconds": 42.633860785048455,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 42.63,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_148_bf",
+  "job_id": "28ad6844fc16a1b2ce35d6ddb466bead59f371356b4cfade56b01f3ef70daf0f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796083746,
+ "source_sha256": "f2db4d3d3b67e28806864f992af66a8dbdf220027e078b3fc8a59ba7f943049c",
+ "output_sha256": "6f6ef644746370fc4a1bb54e55a80b42f36bdd91c0f64ec9f2aaf55cf93a8675"
+}

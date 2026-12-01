@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_21_rescale_to_unit",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.32,
+ "input_tokens": 9584,
+ "output_tokens": 1322,
+ "worker_job_id": "633fa0911b5335e572b8a3263bd9ff2254f62d02422e14114d6971054b2f4cc9",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_21_rescale_to_unit",
+ "input_binary_sha256": "7d56fe6782737a19d14d0679ee3a9187f9cf37e150afa4bbbd8199bf7b64a891",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "double* FUN_00101120(double *data, ulong count)\n{\n  double min_val;\n  double max_val;\n  double current_val;\n  double range;\n  double *result;\n  size_t alloc_size;\n  ulong i;\n\n  if (count != 0) {\n    max_val = *data;\n    min_val = max_val;\n    if (count == 1) {\n      alloc_size = 8;\n    }\n    else {\n      alloc_size = count * 8;\n      for (i = 1; i < count; i++) {\n        current_val = data[i];\n        if (current_val > max_val) {\n          max_val = current_val;\n        }\n        if (current_val < min_val) {\n          min_val = current_val;\n        }\n      }\n    }\n    range = max_val - min_val;\n    result = (double *)calloc(count, sizeof(double)); //fixed\n    if (result != NULL) { //fixed\n      if (range != 0.0) {\n        for (i = 0; i < count; i++) {\n          result[i] = (data[i] - min_val) / range; //fixed\n        }\n        return result; //fixed\n      }\n    }\n  }\n  return NULL; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101120(double *param_1,ulong param_2)\\n\\n{\\n  double dVar1;\\n  double dVar2;\\n  double *pdVar3; // I4\\n  long lVar4; // I4\\n  ulong uVar5; // I4\\n  size_t __nmemb; // I4\\n  undefined1 auVar6 [16]; // I4\\n  undefined1 auVar7 [16]; // I4\\n  double dVar8;\\n  double dVar9; // I4\\n  undefined1 auVar10 [16]; // I4\\n  undefined1 auVar11 [16]; // I1\\n  \\n  if (param_2 != 0) {\\n    dVar8 = *param_1;\\n    dVar9 = dVar8;\\n    if (param_2 == 1) {\\n      __nmemb = 8;\\n    }\\n    else {\\n      pdVar3 = param_1 + 1;\\n      __nmemb = param_2 * 8;\\n      do {\\n        dVar1 = *pdVar3;\\n        pdVar3 = pdVar3 + 1;\\n        dVar2 = dVar1;\\n        if (dVar1 <= dVar8) {\\n          dVar2 = dVar8;\\n        }\\n        dVar8 = dVar2;\\n        if (dVar9 <= dVar1) {\\n          dVar1 = dVar9;\\n        }\\n        dVar9 = dVar1;\\n      } while (pdVar3 != param_1 + param_2);\\n    }\\n    dVar8 = dVar8 - dVar9;\\n    auVar11._0_8_ = calloc(__nmemb,1); // I1\\n    if (auVar11._0_8_ != (void *)0x0) { // I1\\n      if (dVar8 != 0.0) {\\n        if (param_2 == 1) {\\n          uVar5 = 0;\\n        }\\n        else {\\n          lVar4 = 0;\\n          do {\\n            auVar6._0_8_ = *(double *)((long)param_1 + lVar4) - dVar9; //I1\\n            auVar6._8_8_ = ((double *)((long)param_1 + lVar4))[1] - dVar9; //I1\\n            auVar7._8_8_ = dVar8;\\n            auVar7._0_8_ = dVar8;\\n            auVar7 = divpd(auVar6,auVar7);\\n            *(undefined1 (*) [16])((long)auVar11._0_8_ + lVar4) = auVar7; //I1\\n            lVar4 = lVar4 + 0x10;\\n          } while ((param_2 >> 1) * 0x10 != lVar4);\\n          if ((param_2 & 1) == 0) goto LAB_001011c2;\\n          uVar5 = param_2 & 0xfffffffffffffffe;\\n        }\\n        *(double *)((long)auVar11._0_8_ + uVar5 * 8) = (param_1[uVar5] - dVar9) / dVar8; //I1\\n        auVar11._8_8_ = param_2;\\n        return auVar11;\\n      }\\n      goto LAB_001011c2;\\n    }\\n  }\\n  auVar11._0_8_ = (void *)0x0;\\n  param_2 = 0;\\nLAB_001011c2:\\n  auVar10._8_8_ = param_2;\\n  auVar10._0_8_ = auVar11._0_8_;\\n  return auVar10;\\n}\",\n  \"output\": \"Output:\\n\\ndouble* FUN_00101120(double *data, ulong count)\\n{\\n  double min_val;\\n  double max_val;\\n  double current_val;\\n  double range;\\n  double *result;\\n  size_t alloc_size;\\n  ulong i;\\n\\n  if (count != 0) {\\n    max_val = *data;\\n    min_val = max_val;\\n    if (count == 1) {\\n      alloc_size = 8;\\n    }\\n    else {\\n      alloc_size = count * 8;\\n      for (i = 1; i < count; i++) {\\n        current_val = data[i];\\n        if (current_val > max_val) {\\n          max_val = current_val;\\n        }\\n        if (current_val < min_val) {\\n          min_val = current_val;\\n        }\\n      }\\n    }\\n    range = max_val - min_val;\\n    result = (double *)calloc(count, sizeof(double)); //fixed\\n    if (result != NULL) { //fixed\\n      if (range != 0.0) {\\n        for (i = 0; i < count; i++) {\\n          result[i] = (data[i] - min_val) / range; //fixed\\n        }\\n        return result; //fixed\\n      }\\n    }\\n  }\\n  return NULL; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 9584,\n    \"completion_tokens\": 1322,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101120(double *param_1,ulong param_2)\n\n{\n  double dVar1;\n  double dVar2;\n  double *pdVar3;\n  long lVar4;\n  ulong uVar5;\n  size_t __nmemb;\n  undefined1 auVar6 [16];\n  undefined1 auVar7 [16];\n  double dVar8;\n  double dVar9;\n  undefined1 auVar10 [16];\n  undefined1 auVar11 [16];\n  \n  if (param_2 != 0) {\n    dVar8 = *param_1;\n    dVar9 = dVar8;\n    if (param_2 == 1) {\n      __nmemb = 8;\n    }\n    else {\n      pdVar3 = param_1 + 1;\n      __nmemb = param_2 * 8;\n      do {\n        dVar1 = *pdVar3;\n        pdVar3 = pdVar3 + 1;\n        dVar2 = dVar1;\n        if (dVar1 <= dVar8) {\n          dVar2 = dVar8;\n        }\n        dVar8 = dVar2;\n        if (dVar9 <= dVar1) {\n          dVar1 = dVar9;\n        }\n        dVar9 = dVar1;\n      } while (pdVar3 != param_1 + param_2);\n    }\n    dVar8 = dVar8 - dVar9;\n    auVar11._0_8_ = calloc(__nmemb,1);\n    if (auVar11._0_8_ != (void *)0x0) {\n      if (dVar8 != 0.0) {\n        if (param_2 == 1) {\n          uVar5 = 0;\n        }\n        else {\n          lVar4 = 0;\n          do {\n            auVar6._0_8_ = *(double *)((long)param_1 + lVar4) - dVar9;\n            auVar6._8_8_ = ((double *)((long)param_1 + lVar4))[1] - dVar9;\n            auVar7._8_8_ = dVar8;\n            auVar7._0_8_ = dVar8;\n            auVar7 = divpd(auVar6,auVar7);\n            *(undefined1 (*) [16])((long)auVar11._0_8_ + lVar4) = auVar7;\n            lVar4 = lVar4 + 0x10;\n          } while ((param_2 >> 1) * 0x10 != lVar4);\n          if ((param_2 & 1) == 0) goto LAB_001011c2;\n          uVar5 = param_2 & 0xfffffffffffffffe;\n        }\n        *(double *)((long)auVar11._0_8_ + uVar5 * 8) = (param_1[uVar5] - dVar9) / dVar8;\n        auVar11._8_8_ = param_2;\n        return auVar11;\n      }\n      goto LAB_001011c2;\n    }\n  }\n  auVar11._0_8_ = (void *)0x0;\n  param_2 = 0;\nLAB_001011c2:\n  auVar10._8_8_ = param_2;\n  auVar10._0_8_ = auVar11._0_8_;\n  return auVar10;\n}\n\n",
+  "input_tokens": 9584,
+  "output_tokens": 1322,
+  "latency_s": 34.32,
+  "wall_seconds": 34.32212680397788,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.32,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_21_rescale_to_unit",
+  "job_id": "633fa0911b5335e572b8a3263bd9ff2254f62d02422e14114d6971054b2f4cc9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796088542,
+ "source_sha256": "666d252287715cb374ab09c729680193bc965bcb24e36b2bc4ac40269b2e30bd",
+ "output_sha256": "aa3e30c19e3148fa569108932d5387ac0cc3d3c86ec89c06d8894158899e0c7c"
+}

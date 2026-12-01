@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "pwm",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 9.5,
+ "input_tokens": 4149,
+ "output_tokens": 954,
+ "worker_job_id": "8f3a012b39eeabab6af2d07c73d8e362b53fb46dc8e98fbba25675a306a248d8",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001824",
+ "input_binary_sha256": "32c7a9944d536ee40a9104c1708d80d97a9ff7dc36dcfda41ea78bf908ffcdfe",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void sub_10f9(double *x, int n, double a, double b, double *out, int flag) {\n    double sum_x = 0;\n    double sum_x2 = 0;\n    double sum_x3 = 0;\n    double sum_x4 = 0;\n    double p;\n    int i;\n    if (a == 0 && b == 0) {\n        for (i = 1; i <= n; i++) {\n            sum_x += x[i - 1];\n            if (flag == 0) {\n                sum_x2 += (n - i + 1) * x[i - 1];\n            } else if (flag == 1) {\n                sum_x2 += (i - 1) * x[i - 1];\n                sum_x3 += (i - 1) * (i - 2) * x[i - 1];\n            }\n        }\n    } else {\n        for (i = 1; i <= n; i++) {\n            p = (double) (i + a) / (n + b);\n            sum_x += x[i - 1];\n            if (flag == 0) {\n                sum_x2 += (n - i + 1) * x[i - 1] * (1 - p) * (1 - p);\n                sum_x4 += (n - i + 1) * x[i - 1] * (1 - p) * (1 - p) * (1 - p) * (1 - p);\n            } else if (flag == 1) {\n                sum_x2 += p * x[i - 1];\n                sum_x3 += p * p * x[i - 1];\n            }\n        }\n    }\n    out[0] = sum_x / n;\n    out[1] = sum_x2 / (n * (n - 1));\n    out[2] = sum_x3 / (n * (n - 1) * (n - 2));\n}\n",
+  "raw_text": " void sub_10f9(double *x, int n, double a, double b, double *out, int flag) {\n    double sum_x = 0;\n    double sum_x2 = 0;\n    double sum_x3 = 0;\n    double sum_x4 = 0;\n    double p;\n    int i;\n    if (a == 0 && b == 0) {\n        for (i = 1; i <= n; i++) {\n            sum_x += x[i - 1];\n            if (flag == 0) {\n                sum_x2 += (n - i + 1) * x[i - 1];\n            } else if (flag == 1) {\n                sum_x2 += (i - 1) * x[i - 1];\n                sum_x3 += (i - 1) * (i - 2) * x[i - 1];\n            }\n        }\n    } else {\n        for (i = 1; i <= n; i++) {\n            p = (double) (i + a) / (n + b);\n            sum_x += x[i - 1];\n            if (flag == 0) {\n                sum_x2 += (n - i + 1) * x[i - 1] * (1 - p) * (1 - p);\n                sum_x4 += (n - i + 1) * x[i - 1] * (1 - p) * (1 - p) * (1 - p) * (1 - p);\n            } else if (flag == 1) {\n                sum_x2 += p * x[i - 1];\n                sum_x3 += p * p * x[i - 1];\n            }\n        }\n    }\n    out[0] = sum_x / n;\n    out[1] = sum_x2 / (n * (n - 1));\n    out[2] = sum_x3 / (n * (n - 1) * (n - 2));\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<pwm>:\\nendbr64\\nmovaps %xmm0,%xmm5\\nxorps  %xmm0,%xmm0\\nmov    %esi,%eax\\nmov    $0x0,%r8b\\nucomisd %xmm0,%xmm5\\nmov    %rdx,%rsi\\nsetnp  %dl\\ncmovne %r8d,%edx\\ntest   %dl,%dl\\nje     1129 <pwm+0x30>\\nucomisd %xmm0,%xmm1\\nsetnp  %dl\\ncmovne %r8d,%edx\\ntest   %dl,%dl\\njne    114c <pwm+0x53>\\nxorps  %xmm3,%xmm3\\ncvtsi2sd %eax,%xmm6\\nlea    0x1(%rax),%r8d\\nmov    $0x1,%edx\\nmovsd  0xebf(%rip),%xmm7\\nmovaps %xmm3,%xmm0\\nmovaps %xmm3,%xmm4\\njmp    1205 <pwm+0x10c>\\nxorps  %xmm3,%xmm3\\nxor    %edx,%edx\\nmovaps %xmm3,%xmm0\\nmovaps %xmm3,%xmm4\\nlea    0x1(%rdx),%r9d\\nmov    %edx,%r8d\\ncmp    %r9d,%eax\\njl     122d <pwm+0x134>\\nmovsd  (%rdi,%rdx,8),%xmm1\\naddsd  %xmm1,%xmm4\\ntest   %ecx,%ecx\\njne    1189 <pwm+0x90>\\nmov    %eax,%r9d\\nsub    %r8d,%r9d\\ncvtsi2sd %r9d,%xmm2\\nmulsd  %xmm2,%xmm1\\naddsd  %xmm1,%xmm0\\njmp    11b0 <pwm+0xb7>\\ncmp    $0x1,%ecx\\njne    11b0 <pwm+0xb7>\\ncvtsi2sd %r8d,%xmm2\\nlea    -0x1(%r8),%r9d\\nimul   %r9d,%r8d\\nmulsd  %xmm1,%xmm2\\naddsd  %xmm2,%xmm0\\ncvtsi2sd %r8d,%xmm2\\nmulsd  %xmm2,%xmm1\\naddsd  %xmm1,%xmm3\\ninc    %rdx\\njmp    1157 <pwm+0x5e>\\ncvtsi2sd %edx,%xmm2\\nmovaps %xmm1,%xmm8\\naddsd  %xmm6,%xmm8\\naddsd  %xmm5,%xmm2\\ndivsd  %xmm8,%xmm2\\nmovsd  -0x8(%rdi,%rdx,8),%xmm8\\naddsd  %xmm8,%xmm4\\ntest   %ecx,%ecx\\njne    120b <pwm+0x112>\\nmov    %r8d,%r9d\\nmovaps %xmm7,%xmm9\\nsub    %edx,%r9d\\nsubsd  %xmm2,%xmm9\\ncvtsi2sd %r9d,%xmm2\\nmulsd  %xmm8,%xmm2\\nmulsd  %xmm9,%xmm2\\nmulsd  %xmm9,%xmm2\\naddsd  %xmm2,%xmm0\\ninc    %rdx\\ncmp    %edx,%eax\\njge    11b5 <pwm+0xbc>\\njmp    122d <pwm+0x134>\\ncmp    $0x1,%ecx\\njne    1202 <pwm+0x109>\\nmovaps %xmm8,%xmm9\\nmulsd  %xmm2,%xmm9\\nmulsd  %xmm2,%xmm2\\naddsd  %xmm9,%xmm0\\nmulsd  %xmm8,%xmm2\\naddsd  %xmm2,%xmm3\\njmp    1202 <pwm+0x109>\\ncvtsi2sd %eax,%xmm1\\nlea    -0x1(%rax),%edx\\nimul   %eax,%edx\\nsub    $0x2,%eax\\ndivsd  %xmm1,%xmm4\\ncvtsi2sd %edx,%xmm1\\nimul   %edx,%eax\\ndivsd  %xmm1,%xmm0\\nmovsd  %xmm4,(%rsi)\\nmovsd  %xmm0,0x8(%rsi)\\ncvtsi2sd %eax,%xmm0\\ndivsd  %xmm0,%xmm3\\nmovsd  %xmm3,0x10(%rsi)\\nret\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void sub_10f9(double *x, int n, double a, double b, double *out, int flag) {\\n    double sum_x = 0;\\n    double sum_x2 = 0;\\n    double sum_x3 = 0;\\n    double sum_x4 = 0;\\n    double p;\\n    int i;\\n    if (a == 0 && b == 0) {\\n        for (i = 1; i <= n; i++) {\\n            sum_x += x[i - 1];\\n            if (flag == 0) {\\n                sum_x2 += (n - i + 1) * x[i - 1];\\n            } else if (flag == 1) {\\n                sum_x2 += (i - 1) * x[i - 1];\\n                sum_x3 += (i - 1) * (i - 2) * x[i - 1];\\n            }\\n        }\\n    } else {\\n        for (i = 1; i <= n; i++) {\\n            p = (double) (i + a) / (n + b);\\n            sum_x += x[i - 1];\\n            if (flag == 0) {\\n                sum_x2 += (n - i + 1) * x[i - 1] * (1 - p) * (1 - p);\\n                sum_x4 += (n - i + 1) * x[i - 1] * (1 - p) * (1 - p) * (1 - p) * (1 - p);\\n            } else if (flag == 1) {\\n                sum_x2 += p * x[i - 1];\\n                sum_x3 += p * p * x[i - 1];\\n            }\\n        }\\n    }\\n    out[0] = sum_x / n;\\n    out[1] = sum_x2 / (n * (n - 1));\\n    out[2] = sum_x3 / (n * (n - 1) * (n - 2));\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_10f9>:\\nendbr64\\nmovaps %xmm0,%xmm6\\nxorps  %xmm0,%xmm0\\nmov    %esi,%eax\\nmov    $0x0,%r8b\\nucomisd %xmm0,%xmm6\\nmov    %rdx,%rsi\\nsetnp  %dl\\ncmovne %r8d,%edx\\ntest   %dl,%dl\\nje     1129\\nucomisd %xmm0,%xmm1\\nsetnp  %dl\\ncmovne %r8d,%edx\\ntest   %dl,%dl\\njne    114a\\nxorps  %xmm0,%xmm0\\ncvtsi2sd %eax,%xmm8\\nmov    $0x1,%edx\\nmovsd  0xec1(%rip),%xmm9\\nmovaps %xmm0,%xmm2\\nmovaps %xmm0,%xmm4\\njmp    11f6\\nxorps  %xmm0,%xmm0\\nmov    $0x1,%edx\\nlea    -0x1(%rax),%r8d\\nmovaps %xmm0,%xmm2\\nmovaps %xmm0,%xmm4\\ncmp    %edx,%eax\\njl     1213\\nmovsd  -0x8(%rdi,%rdx,8),%xmm3\\naddsd  %xmm3,%xmm4\\ntest   %ecx,%ecx\\njne    118d\\nmov    %eax,%r9d\\nsub    %edx,%r9d\\ncvtsi2sd %r9d,%xmm1\\nmov    %r8d,%r9d\\nsub    %edx,%r9d\\nmulsd  %xmm3,%xmm1\\naddsd  %xmm1,%xmm2\\njmp    11a7\\ncmp    $0x1,%ecx\\njne    11b4\\nlea    -0x1(%rdx),%r9d\\ncvtsi2sd %r9d,%xmm1\\nlea    -0x2(%rdx),%r9d\\nmulsd  %xmm3,%xmm1\\naddsd  %xmm1,%xmm2\\ncvtsi2sd %r9d,%xmm3\\nmulsd  %xmm3,%xmm1\\naddsd  %xmm1,%xmm0\\ninc    %rdx\\njmp    115c\\ncvtsi2sd %edx,%xmm5\\nmovaps %xmm1,%xmm7\\nmovsd  -0x8(%rdi,%rdx,8),%xmm3\\naddsd  %xmm8,%xmm7\\naddsd  %xmm3,%xmm4\\naddsd  %xmm6,%xmm5\\ndivsd  %xmm7,%xmm5\\ntest   %ecx,%ecx\\njne    11fc\\nmovaps %xmm9,%xmm7\\nsubsd  %xmm5,%xmm7\\nmulsd  %xmm7,%xmm3\\nmulsd  %xmm3,%xmm7\\naddsd  %xmm3,%xmm2\\naddsd  %xmm7,%xmm0\\ninc    %rdx\\ncmp    %edx,%eax\\njge    11b9\\njmp    1213\\ncmp    $0x1,%ecx\\njne    11f3\\nmulsd  %xmm5,%xmm3\\naddsd  %xmm3,%xmm2\\nmulsd  %xmm5,%xmm3\\naddsd  %xmm3,%xmm0\\njmp    11f3\\ncvtsi2sd %eax,%xmm1\\nlea    -0x1(%rax),%edx\\nsub    $0x2,%eax\\nimul   %edx,%eax\\ncvtsi2sd %edx,%xmm3\\ndivsd  %xmm1,%xmm2\\ndivsd  %xmm1,%xmm0\\ndivsd  %xmm1,%xmm4\\ncvtsi2sd %eax,%xmm1\\ndivsd  %xmm3,%xmm2\\nmovsd  %xmm4,(%rsi)\\ndivsd  %xmm1,%xmm0\\nmovsd  %xmm2,0x8(%rsi)\\nmovsd  %xmm0,0x10(%rsi)\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 4149,
+  "output_tokens": 954,
+  "latency_s": 9.5,
+  "wall_seconds": 9.531497293006396,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void sub_10f9(double *x, int n, double a, double b, double *out, int flag) {\n    double sum_x = 0;\n    double sum_x2 = 0;\n    double sum_x3 = 0;\n    double sum_x4 = 0;\n    double p;\n    int i;\n    if (a == 0 && b == 0) {\n        for (i = 1; i <= n; i++) {\n            sum_x += x[i - 1];\n            if (flag == 0) {\n                sum_x2 += (n - i + 1) * x[i - 1];\n            } else if (flag == 1) {\n                sum_x2 += (i - 1) * x[i - 1];\n                sum_x3 += (i - 1) * (i - 2) * x[i - 1];\n            }\n        }\n    } else {\n        for (i = 1; i <= n; i++) {\n            p = (double) (i + a) / (n + b);\n            sum_x += x[i - 1];\n            if (flag == 0) {\n                sum_x2 += (n - i + 1) * x[i - 1] * (1 - p) * (1 - p);\n                sum_x4 += (n - i + 1) * x[i - 1] * (1 - p) * (1 - p) * (1 - p) * (1 - p);\n            } else if (flag == 1) {\n                sum_x2 += p * x[i - 1];\n                sum_x3 += p * p * x[i - 1];\n            }\n        }\n    }\n    out[0] = sum_x / n;\n    out[1] = sum_x2 / (n * (n - 1));\n    out[2] = sum_x3 / (n * (n - 1) * (n - 2));\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-7q3cecae/input.asm\",\n  \"query_asm_chars\": 1689,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/Os/gcc/none/ex001824/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/pwm.asm\",\n  \"example_chars\": 1897,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1745,\n      \"latency_s\": 4.62,\n      \"input_tokens\": 1164,\n      \"output_tokens\": 477\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 4797,\n      \"latency_s\": 4.88,\n      \"input_tokens\": 2985,\n      \"output_tokens\": 477\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-7q3cecae/input.asm",
+   "query_asm_chars": 1689,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/Os/gcc/none/ex001824/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/pwm.asm",
+   "example_chars": 1897,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1745,
+     "latency_s": 4.62,
+     "input_tokens": 1164,
+     "output_tokens": 477
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 4797,
+     "latency_s": 4.88,
+     "input_tokens": 2985,
+     "output_tokens": 477
+    }
+   ]
+  },
+  "source_key": "test_real:ex001824",
+  "job_id": "8f3a012b39eeabab6af2d07c73d8e362b53fb46dc8e98fbba25675a306a248d8",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795656415,
+ "source_sha256": "6f808a07d3308f7b5f89a11621758dc37e1d73e32849ddc247085ea7818a9894",
+ "output_sha256": "134c9f594e85ec9d647aca07c9baf58b2aaf5852b8a186a23799b0e2dd8dacc0"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utf8_decode_v2",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.47,
+ "input_tokens": 4044,
+ "output_tokens": 1432,
+ "worker_job_id": "834938fd9f43ce6e3cb4a00bd2274054efe1aae488ca49e5e0b2102f2b976f55",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001921",
+ "input_binary_sha256": "e1bed07a6e87735036a649168693256979b6ee3810ea52665b75448ca0b857db",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint decode_utf8_char(byte *str, ulong len, uint *out_len)\n{\n  byte first_byte;\n\n  if (len != 0) {\n    first_byte = *str;\n    if (first_byte != 0) {\n      if (-1 < (char)first_byte) {\n        if (out_len != NULL) {\n          *out_len = 1;\n        }\n        return first_byte & 0x7f;\n      }\n      if ((first_byte & 0xe0) == 0xc0) {\n        if (out_len != NULL) {\n          *out_len = 2;\n        }\n        if (len < 2 || str[1] == 0) {\n          return 0xffffffff;\n        }\n        return ((int)(char)first_byte & 0x1fU) << 6 | (str[1] & 0x3f); //fixed\n      }\n      if (((int)(char)first_byte & 0xf0U) == 0xe0) {\n        if (out_len != NULL) {\n          *out_len = 3;\n        }\n        if (len < 3 || str[1] == 0 || str[2] == 0) {\n          return 0xffffffff;\n        }\n        return ((int)(char)first_byte & 0xfU) << 0xc | (str[1] & 0x3f) << 6 | (str[2] & 0x3f); //fixed\n      }\n      if (((int)(char)first_byte & 0xf8U) == 0xf0) {\n        if (out_len != NULL) {\n          *out_len = 4;\n        }\n        if (len < 4 || str[1] == 0 || str[2] == 0 || str[3] == 0) {\n          return 0xffffffff;\n        }\n        return ((int)(char)first_byte & 7U) << 0xf | (str[1] & 0x3f) << 0xc | (str[2] & 0x3f) << 6 | (str[3] & 0x3f); //fixed\n      }\n    }\n  }\n  if (out_len != NULL) {\n    *out_len = 0; //fixed\n  }\n  return 0xffffffff;\n}\n",
+  "raw_text": "{\n  \"detected\": \"uint FUN_00101160(byte *param_1,ulong param_2,undefined8 *param_3)\\n\\n{\\n  byte bVar1; //I4\\n  \\n  if (param_2 != 0) {\\n    bVar1 = *param_1;\\n    if (bVar1 != 0) {\\n      if (-1 < (char)bVar1) {\\n        if (param_3 != (undefined8 *)0x0) {\\n          *param_3 = 1;\\n          bVar1 = *param_1; //I4\\n        }\\n        return bVar1 & 0x7f;\\n      }\\n      if ((bVar1 & 0xe0) == 0xc0) {\\n        if (param_3 != (undefined8 *)0x0) {\\n          *param_3 = 2;\\n        }\\n        if (param_2 == 1) {\\n          return 0xffffffff;\\n        }\\n        if (param_1[1] == 0) { //I1\\n          return 0xffffffff;\\n        }\\n        return ((int)(char)*param_1 & 0x1fU) << 6 | param_1[1] & 0x3f; //I1\\n      }\\n      if (((int)(char)bVar1 & 0xf0U) == 0xe0) {\\n        if (param_3 != (undefined8 *)0x0) {\\n          *param_3 = 3;\\n        }\\n        if (param_2 < 3) {\\n          return 0xffffffff;\\n        }\\n        if (param_1[1] == 0) { //I1\\n          return 0xffffffff;\\n        }\\n        if (param_1[2] == 0) { //I1\\n          return 0xffffffff;\\n        }\\n        return ((int)(char)*param_1 & 0xfU) << 0xc | (param_1[1] & 0x3f) << 6 | param_1[2] & 0x3f; //I1\\n      }\\n      if (((int)(char)bVar1 & 0xf8U) == 0xf0) {\\n        if (param_3 != (undefined8 *)0x0) {\\n          *param_3 = 4;\\n        }\\n        if (param_2 < 4) {\\n          return 0xffffffff;\\n        }\\n        if (param_1[1] == 0) { //Distortion type I1\\n          return 0xffffffff;\\n        }\\n        if (param_1[2] == 0) { //Distortion type I1\\n          return 0xffffffff;\\n        }\\n        if (param_1[3] == 0) { //Distortion type I1\\n          return 0xffffffff;\\n        }\\n        return ((int)(char)*param_1 & 7U) << 0xf | (param_1[1] & 0x3f) << 0xc | param_1[3] & 0x3f | //Distortion type I1\\n               (param_1[2] & 0x3f) << 6; //Distortion type I1\\n      }\\n    }\\n  }\\n  if (param_3 != (undefined8 *)0x0) { //Distortion type I6\\n    *param_3 = 0;\\n  }\\n  return 0xffffffff;\\n}\",\n  \"output\": \"Output:\\nuint decode_utf8_char(byte *str, ulong len, uint *out_len)\\n{\\n  byte first_byte;\\n\\n  if (len != 0) {\\n    first_byte = *str;\\n    if (first_byte != 0) {\\n      if (-1 < (char)first_byte) {\\n        if (out_len != NULL) {\\n          *out_len = 1;\\n        }\\n        return first_byte & 0x7f;\\n      }\\n      if ((first_byte & 0xe0) == 0xc0) {\\n        if (out_len != NULL) {\\n          *out_len = 2;\\n        }\\n        if (len < 2 || str[1] == 0) {\\n          return 0xffffffff;\\n        }\\n        return ((int)(char)first_byte & 0x1fU) << 6 | (str[1] & 0x3f); //fixed\\n      }\\n      if (((int)(char)first_byte & 0xf0U) == 0xe0) {\\n        if (out_len != NULL) {\\n          *out_len = 3;\\n        }\\n        if (len < 3 || str[1] == 0 || str[2] == 0) {\\n          return 0xffffffff;\\n        }\\n        return ((int)(char)first_byte & 0xfU) << 0xc | (str[1] & 0x3f) << 6 | (str[2] & 0x3f); //fixed\\n      }\\n      if (((int)(char)first_byte & 0xf8U) == 0xf0) {\\n        if (out_len != NULL) {\\n          *out_len = 4;\\n        }\\n        if (len < 4 || str[1] == 0 || str[2] == 0 || str[3] == 0) {\\n          return 0xffffffff;\\n        }\\n        return ((int)(char)first_byte & 7U) << 0xf | (str[1] & 0x3f) << 0xc | (str[2] & 0x3f) << 6 | (str[3] & 0x3f); //fixed\\n      }\\n    }\\n  }\\n  if (out_len != NULL) {\\n    *out_len = 0; //fixed\\n  }\\n  return 0xffffffff;\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 4044,\n    \"completion_tokens\": 1432,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nuint FUN_00101160(byte *param_1,ulong param_2,undefined8 *param_3)\n\n{\n  byte bVar1;\n  \n  if (param_2 != 0) {\n    bVar1 = *param_1;\n    if (bVar1 != 0) {\n      if (-1 < (char)bVar1) {\n        if (param_3 != (undefined8 *)0x0) {\n          *param_3 = 1;\n          bVar1 = *param_1;\n        }\n        return bVar1 & 0x7f;\n      }\n      if ((bVar1 & 0xe0) == 0xc0) {\n        if (param_3 != (undefined8 *)0x0) {\n          *param_3 = 2;\n        }\n        if (param_2 == 1) {\n          return 0xffffffff;\n        }\n        if (param_1[1] == 0) {\n          return 0xffffffff;\n        }\n        return ((int)(char)*param_1 & 0x1fU) << 6 | param_1[1] & 0x3f;\n      }\n      if (((int)(char)bVar1 & 0xf0U) == 0xe0) {\n        if (param_3 != (undefined8 *)0x0) {\n          *param_3 = 3;\n        }\n        if (param_2 < 3) {\n          return 0xffffffff;\n        }\n        if (param_1[1] == 0) {\n          return 0xffffffff;\n        }\n        if (param_1[2] == 0) {\n          return 0xffffffff;\n        }\n        return ((int)(char)*param_1 & 0xfU) << 0xc | (param_1[1] & 0x3f) << 6 | param_1[2] & 0x3f;\n      }\n      if (((int)(char)bVar1 & 0xf8U) == 0xf0) {\n        if (param_3 != (undefined8 *)0x0) {\n          *param_3 = 4;\n        }\n        if (param_2 < 4) {\n          return 0xffffffff;\n        }\n        if (param_1[1] == 0) {\n          return 0xffffffff;\n        }\n        if (param_1[2] == 0) {\n          return 0xffffffff;\n        }\n        if (param_1[3] == 0) {\n          return 0xffffffff;\n        }\n        return ((int)(char)*param_1 & 7U) << 0xf | (param_1[1] & 0x3f) << 0xc | param_1[3] & 0x3f |\n               (param_1[2] & 0x3f) << 6;\n      }\n    }\n  }\n  if (param_3 != (undefined8 *)0x0) {\n    *param_3 = 0;\n  }\n  return 0xffffffff;\n}\n\n",
+  "input_tokens": 4044,
+  "output_tokens": 1432,
+  "latency_s": 34.47,
+  "wall_seconds": 34.470075214001554,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.47,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001921",
+  "job_id": "834938fd9f43ce6e3cb4a00bd2274054efe1aae488ca49e5e0b2102f2b976f55",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795631428,
+ "source_sha256": "9b02c38460b16563af5743c6497b05273b83009aeadf7d4eca318a49f279ff67",
+ "output_sha256": "7efe5f8a83249c653d37b2ae99fe69bab402b6ef921c8e88c78f2ce13f07168d"
+}

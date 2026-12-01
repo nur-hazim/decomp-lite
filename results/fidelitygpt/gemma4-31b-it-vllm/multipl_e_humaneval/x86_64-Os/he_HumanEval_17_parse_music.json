@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_17_parse_music",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 38.94,
+ "input_tokens": 6973,
+ "output_tokens": 1541,
+ "worker_job_id": "2e8a051f062bc25960fafcbcd5dad59e7fc3913a5372b4a2cd71625653e09c9f",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_17_parse_music",
+ "input_binary_sha256": "8a8e5fbf72baabdcf08c8991d15b22113e1e6d1d53beba48b0229f856d377dc3",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *ptr;\n    unsigned long size;\n} Result;\n\nResult FUN_00101119(char *input_str)\n{\n    Result res;\n    unsigned long count = 0;\n    long i = 0;\n    char c;\n\n    res.ptr = NULL;\n    res.size = 0;\n\n    if (input_str == NULL) {\n        return res;\n    }\n\n    // First pass: Count required elements\n    while (1) {\n        c = input_str[i]; //fixed I1\n        if (c == '\\0') break; //fixed I3\n        \n        if (c != ' ') {\n            if (c == 'o') {\n                count++;\n            } else if (c == '.') {\n                if (input_str[i + 1] == '|') { //fixed I1\n                    count++;\n                    i++; // Skip '|'\n                }\n            }\n        }\n        i++;\n    }\n\n    // Second pass: Allocate and populate\n    if (count != 0) {\n        unsigned long *buffer = malloc(count * sizeof(unsigned long)); //fixed I4, I6\n        if (buffer != NULL) {\n            unsigned long j = 0;\n            i = 0;\n            while (j < count && input_str[i] != '\\0') {\n                c = input_str[i]; //fixed I1\n                if (c != ' ') {\n                    char next_c = input_str[i + 1]; //fixed I1, I4\n                    if (c == 'o') {\n                        if (next_c == '|') {\n                            buffer[j] = 2; //fixed I1\n                            i++; // Skip '|'\n                        } else {\n                            buffer[j] = 4; //fixed I1\n                        }\n                        j++;\n                    } else if (c == '.' && next_c == '|') {\n                        buffer[j] = 1; //fixed I1\n                        j++;\n                        i++; // Skip '|'\n                    }\n                }\n                i++;\n            }\n            res.ptr = buffer; //fixed I1\n            res.size = count; //fixed I1\n        }\n    }\n\n    return res; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101119(long param_1)\\n\\n{\\n  long lVar1; //I4\\n  undefined8 *puVar2; //I4\\n  char cVar3;\\n  char cVar4; //I4\\n  long lVar5;\\n  void *pvVar6;\\n  ulong uVar7;\\n  ulong uVar8;\\n  undefined1 auVar9 [16];\\n  \\n  if (param_1 != 0) {\\n    lVar1 = 0;\\n    uVar7 = 0;\\nLAB_00101135:\\n    do {\\n      uVar8 = uVar7;\\n      lVar5 = lVar1;\\n      cVar3 = *(char *)(param_1 + lVar5); //I1\\n      if (cVar3 == '\\\\0') goto LAB_00101172;\\n      lVar1 = lVar5 + 1;\\n      uVar7 = uVar8;\\n      if (cVar3 != ' ') {\\n        if (cVar3 == 'o') {\\n          uVar7 = uVar8 + 1;\\n        }\\n        else if (cVar3 != '.') goto LAB_00101135;\\n        if (*(char *)(param_1 + 1 + lVar5) == '|') { //I1\\n          lVar1 = lVar5 + 2;\\n          uVar7 = uVar8 + 1;\\n        }\\n      }\\n    } while( true ); //I3\\n  }\\nLAB_00101125:\\n  pvVar6 = (void *)0x0;\\n  uVar8 = 0;\\nLAB_001011f4:\\n  auVar9._8_8_ = uVar8; //I1\\n  auVar9._0_8_ = pvVar6; //I1\\n  return auVar9;\\nLAB_00101172:\\n  if ((uVar8 != 0) && (pvVar6 = malloc(uVar8 * 8), pvVar6 != (void *)0x0)) {\\n    uVar7 = 0;\\n    lVar1 = 0;\\n    while ((lVar5 = lVar1, cVar3 = *(char *)(param_1 + lVar5), uVar7 < uVar8 && (cVar3 != '\\\\0'))) { //I1\\n      lVar1 = lVar5 + 1;\\n      if (cVar3 != ' ') {\\n        cVar4 = *(char *)(param_1 + 1 + lVar5); //I1\\n        if (cVar3 == 'o') {\\n          puVar2 = (undefined8 *)((long)pvVar6 + uVar7 * 8); //I1\\n          uVar7 = uVar7 + 1;\\n          if (cVar4 == '|') {\\n            *puVar2 = 2;\\n            lVar1 = lVar5 + 2;\\n          }\\n          else {\\n            *puVar2 = 4;\\n          }\\n        }\\n        else if ((cVar3 == '.') && (cVar4 == '|')) {\\n          *(undefined8 *)((long)pvVar6 + uVar7 * 8) = 1; //I1\\n          uVar7 = uVar7 + 1;\\n          lVar1 = lVar5 + 2;\\n        }\\n      }\\n    }\\n    goto LAB_001011f4;\\n  }\\n  goto LAB_00101125;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *ptr;\\n    unsigned long size;\\n} Result;\\n\\nResult FUN_00101119(char *input_str)\\n{\\n    Result res;\\n    unsigned long count = 0;\\n    long i = 0;\\n    char c;\\n\\n    res.ptr = NULL;\\n    res.size = 0;\\n\\n    if (input_str == NULL) {\\n        return res;\\n    }\\n\\n    // First pass: Count required elements\\n    while (1) {\\n        c = input_str[i]; //fixed I1\\n        if (c == '\\\\0') break; //fixed I3\\n        \\n        if (c != ' ') {\\n            if (c == 'o') {\\n                count++;\\n            } else if (c == '.') {\\n                if (input_str[i + 1] == '|') { //fixed I1\\n                    count++;\\n                    i++; // Skip '|'\\n                }\\n            }\\n        }\\n        i++;\\n    }\\n\\n    // Second pass: Allocate and populate\\n    if (count != 0) {\\n        unsigned long *buffer = malloc(count * sizeof(unsigned long)); //fixed I4, I6\\n        if (buffer != NULL) {\\n            unsigned long j = 0;\\n            i = 0;\\n            while (j < count && input_str[i] != '\\\\0') {\\n                c = input_str[i]; //fixed I1\\n                if (c != ' ') {\\n                    char next_c = input_str[i + 1]; //fixed I1, I4\\n                    if (c == 'o') {\\n                        if (next_c == '|') {\\n                            buffer[j] = 2; //fixed I1\\n                            i++; // Skip '|'\\n                        } else {\\n                            buffer[j] = 4; //fixed I1\\n                        }\\n                        j++;\\n                    } else if (c == '.' && next_c == '|') {\\n                        buffer[j] = 1; //fixed I1\\n                        j++;\\n                        i++; // Skip '|'\\n                    }\\n                }\\n                i++;\\n            }\\n            res.ptr = buffer; //fixed I1\\n            res.size = count; //fixed I1\\n        }\\n    }\\n\\n    return res; //fixed I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6973,\n    \"completion_tokens\": 1541,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101119(long param_1)\n\n{\n  long lVar1;\n  undefined8 *puVar2;\n  char cVar3;\n  char cVar4;\n  long lVar5;\n  void *pvVar6;\n  ulong uVar7;\n  ulong uVar8;\n  undefined1 auVar9 [16];\n  \n  if (param_1 != 0) {\n    lVar1 = 0;\n    uVar7 = 0;\nLAB_00101135:\n    do {\n      uVar8 = uVar7;\n      lVar5 = lVar1;\n      cVar3 = *(char *)(param_1 + lVar5);\n      if (cVar3 == '\\0') goto LAB_00101172;\n      lVar1 = lVar5 + 1;\n      uVar7 = uVar8;\n      if (cVar3 != ' ') {\n        if (cVar3 == 'o') {\n          uVar7 = uVar8 + 1;\n        }\n        else if (cVar3 != '.') goto LAB_00101135;\n        if (*(char *)(param_1 + 1 + lVar5) == '|') {\n          lVar1 = lVar5 + 2;\n          uVar7 = uVar8 + 1;\n        }\n      }\n    } while( true );\n  }\nLAB_00101125:\n  pvVar6 = (void *)0x0;\n  uVar8 = 0;\nLAB_001011f4:\n  auVar9._8_8_ = uVar8;\n  auVar9._0_8_ = pvVar6;\n  return auVar9;\nLAB_00101172:\n  if ((uVar8 != 0) && (pvVar6 = malloc(uVar8 * 8), pvVar6 != (void *)0x0)) {\n    uVar7 = 0;\n    lVar1 = 0;\n    while ((lVar5 = lVar1, cVar3 = *(char *)(param_1 + lVar5), uVar7 < uVar8 && (cVar3 != '\\0'))) {\n      lVar1 = lVar5 + 1;\n      if (cVar3 != ' ') {\n        cVar4 = *(char *)(param_1 + 1 + lVar5);\n        if (cVar3 == 'o') {\n          puVar2 = (undefined8 *)((long)pvVar6 + uVar7 * 8);\n          uVar7 = uVar7 + 1;\n          if (cVar4 == '|') {\n            *puVar2 = 2;\n            lVar1 = lVar5 + 2;\n          }\n          else {\n            *puVar2 = 4;\n          }\n        }\n        else if ((cVar3 == '.') && (cVar4 == '|')) {\n          *(undefined8 *)((long)pvVar6 + uVar7 * 8) = 1;\n          uVar7 = uVar7 + 1;\n          lVar1 = lVar5 + 2;\n        }\n      }\n    }\n    goto LAB_001011f4;\n  }\n  goto LAB_00101125;\n}\n\n",
+  "input_tokens": 6973,
+  "output_tokens": 1541,
+  "latency_s": 38.94,
+  "wall_seconds": 38.941795630031265,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 38.94,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_17_parse_music",
+  "job_id": "2e8a051f062bc25960fafcbcd5dad59e7fc3913a5372b4a2cd71625653e09c9f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796087603,
+ "source_sha256": "10118085af12d58c7b4e2b04ea9be6922ff89f8f6f883509ae6db095f6fa23bd",
+ "output_sha256": "968a1c6b4a586e5cba0fc186bfa3d31728daf9798924736581168f3e28dc23d6"
+}

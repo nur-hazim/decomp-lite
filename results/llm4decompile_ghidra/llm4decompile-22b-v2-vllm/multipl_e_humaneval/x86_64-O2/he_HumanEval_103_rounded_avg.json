@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_103_rounded_avg",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.33,
+ "input_tokens": 1051,
+ "output_tokens": 440,
+ "worker_job_id": "6d1a73eb4d8f70f811869b5d7b6dceed50ecd4a929003b87bdd175ce2a7389c1",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_103_rounded_avg",
+ "input_binary_sha256": "ede94483eac16559df6d4b39d78facb8f1f6d8346258c3a9efe713b91fb72d16",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "bignum_t add_bignum_t (bignum_t a, bignum_t b) {\n  bignum_t result;\n  result.sign = 2;\n  result.size = 0;\n  result.capacity = 0;\n  result.tab = NULL;\n  result.is_valid = 0;\n  result.expo = 0;\n  result.expo_is_valid = 0;\n\n  if (a.size > b.size) {\n    return result;\n  }\n\n  char temp[128];\n  int index = 0;\n  int carry = 0;\n  int sum = 0;\n  int max = (a.size + b.size) / 2;\n  if ((a.size + b.size) % 2 != 0) {\n    if (max % 2 != 0) {\n      max++;\n    }\n  }\n  while (max > 0) {\n    if (max % 2 == 0) {\n      temp[index] = '0';\n    } else {\n      temp[index] = '1';\n    }\n    index++;\n    max /= 2;\n  }\n  if (index == 0) {\n    temp[index] = '0';\n    index++;\n  }\n  result.tab = malloc ((index + 3) * sizeof (char));\n  result.tab[0] = 'b';\n  result.tab[1] = '0';\n  result.tab[index + 2] = '\\0';\n  int i;\n  for (i = 0; i < index; i++) {\n    result.tab[i + 2] = temp[index - i - 1];\n  }\n  result.size = index + 2;\n\n  return result;\n}\n",
+  "raw_text": " bignum_t add_bignum_t (bignum_t a, bignum_t b) {\n  bignum_t result;\n  result.sign = 2;\n  result.size = 0;\n  result.capacity = 0;\n  result.tab = NULL;\n  result.is_valid = 0;\n  result.expo = 0;\n  result.expo_is_valid = 0;\n\n  if (a.size > b.size) {\n    return result;\n  }\n\n  char temp[128];\n  int index = 0;\n  int carry = 0;\n  int sum = 0;\n  int max = (a.size + b.size) / 2;\n  if ((a.size + b.size) % 2 != 0) {\n    if (max % 2 != 0) {\n      max++;\n    }\n  }\n  while (max > 0) {\n    if (max % 2 == 0) {\n      temp[index] = '0';\n    } else {\n      temp[index] = '1';\n    }\n    index++;\n    max /= 2;\n  }\n  if (index == 0) {\n    temp[index] = '0';\n    index++;\n  }\n  result.tab = malloc ((index + 3) * sizeof (char));\n  result.tab[0] = 'b';\n  result.tab[1] = '0';\n  result.tab[index + 2] = '\\0';\n  int i;\n  for (i = 0; i < index; i++) {\n    result.tab[i + 2] = temp[index - i - 1];\n  }\n  result.size = index + 2;\n\n  return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nFUN_00101140(undefined4 *param_1,long param_2,long param_3,undefined8 param_4,undefined2 *param_5)\n\n{\n  char cVar1;\n  undefined4 uVar2;\n  ulong uVar3;\n  char *pcVar4;\n  char *pcVar5;\n  char *pcVar6;\n  long lVar7;\n  int iVar8;\n  int iVar9;\n  long lVar10;\n  long in_FS_OFFSET;\n  char local_b8 [136];\n  long local_30;\n  \n  pcVar6 = local_b8;\n  local_30 = *(long *)(in_FS_OFFSET + 0x28);\n  uVar2 = 2;\n  if (param_3 < param_2) goto LAB_001011ed;\n  uVar3 = (param_2 + param_3) / 2;\n  if ((param_2 + param_3 & 1U) == 0) {\n    if (uVar3 != 0) goto LAB_00101248;\nLAB_00101193:\n    local_b8[0] = '0';\n    lVar10 = 0;\n    param_5 = malloc(4);\n    lVar7 = 3;\n    iVar9 = 1;\n    *param_5 = 0x6230;\nLAB_001011bd:\n    pcVar6 = local_b8 + lVar10;\n    pcVar4 = (char *)(param_5 + 1);\n    do {\n      cVar1 = *pcVar6;\n      pcVar5 = pcVar4 + 1;\n      pcVar6 = pcVar6 + -1;\n      *pcVar4 = cVar1;\n      pcVar4 = pcVar5;\n    } while (pcVar5 != (char *)((long)param_5 + (long)iVar9 + 2));\n  }\n  else {\n    if ((uVar3 & 1) != 0) {\n      uVar3 = uVar3 + 1;\n    }\n    if (uVar3 == 0) goto LAB_00101193;\nLAB_00101248:\n    iVar9 = 0;\n    if (-1 < (long)uVar3) {\n      do {\n        iVar8 = iVar9;\n        lVar10 = (long)iVar8;\n        iVar9 = iVar8 + 1;\n        *pcVar6 = ((byte)uVar3 & 1) + 0x30;\n        uVar3 = (long)uVar3 >> 1;\n        pcVar6 = pcVar6 + 1;\n      } while (uVar3 != 0);\n      param_5 = malloc((long)(iVar8 + 4));\n      lVar7 = (long)(iVar8 + 3);\n      *param_5 = 0x6230;\n      goto LAB_001011bd;\n    }\n    param_5 = malloc(3);\n    lVar7 = 2;\n    *param_5 = 0x6230;\n  }\n  *(undefined1 *)((long)param_5 + lVar7) = 0;\n  uVar2 = 4;\nLAB_001011ed:\n  *param_1 = uVar2;\n  *(undefined8 *)(param_1 + 2) = 0xffffffffffffffff;\n  *(undefined8 *)(param_1 + 4) = 0;\n  *(undefined2 **)(param_1 + 6) = param_5;\n  *(undefined8 *)(param_1 + 8) = 0;\n  *(undefined8 *)(param_1 + 10) = 0;\n  *(undefined8 *)(param_1 + 0xc) = 0;\n  if (local_30 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return param_1;\n}\n# What is the source code?\n",
+  "input_tokens": 1051,
+  "output_tokens": 440,
+  "latency_s": 8.33,
+  "wall_seconds": 8.334356943028979,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_103_rounded_avg",
+  "job_id": "6d1a73eb4d8f70f811869b5d7b6dceed50ecd4a929003b87bdd175ce2a7389c1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074230,
+ "source_sha256": "3a776460c1f67ed59bdf0e04e98677fda8fb7ed66746918a2e5d374edfadf62f",
+ "output_sha256": "aa4f2765e18b09d9b9ce1d8dc7b625e45c08d30b5d578026debc16724e8c80f4"
+}

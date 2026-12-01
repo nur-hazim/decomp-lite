@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "interp_tri",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.37,
+ "input_tokens": 888,
+ "output_tokens": 397,
+ "worker_job_id": "221adbb10901ac06de0e645c1b38abd091bd45316c7356d20aa7692d3f650a7d",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000537",
+ "input_binary_sha256": "f822ecf95d0698584335f556ba8767271bce9d726e7da7a04ba740007724c2bf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float\nBilinearInterpolate(float x, float y, float const values[2][2], int const order)\n{\n    float const *p = &values[0][0];\n    float const *q = &values[0][1];\n    float const *r = &values[1][0];\n    float const *s = &values[1][1];\n    if (x < 0.5) {\n        if (y < 0.5) {\n            return *p;\n        } else if (y > 0.5) {\n            return *q;\n        } else {\n            if (order > 0) {\n                return *p + (*q - *p) * y;\n            } else {\n                return *p + (*r - *p) * x;\n            }\n        }\n    } else if (x > 0.5) {\n        if (y < 0.5) {\n            return *r;\n        } else if (y > 0.5) {\n            return *s;\n        } else {\n            if (order > 0) {\n                return *r + (*s - *r) * y;\n            } else {\n                return *q + (*s - *q) * x;\n            }\n        }\n    } else {\n        if (y < 0.5) {\n            return *p + (*r - *p) * x;\n        } else if (y > 0.5) {\n            return *q + (*s - *q) * x;\n        } else {\n            return *p + (*s - *p) * (x + y);\n        }\n    }\n}\n",
+  "raw_text": " float\nBilinearInterpolate(float x, float y, float const values[2][2], int const order)\n{\n    float const *p = &values[0][0];\n    float const *q = &values[0][1];\n    float const *r = &values[1][0];\n    float const *s = &values[1][1];\n    if (x < 0.5) {\n        if (y < 0.5) {\n            return *p;\n        } else if (y > 0.5) {\n            return *q;\n        } else {\n            if (order > 0) {\n                return *p + (*q - *p) * y;\n            } else {\n                return *p + (*r - *p) * x;\n            }\n        }\n    } else if (x > 0.5) {\n        if (y < 0.5) {\n            return *r;\n        } else if (y > 0.5) {\n            return *s;\n        } else {\n            if (order > 0) {\n                return *r + (*s - *r) * y;\n            } else {\n                return *q + (*s - *q) * x;\n            }\n        }\n    } else {\n        if (y < 0.5) {\n            return *p + (*r - *p) * x;\n        } else if (y > 0.5) {\n            return *q + (*s - *q) * x;\n        } else {\n            return *p + (*s - *p) * (x + y);\n        }\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nulong FUN_0010112e(float param_1,float param_2,float *param_3,int param_4)\n\n{\n  float fVar1;\n  float fVar2;\n  float fVar3;\n  float fVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  \n  dVar7 = (double)param_1;\n  if (dVar7 < DAT_00102008) {\n    dVar7 = 0.0;\n    if ((double)param_2 < DAT_00102008) {\nLAB_00101195:\n      return (ulong)(uint)*param_3;\n    }\n  }\n  else {\n    if (_DAT_00102010 < dVar7) {\n      dVar7 = DAT_00102000;\n    }\n    if ((double)param_2 < DAT_00102008) {\n      if (dVar7 == 0.0) goto LAB_00101195;\n      if (dVar7 == DAT_00102000) {\n        return (ulong)(uint)param_3[1];\n      }\n      dVar8 = 0.0;\n      goto LAB_00101227;\n    }\n  }\n  dVar8 = (double)param_2;\n  if (_DAT_00102010 < (double)param_2) {\n    if (dVar7 == 0.0) {\n      return (ulong)(uint)param_3[2];\n    }\n    dVar8 = DAT_00102000;\n    if (dVar7 == DAT_00102000) {\n      return (ulong)(uint)param_3[3];\n    }\n  }\nLAB_00101227:\n  if (param_4 < 1) {\n    dVar7 = DAT_00102000 - dVar7;\n    fVar1 = param_3[1];\n    fVar2 = *param_3;\n    fVar3 = param_3[2];\n    fVar4 = param_3[3];\n  }\n  else {\n    fVar1 = *param_3;\n    fVar2 = param_3[1];\n    fVar3 = param_3[3];\n    fVar4 = param_3[2];\n  }\n  dVar5 = (double)fVar1;\n  dVar6 = (double)fVar3;\n  if (dVar7 < dVar8) {\n    dVar7 = DAT_00102000 - dVar7;\n    dVar8 = DAT_00102000 - dVar8;\n    dVar5 = (double)fVar3;\n    dVar6 = (double)fVar1;\n    fVar2 = fVar4;\n  }\n  dVar9 = ((double)fVar2 - dVar5) * dVar7 + dVar5;\n  dVar9 = ((dVar5 + (dVar6 - dVar5) * dVar7) - dVar9) * (dVar8 / dVar7) + dVar9;\n  return CONCAT44((int)((ulong)dVar9 >> 0x20),(float)dVar9);\n}\n# What is the source code?\n",
+  "input_tokens": 888,
+  "output_tokens": 397,
+  "latency_s": 7.37,
+  "wall_seconds": 7.368083148263395,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000537",
+  "job_id": "221adbb10901ac06de0e645c1b38abd091bd45316c7356d20aa7692d3f650a7d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795557850,
+ "source_sha256": "428973ae283ff2e67fd1c35930cbb3fe74425c532802e59e9dda0b83f167466f",
+ "output_sha256": "f35165e003d4df992f375486adc1b40e6f5eab30e2a23de5ed3acba22c7e1d80"
+}

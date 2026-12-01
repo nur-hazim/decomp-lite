@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hunt",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.71,
+ "input_tokens": 742,
+ "output_tokens": 374,
+ "worker_job_id": "d5da33f723a811f0e781c4edcdbecb8f284ae2443c0a8b2c9312c997e9a672b1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000694",
+ "input_binary_sha256": "7ec6e17abd804c3083ef6f8606d325b16a02e3e01d1e4447087c52ad3f3fd8ec",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nFUN_001010f9(float *fp, size_t n, size_t *pn, float f)\n{\n size_t i, j, k;\n int b;\n\n i = *pn;\n if (fp[n] > fp[1])\n  b = 0;\n else\n  b = 1;\n if (n < i - 1) {\n  if (b == (f >= fp[i])) {\n   j = i;\n   k = 1;\n   while (1) {\n    if (b == (f >= fp[j])) {\n     *pn = j;\n     j += k;\n     if (j > n)\n      break;\n     k *= 2;\n    } else\n     break;\n   }\n  } else {\n   j = i - 1;\n   k = 1;\n   while (1) {\n    if (b != (f >= fp[j])) {\n     *pn = j;\n     j -= k;\n     if (j <= k * 2)\n      break;\n     k *= 2;\n    } else\n     break;\n   }\n  }\n } else\n  *pn = 0;\n if (*pn == n)\n  return;\n i = n + 1;\n while (1) {\n  j = (*pn + i) / 2;\n  if (j - *pn == 1)\n   break;\n  if (b == (f >= fp[j]))\n   *pn = j;\n  else\n   i = j;\n }\n}\n",
+  "raw_text": " void\nFUN_001010f9(float *fp, size_t n, size_t *pn, float f)\n{\n size_t i, j, k;\n int b;\n\n i = *pn;\n if (fp[n] > fp[1])\n  b = 0;\n else\n  b = 1;\n if (n < i - 1) {\n  if (b == (f >= fp[i])) {\n   j = i;\n   k = 1;\n   while (1) {\n    if (b == (f >= fp[j])) {\n     *pn = j;\n     j += k;\n     if (j > n)\n      break;\n     k *= 2;\n    } else\n     break;\n   }\n  } else {\n   j = i - 1;\n   k = 1;\n   while (1) {\n    if (b != (f >= fp[j])) {\n     *pn = j;\n     j -= k;\n     if (j <= k * 2)\n      break;\n     k *= 2;\n    } else\n     break;\n   }\n  }\n } else\n  *pn = 0;\n if (*pn == n)\n  return;\n i = n + 1;\n while (1) {\n  j = (*pn + i) / 2;\n  if (j - *pn == 1)\n   break;\n  if (b == (f >= fp[j]))\n   *pn = j;\n  else\n   i = j;\n }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_001010f9(float param_1,long param_2,ulong param_3,ulong *param_4)\n\n{\n  float *pfVar1;\n  float fVar2;\n  bool bVar3;\n  ulong uVar4;\n  ulong uVar5;\n  ulong uVar6;\n  long lVar7;\n  \n  fVar2 = *(float *)(param_2 + param_3 * 4);\n  uVar6 = *param_4;\n  bVar3 = *(float *)(param_2 + 4) <= fVar2 && fVar2 != *(float *)(param_2 + 4);\n  if (uVar6 - 1 < param_3) {\n    if (bVar3 != *(float *)(param_2 + uVar6 * 4) <= param_1) {\n      uVar4 = uVar6 - 1;\n      uVar5 = 1;\n      if (uVar6 == 1) {\n        *param_4 = 0;\n        return;\n      }\n      while (bVar3 == param_1 < *(float *)(param_2 + uVar4 * 4)) {\n        uVar6 = uVar4;\n        if (uVar4 <= uVar5 * 2) {\n          *param_4 = 0;\n          goto LAB_001011c5;\n        }\n        uVar4 = uVar4 + uVar5 * -2;\n        uVar5 = uVar5 * 2;\n      }\n      *param_4 = uVar4;\n      goto LAB_001011c5;\n    }\n    if (uVar6 == param_3) {\n      return;\n    }\n    uVar6 = uVar6 + 1;\n    lVar7 = 1;\n    do {\n      if (bVar3 != *(float *)(param_2 + uVar6 * 4) <= param_1) goto LAB_001011c5;\n      lVar7 = lVar7 * 2;\n      *param_4 = uVar6;\n      uVar6 = uVar6 + lVar7;\n    } while (uVar6 <= param_3);\n  }\n  else {\n    *param_4 = 0;\n  }\n  uVar6 = param_3 + 1;\nLAB_001011c5:\n  do {\n    do {\n      uVar4 = uVar6;\n      if (uVar4 - *param_4 == 1) {\n        return;\n      }\n      uVar6 = *param_4 + uVar4 >> 1;\n      pfVar1 = (float *)(param_2 + uVar6 * 4);\n    } while (bVar3 != (*pfVar1 <= param_1 && param_1 != *pfVar1));\n    *param_4 = uVar6;\n    uVar6 = uVar4;\n  } while( true );\n}\n# What is the source code?\n",
+  "input_tokens": 742,
+  "output_tokens": 374,
+  "latency_s": 8.71,
+  "wall_seconds": 8.706965379882604,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex000694",
+  "job_id": "d5da33f723a811f0e781c4edcdbecb8f284ae2443c0a8b2c9312c997e9a672b1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795555894,
+ "source_sha256": "f3ddd749383408e5d4970f095ab1a90f125c09dfb3d9067bf765a5119b311950",
+ "output_sha256": "473cc5c80590025aaffbe0e4a77edd7d201d90dbdaa57d2223f7b1cec4205049"
+}

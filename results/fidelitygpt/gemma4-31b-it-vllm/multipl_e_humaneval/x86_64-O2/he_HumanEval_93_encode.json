@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_93_encode",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 35.09,
+ "input_tokens": 5371,
+ "output_tokens": 1375,
+ "worker_job_id": "52d4e1daa6a7b92fe54d2001edcc00a47bc9ad25b73580f72e552f14517baee2",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_93_encode",
+ "input_binary_sha256": "e3e3a14fbb2dc47e7edd37f97bee77e0872e9ab19252ba334e04a276cbac48ae",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *transform_string(char *input)\n{\n  size_t len;\n  char *output;\n  size_t i;\n  unsigned char current_char;\n\n  if (input == NULL) {\n    return NULL;\n  }\n\n  len = strlen(input);\n  output = (char *)malloc(len + 1);\n  if (output == NULL) {\n    return NULL;\n  }\n\n  i = 0;\n  while (i < len) {\n    current_char = (unsigned char)input[i];\n    \n    // Check if character is alphabetic (simplified logic from the bitmask and range checks)\n    if (((current_char & 0xdf) + 0xbf) >= 0x1a) {\n      unsigned char offset = 0;\n      char modifier = 0;\n\n      if (current_char >= 'A' && current_char <= 'Z') {\n        offset = current_char - 'A';\n        modifier = ' ';\n        if ((0x104111UL >> offset & 1) != 0) {\n          goto skip_modifier;\n        }\n      } else if (current_char >= 'a' && current_char <= 'z') {\n        offset = current_char - 'a';\n        if (offset < 0x15) {\n          modifier = -0x20;\n          if ((0x104111UL >> offset & 1) != 0) {\n            goto skip_modifier;\n          }\n        } else if (offset > 0x19) {\n          current_char += 0x20;\n          output[i++] = current_char;\n          continue;\n        }\n        current_char -= 0x20;\n        output[i++] = current_char;\n        continue;\n      } else {\n        output[i++] = current_char;\n        continue;\n      }\n\n      current_char = current_char + modifier + 2;\n      skip_modifier:;\n    } else {\n      output[i++] = current_char;\n      continue;\n    }\n    output[i++] = current_char;\n  }\n\n  output[len] = '\\0';\n  return output;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_00101140(char *param_1)\\n\\n{\\n  uint uVar1; //I4\\n  char cVar2; //I4\\n  size_t sVar3;\\n  void *pvVar4;\\n  byte bVar5;\\n  size_t sVar6;\\n  byte bVar7; //I4\\n  \\n  if (param_1 == (char *)0x0) {\\n    return (void *)0x0;\\n  }\\n  sVar3 = strlen(param_1);\\n  pvVar4 = malloc(sVar3 + 1);\\n  if (pvVar4 == (void *)0x0) {\\n    return (void *)0x0;\\n  }\\n  sVar6 = 0;\\n  if (sVar3 != 0) {\\n    do {\\n      while( true ) { //I3\\n        bVar5 = param_1[sVar6];\\n        if ((byte)((bVar5 & 0xdf) + 0xbf) < 0x1a) break; //I2\\nLAB_00101190:\\n        *(byte *)((long)pvVar4 + sVar6) = bVar5; //I1\\n        sVar6 = sVar6 + 1;\\n        if (sVar3 == sVar6) goto LAB_001011d9; //I3\\n      }\\n      uVar1 = bVar5 - 0x41; //I2\\n      if (0x19 < (byte)uVar1) {\\n        uVar1 = bVar5 - 0x61; //I2\\n        bVar7 = (byte)uVar1;\\n        if (bVar7 < 0x15) {\\n          cVar2 = -0x20; //I2\\n          if ((0x104111UL >> ((ulong)uVar1 & 0x3f) & 1) != 0) goto LAB_001011ca; //I2\\n        }\\n        else if (0x19 < bVar7) goto LAB_00101189;\\n        bVar5 = bVar5 - 0x20; //I2\\n        goto LAB_00101190; //I3\\n      }\\n      cVar2 = ' ';\\n      if ((0x104111UL >> ((ulong)uVar1 & 0x3f) & 1) == 0) { //I2\\nLAB_00101189:\\n        bVar5 = bVar5 + 0x20; //I2\\n        goto LAB_00101190; //I3\\n      }\\nLAB_001011ca:  \\n}\\n      *(byte *)((long)pvVar4 + sVar6) = bVar5 + cVar2 + '\\\\x02'; //I1\\n      sVar6 = sVar6 + 1;\\n    } while (sVar3 != sVar6);\\n  }\\nLAB_001011d9:\\n  *(undefined1 *)((long)pvVar4 + sVar3) = 0; //I1\\n  return pvVar4;\\n}\",\n  \"output\": \"Output:\\n```c\\nchar *transform_string(char *input)\\n{\\n  size_t len;\\n  char *output;\\n  size_t i;\\n  unsigned char current_char;\\n\\n  if (input == NULL) {\\n    return NULL;\\n  }\\n\\n  len = strlen(input);\\n  output = (char *)malloc(len + 1);\\n  if (output == NULL) {\\n    return NULL;\\n  }\\n\\n  i = 0;\\n  while (i < len) {\\n    current_char = (unsigned char)input[i];\\n    \\n    // Check if character is alphabetic (simplified logic from the bitmask and range checks)\\n    if (((current_char & 0xdf) + 0xbf) >= 0x1a) {\\n      unsigned char offset = 0;\\n      char modifier = 0;\\n\\n      if (current_char >= 'A' && current_char <= 'Z') {\\n        offset = current_char - 'A';\\n        modifier = ' ';\\n        if ((0x104111UL >> offset & 1) != 0) {\\n          goto skip_modifier;\\n        }\\n      } else if (current_char >= 'a' && current_char <= 'z') {\\n        offset = current_char - 'a';\\n        if (offset < 0x15) {\\n          modifier = -0x20;\\n          if ((0x104111UL >> offset & 1) != 0) {\\n            goto skip_modifier;\\n          }\\n        } else if (offset > 0x19) {\\n          current_char += 0x20;\\n          output[i++] = current_char;\\n          continue;\\n        }\\n        current_char -= 0x20;\\n        output[i++] = current_char;\\n        continue;\\n      } else {\\n        output[i++] = current_char;\\n        continue;\\n      }\\n\\n      current_char = current_char + modifier + 2;\\n      skip_modifier:;\\n    } else {\\n      output[i++] = current_char;\\n      continue;\\n    }\\n    output[i++] = current_char;\\n  }\\n\\n  output[len] = '\\\\0';\\n  return output;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 5371,\n    \"completion_tokens\": 1375,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_00101140(char *param_1)\n\n{\n  uint uVar1;\n  char cVar2;\n  size_t sVar3;\n  void *pvVar4;\n  byte bVar5;\n  size_t sVar6;\n  byte bVar7;\n  \n  if (param_1 == (char *)0x0) {\n    return (void *)0x0;\n  }\n  sVar3 = strlen(param_1);\n  pvVar4 = malloc(sVar3 + 1);\n  if (pvVar4 == (void *)0x0) {\n    return (void *)0x0;\n  }\n  sVar6 = 0;\n  if (sVar3 != 0) {\n    do {\n      while( true ) {\n        bVar5 = param_1[sVar6];\n        if ((byte)((bVar5 & 0xdf) + 0xbf) < 0x1a) break;\nLAB_00101190:\n        *(byte *)((long)pvVar4 + sVar6) = bVar5;\n        sVar6 = sVar6 + 1;\n        if (sVar3 == sVar6) goto LAB_001011d9;\n      }\n      uVar1 = bVar5 - 0x41;\n      if (0x19 < (byte)uVar1) {\n        uVar1 = bVar5 - 0x61;\n        bVar7 = (byte)uVar1;\n        if (bVar7 < 0x15) {\n          cVar2 = -0x20;\n          if ((0x104111UL >> ((ulong)uVar1 & 0x3f) & 1) != 0) goto LAB_001011ca;\n        }\n        else if (0x19 < bVar7) goto LAB_00101189;\n        bVar5 = bVar5 - 0x20;\n        goto LAB_00101190;\n      }\n      cVar2 = ' ';\n      if ((0x104111UL >> ((ulong)uVar1 & 0x3f) & 1) == 0) {\nLAB_00101189:\n        bVar5 = bVar5 + 0x20;\n        goto LAB_00101190;\n      }\nLAB_001011ca:\n      *(byte *)((long)pvVar4 + sVar6) = bVar5 + cVar2 + '\\x02';\n      sVar6 = sVar6 + 1;\n    } while (sVar3 != sVar6);\n  }\nLAB_001011d9:\n  *(undefined1 *)((long)pvVar4 + sVar3) = 0;\n  return pvVar4;\n}\n\n",
+  "input_tokens": 5371,
+  "output_tokens": 1375,
+  "latency_s": 35.09,
+  "wall_seconds": 35.08591968502151,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 35.09,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_93_encode",
+  "job_id": "52d4e1daa6a7b92fe54d2001edcc00a47bc9ad25b73580f72e552f14517baee2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796097312,
+ "source_sha256": "aa4ed1cd139712d41b7ea99614ddade557df9cdaa1ac074af3b99cf5f4ab22d4",
+ "output_sha256": "d72817ff730e2b6760f4054ea9f8820ac5f3e1f418b81baeff375b6427252053"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utoa",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 41.62,
+ "input_tokens": 6167,
+ "output_tokens": 1705,
+ "worker_job_id": "476854925470a899a2c705132c4f725b43cbf5675bd0b83c24e15bc3497f2a82",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000562",
+ "input_binary_sha256": "833ad95bc98bdf79b4f8899ea36ac580150fb8d89ad29f9a38bbce23afbcaf1c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long FUN_0010118e(char *out_buf, uint value, int base)\n{\n  long length;\n  long stack_canary;\n  uint remaining_value;\n  uint digit_base;\n  char *ptr;\n  char *dest;\n  char *lookup_table;\n  char buffer[16];\n  \n  stack_canary = __stack_chk_guard; //fixed\n  ptr = buffer; //fixed\n  \n  // Hex lookup tables represented as integers in decompiled code\n  char hex_lower[] = \"0123456789abcdef\"; //fixed\n  char hex_upper[] = \"0123456789ABCDEF\"; //fixed\n  \n  remaining_value = value; //fixed\n  \n  switch(base) {\n  case 0x58: // 'X'\n    digit_base = 16;\n    lookup_table = hex_upper; //fixed\n    break;\n  case 0x78: // 'x'\n    digit_base = 16;\n    lookup_table = hex_lower; //fixed\n    break;\n  case 100: // 'd'\n  case 0x69: // 'i'\n  case 0x75: // 'u'\n    digit_base = 10;\n    break;\n  case 0x6f: // 'o'\n    digit_base = 8;\n    break;\n  default:\n    length = -1;\n    goto LAB_0010141d;\n  }\n\n  do {\n    if (digit_base == 16) {\n      *ptr = lookup_table[remaining_value & 0xf]; //fixed\n      ptr--;\n    }\n    else if (digit_base == 8) {\n      *ptr = (remaining_value & 7) + '0'; //fixed\n      ptr--;\n    }\n    else if (digit_base == 10) {\n      *ptr = (remaining_value % 10) + '0'; //fixed\n      ptr--;\n    }\n    remaining_value = remaining_value / digit_base;\n  } while (remaining_value != 0);\n\n  dest = out_buf; //fixed\n  while (ptr < buffer + 16) {\n    *dest = *ptr;\n    dest++;\n    ptr++;\n  }\n  *dest = '\\0';\n  length = (long)dest - (long)out_buf;\n\nLAB_0010141d:\n  if (stack_canary != __stack_chk_guard) { //fixed\n    __stack_chk_fail(); //fixed\n  }\n  return length;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_0010118e(char *param_1,uint param_2,undefined4 param_3)\\n\\n{\\n  long lVar1;\\n  long in_FS_OFFSET;\\n  uint local_114;\\n  uint local_fc;\\n  char *local_f8;\\n  char *local_f0;\\n  undefined8 *local_e8;\\n  undefined8 local_d8;\\n  undefined8 local_d0;\\n  undefined1 local_c8;\\n  undefined8 local_b8;\\n  undefined8 local_b0;\\n  undefined1 local_a8;\\n  char local_19 [9];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  local_f8 = local_19; //I4\\n  local_d8 = 0x3736353433323130; //I2\\n  local_d0 = 0x6665646362613938; //I2\\n  local_c8 = 0; //I4\\n  local_b8 = 0x3736353433323130; //I2\\n  local_b0 = 0x4645444342413938; //I2\\n  local_a8 = 0; //I4\\n  local_114 = param_2; //I4\\n  switch(param_3) {\\n  case 0x58:\\n    local_fc = 0x10;\\n    local_e8 = &local_b8;\\n    break;\\n  default:\\n    lVar1 = 0xffffffff;\\n    goto LAB_0010141d;\\n  case 100:\\n  case 0x69:\\n  case 0x75:\\n    local_fc = 10;\\n    break;\\n  case 0x6f:\\n    local_fc = 8;\\n    break;\\n  case 0x78:\\n    local_fc = 0x10;\\n    local_e8 = &local_d8;\\n  }\\n  do {\\n    if (local_fc == 0x10) {\\n      *local_f8 = *(char *)((ulong)(local_114 & 0xf) + (long)local_e8); //I1\\n      local_f8 = local_f8 + -1;\\n    }\\n    else if (local_fc < 0x11) {\\n      if (local_fc == 8) {\\n        *local_f8 = ((byte)local_114 & 7) + 0x30; //I2\\n        local_f8 = local_f8 + -1;\\n      }\\n      else if (local_fc == 10) {\\n        *local_f8 = (char)(local_114 % 10) + '0'; //I2\\n        local_f8 = local_f8 + -1;\\n      }\\n    }\\n    local_114 = local_114 / local_fc;\\n    local_f0 = param_1; //I4\\n  } while (local_114 != 0);\\n  while (local_f8 = local_f8 + 1, local_f8 < local_19 + 1) {\\n    *local_f0 = *local_f8;\\n    local_f0 = local_f0 + 1;\\n  }\\n  *local_f0 = '\\\\0';\\n  lVar1 = (long)local_f0 - (long)param_1;\\nLAB_0010141d:\\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail(); //I6\\n  }\\n  return lVar1;\\n}\",\n  \"output\": \"Output:\\n\\nlong FUN_0010118e(char *out_buf, uint value, int base)\\n{\\n  long length;\\n  long stack_canary;\\n  uint remaining_value;\\n  uint digit_base;\\n  char *ptr;\\n  char *dest;\\n  char *lookup_table;\\n  char buffer[16];\\n  \\n  stack_canary = __stack_chk_guard; //fixed\\n  ptr = buffer; //fixed\\n  \\n  // Hex lookup tables represented as integers in decompiled code\\n  char hex_lower[] = \\\"0123456789abcdef\\\"; //fixed\\n  char hex_upper[] = \\\"0123456789ABCDEF\\\"; //fixed\\n  \\n  remaining_value = value; //fixed\\n  \\n  switch(base) {\\n  case 0x58: // 'X'\\n    digit_base = 16;\\n    lookup_table = hex_upper; //fixed\\n    break;\\n  case 0x78: // 'x'\\n    digit_base = 16;\\n    lookup_table = hex_lower; //fixed\\n    break;\\n  case 100: // 'd'\\n  case 0x69: // 'i'\\n  case 0x75: // 'u'\\n    digit_base = 10;\\n    break;\\n  case 0x6f: // 'o'\\n    digit_base = 8;\\n    break;\\n  default:\\n    length = -1;\\n    goto LAB_0010141d;\\n  }\\n\\n  do {\\n    if (digit_base == 16) {\\n      *ptr = lookup_table[remaining_value & 0xf]; //fixed\\n      ptr--;\\n    }\\n    else if (digit_base == 8) {\\n      *ptr = (remaining_value & 7) + '0'; //fixed\\n      ptr--;\\n    }\\n    else if (digit_base == 10) {\\n      *ptr = (remaining_value % 10) + '0'; //fixed\\n      ptr--;\\n    }\\n    remaining_value = remaining_value / digit_base;\\n  } while (remaining_value != 0);\\n\\n  dest = out_buf; //fixed\\n  while (ptr < buffer + 16) {\\n    *dest = *ptr;\\n    dest++;\\n    ptr++;\\n  }\\n  *dest = '\\\\0';\\n  length = (long)dest - (long)out_buf;\\n\\nLAB_0010141d:\\n  if (stack_canary != __stack_chk_guard) { //fixed\\n    __stack_chk_fail(); //fixed\\n  }\\n  return length;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 6167,\n    \"completion_tokens\": 1705,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_0010118e(char *param_1,uint param_2,undefined4 param_3)\n\n{\n  long lVar1;\n  long in_FS_OFFSET;\n  uint local_114;\n  uint local_fc;\n  char *local_f8;\n  char *local_f0;\n  undefined8 *local_e8;\n  undefined8 local_d8;\n  undefined8 local_d0;\n  undefined1 local_c8;\n  undefined8 local_b8;\n  undefined8 local_b0;\n  undefined1 local_a8;\n  char local_19 [9];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  local_f8 = local_19;\n  local_d8 = 0x3736353433323130;\n  local_d0 = 0x6665646362613938;\n  local_c8 = 0;\n  local_b8 = 0x3736353433323130;\n  local_b0 = 0x4645444342413938;\n  local_a8 = 0;\n  local_114 = param_2;\n  switch(param_3) {\n  case 0x58:\n    local_fc = 0x10;\n    local_e8 = &local_b8;\n    break;\n  default:\n    lVar1 = 0xffffffff;\n    goto LAB_0010141d;\n  case 100:\n  case 0x69:\n  case 0x75:\n    local_fc = 10;\n    break;\n  case 0x6f:\n    local_fc = 8;\n    break;\n  case 0x78:\n    local_fc = 0x10;\n    local_e8 = &local_d8;\n  }\n  do {\n    if (local_fc == 0x10) {\n      *local_f8 = *(char *)((ulong)(local_114 & 0xf) + (long)local_e8);\n      local_f8 = local_f8 + -1;\n    }\n    else if (local_fc < 0x11) {\n      if (local_fc == 8) {\n        *local_f8 = ((byte)local_114 & 7) + 0x30;\n        local_f8 = local_f8 + -1;\n      }\n      else if (local_fc == 10) {\n        *local_f8 = (char)(local_114 % 10) + '0';\n        local_f8 = local_f8 + -1;\n      }\n    }\n    local_114 = local_114 / local_fc;\n    local_f0 = param_1;\n  } while (local_114 != 0);\n  while (local_f8 = local_f8 + 1, local_f8 < local_19 + 1) {\n    *local_f0 = *local_f8;\n    local_f0 = local_f0 + 1;\n  }\n  *local_f0 = '\\0';\n  lVar1 = (long)local_f0 - (long)param_1;\nLAB_0010141d:\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return lVar1;\n}\n\n",
+  "input_tokens": 6167,
+  "output_tokens": 1705,
+  "latency_s": 41.62,
+  "wall_seconds": 41.62316411500069,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 41.62,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000562",
+  "job_id": "476854925470a899a2c705132c4f725b43cbf5675bd0b83c24e15bc3497f2a82",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795631605,
+ "source_sha256": "f496d586a64ddc563c469330ff95cab5ea7ff7775912df0abba4fb663387e6cd",
+ "output_sha256": "c5a7d6105f60f0a9921a0d874bdf2127fbff6e8aff56fac90169b39f14ffaabb"
+}

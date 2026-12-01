@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "copy_line",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 15.76,
+ "input_tokens": 1954,
+ "output_tokens": 594,
+ "worker_job_id": "876f76802541664600601d6e0ba35f3a0c74c9f85a111855a6fd82928d767fb5",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000750",
+ "input_binary_sha256": "d740e2b68e82e2796e979f0b26535fb4d8c1060281863ce4f2713349b4224637",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *handle_line_endings(char *dest, char *src, int length)\n{\n  char current_char;\n  char *dest_ptr;\n  char *current_dest;\n\n  dest_ptr = dest;\n  if (length > 1) {\n    current_dest = dest;\n    do {\n      current_char = *src;\n      if ((current_char < 0x0E) && \n          ((0xFFFFFFFFFFFFDBFEULL >> ((unsigned long)current_char & 0x3F) & 1) == 0)) {\n        break;\n      }\n      *current_dest = current_char;\n      current_dest++;\n      src++;\n    } while (current_dest != dest + (length - 1));\n    dest_ptr = current_dest;\n  }\n  *dest_ptr = '\\0';\n  current_char = *src;\n  if (current_char == '\\r') {\n    src++;\n    current_char = *src;\n  }\n  if (current_char == '\\n') {\n    src++;\n  }\n  return src;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"byte * FUN_00101100(byte *param_1,byte *param_2,int param_3)\\n\\n{\\n  byte bVar1;\\n  byte *pbVar2;\\n  byte *pbVar3;\\n  \\n  pbVar2 = param_1;\\n  if (1 < param_3) {\\n    pbVar3 = param_1;\\n    do {\\n      bVar1 = *param_2;\\n      if ((bVar1 < 0xe) &&\\n         (pbVar2 = pbVar3, (0xffffffffffffdbfeU >> ((ulong)bVar1 & 0x3f) & 1) == 0)) break; //I2\\n      pbVar2 = pbVar3 + 1;\\n      param_2 = param_2 + 1;\\n      *pbVar3 = bVar1;\\n      pbVar3 = pbVar2;\\n    } while (pbVar2 != param_1 + (param_3 - 1)); //I3\\n  }\\n  *pbVar2 = 0;\\n  bVar1 = *param_2;\\n  if (bVar1 == 0xd) { //I2\\n    bVar1 = param_2[1];\\n    param_2 = param_2 + 1;\\n  }\\n  return param_2 + (bVar1 == 10); //I2\\n}\",\n  \"output\": \"Output:\\nchar *handle_line_endings(char *dest, char *src, int length)\\n{\\n  char current_char;\\n  char *dest_ptr;\\n  char *current_dest;\\n\\n  dest_ptr = dest;\\n  if (length > 1) {\\n    current_dest = dest;\\n    do {\\n      current_char = *src;\\n      if ((current_char < 0x0E) && \\n          ((0xFFFFFFFFFFFFDBFEULL >> ((unsigned long)current_char & 0x3F) & 1) == 0)) {\\n        break;\\n      }\\n      *current_dest = current_char;\\n      current_dest++;\\n      src++;\\n    } while (current_dest != dest + (length - 1));\\n    dest_ptr = current_dest;\\n  }\\n  *dest_ptr = '\\\\0';\\n  current_char = *src;\\n  if (current_char == '\\\\r') {\\n    src++;\\n    current_char = *src;\\n  }\\n  if (current_char == '\\\\n') {\\n    src++;\\n  }\\n  return src;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1954,\n    \"completion_tokens\": 594,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nbyte * FUN_00101100(byte *param_1,byte *param_2,int param_3)\n\n{\n  byte bVar1;\n  byte *pbVar2;\n  byte *pbVar3;\n  \n  pbVar2 = param_1;\n  if (1 < param_3) {\n    pbVar3 = param_1;\n    do {\n      bVar1 = *param_2;\n      if ((bVar1 < 0xe) &&\n         (pbVar2 = pbVar3, (0xffffffffffffdbfeU >> ((ulong)bVar1 & 0x3f) & 1) == 0)) break;\n      pbVar2 = pbVar3 + 1;\n      param_2 = param_2 + 1;\n      *pbVar3 = bVar1;\n      pbVar3 = pbVar2;\n    } while (pbVar2 != param_1 + (param_3 - 1));\n  }\n  *pbVar2 = 0;\n  bVar1 = *param_2;\n  if (bVar1 == 0xd) {\n    bVar1 = param_2[1];\n    param_2 = param_2 + 1;\n  }\n  return param_2 + (bVar1 == 10);\n}\n\n",
+  "input_tokens": 1954,
+  "output_tokens": 594,
+  "latency_s": 15.76,
+  "wall_seconds": 15.763045554998826,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 15.76,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000750",
+  "job_id": "876f76802541664600601d6e0ba35f3a0c74c9f85a111855a6fd82928d767fb5",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795620939,
+ "source_sha256": "b1f4e159e78fecef57a2ece77ed27bcc1c5602236f5fd0d9f96bee8dad57c64d",
+ "output_sha256": "8327be82f864b059af1bcb32495ebe070145a3b9ab7e6d8aecf141f540f8a082"
+}

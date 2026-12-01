@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "read_hci_event",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 2.33,
+ "input_tokens": 1172,
+ "output_tokens": 243,
+ "worker_job_id": "e2b2b427c17ccc79a4e7a50a0480a0a3fcdc7feeb6ca31d8b324bdc1caf56544",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001827",
+ "input_binary_sha256": "82166e34e284a8e94622f4c1aa69cb722884bec828f962ee9265c13aa3e251fd",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int sub_1119(int fd, unsigned char *buf, int size)\n{\n int ret, len, left;\n\n len = 0;\n if (size < 1)\n  return -1;\n\n do {\n  ret = read(fd, buf, 1);\n  if (ret <= 0)\n   return -1;\n } while (buf[0] != 0x04);\n\n len++;\n while (len < 3) {\n  ret = read(fd, buf + len, 3 - len);\n  if (ret <= 0)\n   return -1;\n  len += ret;\n }\n\n if (buf[2] < size - 3)\n  left = buf[2];\n else\n  left = size - 3;\n\n do {\n  ret = read(fd, buf + len, left - (len - 3));\n  if (ret <= 0)\n   return -1;\n  len += ret;\n } while (len - 2 < left);\n\n return len;\n}\n",
+  "raw_text": "int sub_1119(int fd, unsigned char *buf, int size)\n{\n int ret, len, left;\n\n len = 0;\n if (size < 1)\n  return -1;\n\n do {\n  ret = read(fd, buf, 1);\n  if (ret <= 0)\n   return -1;\n } while (buf[0] != 0x04);\n\n len++;\n while (len < 3) {\n  ret = read(fd, buf + len, 3 - len);\n  if (ret <= 0)\n   return -1;\n  len += ret;\n }\n\n if (buf[2] < size - 3)\n  left = buf[2];\n else\n  left = size - 3;\n\n do {\n  ret = read(fd, buf + len, left - (len - 3));\n  if (ret <= 0)\n   return -1;\n  len += ret;\n } while (len - 2 < left);\n\n return len;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1119>:\nendbr64\npush   %rbp\nmov    %rsp,%rbp\nsub    $0x20,%rsp\nmov    %edi,-0x14(%rbp)\nmov    %rsi,-0x20(%rbp)\nmov    %edx,-0x18(%rbp)\nmovl   $0x0,-0x8(%rbp)\ncmpl   $0x0,-0x18(%rbp)\njg     1146\nmov    $0xffffffff,%eax\njmp    1254\nmov    -0x20(%rbp),%rcx\nmov    -0x14(%rbp),%eax\nmov    $0x1,%edx\nmov    %rcx,%rsi\nmov    %eax,%edi\nmov    $0x0,%eax\ncall   1050 <read@plt>\nmov    %eax,-0x4(%rbp)\ncmpl   $0x0,-0x4(%rbp)\njg     1174\nmov    $0xffffffff,%eax\njmp    1254\nmov    -0x20(%rbp),%rax\nmovzbl (%rax),%eax\ncmp    $0x4,%al\nje     1181\njmp    1146\nnop\naddl   $0x1,-0x8(%rbp)\njmp    11ca\nmov    $0x3,%eax\nsub    -0x8(%rbp),%eax\nmov    %eax,%edx\nmov    -0x8(%rbp),%eax\nmovslq %eax,%rcx\nmov    -0x20(%rbp),%rax\nadd    %rax,%rcx\nmov    -0x14(%rbp),%eax\nmov    %rcx,%rsi\nmov    %eax,%edi\nmov    $0x0,%eax\ncall   1050 <read@plt>\nmov    %eax,-0x4(%rbp)\ncmpl   $0x0,-0x4(%rbp)\njg     11c4\nmov    $0xffffffff,%eax\njmp    1254\nmov    -0x4(%rbp),%eax\nadd    %eax,-0x8(%rbp)\ncmpl   $0x2,-0x8(%rbp)\njle    1188\nmov    -0x20(%rbp),%rax\nadd    $0x2,%rax\nmovzbl (%rax),%eax\nmovzbl %al,%edx\nmov    -0x18(%rbp),%eax\nsub    $0x3,%eax\ncmp    %eax,%edx\njge    11fb\nmov    -0x20(%rbp),%rax\nadd    $0x2,%rax\nmovzbl (%rax),%eax\nmovzbl %al,%eax\nmov    %eax,-0xc(%rbp)\njmp    1246\nmov    -0x18(%rbp),%eax\nsub    $0x3,%eax\nmov    %eax,-0xc(%rbp)\njmp    1246\nmov    -0x8(%rbp),%eax\nsub    $0x3,%eax\nmov    -0xc(%rbp),%edx\nsub    %eax,%edx\nmov    -0x8(%rbp),%eax\nmovslq %eax,%rcx\nmov    -0x20(%rbp),%rax\nadd    %rax,%rcx\nmov    -0x14(%rbp),%eax\nmov    %rcx,%rsi\nmov    %eax,%edi\nmov    $0x0,%eax\ncall   1050 <read@plt>\nmov    %eax,-0x4(%rbp)\ncmpl   $0x0,-0x4(%rbp)\njg     1240\nmov    $0xffffffff,%eax\njmp    1254\nmov    -0x4(%rbp),%eax\nadd    %eax,-0x8(%rbp)\nmov    -0x8(%rbp),%eax\nsub    $0x2,%eax\ncmp    %eax,-0xc(%rbp)\njge    1206\nmov    -0x8(%rbp),%eax\nleave\nret\n# What is the source code?\n",
+  "input_tokens": 1172,
+  "output_tokens": 243,
+  "latency_s": 2.33,
+  "wall_seconds": 2.3279807479993906,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex001827",
+  "job_id": "e2b2b427c17ccc79a4e7a50a0480a0a3fcdc7feeb6ca31d8b324bdc1caf56544",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795647170,
+ "source_sha256": "88cf194b528e2f280dd8bfe3f8527f1c006ea5b3bb57820b280d0fa9ffc3d2c3",
+ "output_sha256": "60f3887d23d87155ab21b2b372945eef45fedc917dff93dfa987fc10c4f7a9f1"
+}

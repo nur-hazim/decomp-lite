@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_94_skjkasdkd",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 31.02,
+ "input_tokens": 5560,
+ "output_tokens": 1244,
+ "worker_job_id": "98b5d1bd70fe7067102c28a1ba40172936318c7a6ad1b3ac1928a38d5a9a2ce5",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_94_skjkasdkd",
+ "input_binary_sha256": "81c463a2456e38066a8cc441461254733043e6af0ce40d44a7da61f1e44d3f52",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long calculate_digit_sum_of_max_prime(ulong *numbers, long count)\n{\n  ulong *end_ptr;\n  ulong current_val;\n  long result_sum;\n  ulong max_prime;\n  long divisor;\n\n  if (count == 0) {\n    return 0;\n  }\n\n  end_ptr = numbers + count;\n  max_prime = 0;\n  result_sum = 0;\n\n  do {\n    current_val = *numbers;\n    if (current_val > 1) {\n      bool is_prime = true;\n      if (current_val >= 2 && current_val < 4) {\n        // 2 and 3 are prime\n      }\n      else if ((current_val & 1) == 0 || (current_val % 3 == 0)) {\n        is_prime = false;\n      }\n      else {\n        if (current_val >= 25) {\n          is_prime = true;\n          for (divisor = 5; divisor * divisor <= current_val; ) {\n            if (current_val % divisor == 0 || current_val % (divisor + 2) == 0) {\n              is_prime = false;\n              break;\n            }\n            divisor += 6;\n          }\n        } else {\n          // Values between 4 and 24 that passed the 2,3 check (5, 7, 11, 13, 17, 19, 23)\n          // are prime.\n        }\n      }\n\n      if (is_prime && current_val > max_prime) {\n        max_prime = current_val;\n      }\n    }\n    numbers++;\n  } while (numbers != end_ptr);\n\n  if (max_prime < 1) {\n    return 0;\n  }\n\n  result_sum = 0;\n  while (max_prime > 0) {\n    result_sum += (long)(max_prime % 10);\n    max_prime /= 10;\n  }\n\n  return result_sum;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_001010f9(ulong *param_1,long param_2)\\n\\n{\\n  ulong *puVar1;\\n  ulong uVar2;\\n  bool bVar3; //I4\\n  long lVar4;\\n  ulong uVar5; //I4\\n  long lVar6; //I4\\n  long lVar7; //I4\\n  \\n  if (param_2 == 0) {\\n    lVar4 = 0;\\n  }\\n  else {\\n    puVar1 = param_1 + param_2;\\n    uVar5 = 0xffffffffffffffff;\\n    do {\\n      uVar2 = *param_1;\\n      if (1 < (long)uVar2) {\\n        if (uVar2 - 2 < 2) {\\nLAB_00101120:\\n          if ((uVar5 == 0xffffffffffffffff) || ((long)uVar5 < (long)uVar2)) {\\n            uVar5 = uVar2;\\n          }\\n        }\\n        else if (((uVar2 & 1) != 0) && (uVar2 != ((long)uVar2 / 3) * 3)) {\\n          if ((long)uVar2 < 0x19) goto LAB_00101120;\\n          if ((uVar2 != ((long)uVar2 / 5) * 5) && ((long)uVar2 % 7 != 0)) {\\n            lVar4 = 5;\\n            do {\\n              lVar6 = lVar4 + 6;\\n              if (lVar6 * lVar6 - uVar2 != 0 && (long)uVar2 <= lVar6 * lVar6) goto LAB_00101120;\\n            } while (((long)uVar2 % lVar6 != 0) &&\\n                    (lVar7 = lVar4 + 8, lVar4 = lVar6, (long)uVar2 % lVar7 != 0)); //I3\\n          }\\n        }\\n      }\\n      param_1 = param_1 + 1;\\n    } while (puVar1 != param_1);\\n    if ((long)uVar5 < 1) {\\n      lVar4 = 0;\\n    }\\n    else {\\n      lVar4 = 0;\\n      do {\\n        lVar4 = lVar4 + (long)uVar5 % 10;\\n        bVar3 = 9 < (long)uVar5; //I4\\n        uVar5 = (long)uVar5 / 10;\\n      } while (bVar3); //I4\\n    }\\n  }\\n  return lVar4;\\n}\",\n  \"output\": \"Output:\\nlong calculate_digit_sum_of_max_prime(ulong *numbers, long count)\\n{\\n  ulong *end_ptr;\\n  ulong current_val;\\n  long result_sum;\\n  ulong max_prime;\\n  long divisor;\\n\\n  if (count == 0) {\\n    return 0;\\n  }\\n\\n  end_ptr = numbers + count;\\n  max_prime = 0;\\n  result_sum = 0;\\n\\n  do {\\n    current_val = *numbers;\\n    if (current_val > 1) {\\n      bool is_prime = true;\\n      if (current_val >= 2 && current_val < 4) {\\n        // 2 and 3 are prime\\n      }\\n      else if ((current_val & 1) == 0 || (current_val % 3 == 0)) {\\n        is_prime = false;\\n      }\\n      else {\\n        if (current_val >= 25) {\\n          is_prime = true;\\n          for (divisor = 5; divisor * divisor <= current_val; ) {\\n            if (current_val % divisor == 0 || current_val % (divisor + 2) == 0) {\\n              is_prime = false;\\n              break;\\n            }\\n            divisor += 6;\\n          }\\n        } else {\\n          // Values between 4 and 24 that passed the 2,3 check (5, 7, 11, 13, 17, 19, 23)\\n          // are prime.\\n        }\\n      }\\n\\n      if (is_prime && current_val > max_prime) {\\n        max_prime = current_val;\\n      }\\n    }\\n    numbers++;\\n  } while (numbers != end_ptr);\\n\\n  if (max_prime < 1) {\\n    return 0;\\n  }\\n\\n  result_sum = 0;\\n  while (max_prime > 0) {\\n    result_sum += (long)(max_prime % 10);\\n    max_prime /= 10;\\n  }\\n\\n  return result_sum;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5560,\n    \"completion_tokens\": 1244,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_001010f9(ulong *param_1,long param_2)\n\n{\n  ulong *puVar1;\n  ulong uVar2;\n  bool bVar3;\n  long lVar4;\n  ulong uVar5;\n  long lVar6;\n  long lVar7;\n  \n  if (param_2 == 0) {\n    lVar4 = 0;\n  }\n  else {\n    puVar1 = param_1 + param_2;\n    uVar5 = 0xffffffffffffffff;\n    do {\n      uVar2 = *param_1;\n      if (1 < (long)uVar2) {\n        if (uVar2 - 2 < 2) {\nLAB_00101120:\n          if ((uVar5 == 0xffffffffffffffff) || ((long)uVar5 < (long)uVar2)) {\n            uVar5 = uVar2;\n          }\n        }\n        else if (((uVar2 & 1) != 0) && (uVar2 != ((long)uVar2 / 3) * 3)) {\n          if ((long)uVar2 < 0x19) goto LAB_00101120;\n          if ((uVar2 != ((long)uVar2 / 5) * 5) && ((long)uVar2 % 7 != 0)) {\n            lVar4 = 5;\n            do {\n              lVar6 = lVar4 + 6;\n              if (lVar6 * lVar6 - uVar2 != 0 && (long)uVar2 <= lVar6 * lVar6) goto LAB_00101120;\n            } while (((long)uVar2 % lVar6 != 0) &&\n                    (lVar7 = lVar4 + 8, lVar4 = lVar6, (long)uVar2 % lVar7 != 0));\n          }\n        }\n      }\n      param_1 = param_1 + 1;\n    } while (puVar1 != param_1);\n    if ((long)uVar5 < 1) {\n      lVar4 = 0;\n    }\n    else {\n      lVar4 = 0;\n      do {\n        lVar4 = lVar4 + (long)uVar5 % 10;\n        bVar3 = 9 < (long)uVar5;\n        uVar5 = (long)uVar5 / 10;\n      } while (bVar3);\n    }\n  }\n  return lVar4;\n}\n\n",
+  "input_tokens": 5560,
+  "output_tokens": 1244,
+  "latency_s": 31.02,
+  "wall_seconds": 31.01658385602059,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.02,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_94_skjkasdkd",
+  "job_id": "98b5d1bd70fe7067102c28a1ba40172936318c7a6ad1b3ac1928a38d5a9a2ce5",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796097475,
+ "source_sha256": "e2d9ed84e317ca43bb06a9e35de0085ae12f65560a0b9031ac7973d2261e0f8d",
+ "output_sha256": "2c642d3d911689bb5ecf8da19835b46fc598f16ac941f3c5bc0a8cf2f62b9fd2"
+}

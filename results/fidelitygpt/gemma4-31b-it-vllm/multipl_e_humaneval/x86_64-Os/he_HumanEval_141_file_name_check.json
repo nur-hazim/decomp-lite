@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_141_file_name_check",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 27.84,
+ "input_tokens": 2521,
+ "output_tokens": 1138,
+ "worker_job_id": "948cdf7f5a1558e3f880078c9dccc4f6addcc4ce8c409a0142cf08c08ca798e9",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_141_file_name_check",
+ "input_binary_sha256": "c994d23830c1552f3a082efaa8c4b06f91d99cc033d363c17b259f51f4e111b1",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result {\n    void *status;\n    void *context;\n};\n\nstruct Result check_file_extension(char *filename, void *param_2, void *param_3, void *context)\n{\n    size_t len;\n    size_t i;\n    long dot_pos;\n    void *status;\n    int digit_count;\n    int dot_count;\n    struct Result res;\n\n    len = strlen(filename);\n    dot_pos = -1;\n    digit_count = 0;\n    dot_count = 0;\n\n    for (i = 0; i < len; i++) {\n        if (filename[i] >= '0' && filename[i] <= '9') { //fixed I2\n            digit_count++;\n        }\n        else if (filename[i] == '.') { //fixed I2\n            dot_count++;\n            dot_pos = (long)i;\n        }\n    }\n\n    if (digit_count < 4 && dot_count == 1 && dot_pos != 0) {\n        status = &DAT_00102000; //fixed I6\n        if ((filename[0] & 0xdf) == 'a' || (filename[0] & 0xdf) == 'A') { //fixed I2 (Simplified case check)\n            char *extension = filename + dot_pos + 1;\n            status = &DAT_00102003; //fixed I6\n            if (strcmp(extension, \"txt\") != 0 && \n                strcmp(extension, \"exe\") != 0 && \n                strcmp(extension, \"dll\") != 0) { //fixed I3\n                status = &DAT_00102000; //fixed I6\n            }\n        }\n    }\n    else {\n        status = &DAT_00102000; //fixed I6\n    }\n\n    res.status = status; //fixed I1\n    res.context = context; //fixed I1\n    return res; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16]\\nFUN_00101139(byte *param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4)\\n\\n{\\n  size_t sVar1;\\n  size_t sVar2;\\n  long lVar3;\\n  undefined *puVar4;\\n  int iVar5;\\n  int iVar6;\\n  undefined1 auVar7 [16];\\n  \\n  sVar1 = strlen((char *)param_1);\\n  lVar3 = -1;\\n  iVar5 = 0;\\n  iVar6 = 0;\\n  for (sVar2 = 0; sVar2 != sVar1; sVar2 = sVar2 + 1) {\\n    if ((byte)(param_1[sVar2] - 0x30) < 10) { //I2 Character and string literal issues\\n      iVar6 = iVar6 + 1;\\n    }\\n    else if (param_1[sVar2] == 0x2e) { //I2 Character and string literal issues\\n      iVar5 = iVar5 + 1;\\n      lVar3 = (long)(int)sVar2;\\n    }\\n  }\\n  if ((iVar6 < 4 && iVar5 == 1) && ((int)lVar3 != 0)) {\\n    puVar4 = &DAT_00102000; //I6 Use of non-typed symbols\\n    if ((byte)((*param_1 & 0xdf) + 0xbf) < 0x1a) { //I2 Character and string literal issues\\n      param_1 = param_1 + lVar3 + 1;\\n      puVar4 = &DAT_00102003; //I6 Use of non-typed symbols\\n      iVar5 = strcmp((char *)param_1,\\\"txt\\\");\\n      if (((iVar5 != 0) && (iVar5 = strcmp((char *)param_1,\\\"exe\\\"), iVar5 != 0)) &&\\n         (iVar5 = strcmp((char *)param_1,\\\"dll\\\"), iVar5 != 0)) { //I3 Obfuscated control flow reconstruction\\n        puVar4 = &DAT_00102000; //I6 Use of non-typed symbols\\n      }\\n    }\\n  }\\n  else {\\n    puVar4 = &DAT_00102000; //I6 Use of non-typed symbols\\n  }\\n  auVar7._8_8_ = param_4; //I1 Non-inertial dereferencing\\n  auVar7._0_8_ = puVar4; //I1 Non-inertial dereferencing\\n  return auVar7;\\n}\",\n  \"output\": \"Output:\\n```c\\nstruct Result {\\n    void *status;\\n    void *context;\\n};\\n\\nstruct Result check_file_extension(char *filename, void *param_2, void *param_3, void *context)\\n{\\n    size_t len;\\n    size_t i;\\n    long dot_pos;\\n    void *status;\\n    int digit_count;\\n    int dot_count;\\n    struct Result res;\\n\\n    len = strlen(filename);\\n    dot_pos = -1;\\n    digit_count = 0;\\n    dot_count = 0;\\n\\n    for (i = 0; i < len; i++) {\\n        if (filename[i] >= '0' && filename[i] <= '9') { //fixed I2\\n            digit_count++;\\n        }\\n        else if (filename[i] == '.') { //fixed I2\\n            dot_count++;\\n            dot_pos = (long)i;\\n        }\\n    }\\n\\n    if (digit_count < 4 && dot_count == 1 && dot_pos != 0) {\\n        status = &DAT_00102000; //fixed I6\\n        if ((filename[0] & 0xdf) == 'a' || (filename[0] & 0xdf) == 'A') { //fixed I2 (Simplified case check)\\n            char *extension = filename + dot_pos + 1;\\n            status = &DAT_00102003; //fixed I6\\n            if (strcmp(extension, \\\"txt\\\") != 0 && \\n                strcmp(extension, \\\"exe\\\") != 0 && \\n                strcmp(extension, \\\"dll\\\") != 0) { //fixed I3\\n                status = &DAT_00102000; //fixed I6\\n            }\\n        }\\n    }\\n    else {\\n        status = &DAT_00102000; //fixed I6\\n    }\\n\\n    res.status = status; //fixed I1\\n    res.context = context; //fixed I1\\n    return res; //fixed I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2521,\n    \"completion_tokens\": 1138,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16]\nFUN_00101139(byte *param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4)\n\n{\n  size_t sVar1;\n  size_t sVar2;\n  long lVar3;\n  undefined *puVar4;\n  int iVar5;\n  int iVar6;\n  undefined1 auVar7 [16];\n  \n  sVar1 = strlen((char *)param_1);\n  lVar3 = -1;\n  iVar5 = 0;\n  iVar6 = 0;\n  for (sVar2 = 0; sVar2 != sVar1; sVar2 = sVar2 + 1) {\n    if ((byte)(param_1[sVar2] - 0x30) < 10) {\n      iVar6 = iVar6 + 1;\n    }\n    else if (param_1[sVar2] == 0x2e) {\n      iVar5 = iVar5 + 1;\n      lVar3 = (long)(int)sVar2;\n    }\n  }\n  if ((iVar6 < 4 && iVar5 == 1) && ((int)lVar3 != 0)) {\n    puVar4 = &DAT_00102000;\n    if ((byte)((*param_1 & 0xdf) + 0xbf) < 0x1a) {\n      param_1 = param_1 + lVar3 + 1;\n      puVar4 = &DAT_00102003;\n      iVar5 = strcmp((char *)param_1,\"txt\");\n      if (((iVar5 != 0) && (iVar5 = strcmp((char *)param_1,\"exe\"), iVar5 != 0)) &&\n         (iVar5 = strcmp((char *)param_1,\"dll\"), iVar5 != 0)) {\n        puVar4 = &DAT_00102000;\n      }\n    }\n  }\n  else {\n    puVar4 = &DAT_00102000;\n  }\n  auVar7._8_8_ = param_4;\n  auVar7._0_8_ = puVar4;\n  return auVar7;\n}\n\n",
+  "input_tokens": 2521,
+  "output_tokens": 1138,
+  "latency_s": 27.84,
+  "wall_seconds": 27.8375423559919,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 27.84,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_141_file_name_check",
+  "job_id": "948cdf7f5a1558e3f880078c9dccc4f6addcc4ce8c409a0142cf08c08ca798e9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796082857,
+ "source_sha256": "18a3b23ed88e28d1c434f72b774f83a80ea37cba3ae20a39ccca7626beaa9d0c",
+ "output_sha256": "f760431cb6d399ccd91305ed7f4d7698de5ad8a707f41383b9b91dddf1d1b2c3"
+}

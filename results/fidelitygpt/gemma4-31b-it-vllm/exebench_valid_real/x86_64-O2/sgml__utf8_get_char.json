@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sgml__utf8_get_char",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 57.56,
+ "input_tokens": 5927,
+ "output_tokens": 2439,
+ "worker_job_id": "5b3479b642bb3d236a2d24ce0313b7668af95021770c1cba5284005bbf14448f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000439",
+ "input_binary_sha256": "1706f03601ab780c880dbdefaf6d70537e3c070c96a46cf32e2aef38c5b5d19f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *decode_utf8_character(char *str, uint *codepoint)\n{\n  char *next_char;\n  uint cp;\n  uint first_byte = (uint)(unsigned char)*str;\n\n  if ((first_byte & 0xe0) == 0xc0) {\n    if (((unsigned char)str[1] & 0xc0) == 0x80) {\n      next_char = str + 2;\n      cp = ((first_byte & 0x1f) << 6) | ((unsigned char)str[1] & 0x3f);\n      *codepoint = cp;\n      return next_char; //fixed\n    }\n  }\n  else if ((first_byte & 0xf0) == 0xe0) {\n    if (((unsigned char)str[1] & 0xc0) == 0x80 && ((unsigned char)str[2] & 0xc0) == 0x80) {\n      next_char = str + 3;\n      cp = ((first_byte & 0x0f) << 12) | (((unsigned char)str[1] & 0x3f) << 6) | ((unsigned char)str[2] & 0x3f);\n      *codepoint = cp;\n      return next_char; //fixed\n    }\n  }\n  else if ((first_byte & 0xf8) == 0xf0) {\n    if (((unsigned char)str[1] & 0xc0) == 0x80 && ((unsigned char)str[2] & 0xc0) == 0x80 && ((unsigned char)str[3] & 0xc0) == 0x80) {\n      next_char = str + 4;\n      cp = ((first_byte & 0x07) << 18) | (((unsigned char)str[1] & 0x3f) << 12) | (((unsigned char)str[2] & 0x3f) << 6) | ((unsigned char)str[3] & 0x3f);\n      *codepoint = cp;\n      return next_char; //fixed\n    }\n  }\n  else if ((first_byte & 0xfc) == 0xf8) {\n    if (((unsigned char)str[1] & 0xc0) == 0x80 && ((unsigned char)str[2] & 0xc0) == 0x80 && ((unsigned char)str[3] & 0xc0) == 0x80 && ((unsigned char)str[4] & 0xc0) == 0x80) {\n      next_char = str + 5;\n      cp = ((first_byte & 0x03) << 24) | (((unsigned char)str[1] & 0x3f) << 18) | (((unsigned char)str[2] & 0x3f) << 12) | (((unsigned char)str[3] & 0x3f) << 6) | ((unsigned char)str[4] & 0x3f);\n      *codepoint = cp;\n      return next_char; //fixed\n    }\n  }\n  else if ((first_byte & 0xfe) == 0xfc && ((unsigned char)str[1] & 0xc0) == 0x80 && ((unsigned char)str[2] & 0xc0) == 0x80 && ((unsigned char)str[3] & 0xc0) == 0x80 && ((unsigned char)str[4] & 0xc0) == 0x80 && ((unsigned char)str[5] & 0xc0) == 0x80) {\n    next_char = str + 6; //fixed\n    cp = ((first_byte & 0x01) << 30) | (((unsigned char)str[1] & 0x3f) << 24) | (((unsigned char)str[2] & 0x3f) << 18) | (((unsigned char)str[3] & 0x3f) << 12) | (((unsigned char)str[4] & 0x3f) << 6) | ((unsigned char)str[5] & 0x3f);\n    *codepoint = cp;\n    return next_char; //fixed\n  }\n\n  *codepoint = first_byte;\n  return str + 1; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"char * FUN_00101100(char *param_1,uint *param_2)\\n\\n{\\n  char *pcVar1;\\n  uint uVar2;\\n  \\n  uVar2 = (uint)*param_1;\\n  if ((uVar2 & 0xe0) == 0xc0) {\\n    if (((byte)param_1[1] & 0xc0) == 0x80) {\\n      pcVar1 = param_1 + 2;\\n      uVar2 = (uVar2 & 0x1f) << 6 | (byte)param_1[1] & 0x3f;\\n      goto LAB_00101154; //Distortion type 3\\n    }\\n  }\\n  else if ((uVar2 & 0xf0) == 0xe0) {\\n    if ((((int)param_1[1] & 0xc0U) == 0x80) && (((byte)param_1[2] & 0xc0) == 0x80)) {\\n      pcVar1 = param_1 + 3;\\n      uVar2 = (uVar2 & 0xf) << 0xc | ((int)param_1[1] & 0x3fU) << 6 | (byte)param_1[2] & 0x3f;\\n      goto LAB_00101154; //Distortion type 3\\n    }\\n  }\\n  else if ((uVar2 & 0xf8) == 0xf0) {\\n    if (((((int)param_1[1] & 0xc0U) == 0x80) && (((int)param_1[2] & 0xc0U) == 0x80)) &&\\n       (((byte)param_1[3] & 0xc0) == 0x80)) {\\n      pcVar1 = param_1 + 4;\\n      uVar2 = (uVar2 & 7) << 0x12 | ((int)param_1[1] & 0x3fU) << 0xc | (byte)param_1[3] & 0x3f |\\n              ((int)param_1[2] & 0x3fU) << 6;\\n      goto LAB_00101154; //Distortion type 3\\n    }\\n  }\\n  else if ((uVar2 & 0xfc) == 0xf8) {\\n    if (((((int)param_1[1] & 0xc0U) == 0x80) && (((int)param_1[2] & 0xc0U) == 0x80)) &&\\n       ((((int)param_1[3] & 0xc0U) == 0x80 && (((byte)param_1[4] & 0xc0) == 0x80)))) {\\n      pcVar1 = param_1 + 5;\\n      uVar2 = (uVar2 & 3) << 0x18 | ((int)param_1[1] & 0x3fU) << 0x12 | (byte)param_1[4] & 0x3f |\\n              ((int)param_1[2] & 0x3fU) << 0xc | ((int)param_1[3] & 0x3fU) << 6;\\n      goto LAB_00101154; //Distortion type 3\\n    }\\n  }\\n  else if (((((uVar2 & 0xfe) == 0xfc) && (((int)param_1[1] & 0xc0U) == 0x80)) &&\\n           (((int)param_1[2] & 0xc0U) == 0x80)) &&\\n          (((((int)param_1[3] & 0xc0U) == 0x80 && (((int)param_1[4] & 0xc0U) == 0x80)) &&\\n           ((param_1[5] & 0xc0U) == 0x80)))) {\\n    pcVar1 = param_1 + 4; //Distortion type 1\\n    uVar2 = ((int)param_1[3] & 0x3fU) << 0xc |\\n            (uVar2 & 1) << 0x1e | ((int)param_1[1] & 0x3fU) << 0x18 | (byte)param_1[5] & 0x3f |\\n            ((int)param_1[2] & 0x3fU) << 0x12 | ((int)param_1[4] & 0x3fU) << 6;\\n    goto LAB_00101154; //Distortion type 3\\n  }\\n  pcVar1 = param_1 + 1; //I4\\nLAB_00101154:\\n  *param_2 = uVar2;\\n  return pcVar1; //I4\\n}\",\n  \"output\": \"Output:\\n\\nchar *decode_utf8_character(char *str, uint *codepoint)\\n{\\n  char *next_char;\\n  uint cp;\\n  uint first_byte = (uint)(unsigned char)*str;\\n\\n  if ((first_byte & 0xe0) == 0xc0) {\\n    if (((unsigned char)str[1] & 0xc0) == 0x80) {\\n      next_char = str + 2;\\n      cp = ((first_byte & 0x1f) << 6) | ((unsigned char)str[1] & 0x3f);\\n      *codepoint = cp;\\n      return next_char; //fixed\\n    }\\n  }\\n  else if ((first_byte & 0xf0) == 0xe0) {\\n    if (((unsigned char)str[1] & 0xc0) == 0x80 && ((unsigned char)str[2] & 0xc0) == 0x80) {\\n      next_char = str + 3;\\n      cp = ((first_byte & 0x0f) << 12) | (((unsigned char)str[1] & 0x3f) << 6) | ((unsigned char)str[2] & 0x3f);\\n      *codepoint = cp;\\n      return next_char; //fixed\\n    }\\n  }\\n  else if ((first_byte & 0xf8) == 0xf0) {\\n    if (((unsigned char)str[1] & 0xc0) == 0x80 && ((unsigned char)str[2] & 0xc0) == 0x80 && ((unsigned char)str[3] & 0xc0) == 0x80) {\\n      next_char = str + 4;\\n      cp = ((first_byte & 0x07) << 18) | (((unsigned char)str[1] & 0x3f) << 12) | (((unsigned char)str[2] & 0x3f) << 6) | ((unsigned char)str[3] & 0x3f);\\n      *codepoint = cp;\\n      return next_char; //fixed\\n    }\\n  }\\n  else if ((first_byte & 0xfc) == 0xf8) {\\n    if (((unsigned char)str[1] & 0xc0) == 0x80 && ((unsigned char)str[2] & 0xc0) == 0x80 && ((unsigned char)str[3] & 0xc0) == 0x80 && ((unsigned char)str[4] & 0xc0) == 0x80) {\\n      next_char = str + 5;\\n      cp = ((first_byte & 0x03) << 24) | (((unsigned char)str[1] & 0x3f) << 18) | (((unsigned char)str[2] & 0x3f) << 12) | (((unsigned char)str[3] & 0x3f) << 6) | ((unsigned char)str[4] & 0x3f);\\n      *codepoint = cp;\\n      return next_char; //fixed\\n    }\\n  }\\n  else if ((first_byte & 0xfe) == 0xfc && ((unsigned char)str[1] & 0xc0) == 0x80 && ((unsigned char)str[2] & 0xc0) == 0x80 && ((unsigned char)str[3] & 0xc0) == 0x80 && ((unsigned char)str[4] & 0xc0) == 0x80 && ((unsigned char)str[5] & 0xc0) == 0x80) {\\n    next_char = str + 6; //fixed\\n    cp = ((first_byte & 0x01) << 30) | (((unsigned char)str[1] & 0x3f) << 24) | (((unsigned char)str[2] & 0x3f) << 18) | (((unsigned char)str[3] & 0x3f) << 12) | (((unsigned char)str[4] & 0x3f) << 6) | ((unsigned char)str[5] & 0x3f);\\n    *codepoint = cp;\\n    return next_char; //fixed\\n  }\\n\\n  *codepoint = first_byte;\\n  return str + 1; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 5927,\n    \"completion_tokens\": 2439,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nchar * FUN_00101100(char *param_1,uint *param_2)\n\n{\n  char *pcVar1;\n  uint uVar2;\n  \n  uVar2 = (uint)*param_1;\n  if ((uVar2 & 0xe0) == 0xc0) {\n    if (((byte)param_1[1] & 0xc0) == 0x80) {\n      pcVar1 = param_1 + 2;\n      uVar2 = (uVar2 & 0x1f) << 6 | (byte)param_1[1] & 0x3f;\n      goto LAB_00101154;\n    }\n  }\n  else if ((uVar2 & 0xf0) == 0xe0) {\n    if ((((int)param_1[1] & 0xc0U) == 0x80) && (((byte)param_1[2] & 0xc0) == 0x80)) {\n      pcVar1 = param_1 + 3;\n      uVar2 = (uVar2 & 0xf) << 0xc | ((int)param_1[1] & 0x3fU) << 6 | (byte)param_1[2] & 0x3f;\n      goto LAB_00101154;\n    }\n  }\n  else if ((uVar2 & 0xf8) == 0xf0) {\n    if (((((int)param_1[1] & 0xc0U) == 0x80) && (((int)param_1[2] & 0xc0U) == 0x80)) &&\n       (((byte)param_1[3] & 0xc0) == 0x80)) {\n      pcVar1 = param_1 + 4;\n      uVar2 = (uVar2 & 7) << 0x12 | ((int)param_1[1] & 0x3fU) << 0xc | (byte)param_1[3] & 0x3f |\n              ((int)param_1[2] & 0x3fU) << 6;\n      goto LAB_00101154;\n    }\n  }\n  else if ((uVar2 & 0xfc) == 0xf8) {\n    if (((((int)param_1[1] & 0xc0U) == 0x80) && (((int)param_1[2] & 0xc0U) == 0x80)) &&\n       ((((int)param_1[3] & 0xc0U) == 0x80 && (((byte)param_1[4] & 0xc0) == 0x80)))) {\n      pcVar1 = param_1 + 5;\n      uVar2 = (uVar2 & 3) << 0x18 | ((int)param_1[1] & 0x3fU) << 0x12 | (byte)param_1[4] & 0x3f |\n              ((int)param_1[2] & 0x3fU) << 0xc | ((int)param_1[3] & 0x3fU) << 6;\n      goto LAB_00101154;\n    }\n  }\n  else if (((((uVar2 & 0xfe) == 0xfc) && (((int)param_1[1] & 0xc0U) == 0x80)) &&\n           (((int)param_1[2] & 0xc0U) == 0x80)) &&\n          (((((int)param_1[3] & 0xc0U) == 0x80 && (((int)param_1[4] & 0xc0U) == 0x80)) &&\n           ((param_1[5] & 0xc0U) == 0x80)))) {\n    pcVar1 = param_1 + 4;\n    uVar2 = ((int)param_1[3] & 0x3fU) << 0xc |\n            (uVar2 & 1) << 0x1e | ((int)param_1[1] & 0x3fU) << 0x18 | (byte)param_1[5] & 0x3f |\n            ((int)param_1[2] & 0x3fU) << 0x12 | ((int)param_1[4] & 0x3fU) << 6;\n    goto LAB_00101154;\n  }\n  pcVar1 = param_1 + 1;\nLAB_00101154:\n  *param_2 = uVar2;\n  return pcVar1;\n}\n\n",
+  "input_tokens": 5927,
+  "output_tokens": 2439,
+  "latency_s": 57.56,
+  "wall_seconds": 57.56449108400193,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 57.56,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000439",
+  "job_id": "5b3479b642bb3d236a2d24ce0313b7668af95021770c1cba5284005bbf14448f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795629078,
+ "source_sha256": "fb917a0ace643cfabcdf341abec0d48b21ca6c004a269d3daf79390d96efcbe2",
+ "output_sha256": "1f9a98e42f85d81f0b0f2b2ec031ad171c6c6fcd8e2978f0243138c8bacd4dfb"
+}

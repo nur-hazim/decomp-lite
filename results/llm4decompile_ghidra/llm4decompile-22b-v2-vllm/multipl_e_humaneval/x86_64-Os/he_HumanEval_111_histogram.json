@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_111_histogram",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.78,
+ "input_tokens": 995,
+ "output_tokens": 438,
+ "worker_job_id": "280ffd1d752320b6b7cca0166047b77ece8b57671b7481c002cdfdcd80f67457",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_111_histogram",
+ "input_binary_sha256": "27ce310f9a221efc2fed708cb72e1581087fac3d869d20e09b2f5ae5a5d66949",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "MaxCharCount getMaxCharCount(char* str){\n    MaxCharCount result;\n    result.chars = NULL;\n    result.counts = NULL;\n    result.length = 0;\n\n    if(str == NULL){\n        return result;\n    }\n\n    int counts[26];\n    for(int i = 0; i < 26; i++){\n        counts[i] = 0;\n    }\n\n    char* p = str;\n    while(*p != '\\0'){\n        if(*p >= 'a' && *p <= 'z'){\n            counts[*p - 'a']++;\n        }\n        p++;\n    }\n\n    int max = 0;\n    for(int i = 0; i < 26; i++){\n        if(counts[i] > max){\n            max = counts[i];\n        }\n    }\n\n    if(max == 0){\n        return result;\n    }\n\n    int n = 0;\n    for(int i = 0; i < 26; i++){\n        if(counts[i] == max){\n            n++;\n        }\n    }\n\n    result.chars = malloc(n * sizeof(char*));\n    result.counts = malloc(n * sizeof(long));\n    result.length = n;\n\n    int j = 0;\n    for(int i = 0; i < 26; i++){\n        if(counts[i] == max){\n            char* s = malloc(2 * sizeof(char));\n            s[0] = i + 'a';\n            s[1] = '\\0';\n            result.chars[j] = s;\n            result.counts[j] = max;\n            j++;\n        }\n    }\n\n    return result;\n}\n",
+  "raw_text": " MaxCharCount getMaxCharCount(char* str){\n    MaxCharCount result;\n    result.chars = NULL;\n    result.counts = NULL;\n    result.length = 0;\n\n    if(str == NULL){\n        return result;\n    }\n\n    int counts[26];\n    for(int i = 0; i < 26; i++){\n        counts[i] = 0;\n    }\n\n    char* p = str;\n    while(*p != '\\0'){\n        if(*p >= 'a' && *p <= 'z'){\n            counts[*p - 'a']++;\n        }\n        p++;\n    }\n\n    int max = 0;\n    for(int i = 0; i < 26; i++){\n        if(counts[i] > max){\n            max = counts[i];\n        }\n    }\n\n    if(max == 0){\n        return result;\n    }\n\n    int n = 0;\n    for(int i = 0; i < 26; i++){\n        if(counts[i] == max){\n            n++;\n        }\n    }\n\n    result.chars = malloc(n * sizeof(char*));\n    result.counts = malloc(n * sizeof(long));\n    result.length = n;\n\n    int j = 0;\n    for(int i = 0; i < 26; i++){\n        if(counts[i] == max){\n            char* s = malloc(2 * sizeof(char));\n            s[0] = i + 'a';\n            s[1] = '\\0';\n            result.chars[j] = s;\n            result.counts[j] = max;\n            j++;\n        }\n    }\n\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined8 * FUN_00101139(undefined8 *param_1,char *param_2)\n\n{\n  char cVar1;\n  void *pvVar2;\n  void *pvVar3;\n  char *pcVar4;\n  long lVar5;\n  int iVar6;\n  ulong uVar7;\n  int iVar8;\n  int *piVar9;\n  long lVar10;\n  long in_FS_OFFSET;\n  int local_a8 [26];\n  long local_40;\n  \n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_2 != (char *)0x0) {\n    piVar9 = local_a8;\n    for (lVar5 = 0x1a; lVar5 != 0; lVar5 = lVar5 + -1) {\n      *piVar9 = 0;\n      piVar9 = piVar9 + 1;\n    }\n    while( true ) {\n      cVar1 = *param_2;\n      if (cVar1 == '\\0') break;\n      if ((byte)(cVar1 + 0x9fU) < 0x1a) {\n        local_a8[cVar1 + -0x61] = local_a8[cVar1 + -0x61] + 1;\n      }\n      param_2 = param_2 + 1;\n    }\n    lVar5 = 0;\n    iVar6 = 0;\n    do {\n      if (iVar6 < local_a8[lVar5]) {\n        iVar6 = local_a8[lVar5];\n      }\n      lVar5 = lVar5 + 1;\n    } while (lVar5 != 0x1a);\n    if (iVar6 != 0) {\n      lVar5 = 0;\n      iVar8 = 0;\n      do {\n        if (local_a8[lVar5] == iVar6) {\n          iVar8 = iVar8 + 1;\n        }\n        lVar5 = lVar5 + 1;\n      } while (lVar5 != 0x1a);\n      lVar5 = (long)iVar8;\n      lVar10 = 0;\n      pvVar2 = malloc(lVar5 * 8);\n      pvVar3 = malloc(lVar5 * 8);\n      iVar8 = 0;\n      uVar7 = (long)iVar6;\n      do {\n        if (local_a8[lVar10] == (int)uVar7) {\n          pcVar4 = malloc(2);\n          uVar7 = uVar7 & 0xffffffff;\n          *pcVar4 = (char)lVar10 + 'a';\n          pcVar4[1] = '\\0';\n          *(char **)((long)pvVar2 + (long)iVar8 * 8) = pcVar4;\n          *(long *)((long)pvVar3 + (long)iVar8 * 8) = (long)iVar6;\n          iVar8 = iVar8 + 1;\n        }\n        lVar10 = lVar10 + 1;\n      } while (lVar10 != 0x1a);\n      goto LAB_0010124c;\n    }\n  }\n  pvVar2 = (void *)0x0;\n  pvVar3 = (void *)0x0;\n  lVar5 = 0;\nLAB_0010124c:\n  *param_1 = pvVar2;\n  param_1[1] = pvVar3;\n  param_1[2] = lVar5;\n  if (local_40 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return param_1;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n# What is the source code?\n",
+  "input_tokens": 995,
+  "output_tokens": 438,
+  "latency_s": 8.78,
+  "wall_seconds": 8.779314223036636,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_111_histogram",
+  "job_id": "280ffd1d752320b6b7cca0166047b77ece8b57671b7481c002cdfdcd80f67457",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074298,
+ "source_sha256": "b612034ed56ec2baf8d6ec4e137ae729c1353affd2e14402d51f5697b2bd6847",
+ "output_sha256": "7599b75beecc4ba8b4f6e9e1134da2e08842dd1914e01e8b9d068dc9f8bbb623"
+}

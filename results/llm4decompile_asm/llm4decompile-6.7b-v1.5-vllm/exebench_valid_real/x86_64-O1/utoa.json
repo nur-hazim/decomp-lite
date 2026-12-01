@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utoa",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 3.65,
+ "input_tokens": 1189,
+ "output_tokens": 379,
+ "worker_job_id": "c8ca273c7354bf5bf0fe68e0a369f1623191b1d3e65cbcf93522ac95cb0407c7",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000562",
+ "input_binary_sha256": "0d7fb89952d4131dff49b3a0a98fc28d41421b4bd0247a7b357e839787fcd822",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int sub_114e(char *buf, unsigned int val, int base)\n{\n char *p = buf;\n char *q;\n char *digits;\n char tmp[128];\n char *tmp_p = tmp + sizeof(tmp);\n unsigned int tmp_val;\n\n digits = \"0123456789abcdef\";\n\n switch (base) {\n case 16:\n  digits = \"0123456789abcdef\";\n  break;\n case 8:\n  digits = \"01234567\";\n  break;\n case 10:\n  digits = \"0123456789\";\n  break;\n case 36:\n  digits = \"0123456789abcdefghijklmnopqrstuvwxyz\";\n  break;\n default:\n  return -1;\n }\n\n do {\n  tmp_val = val;\n  val /= base;\n  if (base == 10)\n   *--tmp_p = tmp_val - val * 10 + '0';\n  else if (base == 16)\n   *--tmp_p = digits[tmp_val - val * base];\n  else\n   *--tmp_p = tmp_val - val * base + '0';\n } while (val);\n\n for (q = tmp_p; q < tmp + sizeof(tmp); q++)\n  *p++ = *q;\n\n *p = '\\0';\n\n return p - buf;\n}\n",
+  "raw_text": "int sub_114e(char *buf, unsigned int val, int base)\n{\n char *p = buf;\n char *q;\n char *digits;\n char tmp[128];\n char *tmp_p = tmp + sizeof(tmp);\n unsigned int tmp_val;\n\n digits = \"0123456789abcdef\";\n\n switch (base) {\n case 16:\n  digits = \"0123456789abcdef\";\n  break;\n case 8:\n  digits = \"01234567\";\n  break;\n case 10:\n  digits = \"0123456789\";\n  break;\n case 36:\n  digits = \"0123456789abcdefghijklmnopqrstuvwxyz\";\n  break;\n default:\n  return -1;\n }\n\n do {\n  tmp_val = val;\n  val /= base;\n  if (base == 10)\n   *--tmp_p = tmp_val - val * 10 + '0';\n  else if (base == 16)\n   *--tmp_p = digits[tmp_val - val * base];\n  else\n   *--tmp_p = tmp_val - val * base + '0';\n } while (val);\n\n for (q = tmp_p; q < tmp + sizeof(tmp); q++)\n  *p++ = *q;\n\n *p = '\\0';\n\n return p - buf;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_114e>:\nendbr64\nsub    $0xd8,%rsp\nmov    %rdi,%r8\nmov    %esi,%ecx\nmov    %fs:0x28,%rax\nmov    %rax,0xc8(%rsp)\nxor    %eax,%eax\nmovabs $0x3736353433323130,%rsi\n35 36 37\nmovabs $0x6665646362613938,%rdi\n64 65 66\nmov    %rsi,(%rsp)\nmov    %rdi,0x8(%rsp)\nmovb   $0x0,0x10(%rsp)\nmovabs $0x3736353433323130,%rsi\n35 36 37\nmovabs $0x4645444342413938,%rdi\n44 45 46\nmov    %rsi,0x20(%rsp)\nmov    %rdi,0x28(%rsp)\nmovb   $0x0,0x30(%rsp)\nsub    $0x58,%edx\ncmp    $0x20,%edx\nja     12c3\nmov    %edx,%edx\nlea    0xe35(%rip),%rsi\nmovslq (%rsi,%rdx,4),%rax\nadd    %rsi,%rax\nnotrack jmp *%rax\nmov    $0xa,%esi\njmp    11e4\nmov    %rsp,%r9\nmov    $0x10,%esi\nlea    0xbf(%rsp),%rdx\nmov    $0xcccccccd,%r10d\njmp    1238\nlea    0x20(%rsp),%r9\nmov    $0x10,%esi\njmp    11e4\nmov    $0x8,%esi\njmp    11e4\nlea    -0x1(%rdx),%rdi\nmov    %ecx,%eax\nimul   %r10,%rax\nshr    $0x23,%rax\nlea    (%rax,%rax,4),%r11d\nadd    %r11d,%r11d\nmov    %ecx,%eax\nsub    %r11d,%eax\nadd    $0x30,%eax\nmov    %al,(%rdx)\nmov    %ecx,%eax\nmov    $0x0,%edx\ndiv    %esi\ncmp    %esi,%ecx\njb     1260\nmov    %rdi,%rdx\nmov    %eax,%ecx\ncmp    $0xa,%esi\nje     1207\ncmp    $0x10,%esi\nje     1250\nlea    -0x1(%rdx),%rdi\nmov    %ecx,%eax\nand    $0x7,%eax\nadd    $0x30,%eax\njmp    1224\nlea    -0x1(%rdx),%rdi\nmov    %ecx,%eax\nand    $0xf,%eax\nmovzbl (%r9,%rax,1),%eax\njmp    1224\nlea    0x1(%rdi),%rax\nlea    0xc0(%rsp),%rdx\ncmp    %rdx,%rax\njae    12be\nmov    %r8,%rdx\nlea    0xc0(%rsp),%rsi\nadd    $0x1,%rdx\nmovzbl (%rax),%ecx\nmov    %cl,-0x1(%rdx)\nadd    $0x1,%rax\ncmp    %rsi,%rax\njne    127c\nlea    0xbf(%rsp),%rax\nsub    %rdi,%rax\nadd    %r8,%rax\nmovb   $0x0,(%rax)\nsub    %r8d,%eax\nmov    0xc8(%rsp),%rdx\nsub    %fs:0x28,%rdx\njne    12ca\nadd    $0xd8,%rsp\nret\nmov    %r8,%rax\njmp    129d\nmov    $0xffffffff,%eax\njmp    12a3\ncall   1050 <__stack_chk_fail@plt>\n# What is the source code?\n",
+  "input_tokens": 1189,
+  "output_tokens": 379,
+  "latency_s": 3.65,
+  "wall_seconds": 3.6490763609981514,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex000562",
+  "job_id": "c8ca273c7354bf5bf0fe68e0a369f1623191b1d3e65cbcf93522ac95cb0407c7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795650116,
+ "source_sha256": "f496d586a64ddc563c469330ff95cab5ea7ff7775912df0abba4fb663387e6cd",
+ "output_sha256": "097ab80c6c44a7477b6003729893a46d4100d20d4718a0b01ddc6915bcfb400f"
+}

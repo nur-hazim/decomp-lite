@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_117_select_words",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 9.33,
+ "input_tokens": 833,
+ "output_tokens": 511,
+ "worker_job_id": "be0b009ff7fdd91481e9ddfb53b6cbd3b17b518bcabd8bf0b7bc07c6c0bdaa2a",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_117_select_words",
+ "input_binary_sha256": "9338b620ac9cfb6f687c48d6ab81f0bc0682acd0a386f5a7783b2f4cfba4edfc",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "Words find_words(const char* sentence, size_t length)\n{\n    Words words = {0, NULL};\n    if (sentence == NULL || sentence[0] == '\\0')\n    {\n        return words;\n    }\n\n    size_t sentence_length = strlen(sentence);\n    char* sentence_copy = malloc(sentence_length + 1);\n    if (sentence_copy == NULL)\n    {\n        return words;\n    }\n    __strcpy_chk(sentence_copy, sentence, sentence_length + 1);\n\n    char* token = strtok(sentence_copy, \" \");\n    while (token != NULL)\n    {\n        size_t word_length = 0;\n        for (char* c = token; *c != '\\0'; c++)\n        {\n            char lower_c = (*c >= 'A' && *c <= 'Z') ? *c + ('a' - 'A') : *c;\n            if ((lower_c >= 'a' && lower_c <= 'z') &&\n                (lower_c == 'a' || lower_c == 'e' || lower_c == 'i' ||\n                 lower_c == 'o' || lower_c == 'u' || lower_c == 'y'))\n            {\n                continue;\n            }\n            word_length++;\n        }\n\n        if (word_length == length)\n        {\n            char* word = malloc(strlen(token) + 1);\n            if (word == NULL)\n            {\n                continue;\n            }\n            __strcpy_chk(word, token, strlen(token) + 1);\n\n            char** new_words = realloc(words.words, (words.length + 1) * sizeof(char*));\n            if (new_words == NULL)\n            {\n                free(word);\n                continue;\n            }\n            words.words = new_words;\n            words.words[words.length++] = word;\n        }\n\n        token = strtok(NULL, \" \");\n    }\n\n    free(sentence_copy);\n    return words;\n}\n",
+  "raw_text": " Words find_words(const char* sentence, size_t length)\n{\n    Words words = {0, NULL};\n    if (sentence == NULL || sentence[0] == '\\0')\n    {\n        return words;\n    }\n\n    size_t sentence_length = strlen(sentence);\n    char* sentence_copy = malloc(sentence_length + 1);\n    if (sentence_copy == NULL)\n    {\n        return words;\n    }\n    __strcpy_chk(sentence_copy, sentence, sentence_length + 1);\n\n    char* token = strtok(sentence_copy, \" \");\n    while (token != NULL)\n    {\n        size_t word_length = 0;\n        for (char* c = token; *c != '\\0'; c++)\n        {\n            char lower_c = (*c >= 'A' && *c <= 'Z') ? *c + ('a' - 'A') : *c;\n            if ((lower_c >= 'a' && lower_c <= 'z') &&\n                (lower_c == 'a' || lower_c == 'e' || lower_c == 'i' ||\n                 lower_c == 'o' || lower_c == 'u' || lower_c == 'y'))\n            {\n                continue;\n            }\n            word_length++;\n        }\n\n        if (word_length == length)\n        {\n            char* word = malloc(strlen(token) + 1);\n            if (word == NULL)\n            {\n                continue;\n            }\n            __strcpy_chk(word, token, strlen(token) + 1);\n\n            char** new_words = realloc(words.words, (words.length + 1) * sizeof(char*));\n            if (new_words == NULL)\n            {\n                free(word);\n                continue;\n            }\n            words.words = new_words;\n            words.words[words.length++] = word;\n        }\n\n        token = strtok(NULL, \" \");\n    }\n\n    free(sentence_copy);\n    return words;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_001011b9(char *param_1,long param_2)\n\n{\n  byte bVar1;\n  uint uVar2;\n  size_t sVar3;\n  char *__s;\n  byte *__s_00;\n  void *__ptr;\n  void *pvVar4;\n  byte *pbVar5;\n  long lVar6;\n  long lVar7;\n  void *__ptr_00;\n  undefined1 auVar8 [16];\n  \n  if ((param_1 != (char *)0x0) && (*param_1 != '\\0')) {\n    sVar3 = strlen(param_1);\n    __s = malloc(sVar3 + 1);\n    if (__s != (char *)0x0) {\n      lVar7 = 0;\n      __strcpy_chk(__s,param_1,sVar3 + 1);\n      __ptr_00 = (void *)0x0;\n      __s_00 = (byte *)strtok(__s,\" \");\n      while (__s_00 != (byte *)0x0) {\n        lVar6 = 0;\n        pbVar5 = __s_00;\n        while( true ) {\n          bVar1 = *pbVar5;\n          uVar2 = (uint)bVar1;\n          if (bVar1 == 0) break;\n          if ((byte)(bVar1 + 0xbf) < 0x1a) {\n            uVar2 = uVar2 + 0x20;\n          }\n          if ((0x14 < (byte)(uVar2 - 0x61)) ||\n             ((0xffffffffffefbeeeU >> ((ulong)(uVar2 - 0x61) & 0x3f) & 1) != 0)) {\n            lVar6 = lVar6 + 1;\n          }\n          pbVar5 = pbVar5 + 1;\n        }\n        if (lVar6 == param_2) {\n          sVar3 = strlen((char *)__s_00);\n          __ptr = malloc(sVar3 + 1);\n          if (__ptr != (void *)0x0) {\n            __strcpy_chk(__ptr,__s_00,sVar3 + 1);\n            sVar3 = (lVar7 + 1) * 8;\n            pvVar4 = realloc(__ptr_00,sVar3);\n            if (pvVar4 == (void *)0x0) {\n              free(__ptr);\n            }\n            else {\n              *(void **)((long)pvVar4 + (sVar3 - 8)) = __ptr;\n              lVar7 = lVar7 + 1;\n              __ptr_00 = pvVar4;\n            }\n          }\n        }\n        __s_00 = (byte *)strtok((char *)0x0,\" \");\n      }\n      free(__s);\n      goto LAB_001012f5;\n    }\n  }\n  __ptr_00 = (void *)0x0;\n  lVar7 = 0;\nLAB_001012f5:\n  auVar8._8_8_ = lVar7;\n  auVar8._0_8_ = __ptr_00;\n  return auVar8;\n}\n# What is the source code?\n",
+  "input_tokens": 833,
+  "output_tokens": 511,
+  "latency_s": 9.33,
+  "wall_seconds": 9.33045624702936,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_117_select_words",
+  "job_id": "be0b009ff7fdd91481e9ddfb53b6cbd3b17b518bcabd8bf0b7bc07c6c0bdaa2a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074358,
+ "source_sha256": "6d9e06f7e131a8634a73084630059e1d66fc4164ed87883132269887cf42650b",
+ "output_sha256": "8f3d787795f490aecb6d964523840efc419778eae39e70eb395297adf07b73d2"
+}

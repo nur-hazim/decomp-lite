@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_115_max_fill",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 17.16,
+ "input_tokens": 1980,
+ "output_tokens": 661,
+ "worker_job_id": "8de3fa3761376531ae7c86547f0fdcbd54bc152515ecc1034fbff47d7b3c60b2",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_115_max_fill",
+ "input_binary_sha256": "d68228cd04fe36018d915abf1bdd51fe77d6feefb87c280676ce0fee353d745e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long calculate_total_pages(long *data_entries, long num_entries, long page_size)\n\n{\n  long *end_ptr;\n  long *current_entry;\n  long *list_start;\n  long *list_end;\n  long count;\n  long total_pages;\n  long value;\n\n  if (num_entries != 0) {\n    total_pages = 0;\n    end_ptr = data_entries + num_entries * 2;\n    do {\n      current_entry = (long *)data_entries[0];\n      if (data_entries[1] != 0) {\n        list_start = current_entry;\n        list_end = current_entry + data_entries[1];\n        count = 0;\n        do {\n          value = *list_start;\n          list_start = list_start + 1;\n          count = count + (unsigned long)(value == 1);\n        } while (list_start != list_end);\n        if (0 < count) {\n          total_pages = total_pages + (count + -1 + page_size) / page_size;\n        }\n      }\n      data_entries = data_entries + 2;\n    } while (data_entries != end_ptr);\n    return total_pages;\n  }\n  return 0;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_00101100(long *param_1,long param_2,long param_3)\\n\\n{\\n  long *plVar1;\\n  long *plVar2;\\n  long lVar3;\\n  long *plVar4;\\n  long lVar5;\\n  long lVar6;\\n  \\n  if (param_2 != 0) {\\n    lVar6 = 0;\\n    plVar1 = param_1 + param_2 * 2; //I1\\n    do {\\n      plVar4 = (long *)*param_1; //I1\\n      if (param_1[1] != 0) { //I1\\n        plVar2 = plVar4 + param_1[1]; //I1\\n        lVar5 = 0;\\n        do {\\n          lVar3 = *plVar4;\\n          plVar4 = plVar4 + 1;\\n          lVar5 = lVar5 + (ulong)(lVar3 == 1);\\n        } while (plVar2 != plVar4);\\n        if (0 < lVar5) {\\n          lVar6 = lVar6 + (lVar5 + -1 + param_3) / param_3;\\n        }\\n      }\\n      param_1 = param_1 + 2; //I1\\n    } while (param_1 != plVar1);\\n    return lVar6;\\n  }\\n  return 0;\\n}\",\n  \"output\": \"Output:\\nlong calculate_total_pages(long *data_entries, long num_entries, long page_size)\\n\\n{\\n  long *end_ptr;\\n  long *current_entry;\\n  long *list_start;\\n  long *list_end;\\n  long count;\\n  long total_pages;\\n  long value;\\n\\n  if (num_entries != 0) {\\n    total_pages = 0;\\n    end_ptr = data_entries + num_entries * 2;\\n    do {\\n      current_entry = (long *)data_entries[0];\\n      if (data_entries[1] != 0) {\\n        list_start = current_entry;\\n        list_end = current_entry + data_entries[1];\\n        count = 0;\\n        do {\\n          value = *list_start;\\n          list_start = list_start + 1;\\n          count = count + (unsigned long)(value == 1);\\n        } while (list_start != list_end);\\n        if (0 < count) {\\n          total_pages = total_pages + (count + -1 + page_size) / page_size;\\n        }\\n      }\\n      data_entries = data_entries + 2;\\n    } while (data_entries != end_ptr);\\n    return total_pages;\\n  }\\n  return 0;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1980,\n    \"completion_tokens\": 661,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_00101100(long *param_1,long param_2,long param_3)\n\n{\n  long *plVar1;\n  long *plVar2;\n  long lVar3;\n  long *plVar4;\n  long lVar5;\n  long lVar6;\n  \n  if (param_2 != 0) {\n    lVar6 = 0;\n    plVar1 = param_1 + param_2 * 2;\n    do {\n      plVar4 = (long *)*param_1;\n      if (param_1[1] != 0) {\n        plVar2 = plVar4 + param_1[1];\n        lVar5 = 0;\n        do {\n          lVar3 = *plVar4;\n          plVar4 = plVar4 + 1;\n          lVar5 = lVar5 + (ulong)(lVar3 == 1);\n        } while (plVar2 != plVar4);\n        if (0 < lVar5) {\n          lVar6 = lVar6 + (lVar5 + -1 + param_3) / param_3;\n        }\n      }\n      param_1 = param_1 + 2;\n    } while (param_1 != plVar1);\n    return lVar6;\n  }\n  return 0;\n}\n\n",
+  "input_tokens": 1980,
+  "output_tokens": 661,
+  "latency_s": 17.16,
+  "wall_seconds": 17.157344832026865,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 17.16,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_115_max_fill",
+  "job_id": "8de3fa3761376531ae7c86547f0fdcbd54bc152515ecc1034fbff47d7b3c60b2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796078415,
+ "source_sha256": "bc2b6786a4c9ad0698026b10e8130b90b6f18d8fc4dd67c9194d079eb6bfd0c3",
+ "output_sha256": "185a884268e1a6fdea2f339f6468d3c3f9b178f954c660afd670292454345532"
+}

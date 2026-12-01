@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "init_gap_qual_window",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 15.81,
+ "input_tokens": 1945,
+ "output_tokens": 627,
+ "worker_job_id": "1449d1d93c611f465ab78876f720a645fb56d04d96759bc84eb549cccbba3b7d",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000772",
+ "input_binary_sha256": "312e325f0397cc68a73d831c911c559d03f286f69bbde22f9d6c16c802ba444d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void process_string_chunks(int *output_buffer, long input_string, int length)\n{\n  int current_char_idx;\n  int buffer_idx;\n  int chunk_count;\n  \n  chunk_count = 0;\n  current_char_idx = -1;\n  buffer_idx = 4;\n  \n  output_buffer[0] = -1;\n  output_buffer[1] = -1;\n  output_buffer[2] = -1;\n  output_buffer[3] = -1;\n\n  while (chunk_count < 4) {\n    current_char_idx++;\n    if (current_char_idx < length) {\n      if (((char *)input_string)[current_char_idx] == ' ') {\n        continue; //fixed I1, I3\n      }\n      output_buffer[buffer_idx] = (int)((char *)input_string)[current_char_idx]; //fixed I1\n    }\n    else {\n      output_buffer[buffer_idx] = -1;\n      current_char_idx = length;\n    }\n    chunk_count++;\n    buffer_idx++;\n  } //fixed I3, I5\n} //fixed I4, I6\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101160(undefined4 *param_1,long param_2,int param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  int iVar3;\\n  \\n  iVar3 = 0;\\n  iVar1 = -1;\\n  iVar2 = 4;\\n  *param_1 = 0xffffffff;\\n  param_1[1] = 0xffffffff;\\n  param_1[2] = 0xffffffff;\\n  param_1[3] = 0xffffffff;\\nLAB_00101180:\\n  do {\\n    iVar1 = iVar1 + 1;\\n    if (iVar1 < param_3) {\\n      if (*(char *)(param_2 + iVar1) == ' ') goto LAB_00101180; //I1\\n      param_1[iVar2] = (int)*(char *)(param_2 + iVar1); //I1\\n    }\\n    else {\\n      param_1[iVar2] = 0xffffffff;\\n      iVar1 = param_3;\\n    }\\n    iVar3 = iVar3 + 1;\\n    iVar2 = iVar2 + 1;\\n    if (iVar3 == 4) {\\n      return; //I5\\n    }\\n  } while( true ); //I3\\n}\",\n  \"output\": \"Output:\\nvoid process_string_chunks(int *output_buffer, long input_string, int length)\\n{\\n  int current_char_idx;\\n  int buffer_idx;\\n  int chunk_count;\\n  \\n  chunk_count = 0;\\n  current_char_idx = -1;\\n  buffer_idx = 4;\\n  \\n  output_buffer[0] = -1;\\n  output_buffer[1] = -1;\\n  output_buffer[2] = -1;\\n  output_buffer[3] = -1;\\n\\n  while (chunk_count < 4) {\\n    current_char_idx++;\\n    if (current_char_idx < length) {\\n      if (((char *)input_string)[current_char_idx] == ' ') {\\n        continue; //fixed I1, I3\\n      }\\n      output_buffer[buffer_idx] = (int)((char *)input_string)[current_char_idx]; //fixed I1\\n    }\\n    else {\\n      output_buffer[buffer_idx] = -1;\\n      current_char_idx = length;\\n    }\\n    chunk_count++;\\n    buffer_idx++;\\n  } //fixed I3, I5\\n} //fixed I4, I6\",\n  \"usage\": {\n    \"prompt_tokens\": 1945,\n    \"completion_tokens\": 627,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101160(undefined4 *param_1,long param_2,int param_3)\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  \n  iVar3 = 0;\n  iVar1 = -1;\n  iVar2 = 4;\n  *param_1 = 0xffffffff;\n  param_1[1] = 0xffffffff;\n  param_1[2] = 0xffffffff;\n  param_1[3] = 0xffffffff;\nLAB_00101180:\n  do {\n    iVar1 = iVar1 + 1;\n    if (iVar1 < param_3) {\n      if (*(char *)(param_2 + iVar1) == ' ') goto LAB_00101180;\n      param_1[iVar2] = (int)*(char *)(param_2 + iVar1);\n    }\n    else {\n      param_1[iVar2] = 0xffffffff;\n      iVar1 = param_3;\n    }\n    iVar3 = iVar3 + 1;\n    iVar2 = iVar2 + 1;\n    if (iVar3 == 4) {\n      return;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 1945,
+  "output_tokens": 627,
+  "latency_s": 15.81,
+  "wall_seconds": 15.81168874100058,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 15.81,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000772",
+  "job_id": "1449d1d93c611f465ab78876f720a645fb56d04d96759bc84eb549cccbba3b7d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795610235,
+ "source_sha256": "697b9a8083b2192a50dc16b4c8afba355a925ec170a7ba30e8d661d8fba56614",
+ "output_sha256": "4dde159f5b4db39b86fa9d1a079af4392f95d24730ab0441aa8b135b1bfb00c9"
+}

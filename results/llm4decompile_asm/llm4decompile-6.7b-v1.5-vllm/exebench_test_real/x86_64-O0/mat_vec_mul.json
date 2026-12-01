@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mat_vec_mul",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 2.95,
+ "input_tokens": 1634,
+ "output_tokens": 322,
+ "worker_job_id": "a68c8848a3b57555a87d7920a4d931707a66ee7a562337878ba56e6d87d703ed",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001432",
+ "input_binary_sha256": "cda8d51fa562d0abb818d9dd85bdb27bc3f2c248ce6f6e7bff8ebf8371ed1a7f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void sub_116e(char trans, int m, int n, float *A, int lda, float *B, int ldb, float *C, int ldc)\n{\n    int i, j;\n    int ncol;\n    int nrow;\n    float sum;\n\n    if (trans == 'n' || trans == 't') {\n        if (lda == n) {\n            ncol = m;\n            nrow = n;\n        } else {\n            ncol = n;\n            nrow = m;\n        }\n        if (trans == 'n') {\n            for (j = 0; j < nrow; j++) {\n                sum = 0.0;\n                for (i = 0; i < ncol; i++) {\n                    sum += A[j * ncol + i] * B[i + ldb];\n                }\n                C[j + ldc] = sum;\n            }\n        } else {\n            for (j = 0; j < nrow; j++) {\n                sum = 0.0;\n                for (i = 0; i < ncol; i++) {\n                    sum += A[i * ncol + j] * B[i + ldb];\n                }\n                C[j + ldc] = sum;\n            }\n        }\n    } else {\n\n    }\n}\n",
+  "raw_text": "void sub_116e(char trans, int m, int n, float *A, int lda, float *B, int ldb, float *C, int ldc)\n{\n    int i, j;\n    int ncol;\n    int nrow;\n    float sum;\n\n    if (trans == 'n' || trans == 't') {\n        if (lda == n) {\n            ncol = m;\n            nrow = n;\n        } else {\n            ncol = n;\n            nrow = m;\n        }\n        if (trans == 'n') {\n            for (j = 0; j < nrow; j++) {\n                sum = 0.0;\n                for (i = 0; i < ncol; i++) {\n                    sum += A[j * ncol + i] * B[i + ldb];\n                }\n                C[j + ldc] = sum;\n            }\n        } else {\n            for (j = 0; j < nrow; j++) {\n                sum = 0.0;\n                for (i = 0; i < ncol; i++) {\n                    sum += A[i * ncol + j] * B[i + ldb];\n                }\n                C[j + ldc] = sum;\n            }\n        }\n    } else {\n\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_116e>:\nendbr64\npush   %rbp\nmov    %rsp,%rbp\nmov    %edi,%eax\nmov    %esi,-0x28(%rbp)\nmov    %edx,-0x2c(%rbp)\nmov    %rcx,-0x38(%rbp)\nmov    %r8d,-0x30(%rbp)\nmov    %r9,-0x40(%rbp)\nmov    %al,-0x24(%rbp)\ncmpb   $0x6e,-0x24(%rbp)\nje     119d\ncmpb   $0x74,-0x24(%rbp)\njne    132c\nmov    -0x30(%rbp),%eax\ncmp    -0x28(%rbp),%eax\njne    11b3\nmov    -0x2c(%rbp),%eax\nmov    %eax,-0xc(%rbp)\nmov    -0x28(%rbp),%eax\nmov    %eax,-0x8(%rbp)\njmp    11bf\nmov    -0x28(%rbp),%eax\nmov    %eax,-0xc(%rbp)\nmov    -0x2c(%rbp),%eax\nmov    %eax,-0x8(%rbp)\ncmpb   $0x6e,-0x24(%rbp)\njne    127c\nmovl   $0x0,-0x14(%rbp)\njmp    126b\npxor   %xmm0,%xmm0\nmovss  %xmm0,-0x4(%rbp)\nmovl   $0x0,-0x10(%rbp)\njmp    123d\nmov    -0x14(%rbp),%eax\nimul   -0xc(%rbp),%eax\nmov    %eax,%edx\nmov    -0x10(%rbp),%eax\nadd    %edx,%eax\ncltq\nlea    0x0(,%rax,4),%rdx\nmov    -0x38(%rbp),%rax\nadd    %rdx,%rax\nmovss  (%rax),%xmm1\nmov    0x10(%rbp),%edx\nmov    -0x10(%rbp),%eax\nadd    %edx,%eax\ncltq\nlea    0x0(,%rax,4),%rdx\nmov    -0x40(%rbp),%rax\nadd    %rdx,%rax\nmovss  (%rax),%xmm0\nmulss  %xmm1,%xmm0\nmovss  -0x4(%rbp),%xmm1\naddss  %xmm1,%xmm0\nmovss  %xmm0,-0x4(%rbp)\naddl   $0x1,-0x10(%rbp)\nmov    -0x10(%rbp),%eax\ncmp    -0xc(%rbp),%eax\njl     11e7\nmov    -0x14(%rbp),%edx\nmov    0x20(%rbp),%eax\nadd    %edx,%eax\ncltq\nlea    0x0(,%rax,4),%rdx\nmov    0x18(%rbp),%rax\nadd    %rdx,%rax\nmovss  -0x4(%rbp),%xmm0\nmovss  %xmm0,(%rax)\naddl   $0x1,-0x14(%rbp)\nmov    -0x14(%rbp),%eax\ncmp    -0x8(%rbp),%eax\njl     11d5\njmp    132d\nmovl   $0x0,-0x14(%rbp)\njmp    131e\npxor   %xmm0,%xmm0\nmovss  %xmm0,-0x4(%rbp)\nmovl   $0x0,-0x10(%rbp)\njmp    12f0\nmov    -0x10(%rbp),%eax\nimul   -0xc(%rbp),%eax\nmov    %eax,%edx\nmov    -0x14(%rbp),%eax\nadd    %edx,%eax\ncltq\nlea    0x0(,%rax,4),%rdx\nmov    -0x38(%rbp),%rax\nadd    %rdx,%rax\nmovss  (%rax),%xmm1\nmov    0x10(%rbp),%edx\nmov    -0x10(%rbp),%eax\nadd    %edx,%eax\ncltq\nlea    0x0(,%rax,4),%rdx\nmov    -0x40(%rbp),%rax\nadd    %rdx,%rax\nmovss  (%rax),%xmm0\nmulss  %xmm1,%xmm0\nmovss  -0x4(%rbp),%xmm1\naddss  %xmm1,%xmm0\nmovss  %xmm0,-0x4(%rbp)\naddl   $0x1,-0x10(%rbp)\nmov    -0x10(%rbp),%eax\ncmp    -0xc(%rbp),%eax\njl     129a\nmov    -0x14(%rbp),%edx\nmov    0x20(%rbp),%eax\nadd    %edx,%eax\ncltq\nlea    0x0(,%rax,4),%rdx\nmov    0x18(%rbp),%rax\nadd    %rdx,%rax\nmovss  -0x4(%rbp),%xmm0\nmovss  %xmm0,(%rax)\naddl   $0x1,-0x14(%rbp)\nmov    -0x14(%rbp),%eax\ncmp    -0x8(%rbp),%eax\njl     1288\njmp    132d\nnop\npop    %rbp\nret\n# What is the source code?\n",
+  "input_tokens": 1634,
+  "output_tokens": 322,
+  "latency_s": 2.95,
+  "wall_seconds": 2.9464791040009004,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex001432",
+  "job_id": "a68c8848a3b57555a87d7920a4d931707a66ee7a562337878ba56e6d87d703ed",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795646718,
+ "source_sha256": "8c2ef95ff1b6d0ebc37a6cca4ee1536384b56a6fa86d5cbe5a495a7399196c78",
+ "output_sha256": "92007c4fa1ed5f7cb179acb9b1a5f0556c3d7e9f9ed0a41dea2e156bb64ea092"
+}

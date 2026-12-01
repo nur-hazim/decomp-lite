@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "squeeze",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 18.18,
+ "input_tokens": 2329,
+ "output_tokens": 721,
+ "worker_job_id": "3b62dd0871b817047222dec428f548c5cbfd73108e168e3bc157856e090e7811",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000777",
+ "input_binary_sha256": "661b038ae0d10c968fa9d21167830a3004f1d5358f244b9bd67e7668c59fd7e4",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void remove_char(char *str, char *target)\n{\n  char target_char;\n  char current_char;\n  int write_index;\n  int read_index;\n\n  target_char = *target;\n  if (target_char == '\\0') {\n    return;\n  }\n\n  while (target_char != '\\0') {\n    read_index = 0;\n    current_char = *str;\n    while (current_char != '\\0') {\n      if (current_char != target_char) {\n        str[write_index] = current_char;\n        write_index++;\n      }\n      read_index++;\n      current_char = str[read_index];\n    }\n    str[write_index] = '\\0';\n    target++;\n    target_char = *target;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(char *param_1,char *param_2)\\n\\n{\\n  char cVar1;\\n  char *pcVar2;\\n  long lVar3;\\n  char cVar4;\\n  int iVar5;\\n  \\n  cVar4 = *param_2;\\n  if (cVar4 == '\\\\0') {\\n    return;\\n  }\\nLAB_00101110:\\n  cVar1 = *param_1;\\n  pcVar2 = param_1;\\n  if (cVar1 != '\\\\0') {\\n    lVar3 = 0;\\n    do {\\n      pcVar2 = pcVar2 + 1;\\n      iVar5 = (int)lVar3; //I4 Redundant code\\n      if (cVar4 == cVar1) {\\n        cVar1 = *pcVar2;\\n        if (cVar1 == '\\\\0') goto LAB_0010114d; //I3 Obfuscated control flow reconstruction\\n      }\\n      else {\\n        param_1[lVar3] = cVar1;\\n        iVar5 = iVar5 + 1; //I4 Redundant code\\n        cVar1 = *pcVar2;\\n        if (cVar1 == '\\\\0') goto LAB_0010114d; //I3 Obfuscated control flow reconstruction\\n        lVar3 = (long)iVar5; //I4 Redundant code\\n      }\\n      cVar4 = *param_2;\\n    } while( true ); //I3 Obfuscated control flow reconstruction\\n  }\\n  goto LAB_00101153; //I3 Obfuscated control flow reconstruction\\nLAB_0010114d:\\n  pcVar2 = param_1 + iVar5;\\nLAB_00101153:\\n  param_2 = param_2 + 1;\\n  *pcVar2 = '\\\\0';\\n  cVar4 = *param_2;\\n  if (cVar4 == '\\\\0') {\\n    return;\\n  }\\n  goto LAB_00101110; //I3 Obfuscated control flow reconstruction\\n}\",\n  \"output\": \"Output:\\nvoid remove_char(char *str, char *target)\\n{\\n  char target_char;\\n  char current_char;\\n  int write_index;\\n  int read_index;\\n\\n  target_char = *target;\\n  if (target_char == '\\\\0') {\\n    return;\\n  }\\n\\n  while (target_char != '\\\\0') {\\n    read_index = 0;\\n    current_char = *str;\\n    while (current_char != '\\\\0') {\\n      if (current_char != target_char) {\\n        str[write_index] = current_char;\\n        write_index++;\\n      }\\n      read_index++;\\n      current_char = str[read_index];\\n    }\\n    str[write_index] = '\\\\0';\\n    target++;\\n    target_char = *target;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2329,\n    \"completion_tokens\": 721,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(char *param_1,char *param_2)\n\n{\n  char cVar1;\n  char *pcVar2;\n  long lVar3;\n  char cVar4;\n  int iVar5;\n  \n  cVar4 = *param_2;\n  if (cVar4 == '\\0') {\n    return;\n  }\nLAB_00101110:\n  cVar1 = *param_1;\n  pcVar2 = param_1;\n  if (cVar1 != '\\0') {\n    lVar3 = 0;\n    do {\n      pcVar2 = pcVar2 + 1;\n      iVar5 = (int)lVar3;\n      if (cVar4 == cVar1) {\n        cVar1 = *pcVar2;\n        if (cVar1 == '\\0') goto LAB_0010114d;\n      }\n      else {\n        param_1[lVar3] = cVar1;\n        iVar5 = iVar5 + 1;\n        cVar1 = *pcVar2;\n        if (cVar1 == '\\0') goto LAB_0010114d;\n        lVar3 = (long)iVar5;\n      }\n      cVar4 = *param_2;\n    } while( true );\n  }\n  goto LAB_00101153;\nLAB_0010114d:\n  pcVar2 = param_1 + iVar5;\nLAB_00101153:\n  param_2 = param_2 + 1;\n  *pcVar2 = '\\0';\n  cVar4 = *param_2;\n  if (cVar4 == '\\0') {\n    return;\n  }\n  goto LAB_00101110;\n}\n\n",
+  "input_tokens": 2329,
+  "output_tokens": 721,
+  "latency_s": 18.18,
+  "wall_seconds": 18.175620944999537,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 18.18,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000777",
+  "job_id": "3b62dd0871b817047222dec428f548c5cbfd73108e168e3bc157856e090e7811",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795615358,
+ "source_sha256": "03c9c5c16c1062870190ca5ddd3d2c1e7d09a1c5093dfe1793031d93a9bb5944",
+ "output_sha256": "074c40f8d900202c0b64dbdf105d18df4df5d4174786453a70467eb6fd7df53a"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mat_vec_mul",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 35.78,
+ "input_tokens": 5256,
+ "output_tokens": 1389,
+ "worker_job_id": "f945942573792156c81d71127178daa59585c864b6b4aab68ddbdd223401a56d",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001432",
+ "input_binary_sha256": "ec8d2c0df9dc954c3a350839e98b36dccc12275b51a099695b39aa9b95837459",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void matrix_multiply(char transpose, int rows_a, int cols_a, float *matrix_a, int rows_b, long offset_b,\n                     int cols_b, long offset_out, int offset_out_start)\n{\n  float *out_ptr;\n  int i, j;\n  float sum;\n\n  if ((transpose == 'n') || (transpose == 't')) {\n    int k_limit = rows_a;\n    if (rows_b == rows_a) {\n      k_limit = cols_a;\n      cols_a = rows_a;\n    }\n\n    if (transpose == 'n') {\n      if (0 < cols_a) {\n        out_ptr = &((float *)offset_out)[offset_out_start]; //fixed I1\n        i = 0;\n        do {\n          sum = 0.0;\n          if (0 < k_limit) {\n            for (j = 0; j < k_limit; ++j) {\n              sum += matrix_a[i + j * cols_a] * ((float *)offset_b)[cols_b * 4 / 4 + j]; //fixed I1, I4\n            }\n          }\n          *out_ptr = sum;\n          out_ptr++;\n          i += k_limit;\n        } while (out_ptr != &((float *)offset_out)[offset_out_start + cols_a]); //fixed I1\n      }\n    }\n    else if (0 < cols_a) {\n      for (i = 0; i < cols_a; ++i) {\n        sum = 0.0;\n        float *b_ptr = &((float *)offset_b)[cols_b]; //fixed I1\n        float *a_ptr = matrix_a;\n        if (0 < k_limit) {\n          do {\n            sum += *a_ptr * *b_ptr;\n            a_ptr += k_limit;\n            b_ptr++;\n          } while (b_ptr != &((float *)offset_b)[cols_b + k_limit]); //fixed I1\n        }\n        ((float *)offset_out)[offset_out_start + i] = sum; //fixed I1\n        matrix_a++;\n      }\n    }\n  }\n} //fixed I5\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010112e(char param_1,int param_2,int param_3,float *param_4,int param_5,long param_6,\\n                 int param_7,long param_8,int param_9)\\n\\n{\\n  float *pfVar1; //I4\\n  float *pfVar2; //I4\\n  long lVar3; //I4\\n  int iVar4; //I4\\n  int iVar5; //I4\\n  float fVar6; //I4\\n  \\n  if ((param_1 == 'n') || (param_1 == 't')) {\\n    iVar5 = param_2;\\n    if (param_5 == param_2) {\\n      iVar5 = param_3;\\n      param_3 = param_2;\\n    }\\n    if (param_1 == 'n') {\\n      if (0 < param_3) {\\n        pfVar1 = (float *)(param_8 + (long)param_9 * 4); //I1\\n        iVar4 = 0;\\n        do {\\n          fVar6 = 0.0;\\n          if (0 < iVar5) {\\n            lVar3 = 0;\\n            fVar6 = 0.0;\\n            do {\\n              fVar6 = fVar6 + *(float *)((long)param_4 + lVar3 + (long)iVar4 * 4) * //I1\\n                              *(float *)(param_6 + (long)param_7 * 4 + lVar3); //I1\\n              lVar3 = lVar3 + 4;\\n            } while (lVar3 != (long)iVar5 * 4);\\n          }\\n          *pfVar1 = fVar6;\\n          pfVar1 = pfVar1 + 1;\\n          iVar4 = iVar4 + iVar5;\\n        } while (pfVar1 != (float *)(param_8 + ((long)param_9 + (long)param_3) * 4)); //I1\\n      }\\n    }\\n    else if (0 < param_3) {\\n      lVar3 = 0;\\n      do {\\n        fVar6 = 0.0;\\n        pfVar1 = (float *)(param_6 + (long)param_7 * 4); //I1\\n        pfVar2 = param_4;\\n        if (0 < iVar5) {\\n          do {\\n            fVar6 = fVar6 + *pfVar2 * *pfVar1;\\n            pfVar2 = pfVar2 + iVar5;\\n            pfVar1 = pfVar1 + 1;\\n          } while (pfVar1 != (float *)(param_6 + ((long)iVar5 + (long)param_7) * 4)); //I1\\n        }\\n        *(float *)(param_8 + (long)param_9 * 4 + lVar3 * 4) = fVar6; //I1\\n        lVar3 = lVar3 + 1;\\n        param_4 = param_4 + 1;\\n      } while (lVar3 != param_3);\\n    }\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid matrix_multiply(char transpose, int rows_a, int cols_a, float *matrix_a, int rows_b, long offset_b,\\n                     int cols_b, long offset_out, int offset_out_start)\\n{\\n  float *out_ptr;\\n  int i, j;\\n  float sum;\\n\\n  if ((transpose == 'n') || (transpose == 't')) {\\n    int k_limit = rows_a;\\n    if (rows_b == rows_a) {\\n      k_limit = cols_a;\\n      cols_a = rows_a;\\n    }\\n\\n    if (transpose == 'n') {\\n      if (0 < cols_a) {\\n        out_ptr = &((float *)offset_out)[offset_out_start]; //fixed I1\\n        i = 0;\\n        do {\\n          sum = 0.0;\\n          if (0 < k_limit) {\\n            for (j = 0; j < k_limit; ++j) {\\n              sum += matrix_a[i + j * cols_a] * ((float *)offset_b)[cols_b * 4 / 4 + j]; //fixed I1, I4\\n            }\\n          }\\n          *out_ptr = sum;\\n          out_ptr++;\\n          i += k_limit;\\n        } while (out_ptr != &((float *)offset_out)[offset_out_start + cols_a]); //fixed I1\\n      }\\n    }\\n    else if (0 < cols_a) {\\n      for (i = 0; i < cols_a; ++i) {\\n        sum = 0.0;\\n        float *b_ptr = &((float *)offset_b)[cols_b]; //fixed I1\\n        float *a_ptr = matrix_a;\\n        if (0 < k_limit) {\\n          do {\\n            sum += *a_ptr * *b_ptr;\\n            a_ptr += k_limit;\\n            b_ptr++;\\n          } while (b_ptr != &((float *)offset_b)[cols_b + k_limit]); //fixed I1\\n        }\\n        ((float *)offset_out)[offset_out_start + i] = sum; //fixed I1\\n        matrix_a++;\\n      }\\n    }\\n  }\\n} //fixed I5\",\n  \"usage\": {\n    \"prompt_tokens\": 5256,\n    \"completion_tokens\": 1389,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010112e(char param_1,int param_2,int param_3,float *param_4,int param_5,long param_6,\n                 int param_7,long param_8,int param_9)\n\n{\n  float *pfVar1;\n  float *pfVar2;\n  long lVar3;\n  int iVar4;\n  int iVar5;\n  float fVar6;\n  \n  if ((param_1 == 'n') || (param_1 == 't')) {\n    iVar5 = param_2;\n    if (param_5 == param_2) {\n      iVar5 = param_3;\n      param_3 = param_2;\n    }\n    if (param_1 == 'n') {\n      if (0 < param_3) {\n        pfVar1 = (float *)(param_8 + (long)param_9 * 4);\n        iVar4 = 0;\n        do {\n          fVar6 = 0.0;\n          if (0 < iVar5) {\n            lVar3 = 0;\n            fVar6 = 0.0;\n            do {\n              fVar6 = fVar6 + *(float *)((long)param_4 + lVar3 + (long)iVar4 * 4) *\n                              *(float *)(param_6 + (long)param_7 * 4 + lVar3);\n              lVar3 = lVar3 + 4;\n            } while (lVar3 != (long)iVar5 * 4);\n          }\n          *pfVar1 = fVar6;\n          pfVar1 = pfVar1 + 1;\n          iVar4 = iVar4 + iVar5;\n        } while (pfVar1 != (float *)(param_8 + ((long)param_9 + (long)param_3) * 4));\n      }\n    }\n    else if (0 < param_3) {\n      lVar3 = 0;\n      do {\n        fVar6 = 0.0;\n        pfVar1 = (float *)(param_6 + (long)param_7 * 4);\n        pfVar2 = param_4;\n        if (0 < iVar5) {\n          do {\n            fVar6 = fVar6 + *pfVar2 * *pfVar1;\n            pfVar2 = pfVar2 + iVar5;\n            pfVar1 = pfVar1 + 1;\n          } while (pfVar1 != (float *)(param_6 + ((long)iVar5 + (long)param_7) * 4));\n        }\n        *(float *)(param_8 + (long)param_9 * 4 + lVar3 * 4) = fVar6;\n        lVar3 = lVar3 + 1;\n        param_4 = param_4 + 1;\n      } while (lVar3 != param_3);\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 5256,
+  "output_tokens": 1389,
+  "latency_s": 35.78,
+  "wall_seconds": 35.78413134999937,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 35.78,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001432",
+  "job_id": "f945942573792156c81d71127178daa59585c864b6b4aab68ddbdd223401a56d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612364,
+ "source_sha256": "8c2ef95ff1b6d0ebc37a6cca4ee1536384b56a6fa86d5cbe5a495a7399196c78",
+ "output_sha256": "f6eb685923c7209ada194c753036cee990729fde59e8bf2ae007a691b722e3e0"
+}

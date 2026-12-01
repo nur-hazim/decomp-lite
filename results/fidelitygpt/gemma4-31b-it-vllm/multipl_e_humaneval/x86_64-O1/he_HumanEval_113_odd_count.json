@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_113_odd_count",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 47.8,
+ "input_tokens": 12096,
+ "output_tokens": 1898,
+ "worker_job_id": "05c4ff9cfdd369177ad7e75e517a71b30e858985f5c11b9852d9e118626e2e00",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_113_odd_count",
+ "input_binary_sha256": "b7eed3631d879e710b207c16222b99ebce18df96f95b7d33932132cf7ba8e6a2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result {\n    void **ptr_array;\n    long count;\n};\n\nstruct Result FUN_00101159(char **input_strings, long num_strings)\n{\n    void **result_array;\n    char buffer[24];\n    struct Result res;\n\n    result_array = NULL;\n    if ((num_strings != 0) && (result_array = malloc(num_strings * sizeof(void *)), result_array != NULL)) {\n        for (long i = 0; i < num_strings; i++) {\n            char *current_str = input_strings[i];\n            int odd_count = 0;\n            if (current_str != NULL) {\n                while (*current_str != '\\0') {\n                    unsigned char c = *current_str;\n                    if (c < 0x3a) {\n                        odd_count += ((0x2aa000000000000ULL >> (c & 0x3f)) & 1);\n                    }\n                    current_str++;\n                }\n            }\n\n            int len = snprintf(buffer, sizeof(buffer), \"%d\", odd_count);\n            unsigned int final_len = (len > -1) ? (unsigned int)len : 0;\n\n            char *template = \"the number of odd elements in the string i of the input.\";\n            long i_occurrences = 0;\n            char *temp_ptr = template;\n            while (*temp_ptr != '\\0') {\n                if (*temp_ptr == 'i') {\n                    i_occurrences++;\n                }\n                temp_ptr++;\n            }\n\n            char *final_str = malloc((final_len - 1) * i_occurrences + 0x39);\n            if (final_str != NULL) {\n                long offset = 0;\n                char *t_ptr = template;\n                while (*t_ptr != '\\0') {\n                    if (*t_ptr == 'i') {\n                        if (final_len > 0) {\n                            for (unsigned int j = 0; j < final_len; j++) {\n                                final_str[offset++] = buffer[j];\n                            }\n                        }\n                    } else {\n                        final_str[offset++] = *t_ptr;\n                    }\n                    t_ptr++;\n                }\n                final_str[offset] = '\\0';\n            }\n            result_array[i] = final_str;\n        }\n    }\n\n    res.ptr_array = result_array;\n    res.count = num_strings;\n    return res;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101159(long param_1,long param_2)\\n\\n{\\n  uint uVar1;\\n  byte *pbVar2;\\n  char *pcVar3;\\n  void *pvVar4;\\n  byte bVar5; //I4\\n  long lVar6; //I4\\n  long lVar7;\\n  char *pcVar8;\\n  int iVar9; //I4\\n  void *pvVar10;\\n  uint uVar11; //I4\\n  long lVar12;\\n  long in_FS_OFFSET; //I4\\n  undefined1 auVar13 [16]; //I4\\n  undefined1 local_58 [24];\\n  long local_40; //I4\\n  \\n  local_40 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  pvVar10 = (void *)0x0;\\n  if ((param_2 != 0) && (pvVar10 = malloc(param_2 * 8), pvVar10 != (void *)0x0)) {\\n    lVar12 = 0;\\n    do {\\n      pbVar2 = *(byte **)(param_1 + lVar12 * 8); //I1\\n      iVar9 = 0;\\n      if (pbVar2 != (byte *)0x0) {\\n        bVar5 = *pbVar2;\\n        if (bVar5 == 0) {\\n          iVar9 = 0;\\n        }\\n        else {\\n          do {\\n            pbVar2 = pbVar2 + 1;\\n            if (bVar5 < 0x3a) {\\n              iVar9 = iVar9 + ((uint)(0x2aa000000000000 >> (bVar5 & 0x3f)) & 1); //I2\\n            }\\n            bVar5 = *pbVar2;\\n          } while (bVar5 != 0);\\n        }\\n      }\\n      uVar1 = __snprintf_chk(local_58,0x18,2,0x18,&DAT_00102000,iVar9); //I2\\n      uVar11 = 0;\\n      if (-1 < (int)uVar1) {\\n        uVar11 = uVar1;\\n      }\\n      pcVar8 = \\\"the number of odd elements in the string i of the input.\\\";\\n      pcVar3 = \\\"the number of odd elements in the string i of the input.\\\";\\n      lVar7 = 0;\\n      do {\\n        lVar7 = lVar7 + (ulong)(*pcVar3 == 'i');\\n        pcVar3 = pcVar3 + 1;\\n      } while (pcVar3 != \\\"\\\"); //I2\\n      pvVar4 = malloc(((long)(int)uVar11 + -1) * lVar7 + 0x39);\\n      if (pvVar4 != (void *)0x0) {\\n        lVar7 = 0;\\n        do {\\n          if (*pcVar8 == 'i') {\\n            if (0 < (int)uVar1) {\\n              lVar6 = 0;\\n              do {\\n                *(undefined1 *)((long)pvVar4 + lVar6 + lVar7) = local_58[lVar6]; //I1\\n                lVar6 = lVar6 + 1;\\n              } while ((int)lVar6 < (int)uVar11);\\n              lVar7 = lVar7 + (ulong)uVar11;\\n            }\\n          }\\n          else {\\n            *(char *)((long)pvVar4 + lVar7) = *pcVar8; //I1\\n            lVar7 = lVar7 + 1;\\n          }\\n          pcVar8 = pcVar8 + 1;\\n        } while (pcVar8 != \\\"\\\"); //I2\\n        *(undefined1 *)((long)pvVar4 + lVar7) = 0; //I1\\n      }\\n      *(void **)((long)pvVar10 + lVar12 * 8) = pvVar4; //I1\\n      lVar12 = lVar12 + 1;\\n    } while (param_2 != lVar12);\\n  }\\n  if (local_40 != *(long *)(in_FS_OFFSET + 0x28)) {\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail();\\n  }\\n  auVar13._8_8_ = param_2; //I4\\n  auVar13._0_8_ = pvVar10; //I4\\n  return auVar13; //I4\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nstruct Result {\\n    void **ptr_array;\\n    long count;\\n};\\n\\nstruct Result FUN_00101159(char **input_strings, long num_strings)\\n{\\n    void **result_array;\\n    char buffer[24];\\n    struct Result res;\\n\\n    result_array = NULL;\\n    if ((num_strings != 0) && (result_array = malloc(num_strings * sizeof(void *)), result_array != NULL)) {\\n        for (long i = 0; i < num_strings; i++) {\\n            char *current_str = input_strings[i];\\n            int odd_count = 0;\\n            if (current_str != NULL) {\\n                while (*current_str != '\\\\0') {\\n                    unsigned char c = *current_str;\\n                    if (c < 0x3a) {\\n                        odd_count += ((0x2aa000000000000ULL >> (c & 0x3f)) & 1);\\n                    }\\n                    current_str++;\\n                }\\n            }\\n\\n            int len = snprintf(buffer, sizeof(buffer), \\\"%d\\\", odd_count);\\n            unsigned int final_len = (len > -1) ? (unsigned int)len : 0;\\n\\n            char *template = \\\"the number of odd elements in the string i of the input.\\\";\\n            long i_occurrences = 0;\\n            char *temp_ptr = template;\\n            while (*temp_ptr != '\\\\0') {\\n                if (*temp_ptr == 'i') {\\n                    i_occurrences++;\\n                }\\n                temp_ptr++;\\n            }\\n\\n            char *final_str = malloc((final_len - 1) * i_occurrences + 0x39);\\n            if (final_str != NULL) {\\n                long offset = 0;\\n                char *t_ptr = template;\\n                while (*t_ptr != '\\\\0') {\\n                    if (*t_ptr == 'i') {\\n                        if (final_len > 0) {\\n                            for (unsigned int j = 0; j < final_len; j++) {\\n                                final_str[offset++] = buffer[j];\\n                            }\\n                        }\\n                    } else {\\n                        final_str[offset++] = *t_ptr;\\n                    }\\n                    t_ptr++;\\n                }\\n                final_str[offset] = '\\\\0';\\n            }\\n            result_array[i] = final_str;\\n        }\\n    }\\n\\n    res.ptr_array = result_array;\\n    res.count = num_strings;\\n    return res;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 12096,\n    \"completion_tokens\": 1898,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101159(long param_1,long param_2)\n\n{\n  uint uVar1;\n  byte *pbVar2;\n  char *pcVar3;\n  void *pvVar4;\n  byte bVar5;\n  long lVar6;\n  long lVar7;\n  char *pcVar8;\n  int iVar9;\n  void *pvVar10;\n  uint uVar11;\n  long lVar12;\n  long in_FS_OFFSET;\n  undefined1 auVar13 [16];\n  undefined1 local_58 [24];\n  long local_40;\n  \n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\n  pvVar10 = (void *)0x0;\n  if ((param_2 != 0) && (pvVar10 = malloc(param_2 * 8), pvVar10 != (void *)0x0)) {\n    lVar12 = 0;\n    do {\n      pbVar2 = *(byte **)(param_1 + lVar12 * 8);\n      iVar9 = 0;\n      if (pbVar2 != (byte *)0x0) {\n        bVar5 = *pbVar2;\n        if (bVar5 == 0) {\n          iVar9 = 0;\n        }\n        else {\n          do {\n            pbVar2 = pbVar2 + 1;\n            if (bVar5 < 0x3a) {\n              iVar9 = iVar9 + ((uint)(0x2aa000000000000 >> (bVar5 & 0x3f)) & 1);\n            }\n            bVar5 = *pbVar2;\n          } while (bVar5 != 0);\n        }\n      }\n      uVar1 = __snprintf_chk(local_58,0x18,2,0x18,&DAT_00102000,iVar9);\n      uVar11 = 0;\n      if (-1 < (int)uVar1) {\n        uVar11 = uVar1;\n      }\n      pcVar8 = \"the number of odd elements in the string i of the input.\";\n      pcVar3 = \"the number of odd elements in the string i of the input.\";\n      lVar7 = 0;\n      do {\n        lVar7 = lVar7 + (ulong)(*pcVar3 == 'i');\n        pcVar3 = pcVar3 + 1;\n      } while (pcVar3 != \"\");\n      pvVar4 = malloc(((long)(int)uVar11 + -1) * lVar7 + 0x39);\n      if (pvVar4 != (void *)0x0) {\n        lVar7 = 0;\n        do {\n          if (*pcVar8 == 'i') {\n            if (0 < (int)uVar1) {\n              lVar6 = 0;\n              do {\n                *(undefined1 *)((long)pvVar4 + lVar6 + lVar7) = local_58[lVar6];\n                lVar6 = lVar6 + 1;\n              } while ((int)lVar6 < (int)uVar11);\n              lVar7 = lVar7 + (ulong)uVar11;\n            }\n          }\n          else {\n            *(char *)((long)pvVar4 + lVar7) = *pcVar8;\n            lVar7 = lVar7 + 1;\n          }\n          pcVar8 = pcVar8 + 1;\n        } while (pcVar8 != \"\");\n        *(undefined1 *)((long)pvVar4 + lVar7) = 0;\n      }\n      *(void **)((long)pvVar10 + lVar12 * 8) = pvVar4;\n      lVar12 = lVar12 + 1;\n    } while (param_2 != lVar12);\n  }\n  if (local_40 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  auVar13._8_8_ = param_2;\n  auVar13._0_8_ = pvVar10;\n  return auVar13;\n}\n\n",
+  "input_tokens": 12096,
+  "output_tokens": 1898,
+  "latency_s": 47.8,
+  "wall_seconds": 47.79884562996449,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 47.8,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_113_odd_count",
+  "job_id": "05c4ff9cfdd369177ad7e75e517a71b30e858985f5c11b9852d9e118626e2e00",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796078129,
+ "source_sha256": "36fbe24a010dac21f326466d444fa9448d6086f1fd64640fa1b28bbd67c959f1",
+ "output_sha256": "6c45b04965239a32c32c6ca2fb7f7a23fee01706afeee7b05166f64d8b6741e3"
+}

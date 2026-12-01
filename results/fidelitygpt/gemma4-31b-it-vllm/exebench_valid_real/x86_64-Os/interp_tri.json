@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "interp_tri",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 37.59,
+ "input_tokens": 4742,
+ "output_tokens": 1591,
+ "worker_job_id": "e967e056ec9d052859a0c81e6a03793c42f670d60b1954ec0b4d00d4a5c7db2c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000537",
+ "input_binary_sha256": "05ba8e5d86dd42e4de5d84feddc1e7c1b9561f6806fd678bff0102f0eb6dcc67",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float interpolate_bilinear(float u, float v, float *samples, int flip)\n{\n  double u_d = (double)u;\n  double v_d = (double)v;\n\n  if (u_d < DAT_00102008) {\n    u_d = 0.0;\n  }\n  else if (u_d > _DAT_00102010) {\n    u_d = DAT_00102000;\n  }\n\n  if (v_d < DAT_00102008) {\n    if (u_d == 0.0) {\n      return (float)*samples;\n    }\n    if (u_d == DAT_00102000) {\n      return (float)samples[1];\n    }\n    v_d = 0.0;\n  }\n  else if (v_d > _DAT_00102010) {\n    if (u_d == 0.0) {\n      return (float)samples[2];\n    }\n    if (u_d == DAT_00102000) {\n      return (float)samples[3];\n    }\n    v_d = DAT_00102000;\n  }\n\n  double s00 = (double)samples[0];\n  double s10 = (double)samples[1];\n  double s01 = (double)samples[2];\n  double s11 = (double)samples[3];\n\n  if (flip < 1) {\n    u_d = DAT_00102000 - u_d;\n    double temp = s00;\n    s00 = s10;\n    s10 = s11;\n    s11 = s01;\n    s01 = temp;\n  }\n\n  if (u_d < v_d) {\n    double temp_u = u_d;\n    u_d = v_d;\n    v_d = temp_u;\n    \n    double temp_s00 = s00;\n    s00 = s01;\n    s01 = temp_s00;\n    \n    double temp_s10 = s10;\n    s10 = s11;\n    s11 = temp_s10;\n  }\n\n  double lerp_low = (s10 - s00) * u_d + s00;\n  double lerp_high = (s11 - s01) * u_d + s01;\n  double result = (lerp_high - lerp_low) * (v_d / u_d) + lerp_low;\n\n  return (float)result; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nulong FUN_0010112c(float param_1,float param_2,float *param_3,int param_4)\\n\\n{\\n  double dVar1; //Distortion type 4\\n  double dVar2; //Distortion type 4\\n  double dVar3; //Distortion type 4\\n  double dVar4;\\n  double dVar5; //Distortion type 4\\n  double dVar6; //Distortion type 4\\n  double dVar7; //Distortion type 4\\n  \\n  dVar4 = (double)param_1;\\n  if (dVar4 < DAT_00102008) {\\n    dVar4 = 0.0;\\n  }\\n  else if (_DAT_00102010 < dVar4) {\\n    dVar4 = DAT_00102000;\\n  }\\n  dVar1 = (double)param_2;\\n  if (dVar1 < DAT_00102008) {\\n    if (dVar4 == 0.0) {\\n      return (ulong)(uint)*param_3;\\n    }\\n    if (dVar4 == DAT_00102000) {\\n      return (ulong)(uint)param_3[1];\\n    }\\n    dVar1 = 0.0;\\n  }\\n  else if (_DAT_00102010 < dVar1) {\\n    if (dVar4 == 0.0) {\\n      return (ulong)(uint)param_3[2];\\n    }\\n    dVar1 = DAT_00102000;\\n    if (dVar4 == DAT_00102000) {\\n      return (ulong)(uint)param_3[3];\\n    }\\n  }\\n  dVar6 = (double)param_3[1];\\n  dVar2 = (double)param_3[3];\\n  dVar5 = (double)param_3[2];\\n  dVar7 = (double)*param_3;\\n  if (param_4 < 1) {\\n    dVar4 = DAT_00102000 - dVar4;\\n    dVar6 = (double)*param_3;\\n    dVar2 = (double)param_3[2];\\n    dVar5 = (double)param_3[3];\\n    dVar7 = (double)param_3[1];\\n  }\\n  dVar3 = dVar2;\\n  if (dVar4 < dVar1) {\\n    dVar1 = DAT_00102000 - dVar1;\\n    dVar4 = DAT_00102000 - dVar4;\\n    dVar6 = dVar5;\\n    dVar3 = dVar7;\\n    dVar7 = dVar2;\\n  }\\n  dVar6 = (dVar6 - dVar7) * dVar4 + dVar7;\\n  dVar6 = (((dVar3 - dVar7) * dVar4 + dVar7) - dVar6) * (dVar1 / dVar4) + dVar6;\\n  return CONCAT44((int)((ulong)dVar6 >> 0x20),(float)dVar6); //I6\",\n  \"output\": \"Output:\\n\\nfloat interpolate_bilinear(float u, float v, float *samples, int flip)\\n{\\n  double u_d = (double)u;\\n  double v_d = (double)v;\\n\\n  if (u_d < DAT_00102008) {\\n    u_d = 0.0;\\n  }\\n  else if (u_d > _DAT_00102010) {\\n    u_d = DAT_00102000;\\n  }\\n\\n  if (v_d < DAT_00102008) {\\n    if (u_d == 0.0) {\\n      return (float)*samples;\\n    }\\n    if (u_d == DAT_00102000) {\\n      return (float)samples[1];\\n    }\\n    v_d = 0.0;\\n  }\\n  else if (v_d > _DAT_00102010) {\\n    if (u_d == 0.0) {\\n      return (float)samples[2];\\n    }\\n    if (u_d == DAT_00102000) {\\n      return (float)samples[3];\\n    }\\n    v_d = DAT_00102000;\\n  }\\n\\n  double s00 = (double)samples[0];\\n  double s10 = (double)samples[1];\\n  double s01 = (double)samples[2];\\n  double s11 = (double)samples[3];\\n\\n  if (flip < 1) {\\n    u_d = DAT_00102000 - u_d;\\n    double temp = s00;\\n    s00 = s10;\\n    s10 = s11;\\n    s11 = s01;\\n    s01 = temp;\\n  }\\n\\n  if (u_d < v_d) {\\n    double temp_u = u_d;\\n    u_d = v_d;\\n    v_d = temp_u;\\n    \\n    double temp_s00 = s00;\\n    s00 = s01;\\n    s01 = temp_s00;\\n    \\n    double temp_s10 = s10;\\n    s10 = s11;\\n    s11 = temp_s10;\\n  }\\n\\n  double lerp_low = (s10 - s00) * u_d + s00;\\n  double lerp_high = (s11 - s01) * u_d + s01;\\n  double result = (lerp_high - lerp_low) * (v_d / u_d) + lerp_low;\\n\\n  return (float)result; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 4742,\n    \"completion_tokens\": 1591,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nulong FUN_0010112c(float param_1,float param_2,float *param_3,int param_4)\n\n{\n  double dVar1;\n  double dVar2;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  \n  dVar4 = (double)param_1;\n  if (dVar4 < DAT_00102008) {\n    dVar4 = 0.0;\n  }\n  else if (_DAT_00102010 < dVar4) {\n    dVar4 = DAT_00102000;\n  }\n  dVar1 = (double)param_2;\n  if (dVar1 < DAT_00102008) {\n    if (dVar4 == 0.0) {\n      return (ulong)(uint)*param_3;\n    }\n    if (dVar4 == DAT_00102000) {\n      return (ulong)(uint)param_3[1];\n    }\n    dVar1 = 0.0;\n  }\n  else if (_DAT_00102010 < dVar1) {\n    if (dVar4 == 0.0) {\n      return (ulong)(uint)param_3[2];\n    }\n    dVar1 = DAT_00102000;\n    if (dVar4 == DAT_00102000) {\n      return (ulong)(uint)param_3[3];\n    }\n  }\n  dVar6 = (double)param_3[1];\n  dVar2 = (double)param_3[3];\n  dVar5 = (double)param_3[2];\n  dVar7 = (double)*param_3;\n  if (param_4 < 1) {\n    dVar4 = DAT_00102000 - dVar4;\n    dVar6 = (double)*param_3;\n    dVar2 = (double)param_3[2];\n    dVar5 = (double)param_3[3];\n    dVar7 = (double)param_3[1];\n  }\n  dVar3 = dVar2;\n  if (dVar4 < dVar1) {\n    dVar1 = DAT_00102000 - dVar1;\n    dVar4 = DAT_00102000 - dVar4;\n    dVar6 = dVar5;\n    dVar3 = dVar7;\n    dVar7 = dVar2;\n  }\n  dVar6 = (dVar6 - dVar7) * dVar4 + dVar7;\n  dVar6 = (((dVar3 - dVar7) * dVar4 + dVar7) - dVar6) * (dVar1 / dVar4) + dVar6;\n  return CONCAT44((int)((ulong)dVar6 >> 0x20),(float)dVar6);\n}\n\n",
+  "input_tokens": 4742,
+  "output_tokens": 1591,
+  "latency_s": 37.59,
+  "wall_seconds": 37.586247292001644,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 37.59,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000537",
+  "job_id": "e967e056ec9d052859a0c81e6a03793c42f670d60b1954ec0b4d00d4a5c7db2c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795625312,
+ "source_sha256": "428973ae283ff2e67fd1c35930cbb3fe74425c532802e59e9dda0b83f167466f",
+ "output_sha256": "846a90cb5de5d51ec041063f3a096d51bfd9d8a91995e3fc9c34de15b13ab20b"
+}

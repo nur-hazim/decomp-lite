@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "flocate",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.36,
+ "input_tokens": 2234,
+ "output_tokens": 874,
+ "worker_job_id": "15d9b7497deb547e14157e0647ee67a71876b2135ca9b57e8172ef2b56561e35",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001389",
+ "input_binary_sha256": "2752c6fd530d4619ce64b47adac7641efe22aed35178b40d00251ec92d914219",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int binary_search(float target, float *array, int size)\n{\n  float mid_val;\n  bool is_ascending;\n  int mid;\n  int low;\n  int high;\n  \n  if (size == 1) {\n    is_ascending = true;\n    high = 2;\n  }\n  else {\n    high = size + 1;\n    is_ascending = array[0] < array[1];\n    if (high < 2) {\n      low = 0;\n      goto END; //fixed I3\n    }\n  }\n  low = 0;\n  while (high - low > 1) { //fixed I3\n    mid = (high + low) >> 1;\n    mid_val = array[mid - 1]; //fixed I1\n    if (mid_val <= target) {\n      if (is_ascending || mid_val < target) {\n        high = mid; //fixed I3\n      } else {\n        low = mid; //fixed I3\n        if (high - mid < 2) break; //fixed I3\n      }\n    } else {\n      if (is_ascending || mid_val == target) {\n        low = mid; //fixed I3\n      } else {\n        high = mid; //fixed I3\n      }\n    }\n  }\nEND:\n  if (target == array[0]) {\n    return 0;\n  }\n  if (target == array[size - 1]) { //fixed I1\n    return size - 2;\n  }\n  return low - 1;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_00101160(float param_1,float *param_2,int param_3)\\n\\n{\\n  float fVar1;\\n  bool bVar2;\\n  int iVar3;\\n  int iVar4;\\n  int iVar5;\\n  \\n  if (param_3 == 1) {\\n    bVar2 = true;\\n    iVar5 = 2;\\n  }\\n  else {\\n    iVar5 = param_3 + 1;\\n    bVar2 = *param_2 < param_2[1];\\n    if (iVar5 < 2) {\\n      iVar4 = 0;\\n      goto LAB_001011cb; //I3\\n    }\\n  }\\n  iVar4 = 0;\\n  do {\\n    while( true ) { //I3\\n      iVar3 = iVar5 + iVar4 >> 1;\\n      fVar1 = param_2[(long)iVar3 + -1]; //I1\\n      if (fVar1 <= param_1) break;\\n      if ((bVar2) || (fVar1 < param_1)) goto LAB_001011ea; //I3\\nLAB_001011c0:\\n      iVar4 = iVar3;\\n      if (iVar5 - iVar3 < 2) goto LAB_001011cb; //I3\\n    }\\n    if ((bVar2) || (fVar1 == param_1)) goto LAB_001011c0; //I3\\nLAB_001011ea:\\n    iVar5 = iVar3;\\n  } while (1 < iVar3 - iVar4);\\nLAB_001011cb:\\n  if (param_1 == *param_2) {\\n    return 0;\\n  }\\n  if (param_1 == param_2[(long)param_3 + -1]) { //I1\\n    return param_3 + -2;\\n  }\\n  return iVar4 + -1;\\n}\",\n  \"output\": \"Output:\\nint binary_search(float target, float *array, int size)\\n{\\n  float mid_val;\\n  bool is_ascending;\\n  int mid;\\n  int low;\\n  int high;\\n  \\n  if (size == 1) {\\n    is_ascending = true;\\n    high = 2;\\n  }\\n  else {\\n    high = size + 1;\\n    is_ascending = array[0] < array[1];\\n    if (high < 2) {\\n      low = 0;\\n      goto END; //fixed I3\\n    }\\n  }\\n  low = 0;\\n  while (high - low > 1) { //fixed I3\\n    mid = (high + low) >> 1;\\n    mid_val = array[mid - 1]; //fixed I1\\n    if (mid_val <= target) {\\n      if (is_ascending || mid_val < target) {\\n        high = mid; //fixed I3\\n      } else {\\n        low = mid; //fixed I3\\n        if (high - mid < 2) break; //fixed I3\\n      }\\n    } else {\\n      if (is_ascending || mid_val == target) {\\n        low = mid; //fixed I3\\n      } else {\\n        high = mid; //fixed I3\\n      }\\n    }\\n  }\\nEND:\\n  if (target == array[0]) {\\n    return 0;\\n  }\\n  if (target == array[size - 1]) { //fixed I1\\n    return size - 2;\\n  }\\n  return low - 1;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2234,\n    \"completion_tokens\": 874,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_00101160(float param_1,float *param_2,int param_3)\n\n{\n  float fVar1;\n  bool bVar2;\n  int iVar3;\n  int iVar4;\n  int iVar5;\n  \n  if (param_3 == 1) {\n    bVar2 = true;\n    iVar5 = 2;\n  }\n  else {\n    iVar5 = param_3 + 1;\n    bVar2 = *param_2 < param_2[1];\n    if (iVar5 < 2) {\n      iVar4 = 0;\n      goto LAB_001011cb;\n    }\n  }\n  iVar4 = 0;\n  do {\n    while( true ) {\n      iVar3 = iVar5 + iVar4 >> 1;\n      fVar1 = param_2[(long)iVar3 + -1];\n      if (fVar1 <= param_1) break;\n      if ((bVar2) || (fVar1 < param_1)) goto LAB_001011ea;\nLAB_001011c0:\n      iVar4 = iVar3;\n      if (iVar5 - iVar3 < 2) goto LAB_001011cb;\n    }\n    if ((bVar2) || (fVar1 == param_1)) goto LAB_001011c0;\nLAB_001011ea:\n    iVar5 = iVar3;\n  } while (1 < iVar3 - iVar4);\nLAB_001011cb:\n  if (param_1 == *param_2) {\n    return 0;\n  }\n  if (param_1 == param_2[(long)param_3 + -1]) {\n    return param_3 + -2;\n  }\n  return iVar4 + -1;\n}\n\n",
+  "input_tokens": 2234,
+  "output_tokens": 874,
+  "latency_s": 21.36,
+  "wall_seconds": 21.36385420197621,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.36,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001389",
+  "job_id": "15d9b7497deb547e14157e0647ee67a71876b2135ca9b57e8172ef2b56561e35",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795569546,
+ "source_sha256": "fa09717e87aa2834d1baf3150f19d8ea42b574d15ac8307fcede5e2a1ebccd35",
+ "output_sha256": "41de12cb81f9905c66c3d361d8576f81419e118527560799b79b2c67e1b4e448"
+}

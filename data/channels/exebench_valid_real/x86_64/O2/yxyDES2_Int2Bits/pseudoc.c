@@ -1,0 +1,14 @@
+
+void FUN_00101100(int param_1,long param_2)
+
+{
+  long lVar1;
+  
+  lVar1 = 0;
+  do {
+    *(byte *)(param_2 + lVar1) = (byte)((uint)(param_1 << ((byte)lVar1 & 0x1f)) >> 3) & 1;
+    lVar1 = lVar1 + 1;
+  } while (lVar1 != 4);
+  return;
+}
+

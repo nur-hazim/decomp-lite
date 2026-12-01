@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sprint_number_nonlocalized",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 42.68,
+ "input_tokens": 8889,
+ "output_tokens": 1649,
+ "worker_job_id": "e04b74c2cee296d22f32a11edf583758e73f079044831b0e7a69c3eb4b6f114a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000223",
+ "input_binary_sha256": "4986f0e1efe0c892f932e6d44e48050f56ae6208f8bb6c177a4e5f8ee19e0689",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int double_to_string(double value, char *buffer)\n{\n  int integer_part;\n  int digit;\n  int index;\n  int divisor;\n  bool has_started;\n  int fractional_part;\n\n  integer_part = (int)value;\n  index = 0;\n  if (value < 0.0) {\n    buffer[index] = '-'; //fixed\n    if (integer_part > 0) {\n      integer_part = -integer_part;\n    } else {\n      integer_part = -integer_part;\n    }\n    index = 1;\n  }\n\n  divisor = 1000000000;\n  has_started = false; //fixed\n  for (int i = 10; i > 0; i--) { //fixed\n    digit = integer_part / divisor;\n    integer_part = integer_part % divisor;\n    if (has_started || digit != 0) { //fixed\n      buffer[index] = (char)digit + '0';\n      index = index + 1;\n      has_started = true; //fixed\n    }\n    divisor = divisor / 10;\n  }\n\n  if (!has_started) { //fixed\n    buffer[index] = '0'; //fixed\n    index = index + 1;\n  }\n\n  fractional_part = (int)((value - (double)integer_part) * 1000000000.0); //fixed\n  if (fractional_part < 0) {\n    fractional_part = -fractional_part;\n  } else if (fractional_part == 0) {\n    buffer[index] = '\\0';\n    return index;\n  }\n\n  buffer[index] = '.'; //fixed\n  index = index + 1;\n  divisor = 100000000; //fixed\n  for (int i = 0; i < 9; i++) { //fixed\n    digit = fractional_part / divisor;\n    fractional_part = fractional_part % divisor;\n    buffer[index] = (char)digit + '0'; //fixed\n    divisor = divisor / 10; //fixed\n    index = index + 1; //fixed\n  }\n\n  buffer[index] = '\\0';\n  int end_pos = index - 1;\n  while (end_pos > 0 && buffer[end_pos] == '0') { //fixed\n    buffer[end_pos] = '\\0'; //fixed\n    end_pos = end_pos - 1; //fixed\n  }\n\n  return end_pos + 1;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nint FUN_001010f9(double param_1,undefined1 *param_2)\\n\\n{\\n  bool bVar1; //I4\\n  int iVar2;\\n  int iVar3;\\n  int iVar4;\\n  char *pcVar5; //I4\\n  int iVar6;\\n  int iVar7;\\n  bool bVar8; //I4\\n  double dVar9; //I4\\n  \\n  iVar4 = (int)param_1;\\n  dVar9 = (double)iVar4; //I4\\n  iVar6 = 0;\\n  if (param_1 < 0.0) {\\n    *param_2 = 0x2d; //I2\\n    if (-1 < -iVar4) {\\n      iVar4 = -iVar4;\\n    }\\n    iVar6 = 1;\\n  }\\n  iVar7 = 10;\\n  iVar3 = 1000000000;\\n  bVar8 = false; //I4\\n  do {\\n    bVar1 = bVar8; //I4\\n    iVar2 = iVar4 / iVar3;\\n    iVar4 = iVar4 % iVar3;\\n    bVar8 = bVar1 || iVar2 != 0; //I4\\n    if (bVar8) { //I4\\n      param_2[iVar6] = (char)iVar2 + '0';\\n      iVar6 = iVar6 + 1;\\n    }\\n    iVar3 = iVar3 / 10;\\n    iVar7 = iVar7 + -1;\\n  } while (iVar7 != 0);\\n  if (!bVar1 && iVar2 == 0) { //I4\\n    param_2[iVar6] = 0x30; //I2\\n    iVar6 = iVar6 + 1;\\n  }\\n  iVar4 = (int)((param_1 - dVar9) * _DAT_00102000); //I6\\n  if (iVar4 < 0) {\\n    iVar4 = -iVar4;\\n  }\\n  else if (iVar4 == 0) {\\n    param_2[iVar6] = 0;\\n    return iVar6;\\n  }\\n  param_2[iVar6] = 0x2e; //I2\\n  pcVar5 = param_2 + (iVar6 + 1); //I1\\n  iVar3 = 100000000; //I4\\n  do {\\n    iVar7 = iVar4 / iVar3; //I4\\n    iVar4 = iVar4 % iVar3;\\n    *pcVar5 = (char)iVar7 + '0'; //I1\\n    iVar3 = iVar3 / 10; //I4\\n    pcVar5 = pcVar5 + 1; //I1\\n  } while (param_2 + (long)iVar6 + 10 != pcVar5); //I1\\n  iVar4 = iVar6 + 9;\\n  param_2[iVar6 + 10] = 0;\\n  if (0 < iVar4) {\\n    pcVar5 = param_2 + iVar4; //I1\\n    do {\\n      if (*pcVar5 != '0') { //I1\\n        return iVar4 + 1;\\n      }\\n      *pcVar5 = '\\\\0'; //I1\\n      pcVar5 = pcVar5 + -1; //I1\\n      iVar4 = iVar4 + -1;\\n    } while (iVar4 != 0);\\n    iVar4 = 0;\\n  }\\n  return iVar4;\\n}\",\n  \"output\": \"Output:\\n\\nint double_to_string(double value, char *buffer)\\n{\\n  int integer_part;\\n  int digit;\\n  int index;\\n  int divisor;\\n  bool has_started;\\n  int fractional_part;\\n\\n  integer_part = (int)value;\\n  index = 0;\\n  if (value < 0.0) {\\n    buffer[index] = '-'; //fixed\\n    if (integer_part > 0) {\\n      integer_part = -integer_part;\\n    } else {\\n      integer_part = -integer_part;\\n    }\\n    index = 1;\\n  }\\n\\n  divisor = 1000000000;\\n  has_started = false; //fixed\\n  for (int i = 10; i > 0; i--) { //fixed\\n    digit = integer_part / divisor;\\n    integer_part = integer_part % divisor;\\n    if (has_started || digit != 0) { //fixed\\n      buffer[index] = (char)digit + '0';\\n      index = index + 1;\\n      has_started = true; //fixed\\n    }\\n    divisor = divisor / 10;\\n  }\\n\\n  if (!has_started) { //fixed\\n    buffer[index] = '0'; //fixed\\n    index = index + 1;\\n  }\\n\\n  fractional_part = (int)((value - (double)integer_part) * 1000000000.0); //fixed\\n  if (fractional_part < 0) {\\n    fractional_part = -fractional_part;\\n  } else if (fractional_part == 0) {\\n    buffer[index] = '\\\\0';\\n    return index;\\n  }\\n\\n  buffer[index] = '.'; //fixed\\n  index = index + 1;\\n  divisor = 100000000; //fixed\\n  for (int i = 0; i < 9; i++) { //fixed\\n    digit = fractional_part / divisor;\\n    fractional_part = fractional_part % divisor;\\n    buffer[index] = (char)digit + '0'; //fixed\\n    divisor = divisor / 10; //fixed\\n    index = index + 1; //fixed\\n  }\\n\\n  buffer[index] = '\\\\0';\\n  int end_pos = index - 1;\\n  while (end_pos > 0 && buffer[end_pos] == '0') { //fixed\\n    buffer[end_pos] = '\\\\0'; //fixed\\n    end_pos = end_pos - 1; //fixed\\n  }\\n\\n  return end_pos + 1;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 8889,\n    \"completion_tokens\": 1649,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nint FUN_001010f9(double param_1,undefined1 *param_2)\n\n{\n  bool bVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  char *pcVar5;\n  int iVar6;\n  int iVar7;\n  bool bVar8;\n  double dVar9;\n  \n  iVar4 = (int)param_1;\n  dVar9 = (double)iVar4;\n  iVar6 = 0;\n  if (param_1 < 0.0) {\n    *param_2 = 0x2d;\n    if (-1 < -iVar4) {\n      iVar4 = -iVar4;\n    }\n    iVar6 = 1;\n  }\n  iVar7 = 10;\n  iVar3 = 1000000000;\n  bVar8 = false;\n  do {\n    bVar1 = bVar8;\n    iVar2 = iVar4 / iVar3;\n    iVar4 = iVar4 % iVar3;\n    bVar8 = bVar1 || iVar2 != 0;\n    if (bVar8) {\n      param_2[iVar6] = (char)iVar2 + '0';\n      iVar6 = iVar6 + 1;\n    }\n    iVar3 = iVar3 / 10;\n    iVar7 = iVar7 + -1;\n  } while (iVar7 != 0);\n  if (!bVar1 && iVar2 == 0) {\n    param_2[iVar6] = 0x30;\n    iVar6 = iVar6 + 1;\n  }\n  iVar4 = (int)((param_1 - dVar9) * _DAT_00102000);\n  if (iVar4 < 0) {\n    iVar4 = -iVar4;\n  }\n  else if (iVar4 == 0) {\n    param_2[iVar6] = 0;\n    return iVar6;\n  }\n  param_2[iVar6] = 0x2e;\n  pcVar5 = param_2 + (iVar6 + 1);\n  iVar3 = 100000000;\n  do {\n    iVar7 = iVar4 / iVar3;\n    iVar4 = iVar4 % iVar3;\n    *pcVar5 = (char)iVar7 + '0';\n    iVar3 = iVar3 / 10;\n    pcVar5 = pcVar5 + 1;\n  } while (param_2 + (long)iVar6 + 10 != pcVar5);\n  iVar4 = iVar6 + 9;\n  param_2[iVar6 + 10] = 0;\n  if (0 < iVar4) {\n    pcVar5 = param_2 + iVar4;\n    do {\n      if (*pcVar5 != '0') {\n        return iVar4 + 1;\n      }\n      *pcVar5 = '\\0';\n      pcVar5 = pcVar5 + -1;\n      iVar4 = iVar4 + -1;\n    } while (iVar4 != 0);\n    iVar4 = 0;\n  }\n  return iVar4;\n}\n\n",
+  "input_tokens": 8889,
+  "output_tokens": 1649,
+  "latency_s": 42.68,
+  "wall_seconds": 42.68444282500059,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 42.68,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000223",
+  "job_id": "e04b74c2cee296d22f32a11edf583758e73f079044831b0e7a69c3eb4b6f114a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795615190,
+ "source_sha256": "ae041d43ea485c6bba1a74dfa25dc235bfbf2a75cef32189966cccdc52322830",
+ "output_sha256": "97af482b9fc975d4d9c2093b6791040f279a951a55ea60fbd9bb1da6f3cf91b9"
+}

@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "RGBtoHSV",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.28,
+ "input_tokens": 1108,
+ "output_tokens": 483,
+ "worker_job_id": "ec57584e67845f75a917783fd4ce6b0c6a02fbdfc204a307a1e6b48820eb5166",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001284",
+ "input_binary_sha256": "0a16a0dc69e8f2f67591e4ea893011d7e35f31cde90dcd10e8449fbf0ca68671",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nvp_get_scale(float x, float y, float z, float *sx, float *sy, float *sz)\n\n\n\n{\n   float s;\n\n\n\n   if (y > z) {\n      if (x > y) {\n  *sz = y;\n  if (y == 0.0) {\n     *sx = *sy = 1.0;\n     return;\n  }\n  s = (x - y) / y;\n  *sx = s;\n  *sy = s;\n      } else {\n  *sz = x;\n  if (x == 0.0) {\n     *sx = *sy = 1.0;\n     return;\n  }\n  s = (y - x) / x;\n  *sx = s;\n  *sy = s;\n      }\n   } else {\n      if (z > x) {\n  *sz = x;\n  if (x == 0.0) {\n     *sx = *sy = 1.0;\n     return;\n  }\n  s = (z - x) / x;\n  *sx = s;\n  *sy = s;\n      } else {\n  *sz = z;\n  if (z == 0.0) {\n     *sx = *sy = 1.0;\n     return;\n  }\n  s = (y - z) / z;\n  *sx = s;\n  *sy = s;\n      }\n   }\n\n\n\n   s = (y - z) / (*sz - z);\n   *sx = s * *sx + 1.0;\n   if (*sx < 0.0)\n      *sx += 1.0;\n\n\n\n   if (*sz == y)\n      *sy = *sx + (x - y) / (*sz - y);\n   else if (*sz == z)\n      *sy = *sx + (y - z) / (*sz - z);\n}\n",
+  "raw_text": "void\nvp_get_scale(float x, float y, float z, float *sx, float *sy, float *sz)\n\n\n\n{\n   float s;\n\n\n\n   if (y > z) {\n      if (x > y) {\n  *sz = y;\n  if (y == 0.0) {\n     *sx = *sy = 1.0;\n     return;\n  }\n  s = (x - y) / y;\n  *sx = s;\n  *sy = s;\n      } else {\n  *sz = x;\n  if (x == 0.0) {\n     *sx = *sy = 1.0;\n     return;\n  }\n  s = (y - x) / x;\n  *sx = s;\n  *sy = s;\n      }\n   } else {\n      if (z > x) {\n  *sz = x;\n  if (x == 0.0) {\n     *sx = *sy = 1.0;\n     return;\n  }\n  s = (z - x) / x;\n  *sx = s;\n  *sy = s;\n      } else {\n  *sz = z;\n  if (z == 0.0) {\n     *sx = *sy = 1.0;\n     return;\n  }\n  s = (y - z) / z;\n  *sx = s;\n  *sy = s;\n      }\n   }\n\n\n\n   s = (y - z) / (*sz - z);\n   *sx = s * *sx + 1.0;\n   if (*sx < 0.0)\n      *sx += 1.0;\n\n\n\n   if (*sz == y)\n      *sy = *sx + (x - y) / (*sz - y);\n   else if (*sz == z)\n      *sy = *sx + (y - z) / (*sz - z);\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\ncomiss %xmm1,%xmm2\njbe    11d0\ncomiss %xmm0,%xmm1\nja     1170\nmovaps %xmm1,%xmm4\nmovaps %xmm2,%xmm3\ncomiss %xmm3,%xmm0\njbe    117b\npxor   %xmm3,%xmm3\nmovss  %xmm0,(%rdx)\nucomiss %xmm3,%xmm0\njp     1130\nje     1200\nmovaps %xmm0,%xmm5\nsubss  %xmm4,%xmm5\nmovaps %xmm5,%xmm3\ndivss  %xmm0,%xmm3\nmovss  %xmm3,(%rsi)\nsubss  %xmm2,%xmm1\nmovaps %xmm1,%xmm0\ndivss  %xmm5,%xmm0\nmulss  0xeb7(%rip),%xmm0\npxor   %xmm1,%xmm1\ncomiss %xmm0,%xmm1\njbe    1166\naddss  0xeaa(%rip),%xmm0\nmovss  %xmm0,(%rdi)\nret\nnopl   0x0(%rax,%rax,1)\nmovaps %xmm2,%xmm3\nmovaps %xmm0,%xmm4\ncomiss %xmm3,%xmm0\nja     111d\npxor   %xmm5,%xmm5\nmovss  %xmm3,(%rdx)\nucomiss %xmm5,%xmm3\njp     118a\nje     1200\nmovaps %xmm3,%xmm5\nucomiss %xmm0,%xmm3\nsubss  %xmm4,%xmm5\nmovaps %xmm5,%xmm4\ndivss  %xmm3,%xmm4\nmovss  %xmm4,(%rsi)\njp     11a3\nje     1142\nucomiss %xmm3,%xmm1\njp     1250\njne    1250\nsubss  %xmm0,%xmm2\nmovss  0xe46(%rip),%xmm0\ndivss  %xmm5,%xmm2\naddss  %xmm2,%xmm0\njmp    114d\nnopl   0x0(%rax,%rax,1)\ncomiss %xmm0,%xmm2\nja     1218\nmovaps %xmm2,%xmm5\nmovaps %xmm2,%xmm4\ncmpltss %xmm1,%xmm5\nmovaps %xmm5,%xmm3\nandps  %xmm5,%xmm4\nandps  %xmm1,%xmm5\nandnps %xmm2,%xmm3\norps   %xmm3,%xmm4\norps   %xmm5,%xmm3\njmp    1118\nnopw   0x0(%rax,%rax,1)\nmovss  0xdf8(%rip),%xmm0\nmovl   $0x0,(%rsi)\nmovss  %xmm0,(%rdi)\nret\nnopl   0x0(%rax,%rax,1)\ncomiss %xmm2,%xmm1\nmovaps %xmm0,%xmm4\nmovaps %xmm1,%xmm3\nja     1118\npxor   %xmm3,%xmm3\nmovss  %xmm2,(%rdx)\nucomiss %xmm3,%xmm2\njp     1236\nje     1200\nmovaps %xmm2,%xmm5\nsubss  %xmm0,%xmm5\nmovaps %xmm5,%xmm3\ndivss  %xmm2,%xmm3\nmovss  %xmm3,(%rsi)\nmovaps %xmm2,%xmm3\njmp    11a3\nsubss  %xmm1,%xmm0\ndivss  %xmm5,%xmm0\naddss  0xda8(%rip),%xmm0\njmp    114d\n# What is the source code?\n",
+  "input_tokens": 1108,
+  "output_tokens": 483,
+  "latency_s": 4.28,
+  "wall_seconds": 4.276082313997904,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex001284",
+  "job_id": "ec57584e67845f75a917783fd4ce6b0c6a02fbdfc204a307a1e6b48820eb5166",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795647759,
+ "source_sha256": "ae29872d6b01cffa78395dabd0d2ec18a799eb66b4578086113896e26ef00153",
+ "output_sha256": "c2ca80c846ec5ede60e0b258fbdbe31d51546cdd55bbf8c8e190aafe968e99ee"
+}

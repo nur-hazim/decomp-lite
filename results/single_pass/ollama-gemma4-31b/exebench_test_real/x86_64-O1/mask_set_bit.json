@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mask_set_bit",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000112e <sub_112e>:\n    112e:\tf3 0f 1e fa          \tendbr64\n    1132:\t48 89 f1             \tmov    %rsi,%rcx\n    1135:\t85 d2                \ttest   %edx,%edx\n    1137:\t74 0f                \tje     1148\n    1139:\tb8 01 00 00 00       \tmov    $0x1,%eax\n    113e:\t48 d3 e0             \tshl    %cl,%rax\n    1141:\t48 0b 07             \tor     (%rdi),%rax\n    1144:\t48 89 07             \tmov    %rax,(%rdi)\n    1147:\tc3                   \tret\n    1148:\t48 c7 c0 fe ff ff ff \tmov    $0xfffffffffffffffe,%rax\n    114f:\t48 d3 c0             \trol    %cl,%rax\n    1152:\t48 23 07             \tand    (%rdi),%rax\n    1155:\teb ed                \tjmp    1144\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stdint.h>\n\nvoid set_bit(uint64_t *value, int shift, int state) {\n    if (state) {\n        *value |= (1ULL << shift);\n    } else {\n        uint64_t mask = 0xFFFFFFFFFFFFFFFEULL;\n        // The assembly uses rol %cl, %rax on -2 to create a mask with only the bit at 'shift' cleared.\n        // This is logically equivalent to ~(1ULL << shift).\n        uint64_t rotated_mask = (mask << shift) | (mask >> (64 - shift));\n        *value &= rotated_mask;\n    }\n}",
+   "latency_s": 31.35,
+   "input_tokens": 643,
+   "output_tokens": 1483,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 31.35,
+ "input_tokens": 643,
+ "output_tokens": 1483,
+ "finished_at": 1794868543
+}

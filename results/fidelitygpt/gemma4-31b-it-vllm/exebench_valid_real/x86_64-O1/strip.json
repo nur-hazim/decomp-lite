@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "strip",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.72,
+ "input_tokens": 8920,
+ "output_tokens": 1383,
+ "worker_job_id": "453e72e921ba08a224de33372e77599a1de765dad8e2f27b7a08feed0bd379d7",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000857",
+ "input_binary_sha256": "06084df7ec5b154884e11dd90cbaa50be2f32b30e6f6429f6a8acdc8810b9388",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void remove_duplicate_chars(char *str)\n{\n  char *current_ptr;\n  char *read_ptr;\n  char target_char;\n  int write_index;\n\n  if (str == (char *)0x0) {\n    return;\n  }\n\n  read_ptr = str + 1;\n  target_char = str[1];\n\n  if (target_char == '\\0') {\n    return;\n  }\n\n  do {\n    current_ptr = str;\n    do {\n      if (*current_ptr == target_char) {\n        *read_ptr = -1; // Mark for deletion\n        break;\n      }\n      current_ptr = current_ptr + 1;\n    } while (current_ptr != read_ptr);\n    \n    read_ptr = read_ptr + 1;\n    target_char = *read_ptr;\n  } while (target_char != '\\0'); //fixed\n\n  target_char = str[1];\n  if (target_char != '\\0') {\n    write_index = 1;\n    while (str[write_index] != -1) {\n      write_index = write_index + 1;\n      if (str[write_index] == '\\0') {\n        return;\n      }\n    }\n\n    int read_index = write_index;\n    while (str[read_index] == -1) {\n      read_index = read_index + 1;\n    }\n\n    if (read_index != 0) {\n      while (str[read_index] != '\\0') {\n        if (str[read_index] != -1) {\n          str[write_index] = str[read_index];\n          write_index = write_index + 1;\n        }\n        read_index = read_index + 1;\n      }\n      str[write_index] = '\\0';\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(char *param_1)\\n\\n{\\n  ulong uVar1; //Distortion type 4\\n  ulong uVar2; //Distortion type 4\\n  int iVar3; //Distortion type 4\\n  int iVar4; //Distortion type 4\\n  char *pcVar5;\\n  ulong uVar6; //Distortion type 4\\n  char cVar7;\\n  char *pcVar8;\\n  ulong uVar9; //Distortion type 4\\n  \\n  if (param_1 != (char *)0x0) {\\n    pcVar8 = param_1 + 1;\\n    cVar7 = param_1[1];\\n    iVar3 = (int)pcVar8; //Distortion type 4\\n    if (cVar7 == '\\\\0') {\\n      return;\\n    }\\n    do {\\n      pcVar5 = param_1;\\n      if (0 < (1 - iVar3) + (int)pcVar8) { //Distortion type 3\\n        do {\\n          if (*pcVar5 == cVar7) {\\n            *pcVar8 = -1;\\n            break;\\n          }\\n          pcVar5 = pcVar5 + 1;\\n        } while (pcVar8 != pcVar5);\\n      }\\n      pcVar8 = pcVar8 + 1;\\n      cVar7 = *pcVar8;\\n    } while (cVar7 != '\\\\0');\\n    cVar7 = param_1[1];\\n    if (cVar7 != '\\\\0') {\\n      uVar6 = 1;\\n      while (cVar7 != -1) {\\n        uVar6 = uVar6 + 1;\\n        cVar7 = param_1[uVar6]; //Distortion type 1\\n        if (cVar7 == '\\\\0') {\\n          return;\\n        }\\n      }\\n      iVar3 = (int)uVar6; //Distortion type 4\\n      uVar9 = uVar6 & 0xffffffff; //Distortion type 4\\n      cVar7 = param_1[iVar3]; //Distortion type 1\\n      uVar2 = (long)(iVar3 + 1); //Distortion type 4\\n      while (uVar1 = uVar2, cVar7 == -1) { //Distortion type 4\\n  uVar2 = uVar1 + 1; //I4\\n  uVar6 = uVar1; //I4\\n  cVar7 = param_1[uVar1];\\n}\\nif (iVar3 != 0) {\\n  iVar4 = (int)uVar6; //I4\\n  pcVar8 = param_1 + iVar4; //I1\\n  cVar7 = *pcVar8;\\n  while (cVar7 != '\\\\0') {\\n    iVar4 = iVar4 + 1;\\n    if (cVar7 != -1) {\\n      param_1[(int)uVar9] = cVar7;\\n      *pcVar8 = -1;\\n      uVar9 = (ulong)((int)uVar9 + 1); //I4\\n    }\\n    iVar3 = (int)uVar9; //I4\\n    pcVar8 = param_1 + iVar4; //I1\\n    cVar7 = *pcVar8;\\n  }\\n  param_1[iVar3] = '\\\\0';\\n}\\n}\\n}\\nreturn;\",\n  \"output\": \"Output:\\n\\nvoid remove_duplicate_chars(char *str)\\n{\\n  char *current_ptr;\\n  char *read_ptr;\\n  char target_char;\\n  int write_index;\\n\\n  if (str == (char *)0x0) {\\n    return;\\n  }\\n\\n  read_ptr = str + 1;\\n  target_char = str[1];\\n\\n  if (target_char == '\\\\0') {\\n    return;\\n  }\\n\\n  do {\\n    current_ptr = str;\\n    do {\\n      if (*current_ptr == target_char) {\\n        *read_ptr = -1; // Mark for deletion\\n        break;\\n      }\\n      current_ptr = current_ptr + 1;\\n    } while (current_ptr != read_ptr);\\n    \\n    read_ptr = read_ptr + 1;\\n    target_char = *read_ptr;\\n  } while (target_char != '\\\\0'); //fixed\\n\\n  target_char = str[1];\\n  if (target_char != '\\\\0') {\\n    write_index = 1;\\n    while (str[write_index] != -1) {\\n      write_index = write_index + 1;\\n      if (str[write_index] == '\\\\0') {\\n        return;\\n      }\\n    }\\n\\n    int read_index = write_index;\\n    while (str[read_index] == -1) {\\n      read_index = read_index + 1;\\n    }\\n\\n    if (read_index != 0) {\\n      while (str[read_index] != '\\\\0') {\\n        if (str[read_index] != -1) {\\n          str[write_index] = str[read_index];\\n          write_index = write_index + 1;\\n        }\\n        read_index = read_index + 1;\\n      }\\n      str[write_index] = '\\\\0';\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 8920,\n    \"completion_tokens\": 1383,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(char *param_1)\n\n{\n  ulong uVar1;\n  ulong uVar2;\n  int iVar3;\n  int iVar4;\n  char *pcVar5;\n  ulong uVar6;\n  char cVar7;\n  char *pcVar8;\n  ulong uVar9;\n  \n  if (param_1 != (char *)0x0) {\n    pcVar8 = param_1 + 1;\n    cVar7 = param_1[1];\n    iVar3 = (int)pcVar8;\n    if (cVar7 == '\\0') {\n      return;\n    }\n    do {\n      pcVar5 = param_1;\n      if (0 < (1 - iVar3) + (int)pcVar8) {\n        do {\n          if (*pcVar5 == cVar7) {\n            *pcVar8 = -1;\n            break;\n          }\n          pcVar5 = pcVar5 + 1;\n        } while (pcVar8 != pcVar5);\n      }\n      pcVar8 = pcVar8 + 1;\n      cVar7 = *pcVar8;\n    } while (cVar7 != '\\0');\n    cVar7 = param_1[1];\n    if (cVar7 != '\\0') {\n      uVar6 = 1;\n      while (cVar7 != -1) {\n        uVar6 = uVar6 + 1;\n        cVar7 = param_1[uVar6];\n        if (cVar7 == '\\0') {\n          return;\n        }\n      }\n      iVar3 = (int)uVar6;\n      uVar9 = uVar6 & 0xffffffff;\n      cVar7 = param_1[iVar3];\n      uVar2 = (long)(iVar3 + 1);\n      while (uVar1 = uVar2, cVar7 == -1) {\n        uVar2 = uVar1 + 1;\n        uVar6 = uVar1;\n        cVar7 = param_1[uVar1];\n      }\n      if (iVar3 != 0) {\n        iVar4 = (int)uVar6;\n        pcVar8 = param_1 + iVar4;\n        cVar7 = *pcVar8;\n        while (cVar7 != '\\0') {\n          iVar4 = iVar4 + 1;\n          if (cVar7 != -1) {\n            param_1[(int)uVar9] = cVar7;\n            *pcVar8 = -1;\n            uVar9 = (ulong)((int)uVar9 + 1);\n          }\n          iVar3 = (int)uVar9;\n          pcVar8 = param_1 + iVar4;\n          cVar7 = *pcVar8;\n        }\n        param_1[iVar3] = '\\0';\n      }\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 8920,
+  "output_tokens": 1383,
+  "latency_s": 34.72,
+  "wall_seconds": 34.72432856600062,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.72,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000857",
+  "job_id": "453e72e921ba08a224de33372e77599a1de765dad8e2f27b7a08feed0bd379d7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630424,
+ "source_sha256": "02d4247216b5fd91bb111435e3d2a18244c768a763e0b7deb98cac6ef592df41",
+ "output_sha256": "1e6013eeaecb6bbb2679d29dbfca465e76aeb8bd1b62457f31f5764acbedd7e4"
+}

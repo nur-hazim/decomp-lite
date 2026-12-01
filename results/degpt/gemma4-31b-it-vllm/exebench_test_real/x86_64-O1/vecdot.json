@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "vecdot",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 8.24,
+ "input_tokens": 845,
+ "output_tokens": 358,
+ "worker_job_id": "1881e1ec338be01d6571810d7ffbf1f95c8eb2aef62967ea649b50748c557588",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001408",
+ "input_binary_sha256": "1cf541a7a94870ff0401d3004129cde15c4374c0dce675b2d84a90c4b5a84c1b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_dot_product(double *result, long vector_a, long vector_b, long vector_length)\n{\n  // Initialize the result accumulator to 0.0\n  *result = 0.0;\n\n  // Iterate through the arrays in steps of 8 bytes (size of a double)\n  // The loop runs for param_4 * 8 bytes total\n  for (long i = 0; i < vector_length * 8; i += 8) {\n    // Cast memory addresses to double pointers, multiply corresponding elements, \n    // and add the product to the accumulator (Dot Product calculation)\n    *result += *(double *)(vector_a + i) * *(double *)(vector_b + i);\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_0010112e(double *param_1,long param_2,long param_3,long param_4)\\n\\n{\\n  long lVar1;\\n  \\n  *param_1 = 0.0;\\n  if (param_4 != 0) {\\n    lVar1 = 0;\\n    do {\\n      *param_1 = *(double *)(param_2 + lVar1) * *(double *)(param_3 + lVar1) + *param_1;\\n      lVar1 = lVar1 + 8;\\n    } while (param_4 * 8 != lVar1);\\n  }\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_0010112e(double *param_1,long param_2,long param_3,long param_4)\\n\\n{\\n  long lVar1;\\n  \\n  *param_1 = 0.0;\\n  if (param_4 != 0) {\\n    lVar1 = 0;\\n    do {\\n      *param_1 = *(double *)(param_2 + lVar1) * *(double *)(param_3 + lVar1) + *param_1;\\n      lVar1 = lVar1 + 8;\\n    } while (param_4 * 8 != lVar1);\\n  }\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_0010112e(double *param_1, long param_2, long param_3, long param_4)\\n{\\n  *param_1 = 0.0;\\n  for (long i = 0; i < param_4 * 8; i += 8) {\\n    *param_1 += *(double *)(param_2 + i) * *(double *)(param_3 + i);\\n  }\\n}\",\n      \"advisor_response\": \"void FUN_0010112e(double *param_1, long param_2, long param_3, long param_4)\\n{\\n  *param_1 = 0.0;\\n  for (long i = 0; i < param_4 * 8; i += 8) {\\n    *param_1 += *(double *)(param_2 + i) * *(double *)(param_3 + i);\\n  }\\n}\",\n      \"operator\": \"void FUN_0010112e(double *param_1, long param_2, long param_3, long param_4)\\n{\\n  *param_1 = 0.0;\\n  for (long i = 0; i < param_4 * 8; i += 8) {\\n    *param_1 += *(double *)(param_2 + i) * *(double *)(param_3 + i);\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_0010112e(double *param_1, long param_2, long param_3, long param_4)\\n{\\n  *param_1 = 0.0;\\n  for (long i = 0; i < param_4 * 8; i += 8) {\\n    *param_1 += *(double *)(param_2 + i) * *(double *)(param_3 + i);\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_0010112e(double *param_1, long param_2, long param_3, long param_4)\\n{\\n  *param_1 = 0.0;\\n  for (long i = 0; i < param_4 * 8; i += 8) {\\n    *param_1 += *(double *)(param_2 + i) * *(double *)(param_3 + i);\\n  }\\n}\",\n      \"advisor\": \"\\nvoid FUN_0010112e(double *param_1, long param_2, long param_3, long param_4)\\n{\\n  // Initialize the result accumulator to 0.0\\n  *param_1 = 0.0;\\n\\n  // Iterate through the arrays in steps of 8 bytes (size of a double)\\n  // The loop runs for param_4 * 8 bytes total\\n  for (long i = 0; i < param_4 * 8; i += 8) {\\n    // Cast memory addresses to double pointers, multiply corresponding elements, \\n    // and add the product to the accumulator (Dot Product calculation)\\n    *param_1 += *(double *)(param_2 + i) * *(double *)(param_3 + i);\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_0010112e(double *param_1, long param_2, long param_3, long param_4)\\n{\\n  // Initialize the result accumulator to 0.0\\n  *param_1 = 0.0;\\n\\n  // Iterate through the arrays in steps of 8 bytes (size of a double)\\n  // The loop runs for param_4 * 8 bytes total\\n  for (long i = 0; i < param_4 * 8; i += 8) {\\n    // Cast memory addresses to double pointers, multiply corresponding elements, \\n    // and add the product to the accumulator (Dot Product calculation)\\n    *param_1 += *(double *)(param_2 + i) * *(double *)(param_3 + i);\\n  }\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_0010112e(double *param_1, long param_2, long param_3, long param_4)\\n{\\n  // Initialize the result accumulator to 0.0\\n  *param_1 = 0.0;\\n\\n  // Iterate through the arrays in steps of 8 bytes (size of a double)\\n  // The loop runs for param_4 * 8 bytes total\\n  for (long i = 0; i < param_4 * 8; i += 8) {\\n    // Cast memory addresses to double pointers, multiply corresponding elements, \\n    // and add the product to the accumulator (Dot Product calculation)\\n    *param_1 += *(double *)(param_2 + i) * *(double *)(param_3 + i);\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_0010112e(double *param_1, long param_2, long param_3, long param_4)\\n{\\n  // Initialize the result accumulator to 0.0\\n  *param_1 = 0.0;\\n\\n  // Iterate through the arrays in steps of 8 bytes (size of a double)\\n  // The loop runs for param_4 * 8 bytes total\\n  for (long i = 0; i < param_4 * 8; i += 8) {\\n    // Cast memory addresses to double pointers, multiply corresponding elements, \\n    // and add the product to the accumulator (Dot Product calculation)\\n    *param_1 += *(double *)(param_2 + i) * *(double *)(param_3 + i);\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_0010112e(double *param_1, long param_2, long param_3, long param_4)\\n{\\n  // Initialize the result accumulator to 0.0\\n  *param_1 = 0.0;\\n\\n  // Iterate through the arrays in steps of 8 bytes (size of a double)\\n  // The loop runs for param_4 * 8 bytes total\\n  for (long i = 0; i < param_4 * 8; i += 8) {\\n    // Cast memory addresses to double pointers, multiply corresponding elements, \\n    // and add the product to the accumulator (Dot Product calculation)\\n    *param_1 += *(double *)(param_2 + i) * *(double *)(param_3 + i);\\n  }\\n}\\n\",\n      \"advisor\": \"\\nvoid calculate_dot_product(double *result, long vector_a, long vector_b, long vector_length)\\n{\\n  // Initialize the result accumulator to 0.0\\n  *result = 0.0;\\n\\n  // Iterate through the arrays in steps of 8 bytes (size of a double)\\n  // The loop runs for param_4 * 8 bytes total\\n  for (long i = 0; i < vector_length * 8; i += 8) {\\n    // Cast memory addresses to double pointers, multiply corresponding elements, \\n    // and add the product to the accumulator (Dot Product calculation)\\n    *result += *(double *)(vector_a + i) * *(double *)(vector_b + i);\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_0010112e\\\": \\\"calculate_dot_product\\\", \\\"param_1\\\": \\\"result\\\", \\\"param_2\\\": \\\"vector_a\\\", \\\"param_3\\\": \\\"vector_b\\\", \\\"param_4\\\": \\\"vector_length\\\"}\",\n      \"operator\": \"\\nvoid calculate_dot_product(double *result, long vector_a, long vector_b, long vector_length)\\n{\\n  // Initialize the result accumulator to 0.0\\n  *result = 0.0;\\n\\n  // Iterate through the arrays in steps of 8 bytes (size of a double)\\n  // The loop runs for param_4 * 8 bytes total\\n  for (long i = 0; i < vector_length * 8; i += 8) {\\n    // Cast memory addresses to double pointers, multiply corresponding elements, \\n    // and add the product to the accumulator (Dot Product calculation)\\n    *result += *(double *)(vector_a + i) * *(double *)(vector_b + i);\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid calculate_dot_product(double *result, long vector_a, long vector_b, long vector_length)\\n{\\n  // Initialize the result accumulator to 0.0\\n  *result = 0.0;\\n\\n  // Iterate through the arrays in steps of 8 bytes (size of a double)\\n  // The loop runs for param_4 * 8 bytes total\\n  for (long i = 0; i < vector_length * 8; i += 8) {\\n    // Cast memory addresses to double pointers, multiply corresponding elements, \\n    // and add the product to the accumulator (Dot Product calculation)\\n    *result += *(double *)(vector_a + i) * *(double *)(vector_b + i);\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid calculate_dot_product(double *result, long vector_a, long vector_b, long vector_length)\\n{\\n  // Initialize the result accumulator to 0.0\\n  *result = 0.0;\\n\\n  // Iterate through the arrays in steps of 8 bytes (size of a double)\\n  // The loop runs for param_4 * 8 bytes total\\n  for (long i = 0; i < vector_length * 8; i += 8) {\\n    // Cast memory addresses to double pointers, multiply corresponding elements, \\n    // and add the product to the accumulator (Dot Product calculation)\\n    *result += *(double *)(vector_a + i) * *(double *)(vector_b + i);\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_0010112e(double *param_1,long param_2,long param_3,long param_4)\n\n{\n  long lVar1;\n  \n  *param_1 = 0.0;\n  if (param_4 != 0) {\n    lVar1 = 0;\n    do {\n      *param_1 = *(double *)(param_2 + lVar1) * *(double *)(param_3 + lVar1) + *param_1;\n      lVar1 = lVar1 + 8;\n    } while (param_4 * 8 != lVar1);\n  }\n  return;\n}\n\n",
+  "input_tokens": 845,
+  "output_tokens": 358,
+  "latency_s": 8.24,
+  "wall_seconds": 8.238300594000975,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 8.24,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001408",
+  "job_id": "1881e1ec338be01d6571810d7ffbf1f95c8eb2aef62967ea649b50748c557588",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795616723,
+ "source_sha256": "f4385d16415d0f9599b4788eb7157dd588caf6faf2211c8bf6cda61191e912f3",
+ "output_sha256": "9755b1cd3b75c3429dab29a3c69479b752006e4fd65c64a324e64c4d0aa7d9c1"
+}

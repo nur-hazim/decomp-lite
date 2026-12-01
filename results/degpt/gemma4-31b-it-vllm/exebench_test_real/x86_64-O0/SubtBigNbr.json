@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "SubtBigNbr",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 7.9,
+ "input_tokens": 828,
+ "output_tokens": 359,
+ "worker_job_id": "6c101a7416221463c6bcfa49201384d487f66c7558c6628d2764287a246540d2",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000550",
+ "input_binary_sha256": "fc071b69b5f5c7537a45b4cce78756f0251e813129632de724169f12595a3d78",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void subtract_uint64(int *operand_a, int *operand_b, uint *result)\n{\n  // Calculate the difference between the first elements\n  int low_diff = *operand_a - *operand_b;\n  \n  // Store the absolute value/positive part of the difference in the first output element\n  *result = low_diff & 0x7fffffff;\n  \n  // Calculate the carry/borrow from the first subtraction and add it to the difference of the second elements\n  // Then mask the result to ensure it remains a positive 31-bit integer\n  result[1] = ((low_diff >> 0x1f) + (operand_a[1] - operand_b[1])) & 0x7fffffff;\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_0010116e(int *param_1,int *param_2,uint *param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  \\n  iVar1 = *param_1;\\n  iVar2 = *param_2;\\n  *param_3 = iVar1 - iVar2 & 0x7fffffff;\\n  param_3[1] = (iVar1 - iVar2 >> 0x1f) + (param_1[1] - param_2[1]) & 0x7fffffff;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_0010116e(int *param_1,int *param_2,uint *param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  \\n  iVar1 = *param_1;\\n  iVar2 = *param_2;\\n  *param_3 = iVar1 - iVar2 & 0x7fffffff;\\n  param_3[1] = (iVar1 - iVar2 >> 0x1f) + (param_1[1] - param_2[1]) & 0x7fffffff;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int diff = *param_1 - *param_2;\\n  *param_3 = diff & 0x7fffffff;\\n  param_3[1] = ((diff >> 0x1f) + (param_1[1] - param_2[1])) & 0x7fffffff;\\n}\",\n      \"advisor_response\": \"void FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int diff = *param_1 - *param_2;\\n  *param_3 = diff & 0x7fffffff;\\n  param_3[1] = ((diff >> 0x1f) + (param_1[1] - param_2[1])) & 0x7fffffff;\\n}\",\n      \"operator\": \"void FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int diff = *param_1 - *param_2;\\n  *param_3 = diff & 0x7fffffff;\\n  param_3[1] = ((diff >> 0x1f) + (param_1[1] - param_2[1])) & 0x7fffffff;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int diff = *param_1 - *param_2;\\n  *param_3 = diff & 0x7fffffff;\\n  param_3[1] = ((diff >> 0x1f) + (param_1[1] - param_2[1])) & 0x7fffffff;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int diff = *param_1 - *param_2;\\n  *param_3 = diff & 0x7fffffff;\\n  param_3[1] = ((diff >> 0x1f) + (param_1[1] - param_2[1])) & 0x7fffffff;\\n}\",\n      \"advisor\": \"\\nvoid FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the difference between the first elements\\n  int diff = *param_1 - *param_2;\\n  \\n  // Store the absolute value/positive part of the difference in the first output element\\n  *param_3 = diff & 0x7fffffff;\\n  \\n  // Calculate the carry/borrow from the first subtraction and add it to the difference of the second elements\\n  // Then mask the result to ensure it remains a positive 31-bit integer\\n  param_3[1] = ((diff >> 0x1f) + (param_1[1] - param_2[1])) & 0x7fffffff;\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the difference between the first elements\\n  int diff = *param_1 - *param_2;\\n  \\n  // Store the absolute value/positive part of the difference in the first output element\\n  *param_3 = diff & 0x7fffffff;\\n  \\n  // Calculate the carry/borrow from the first subtraction and add it to the difference of the second elements\\n  // Then mask the result to ensure it remains a positive 31-bit integer\\n  param_3[1] = ((diff >> 0x1f) + (param_1[1] - param_2[1])) & 0x7fffffff;\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the difference between the first elements\\n  int diff = *param_1 - *param_2;\\n  \\n  // Store the absolute value/positive part of the difference in the first output element\\n  *param_3 = diff & 0x7fffffff;\\n  \\n  // Calculate the carry/borrow from the first subtraction and add it to the difference of the second elements\\n  // Then mask the result to ensure it remains a positive 31-bit integer\\n  param_3[1] = ((diff >> 0x1f) + (param_1[1] - param_2[1])) & 0x7fffffff;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the difference between the first elements\\n  int diff = *param_1 - *param_2;\\n  \\n  // Store the absolute value/positive part of the difference in the first output element\\n  *param_3 = diff & 0x7fffffff;\\n  \\n  // Calculate the carry/borrow from the first subtraction and add it to the difference of the second elements\\n  // Then mask the result to ensure it remains a positive 31-bit integer\\n  param_3[1] = ((diff >> 0x1f) + (param_1[1] - param_2[1])) & 0x7fffffff;\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the difference between the first elements\\n  int diff = *param_1 - *param_2;\\n  \\n  // Store the absolute value/positive part of the difference in the first output element\\n  *param_3 = diff & 0x7fffffff;\\n  \\n  // Calculate the carry/borrow from the first subtraction and add it to the difference of the second elements\\n  // Then mask the result to ensure it remains a positive 31-bit integer\\n  param_3[1] = ((diff >> 0x1f) + (param_1[1] - param_2[1])) & 0x7fffffff;\\n}\\n\",\n      \"advisor\": \"\\nvoid subtract_uint64(int *operand_a, int *operand_b, uint *result)\\n{\\n  // Calculate the difference between the first elements\\n  int low_diff = *operand_a - *operand_b;\\n  \\n  // Store the absolute value/positive part of the difference in the first output element\\n  *result = low_diff & 0x7fffffff;\\n  \\n  // Calculate the carry/borrow from the first subtraction and add it to the difference of the second elements\\n  // Then mask the result to ensure it remains a positive 31-bit integer\\n  result[1] = ((low_diff >> 0x1f) + (operand_a[1] - operand_b[1])) & 0x7fffffff;\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_0010116e\\\": \\\"subtract_uint64\\\", \\\"param_1\\\": \\\"operand_a\\\", \\\"param_2\\\": \\\"operand_b\\\", \\\"param_3\\\": \\\"result\\\", \\\"diff\\\": \\\"low_diff\\\"}\",\n      \"operator\": \"\\nvoid subtract_uint64(int *operand_a, int *operand_b, uint *result)\\n{\\n  // Calculate the difference between the first elements\\n  int low_diff = *operand_a - *operand_b;\\n  \\n  // Store the absolute value/positive part of the difference in the first output element\\n  *result = low_diff & 0x7fffffff;\\n  \\n  // Calculate the carry/borrow from the first subtraction and add it to the difference of the second elements\\n  // Then mask the result to ensure it remains a positive 31-bit integer\\n  result[1] = ((low_diff >> 0x1f) + (operand_a[1] - operand_b[1])) & 0x7fffffff;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid subtract_uint64(int *operand_a, int *operand_b, uint *result)\\n{\\n  // Calculate the difference between the first elements\\n  int low_diff = *operand_a - *operand_b;\\n  \\n  // Store the absolute value/positive part of the difference in the first output element\\n  *result = low_diff & 0x7fffffff;\\n  \\n  // Calculate the carry/borrow from the first subtraction and add it to the difference of the second elements\\n  // Then mask the result to ensure it remains a positive 31-bit integer\\n  result[1] = ((low_diff >> 0x1f) + (operand_a[1] - operand_b[1])) & 0x7fffffff;\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid subtract_uint64(int *operand_a, int *operand_b, uint *result)\\n{\\n  // Calculate the difference between the first elements\\n  int low_diff = *operand_a - *operand_b;\\n  \\n  // Store the absolute value/positive part of the difference in the first output element\\n  *result = low_diff & 0x7fffffff;\\n  \\n  // Calculate the carry/borrow from the first subtraction and add it to the difference of the second elements\\n  // Then mask the result to ensure it remains a positive 31-bit integer\\n  result[1] = ((low_diff >> 0x1f) + (operand_a[1] - operand_b[1])) & 0x7fffffff;\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_0010116e(int *param_1,int *param_2,uint *param_3)\n\n{\n  int iVar1;\n  int iVar2;\n  \n  iVar1 = *param_1;\n  iVar2 = *param_2;\n  *param_3 = iVar1 - iVar2 & 0x7fffffff;\n  param_3[1] = (iVar1 - iVar2 >> 0x1f) + (param_1[1] - param_2[1]) & 0x7fffffff;\n  return;\n}\n\n",
+  "input_tokens": 828,
+  "output_tokens": 359,
+  "latency_s": 7.9,
+  "wall_seconds": 7.896097298245877,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 7.9,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex000550",
+  "job_id": "6c101a7416221463c6bcfa49201384d487f66c7558c6628d2764287a246540d2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795560913,
+ "source_sha256": "331378d85df344af51fe972f7ca98c778d87fa5c1043d9920ac206d3af3fabf6",
+ "output_sha256": "d99738c3f6e5a2dfd618014b496699cc31b3e5379ed77468e2bb0cfeac746024"
+}

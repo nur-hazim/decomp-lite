@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "argConvGlpara",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 11.17,
+ "input_tokens": 1226,
+ "output_tokens": 499,
+ "worker_job_id": "adbe271c8d493cb3487c70de0a5dd43037abd61ab567213ce275a5b79f96b103",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001154",
+ "input_binary_sha256": "b571315216178a701e92812d0d0349712481543c4d8c8e009f31a348afe1141f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void convert_to_homogeneous_matrix(double *src_doubles, float *dest_matrix)\n{\n  int row;\n  int col;\n\n  // Copy 12 double-precision values from param_1 into a 3x4 float array in param_2\n  for (row = 0; row < 3; row++) {\n    for (col = 0; col < 4; col++) {\n      dest_matrix[row * 4 + col] = (float)*src_doubles++;\n    }\n  }\n\n  // Set the bottom row/last column elements to create a 4x4 identity-like padding\n  // This effectively converts a 3x4 matrix into a 4x4 homogeneous transformation matrix\n  dest_matrix[3] = 0.0;   // Row 0, Col 3\n  dest_matrix[7] = 0.0;   // Row 1, Col 3\n  dest_matrix[11] = 0.0;  // Row 2, Col 3\n  dest_matrix[15] = 1.0;  // Row 3, Col 3 (Homogeneous coordinate)\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(double *param_1,float *param_2)\\n\\n{\\n  int iVar1;\\n  float *pfVar2;\\n  double *pdVar3;\\n  float *pfVar4;\\n  \\n  iVar1 = 0;\\n  pfVar4 = param_2;\\n  do {\\n    pdVar3 = param_1 + 4;\\n    pfVar2 = pfVar4;\\n    do {\\n      *pfVar2 = (float)*param_1;\\n      param_1 = param_1 + 1;\\n      pfVar2 = pfVar2 + 4;\\n    } while (param_1 != pdVar3);\\n    iVar1 = iVar1 + 1;\\n    pfVar4 = pfVar4 + 1;\\n    param_1 = pdVar3;\\n  } while (iVar1 != 3);\\n  param_2[0xb] = 0.0;\\n  param_2[7] = 0.0;\\n  param_2[3] = 0.0;\\n  param_2[0xf] = 1.0;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(double *param_1,float *param_2)\\n\\n{\\n  int iVar1;\\n  float *pfVar2;\\n  double *pdVar3;\\n  float *pfVar4;\\n  \\n  iVar1 = 0;\\n  pfVar4 = param_2;\\n  do {\\n    pdVar3 = param_1 + 4;\\n    pfVar2 = pfVar4;\\n    do {\\n      *pfVar2 = (float)*param_1;\\n      param_1 = param_1 + 1;\\n      pfVar2 = pfVar2 + 4;\\n    } while (param_1 != pdVar3);\\n    iVar1 = iVar1 + 1;\\n    pfVar4 = pfVar4 + 1;\\n    param_1 = pdVar3;\\n  } while (iVar1 != 3);\\n  param_2[0xb] = 0.0;\\n  param_2[7] = 0.0;\\n  param_2[3] = 0.0;\\n  param_2[0xf] = 1.0;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(double *param_1, float *param_2)\\n{\\n  int i;\\n  int j;\\n\\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 4; j++) {\\n      param_2[i * 4 + j] = (float)*param_1++;\\n    }\\n  }\\n  param_2[3] = 0.0;\\n  param_2[7] = 0.0;\\n  param_2[11] = 0.0;\\n  param_2[15] = 1.0;\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(double *param_1, float *param_2)\\n{\\n  int i;\\n  int j;\\n\\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 4; j++) {\\n      param_2[i * 4 + j] = (float)*param_1++;\\n    }\\n  }\\n  param_2[3] = 0.0;\\n  param_2[7] = 0.0;\\n  param_2[11] = 0.0;\\n  param_2[15] = 1.0;\\n}\",\n      \"operator\": \"void FUN_001010f9(double *param_1, float *param_2)\\n{\\n  int i;\\n  int j;\\n\\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 4; j++) {\\n      param_2[i * 4 + j] = (float)*param_1++;\\n    }\\n  }\\n  param_2[3] = 0.0;\\n  param_2[7] = 0.0;\\n  param_2[11] = 0.0;\\n  param_2[15] = 1.0;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(double *param_1, float *param_2)\\n{\\n  int i;\\n  int j;\\n\\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 4; j++) {\\n      param_2[i * 4 + j] = (float)*param_1++;\\n    }\\n  }\\n  param_2[3] = 0.0;\\n  param_2[7] = 0.0;\\n  param_2[11] = 0.0;\\n  param_2[15] = 1.0;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(double *param_1, float *param_2)\\n{\\n  int i;\\n  int j;\\n\\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 4; j++) {\\n      param_2[i * 4 + j] = (float)*param_1++;\\n    }\\n  }\\n  param_2[3] = 0.0;\\n  param_2[7] = 0.0;\\n  param_2[11] = 0.0;\\n  param_2[15] = 1.0;\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(double *param_1, float *param_2)\\n{\\n  int i;\\n  int j;\\n\\n  // Copy 12 double-precision values from param_1 into a 3x4 float array in param_2\\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 4; j++) {\\n      param_2[i * 4 + j] = (float)*param_1++;\\n    }\\n  }\\n\\n  // Set the bottom row/last column elements to create a 4x4 identity-like padding\\n  // This effectively converts a 3x4 matrix into a 4x4 homogeneous transformation matrix\\n  param_2[3] = 0.0;   // Row 0, Col 3\\n  param_2[7] = 0.0;   // Row 1, Col 3\\n  param_2[11] = 0.0;  // Row 2, Col 3\\n  param_2[15] = 1.0;  // Row 3, Col 3 (Homogeneous coordinate)\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(double *param_1, float *param_2)\\n{\\n  int i;\\n  int j;\\n\\n  // Copy 12 double-precision values from param_1 into a 3x4 float array in param_2\\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 4; j++) {\\n      param_2[i * 4 + j] = (float)*param_1++;\\n    }\\n  }\\n\\n  // Set the bottom row/last column elements to create a 4x4 identity-like padding\\n  // This effectively converts a 3x4 matrix into a 4x4 homogeneous transformation matrix\\n  param_2[3] = 0.0;   // Row 0, Col 3\\n  param_2[7] = 0.0;   // Row 1, Col 3\\n  param_2[11] = 0.0;  // Row 2, Col 3\\n  param_2[15] = 1.0;  // Row 3, Col 3 (Homogeneous coordinate)\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(double *param_1, float *param_2)\\n{\\n  int i;\\n  int j;\\n\\n  // Copy 12 double-precision values from param_1 into a 3x4 float array in param_2\\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 4; j++) {\\n      param_2[i * 4 + j] = (float)*param_1++;\\n    }\\n  }\\n\\n  // Set the bottom row/last column elements to create a 4x4 identity-like padding\\n  // This effectively converts a 3x4 matrix into a 4x4 homogeneous transformation matrix\\n  param_2[3] = 0.0;   // Row 0, Col 3\\n  param_2[7] = 0.0;   // Row 1, Col 3\\n  param_2[11] = 0.0;  // Row 2, Col 3\\n  param_2[15] = 1.0;  // Row 3, Col 3 (Homogeneous coordinate)\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(double *param_1, float *param_2)\\n{\\n  int i;\\n  int j;\\n\\n  // Copy 12 double-precision values from param_1 into a 3x4 float array in param_2\\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 4; j++) {\\n      param_2[i * 4 + j] = (float)*param_1++;\\n    }\\n  }\\n\\n  // Set the bottom row/last column elements to create a 4x4 identity-like padding\\n  // This effectively converts a 3x4 matrix into a 4x4 homogeneous transformation matrix\\n  param_2[3] = 0.0;   // Row 0, Col 3\\n  param_2[7] = 0.0;   // Row 1, Col 3\\n  param_2[11] = 0.0;  // Row 2, Col 3\\n  param_2[15] = 1.0;  // Row 3, Col 3 (Homogeneous coordinate)\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(double *param_1, float *param_2)\\n{\\n  int i;\\n  int j;\\n\\n  // Copy 12 double-precision values from param_1 into a 3x4 float array in param_2\\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 4; j++) {\\n      param_2[i * 4 + j] = (float)*param_1++;\\n    }\\n  }\\n\\n  // Set the bottom row/last column elements to create a 4x4 identity-like padding\\n  // This effectively converts a 3x4 matrix into a 4x4 homogeneous transformation matrix\\n  param_2[3] = 0.0;   // Row 0, Col 3\\n  param_2[7] = 0.0;   // Row 1, Col 3\\n  param_2[11] = 0.0;  // Row 2, Col 3\\n  param_2[15] = 1.0;  // Row 3, Col 3 (Homogeneous coordinate)\\n}\\n\",\n      \"advisor\": \"\\nvoid convert_to_homogeneous_matrix(double *src_doubles, float *dest_matrix)\\n{\\n  int row;\\n  int col;\\n\\n  // Copy 12 double-precision values from param_1 into a 3x4 float array in param_2\\n  for (row = 0; row < 3; row++) {\\n    for (col = 0; col < 4; col++) {\\n      dest_matrix[row * 4 + col] = (float)*src_doubles++;\\n    }\\n  }\\n\\n  // Set the bottom row/last column elements to create a 4x4 identity-like padding\\n  // This effectively converts a 3x4 matrix into a 4x4 homogeneous transformation matrix\\n  dest_matrix[3] = 0.0;   // Row 0, Col 3\\n  dest_matrix[7] = 0.0;   // Row 1, Col 3\\n  dest_matrix[11] = 0.0;  // Row 2, Col 3\\n  dest_matrix[15] = 1.0;  // Row 3, Col 3 (Homogeneous coordinate)\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"convert_to_homogeneous_matrix\\\", \\\"param_1\\\": \\\"src_doubles\\\", \\\"param_2\\\": \\\"dest_matrix\\\", \\\"i\\\": \\\"row\\\", \\\"j\\\": \\\"col\\\"}\",\n      \"operator\": \"\\nvoid convert_to_homogeneous_matrix(double *src_doubles, float *dest_matrix)\\n{\\n  int row;\\n  int col;\\n\\n  // Copy 12 double-precision values from param_1 into a 3x4 float array in param_2\\n  for (row = 0; row < 3; row++) {\\n    for (col = 0; col < 4; col++) {\\n      dest_matrix[row * 4 + col] = (float)*src_doubles++;\\n    }\\n  }\\n\\n  // Set the bottom row/last column elements to create a 4x4 identity-like padding\\n  // This effectively converts a 3x4 matrix into a 4x4 homogeneous transformation matrix\\n  dest_matrix[3] = 0.0;   // Row 0, Col 3\\n  dest_matrix[7] = 0.0;   // Row 1, Col 3\\n  dest_matrix[11] = 0.0;  // Row 2, Col 3\\n  dest_matrix[15] = 1.0;  // Row 3, Col 3 (Homogeneous coordinate)\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid convert_to_homogeneous_matrix(double *src_doubles, float *dest_matrix)\\n{\\n  int row;\\n  int col;\\n\\n  // Copy 12 double-precision values from param_1 into a 3x4 float array in param_2\\n  for (row = 0; row < 3; row++) {\\n    for (col = 0; col < 4; col++) {\\n      dest_matrix[row * 4 + col] = (float)*src_doubles++;\\n    }\\n  }\\n\\n  // Set the bottom row/last column elements to create a 4x4 identity-like padding\\n  // This effectively converts a 3x4 matrix into a 4x4 homogeneous transformation matrix\\n  dest_matrix[3] = 0.0;   // Row 0, Col 3\\n  dest_matrix[7] = 0.0;   // Row 1, Col 3\\n  dest_matrix[11] = 0.0;  // Row 2, Col 3\\n  dest_matrix[15] = 1.0;  // Row 3, Col 3 (Homogeneous coordinate)\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid convert_to_homogeneous_matrix(double *src_doubles, float *dest_matrix)\\n{\\n  int row;\\n  int col;\\n\\n  // Copy 12 double-precision values from param_1 into a 3x4 float array in param_2\\n  for (row = 0; row < 3; row++) {\\n    for (col = 0; col < 4; col++) {\\n      dest_matrix[row * 4 + col] = (float)*src_doubles++;\\n    }\\n  }\\n\\n  // Set the bottom row/last column elements to create a 4x4 identity-like padding\\n  // This effectively converts a 3x4 matrix into a 4x4 homogeneous transformation matrix\\n  dest_matrix[3] = 0.0;   // Row 0, Col 3\\n  dest_matrix[7] = 0.0;   // Row 1, Col 3\\n  dest_matrix[11] = 0.0;  // Row 2, Col 3\\n  dest_matrix[15] = 1.0;  // Row 3, Col 3 (Homogeneous coordinate)\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(double *param_1,float *param_2)\n\n{\n  int iVar1;\n  float *pfVar2;\n  double *pdVar3;\n  float *pfVar4;\n  \n  iVar1 = 0;\n  pfVar4 = param_2;\n  do {\n    pdVar3 = param_1 + 4;\n    pfVar2 = pfVar4;\n    do {\n      *pfVar2 = (float)*param_1;\n      param_1 = param_1 + 1;\n      pfVar2 = pfVar2 + 4;\n    } while (param_1 != pdVar3);\n    iVar1 = iVar1 + 1;\n    pfVar4 = pfVar4 + 1;\n    param_1 = pdVar3;\n  } while (iVar1 != 3);\n  param_2[0xb] = 0.0;\n  param_2[7] = 0.0;\n  param_2[3] = 0.0;\n  param_2[0xf] = 1.0;\n  return;\n}\n\n",
+  "input_tokens": 1226,
+  "output_tokens": 499,
+  "latency_s": 11.17,
+  "wall_seconds": 11.169980527000007,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 11.17,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001154",
+  "job_id": "adbe271c8d493cb3487c70de0a5dd43037abd61ab567213ce275a5b79f96b103",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795619200,
+ "source_sha256": "174295da62b23fd3e05249498a9f6f4cff4c9db4c9f692670ddd6f63592b40ec",
+ "output_sha256": "237bfa34254820cab86156abfb3ac909971941fcb1aaab88e7a2690b4fb74811"
+}

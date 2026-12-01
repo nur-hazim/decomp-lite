@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_148_bf",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 32.99,
+ "input_tokens": 6821,
+ "output_tokens": 1304,
+ "worker_job_id": "22391aee755ab279e7768f9467b5f365ede5c7e544a3966ca3eb6bf004ec079c",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_148_bf",
+ "input_binary_sha256": "1941466e903c68a7e090cc43af1f347ed44be0f2e74a10422615c07d74828d75",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *ptr;\n    long size;\n} Result;\n\nResult FUN_00101180(char *planet1, char *planet2)\n{\n    char *planets[] = {\"Mercury\", \"Venus\", \"Earth\", \"Mars\", \"Jupiter\", \"Saturn\", \"Uranus\", \"Neptune\"};\n    int index1 = -1;\n    int index2 = -1;\n    int i;\n    Result res;\n\n    for (i = 0; i < 8; i++) {\n        if (strcmp(planet1, planets[i]) == 0) {\n            index1 = i;\n        }\n        if (strcmp(planet2, planets[i]) == 0) {\n            index2 = i;\n        }\n    }\n\n    if (index1 != -1 && index2 != -1) {\n        int start = (index1 < index2) ? index1 : index2;\n        int end = (index1 > index2) ? index1 : index2;\n        int count = (end - start) - 1;\n\n        if (count > 0) {\n            res.ptr = malloc(count * sizeof(char *));\n            if (res.ptr != NULL) {\n                memcpy(res.ptr, &planets[start + 1], count * sizeof(char *)); //fixed\n                res.size = (long)count; //fixed\n                return res; //fixed\n            }\n        }\n    }\n\n    res.ptr = NULL; //fixed\n    res.size = 0; //fixed\n    return res; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101180(char *param_1,char *param_2)\\n\\n{\\n  char *__s2;\\n  int iVar1;\\n  void *pvVar2; //Distortion type I4\\n  int iVar3;\\n  ulong uVar4;\\n  uint uVar5; //Distortion type I4\\n  ulong uVar6;\\n  long lVar7; //Distortion type I4\\n  int iVar8;\\n  ulong uVar9;\\n  long in_FS_OFFSET;\\n  undefined1 auVar10 [16]; //Distortion type I4\\n  char *local_88 [9];\\n  long local_40;\\n  \\n  uVar9 = 0xffffffff;\\n  uVar6 = 0xffffffff;\\n  uVar4 = 0;\\n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\\n  local_88[0] = \\\"Mercury\\\";\\n  local_88[1] = \\\"Venus\\\";\\n  local_88[2] = \\\"Earth\\\";\\n  local_88[3] = \\\"Mars\\\";\\n  local_88[4] = \\\"Jupiter\\\";\\n  local_88[5] = \\\"Saturn\\\";\\n  local_88[6] = \\\"Uranus\\\";\\n  local_88[7] = \\\"Neptune\\\";\\n  do {\\n    __s2 = local_88[uVar4];\\n    iVar1 = strcmp(param_1,__s2);\\n    if (iVar1 == 0) {\\n      uVar6 = uVar4 & 0xffffffff;\\n    }\\n    iVar1 = strcmp(param_2,__s2);\\n    if (iVar1 == 0) {\\n      uVar9 = uVar4 & 0xffffffff;\\n    }\\n    uVar4 = uVar4 + 1;\\n  } while (uVar4 != 8);\\n  iVar1 = (int)uVar6;\\n  if ((iVar1 != -1) && (iVar8 = (int)uVar9, iVar8 != -1)) {\\n    iVar3 = iVar8;\\n    if (iVar1 <= iVar8) {\\n      iVar3 = iVar1;\\n    }\\n    if (iVar1 < iVar8) {\\n  iVar1 = iVar8;\\n}\\nuVar5 = (iVar1 - iVar3) - 1; //I4\\nif (0 < (int)uVar5) {\\n  lVar7 = (long)(int)uVar5; //I4\\n  pvVar2 = malloc(lVar7 * 8);\\n  if (pvVar2 != (void *)0x0) {\\n    pvVar2 = memcpy(pvVar2,local_88 + (iVar3 + 1),(ulong)uVar5 << 3); //I1\\n    goto LAB_001012cd; //I3\\n  }\\n}\\npvVar2 = (void *)0x0;\\nlVar7 = 0; //I4\\nLAB_001012cd:\\nif (local_40 == *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n  auVar10._8_8_ = lVar7; //I1\\n  auVar10._0_8_ = pvVar2; //I1\\n  return auVar10;\\n}\\n/* WARNING: Subroutine does not return */\\n__stack_chk_fail();\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *ptr;\\n    long size;\\n} Result;\\n\\nResult FUN_00101180(char *planet1, char *planet2)\\n{\\n    char *planets[] = {\\\"Mercury\\\", \\\"Venus\\\", \\\"Earth\\\", \\\"Mars\\\", \\\"Jupiter\\\", \\\"Saturn\\\", \\\"Uranus\\\", \\\"Neptune\\\"};\\n    int index1 = -1;\\n    int index2 = -1;\\n    int i;\\n    Result res;\\n\\n    for (i = 0; i < 8; i++) {\\n        if (strcmp(planet1, planets[i]) == 0) {\\n            index1 = i;\\n        }\\n        if (strcmp(planet2, planets[i]) == 0) {\\n            index2 = i;\\n        }\\n    }\\n\\n    if (index1 != -1 && index2 != -1) {\\n        int start = (index1 < index2) ? index1 : index2;\\n        int end = (index1 > index2) ? index1 : index2;\\n        int count = (end - start) - 1;\\n\\n        if (count > 0) {\\n            res.ptr = malloc(count * sizeof(char *));\\n            if (res.ptr != NULL) {\\n                memcpy(res.ptr, &planets[start + 1], count * sizeof(char *)); //fixed\\n                res.size = (long)count; //fixed\\n                return res; //fixed\\n            }\\n        }\\n    }\\n\\n    res.ptr = NULL; //fixed\\n    res.size = 0; //fixed\\n    return res; //fixed\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6821,\n    \"completion_tokens\": 1304,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101180(char *param_1,char *param_2)\n\n{\n  char *__s2;\n  int iVar1;\n  void *pvVar2;\n  int iVar3;\n  ulong uVar4;\n  uint uVar5;\n  ulong uVar6;\n  long lVar7;\n  int iVar8;\n  ulong uVar9;\n  long in_FS_OFFSET;\n  undefined1 auVar10 [16];\n  char *local_88 [9];\n  long local_40;\n  \n  uVar9 = 0xffffffff;\n  uVar6 = 0xffffffff;\n  uVar4 = 0;\n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\n  local_88[0] = \"Mercury\";\n  local_88[1] = \"Venus\";\n  local_88[2] = \"Earth\";\n  local_88[3] = \"Mars\";\n  local_88[4] = \"Jupiter\";\n  local_88[5] = \"Saturn\";\n  local_88[6] = \"Uranus\";\n  local_88[7] = \"Neptune\";\n  do {\n    __s2 = local_88[uVar4];\n    iVar1 = strcmp(param_1,__s2);\n    if (iVar1 == 0) {\n      uVar6 = uVar4 & 0xffffffff;\n    }\n    iVar1 = strcmp(param_2,__s2);\n    if (iVar1 == 0) {\n      uVar9 = uVar4 & 0xffffffff;\n    }\n    uVar4 = uVar4 + 1;\n  } while (uVar4 != 8);\n  iVar1 = (int)uVar6;\n  if ((iVar1 != -1) && (iVar8 = (int)uVar9, iVar8 != -1)) {\n    iVar3 = iVar8;\n    if (iVar1 <= iVar8) {\n      iVar3 = iVar1;\n    }\n    if (iVar1 < iVar8) {\n      iVar1 = iVar8;\n    }\n    uVar5 = (iVar1 - iVar3) - 1;\n    if (0 < (int)uVar5) {\n      lVar7 = (long)(int)uVar5;\n      pvVar2 = malloc(lVar7 * 8);\n      if (pvVar2 != (void *)0x0) {\n        pvVar2 = memcpy(pvVar2,local_88 + (iVar3 + 1),(ulong)uVar5 << 3);\n        goto LAB_001012cd;\n      }\n    }\n  }\n  pvVar2 = (void *)0x0;\n  lVar7 = 0;\nLAB_001012cd:\n  if (local_40 == *(long *)(in_FS_OFFSET + 0x28)) {\n    auVar10._8_8_ = lVar7;\n    auVar10._0_8_ = pvVar2;\n    return auVar10;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 6821,
+  "output_tokens": 1304,
+  "latency_s": 32.99,
+  "wall_seconds": 32.989534783991985,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 32.99,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_148_bf",
+  "job_id": "22391aee755ab279e7768f9467b5f365ede5c7e544a3966ca3eb6bf004ec079c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796083641,
+ "source_sha256": "f2db4d3d3b67e28806864f992af66a8dbdf220027e078b3fc8a59ba7f943049c",
+ "output_sha256": "8ef2de2d6001a7668ff89a196e2db33692073c303c5f40f1c6cd5695693d1726"
+}

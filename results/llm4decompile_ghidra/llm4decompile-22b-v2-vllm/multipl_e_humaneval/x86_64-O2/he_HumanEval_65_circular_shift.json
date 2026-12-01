@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_65_circular_shift",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.95,
+ "input_tokens": 2302,
+ "output_tokens": 389,
+ "worker_job_id": "7888466be98d78a443a5cfeec7e3a68e3b5750c29784696627c2da2e7c662a13",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_65_circular_shift",
+ "input_binary_sha256": "1aa1c7592d8c6c40d2ecb8dc034d6937c85fa8e1005fb317a5ebb59a68a05074",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char* addZeros(long number, long min) {\n    char temp[20];\n    int size = 0;\n    int i;\n    for (i = 0; number != 0 || i == 0; i++) {\n        temp[i] = (number % 10) + '0';\n        number /= 10;\n        size++;\n    }\n    for (i = 0; i < size / 2; i++) {\n        char t = temp[i];\n        temp[i] = temp[size - i - 1];\n        temp[size - i - 1] = t;\n    }\n    char* ret = malloc(size + 1);\n    for (i = 0; i < size; i++) {\n        ret[i] = temp[i];\n    }\n    ret[size] = '\\0';\n    char* ret2 = malloc(size + 1);\n    if (min <= size) {\n        int offset = min % size;\n        int i2;\n        for (i = 0; i < offset; i++) {\n            ret2[i] = ret[size - offset + i];\n        }\n        for (i2 = 0; i2 < size - offset; i2++) {\n            ret2[i2 + offset] = ret[i2];\n        }\n    } else {\n        for (i = 0; i < size; i++) {\n            ret2[i] = ret[size - i - 1];\n        }\n    }\n    ret2[size] = '\\0';\n    free(ret);\n    return ret2;\n}\n",
+  "raw_text": " char* addZeros(long number, long min) {\n    char temp[20];\n    int size = 0;\n    int i;\n    for (i = 0; number != 0 || i == 0; i++) {\n        temp[i] = (number % 10) + '0';\n        number /= 10;\n        size++;\n    }\n    for (i = 0; i < size / 2; i++) {\n        char t = temp[i];\n        temp[i] = temp[size - i - 1];\n        temp[size - i - 1] = t;\n    }\n    char* ret = malloc(size + 1);\n    for (i = 0; i < size; i++) {\n        ret[i] = temp[i];\n    }\n    ret[size] = '\\0';\n    char* ret2 = malloc(size + 1);\n    if (min <= size) {\n        int offset = min % size;\n        int i2;\n        for (i = 0; i < offset; i++) {\n            ret2[i] = ret[size - offset + i];\n        }\n        for (i2 = 0; i2 < size - offset; i2++) {\n            ret2[i2 + offset] = ret[i2];\n        }\n    } else {\n        for (i = 0; i < size; i++) {\n            ret2[i] = ret[size - i - 1];\n        }\n    }\n    ret2[size] = '\\0';\n    free(ret);\n    return ret2;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nchar * FUN_00101160(ulong param_1,long param_2)\n\n{\n  char cVar1;\n  uint uVar2;\n  char *pcVar3;\n  char *pcVar4;\n  uint uVar5;\n  char *pcVar6;\n  ulong uVar7;\n  long lVar8;\n  uint uVar9;\n  uint uVar10;\n  ulong uVar11;\n  char *pcVar12;\n  size_t __size;\n  long lVar13;\n  long in_FS_OFFSET;\n  bool bVar14;\n  undefined8 local_70;\n  undefined8 auStack_68 [5];\n  long local_40;\n  \n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_1 == 0) {\n    auStack_68[0]._0_4_ = CONCAT31(auStack_68[0]._1_3_,0x30);\n    uVar11 = 1;\n    lVar13 = 1;\n    pcVar3 = malloc(2);\n    __size = 2;\n  }\n  else {\n    uVar7 = -param_1;\n    if ((long)-param_1 < 0) {\n      uVar7 = param_1;\n    }\n    uVar11 = 0;\n    pcVar3 = (char *)auStack_68;\n    do {\n      uVar10 = (uint)uVar11;\n      uVar9 = uVar10 + 1;\n      uVar11 = (ulong)uVar9;\n      *pcVar3 = (char)uVar7 + (char)(uVar7 / 10) * -10 + '0';\n      bVar14 = 9 < uVar7;\n      uVar7 = uVar7 / 10;\n      pcVar3 = pcVar3 + 1;\n    } while (bVar14);\n    if ((int)uVar9 >> 1 != 0) {\n      pcVar3 = (char *)((long)auStack_68 + (long)(int)uVar10);\n      pcVar4 = (char *)auStack_68;\n      do {\n        cVar1 = *pcVar4;\n        pcVar12 = pcVar4 + 1;\n        *pcVar4 = *pcVar3;\n        *pcVar3 = cVar1;\n        pcVar3 = pcVar3 + -1;\n        pcVar4 = pcVar12;\n      } while ((char *)((long)auStack_68 + (long)((int)uVar9 >> 1)) != pcVar12);\n    }\n    lVar13 = (long)(int)uVar9;\n    __size = (size_t)(int)(uVar10 + 2);\n    pcVar3 = malloc(__size);\n    if (7 < uVar9) {\n      *(undefined8 *)(pcVar3 + ((ulong)uVar9 - 8)) =\n           *(undefined8 *)((long)auStack_68 + ((ulong)uVar9 - 8));\n      if (7 < uVar10) {\n        uVar2 = 0;\n        do {\n          uVar5 = uVar2 + 8;\n          *(undefined8 *)(pcVar3 + uVar2) = *(undefined8 *)((long)auStack_68 + (ulong)uVar2);\n          uVar2 = uVar5;\n        } while (uVar5 < (uVar10 & 0xfffffff8));\n      }\n      goto LAB_001011da;\n    }\n  }\n  uVar9 = (uint)uVar11;\n  if ((uVar11 & 4) == 0) {\n    if (uVar9 != 0) {\n      *pcVar3 = (char)auStack_68[0];\n      if ((uVar11 & 2) != 0) {\n        *(undefined2 *)(pcVar3 + (uVar11 - 2)) = *(undefined2 *)((long)auStack_68 + (uVar11 - 2));\n      }\n    }\n  }\n  else {\n    *(undefined4 *)pcVar3 = (undefined4)auStack_68[0];\n    *(undefined4 *)(pcVar3 + (uVar11 - 4)) = *(undefined4 *)((long)auStack_68 + (uVar11 - 4));\n  }\nLAB_001011da:\n  pcVar3[lVar13] = '\\0';\n  local_70 = lVar13;\n  pcVar4 = malloc(__size);\n  if (local_70 < param_2) {\n    pcVar12 = pcVar3 + (int)(uVar9 - 1);\n    pcVar6 = pcVar4;\n    do {\n      *pcVar6 = *pcVar12;\n      bVar14 = pcVar3 != pcVar12;\n      pcVar12 = pcVar12 + -1;\n      pcVar6 = pcVar6 + 1;\n    } while (bVar14);\n  }\n  else {\n    uVar7 = param_2 % local_70;\n    uVar10 = (uint)uVar7;\n    uVar9 = uVar9 - uVar10;\n    if (0 < (long)uVar7) {\n      uVar11 = uVar7 & 0xffffffff;\n      pcVar12 = pcVar3 + (int)uVar9;\n      if (uVar10 < 8) {\n        if ((uVar7 & 4) == 0) {\n          if ((uVar10 != 0) && (*pcVar4 = *pcVar12, (uVar7 & 2) != 0)) {\n            *(undefined2 *)(pcVar4 + (uVar11 - 2)) = *(undefined2 *)(pcVar12 + (uVar11 - 2));\n          }\n        }\n        else {\n          *(undefined4 *)pcVar4 = *(undefined4 *)pcVar12;\n          *(undefined4 *)(pcVar4 + (uVar11 - 4)) = *(undefined4 *)(pcVar12 + (uVar11 - 4));\n        }\n      }\n      else {\n        *(undefined8 *)(pcVar4 + (uVar11 - 8)) = *(undefined8 *)(pcVar12 + (uVar11 - 8));\n        if (7 < uVar10 - 1) {\n          uVar2 = 0;\n          do {\n            uVar5 = uVar2 + 8;\n            *(undefined8 *)(pcVar4 + uVar2) = *(undefined8 *)(pcVar12 + uVar2);\n            uVar2 = uVar5;\n          } while (uVar5 < (uVar10 - 1 & 0xfffffff8));\n        }\n      }\n    }\n    if (0 < (int)uVar9) {\n      pcVar12 = pcVar4 + uVar7;\n      if (uVar9 < 8) {\n        if ((uVar9 & 4) == 0) {\n          if ((uVar9 != 0) && (*pcVar12 = *pcVar3, (uVar9 & 2) != 0)) {\n            *(undefined2 *)(pcVar12 + ((ulong)uVar9 - 2)) =\n                 *(undefined2 *)(pcVar3 + ((ulong)uVar9 - 2));\n          }\n        }\n        else {\n          *(undefined4 *)pcVar12 = *(undefined4 *)pcVar3;\n          *(undefined4 *)(pcVar12 + ((ulong)uVar9 - 4)) =\n               *(undefined4 *)(pcVar3 + ((ulong)uVar9 - 4));\n        }\n      }\n      else {\n        *(undefined8 *)pcVar12 = *(undefined8 *)pcVar3;\n        *(undefined8 *)(pcVar12 + ((ulong)uVar9 - 8)) = *(undefined8 *)(pcVar3 + ((ulong)uVar9 - 8))\n        ;\n        lVar8 = (long)pcVar12 - ((ulong)(pcVar12 + 8) & 0xfffffffffffffff8);\n        uVar10 = uVar9 + (int)lVar8 & 0xfffffff8;\n        if (7 < uVar10) {\n          uVar9 = 0;\n          do {\n            uVar7 = (ulong)uVar9;\n            uVar9 = uVar9 + 8;\n            *(undefined8 *)(((ulong)(pcVar12 + 8) & 0xfffffffffffffff8) + uVar7) =\n                 *(undefined8 *)(pcVar3 + (uVar7 - lVar8));\n          } while (uVar9 < uVar10);\n        }\n      }\n    }\n  }\n  pcVar4[lVar13] = '\\0';\n  free(pcVar3);\n  if (local_40 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return pcVar4;\n}\n# What is the source code?\n",
+  "input_tokens": 2302,
+  "output_tokens": 389,
+  "latency_s": 7.95,
+  "wall_seconds": 7.947372476046439,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_65_circular_shift",
+  "job_id": "7888466be98d78a443a5cfeec7e3a68e3b5750c29784696627c2da2e7c662a13",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075158,
+ "source_sha256": "0351218be41d63a2d032ff007bb2bd651a9342cb3e8558ee0a1ed7bdd9752f34",
+ "output_sha256": "3ab24a0e02bd80ce2d127f762138212ed5927cac3aee7516db7b5081eaa0a9b1"
+}

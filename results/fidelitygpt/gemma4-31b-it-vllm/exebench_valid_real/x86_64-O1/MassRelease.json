@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "MassRelease",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 25.41,
+ "input_tokens": 2393,
+ "output_tokens": 1038,
+ "worker_job_id": "b761ad0af2328ac49bfb7e85d2dc8abaabf3e9b69dba5380978e6e195cf771ab",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002038",
+ "input_binary_sha256": "e24382031489d8dd293363ea559255bb810a9bc41c5261bdecd267cdf8e16c5c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void process_values(double *val1, double *val2, double *val3, double *val4)\n{\n  double current_val1;\n  double scaled_val1;\n  double transfer_amount;\n  \n  current_val1 = *val1;\n  if (current_val1 <= MIN_THRESHOLD) { //fixed I2\n    transfer_amount = *val2;\n    if (current_val1 <= *val2) {\n      transfer_amount = current_val1;\n    }\n    *val4 = transfer_amount + *val4;\n    *val1 = *val1 - transfer_amount;\n    *val2 = 0.0;\n    return; //fixed I5\n  }\n  \n  scaled_val1 = current_val1 * SCALE_FACTOR_A; //fixed I2\n  transfer_amount = *val2;\n  if (scaled_val1 <= transfer_amount) {\n    *val4 = scaled_val1 + *val4;\n    *val1 = *val1 - scaled_val1;\n    *val2 = *val2 - scaled_val1;\n    \n    double extra_amount = 0.0; //fixed I4\n    if (MIN_THRESHOLD <= *val1) { //fixed I2\n      extra_amount = *val1 - MIN_THRESHOLD; //fixed I2\n      if (current_val1 * SCALE_FACTOR_B <= extra_amount) { //fixed I2\n        extra_amount = current_val1 * SCALE_FACTOR_B; //fixed I2\n      }\n    }\n    *val3 = extra_amount + *val3;\n    *val1 = *val1 - extra_amount;\n    return; //fixed I6, I5\n  }\n  \n  transfer_amount = *val2;\n  if (current_val1 <= transfer_amount) {\n    transfer_amount = current_val1;\n  }\n  *val4 = transfer_amount + *val4;\n  *val1 = *val1 - transfer_amount;\n  return; //fixed I5\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nvoid FUN_001010f9(double *param_1,double *param_2,double *param_3,double *param_4)\\n\\n{\\n  double dVar1;\\n  double dVar2;\\n  double dVar3;\\n  \\n  dVar1 = *param_1;\\n  if (dVar1 <= DAT_00102000) { //I2\\n    dVar3 = *param_2;\\n    if (dVar1 <= *param_2) {\\n      dVar3 = dVar1;\\n    }\\n    *param_4 = dVar3 + *param_4;\\n    *param_1 = *param_1 - dVar3;\\n    *param_2 = 0.0;\\n    return; //I5\\n  }\\n  dVar2 = dVar1 * _DAT_00102008; //I2\\n  dVar3 = *param_2;\\n  if (dVar2 <= dVar3) {\\n    *param_4 = dVar2 + *param_4;\\n    *param_1 = *param_1 - dVar2;\\n    *param_2 = *param_2 - dVar2;\\n    dVar3 = 0.0;\\n    if (DAT_00102000 <= *param_1) { //I2\\n      dVar3 = *param_1 - DAT_00102000; //I2\\n      if (dVar1 * _DAT_00102010 <= dVar3) { //I2\\n        dVar3 = dVar1 * _DAT_00102010; //I2\\n      }\\n    }\\n    *param_3 = dVar3 + *param_3;\\n    *param_1 = *param_1 - dVar3;\\n    FUN_001010f9(); //I6\\n    return; //I5\\n  }\\n  if (dVar1 <= dVar3) {\\n    dVar3 = dVar1;\\n  }\\n  *param_4 = dVar3 + *param_4;\\n  *param_1 = *param_1 - dVar3;\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid process_values(double *val1, double *val2, double *val3, double *val4)\\n{\\n  double current_val1;\\n  double scaled_val1;\\n  double transfer_amount;\\n  \\n  current_val1 = *val1;\\n  if (current_val1 <= MIN_THRESHOLD) { //fixed I2\\n    transfer_amount = *val2;\\n    if (current_val1 <= *val2) {\\n      transfer_amount = current_val1;\\n    }\\n    *val4 = transfer_amount + *val4;\\n    *val1 = *val1 - transfer_amount;\\n    *val2 = 0.0;\\n    return; //fixed I5\\n  }\\n  \\n  scaled_val1 = current_val1 * SCALE_FACTOR_A; //fixed I2\\n  transfer_amount = *val2;\\n  if (scaled_val1 <= transfer_amount) {\\n    *val4 = scaled_val1 + *val4;\\n    *val1 = *val1 - scaled_val1;\\n    *val2 = *val2 - scaled_val1;\\n    \\n    double extra_amount = 0.0; //fixed I4\\n    if (MIN_THRESHOLD <= *val1) { //fixed I2\\n      extra_amount = *val1 - MIN_THRESHOLD; //fixed I2\\n      if (current_val1 * SCALE_FACTOR_B <= extra_amount) { //fixed I2\\n        extra_amount = current_val1 * SCALE_FACTOR_B; //fixed I2\\n      }\\n    }\\n    *val3 = extra_amount + *val3;\\n    *val1 = *val1 - extra_amount;\\n    return; //fixed I6, I5\\n  }\\n  \\n  transfer_amount = *val2;\\n  if (current_val1 <= transfer_amount) {\\n    transfer_amount = current_val1;\\n  }\\n  *val4 = transfer_amount + *val4;\\n  *val1 = *val1 - transfer_amount;\\n  return; //fixed I5\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2393,\n    \"completion_tokens\": 1038,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_001010f9(double *param_1,double *param_2,double *param_3,double *param_4)\n\n{\n  double dVar1;\n  double dVar2;\n  double dVar3;\n  \n  dVar1 = *param_1;\n  if (dVar1 <= DAT_00102000) {\n    dVar3 = *param_2;\n    if (dVar1 <= *param_2) {\n      dVar3 = dVar1;\n    }\n    *param_4 = dVar3 + *param_4;\n    *param_1 = *param_1 - dVar3;\n    *param_2 = 0.0;\n    return;\n  }\n  dVar2 = dVar1 * _DAT_00102008;\n  dVar3 = *param_2;\n  if (dVar2 <= dVar3) {\n    *param_4 = dVar2 + *param_4;\n    *param_1 = *param_1 - dVar2;\n    *param_2 = *param_2 - dVar2;\n    dVar3 = 0.0;\n    if (DAT_00102000 <= *param_1) {\n      dVar3 = *param_1 - DAT_00102000;\n      if (dVar1 * _DAT_00102010 <= dVar3) {\n        dVar3 = dVar1 * _DAT_00102010;\n      }\n    }\n    *param_3 = dVar3 + *param_3;\n    *param_1 = *param_1 - dVar3;\n    FUN_001010f9();\n    return;\n  }\n  if (dVar1 <= dVar3) {\n    dVar3 = dVar1;\n  }\n  *param_4 = dVar3 + *param_4;\n  *param_1 = *param_1 - dVar3;\n  return;\n}\n\n",
+  "input_tokens": 2393,
+  "output_tokens": 1038,
+  "latency_s": 25.41,
+  "wall_seconds": 25.40543144000003,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 25.41,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex002038",
+  "job_id": "b761ad0af2328ac49bfb7e85d2dc8abaabf3e9b69dba5380978e6e195cf771ab",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795617829,
+ "source_sha256": "ac1de96e61defd7b1584503b88a7f6db238e51137bc3133e3e5f2ca8b36e0b65",
+ "output_sha256": "dbcb21050d238b8d3f8044cc913cb081e901bc489fba1f6a770a7c74ec7ad079"
+}

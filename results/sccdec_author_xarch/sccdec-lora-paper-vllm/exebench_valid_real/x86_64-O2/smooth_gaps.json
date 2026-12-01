@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "smooth_gaps",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 5.85,
+ "input_tokens": 3549,
+ "output_tokens": 588,
+ "worker_job_id": "82f5b83c7962ee98044117305722efb69ba9c3127de811000466cb6b98f5bafe",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001334",
+ "input_binary_sha256": "8c7527e0073631495e68f7afff0d81d22eaffffb55c22757d75f745f13216afa",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void\nconvolve_1d(float *data, int n, float sigma, int filter_size)\n{\n    int i, j, k;\n    float sum, sum_weight;\n    float weight, weight_sum;\n    float *p, *q;\n    int half_filter_size;\n\n    if (filter_size % 2 == 0)\n        filter_size--;\n    half_filter_size = filter_size / 2;\n\n    p = data;\n    q = data + half_filter_size;\n    for (i = half_filter_size; i < n - half_filter_size; i++) {\n        sum = 0.0;\n        sum_weight = 0.0;\n        for (j = -half_filter_size; j <= half_filter_size; j++) {\n            k = i + j;\n            weight = gaussian(j, sigma);\n            sum += weight * p[k];\n            sum_weight += weight;\n        }\n        q[i] = sum / sum_weight;\n        weight_sum = (1.0 - sigma) * p[i] + sigma * q[i];\n        p[i] = weight_sum;\n    }\n}\n",
+  "raw_text": " void\nconvolve_1d(float *data, int n, float sigma, int filter_size)\n{\n    int i, j, k;\n    float sum, sum_weight;\n    float weight, weight_sum;\n    float *p, *q;\n    int half_filter_size;\n\n    if (filter_size % 2 == 0)\n        filter_size--;\n    half_filter_size = filter_size / 2;\n\n    p = data;\n    q = data + half_filter_size;\n    for (i = half_filter_size; i < n - half_filter_size; i++) {\n        sum = 0.0;\n        sum_weight = 0.0;\n        for (j = -half_filter_size; j <= half_filter_size; j++) {\n            k = i + j;\n            weight = gaussian(j, sigma);\n            sum += weight * p[k];\n            sum_weight += weight;\n        }\n        q[i] = sum / sum_weight;\n        weight_sum = (1.0 - sigma) * p[i] + sigma * q[i];\n        p[i] = weight_sum;\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<smooth_gaps>:\\nendbr64\\npush   %r15\\nmov    %edx,%eax\\npush   %r14\\nand    $0x1,%eax\\npush   %r13\\npush   %r12\\npush   %rbp\\npush   %rbx\\nsub    $0x28,%rsp\\ncmp    $0x1,%eax\\nsbb    $0x0,%edx\\nmovss  %xmm0,0x1c(%rsp)\\nmov    %edx,%ebp\\nshr    $0x1f,%ebp\\nadd    %edx,%ebp\\nsar    $1,%ebp\\nsub    %ebp,%esi\\nmov    %esi,0x18(%rsp)\\ncmp    %ebp,%esi\\njle    1235 <smooth_gaps+0x115>\\nmovslq %ebp,%r15\\npxor   %xmm6,%xmm6\\nmov    %ebp,%r13d\\nmov    %ebp,%r12d\\nlea    0x0(,%r15,4),%rax\\ncvtss2sd %xmm0,%xmm6\\nneg    %r13d\\nmovsd  %xmm6,0x10(%rsp)\\nlea    (%rdi,%rax,1),%rbx\\ncmp    %r13d,%ebp\\njl     1248 <smooth_gaps+0x128>\\npxor   %xmm2,%xmm2\\nmovslq %r13d,%r14\\nmovaps %xmm2,%xmm1\\nnopl   0x0(%rax,%rax,1)\\nmovsd  0x10(%rsp),%xmm0\\nmov    %r14d,%edi\\nmov    $0x1,%eax\\nmovss  %xmm2,0xc(%rsp)\\nmovss  %xmm1,0x8(%rsp)\\ncall   1050 <gaussian@plt>\\npxor   %xmm0,%xmm0\\nmovss  (%rbx,%r14,4),%xmm3\\nadd    $0x1,%r14\\ncvtsi2ss %eax,%xmm0\\nmovss  0x8(%rsp),%xmm1\\nmovss  0xc(%rsp),%xmm2\\nmulss  %xmm0,%xmm3\\naddss  %xmm0,%xmm2\\naddss  %xmm3,%xmm1\\ncmp    %r14d,%ebp\\njge    1198 <smooth_gaps+0x78>\\ndivss  %xmm2,%xmm1\\nmovsd  0xe0e(%rip),%xmm0\\npxor   %xmm2,%xmm2\\nadd    $0x1,%r12d\\nsubsd  0x10(%rsp),%xmm0\\nmovss  %xmm1,(%rbx,%r15,4)\\nmulss  0x1c(%rsp),%xmm1\\nadd    $0x4,%rbx\\ncvtss2sd -0x4(%rbx),%xmm2\\nmulsd  %xmm2,%xmm0\\ncvtss2sd %xmm1,%xmm1\\naddsd  %xmm1,%xmm0\\ncvtsd2ss %xmm0,%xmm0\\nmovss  %xmm0,-0x4(%rbx)\\ncmp    %r12d,0x18(%rsp)\\njne    1180 <smooth_gaps+0x60>\\nadd    $0x28,%rsp\\npop    %rbx\\npop    %rbp\\npop    %r12\\npop    %r13\\npop    %r14\\npop    %r15\\nret\\nnopl   0x0(%rax)\\npxor   %xmm2,%xmm2\\nmovaps %xmm2,%xmm1\\njmp    11e6 <smooth_gaps+0xc6>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void\\nconvolve_1d(float *data, int n, float sigma, int filter_size)\\n{\\n    int i, j, k;\\n    float sum, sum_weight;\\n    float weight, weight_sum;\\n    float *p, *q;\\n    int half_filter_size;\\n\\n    if (filter_size % 2 == 0)\\n        filter_size--;\\n    half_filter_size = filter_size / 2;\\n\\n    p = data;\\n    q = data + half_filter_size;\\n    for (i = half_filter_size; i < n - half_filter_size; i++) {\\n        sum = 0.0;\\n        sum_weight = 0.0;\\n        for (j = -half_filter_size; j <= half_filter_size; j++) {\\n            k = i + j;\\n            weight = gaussian(j, sigma);\\n            sum += weight * p[k];\\n            sum_weight += weight;\\n        }\\n        q[i] = sum / sum_weight;\\n        weight_sum = (1.0 - sigma) * p[i] + sigma * q[i];\\n        p[i] = weight_sum;\\n    }\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\nmov    %edx,%eax\\nmov    %rdi,%r10\\nand    $0x1,%eax\\ncmp    $0x1,%eax\\nsbb    $0x0,%edx\\nmov    %edx,%edi\\nshr    $0x1f,%edi\\nadd    %edx,%edi\\nsar    $1,%edi\\nmov    %edi,%r11d\\nsub    %edi,%esi\\nneg    %r11d\\ncmp    %edi,%esi\\njle    123c\\nmovsd  0xecd(%rip),%xmm5\\npxor   %xmm7,%xmm7\\nmovaps %xmm0,%xmm4\\npush   %rbp\\ncvtsi2ss %edx,%xmm7\\nmovaps %xmm0,%xmm3\\ncvtss2sd %xmm0,%xmm0\\nmov    %edi,%eax\\nsubsd  %xmm0,%xmm5\\nshl    $0x6,%eax\\npush   %rbx\\nmov    %esi,%r9d\\ncltq\\nmov    %edi,%esi\\nlea    (%rdi,%rdi,1),%ebp\\nxor    %r8d,%r8d\\nlea    0x6c(%r10,%rax,4),%rcx\\nlea    0x6c(%r10),%rbx\\nshufps $0xe0,%xmm4,%xmm4\\nmovaps %xmm7,%xmm6\\nmovapd %xmm5,%xmm8\\nshufps $0xe0,%xmm6,%xmm6\\nunpcklpd %xmm8,%xmm8\\nmovhps 0xe86(%rip),%xmm6\\nnopw   0x0(%rax,%rax,1)\\nxorps  %xmm2,%xmm2\\npxor   %xmm1,%xmm1\\ncmp    %edi,%r11d\\njge    11dd\\nmov    %esi,%edx\\nxorps  %xmm2,%xmm2\\npxor   %xmm1,%xmm1\\nmovslq %r8d,%rax\\nsub    %edi,%edx\\nlea    0x6c(%r10,%rax,4),%rax\\nmovslq %edx,%rdx\\nadd    %rbp,%rdx\\nshl    $0x8,%rdx\\nadd    %rbx,%rdx\\nnopl   0x0(%rax)\\nmovq   (%rax),%xmm0\\nadd    $0x100,%rax\\nmulps  %xmm4,%xmm0\\naddps  %xmm0,%xmm2\\nmovss  -0xf8(%rax),%xmm0\\nff\\nmulss  %xmm3,%xmm0\\naddss  %xmm0,%xmm1\\ncmp    %rax,%rdx\\njne    11b8\\ndivps  %xmm6,%xmm2\\ncvtps2pd (%rcx),%xmm0\\nadd    $0x1,%esi\\nadd    $0x100,%rcx\\nmulpd  %xmm8,%xmm0\\nadd    $0x40,%r8d\\ndivss  %xmm7,%xmm1\\ncvtps2pd %xmm2,%xmm2\\naddpd  %xmm2,%xmm0\\ncvtpd2ps %xmm0,%xmm0\\nmovlps %xmm0,-0x100(%rcx)\\npxor   %xmm0,%xmm0\\ncvtss2sd -0xf8(%rcx),%xmm0\\nff\\nmulsd  %xmm5,%xmm0\\ncvtss2sd %xmm1,%xmm1\\naddsd  %xmm1,%xmm0\\ncvtsd2ss %xmm0,%xmm0\\nmovss  %xmm0,-0xf8(%rcx)\\nff\\ncmp    %esi,%r9d\\njne    1188\\npop    %rbx\\npop    %rbp\\nret\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 3549,
+  "output_tokens": 588,
+  "latency_s": 5.85,
+  "wall_seconds": 5.88045378899551,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void\nconvolve_1d(float *data, int n, float sigma, int filter_size)\n{\n    int i, j, k;\n    float sum, sum_weight;\n    float weight, weight_sum;\n    float *p, *q;\n    int half_filter_size;\n\n    if (filter_size % 2 == 0)\n        filter_size--;\n    half_filter_size = filter_size / 2;\n\n    p = data;\n    q = data + half_filter_size;\n    for (i = half_filter_size; i < n - half_filter_size; i++) {\n        sum = 0.0;\n        sum_weight = 0.0;\n        for (j = -half_filter_size; j <= half_filter_size; j++) {\n            k = i + j;\n            weight = gaussian(j, sigma);\n            sum += weight * p[k];\n            sum_weight += weight;\n        }\n        q[i] = sum / sum_weight;\n        weight_sum = (1.0 - sigma) * p[i] + sigma * q[i];\n        p[i] = weight_sum;\n    }\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-bzx4nblm/input.asm\",\n  \"query_asm_chars\": 1611,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O2/gcc/none/ex001334/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/smooth_gaps.asm\",\n  \"example_chars\": 1576,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1667,\n      \"latency_s\": 2.9,\n      \"input_tokens\": 1096,\n      \"output_tokens\": 294\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 4070,\n      \"latency_s\": 2.95,\n      \"input_tokens\": 2453,\n      \"output_tokens\": 294\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-bzx4nblm/input.asm",
+   "query_asm_chars": 1611,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O2/gcc/none/ex001334/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/smooth_gaps.asm",
+   "example_chars": 1576,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1667,
+     "latency_s": 2.9,
+     "input_tokens": 1096,
+     "output_tokens": 294
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 4070,
+     "latency_s": 2.95,
+     "input_tokens": 2453,
+     "output_tokens": 294
+    }
+   ]
+  },
+  "source_key": "valid_real:ex001334",
+  "job_id": "82f5b83c7962ee98044117305722efb69ba9c3127de811000466cb6b98f5bafe",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795662445,
+ "source_sha256": "b99fb5f068c23bb531602b04cf0ccfc78f1ff894633ca9e426296a1bb3d0216b",
+ "output_sha256": "30b328776ef547abec6190704ce6c3c61a703ab3d8776a41b4c23bd617eecbaf"
+}

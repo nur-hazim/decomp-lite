@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_1_separate_paren_groups",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.87,
+ "input_tokens": 727,
+ "output_tokens": 429,
+ "worker_job_id": "19102bd1318058d89a2fa812125e5291f2999cac883d2dface4371b3ee007ae4",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+ "input_binary_sha256": "9186183688e600f95e3cef90998a67b47106e64b135e69e126a287d9f3211b4c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct command_struct parse_command(char *command) {\n    struct command_struct result;\n    result.num_args = 0;\n    result.args = NULL;\n\n    size_t command_length = strlen(command);\n    char *buffer = malloc(command_length + 1);\n    if (buffer == NULL) {\n        return result;\n    }\n\n    size_t buffer_index = 0;\n    int paren_depth = 0;\n    for (size_t i = 0; i < command_length; i++) {\n        char c = command[i];\n        if (c == ' ') {\n            continue;\n        }\n\n        buffer[buffer_index++] = c;\n\n        if (c == '(') {\n            paren_depth++;\n        } else if (c == ')') {\n            paren_depth--;\n        }\n\n        if (paren_depth == 0 && buffer_index > 0) {\n            buffer[buffer_index] = '\\0';\n\n            size_t arg_length = buffer_index + 1;\n            char *arg = malloc(arg_length);\n            if (arg == NULL) {\n                continue;\n            }\n\n            memcpy(arg, buffer, arg_length);\n\n            size_t new_size = (result.num_args + 1) * sizeof(char *);\n            char **new_args = realloc(result.args, new_size);\n            if (new_args == NULL) {\n                free(arg);\n                continue;\n            }\n\n            result.args = new_args;\n            result.args[result.num_args++] = arg;\n\n            buffer_index = 0;\n        }\n    }\n\n    free(buffer);\n\n    return result;\n}\n",
+  "raw_text": " struct command_struct parse_command(char *command) {\n    struct command_struct result;\n    result.num_args = 0;\n    result.args = NULL;\n\n    size_t command_length = strlen(command);\n    char *buffer = malloc(command_length + 1);\n    if (buffer == NULL) {\n        return result;\n    }\n\n    size_t buffer_index = 0;\n    int paren_depth = 0;\n    for (size_t i = 0; i < command_length; i++) {\n        char c = command[i];\n        if (c == ' ') {\n            continue;\n        }\n\n        buffer[buffer_index++] = c;\n\n        if (c == '(') {\n            paren_depth++;\n        } else if (c == ')') {\n            paren_depth--;\n        }\n\n        if (paren_depth == 0 && buffer_index > 0) {\n            buffer[buffer_index] = '\\0';\n\n            size_t arg_length = buffer_index + 1;\n            char *arg = malloc(arg_length);\n            if (arg == NULL) {\n                continue;\n            }\n\n            memcpy(arg, buffer, arg_length);\n\n            size_t new_size = (result.num_args + 1) * sizeof(char *);\n            char **new_args = realloc(result.args, new_size);\n            if (new_args == NULL) {\n                free(arg);\n                continue;\n            }\n\n            result.args = new_args;\n            result.args[result.num_args++] = arg;\n\n            buffer_index = 0;\n        }\n    }\n\n    free(buffer);\n\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101199(char *param_1)\n\n{\n  char *pcVar1;\n  char cVar2;\n  int iVar3;\n  size_t sVar4;\n  void *__ptr;\n  void *__ptr_00;\n  void *pvVar5;\n  long lVar6;\n  long lVar7;\n  void *__ptr_01;\n  long lVar8;\n  undefined1 auVar9 [16];\n  \n  lVar8 = 0;\n  sVar4 = strlen(param_1);\n  __ptr = malloc(sVar4 + 1);\n  __ptr_01 = (void *)0x0;\n  if (__ptr != (void *)0x0) {\n    pcVar1 = param_1 + sVar4;\n    __ptr_01 = (void *)0x0;\n    iVar3 = 0;\n    lVar6 = 0;\n    for (; param_1 != pcVar1; param_1 = param_1 + 1) {\n      cVar2 = *param_1;\n      lVar7 = lVar6;\n      if (cVar2 != ' ') {\n        *(char *)((long)__ptr + lVar6) = cVar2;\n        lVar7 = lVar6 + 1;\n        if (cVar2 == '(') {\n          iVar3 = iVar3 + 1;\n        }\n        else if (cVar2 == ')') {\n          iVar3 = iVar3 + -1;\n        }\n        if ((iVar3 == 0) && (lVar7 != 0)) {\n          *(undefined1 *)((long)__ptr + lVar7) = 0;\n          sVar4 = lVar6 + 2;\n          __ptr_00 = malloc(sVar4);\n          if (__ptr_00 != (void *)0x0) {\n            __memcpy_chk(__ptr_00,__ptr,sVar4,sVar4);\n            sVar4 = (lVar8 + 1) * 8;\n            pvVar5 = realloc(__ptr_01,sVar4);\n            if (pvVar5 == (void *)0x0) {\n              free(__ptr_00);\n            }\n            else {\n              *(void **)((long)pvVar5 + (sVar4 - 8)) = __ptr_00;\n              lVar8 = lVar8 + 1;\n              __ptr_01 = pvVar5;\n            }\n          }\n          lVar7 = 0;\n          iVar3 = 0;\n        }\n      }\n      lVar6 = lVar7;\n    }\n    free(__ptr);\n  }\n  auVar9._8_8_ = lVar8;\n  auVar9._0_8_ = __ptr_01;\n  return auVar9;\n}\n# What is the source code?\n",
+  "input_tokens": 727,
+  "output_tokens": 429,
+  "latency_s": 7.87,
+  "wall_seconds": 7.869029369961936,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+  "job_id": "19102bd1318058d89a2fa812125e5291f2999cac883d2dface4371b3ee007ae4",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074910,
+ "source_sha256": "5e1475c2837f2ad67fb9d4b45756ac99190794ea3c3cf6f1a6c01f561ef5a5f2",
+ "output_sha256": "1cca0140cf321a280e486e8071a7071ac749288bdeeb16d4fdea93c924944f7c"
+}

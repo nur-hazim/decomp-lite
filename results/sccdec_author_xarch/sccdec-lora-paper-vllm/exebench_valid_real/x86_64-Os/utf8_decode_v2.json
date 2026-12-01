@@ -1,0 +1,108 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utf8_decode_v2",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.75,
+ "input_tokens": 888,
+ "output_tokens": 596,
+ "worker_job_id": "d58e48486bee06c4134a154c9bb4d07c346eb12d981eb96d06422e55fc741829",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001921",
+ "input_binary_sha256": "dfe4c3fdac178eb9aeddc9f637183ae00e786ee60c9cf5533dc22a3ba1d36c5b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "ucs4_t sub_112c(const char *source, size_t length, size_t *accepted) {\n    if (length == 0 || *source == '\\0') {\n        if (accepted) *accepted = 0;\n        return (ucs4_t) -1;\n    }\n    if ((source[0] & 0x80) == 0x00) {\n        if (accepted) *accepted = 1;\n        return (ucs4_t) source[0];\n    }\n    if ((source[0] & 0xe0) == 0xc0) {\n        if (length < 2 || source[1] == '\\0') {\n            if (accepted) *accepted = 0;\n            return (ucs4_t) -1;\n        }\n        if (accepted) *accepted = 2;\n        return (ucs4_t) (((source[0] & 0x1f) << 6) | (source[1] & 0x3f));\n    }\n    if ((source[0] & 0xf0) == 0xe0) {\n        if (length < 3 || source[1] == '\\0' || source[2] == '\\0') {\n            if (accepted) *accepted = 0;\n            return (ucs4_t) -1;\n        }\n        if (accepted) *accepted = 3;\n        return (ucs4_t) (((source[0] & 0x0f) << 12) | ((source[1] & 0x3f) << 6) | (source[2] & 0x3f));\n    }\n    if ((source[0] & 0xf8) == 0xf0) {\n        if (length < 4 || source[1] == '\\0' || source[2] == '\\0' || source[3] == '\\0') {\n            if (accepted) *accepted = 0;\n            return (ucs4_t) -1;\n        }\n        if (accepted) *accepted = 4;\n        return (ucs4_t) (((source[0] & 0x07) << 18) | ((source[1] & 0x3f) << 12) | ((source[2] & 0x3f) << 6) | (source[3] & 0x3f));\n    }\n    if (accepted) *accepted = 0;\n    return (ucs4_t) -1;\n}\n",
+  "raw_text": "ucs4_t sub_112c(const char *source, size_t length, size_t *accepted) {\n    if (length == 0 || *source == '\\0') {\n        if (accepted) *accepted = 0;\n        return (ucs4_t) -1;\n    }\n    if ((source[0] & 0x80) == 0x00) {\n        if (accepted) *accepted = 1;\n        return (ucs4_t) source[0];\n    }\n    if ((source[0] & 0xe0) == 0xc0) {\n        if (length < 2 || source[1] == '\\0') {\n            if (accepted) *accepted = 0;\n            return (ucs4_t) -1;\n        }\n        if (accepted) *accepted = 2;\n        return (ucs4_t) (((source[0] & 0x1f) << 6) | (source[1] & 0x3f));\n    }\n    if ((source[0] & 0xf0) == 0xe0) {\n        if (length < 3 || source[1] == '\\0' || source[2] == '\\0') {\n            if (accepted) *accepted = 0;\n            return (ucs4_t) -1;\n        }\n        if (accepted) *accepted = 3;\n        return (ucs4_t) (((source[0] & 0x0f) << 12) | ((source[1] & 0x3f) << 6) | (source[2] & 0x3f));\n    }\n    if ((source[0] & 0xf8) == 0xf0) {\n        if (length < 4 || source[1] == '\\0' || source[2] == '\\0' || source[3] == '\\0') {\n            if (accepted) *accepted = 0;\n            return (ucs4_t) -1;\n        }\n        if (accepted) *accepted = 4;\n        return (ucs4_t) (((source[0] & 0x07) << 18) | ((source[1] & 0x3f) << 12) | ((source[2] & 0x3f) << 6) | (source[3] & 0x3f));\n    }\n    if (accepted) *accepted = 0;\n    return (ucs4_t) -1;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_112c>:\\nendbr64\\nmov    %rdi,%rax\\ntest   %rsi,%rsi\\nje     113e\\nmov    (%rdi),%cl\\ntest   %cl,%cl\\njne    114e\\ntest   %rdx,%rdx\\njne    1147\\nor     $0xffffffff,%eax\\nret\\nxor    %eax,%eax\\nmov    %rax,(%rdx)\\njmp    1143\\njs     1162\\ntest   %rdx,%rdx\\nje     115c\\nmovq   $0x1,(%rdx)\\nmov    (%rax),%al\\nand    $0x7f,%eax\\nret\\nmovsbl %cl,%edi\\nand    $0xe0,%ecx\\ncmp    $0xc0,%ecx\\njne    119e\\ntest   %rdx,%rdx\\nje     117f\\nmovq   $0x2,(%rdx)\\ndec    %rsi\\nje     1143\\nmov    0x1(%rax),%dl\\ntest   %dl,%dl\\nje     1143\\nmovsbl (%rax),%eax\\nand    $0x3f,%edx\\nshl    $0x6,%eax\\nand    $0x7c0,%eax\\njmp    125f\\nmov    %edi,%ecx\\nand    $0xf0,%ecx\\ncmp    $0xe0,%ecx\\njne    11f0\\ntest   %rdx,%rdx\\nje     11ba\\nmovq   $0x3,(%rdx)\\ncmp    $0x2,%rsi\\njbe    1143\\nmov    0x1(%rax),%dl\\ntest   %dl,%dl\\nje     1143\\nmov    0x2(%rax),%cl\\ntest   %cl,%cl\\nje     1143\\nmovsbl (%rax),%eax\\nshl    $0x6,%edx\\nand    $0x3f,%ecx\\nand    $0xfc0,%edx\\nshl    $0xc,%eax\\nmovzwl %ax,%eax\\nor     %edx,%eax\\nor     %ecx,%eax\\nret\\nand    $0xf8,%edi\\ncmp    $0xf0,%edi\\njne    113e\\ntest   %rdx,%rdx\\nje     120e\\nmovq   $0x4,(%rdx)\\ncmp    $0x3,%rsi\\njbe    1143\\nmov    0x1(%rax),%cl\\ntest   %cl,%cl\\nje     1143\\nmov    0x2(%rax),%dl\\ntest   %dl,%dl\\nje     1143\\nmov    0x3(%rax),%sil\\ntest   %sil,%sil\\nje     1143\\nmovsbl (%rax),%eax\\nshl    $0xc,%ecx\\nand    $0x3f,%esi\\nshl    $0x6,%edx\\nand    $0x3f000,%ecx\\nand    $0xfc0,%edx\\nshl    $0xf,%eax\\nand    $0x38000,%eax\\nor     %ecx,%eax\\nor     %esi,%eax\\nor     %edx,%eax\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 888,
+  "output_tokens": 596,
+  "latency_s": 5.75,
+  "wall_seconds": 5.766588239996054,
+  "llm_calls": 1,
+  "sidecars": {
+   ".pass1.c": "ucs4_t sub_112c(const char *source, size_t length, size_t *accepted) {\n    if (length == 0 || *source == '\\0') {\n        if (accepted) *accepted = 0;\n        return (ucs4_t) -1;\n    }\n    if ((source[0] & 0x80) == 0x00) {\n        if (accepted) *accepted = 1;\n        return (ucs4_t) source[0];\n    }\n    if ((source[0] & 0xe0) == 0xc0) {\n        if (length < 2 || source[1] == '\\0') {\n            if (accepted) *accepted = 0;\n            return (ucs4_t) -1;\n        }\n        if (accepted) *accepted = 2;\n        return (ucs4_t) (((source[0] & 0x1f) << 6) | (source[1] & 0x3f));\n    }\n    if ((source[0] & 0xf0) == 0xe0) {\n        if (length < 3 || source[1] == '\\0' || source[2] == '\\0') {\n            if (accepted) *accepted = 0;\n            return (ucs4_t) -1;\n        }\n        if (accepted) *accepted = 3;\n        return (ucs4_t) (((source[0] & 0x0f) << 12) | ((source[1] & 0x3f) << 6) | (source[2] & 0x3f));\n    }\n    if ((source[0] & 0xf8) == 0xf0) {\n        if (length < 4 || source[1] == '\\0' || source[2] == '\\0' || source[3] == '\\0') {\n            if (accepted) *accepted = 0;\n            return (ucs4_t) -1;\n        }\n        if (accepted) *accepted = 4;\n        return (ucs4_t) (((source[0] & 0x07) << 18) | ((source[1] & 0x3f) << 12) | ((source[2] & 0x3f) << 6) | (source[3] & 0x3f));\n    }\n    if (accepted) *accepted = 0;\n    return (ucs4_t) -1;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": false,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": \"example_none\",\n  \"skip_detail\": \"gcc produced no shared object for C\\u2081: /home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_klyh3bi9/code.c:9:1: error: unknown type name \\u2018ucs4_t\\u2019\\n    9 | ucs4_t utf8_decode_v2(const char *source, size_t length, size_t *accepted) {\\n      | ^~~~~~\\n/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64\",\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": null,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-od8bg5bw/input.asm\",\n  \"query_asm_chars\": 1442,\n  \"example_path\": null,\n  \"example_chars\": null,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": null,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1498,\n      \"latency_s\": 5.75,\n      \"input_tokens\": 888,\n      \"output_tokens\": 596\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": false,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": "example_none",
+   "skip_detail": "gcc produced no shared object for C\u2081: /home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_klyh3bi9/code.c:9:1: error: unknown type name \u2018ucs4_t\u2019\n    9 | ucs4_t utf8_decode_v2(const char *source, size_t length, size_t *accepted) {\n      | ^~~~~~\n/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64",
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": null,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-od8bg5bw/input.asm",
+   "query_asm_chars": 1442,
+   "example_path": null,
+   "example_chars": null,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": null,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1498,
+     "latency_s": 5.75,
+     "input_tokens": 888,
+     "output_tokens": 596
+    }
+   ]
+  },
+  "source_key": "valid_real:ex001921",
+  "job_id": "d58e48486bee06c4134a154c9bb4d07c346eb12d981eb96d06422e55fc741829",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795663409,
+ "source_sha256": "9b02c38460b16563af5743c6497b05273b83009aeadf7d4eca318a49f279ff67",
+ "output_sha256": "44f0218010efa7637a82dbaf6c8c38c12e47433226ac9bf19facdadc46ff5941"
+}

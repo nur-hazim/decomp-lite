@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "Utf8ToUnicode",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 11.1,
+ "input_tokens": 877,
+ "output_tokens": 599,
+ "worker_job_id": "1bc383bf009d83b1e3a02689df332aa29aa8b22eb8c4f8ffc9df8208835ee519",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000567",
+ "input_binary_sha256": "08b02f19e7db1529e0b67216d49b46f841edfb8d3cbec640a18c98151905975e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\nFUN_001010f9(const char *buf, uint32_t *dest, uint32_t *len, size_t maplen)\n{\n    unsigned char ch;\n\n    ch = buf[0];\n\n    if ((ch & 0xf8) == 0xf0) {\n        if (maplen < 4 || (buf[1] & 0xc0) != 0x80\n            || (buf[2] & 0xc0) != 0x80 || (buf[3] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *len = 4;\n        *dest = (*dest << 6) | (ch & 0x07);\n        *dest = (*dest << 6) | (buf[1] & 0x3f);\n        *dest = (*dest << 6) | (buf[2] & 0x3f);\n        *dest = (*dest << 6) | (buf[3] & 0x3f);\n        return 0;\n    }\n\n    if ((ch & 0xf0) == 0xe0) {\n        if (maplen < 3 || (buf[1] & 0xc0) != 0x80\n            || (buf[2] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *len = 3;\n        *dest = (*dest << 6) | (ch & 0x0f);\n        *dest = (*dest << 6) | (buf[1] & 0x3f);\n        *dest = (*dest << 6) | (buf[2] & 0x3f);\n        return 0;\n    }\n\n    if ((ch & 0xe0) == 0xc0) {\n        if (maplen < 2 || (buf[1] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *len = 2;\n        *dest = (*dest << 6) | (ch & 0x1f);\n        *dest = (*dest << 6) | (buf[1] & 0x3f);\n        return 0;\n    }\n\n    if ((ch & 0x80) == 0x00) {\n        *len = 1;\n        *dest = ch;\n        return 0;\n    }\n\n    return 1;\n}\n",
+  "raw_text": " int\nFUN_001010f9(const char *buf, uint32_t *dest, uint32_t *len, size_t maplen)\n{\n    unsigned char ch;\n\n    ch = buf[0];\n\n    if ((ch & 0xf8) == 0xf0) {\n        if (maplen < 4 || (buf[1] & 0xc0) != 0x80\n            || (buf[2] & 0xc0) != 0x80 || (buf[3] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *len = 4;\n        *dest = (*dest << 6) | (ch & 0x07);\n        *dest = (*dest << 6) | (buf[1] & 0x3f);\n        *dest = (*dest << 6) | (buf[2] & 0x3f);\n        *dest = (*dest << 6) | (buf[3] & 0x3f);\n        return 0;\n    }\n\n    if ((ch & 0xf0) == 0xe0) {\n        if (maplen < 3 || (buf[1] & 0xc0) != 0x80\n            || (buf[2] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *len = 3;\n        *dest = (*dest << 6) | (ch & 0x0f);\n        *dest = (*dest << 6) | (buf[1] & 0x3f);\n        *dest = (*dest << 6) | (buf[2] & 0x3f);\n        return 0;\n    }\n\n    if ((ch & 0xe0) == 0xc0) {\n        if (maplen < 2 || (buf[1] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *len = 2;\n        *dest = (*dest << 6) | (ch & 0x1f);\n        *dest = (*dest << 6) | (buf[1] & 0x3f);\n        return 0;\n    }\n\n    if ((ch & 0x80) == 0x00) {\n        *len = 1;\n        *dest = ch;\n        return 0;\n    }\n\n    return 1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined8 FUN_001010f9(byte *param_1,uint *param_2,undefined4 *param_3,ulong param_4)\n\n{\n  byte bVar1;\n  uint uVar2;\n  undefined8 uVar3;\n  uint uVar4;\n  \n  bVar1 = *param_1;\n  uVar4 = (uint)(char)bVar1;\n  uVar2 = (uint)bVar1;\n  if ((uVar2 & 0xf8) == 0xf0) {\n    uVar3 = 2;\n    if ((((3 < param_4) && (((int)(char)param_1[1] & 0xc0U) == 0x80)) &&\n        (((int)(char)param_1[2] & 0xc0U) == 0x80)) && (((int)(char)param_1[3] & 0xc0U) == 0x80)) {\n      *param_3 = 4;\n      uVar2 = (uVar2 & 7 | *param_2) << 6;\n      *param_2 = uVar2;\n      uVar2 = (param_1[1] & 0x3f | uVar2) << 6;\n      *param_2 = uVar2;\n      uVar2 = (param_1[2] & 0x3f | uVar2) << 6;\n      *param_2 = uVar2;\n      *param_2 = param_1[3] & 0x3f | uVar2;\n      uVar3 = 0;\n    }\n  }\n  else if ((uVar4 & 0xf0) == 0xe0) {\n    uVar3 = 2;\n    if (((2 < param_4) && (((int)(char)param_1[1] & 0xc0U) == 0x80)) &&\n       (((int)(char)param_1[2] & 0xc0U) == 0x80)) {\n      *param_3 = 3;\n      uVar2 = (uVar2 & 0xf | *param_2) << 6;\n      *param_2 = uVar2;\n      uVar2 = (param_1[1] & 0x3f | uVar2) << 6;\n      *param_2 = uVar2;\n      *param_2 = param_1[2] & 0x3f | uVar2;\n      uVar3 = 0;\n    }\n  }\n  else if ((uVar4 & 0xe0) == 0xc0) {\n    if (param_4 < 2) {\n      uVar3 = 2;\n    }\n    else {\n      uVar3 = 2;\n      if (((int)(char)param_1[1] & 0xc0U) == 0x80) {\n        *param_3 = 2;\n        uVar2 = (uVar2 & 0x1f | *param_2) << 6;\n        *param_2 = uVar2;\n        *param_2 = param_1[1] & 0x3f | uVar2;\n        uVar3 = 0;\n      }\n    }\n  }\n  else {\n    uVar3 = 1;\n    if (-1 < (char)bVar1) {\n      *param_3 = 1;\n      *param_2 = uVar4;\n      uVar3 = 0;\n    }\n  }\n  return uVar3;\n}\n# What is the source code?\n",
+  "input_tokens": 877,
+  "output_tokens": 599,
+  "latency_s": 11.1,
+  "wall_seconds": 11.098525787703693,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000567",
+  "job_id": "1bc383bf009d83b1e3a02689df332aa29aa8b22eb8c4f8ffc9df8208835ee519",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795557087,
+ "source_sha256": "6704e03455b2947eae24f177f8f65836d84dc2abbd1f94e104b218dac5f9404e",
+ "output_sha256": "626322b4e7530f8dcbf69ef61ae006534fd847c234e2074ed3d8a6124f674c89"
+}

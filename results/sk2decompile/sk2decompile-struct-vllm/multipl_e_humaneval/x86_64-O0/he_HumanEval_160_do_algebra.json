@@ -1,0 +1,72 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_160_do_algebra",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "sk2decompile-struct-vllm",
+ "pipeline": "sk2decompile",
+ "spec": {
+  "method": "sk2decompile",
+  "model": "sk2decompile-struct-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 11.55,
+ "input_tokens": 1519,
+ "output_tokens": 1014,
+ "worker_job_id": "55feadb37e0be37f2004accaf17c06f65f9816009c4b052d99a88565d5a189e6",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_160_do_algebra",
+ "input_binary_sha256": "7bb4ad3dd91d7285accce6643ead4f0350d18af6a681ff9c8c311dcf6fad4a14",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "unsigned long long _calc_polynomial(unsigned long long *coeffs,\n                                    unsigned long ncoeffs,\n                                    unsigned long long *exponents,\n                                    unsigned long nexponents) {\n  unsigned long long *stack, *exps;\n  unsigned long long result;\n  int top, sp;\n  int exp, exp2;\n  char sign;\n  unsigned long i;\n  if (nexponents == 0) return 0;\n  stack = (unsigned long long *)malloc(nexponents * 8);\n  exps = (unsigned long long *)malloc(nexponents * 8);\n  if (stack == NULL || exps == NULL) {\n    if (stack != NULL) free(stack);\n    if (exps != NULL) free(exps);\n    return 0;\n  }\n  top = -1;\n  sp = 0;\n  stack[0] = exponents[0];\n  for (i = 0; i < ncoeffs; i++) {\n    result = coeffs[i];\n    unsigned long long next = exponents[i + 1];\n    exp = _get_exponent(result);\n    sign = _get_sign(result);\n    while (top >= 0) {\n      exp2 = _get_exponent(exps[top]);\n      if (exp2 < exp || (exp2 == exp && sign != 0)) break;\n      stack[sp] = _mul(stack[sp - 1], stack[sp], exps[top]);\n      top--;\n      sp--;\n    }\n    top++;\n    exps[top] = result;\n    sp++;\n    stack[sp] = next;\n  }\n  while (top >= 0) {\n    stack[sp] = _mul(stack[sp - 1], stack[sp], exps[top]);\n    top--;\n    sp--;\n  }\n  result = stack[sp];\n  free(stack);\n  free(exps);\n  return result;\n}\n",
+  "raw_text": "unsigned long long _calc_polynomial(unsigned long long *coeffs,\n                                    unsigned long ncoeffs,\n                                    unsigned long long *exponents,\n                                    unsigned long nexponents) {\n  unsigned long long *stack, *exps;\n  unsigned long long result;\n  int top, sp;\n  int exp, exp2;\n  char sign;\n  unsigned long i;\n  if (nexponents == 0) return 0;\n  stack = (unsigned long long *)malloc(nexponents * 8);\n  exps = (unsigned long long *)malloc(nexponents * 8);\n  if (stack == NULL || exps == NULL) {\n    if (stack != NULL) free(stack);\n    if (exps != NULL) free(exps);\n    return 0;\n  }\n  top = -1;\n  sp = 0;\n  stack[0] = exponents[0];\n  for (i = 0; i < ncoeffs; i++) {\n    result = coeffs[i];\n    unsigned long long next = exponents[i + 1];\n    exp = _get_exponent(result);\n    sign = _get_sign(result);\n    while (top >= 0) {\n      exp2 = _get_exponent(exps[top]);\n      if (exp2 < exp || (exp2 == exp && sign != 0)) break;\n      stack[sp] = _mul(stack[sp - 1], stack[sp], exps[top]);\n      top--;\n      sp--;\n    }\n    top++;\n    exps[top] = result;\n    sp++;\n    stack[sp] = next;\n  }\n  while (top >= 0) {\n    stack[sp] = _mul(stack[sp - 1], stack[sp], exps[top]);\n    top--;\n    sp--;\n  }\n  result = stack[sp];\n  free(stack);\n  free(exps);\n  return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the normalized code:\nunsigned long long func1(unsigned long long *var1, unsigned long var2,\n                         unsigned long long *var3, unsigned long var4) {\n  unsigned long long *var5, *var6;\n  unsigned long long var7;\n  int var8, var9;\n  int var10, var11;\n  char var12;\n  unsigned long var13;\n  if (var4 == 0) return 0;\n  var5 = (unsigned long long *)malloc(var4 * 8);\n  var6 = (unsigned long long *)malloc(var4 * 8);\n  if (var5 == NULL || var6 == NULL) {\n    if (var5 != NULL) free(var5);\n    if (var6 != NULL) free(var6);\n    return 0;\n  }\n  var8 = -1;\n  var9 = 0;\n  var5[0] = var3[0];\n  for (var13 = 0; var13 < var2; var13++) {\n    var7 = var1[var13];\n    unsigned long long var14 = var3[var13 + 1];\n    var10 = func2(var7);\n    var12 = func3(var7);\n    while (var8 >= 0) {\n      var11 = func2(var6[var8]);\n      if (var11 < var10 || (var11 == var10 && var12 != 0)) break;\n      var5[var9] = func4(var5[var9 - 1], var5[var9], var6[var8]);\n      var8--;\n      var9--;\n    }\n    var8++;\n    var6[var8] = var7;\n    var9++;\n    var5[var9] = var14;\n  }\n  while (var8 >= 0) {\n    var5[var9] = func4(var5[var9 - 1], var5[var9], var6[var8]);\n    var8--;\n    var9--;\n  }\n  var7 = var5[var9];\n  free(var5);\n  free(var6);\n  return var7;\n}\n# What is the source code?\n",
+  "input_tokens": 1519,
+  "output_tokens": 1014,
+  "latency_s": 11.55,
+  "wall_seconds": 11.558003718964756,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "pseudo_source": "ghidra",
+   "ghidra_normalized": true,
+   "pseudo_path": "/home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/cell-38lqt_1o/pseudoc.c",
+   "struct_ir": "unsigned long long func1(unsigned long long *var1, unsigned long var2,\n                         unsigned long long *var3, unsigned long var4) {\n  unsigned long long *var5, *var6;\n  unsigned long long var7;\n  int var8, var9;\n  int var10, var11;\n  char var12;\n  unsigned long var13;\n  if (var4 == 0) return 0;\n  var5 = (unsigned long long *)malloc(var4 * 8);\n  var6 = (unsigned long long *)malloc(var4 * 8);\n  if (var5 == NULL || var6 == NULL) {\n    if (var5 != NULL) free(var5);\n    if (var6 != NULL) free(var6);\n    return 0;\n  }\n  var8 = -1;\n  var9 = 0;\n  var5[0] = var3[0];\n  for (var13 = 0; var13 < var2; var13++) {\n    var7 = var1[var13];\n    unsigned long long var14 = var3[var13 + 1];\n    var10 = func2(var7);\n    var12 = func3(var7);\n    while (var8 >= 0) {\n      var11 = func2(var6[var8]);\n      if (var11 < var10 || (var11 == var10 && var12 != 0)) break;\n      var5[var9] = func4(var5[var9 - 1], var5[var9], var6[var8]);\n      var8--;\n      var9--;\n    }\n    var8++;\n    var6[var8] = var7;\n    var9++;\n    var5[var9] = var14;\n  }\n  while (var8 >= 0) {\n    var5[var9] = func4(var5[var9 - 1], var5[var9], var6[var8]);\n    var8--;\n    var9--;\n  }\n  var7 = var5[var9];\n  free(var5);\n  free(var6);\n  return var7;\n}",
+   "struct_prompt": "# This is the assembly code:\nuint64_t FUN_0010134e(long param_1, unsigned long param_2, uint64_t *param_3,\n                      long param_4)\n{\n  uint64_t uVar1;\n  char cVar2;\n  int iVar3;\n  int iVar4;\n  uint64_t uVar5;\n  uint64_t *__ptr;\n  void *__ptr_00;\n  uint64_t uVar6;\n  long lVar7;\n  int local_90;\n  int local_8c;\n  unsigned long local_80;\n  if (param_4 == 0) {\n    uVar5 = 0;\n  } else {\n    __ptr = malloc(param_4 << 3);\n    __ptr_00 = malloc(param_4 << 3);\n    if ((__ptr == (uint64_t *)0) || (__ptr_00 == (void *)0)) {\n      if (__ptr != (uint64_t *)0) {\n        free(__ptr);\n      }\n      if (__ptr_00 != (void *)0) {\n        free(__ptr_00);\n      }\n      uVar5 = 0;\n    } else {\n      local_8c = -1;\n      local_90 = 0;\n      *__ptr = *param_3;\n      for (local_80 = 0; local_80 < param_2; local_80 = local_80 + 1) {\n        uVar5 = *(uint64_t *)(param_1 + local_80 * 8);\n        uVar1 = param_3[local_80 + 1];\n        iVar3 = FUN_00101159(uVar5);\n        cVar2 = FUN_00101207(uVar5);\n        for (; -1 < local_8c; local_8c = local_8c + -1) {\n          uVar6 = *(uint64_t *)((long)__ptr_00 + (long)local_8c * 8);\n          iVar4 = FUN_00101159(uVar6);\n          if ((iVar4 < iVar3) || ((iVar4 == iVar3 && (cVar2 != '\\0')))) break;\n          iVar4 = local_90 + -1;\n          lVar7 = (long)local_90;\n          local_90 = local_90 + -1;\n          uVar6 = FUN_00101234(__ptr[iVar4], __ptr[lVar7], uVar6);\n          __ptr[local_90] = uVar6;\n        }\n        local_8c = local_8c + 1;\n        *(uint64_t *)((long)local_8c * 8 + (long)__ptr_00) = uVar5;\n        local_90 = local_90 + 1;\n        __ptr[local_90] = uVar1;\n      }\n      while (-1 < local_8c) {\n        iVar3 = local_90 + -1;\n        lVar7 = (long)local_90;\n        local_90 = local_90 + -1;\n        uVar5 =\n            FUN_00101234(__ptr[iVar3], __ptr[lVar7],\n                         *(uint64_t *)((long)__ptr_00 + (long)local_8c * 8));\n        __ptr[local_90] = uVar5;\n        local_8c = local_8c + -1;\n      }\n      uVar5 = __ptr[local_90];\n      free(__ptr);\n      free(__ptr_00);\n    }\n  }\n  return uVar5;\n}\n# What is the source code?\n",
+   "pseudo_latency_s": 0.01,
+   "struct_latency_s": 5.48,
+   "ident_latency_s": 6.06,
+   "ident_model_key": "sk2decompile-ident-vllm"
+  },
+  "source_key": "humaneval:HumanEval_160_do_algebra",
+  "job_id": "55feadb37e0be37f2004accaf17c06f65f9816009c4b052d99a88565d5a189e6",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796098988,
+ "source_sha256": "13daa524a6cebb0f68541036a2a34005253e39fd4abe2908279ee01f8b10b6e4",
+ "output_sha256": "c747e75bb9d4e2f07f930759114bf037eb68efbda3be6807dced7762cd457464"
+}

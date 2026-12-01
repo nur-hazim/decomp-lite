@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "strip",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 38.73,
+ "input_tokens": 7420,
+ "output_tokens": 1554,
+ "worker_job_id": "f136868419854fff9d58794eaf487395089076d8732bb5853d2d3d6df31834db",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000857",
+ "input_binary_sha256": "8a9fc475d25b6195c1104b7f90a8333c8b0d3dd97b39194013ee4c5651be5a7a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void remove_duplicate_chars(char *str)\n{\n  char *current_ptr;\n  char *scan_ptr;\n  char target_char;\n  char *last_occurrence;\n  unsigned int write_idx;\n\n  if (str == (char *)0x0) {\n    return;\n  }\n\n  target_char = str[1];\n  current_ptr = str;\n  if (target_char == '\\0') {\n    return;\n  }\n\n  do {\n    last_occurrence = current_ptr + 1;\n    scan_ptr = str;\n    do {\n      if (*scan_ptr == target_char) {\n        *last_occurrence = -1;\n        break;\n      }\n      scan_ptr = scan_ptr + 1;\n    } while (last_occurrence != scan_ptr);\n    \n    target_char = current_ptr[2]; //fixed\n    current_ptr = last_occurrence;\n  } while (target_char != '\\0');\n\n  target_char = str[1];\n  if (target_char != '\\0') {\n    write_idx = 1;\n    while (target_char != -1) {\n      write_idx = write_idx + 1;\n      target_char = str[write_idx]; //fixed\n      if (target_char == '\\0') {\n        return;\n      }\n    }\n\n    current_ptr = str + write_idx + 1;\n    do {\n      scan_ptr = current_ptr;\n      current_ptr = scan_ptr + 1;\n    } while (*scan_ptr == -1);\n\n    target_char = *scan_ptr;\n    if (target_char != '\\0') {\n      current_ptr = scan_ptr + 1;\n      do {\n        while (*current_ptr == -1) { //fixed\n          current_ptr = current_ptr + 1;\n          if (*current_ptr == '\\0') goto LAB_001011c4; //fixed\n        }\n        str[write_idx] = *current_ptr; //fixed\n        write_idx = write_idx + 1; //fixed\n        *current_ptr = -1; //fixed\n        target_char = *current_ptr;\n        current_ptr = current_ptr + 1;\n      } while (target_char != '\\0');\n    }\nLAB_001011c4:\n    str[write_idx] = '\\0'; //fixed\n  }\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(char *param_1)\\n\\n{\\n  char *pcVar1;\\n  char *pcVar2;\\n  char cVar3;\\n  char *pcVar4;\\n  uint uVar5; //Distortion type 4\\n  ulong uVar6; //Distortion type 4\\n  ulong uVar7;\\n  long lVar8; //Distortion type 4\\n  \\n  if (param_1 != (char *)0x0) {\\n    cVar3 = param_1[1];\\n    pcVar2 = param_1;\\n    if (cVar3 == '\\\\0') {\\n      return;\\n    }\\n    do {\\n      pcVar4 = pcVar2 + 1;\\n      pcVar1 = param_1;\\n      do {\\n        if (*pcVar1 == cVar3) {\\n          *pcVar4 = -1;\\n          break;\\n        }\\n        pcVar1 = pcVar1 + 1;\\n      } while (pcVar4 != pcVar1);\\n      cVar3 = pcVar2[2]; //Distortion type 1\\n      pcVar2 = pcVar4;\\n    } while (cVar3 != '\\\\0');\\n    cVar3 = param_1[1];\\n    if (cVar3 != '\\\\0') {\\n      uVar7 = 1;\\n      while (cVar3 != -1) {\\n        uVar7 = uVar7 + 1;\\n        cVar3 = param_1[uVar7]; //Distortion type 1\\n        if (cVar3 == '\\\\0') {\\n          return;\\n        }\\n      }\\n      lVar8 = (long)(int)uVar7; //Distortion type 4\\n      uVar6 = uVar7 & 0xffffffff; //Distortion type 4\\n      pcVar2 = param_1 + lVar8 + 1;\\n      do {\\n        pcVar1 = pcVar2;\\n        pcVar2 = pcVar1 + 1;\\n      } while (*pcVar1 == -1);\\n      cVar3 = *pcVar1;\\n      if (cVar3 != '\\\\0') {\\n        pcVar2 = param_1 + (long)((((int)uVar7 + 1) - (int)(param_1 + lVar8 + 1)) + (int)pcVar1) + 1 //I1\\n        ;\\n        do {\\n          lVar8 = (long)(int)uVar6; //I4\\n          pcVar4 = pcVar1; //I4\\n          while (pcVar1 = pcVar2, cVar3 == -1) { //I3\\n            cVar3 = *pcVar1; //I4\\n            pcVar2 = pcVar1 + 1; //I4\\n            pcVar4 = pcVar1; //I4\\n            if (cVar3 == '\\\\0') goto LAB_001011c4; //I3\\n          }\\n          param_1[lVar8] = cVar3; //I1\\n          uVar5 = (int)uVar6 + 1; //I4\\n          uVar6 = (ulong)uVar5; //I4\\n          *pcVar4 = -1; //I2\\n          cVar3 = *pcVar1; //I4\\n          pcVar2 = pcVar1 + 1; //I4\\n        } while (cVar3 != '\\\\0');\\n        lVar8 = (long)(int)uVar5; //I4\\n      }\\nLAB_001011c4:\\n      param_1[lVar8] = '\\\\0'; //I1\\n      return;\\n    }\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\nvoid remove_duplicate_chars(char *str)\\n{\\n  char *current_ptr;\\n  char *scan_ptr;\\n  char target_char;\\n  char *last_occurrence;\\n  unsigned int write_idx;\\n\\n  if (str == (char *)0x0) {\\n    return;\\n  }\\n\\n  target_char = str[1];\\n  current_ptr = str;\\n  if (target_char == '\\\\0') {\\n    return;\\n  }\\n\\n  do {\\n    last_occurrence = current_ptr + 1;\\n    scan_ptr = str;\\n    do {\\n      if (*scan_ptr == target_char) {\\n        *last_occurrence = -1;\\n        break;\\n      }\\n      scan_ptr = scan_ptr + 1;\\n    } while (last_occurrence != scan_ptr);\\n    \\n    target_char = current_ptr[2]; //fixed\\n    current_ptr = last_occurrence;\\n  } while (target_char != '\\\\0');\\n\\n  target_char = str[1];\\n  if (target_char != '\\\\0') {\\n    write_idx = 1;\\n    while (target_char != -1) {\\n      write_idx = write_idx + 1;\\n      target_char = str[write_idx]; //fixed\\n      if (target_char == '\\\\0') {\\n        return;\\n      }\\n    }\\n\\n    current_ptr = str + write_idx + 1;\\n    do {\\n      scan_ptr = current_ptr;\\n      current_ptr = scan_ptr + 1;\\n    } while (*scan_ptr == -1);\\n\\n    target_char = *scan_ptr;\\n    if (target_char != '\\\\0') {\\n      current_ptr = scan_ptr + 1;\\n      do {\\n        while (*current_ptr == -1) { //fixed\\n          current_ptr = current_ptr + 1;\\n          if (*current_ptr == '\\\\0') goto LAB_001011c4; //fixed\\n        }\\n        str[write_idx] = *current_ptr; //fixed\\n        write_idx = write_idx + 1; //fixed\\n        *current_ptr = -1; //fixed\\n        target_char = *current_ptr;\\n        current_ptr = current_ptr + 1;\\n      } while (target_char != '\\\\0');\\n    }\\nLAB_001011c4:\\n    str[write_idx] = '\\\\0'; //fixed\\n  }\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 7420,\n    \"completion_tokens\": 1554,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(char *param_1)\n\n{\n  char *pcVar1;\n  char *pcVar2;\n  char cVar3;\n  char *pcVar4;\n  uint uVar5;\n  ulong uVar6;\n  ulong uVar7;\n  long lVar8;\n  \n  if (param_1 != (char *)0x0) {\n    cVar3 = param_1[1];\n    pcVar2 = param_1;\n    if (cVar3 == '\\0') {\n      return;\n    }\n    do {\n      pcVar4 = pcVar2 + 1;\n      pcVar1 = param_1;\n      do {\n        if (*pcVar1 == cVar3) {\n          *pcVar4 = -1;\n          break;\n        }\n        pcVar1 = pcVar1 + 1;\n      } while (pcVar4 != pcVar1);\n      cVar3 = pcVar2[2];\n      pcVar2 = pcVar4;\n    } while (cVar3 != '\\0');\n    cVar3 = param_1[1];\n    if (cVar3 != '\\0') {\n      uVar7 = 1;\n      while (cVar3 != -1) {\n        uVar7 = uVar7 + 1;\n        cVar3 = param_1[uVar7];\n        if (cVar3 == '\\0') {\n          return;\n        }\n      }\n      lVar8 = (long)(int)uVar7;\n      uVar6 = uVar7 & 0xffffffff;\n      pcVar2 = param_1 + lVar8 + 1;\n      do {\n        pcVar1 = pcVar2;\n        pcVar2 = pcVar1 + 1;\n      } while (*pcVar1 == -1);\n      cVar3 = *pcVar1;\n      if (cVar3 != '\\0') {\n        pcVar2 = param_1 + (long)((((int)uVar7 + 1) - (int)(param_1 + lVar8 + 1)) + (int)pcVar1) + 1\n        ;\n        do {\n          lVar8 = (long)(int)uVar6;\n          pcVar4 = pcVar1;\n          while (pcVar1 = pcVar2, cVar3 == -1) {\n            cVar3 = *pcVar1;\n            pcVar2 = pcVar1 + 1;\n            pcVar4 = pcVar1;\n            if (cVar3 == '\\0') goto LAB_001011c4;\n          }\n          param_1[lVar8] = cVar3;\n          uVar5 = (int)uVar6 + 1;\n          uVar6 = (ulong)uVar5;\n          *pcVar4 = -1;\n          cVar3 = *pcVar1;\n          pcVar2 = pcVar1 + 1;\n        } while (cVar3 != '\\0');\n        lVar8 = (long)(int)uVar5;\n      }\nLAB_001011c4:\n      param_1[lVar8] = '\\0';\n      return;\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 7420,
+  "output_tokens": 1554,
+  "latency_s": 38.73,
+  "wall_seconds": 38.72631990999798,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 38.73,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000857",
+  "job_id": "f136868419854fff9d58794eaf487395089076d8732bb5853d2d3d6df31834db",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630463,
+ "source_sha256": "02d4247216b5fd91bb111435e3d2a18244c768a763e0b7deb98cac6ef592df41",
+ "output_sha256": "065398c59a819c1ccb953aae0542c28141f2cf2b13c31cc0b2c442a7de7cb4ec"
+}

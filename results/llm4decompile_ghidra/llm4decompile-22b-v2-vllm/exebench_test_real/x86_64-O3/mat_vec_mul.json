@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mat_vec_mul",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.63,
+ "input_tokens": 1883,
+ "output_tokens": 293,
+ "worker_job_id": "c77253ca648bfcaca24736a26a09c10313e28050d06013ad62d665915bee199f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001432",
+ "input_binary_sha256": "05bf5af1486b45d4ac9fb8ef3c045157c60cdb0b2efd3273db00d07532532c99",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\ngemm_ncopy_f32 (int m, int n, float alpha, float *a, int lda,\n                float *b, int ldb, float *c, int ldc)\n{\n  int i, j;\n  float temp;\n\n  if (alpha == 0.0)\n    {\n      for (i = 0; i < n; i++)\n        for (j = 0; j < m; j++)\n          c[i * ldc + j] = 0.0;\n      return;\n    }\n\n  if (alpha == 1.0)\n    {\n      for (i = 0; i < n; i++)\n        for (j = 0; j < m; j++)\n          c[i * ldc + j] = a[i * lda + j] * b[j * ldb + i];\n      return;\n    }\n\n  for (i = 0; i < n; i++)\n    for (j = 0; j < m; j++)\n      {\n        temp = alpha * a[i * lda + j] * b[j * ldb + i];\n        c[i * ldc + j] = temp;\n      }\n}\n",
+  "raw_text": " void\ngemm_ncopy_f32 (int m, int n, float alpha, float *a, int lda,\n                float *b, int ldb, float *c, int ldc)\n{\n  int i, j;\n  float temp;\n\n  if (alpha == 0.0)\n    {\n      for (i = 0; i < n; i++)\n        for (j = 0; j < m; j++)\n          c[i * ldc + j] = 0.0;\n      return;\n    }\n\n  if (alpha == 1.0)\n    {\n      for (i = 0; i < n; i++)\n        for (j = 0; j < m; j++)\n          c[i * ldc + j] = a[i * lda + j] * b[j * ldb + i];\n      return;\n    }\n\n  for (i = 0; i < n; i++)\n    for (j = 0; j < m; j++)\n      {\n        temp = alpha * a[i * lda + j] * b[j * ldb + i];\n        c[i * ldc + j] = temp;\n      }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_00101160(char param_1,uint param_2,uint param_3,float *param_4,uint param_5,long param_6,\n                 int param_7,long param_8,int param_9)\n\n{\n  float *pfVar1;\n  float *pfVar2;\n  float *pfVar3;\n  float fVar4;\n  uint uVar5;\n  int iVar6;\n  long lVar7;\n  int iVar8;\n  float *pfVar9;\n  float *pfVar10;\n  uint uVar11;\n  float *pfVar12;\n  int iVar13;\n  long lVar14;\n  float *pfVar15;\n  float *pfVar16;\n  float fVar17;\n  \n  if ((param_1 == 'n') || (param_1 == 't')) {\n    uVar5 = param_3;\n    if (param_5 != param_2) {\n      uVar5 = param_2;\n      param_5 = param_3;\n    }\n    if (param_1 == 'n') {\n      if (0 < (int)param_5) {\n        pfVar15 = (float *)(param_8 + (long)param_9 * 4);\n        iVar13 = 0;\n        do {\n          fVar17 = 0.0;\n          if (0 < (int)uVar5) {\n            if (uVar5 - 1 < 3) {\n              fVar17 = 0.0;\n              uVar11 = 0;\n            }\n            else {\n              fVar17 = 0.0;\n              lVar7 = 0;\n              do {\n                pfVar16 = (float *)(param_6 + (long)param_7 * 4 + lVar7);\n                pfVar9 = (float *)((long)param_4 + lVar7 + (long)iVar13 * 4);\n                lVar7 = lVar7 + 0x10;\n                fVar17 = pfVar16[2] * pfVar9[2] +\n                         pfVar16[1] * pfVar9[1] + fVar17 + *pfVar16 * *pfVar9 +\n                         pfVar16[3] * pfVar9[3];\n              } while ((ulong)(uVar5 >> 2) << 4 != lVar7);\n              uVar11 = uVar5 & 0xfffffffc;\n              if ((uVar5 & 3) == 0) goto LAB_0010142d;\n            }\n            iVar8 = uVar11 + 1;\n            fVar17 = fVar17 + param_4[(int)(iVar13 + uVar11)] *\n                              *(float *)(param_6 + (long)(int)(param_7 + uVar11) * 4);\n            if (iVar8 < (int)uVar5) {\n              iVar6 = uVar11 + 2;\n              fVar17 = fVar17 + param_4[iVar13 + iVar8] *\n                                *(float *)(param_6 + (long)(iVar8 + param_7) * 4);\n              if (iVar6 < (int)uVar5) {\n                fVar17 = fVar17 + *(float *)(param_6 + (long)(iVar6 + param_7) * 4) *\n                                  param_4[iVar6 + iVar13];\n              }\n            }\n          }\nLAB_0010142d:\n          *pfVar15 = fVar17;\n          pfVar15 = pfVar15 + 1;\n          iVar13 = iVar13 + uVar5;\n          if ((float *)(param_8 + ((long)(int)param_5 + (long)param_9) * 4) == pfVar15) {\n            return;\n          }\n        } while( true );\n      }\n    }\n    else if (0 < (int)param_5) {\n      pfVar15 = (float *)(param_6 + (long)param_7 * 4);\n      lVar7 = (long)(int)uVar5;\n      lVar14 = 0;\n      pfVar16 = param_4;\n      do {\n        fVar17 = 0.0;\n        if (0 < (int)uVar5) {\n          if (uVar5 - 1 < 3) {\n            fVar17 = 0.0;\n            uVar11 = 0;\n          }\n          else {\n            fVar17 = 0.0;\n            pfVar9 = pfVar15;\n            pfVar12 = pfVar16;\n            do {\n              pfVar1 = pfVar12 + lVar7 * 3;\n              pfVar2 = pfVar12 + lVar7 * 2;\n              pfVar10 = pfVar9 + 4;\n              pfVar3 = pfVar12 + lVar7;\n              fVar4 = *pfVar12;\n              pfVar12 = pfVar12 + lVar7 * 4;\n              fVar17 = fVar17 + fVar4 * *pfVar9 + *pfVar3 * pfVar9[1] + *pfVar2 * pfVar9[2] +\n                       *pfVar1 * pfVar9[3];\n              pfVar9 = pfVar10;\n            } while (pfVar15 + (ulong)(uVar5 >> 2) * 4 != pfVar10);\n            uVar11 = uVar5 & 0xfffffffc;\n            if (uVar5 == (uVar5 & 0xfffffffc)) goto LAB_001012f2;\n          }\n          iVar13 = (int)lVar14;\n          fVar17 = fVar17 + *(float *)(param_6 + (long)(int)(param_7 + uVar11) * 4) *\n                            param_4[(int)(uVar5 * uVar11 + iVar13)];\n          if ((int)(uVar11 + 1) < (int)uVar5) {\n            iVar8 = uVar5 * uVar11 + uVar5;\n            fVar17 = fVar17 + param_4[iVar8 + iVar13] *\n                              *(float *)(param_6 + (long)(int)(uVar11 + 1 + param_7) * 4);\n            if ((int)(uVar11 + 2) < (int)uVar5) {\n              fVar17 = fVar17 + param_4[(int)(iVar8 + uVar5 + iVar13)] *\n                                *(float *)(param_6 + (long)(int)(uVar11 + 2 + param_7) * 4);\n            }\n          }\n        }\nLAB_001012f2:\n        pfVar16 = pfVar16 + 1;\n        *(float *)(param_8 + (long)param_9 * 4 + lVar14 * 4) = fVar17;\n        lVar14 = lVar14 + 1;\n        if ((int)param_5 == lVar14) {\n          return;\n        }\n      } while( true );\n    }\n  }\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 1883,
+  "output_tokens": 293,
+  "latency_s": 5.63,
+  "wall_seconds": 5.628107256721705,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001432",
+  "job_id": "c77253ca648bfcaca24736a26a09c10313e28050d06013ad62d665915bee199f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556208,
+ "source_sha256": "8c2ef95ff1b6d0ebc37a6cca4ee1536384b56a6fa86d5cbe5a495a7399196c78",
+ "output_sha256": "ce4b77ff54ef7cf37a86dedef2c51f3509660dd3a0200b42dc43481976e3b66a"
+}

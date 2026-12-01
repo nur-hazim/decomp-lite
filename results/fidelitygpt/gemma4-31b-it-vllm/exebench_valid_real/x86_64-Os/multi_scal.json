@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "multi_scal",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.18,
+ "input_tokens": 2282,
+ "output_tokens": 770,
+ "worker_job_id": "e1b6a7a5821737575f1a2e957a83719be54711e3051cc737ab4864f92c3218da",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002003",
+ "input_binary_sha256": "436b49a3dc7960e2192b4d6e5faf64b983cbdeb1ee1b5bb8139201337af5a358",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_dot_product(double *array1, int *indices1, int *range1, double *array2, int *indices2, int *range2,\n                           int start_idx1, int start_idx2, double *result, int *found)\n{\n  double sum = 0.0;\n  int i = range1[start_idx1] - 1;\n  int j = range2[start_idx2] - 1;\n\n  while (i < range1[start_idx1 + 1] - 1 && j < range2[start_idx2 + 1] - 1) {\n    int val1 = indices1[i];\n    int val2 = indices2[j];\n\n    if (val1 == val2) {\n      sum += array1[i] * array2[j];\n      i++;\n      j++;\n      *found = 1;\n    }\n    else if (val1 < val2) {\n      i++;\n    }\n    else {\n      j++;\n    }\n  }\n  *result = sum;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010112c(long param_1,long param_2,long param_3,long param_4,long param_5,long param_6,\\n                 int param_7,int param_8,double *param_9,undefined4 *param_10)\\n\\n{\\n  double dVar1;\\n  double dVar2;\\n  int iVar3;\\n  int iVar4;\\n  int iVar5;\\n  int iVar6;\\n  double dVar7;\\n  \\n  dVar7 = 0.0;\\n  iVar6 = *(int *)(param_3 + (long)param_7 * 4) + -1; //I1\\n  iVar5 = *(int *)(param_6 + (long)param_8 * 4) + -1; //I1\\n  while ((iVar6 < *(int *)(param_3 + 4 + (long)param_7 * 4) + -1 && //I1\\n         (iVar5 < *(int *)(param_6 + 4 + (long)param_8 * 4) + -1))) { //I1\\n    iVar3 = *(int *)(param_5 + (long)iVar5 * 4); //I1\\n    iVar4 = *(int *)(param_2 + (long)iVar6 * 4); //I1\\n    if (iVar4 == iVar3) {\\n      dVar1 = *(double *)(param_1 + (long)iVar6 * 8); //I1\\n      dVar2 = *(double *)(param_4 + (long)iVar5 * 8); //I1\\n      iVar6 = iVar6 + 1;\\n      iVar5 = iVar5 + 1;\\n      *param_10 = 1;\\n      dVar7 = dVar7 + dVar1 * dVar2;\\n    }\\n    else if (iVar4 < iVar3) {\\n      iVar6 = iVar6 + 1;\\n    }\\n    else {\\n      iVar5 = iVar5 + 1;\\n    }\\n  }\\n  *param_9 = dVar7;\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_dot_product(double *array1, int *indices1, int *range1, double *array2, int *indices2, int *range2,\\n                           int start_idx1, int start_idx2, double *result, int *found)\\n{\\n  double sum = 0.0;\\n  int i = range1[start_idx1] - 1;\\n  int j = range2[start_idx2] - 1;\\n\\n  while (i < range1[start_idx1 + 1] - 1 && j < range2[start_idx2 + 1] - 1) {\\n    int val1 = indices1[i];\\n    int val2 = indices2[j];\\n\\n    if (val1 == val2) {\\n      sum += array1[i] * array2[j];\\n      i++;\\n      j++;\\n      *found = 1;\\n    }\\n    else if (val1 < val2) {\\n      i++;\\n    }\\n    else {\\n      j++;\\n    }\\n  }\\n  *result = sum;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2282,\n    \"completion_tokens\": 770,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010112c(long param_1,long param_2,long param_3,long param_4,long param_5,long param_6,\n                 int param_7,int param_8,double *param_9,undefined4 *param_10)\n\n{\n  double dVar1;\n  double dVar2;\n  int iVar3;\n  int iVar4;\n  int iVar5;\n  int iVar6;\n  double dVar7;\n  \n  dVar7 = 0.0;\n  iVar6 = *(int *)(param_3 + (long)param_7 * 4) + -1;\n  iVar5 = *(int *)(param_6 + (long)param_8 * 4) + -1;\n  while ((iVar6 < *(int *)(param_3 + 4 + (long)param_7 * 4) + -1 &&\n         (iVar5 < *(int *)(param_6 + 4 + (long)param_8 * 4) + -1))) {\n    iVar3 = *(int *)(param_5 + (long)iVar5 * 4);\n    iVar4 = *(int *)(param_2 + (long)iVar6 * 4);\n    if (iVar4 == iVar3) {\n      dVar1 = *(double *)(param_1 + (long)iVar6 * 8);\n      dVar2 = *(double *)(param_4 + (long)iVar5 * 8);\n      iVar6 = iVar6 + 1;\n      iVar5 = iVar5 + 1;\n      *param_10 = 1;\n      dVar7 = dVar7 + dVar1 * dVar2;\n    }\n    else if (iVar4 < iVar3) {\n      iVar6 = iVar6 + 1;\n    }\n    else {\n      iVar5 = iVar5 + 1;\n    }\n  }\n  *param_9 = dVar7;\n  return;\n}\n\n",
+  "input_tokens": 2282,
+  "output_tokens": 770,
+  "latency_s": 19.18,
+  "wall_seconds": 19.182617090002168,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.18,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex002003",
+  "job_id": "e1b6a7a5821737575f1a2e957a83719be54711e3051cc737ab4864f92c3218da",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795626473,
+ "source_sha256": "e2fc624268e70c280a8525ba9445b6f1185c55950aff93bf7828600e6a496969",
+ "output_sha256": "85f1caec7e60aeb4f032cbb5fd1753aa6e6fca2f07083318e79b525d2cc94c1e"
+}

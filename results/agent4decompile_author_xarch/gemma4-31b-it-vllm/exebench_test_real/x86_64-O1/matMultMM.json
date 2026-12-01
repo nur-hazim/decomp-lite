@@ -1,0 +1,119 @@
+{
+ "repo": "exebench_test_real",
+ "function": "matMultMM",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "agent4decompile_author_xarch",
+ "spec": {
+  "method": "agent4decompile_author_xarch",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 15.64,
+ "input_tokens": 1475,
+ "output_tokens": 729,
+ "worker_job_id": "dd25f4de90c23ab08bdbd39b9dcb7f03733ba91af51c0a15785f1c1f08d5ad61",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001768",
+ "input_binary_sha256": "1808302737695a8b7d20d341c5df73909bf7e3d12b59382ab080aff9d75f8f48",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "#include <string.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <stdint.h>\n\nint matMultMM(double *m1, double *m2, double *mr)\n{\n    int i, j, k;\n    // The original decompiled code suggests a 16x16 matrix multiplication\n    // based on the loop bounds (iVar5 != 0x10) and the inner loop (lVar4 != 4) \n    // and the pointer arithmetic. However, standard matMultMM usually implies \n    // square matrices. Looking at the offsets:\n    // iVar5 goes from 0 to 16 (step 4) -> 4 iterations of outer loop.\n    // lVar4 goes from 0 to 4 -> 4 iterations of middle loop.\n    // The inner loop runs until pdVar1 reaches pdVar3.\n    // This structure indicates a 4x4 matrix multiplication.\n    \n    for (i = 0; i < 4; i++) {\n        for (j = 0; j < 4; j++) {\n            double sum = 0.0;\n            for (k = 0; k < 4; k++) {\n                sum += m1[i * 4 + k] * m2[k * 4 + j];\n            }\n            mr[i * 4 + j] = sum;\n        }\n    }\n    return 0;\n}\n",
+  "raw_text": "#include <string.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <stdint.h>\n\nint matMultMM(double *m1, double *m2, double *mr)\n{\n    int i, j, k;\n    // The original decompiled code suggests a 16x16 matrix multiplication\n    // based on the loop bounds (iVar5 != 0x10) and the inner loop (lVar4 != 4) \n    // and the pointer arithmetic. However, standard matMultMM usually implies \n    // square matrices. Looking at the offsets:\n    // iVar5 goes from 0 to 16 (step 4) -> 4 iterations of outer loop.\n    // lVar4 goes from 0 to 4 -> 4 iterations of middle loop.\n    // The inner loop runs until pdVar1 reaches pdVar3.\n    // This structure indicates a 4x4 matrix multiplication.\n    \n    for (i = 0; i < 4; i++) {\n        for (j = 0; j < 4; j++) {\n            double sum = 0.0;\n            for (k = 0; k < 4; k++) {\n                sum += m1[i * 4 + k] * m2[k * 4 + j];\n            }\n            mr[i * 4 + j] = sum;\n        }\n    }\n    return 0;\n}",
+  "system_prompt": "You are an expert C programmer and reverse engineering specialist. Your task is to fix decompiled C code to make it syntactically valid, compilable, and functionally equivalent to the original binary.\n\nCRITICAL RULES:\n1. Output ONLY the fixed C code \u2014 NO explanations, NO markdown.\n2. Do NOT wrap code in ```c or ``` blocks.\n3. Preserve the original logic as much as possible.\n4. Add necessary #include statements and type declarations.\n5. Return ONLY the corrected C code.",
+  "user_prompt": "\nundefined8 matMultMM(double *param_1,long param_2,long param_3)\n\n{\n  double *pdVar1;\n  double *pdVar2;\n  double *pdVar3;\n  long lVar4;\n  int iVar5;\n  double dVar6;\n  \n  iVar5 = 0;\n  do {\n    pdVar3 = (double *)(param_2 + 0x80);\n    lVar4 = 0;\n    do {\n      pdVar1 = pdVar3 + -0x10;\n      dVar6 = 0.0;\n      pdVar2 = param_1;\n      do {\n        dVar6 = dVar6 + *pdVar1 * *pdVar2;\n        pdVar1 = pdVar1 + 4;\n        pdVar2 = pdVar2 + 1;\n      } while (pdVar1 != pdVar3);\n      *(double *)(param_3 + lVar4 * 8) = dVar6;\n      lVar4 = lVar4 + 1;\n      pdVar3 = pdVar3 + 1;\n    } while (lVar4 != 4);\n    iVar5 = iVar5 + 4;\n    param_3 = param_3 + 0x20;\n    param_1 = param_1 + 4;\n  } while (iVar5 != 0x10);\n  return 0;\n}\n\n",
+  "input_tokens": 1475,
+  "output_tokens": 729,
+  "latency_s": 15.64,
+  "wall_seconds": 18.765479449999475,
+  "llm_calls": 2,
+  "sidecars": {
+   ".a4d_xarch.json": "{\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"native\",\n  \"oracle_route\": \"native\",\n  \"l3_io_timeout_s\": 5,\n  \"l2_form\": \"object\",\n  \"l3_link_mode\": \"hosted\",\n  \"l3_diff_io\": \"exebench_strict\",\n  \"l3_qemu\": false,\n  \"host_gcc\": null,\n  \"l3_arch\": \"x86_64\",\n  \"iterations\": 3,\n  \"max_iterations\": null,\n  \"max_iterations_requested\": 5,\n  \"xarch_iter_capped\": false,\n  \"xarch_rounds\": 3,\n  \"oracle_cflags\": [],\n  \"syntax_valid\": true,\n  \"compiles\": true,\n  \"re_executable\": true,\n  \"l3_pass_count\": 10,\n  \"l3_total\": 10,\n  \"iteration_history\": [\n    {\n      \"iteration\": 0,\n      \"syntax_pass\": false,\n      \"compilation_pass\": false,\n      \"execution_pass\": null,\n      \"score\": 0\n    },\n    {\n      \"iteration\": 1,\n      \"syntax_pass\": true,\n      \"compilation_pass\": true,\n      \"execution_pass\": false,\n      \"score\": 2\n    },\n    {\n      \"iteration\": 2,\n      \"syntax_pass\": true,\n      \"compilation_pass\": true,\n      \"execution_pass\": true,\n      \"score\": 3\n    }\n  ],\n  \"refine_error\": \"\"\n}\n"
+  },
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "iterations": 3,
+   "llm_calls": 2,
+   "syntax_valid": true,
+   "compiles": true,
+   "re_executable": true,
+   "refine_success": true,
+   "l3_available": true,
+   "l3_arch": "x86_64",
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "native",
+   "oracle_route": "native",
+   "l3_io_timeout_s": 5,
+   "l2_form": "object",
+   "l3_link_mode": "hosted",
+   "l3_diff_io": "exebench_strict",
+   "l3_qemu": false,
+   "host_gcc": null,
+   "constraint_level": 3,
+   "max_iterations": 5,
+   "iteration_history": [
+    {
+     "iteration": 0,
+     "syntax_pass": false,
+     "compilation_pass": false,
+     "execution_pass": null,
+     "score": 0
+    },
+    {
+     "iteration": 1,
+     "syntax_pass": true,
+     "compilation_pass": true,
+     "execution_pass": false,
+     "score": 2
+    },
+    {
+     "iteration": 2,
+     "syntax_pass": true,
+     "compilation_pass": true,
+     "execution_pass": true,
+     "score": 3
+    }
+   ],
+   "refine_error": "",
+   "oracle": "author",
+   "author_stage": "l3_execute",
+   "bridge_target": "matMultMM",
+   "bridged": false,
+   "l3_pass_count": 10,
+   "l3_total": 10,
+   "name_normalized": 1
+  },
+  "source_key": "test_real:ex001768",
+  "job_id": "dd25f4de90c23ab08bdbd39b9dcb7f03733ba91af51c0a15785f1c1f08d5ad61",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612221,
+ "source_sha256": "57f9b89dee26e28c2dad29bdf1c9bd968e69534e72bdd54a56d34199b7a081a1",
+ "output_sha256": "849b36c082fb6f1db5cd84bc003d84cdd4aaea3689deeea45c3b5954abe92ae7"
+}

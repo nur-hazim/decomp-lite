@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "compter_mots",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.75,
+ "input_tokens": 4476,
+ "output_tokens": 1401,
+ "worker_job_id": "9cdb8c6eac06fb5f14f24df55b8b47ef0386e59c28f57e4d5ef5761db4199f22",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002010",
+ "input_binary_sha256": "5a657a0885d23b3b180518b3023e5d02104565cbd745b72c0a4f307ba8852c6e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int find_longest_word_length(char *str, unsigned long *max_length)\n{\n  char current_char;\n  size_t len;\n  char *end_ptr;\n  bool in_quotes;\n  unsigned long current_word_len;\n  unsigned long longest_word_len;\n  int word_count;\n  \n  len = strlen(str);\n  end_ptr = str + (len - 1);\n  if (*end_ptr != ' ') goto LAB_001011bc;\n  do {\n    *end_ptr = '\\0';\n    end_ptr = end_ptr - 1;\n  } while (*end_ptr == ' ');\n\n  current_char = *str;\n  while (current_char == ' ') {\n    str = str + 1;\nLAB_001011bc:\n    current_char = *str;\n  }\n\n  if (current_char == '\\0') {\n    *max_length = 0;\n    return 0;\n  }\n\n  longest_word_len = 0;\n  current_word_len = 0;\n  in_quotes = false;\n  word_count = 1;\n\n  do {\n    while (current_char != '\\\"' && current_char != '\\'') {\n      if (current_char != ' ' || in_quotes) {\n        current_char = *str; //fixed\n        current_word_len = current_word_len + 1;\n        str = str + 1;\n        current_char = *str; //fixed\n      }\n      else {\n        if (longest_word_len < current_word_len) {\n          longest_word_len = current_word_len;\n        }\n        word_count = word_count + 1;\n        while (current_char == ' ') {\n          str = str + 1;\n          current_char = *str;\n        }\n        current_word_len = 0;\n      }\n      if (current_char == '\\0') goto LAB_00101210;\n    }\n    current_char = *str; //fixed\n    in_quotes = !in_quotes; //fixed\n    str = str + 1;\n    current_char = *str; //fixed\n  } while (current_char != '\\0');\n\nLAB_00101210:\n  if (current_word_len > longest_word_len) {\n    longest_word_len = current_word_len;\n  }\n  *max_length = longest_word_len;\n  return word_count;\n}\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_00101180(char *param_1,ulong *param_2)\\n\\n{\\n  char cVar1;\\n  size_t sVar2; //I4\\n  char *pcVar3;\\n  bool bVar4; //I4\\n  ulong uVar5; //I4\\n  ulong uVar6; //I4\\n  int iVar7; //I4\\n  \\n  sVar2 = strlen(param_1);\\n  pcVar3 = param_1 + (sVar2 - 1);\\n  if (*pcVar3 != ' ') goto LAB_001011bc;\\n  do {\\n    *pcVar3 = '\\\\0';\\n    pcVar3 = pcVar3 + -1;\\n  } while (*pcVar3 == ' ');\\n  cVar1 = *param_1;\\n  while (cVar1 == ' ') {\\n    param_1 = param_1 + 1;\\nLAB_001011bc:\\n    cVar1 = *param_1;\\n  }\\n  if (cVar1 == '\\\\0') {\\n    *param_2 = 0;\\n    return 0;\\n  }\\n  uVar6 = 0;\\n  uVar5 = 0;\\n  bVar4 = false;\\n  iVar7 = 1;\\n  do {\\n    while ((cVar1 != '\\\\\\\"' && (cVar1 != '\\\\''))) {\\n      if ((cVar1 != ' ') || (bVar4)) {\\n        cVar1 = param_1[1]; //I1\\n        uVar5 = uVar5 + 1;\\n        param_1 = param_1 + 1;\\n      }\\n      else {\\n        cVar1 = *param_1;\\n        if (uVar6 < uVar5) {\\n          uVar6 = uVar5;\\n        }\\n        iVar7 = iVar7 + 1;\\n        while (cVar1 == ' ') {\\n          pcVar3 = param_1 + 1;\\n          param_1 = param_1 + 1;\\n          cVar1 = *pcVar3;\\n        }\\n        uVar5 = 0;\\n        bVar4 = false; //Distortion I4\\n      }\\n      if (cVar1 == '\\\\0') goto LAB_00101210;\\n    }\\n    cVar1 = param_1[1]; //Distortion I1\\n    bVar4 = (bool)(bVar4 ^ 1); //Distortion I4\\n    param_1 = param_1 + 1;\\n  } while (cVar1 != '\\\\0');\\nLAB_00101210:\\n  if (uVar5 < uVar6) {\\n    uVar5 = uVar6;\\n  }\\n  *param_2 = uVar5;\\n  return iVar7;\\n}\",\n  \"output\": \"Output:\\n\\nint find_longest_word_length(char *str, unsigned long *max_length)\\n{\\n  char current_char;\\n  size_t len;\\n  char *end_ptr;\\n  bool in_quotes;\\n  unsigned long current_word_len;\\n  unsigned long longest_word_len;\\n  int word_count;\\n  \\n  len = strlen(str);\\n  end_ptr = str + (len - 1);\\n  if (*end_ptr != ' ') goto LAB_001011bc;\\n  do {\\n    *end_ptr = '\\\\0';\\n    end_ptr = end_ptr - 1;\\n  } while (*end_ptr == ' ');\\n\\n  current_char = *str;\\n  while (current_char == ' ') {\\n    str = str + 1;\\nLAB_001011bc:\\n    current_char = *str;\\n  }\\n\\n  if (current_char == '\\\\0') {\\n    *max_length = 0;\\n    return 0;\\n  }\\n\\n  longest_word_len = 0;\\n  current_word_len = 0;\\n  in_quotes = false;\\n  word_count = 1;\\n\\n  do {\\n    while (current_char != '\\\\\\\"' && current_char != '\\\\'') {\\n      if (current_char != ' ' || in_quotes) {\\n        current_char = *str; //fixed\\n        current_word_len = current_word_len + 1;\\n        str = str + 1;\\n        current_char = *str; //fixed\\n      }\\n      else {\\n        if (longest_word_len < current_word_len) {\\n          longest_word_len = current_word_len;\\n        }\\n        word_count = word_count + 1;\\n        while (current_char == ' ') {\\n          str = str + 1;\\n          current_char = *str;\\n        }\\n        current_word_len = 0;\\n      }\\n      if (current_char == '\\\\0') goto LAB_00101210;\\n    }\\n    current_char = *str; //fixed\\n    in_quotes = !in_quotes; //fixed\\n    str = str + 1;\\n    current_char = *str; //fixed\\n  } while (current_char != '\\\\0');\\n\\nLAB_00101210:\\n  if (current_word_len > longest_word_len) {\\n    longest_word_len = current_word_len;\\n  }\\n  *max_length = longest_word_len;\\n  return word_count;\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 4476,\n    \"completion_tokens\": 1401,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_00101180(char *param_1,ulong *param_2)\n\n{\n  char cVar1;\n  size_t sVar2;\n  char *pcVar3;\n  bool bVar4;\n  ulong uVar5;\n  ulong uVar6;\n  int iVar7;\n  \n  sVar2 = strlen(param_1);\n  pcVar3 = param_1 + (sVar2 - 1);\n  if (*pcVar3 != ' ') goto LAB_001011bc;\n  do {\n    *pcVar3 = '\\0';\n    pcVar3 = pcVar3 + -1;\n  } while (*pcVar3 == ' ');\n  cVar1 = *param_1;\n  while (cVar1 == ' ') {\n    param_1 = param_1 + 1;\nLAB_001011bc:\n    cVar1 = *param_1;\n  }\n  if (cVar1 == '\\0') {\n    *param_2 = 0;\n    return 0;\n  }\n  uVar6 = 0;\n  uVar5 = 0;\n  bVar4 = false;\n  iVar7 = 1;\n  do {\n    while ((cVar1 != '\\\"' && (cVar1 != '\\''))) {\n      if ((cVar1 != ' ') || (bVar4)) {\n        cVar1 = param_1[1];\n        uVar5 = uVar5 + 1;\n        param_1 = param_1 + 1;\n      }\n      else {\n        cVar1 = *param_1;\n        if (uVar6 < uVar5) {\n          uVar6 = uVar5;\n        }\n        iVar7 = iVar7 + 1;\n        while (cVar1 == ' ') {\n          pcVar3 = param_1 + 1;\n          param_1 = param_1 + 1;\n          cVar1 = *pcVar3;\n        }\n        uVar5 = 0;\n        bVar4 = false;\n      }\n      if (cVar1 == '\\0') goto LAB_00101210;\n    }\n    cVar1 = param_1[1];\n    bVar4 = (bool)(bVar4 ^ 1);\n    param_1 = param_1 + 1;\n  } while (cVar1 != '\\0');\nLAB_00101210:\n  if (uVar5 < uVar6) {\n    uVar5 = uVar6;\n  }\n  *param_2 = uVar5;\n  return iVar7;\n}\n\n",
+  "input_tokens": 4476,
+  "output_tokens": 1401,
+  "latency_s": 34.75,
+  "wall_seconds": 34.75109195999903,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.75,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex002010",
+  "job_id": "9cdb8c6eac06fb5f14f24df55b8b47ef0386e59c28f57e4d5ef5761db4199f22",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795620634,
+ "source_sha256": "f73b36384e529dfe4f53846fe4c5a8192fa4aa21fc473a008a8d5ac9a6a2df1d",
+ "output_sha256": "a70b81d9f0205b3594ab375f70f8205fd4b3dabee9551dc656bd80ad1b22230a"
+}

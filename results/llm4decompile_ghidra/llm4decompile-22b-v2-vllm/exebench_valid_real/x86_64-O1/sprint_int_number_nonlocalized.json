@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sprint_int_number_nonlocalized",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 40.04,
+ "input_tokens": 624,
+ "output_tokens": 2011,
+ "worker_job_id": "3f55c42673f6e7619285bbf07d660f50e0912eaf12ad34caaa75d5b2c5421325",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001898",
+ "input_binary_sha256": "573d7f67dc83112b077409cfc16ba2e2702c3c42b77a25b689d65f5ad419acd2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\n__attribute__((visibility(\"hidden\")))\nsnprintf(char *str, int n, const char *format, ...)\n{\n int i, j, k, l, m;\n int flag_plus, flag_space, flag_hash, flag_zero, flag_minus;\n int width, precision;\n int base, upper;\n int len, num;\n va_list ap;\n\n i = 0;\n j = 0;\n\n if (n < 0)\n  n = 0;\n\n if (n > 9)\n  flag_zero = 1;\n else\n  flag_zero = 0;\n\n if (format[0] == '-') {\n  flag_minus = 1;\n  format++;\n } else {\n  flag_minus = 0;\n }\n\n if (format[0] == '+') {\n  flag_plus = 1;\n  format++;\n } else {\n  flag_plus = 0;\n }\n\n if (format[0] == ' ') {\n  flag_space = 1;\n  format++;\n } else {\n  flag_space = 0;\n }\n\n if (format[0] == '#') {\n  flag_hash = 1;\n  format++;\n } else {\n  flag_hash = 0;\n }\n\n if (format[0] == '0') {\n  flag_zero = 1;\n  format++;\n } else {\n  flag_zero = 0;\n }\n\n if (format[0] >= '1' && format[0] <= '9') {\n  width = 0;\n\n  while (format[0] >= '0' && format[0] <= '9') {\n   width = (width * 10) + format[0] - '0';\n   format++;\n  }\n } else {\n  width = 0;\n }\n\n if (format[0] == '.') {\n  format++;\n  precision = 0;\n\n  while (format[0] >= '0' && format[0] <= '9') {\n   precision = (precision * 10) + format[0] - '0';\n   format++;\n  }\n } else {\n  precision = -1;\n }\n\n if (format[0] == 'h' || format[0] == 'l' || format[0] == 'L') {\n  len = 1;\n  upper = 0;\n\n  if (format[0] == 'l') {\n   if (format[1] == 'l') {\n    len = 2;\n    format++;\n   }\n  }\n\n  if (format[0] == 'h') {\n   if (format[1] == 'h') {\n    len = 2;\n    format++;\n   }\n  }\n\n  if (format[0] == 'L') {\n   upper = 1;\n   format++;\n  }\n\n  if (len == 1) {\n   if (format[0] == 'h') {\n    num = va_arg(ap, int);\n    num = (short) num;\n    format++;\n   } else if (format[0] == 'l') {\n    num = va_arg(ap, int);\n    num = (long) num;\n    format++;\n   } else if (format[0] == 'L') {\n    num = va_arg(ap, int);\n    num = (long long) num;\n    format++;\n   } else {\n    num = va_arg(ap, int);\n   }\n  } else {\n   if (format[0] == 'h') {\n    num = va_arg(ap, int);\n    num = (char) num;\n    format++;\n   } else if (format[0] == 'l') {\n    num = va_arg(ap, int);\n    num = (long long) num;\n    format++;\n   } else if (format[0] == 'L') {\n    num = va_arg(ap, int);\n    num = (long long) num;\n    format++;\n   } else {\n    num = va_arg(ap, int);\n   }\n  }\n\n  if (format[0] == 'o') {\n   base = 8;\n   format++;\n  } else if (format[0] == 'x') {\n   base = 16;\n   format++;\n  } else if (format[0] == 'X') {\n   base = 16;\n   upper = 1;\n   format++;\n  } else if (format[0] == 'u') {\n   base = 10;\n   format++;\n  } else if (format[0] == 'd') {\n   base = 10;\n   format++;\n  } else if (format[0] == 'i') {\n   base = 10;\n   format++;\n  } else if (format[0] == 'c') {\n   base = 0;\n   format++;\n  } else {\n   base = 10;\n  }\n\n  if (num < 0) {\n   str[i++] = '-';\n   num = -num;\n  } else if (flag_plus) {\n   str[i++] = '+';\n  } else if (flag_space) {\n   str[i++] = ' ';\n  }\n\n  if (base == 0) {\n   str[i++] = (char) num;\n  } else if (base == 8) {\n   if (flag_hash) {\n    str[i++] = '0';\n   }\n\n   l = 0;\n   m = 0;\n\n   do {\n    str[i++] = (num % base) + '0';\n    num /= base;\n    l++;\n   } while (num);\n\n   while (l < width) {\n    if (flag_zero) {\n     str[i++] = '0';\n    } else {\n     str[i++] = ' ';\n    }\n\n    l++;\n   }\n\n   if (flag_minus) {\n    while (l < width) {\n     str[i++] = ' ';\n     l++;\n    }\n   }\n  } else if (base == 16) {\n   if (flag_hash) {\n    str[i++] = '0';\n    str[i++] = upper ? 'X' : 'x';\n   }\n\n   l = 0;\n   m = 0;\n\n   do {\n    str[i++] = upper ? \"0123456789ABCDEF\"[num % base] : \"0123456789abcdef\"[num % base];\n    num /= base;\n    l++;\n   } while (num);\n\n   while (l < width) {\n    if (flag_zero) {\n     str[i++] = '0';\n    } else {\n     str[i++] = ' ';\n    }\n\n    l++;\n   }\n\n   if (flag_minus) {\n    while (l < width) {\n     str[i++] = ' ';\n     l++;\n    }\n   }\n  } else {\n   l = 0;\n   m = 0;\n\n   do {\n    str[i++] = (num % base) + '0';\n    num /= base;\n    l++;\n   } while (num);\n\n   while (l < width) {\n    if (flag_zero) {\n     str[i++] = '0';\n    } else {\n     str[i++] = ' ';\n    }\n\n    l++;\n   }\n\n   if (flag_minus) {\n    while (l < width) {\n     str[i++] = ' ';\n     l++;\n    }\n   }\n  }\n } else if (format[0] == 's') {\n  format++;\n  str[i++] = '\"';\n\n  while (*format) {\n   str[i++] = *format++;\n  }\n\n  str[i++] = '\"';\n } else if (format[0] == 'c') {\n  format++;\n  str[i++] = *format++;\n } else if (format[0] == '%') {\n  format++;\n  str[i++] = '%';\n } else {\n  format++;\n  str[i++] = *format++;\n }\n\n str[i] = '\\0';\n\n return i;\n}\n",
+  "raw_text": " int\n__attribute__((visibility(\"hidden\")))\nsnprintf(char *str, int n, const char *format, ...)\n{\n int i, j, k, l, m;\n int flag_plus, flag_space, flag_hash, flag_zero, flag_minus;\n int width, precision;\n int base, upper;\n int len, num;\n va_list ap;\n\n i = 0;\n j = 0;\n\n if (n < 0)\n  n = 0;\n\n if (n > 9)\n  flag_zero = 1;\n else\n  flag_zero = 0;\n\n if (format[0] == '-') {\n  flag_minus = 1;\n  format++;\n } else {\n  flag_minus = 0;\n }\n\n if (format[0] == '+') {\n  flag_plus = 1;\n  format++;\n } else {\n  flag_plus = 0;\n }\n\n if (format[0] == ' ') {\n  flag_space = 1;\n  format++;\n } else {\n  flag_space = 0;\n }\n\n if (format[0] == '#') {\n  flag_hash = 1;\n  format++;\n } else {\n  flag_hash = 0;\n }\n\n if (format[0] == '0') {\n  flag_zero = 1;\n  format++;\n } else {\n  flag_zero = 0;\n }\n\n if (format[0] >= '1' && format[0] <= '9') {\n  width = 0;\n\n  while (format[0] >= '0' && format[0] <= '9') {\n   width = (width * 10) + format[0] - '0';\n   format++;\n  }\n } else {\n  width = 0;\n }\n\n if (format[0] == '.') {\n  format++;\n  precision = 0;\n\n  while (format[0] >= '0' && format[0] <= '9') {\n   precision = (precision * 10) + format[0] - '0';\n   format++;\n  }\n } else {\n  precision = -1;\n }\n\n if (format[0] == 'h' || format[0] == 'l' || format[0] == 'L') {\n  len = 1;\n  upper = 0;\n\n  if (format[0] == 'l') {\n   if (format[1] == 'l') {\n    len = 2;\n    format++;\n   }\n  }\n\n  if (format[0] == 'h') {\n   if (format[1] == 'h') {\n    len = 2;\n    format++;\n   }\n  }\n\n  if (format[0] == 'L') {\n   upper = 1;\n   format++;\n  }\n\n  if (len == 1) {\n   if (format[0] == 'h') {\n    num = va_arg(ap, int);\n    num = (short) num;\n    format++;\n   } else if (format[0] == 'l') {\n    num = va_arg(ap, int);\n    num = (long) num;\n    format++;\n   } else if (format[0] == 'L') {\n    num = va_arg(ap, int);\n    num = (long long) num;\n    format++;\n   } else {\n    num = va_arg(ap, int);\n   }\n  } else {\n   if (format[0] == 'h') {\n    num = va_arg(ap, int);\n    num = (char) num;\n    format++;\n   } else if (format[0] == 'l') {\n    num = va_arg(ap, int);\n    num = (long long) num;\n    format++;\n   } else if (format[0] == 'L') {\n    num = va_arg(ap, int);\n    num = (long long) num;\n    format++;\n   } else {\n    num = va_arg(ap, int);\n   }\n  }\n\n  if (format[0] == 'o') {\n   base = 8;\n   format++;\n  } else if (format[0] == 'x') {\n   base = 16;\n   format++;\n  } else if (format[0] == 'X') {\n   base = 16;\n   upper = 1;\n   format++;\n  } else if (format[0] == 'u') {\n   base = 10;\n   format++;\n  } else if (format[0] == 'd') {\n   base = 10;\n   format++;\n  } else if (format[0] == 'i') {\n   base = 10;\n   format++;\n  } else if (format[0] == 'c') {\n   base = 0;\n   format++;\n  } else {\n   base = 10;\n  }\n\n  if (num < 0) {\n   str[i++] = '-';\n   num = -num;\n  } else if (flag_plus) {\n   str[i++] = '+';\n  } else if (flag_space) {\n   str[i++] = ' ';\n  }\n\n  if (base == 0) {\n   str[i++] = (char) num;\n  } else if (base == 8) {\n   if (flag_hash) {\n    str[i++] = '0';\n   }\n\n   l = 0;\n   m = 0;\n\n   do {\n    str[i++] = (num % base) + '0';\n    num /= base;\n    l++;\n   } while (num);\n\n   while (l < width) {\n    if (flag_zero) {\n     str[i++] = '0';\n    } else {\n     str[i++] = ' ';\n    }\n\n    l++;\n   }\n\n   if (flag_minus) {\n    while (l < width) {\n     str[i++] = ' ';\n     l++;\n    }\n   }\n  } else if (base == 16) {\n   if (flag_hash) {\n    str[i++] = '0';\n    str[i++] = upper ? 'X' : 'x';\n   }\n\n   l = 0;\n   m = 0;\n\n   do {\n    str[i++] = upper ? \"0123456789ABCDEF\"[num % base] : \"0123456789abcdef\"[num % base];\n    num /= base;\n    l++;\n   } while (num);\n\n   while (l < width) {\n    if (flag_zero) {\n     str[i++] = '0';\n    } else {\n     str[i++] = ' ';\n    }\n\n    l++;\n   }\n\n   if (flag_minus) {\n    while (l < width) {\n     str[i++] = ' ';\n     l++;\n    }\n   }\n  } else {\n   l = 0;\n   m = 0;\n\n   do {\n    str[i++] = (num % base) + '0';\n    num /= base;\n    l++;\n   } while (num);\n\n   while (l < width) {\n    if (flag_zero) {\n     str[i++] = '0';\n    } else {\n     str[i++] = ' ';\n    }\n\n    l++;\n   }\n\n   if (flag_minus) {\n    while (l < width) {\n     str[i++] = ' ';\n     l++;\n    }\n   }\n  }\n } else if (format[0] == 's') {\n  format++;\n  str[i++] = '\"';\n\n  while (*format) {\n   str[i++] = *format++;\n  }\n\n  str[i++] = '\"';\n } else if (format[0] == 'c') {\n  format++;\n  str[i++] = *format++;\n } else if (format[0] == '%') {\n  format++;\n  str[i++] = '%';\n } else {\n  format++;\n  str[i++] = *format++;\n }\n\n str[i] = '\\0';\n\n return i;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nint FUN_001010f9(undefined1 *param_1,uint param_2,int param_3,int param_4)\n\n{\n  bool bVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  ulong uVar5;\n  int iVar6;\n  int iVar7;\n  bool bVar8;\n  \n  uVar5 = (ulong)param_2;\n  iVar7 = param_3;\n  if (param_3 < 0) {\n    iVar7 = 0;\n  }\n  bVar1 = 9 < param_3;\n  if ((int)param_2 < 0) {\n    *param_1 = 0x2d;\n    uVar5 = (ulong)-param_2;\n    iVar2 = 1;\n  }\n  else {\n    iVar2 = 0;\n    if (param_4 != 0) {\n      *param_1 = 0x2b;\n      iVar2 = 1;\n    }\n  }\n  iVar3 = 1000000000;\n  iVar6 = 10;\n  do {\n    iVar4 = (int)uVar5;\n    if (iVar7 == iVar6) {\n      uVar5 = (long)iVar4 % (long)iVar3 & 0xffffffff;\nLAB_00101175:\n      param_1[iVar2] = (char)(iVar4 / iVar3) + '0';\n      iVar2 = iVar2 + 1;\n      bVar1 = true;\n    }\n    else {\n      uVar5 = (long)iVar4 % (long)iVar3 & 0xffffffff;\n      bVar8 = bVar1 || iVar4 / iVar3 != 0;\n      bVar1 = false;\n      if (bVar8) goto LAB_00101175;\n    }\n    iVar3 = iVar3 / 10;\n    iVar6 = iVar6 + -1;\n    if (iVar6 == 0) {\n      if (!bVar1) {\n        param_1[iVar2] = 0x30;\n        iVar2 = iVar2 + 1;\n      }\n      param_1[iVar2] = 0;\n      return iVar2;\n    }\n  } while( true );\n}\n# What is the source code?\n",
+  "input_tokens": 624,
+  "output_tokens": 2011,
+  "latency_s": 40.04,
+  "wall_seconds": 40.03999538579956,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex001898",
+  "job_id": "3f55c42673f6e7619285bbf07d660f50e0912eaf12ad34caaa75d5b2c5421325",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795558632,
+ "source_sha256": "d6c1099137f6330a36aa4d8d2e659040485cc5782863bd0fa292c3b90cc9a5ca",
+ "output_sha256": "08eb23e5f2164b8914b12713a9e38fbcb6a5f3495d5a23cf7411a7fbe20eb70f"
+}

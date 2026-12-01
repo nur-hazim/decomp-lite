@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_124_valid_date",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 31.02,
+ "input_tokens": 2702,
+ "output_tokens": 1259,
+ "worker_job_id": "4064ca6878882aea97f6081c48a0915c0338dd1216ea82afd1e117c0cf669905",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_124_valid_date",
+ "input_binary_sha256": "72f03607e9a4dc5f418d963407ec87659f0fd6c212c0042943a0507df86bbda0",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int validate_and_process_string(char *input_str)\n{\n  int first_digit_val;\n  int second_digit_val;\n  size_t len;\n  unsigned long bit_mask;\n  unsigned int result_val;\n  \n  if (input_str == NULL) {\n    return 0;\n  }\n\n  len = strlen(input_str);\n\n  // Validate format: 10 chars, digits at 0,1,4,6,7,8,9 and hyphens at 2,5 //fixed I3\n  if (len == 10 && \n      isdigit(input_str[0]) && isdigit(input_str[1]) && \n      input_str[2] == '-' && isdigit(input_str[3]) && \n      isdigit(input_str[4]) && input_str[5] == '-' && \n      isdigit(input_str[6]) && isdigit(input_str[7]) && \n      isdigit(input_str[8]) && isdigit(input_str[9])) { //fixed I3\n    \n    first_digit_val = (input_str[0] - '0') * 10 + (input_str[1] - '0'); //fixed I2\n    \n    if (first_digit_val < 12) {\n      second_digit_val = input_str[3] - '0'; //fixed I2\n      bit_mask = 1L << (first_digit_val & 0x3f);\n      result_val = (input_str[4] - '1') + second_digit_val * 2; //fixed I2\n      \n      if ((bit_mask & 0x15aa) != 0) {\n        return (result_val < 0x1f); //fixed I6, I4\n      }\n      if ((bit_mask & 0xa50) == 0) {\n        return (result_val < 0x1d); //fixed I6, I4\n      }\n      return (result_val < 0x1e); //fixed I6, I4\n    }\n  }\n  return 0; //fixed I4, I5\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined4 FUN_00101120(char *param_1)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  undefined3 uVar3; //I4 Redundant code\\n  undefined4 uVar4; //I4 Redundant code\\n  undefined4 uVar5; //I4 Redundant code\\n  size_t sVar6;\\n  ulong uVar7;\\n  uint uVar8;\\n  \\n  if (param_1 == (char *)0x0) {\\n    return 0;\\n  }\\n  sVar6 = strlen(param_1);\\n  uVar5 = 0;\\n  uVar4 = 0;\\n  if (((((sVar6 == 10) && ((byte)(*param_1 - 0x30U) < 10)) && ((byte)(param_1[1] - 0x30U) < 10)) &&\\n      ((uVar5 = uVar4, param_1[2] == '-' && ((byte)(param_1[3] - 0x30U) < 10)))) &&\\n     (((byte)(param_1[4] - 0x30U) < 10 && ((param_1[5] == '-' && ((byte)(param_1[6] - 0x30U) < 10)))\\n      ))) { //I3 Obfuscated control flow reconstruction\\n    if ((9 < (byte)(param_1[7] - 0x30U)) ||\\n       ((9 < (byte)(param_1[8] - 0x30U) || (9 < (byte)(param_1[9] - 0x30U))))) {\\n      return 0;\\n    }\\n    iVar1 = param_1[1] + -0x30 + (*param_1 * 5 + -0xf0) * 2; //I2 Character and string literal issues\\n    uVar5 = 0;\\n    if (iVar1 - 1U < 0xc) {\\n      iVar2 = param_1[3] * 5 + -0xf0; //I2 Character and string literal issues\\n      uVar7 = 1L << ((byte)iVar1 & 0x3f);\\n      uVar8 = param_1[4] + -0x31 + iVar2 * 2; //I2 Character and string literal issues\\n      uVar3 = (undefined3)((uint)iVar2 >> 8);\\n      if ((uVar7 & 0x15aa) != 0) {\\n        return CONCAT31(uVar3,uVar8 < 0x1f); //I6 Use of non-typed symbols\\n      }\\n      uVar5 = CONCAT31(uVar3,uVar8 < 0x1e); //I6 Use of non-typed symbols\\n      if ((uVar7 & 0xa50) == 0) {\\n        return CONCAT31(uVar3,uVar8 < 0x1d); //I6 Use of non-typed symbols\\n      }\\n    }\\n  }\\n  return uVar5;\\n}\",\n  \"output\": \"Output:\\nint validate_and_process_string(char *input_str)\\n{\\n  int first_digit_val;\\n  int second_digit_val;\\n  size_t len;\\n  unsigned long bit_mask;\\n  unsigned int result_val;\\n  \\n  if (input_str == NULL) {\\n    return 0;\\n  }\\n\\n  len = strlen(input_str);\\n\\n  // Validate format: 10 chars, digits at 0,1,4,6,7,8,9 and hyphens at 2,5 //fixed I3\\n  if (len == 10 && \\n      isdigit(input_str[0]) && isdigit(input_str[1]) && \\n      input_str[2] == '-' && isdigit(input_str[3]) && \\n      isdigit(input_str[4]) && input_str[5] == '-' && \\n      isdigit(input_str[6]) && isdigit(input_str[7]) && \\n      isdigit(input_str[8]) && isdigit(input_str[9])) { //fixed I3\\n    \\n    first_digit_val = (input_str[0] - '0') * 10 + (input_str[1] - '0'); //fixed I2\\n    \\n    if (first_digit_val < 12) {\\n      second_digit_val = input_str[3] - '0'; //fixed I2\\n      bit_mask = 1L << (first_digit_val & 0x3f);\\n      result_val = (input_str[4] - '1') + second_digit_val * 2; //fixed I2\\n      \\n      if ((bit_mask & 0x15aa) != 0) {\\n        return (result_val < 0x1f); //fixed I6, I4\\n      }\\n      if ((bit_mask & 0xa50) == 0) {\\n        return (result_val < 0x1d); //fixed I6, I4\\n      }\\n      return (result_val < 0x1e); //fixed I6, I4\\n    }\\n  }\\n  return 0; //fixed I4, I5\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2702,\n    \"completion_tokens\": 1259,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined4 FUN_00101120(char *param_1)\n\n{\n  int iVar1;\n  int iVar2;\n  undefined3 uVar3;\n  undefined4 uVar4;\n  undefined4 uVar5;\n  size_t sVar6;\n  ulong uVar7;\n  uint uVar8;\n  \n  if (param_1 == (char *)0x0) {\n    return 0;\n  }\n  sVar6 = strlen(param_1);\n  uVar5 = 0;\n  uVar4 = 0;\n  if (((((sVar6 == 10) && ((byte)(*param_1 - 0x30U) < 10)) && ((byte)(param_1[1] - 0x30U) < 10)) &&\n      ((uVar5 = uVar4, param_1[2] == '-' && ((byte)(param_1[3] - 0x30U) < 10)))) &&\n     (((byte)(param_1[4] - 0x30U) < 10 && ((param_1[5] == '-' && ((byte)(param_1[6] - 0x30U) < 10)))\n      ))) {\n    if ((9 < (byte)(param_1[7] - 0x30U)) ||\n       ((9 < (byte)(param_1[8] - 0x30U) || (9 < (byte)(param_1[9] - 0x30U))))) {\n      return 0;\n    }\n    iVar1 = param_1[1] + -0x30 + (*param_1 * 5 + -0xf0) * 2;\n    uVar5 = 0;\n    if (iVar1 - 1U < 0xc) {\n      iVar2 = param_1[3] * 5 + -0xf0;\n      uVar7 = 1L << ((byte)iVar1 & 0x3f);\n      uVar8 = param_1[4] + -0x31 + iVar2 * 2;\n      uVar3 = (undefined3)((uint)iVar2 >> 8);\n      if ((uVar7 & 0x15aa) != 0) {\n        return CONCAT31(uVar3,uVar8 < 0x1f);\n      }\n      uVar5 = CONCAT31(uVar3,uVar8 < 0x1e);\n      if ((uVar7 & 0xa50) == 0) {\n        return CONCAT31(uVar3,uVar8 < 0x1d);\n      }\n    }\n  }\n  return uVar5;\n}\n\n",
+  "input_tokens": 2702,
+  "output_tokens": 1259,
+  "latency_s": 31.02,
+  "wall_seconds": 31.015446689969394,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.02,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_124_valid_date",
+  "job_id": "4064ca6878882aea97f6081c48a0915c0338dd1216ea82afd1e117c0cf669905",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796080007,
+ "source_sha256": "e28c5fa6ed0ddfa3780b4547562cd90f503822e137afdfb54c0a2dedc9979824",
+ "output_sha256": "32624f73d876738d12a20308084ddd450b0d382cf66210fca3a5cb0ad0515f6e"
+}

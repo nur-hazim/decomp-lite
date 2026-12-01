@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "itostr",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.37,
+ "input_tokens": 2403,
+ "output_tokens": 915,
+ "worker_job_id": "b2f0ed026fe4c56cea446d6f43a024d2d356eb25e603a120dc2a3e9b52e8fde4",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001629",
+ "input_binary_sha256": "3c01688b9b0f0ff297282d58b5c4d283b1b074bd7f4603589565313772200d70",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int itoa_custom(char *buffer, unsigned int buf_size, int value)\n{\n  char temp;\n  char *current_pos;\n  char *end_pos;\n  int length;\n  char *swap_ptr;\n  int is_negative;\n  \n  length = 0;\n  if (0 < (int)buf_size) {\n    is_negative = 0;\n    if (value < 0) {\n      *buffer = '-';\n      if (buf_size == 1) {\n        return 1;\n      }\n      buffer = buffer + 1;\n      buf_size = buf_size - 1;\n      value = -value;\n      is_negative = 1;\n    }\n    current_pos = buffer;\n    while( true ) {\n      *current_pos = (char)(value % 10) + '0';\n      end_pos = current_pos + 1;\n      length = (end_pos - buffer) + is_negative; //fixed\n      if (buffer + buf_size == end_pos) break;\n      if (value < 10) {\n        *end_pos = '\\0';\n        do {\n          temp = *buffer;\n          swap_ptr = buffer + 1;\n          end_pos = current_pos - 1;\n          *buffer = *current_pos;\n          *current_pos = temp;\n          current_pos = end_pos;\n          buffer = swap_ptr;\n        } while (swap_ptr < end_pos);\n        return length;\n      }\n      value = value / 10;\n      current_pos = end_pos;\n    }\n  }\n  return length;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_00101100(char *param_1,uint param_2,uint param_3)\\n\\n{\\n  char cVar1;\\n  char *pcVar2;\\n  char *pcVar3;\\n  int iVar4;\\n  char *pcVar5;\\n  int iVar6;\\n  \\n  iVar4 = 0;\\n  if (0 < (int)param_2) {\\n    iVar6 = 0;\\n    if ((int)param_3 < 0) {\\n      *param_1 = '-';\\n      if (param_2 == 1) {\\n        return 1;\\n      }\\n      param_1 = param_1 + 1;\\n      param_2 = param_2 - 1;\\n      param_3 = -param_3;\\n      iVar6 = 1;\\n    }\\n    pcVar2 = param_1;\\n    while( true ) {\\n      *pcVar2 = (char)param_3 + (char)(param_3 / 10) * -10 + '0';\\n      pcVar3 = pcVar2 + 1;\\n      iVar4 = (iVar6 - (int)param_1) + (int)pcVar3; // I4\\n      if (param_1 + param_2 == pcVar3) break;\\n      if ((int)param_3 < 10) {\\n        *pcVar3 = '\\\\0';\\n        if (pcVar2 <= param_1) {\\n          return iVar4;\\n        }\\n        do {\\n          cVar1 = *param_1;\\n          pcVar5 = param_1 + 1;\\n          pcVar3 = pcVar2 + -1;\\n          *param_1 = *pcVar2;\\n          *pcVar2 = cVar1;\\n          pcVar2 = pcVar3;\\n          param_1 = pcVar5;\\n        } while (pcVar5 < pcVar3);\\n        return iVar4;\\n      }\\n      param_3 = param_3 / 10;\\n      pcVar2 = pcVar3;\\n    }\\n  }\\n  return iVar4;\\n}\",\n  \"output\": \"Output:\\nint itoa_custom(char *buffer, unsigned int buf_size, int value)\\n{\\n  char temp;\\n  char *current_pos;\\n  char *end_pos;\\n  int length;\\n  char *swap_ptr;\\n  int is_negative;\\n  \\n  length = 0;\\n  if (0 < (int)buf_size) {\\n    is_negative = 0;\\n    if (value < 0) {\\n      *buffer = '-';\\n      if (buf_size == 1) {\\n        return 1;\\n      }\\n      buffer = buffer + 1;\\n      buf_size = buf_size - 1;\\n      value = -value;\\n      is_negative = 1;\\n    }\\n    current_pos = buffer;\\n    while( true ) {\\n      *current_pos = (char)(value % 10) + '0';\\n      end_pos = current_pos + 1;\\n      length = (end_pos - buffer) + is_negative; //fixed\\n      if (buffer + buf_size == end_pos) break;\\n      if (value < 10) {\\n        *end_pos = '\\\\0';\\n        do {\\n          temp = *buffer;\\n          swap_ptr = buffer + 1;\\n          end_pos = current_pos - 1;\\n          *buffer = *current_pos;\\n          *current_pos = temp;\\n          current_pos = end_pos;\\n          buffer = swap_ptr;\\n        } while (swap_ptr < end_pos);\\n        return length;\\n      }\\n      value = value / 10;\\n      current_pos = end_pos;\\n    }\\n  }\\n  return length;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2403,\n    \"completion_tokens\": 915,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_00101100(char *param_1,uint param_2,uint param_3)\n\n{\n  char cVar1;\n  char *pcVar2;\n  char *pcVar3;\n  int iVar4;\n  char *pcVar5;\n  int iVar6;\n  \n  iVar4 = 0;\n  if (0 < (int)param_2) {\n    iVar6 = 0;\n    if ((int)param_3 < 0) {\n      *param_1 = '-';\n      if (param_2 == 1) {\n        return 1;\n      }\n      param_1 = param_1 + 1;\n      param_2 = param_2 - 1;\n      param_3 = -param_3;\n      iVar6 = 1;\n    }\n    pcVar2 = param_1;\n    while( true ) {\n      *pcVar2 = (char)param_3 + (char)(param_3 / 10) * -10 + '0';\n      pcVar3 = pcVar2 + 1;\n      iVar4 = (iVar6 - (int)param_1) + (int)pcVar3;\n      if (param_1 + param_2 == pcVar3) break;\n      if ((int)param_3 < 10) {\n        *pcVar3 = '\\0';\n        if (pcVar2 <= param_1) {\n          return iVar4;\n        }\n        do {\n          cVar1 = *param_1;\n          pcVar5 = param_1 + 1;\n          pcVar3 = pcVar2 + -1;\n          *param_1 = *pcVar2;\n          *pcVar2 = cVar1;\n          pcVar2 = pcVar3;\n          param_1 = pcVar5;\n        } while (pcVar5 < pcVar3);\n        return iVar4;\n      }\n      param_3 = param_3 / 10;\n      pcVar2 = pcVar3;\n    }\n  }\n  return iVar4;\n}\n\n",
+  "input_tokens": 2403,
+  "output_tokens": 915,
+  "latency_s": 22.37,
+  "wall_seconds": 22.371516582999902,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.37,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001629",
+  "job_id": "b2f0ed026fe4c56cea446d6f43a024d2d356eb25e603a120dc2a3e9b52e8fde4",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795625722,
+ "source_sha256": "335fea82ca5cbe994a2705341995496b29b387322c582b64a8b5b6a57cc66de0",
+ "output_sha256": "ea1206f1d61f0ceca2b14d374af0411c1abe9ce96816122587be53e8d031a1ba"
+}

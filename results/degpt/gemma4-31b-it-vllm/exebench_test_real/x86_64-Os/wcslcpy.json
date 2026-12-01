@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "wcslcpy",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 10.27,
+ "input_tokens": 1045,
+ "output_tokens": 459,
+ "worker_job_id": "55c5ad0e71e04a49b17acb7023dbcea157f3718a8e8510f23bbbc407e3be6ebd",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001441",
+ "input_binary_sha256": "5a81cb52d0ed19d94de9e2cc91db989ec6ff1a6ab7dc6a4ca57e3a06c468edaa",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void copy_nonzero_ints(int *dest, long src, ulong limit)\n{\n  ulong index = 0;\n  int current_val;\n\n  /* Copy non-zero integers from the source buffer to the destination until the limit is reached or a zero is encountered */\n  while (index + 1 < limit && (current_val = *(int *)(src - 4 + (index + 1) * 4)) != 0) {\n    *dest++ = current_val;\n    index++;\n  }\n  \n  /* Null-terminate the destination array */\n  *dest = 0;\n  \n  /* Advance the index counter until a null terminator is found in the source buffer */\n  while (*(int *)(src + index * 4) != 0) {\n    index++;\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(int *param_1,long param_2,ulong param_3)\\n\\n{\\n  ulong uVar1;\\n  int iVar2;\\n  ulong uVar3;\\n  \\n  uVar3 = 0;\\n  while ((uVar1 = uVar3 + 1, uVar1 < param_3 &&\\n         (iVar2 = *(int *)(param_2 + -4 + uVar1 * 4), iVar2 != 0))) {\\n    *param_1 = iVar2;\\n    param_1 = param_1 + 1;\\n    uVar3 = uVar1;\\n  }\\n  *param_1 = 0;\\n  for (; *(int *)(param_2 + uVar3 * 4) != 0; uVar3 = uVar3 + 1) {\\n  }\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(int *param_1,long param_2,ulong param_3)\\n\\n{\\n  ulong uVar1;\\n  int iVar2;\\n  ulong uVar3;\\n  \\n  uVar3 = 0;\\n  while ((uVar1 = uVar3 + 1, uVar1 < param_3 &&\\n         (iVar2 = *(int *)(param_2 + -4 + uVar1 * 4), iVar2 != 0))) {\\n    *param_1 = iVar2;\\n    param_1 = param_1 + 1;\\n    uVar3 = uVar1;\\n  }\\n  *param_1 = 0;\\n  for (; *(int *)(param_2 + uVar3 * 4) != 0; uVar3 = uVar3 + 1) {\\n  }\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(int *param_1, long param_2, ulong param_3)\\n{\\n  ulong uVar3 = 0;\\n  int iVar2;\\n\\n  while (uVar3 + 1 < param_3 && (iVar2 = *(int *)(param_2 - 4 + (uVar3 + 1) * 4)) != 0) {\\n    *param_1++ = iVar2;\\n    uVar3++;\\n  }\\n  *param_1 = 0;\\n  while (*(int *)(param_2 + uVar3 * 4) != 0) {\\n    uVar3++;\\n  }\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(int *param_1, long param_2, ulong param_3)\\n{\\n  ulong uVar3 = 0;\\n  int iVar2;\\n\\n  while (uVar3 + 1 < param_3 && (iVar2 = *(int *)(param_2 - 4 + (uVar3 + 1) * 4)) != 0) {\\n    *param_1++ = iVar2;\\n    uVar3++;\\n  }\\n  *param_1 = 0;\\n  while (*(int *)(param_2 + uVar3 * 4) != 0) {\\n    uVar3++;\\n  }\\n}\",\n      \"operator\": \"void FUN_001010f9(int *param_1, long param_2, ulong param_3)\\n{\\n  ulong uVar3 = 0;\\n  int iVar2;\\n\\n  while (uVar3 + 1 < param_3 && (iVar2 = *(int *)(param_2 - 4 + (uVar3 + 1) * 4)) != 0) {\\n    *param_1++ = iVar2;\\n    uVar3++;\\n  }\\n  *param_1 = 0;\\n  while (*(int *)(param_2 + uVar3 * 4) != 0) {\\n    uVar3++;\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(int *param_1, long param_2, ulong param_3)\\n{\\n  ulong uVar3 = 0;\\n  int iVar2;\\n\\n  while (uVar3 + 1 < param_3 && (iVar2 = *(int *)(param_2 - 4 + (uVar3 + 1) * 4)) != 0) {\\n    *param_1++ = iVar2;\\n    uVar3++;\\n  }\\n  *param_1 = 0;\\n  while (*(int *)(param_2 + uVar3 * 4) != 0) {\\n    uVar3++;\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(int *param_1, long param_2, ulong param_3)\\n{\\n  ulong uVar3 = 0;\\n  int iVar2;\\n\\n  while (uVar3 + 1 < param_3 && (iVar2 = *(int *)(param_2 - 4 + (uVar3 + 1) * 4)) != 0) {\\n    *param_1++ = iVar2;\\n    uVar3++;\\n  }\\n  *param_1 = 0;\\n  while (*(int *)(param_2 + uVar3 * 4) != 0) {\\n    uVar3++;\\n  }\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(int *param_1, long param_2, ulong param_3)\\n{\\n  ulong uVar3 = 0;\\n  int iVar2;\\n\\n  /* Copy non-zero integers from the source buffer to the destination until the limit is reached or a zero is encountered */\\n  while (uVar3 + 1 < param_3 && (iVar2 = *(int *)(param_2 - 4 + (uVar3 + 1) * 4)) != 0) {\\n    *param_1++ = iVar2;\\n    uVar3++;\\n  }\\n  \\n  /* Null-terminate the destination array */\\n  *param_1 = 0;\\n  \\n  /* Advance the index counter until a null terminator is found in the source buffer */\\n  while (*(int *)(param_2 + uVar3 * 4) != 0) {\\n    uVar3++;\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(int *param_1, long param_2, ulong param_3)\\n{\\n  ulong uVar3 = 0;\\n  int iVar2;\\n\\n  /* Copy non-zero integers from the source buffer to the destination until the limit is reached or a zero is encountered */\\n  while (uVar3 + 1 < param_3 && (iVar2 = *(int *)(param_2 - 4 + (uVar3 + 1) * 4)) != 0) {\\n    *param_1++ = iVar2;\\n    uVar3++;\\n  }\\n  \\n  /* Null-terminate the destination array */\\n  *param_1 = 0;\\n  \\n  /* Advance the index counter until a null terminator is found in the source buffer */\\n  while (*(int *)(param_2 + uVar3 * 4) != 0) {\\n    uVar3++;\\n  }\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(int *param_1, long param_2, ulong param_3)\\n{\\n  ulong uVar3 = 0;\\n  int iVar2;\\n\\n  /* Copy non-zero integers from the source buffer to the destination until the limit is reached or a zero is encountered */\\n  while (uVar3 + 1 < param_3 && (iVar2 = *(int *)(param_2 - 4 + (uVar3 + 1) * 4)) != 0) {\\n    *param_1++ = iVar2;\\n    uVar3++;\\n  }\\n  \\n  /* Null-terminate the destination array */\\n  *param_1 = 0;\\n  \\n  /* Advance the index counter until a null terminator is found in the source buffer */\\n  while (*(int *)(param_2 + uVar3 * 4) != 0) {\\n    uVar3++;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(int *param_1, long param_2, ulong param_3)\\n{\\n  ulong uVar3 = 0;\\n  int iVar2;\\n\\n  /* Copy non-zero integers from the source buffer to the destination until the limit is reached or a zero is encountered */\\n  while (uVar3 + 1 < param_3 && (iVar2 = *(int *)(param_2 - 4 + (uVar3 + 1) * 4)) != 0) {\\n    *param_1++ = iVar2;\\n    uVar3++;\\n  }\\n  \\n  /* Null-terminate the destination array */\\n  *param_1 = 0;\\n  \\n  /* Advance the index counter until a null terminator is found in the source buffer */\\n  while (*(int *)(param_2 + uVar3 * 4) != 0) {\\n    uVar3++;\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(int *param_1, long param_2, ulong param_3)\\n{\\n  ulong uVar3 = 0;\\n  int iVar2;\\n\\n  /* Copy non-zero integers from the source buffer to the destination until the limit is reached or a zero is encountered */\\n  while (uVar3 + 1 < param_3 && (iVar2 = *(int *)(param_2 - 4 + (uVar3 + 1) * 4)) != 0) {\\n    *param_1++ = iVar2;\\n    uVar3++;\\n  }\\n  \\n  /* Null-terminate the destination array */\\n  *param_1 = 0;\\n  \\n  /* Advance the index counter until a null terminator is found in the source buffer */\\n  while (*(int *)(param_2 + uVar3 * 4) != 0) {\\n    uVar3++;\\n  }\\n}\\n\",\n      \"advisor\": \"\\nvoid copy_nonzero_ints(int *dest, long src, ulong limit)\\n{\\n  ulong index = 0;\\n  int current_val;\\n\\n  /* Copy non-zero integers from the source buffer to the destination until the limit is reached or a zero is encountered */\\n  while (index + 1 < limit && (current_val = *(int *)(src - 4 + (index + 1) * 4)) != 0) {\\n    *dest++ = current_val;\\n    index++;\\n  }\\n  \\n  /* Null-terminate the destination array */\\n  *dest = 0;\\n  \\n  /* Advance the index counter until a null terminator is found in the source buffer */\\n  while (*(int *)(src + index * 4) != 0) {\\n    index++;\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"copy_nonzero_ints\\\", \\\"param_1\\\": \\\"dest\\\", \\\"param_2\\\": \\\"src\\\", \\\"param_3\\\": \\\"limit\\\", \\\"uVar3\\\": \\\"index\\\", \\\"iVar2\\\": \\\"current_val\\\"}\",\n      \"operator\": \"\\nvoid copy_nonzero_ints(int *dest, long src, ulong limit)\\n{\\n  ulong index = 0;\\n  int current_val;\\n\\n  /* Copy non-zero integers from the source buffer to the destination until the limit is reached or a zero is encountered */\\n  while (index + 1 < limit && (current_val = *(int *)(src - 4 + (index + 1) * 4)) != 0) {\\n    *dest++ = current_val;\\n    index++;\\n  }\\n  \\n  /* Null-terminate the destination array */\\n  *dest = 0;\\n  \\n  /* Advance the index counter until a null terminator is found in the source buffer */\\n  while (*(int *)(src + index * 4) != 0) {\\n    index++;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid copy_nonzero_ints(int *dest, long src, ulong limit)\\n{\\n  ulong index = 0;\\n  int current_val;\\n\\n  /* Copy non-zero integers from the source buffer to the destination until the limit is reached or a zero is encountered */\\n  while (index + 1 < limit && (current_val = *(int *)(src - 4 + (index + 1) * 4)) != 0) {\\n    *dest++ = current_val;\\n    index++;\\n  }\\n  \\n  /* Null-terminate the destination array */\\n  *dest = 0;\\n  \\n  /* Advance the index counter until a null terminator is found in the source buffer */\\n  while (*(int *)(src + index * 4) != 0) {\\n    index++;\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid copy_nonzero_ints(int *dest, long src, ulong limit)\\n{\\n  ulong index = 0;\\n  int current_val;\\n\\n  /* Copy non-zero integers from the source buffer to the destination until the limit is reached or a zero is encountered */\\n  while (index + 1 < limit && (current_val = *(int *)(src - 4 + (index + 1) * 4)) != 0) {\\n    *dest++ = current_val;\\n    index++;\\n  }\\n  \\n  /* Null-terminate the destination array */\\n  *dest = 0;\\n  \\n  /* Advance the index counter until a null terminator is found in the source buffer */\\n  while (*(int *)(src + index * 4) != 0) {\\n    index++;\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(int *param_1,long param_2,ulong param_3)\n\n{\n  ulong uVar1;\n  int iVar2;\n  ulong uVar3;\n  \n  uVar3 = 0;\n  while ((uVar1 = uVar3 + 1, uVar1 < param_3 &&\n         (iVar2 = *(int *)(param_2 + -4 + uVar1 * 4), iVar2 != 0))) {\n    *param_1 = iVar2;\n    param_1 = param_1 + 1;\n    uVar3 = uVar1;\n  }\n  *param_1 = 0;\n  for (; *(int *)(param_2 + uVar3 * 4) != 0; uVar3 = uVar3 + 1) {\n  }\n  return;\n}\n\n",
+  "input_tokens": 1045,
+  "output_tokens": 459,
+  "latency_s": 10.27,
+  "wall_seconds": 10.271248275001199,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 10.27,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001441",
+  "job_id": "55c5ad0e71e04a49b17acb7023dbcea157f3718a8e8510f23bbbc407e3be6ebd",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795616875,
+ "source_sha256": "084f3dc40968cb993623eef7e7b5e7a0322547bca834c81e831071dee61297a1",
+ "output_sha256": "62adcb5f6fd24981d205b0e06c94047263dda1cd6dff44c996fd6a0735fcdffd"
+}

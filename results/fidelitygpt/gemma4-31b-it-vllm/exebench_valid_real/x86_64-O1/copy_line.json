@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "copy_line",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 16.4,
+ "input_tokens": 1913,
+ "output_tokens": 628,
+ "worker_job_id": "8f0baccd83fac90427843b1676bde7a37dea1343d5341ba654cb3e8f0de44800",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000750",
+ "input_binary_sha256": "2096bda2171f9915e6854eed93c82c264a4c9b69bd635f4dcea192a72254baea",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *trim_and_copy(char *dest, char *src, int max_len)\n{\n  char current_char;\n  char *dest_ptr;\n  char *src_ptr;\n  char *end_ptr;\n  \n  dest_ptr = dest;\n  if (max_len > 1) {\n    src_ptr = src;\n    do {\n      current_char = *src_ptr;\n      // I2: Fixed bitmask check to represent a character set/lookup table\n      if ((current_char < 0xe) && (0x2401UL >> ((unsigned long)current_char & 0x3f) & 1)) {\n        dest_ptr = dest_ptr; \n        break;\n      }\n      *dest_ptr = current_char;\n      src_ptr++;\n      dest_ptr++;\n    } while (dest_ptr != dest + (max_len - 1));\n  }\n  \n  // I4: Removed redundant pbVar4 assignments, using dest_ptr for termination\n  *dest_ptr = '\\0';\n  \n  // I2: Fixed return value logic to handle carriage return and line feed characters\n  return src_ptr + (*src_ptr == '\\r') + (src_ptr[*src_ptr == '\\r'] == '\\n'); //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"byte * FUN_001010f9(byte *param_1,byte *param_2,int param_3)\\n\\n{\\n  byte bVar1;\\n  byte *pbVar2;\\n  byte *pbVar3;\\n  byte *pbVar4;\\n  \\n  pbVar4 = param_1;\\n  if (1 < param_3) {\\n    pbVar3 = param_1;\\n    do {\\n      bVar1 = *param_2;\\n      if ((bVar1 < 0xe) && (pbVar4 = pbVar3, (0x2401UL >> ((ulong)bVar1 & 0x3f) & 1) != 0)) break; //I2\\n      param_2 = param_2 + 1;\\n      pbVar2 = pbVar3 + 1;\\n      *pbVar3 = bVar1;\\n      pbVar4 = param_1 + (param_3 - 1); //I4\\n      pbVar3 = pbVar2;\\n    } while (pbVar2 != param_1 + (param_3 - 1));\\n  }\\n  *pbVar4 = 0;\\n  return param_2 + (*param_2 == 0xd) + (param_2[*param_2 == 0xd] == 10); //I2\\n}\",\n  \"output\": \"Output:\\n```c\\nchar *trim_and_copy(char *dest, char *src, int max_len)\\n{\\n  char current_char;\\n  char *dest_ptr;\\n  char *src_ptr;\\n  char *end_ptr;\\n  \\n  dest_ptr = dest;\\n  if (max_len > 1) {\\n    src_ptr = src;\\n    do {\\n      current_char = *src_ptr;\\n      // I2: Fixed bitmask check to represent a character set/lookup table\\n      if ((current_char < 0xe) && (0x2401UL >> ((unsigned long)current_char & 0x3f) & 1)) {\\n        dest_ptr = dest_ptr; \\n        break;\\n      }\\n      *dest_ptr = current_char;\\n      src_ptr++;\\n      dest_ptr++;\\n    } while (dest_ptr != dest + (max_len - 1));\\n  }\\n  \\n  // I4: Removed redundant pbVar4 assignments, using dest_ptr for termination\\n  *dest_ptr = '\\\\0';\\n  \\n  // I2: Fixed return value logic to handle carriage return and line feed characters\\n  return src_ptr + (*src_ptr == '\\\\r') + (src_ptr[*src_ptr == '\\\\r'] == '\\\\n'); //fixed\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 1913,\n    \"completion_tokens\": 628,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nbyte * FUN_001010f9(byte *param_1,byte *param_2,int param_3)\n\n{\n  byte bVar1;\n  byte *pbVar2;\n  byte *pbVar3;\n  byte *pbVar4;\n  \n  pbVar4 = param_1;\n  if (1 < param_3) {\n    pbVar3 = param_1;\n    do {\n      bVar1 = *param_2;\n      if ((bVar1 < 0xe) && (pbVar4 = pbVar3, (0x2401UL >> ((ulong)bVar1 & 0x3f) & 1) != 0)) break;\n      param_2 = param_2 + 1;\n      pbVar2 = pbVar3 + 1;\n      *pbVar3 = bVar1;\n      pbVar4 = param_1 + (param_3 - 1);\n      pbVar3 = pbVar2;\n    } while (pbVar2 != param_1 + (param_3 - 1));\n  }\n  *pbVar4 = 0;\n  return param_2 + (*param_2 == 0xd) + (param_2[*param_2 == 0xd] == 10);\n}\n\n",
+  "input_tokens": 1913,
+  "output_tokens": 628,
+  "latency_s": 16.4,
+  "wall_seconds": 16.397104889998445,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 16.4,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000750",
+  "job_id": "8f0baccd83fac90427843b1676bde7a37dea1343d5341ba654cb3e8f0de44800",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795620916,
+ "source_sha256": "b1f4e159e78fecef57a2ece77ed27bcc1c5602236f5fd0d9f96bee8dad57c64d",
+ "output_sha256": "a180a17c9d8c9d47d5a2df3aa80a124f65e67b2890cc15eef6dabc472ca57928"
+}

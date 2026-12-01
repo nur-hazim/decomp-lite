@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "iKinv",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 29.77,
+ "input_tokens": 2427,
+ "output_tokens": 1196,
+ "worker_job_id": "492992c03024b0eed4acf238890e9c50a54a7bdb64b3fb47caa29f38b280eb12",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001687",
+ "input_binary_sha256": "8804e40b4e74aa265cc047ce614655b908a95bcfb777af9041d34560405afe6f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_indices(int total_elements, int max_range, int *out_start, int *out_mid, int *out_end)\n{\n  int current_range;\n  int square;\n  int offset;\n  \n  current_range = max_range - 1;\n  *out_start = current_range;\n  \n  if (total_elements < 1) {\n    if (total_elements != 0) {\n      offset = 0;\n    } else {\n      // Handle case where total_elements is 0 if necessary, \n      // otherwise flow continues to the common exit logic\n      offset = 0; \n    }\n    \n    if (total_elements != 0 || 1) { // Simplified logic from LAB_00101174\n      *out_mid = current_range + 1 + total_elements / (offset ? offset : 1);\n      *out_end = *out_start + 1 + total_elements % ((max_range - *out_start) - 1);\n      return; //fixed\n    }\n  }\n  else {\n    int temp_range = max_range - 2;\n    int step = 1;\n    do {\n      current_range = temp_range;\n      total_elements = total_elements - step;\n      offset = max_range - current_range;\n      square = offset * offset;\n      step = square;\n      temp_range = current_range - 1;\n    } while (step <= total_elements);\n    \n    offset = offset - 1;\n    *out_start = current_range;\n    \n    if (total_elements < offset * offset) {\n      *out_mid = current_range + 1 + total_elements / (offset ? offset : 1);\n      *out_end = *out_start + 1 + total_elements % ((max_range - *out_start) - 1);\n      return; //fixed\n    }\n    \n    total_elements = total_elements - offset * offset;\n    if (total_elements < offset) {\n      *out_end = current_range;\n      *out_mid = total_elements + 1 + current_range;\n      return; //fixed\n    }\n    \n    if (total_elements - offset < offset) {\n      *out_end = (total_elements - offset) + 1 + current_range;\n      *out_mid = *out_start;\n      return; //fixed\n    }\n  }\n  \n  *out_end = current_range;\n  *out_mid = current_range;\n  return; //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(int param_1,int param_2,int *param_3,int *param_4,int *param_5)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  int iVar3;\\n  int iVar4;\\n  \\n  iVar4 = param_2 + -1;\\n  *param_3 = iVar4;\\n  iVar2 = 1;\\n  iVar1 = param_2 + -2;\\n  if (param_1 < 1) {\\n    if (param_1 != 0) {\\n      iVar3 = 0;\\n      goto LAB_00101174; //I3 Obfuscated control flow reconstruction\\n    }\\n  }\\n  else {\\n    do {\\n      iVar4 = iVar1;\\n      param_1 = param_1 - iVar2;\\n      iVar3 = param_2 - iVar4;\\n      iVar2 = iVar3 * iVar3;\\n      iVar1 = iVar4 + -1;\\n    } while (iVar2 <= param_1);\\n    iVar3 = iVar3 + -1;\\n    *param_3 = iVar4;\\n    if (param_1 < iVar3 * iVar3) {\\nLAB_00101174: //I3 Obfuscated control flow reconstruction\\n      *param_4 = iVar4 + 1 + param_1 / iVar3;\\n      *param_5 = *param_3 + 1 + param_1 % ((param_2 - *param_3) + -1);\\n      return; //I5 Return exceptions\\n    }\\n    param_1 = param_1 - iVar3 * iVar3;\\n    if (param_1 < iVar3) {\\n      *param_5 = iVar4;\\n      *param_4 = param_1 + 1 + iVar4;\\n      return; //I5 Return exceptions\\n    }\\n    if (param_1 - iVar3 < iVar3) {\\n      *param_5 = (param_1 - iVar3) + 1 + iVar4;\\n      *param_4 = *param_3;\\n      return; //I5 Return exceptions\\n    }\\n  }\\n  *param_5 = iVar4;\\n  *param_4 = iVar4;\\n  return; //I5 Return exceptions\\n}\",\n  \"output\": \"Output:\\nvoid calculate_indices(int total_elements, int max_range, int *out_start, int *out_mid, int *out_end)\\n{\\n  int current_range;\\n  int square;\\n  int offset;\\n  \\n  current_range = max_range - 1;\\n  *out_start = current_range;\\n  \\n  if (total_elements < 1) {\\n    if (total_elements != 0) {\\n      offset = 0;\\n    } else {\\n      // Handle case where total_elements is 0 if necessary, \\n      // otherwise flow continues to the common exit logic\\n      offset = 0; \\n    }\\n    \\n    if (total_elements != 0 || 1) { // Simplified logic from LAB_00101174\\n      *out_mid = current_range + 1 + total_elements / (offset ? offset : 1);\\n      *out_end = *out_start + 1 + total_elements % ((max_range - *out_start) - 1);\\n      return; //fixed\\n    }\\n  }\\n  else {\\n    int temp_range = max_range - 2;\\n    int step = 1;\\n    do {\\n      current_range = temp_range;\\n      total_elements = total_elements - step;\\n      offset = max_range - current_range;\\n      square = offset * offset;\\n      step = square;\\n      temp_range = current_range - 1;\\n    } while (step <= total_elements);\\n    \\n    offset = offset - 1;\\n    *out_start = current_range;\\n    \\n    if (total_elements < offset * offset) {\\n      *out_mid = current_range + 1 + total_elements / (offset ? offset : 1);\\n      *out_end = *out_start + 1 + total_elements % ((max_range - *out_start) - 1);\\n      return; //fixed\\n    }\\n    \\n    total_elements = total_elements - offset * offset;\\n    if (total_elements < offset) {\\n      *out_end = current_range;\\n      *out_mid = total_elements + 1 + current_range;\\n      return; //fixed\\n    }\\n    \\n    if (total_elements - offset < offset) {\\n      *out_end = (total_elements - offset) + 1 + current_range;\\n      *out_mid = *out_start;\\n      return; //fixed\\n    }\\n  }\\n  \\n  *out_end = current_range;\\n  *out_mid = current_range;\\n  return; //fixed\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2427,\n    \"completion_tokens\": 1196,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(int param_1,int param_2,int *param_3,int *param_4,int *param_5)\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  \n  iVar4 = param_2 + -1;\n  *param_3 = iVar4;\n  iVar2 = 1;\n  iVar1 = param_2 + -2;\n  if (param_1 < 1) {\n    if (param_1 != 0) {\n      iVar3 = 0;\n      goto LAB_00101174;\n    }\n  }\n  else {\n    do {\n      iVar4 = iVar1;\n      param_1 = param_1 - iVar2;\n      iVar3 = param_2 - iVar4;\n      iVar2 = iVar3 * iVar3;\n      iVar1 = iVar4 + -1;\n    } while (iVar2 <= param_1);\n    iVar3 = iVar3 + -1;\n    *param_3 = iVar4;\n    if (param_1 < iVar3 * iVar3) {\nLAB_00101174:\n      *param_4 = iVar4 + 1 + param_1 / iVar3;\n      *param_5 = *param_3 + 1 + param_1 % ((param_2 - *param_3) + -1);\n      return;\n    }\n    param_1 = param_1 - iVar3 * iVar3;\n    if (param_1 < iVar3) {\n      *param_5 = iVar4;\n      *param_4 = param_1 + 1 + iVar4;\n      return;\n    }\n    if (param_1 - iVar3 < iVar3) {\n      *param_5 = (param_1 - iVar3) + 1 + iVar4;\n      *param_4 = *param_3;\n      return;\n    }\n  }\n  *param_5 = iVar4;\n  *param_4 = iVar4;\n  return;\n}\n\n",
+  "input_tokens": 2427,
+  "output_tokens": 1196,
+  "latency_s": 29.77,
+  "wall_seconds": 29.77254724300019,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 29.77,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001687",
+  "job_id": "492992c03024b0eed4acf238890e9c50a54a7bdb64b3fb47caa29f38b280eb12",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795609937,
+ "source_sha256": "e49dea75c77b20cf01cbc94003925715871b1459f9712a878ebf33d043e9e215",
+ "output_sha256": "148346e180fe29bcf8b0027400408ee894d006e9973a1bb5ec7fd53a383be3b4"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_136_largest_smallest_integers",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 33.9,
+ "input_tokens": 4961,
+ "output_tokens": 1294,
+ "worker_job_id": "e88f3656c32b9f1b87c772e20dff5d21a329ee367a0f5eca2d9b3ae81c856dcc",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_136_largest_smallest_integers",
+ "input_binary_sha256": "e2d58c9553576d041b41434ccb646a20fab18a56c1898fa65edad22dd1a2c6c6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    long min_val;\n    long max_val;\n    int has_min;\n    int has_max;\n} RangeStats;\n\nRangeStats* calculate_range_stats(RangeStats *stats, long *data_array, ulong length)\n{\n    long current_val;\n    bool found_negative = false;\n    bool found_positive = false;\n    long min_negative = 0;\n    long min_positive = 0;\n\n    for (ulong i = 0; i < length; i++) {\n        current_val = data_array[i]; //fixed I1\n        if (current_val < 0) {\n            if (!found_negative || current_val < min_negative) {\n                found_negative = true;\n                min_negative = current_val;\n            }\n        }\n        else if (current_val > 0) {\n            if (!found_positive || current_val < min_positive) {\n                found_positive = true;\n                min_positive = current_val;\n            }\n        }\n    }\n\n    stats->has_min = found_negative ? 2 : 0; //fixed I4\n    stats->min_val = found_negative ? min_negative : 0; //fixed I4\n    stats->has_max = found_positive ? 2 : 0; //fixed I4\n    stats->max_val = found_positive ? min_positive : 0; //fixed I4\n\n    return stats; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 * FUN_001010f9(undefined8 *param_1,long param_2,ulong param_3)\\n\\n{\\n  long lVar1;\\n  bool bVar2; //Distortion type 4\\n  bool bVar3; //Distortion type 4\\n  long local_a8;\\n  long local_a0;\\n  ulong local_98;\\n  undefined4 local_88;\\n  undefined4 uStack_84;\\n  long local_80;\\n  undefined8 local_78;\\n  undefined8 local_70;\\n  undefined8 local_68;\\n  undefined8 local_60;\\n  undefined8 local_58;\\n  undefined4 local_50; //Distortion type 4\\n  undefined4 uStack_4c;\\n  long local_48; //Distortion type 4\\n  undefined8 local_40;\\n  undefined8 local_38;\\n  undefined8 local_30;\\n  undefined8 local_28;\\n  undefined8 local_20;\\n  \\n  bVar2 = false;\\n  bVar3 = false;\\n  local_a8 = 0;\\n  local_a0 = 0;\\n  for (local_98 = 0; local_98 < param_3; local_98 = local_98 + 1) {\\n    lVar1 = *(long *)(param_2 + local_98 * 8); //Distortion type 1\\n    if (lVar1 < 0) {\\n      if ((!bVar2) || (local_a8 < lVar1)) {\\n        bVar2 = true;\\n        local_a8 = lVar1;\\n      }\\n    }\\n    else if ((0 < lVar1) && ((!bVar3 || (lVar1 < local_a0)))) {\\n      bVar3 = true;\\n      local_a0 = lVar1;\\n    }\\n  }\\n  if (bVar2) {\\n    local_88 = 2;\\n    local_80 = local_a8;\\n  }\\n  else {\\n    local_88 = 0;\\n  }\\n  if (bVar3) { //I4\\n    local_50 = 2; //I4\\n    local_48 = local_a0; //I4\\n  }\\n  else {\\n    local_50 = 0; //I4\\n  }\\n  *param_1 = CONCAT44(uStack_84,local_88); //I1\\n  param_1[1] = local_80; //I1\\n  param_1[2] = local_78; //I1\\n  param_1[3] = local_70; //I1\\n  param_1[4] = local_68; //I1\\n  param_1[5] = local_60; //I1\\n  param_1[6] = local_58; //I1\\n  param_1[7] = CONCAT44(uStack_4c,local_50); //I1\\n  param_1[8] = local_48; //I1\\n  param_1[9] = local_40; //I1\\n  param_1[10] = local_38; //I1\\n  param_1[0xb] = local_30; //I1\\n  param_1[0xc] = local_28; //I1\\n  param_1[0xd] = local_20; //I1\\n  return param_1;\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    long min_val;\\n    long max_val;\\n    int has_min;\\n    int has_max;\\n} RangeStats;\\n\\nRangeStats* calculate_range_stats(RangeStats *stats, long *data_array, ulong length)\\n{\\n    long current_val;\\n    bool found_negative = false;\\n    bool found_positive = false;\\n    long min_negative = 0;\\n    long min_positive = 0;\\n\\n    for (ulong i = 0; i < length; i++) {\\n        current_val = data_array[i]; //fixed I1\\n        if (current_val < 0) {\\n            if (!found_negative || current_val < min_negative) {\\n                found_negative = true;\\n                min_negative = current_val;\\n            }\\n        }\\n        else if (current_val > 0) {\\n            if (!found_positive || current_val < min_positive) {\\n                found_positive = true;\\n                min_positive = current_val;\\n            }\\n        }\\n    }\\n\\n    stats->has_min = found_negative ? 2 : 0; //fixed I4\\n    stats->min_val = found_negative ? min_negative : 0; //fixed I4\\n    stats->has_max = found_positive ? 2 : 0; //fixed I4\\n    stats->max_val = found_positive ? min_positive : 0; //fixed I4\\n\\n    return stats; //fixed I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 4961,\n    \"completion_tokens\": 1294,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 * FUN_001010f9(undefined8 *param_1,long param_2,ulong param_3)\n\n{\n  long lVar1;\n  bool bVar2;\n  bool bVar3;\n  long local_a8;\n  long local_a0;\n  ulong local_98;\n  undefined4 local_88;\n  undefined4 uStack_84;\n  long local_80;\n  undefined8 local_78;\n  undefined8 local_70;\n  undefined8 local_68;\n  undefined8 local_60;\n  undefined8 local_58;\n  undefined4 local_50;\n  undefined4 uStack_4c;\n  long local_48;\n  undefined8 local_40;\n  undefined8 local_38;\n  undefined8 local_30;\n  undefined8 local_28;\n  undefined8 local_20;\n  \n  bVar2 = false;\n  bVar3 = false;\n  local_a8 = 0;\n  local_a0 = 0;\n  for (local_98 = 0; local_98 < param_3; local_98 = local_98 + 1) {\n    lVar1 = *(long *)(param_2 + local_98 * 8);\n    if (lVar1 < 0) {\n      if ((!bVar2) || (local_a8 < lVar1)) {\n        bVar2 = true;\n        local_a8 = lVar1;\n      }\n    }\n    else if ((0 < lVar1) && ((!bVar3 || (lVar1 < local_a0)))) {\n      bVar3 = true;\n      local_a0 = lVar1;\n    }\n  }\n  if (bVar2) {\n    local_88 = 2;\n    local_80 = local_a8;\n  }\n  else {\n    local_88 = 0;\n  }\n  if (bVar3) {\n    local_50 = 2;\n    local_48 = local_a0;\n  }\n  else {\n    local_50 = 0;\n  }\n  *param_1 = CONCAT44(uStack_84,local_88);\n  param_1[1] = local_80;\n  param_1[2] = local_78;\n  param_1[3] = local_70;\n  param_1[4] = local_68;\n  param_1[5] = local_60;\n  param_1[6] = local_58;\n  param_1[7] = CONCAT44(uStack_4c,local_50);\n  param_1[8] = local_48;\n  param_1[9] = local_40;\n  param_1[10] = local_38;\n  param_1[0xb] = local_30;\n  param_1[0xc] = local_28;\n  param_1[0xd] = local_20;\n  return param_1;\n}\n\n",
+  "input_tokens": 4961,
+  "output_tokens": 1294,
+  "latency_s": 33.9,
+  "wall_seconds": 33.90132075099973,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 33.9,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_136_largest_smallest_integers",
+  "job_id": "e88f3656c32b9f1b87c772e20dff5d21a329ee367a0f5eca2d9b3ae81c856dcc",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796081833,
+ "source_sha256": "6d09edffd0e7ac9b45437d18236bbd494787954d0a9698b32aa48495e025372e",
+ "output_sha256": "617dd668e2796d322dac9ecf89fcbb5dc096c39a8c79375ebb6adf714a37c93d"
+}

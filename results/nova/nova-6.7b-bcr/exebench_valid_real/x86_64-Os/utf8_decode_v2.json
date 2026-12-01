@@ -1,0 +1,63 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utf8_decode_v2",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "nova-6.7b-bcr",
+ "pipeline": "nova",
+ "spec": {
+  "method": "nova",
+  "model": "nova-6.7b-bcr",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.39,
+ "input_tokens": 864,
+ "output_tokens": 500,
+ "worker_job_id": "46dade9bb416f4013fdf0e99cb7de0a89729a6d643919e6f3231ec1f5b87418d",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001921",
+ "input_binary_sha256": "dfe4c3fdac178eb9aeddc9f637183ae00e786ee60c9cf5533dc22a3ba1d36c5b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "static int func0(const char *s, size_t n, size_t *out) {\n        int c;\n\n        if (n == 0) {\n                if (out)\n                        *out = 0;\n                return -1;\n        }\n\n        c = (unsigned char) *s;\n\n        if (c < 0x80) {\n                if (out)\n                        *out = 1;\n                return c;\n        }\n\n        if (c < 0xC2) {\n                if (out)\n                        *out = 1;\n                return c & 0x7F;\n        }\n\n        if ((c & 0xE0) == 0xC0) {\n                if (out)\n                        *out = 2;\n                if (n < 2)\n                        return -1;\n                if (!s[1])\n                        return -1;\n                return ((c & 0x1F) << 6) | (s[1] & 0x3F);\n        }\n\n        if ((c & 0xF0) == 0xE0) {\n                if (out)\n                        *out = 3;\n                if (n < 3)\n                        return -1;\n                if (!s[1] ||!s[2])\n                        return -1;\n                return ((c & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F);\n        }\n\n        if ((c & 0xF8) == 0xF0) {\n                if (out)\n                        *out = 4;\n                if (n < 4)\n                        return -1;\n                if (!s[1] ||!s[2] ||!s[3])\n                        return -1;\n                return ((c & 0x07) << 18) | ((s[1] & 0x3F) << 12) | ((s[2] & 0x3F) << 6) | (s[3] & 0x3F);\n        }\n\n        return -1;\n}\n",
+  "raw_text": "static int func0(const char *s, size_t n, size_t *out) {\n        int c;\n\n        if (n == 0) {\n                if (out)\n                        *out = 0;\n                return -1;\n        }\n\n        c = (unsigned char) *s;\n\n        if (c < 0x80) {\n                if (out)\n                        *out = 1;\n                return c;\n        }\n\n        if (c < 0xC2) {\n                if (out)\n                        *out = 1;\n                return c & 0x7F;\n        }\n\n        if ((c & 0xE0) == 0xC0) {\n                if (out)\n                        *out = 2;\n                if (n < 2)\n                        return -1;\n                if (!s[1])\n                        return -1;\n                return ((c & 0x1F) << 6) | (s[1] & 0x3F);\n        }\n\n        if ((c & 0xF0) == 0xE0) {\n                if (out)\n                        *out = 3;\n                if (n < 3)\n                        return -1;\n                if (!s[1] ||!s[2])\n                        return -1;\n                return ((c & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F);\n        }\n\n        if ((c & 0xF8) == 0xF0) {\n                if (out)\n                        *out = 4;\n                if (n < 4)\n                        return -1;\n                if (!s[1] ||!s[2] ||!s[3])\n                        return -1;\n                return ((c & 0x07) << 18) | ((s[1] & 0x3F) << 12) | ((s[2] & 0x3F) << 6) | (s[3] & 0x3F);\n        }\n\n        return -1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code with OS optimization:\n<func0>:\nendbr64\t<label-1>\nmov rdi , rax\t<label-2>\ntest rsi , rsi\t<label-3>\nje\t<label-8>\t<label-4>\nmov ( rdi ) , cl\t<label-5>\ntest cl , cl\t<label-6>\njne\t<label-15>\t<label-7>\ntest rdx , rdx\t<label-8>\njne\t<label-12>\t<label-9>\nor $4294967295 , eax\t<label-10>\nret\t<label-11>\nxor eax , eax\t<label-12>\nmov rax , ( rdx )\t<label-13>\njmp\t<label-10>\t<label-14>\njs\t<label-22>\t<label-15>\ntest rdx , rdx\t<label-16>\nje\t<label-19>\t<label-17>\nmovq $1 , ( rdx )\t<label-18>\nmov ( rax ) , al\t<label-19>\nand $127 , eax\t<label-20>\nret\t<label-21>\nmovsbl cl , edi\t<label-22>\nand $224 , ecx\t<label-23>\ncmp $192 , ecx\t<label-24>\njne\t<label-39>\t<label-25>\ntest rdx , rdx\t<label-26>\nje\t<label-29>\t<label-27>\nmovq $2 , ( rdx )\t<label-28>\ndec rsi\t<label-29>\nje\t<label-10>\t<label-30>\nmov 1 ( rax ) , dl\t<label-31>\ntest dl , dl\t<label-32>\nje\t<label-10>\t<label-33>\nmovsbl ( rax ) , eax\t<label-34>\nand $63 , edx\t<label-35>\nshl $6 , eax\t<label-36>\nand $1984 , eax\t<label-37>\njmp\t<label-90>\t<label-38>\nmov edi , ecx\t<label-39>\nand $240 , ecx\t<label-40>\ncmp $224 , ecx\t<label-41>\njne\t<label-63>\t<label-42>\ntest rdx , rdx\t<label-43>\nje\t<label-46>\t<label-44>\nmovq $3 , ( rdx )\t<label-45>\ncmp $2 , rsi\t<label-46>\njbe\t<label-10>\t<label-47>\nmov 1 ( rax ) , dl\t<label-48>\ntest dl , dl\t<label-49>\nje\t<label-10>\t<label-50>\nmov 2 ( rax ) , cl\t<label-51>\ntest cl , cl\t<label-52>\nje\t<label-10>\t<label-53>\nmovsbl ( rax ) , eax\t<label-54>\nshl $6 , edx\t<label-55>\nand $63 , ecx\t<label-56>\nand $4032 , edx\t<label-57>\nshl $12 , eax\t<label-58>\nmovzwl ax , eax\t<label-59>\nor edx , eax\t<label-60>\nor ecx , eax\t<label-61>\nret\t<label-62>\nand $248 , edi\t<label-63>\ncmp $240 , edi\t<label-64>\njne\t<label-8>\t<label-65>\ntest rdx , rdx\t<label-66>\nje\t<label-69>\t<label-67>\nmovq $4 , ( rdx )\t<label-68>\ncmp $3 , rsi\t<label-69>\njbe\t<label-10>\t<label-70>\nmov 1 ( rax ) , cl\t<label-71>\ntest cl , cl\t<label-72>\nje\t<label-10>\t<label-73>\nmov 2 ( rax ) , dl\t<label-74>\ntest dl , dl\t<label-75>\nje\t<label-10>\t<label-76>\nmov 3 ( rax ) , sil\t<label-77>\ntest sil , sil\t<label-78>\nje\t<label-10>\t<label-79>\nmovsbl ( rax ) , eax\t<label-80>\nshl $12 , ecx\t<label-81>\nand $63 , esi\t<label-82>\nshl $6 , edx\t<label-83>\nand $258048 , ecx\t<label-84>\nand $4032 , edx\t<label-85>\nshl $15 , eax\t<label-86>\nand $229376 , eax\t<label-87>\nor ecx , eax\t<label-88>\nor esi , eax\t<label-89>\nor edx , eax\t<label-90>\nret\t<label-91>\nWhat is the source code?\n",
+  "input_tokens": 864,
+  "output_tokens": 500,
+  "latency_s": 7.39,
+  "wall_seconds": 29.273840016991016,
+  "llm_calls": 1,
+  "sidecars": {
+   ".novameta.json": "{\n  \"num_ctx\": 16384,\n  \"input_tokens\": 864,\n  \"output_tokens\": 500,\n  \"max_new_tokens\": 2048,\n  \"hit_limit\": false\n}\n"
+  },
+  "extra": {},
+  "source_key": "valid_real:ex001921",
+  "job_id": "46dade9bb416f4013fdf0e99cb7de0a89729a6d643919e6f3231ec1f5b87418d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795669925,
+ "source_sha256": "9b02c38460b16563af5743c6497b05273b83009aeadf7d4eca318a49f279ff67",
+ "output_sha256": "81c24150e37d806c8765eab36a195e39372d33536df43822db5865431da32ae4"
+}

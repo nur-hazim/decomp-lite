@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "vbyte_decompress",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 3.58,
+ "input_tokens": 369,
+ "output_tokens": 444,
+ "worker_job_id": "ab926083b73bd6e53d89ca23dff886a6b412a19a0156382c7a193f58bb7583db",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000265",
+ "input_binary_sha256": "326c7b514d4347a32af1d4f46d3f94d64836ac8ffe06030fe7de7a1986533a75",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\nutf8_to_ucs(const char *s, const char *e, unsigned int *pwc)\n{\n  int c, count;\n\n  *pwc = 0;\n  count = 0;\n  while (s < e)\n    {\n      c = (unsigned char) *s;\n      if (c < 0x80)\n {\n   if (s == e)\n     break;\n   *pwc += (c & 0x7f) << (count * 7);\n   count++;\n   break;\n }\n      else if (c < 0xc0 || c > 0xfd)\n return 0;\n      else if (c < 0xc2 || c == 0xfe || c == 0xff)\n return 0;\n      else if (c < 0xe0)\n {\n   if (s + 1 >= e)\n     return 0;\n   *pwc += (c & 0x1f) << (count * 7);\n   count++;\n   s++;\n }\n      else if (c < 0xf0)\n {\n   if (s + 2 >= e)\n     return 0;\n   *pwc += (c & 0x0f) << (count * 7);\n   count++;\n   s++;\n }\n      else\n {\n   if (s + 3 >= e)\n     return 0;\n   *pwc += (c & 0x07) << (count * 7);\n   count++;\n   s++;\n }\n      c = (unsigned char) *s;\n      if (c < 0x80 || c > 0xbf)\n return 0;\n      *pwc += (c & 0x3f) << (count * 7);\n      count++;\n      s++;\n    }\n  return count;\n}\n",
+  "raw_text": "int\nutf8_to_ucs(const char *s, const char *e, unsigned int *pwc)\n{\n  int c, count;\n\n  *pwc = 0;\n  count = 0;\n  while (s < e)\n    {\n      c = (unsigned char) *s;\n      if (c < 0x80)\n {\n   if (s == e)\n     break;\n   *pwc += (c & 0x7f) << (count * 7);\n   count++;\n   break;\n }\n      else if (c < 0xc0 || c > 0xfd)\n return 0;\n      else if (c < 0xc2 || c == 0xfe || c == 0xff)\n return 0;\n      else if (c < 0xe0)\n {\n   if (s + 1 >= e)\n     return 0;\n   *pwc += (c & 0x1f) << (count * 7);\n   count++;\n   s++;\n }\n      else if (c < 0xf0)\n {\n   if (s + 2 >= e)\n     return 0;\n   *pwc += (c & 0x0f) << (count * 7);\n   count++;\n   s++;\n }\n      else\n {\n   if (s + 3 >= e)\n     return 0;\n   *pwc += (c & 0x07) << (count * 7);\n   count++;\n   s++;\n }\n      c = (unsigned char) *s;\n      if (c < 0x80 || c > 0xbf)\n return 0;\n      *pwc += (c & 0x3f) << (count * 7);\n      count++;\n      s++;\n    }\n  return count;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\nmovl   $0x0,(%rdx)\nmov    %rdx,%r9\nxor    %ecx,%ecx\nxor    %r8d,%r8d\nxor    %eax,%eax\ncmp    %rsi,%rdi\njb     113a\njmp    1141\nnopl   0x0(%rax,%rax,1)\nand    $0x7f,%edx\nadd    $0x1,%rdi\nadd    $0x1,%eax\nshl    %cl,%edx\nadd    $0x7,%ecx\nadd    %edx,%r8d\nmov    %r8d,(%r9)\ncmp    %rsi,%rdi\nje     1161\nmovzbl (%rdi),%edx\ntest   %dl,%dl\njs     1120\ncmp    %rdi,%rsi\nje     1161\nmovzbl (%rdi),%edx\nlea    0x0(,%rax,8),%ecx\nsub    %eax,%ecx\nadd    $0x1,%eax\nand    $0x7f,%edx\nshl    %cl,%edx\nadd    %r8d,%edx\nmov    %edx,(%r9)\nret\nxor    %eax,%eax\nret\n# What is the source code?\n",
+  "input_tokens": 369,
+  "output_tokens": 444,
+  "latency_s": 3.58,
+  "wall_seconds": 3.5797001969986013,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex000265",
+  "job_id": "ab926083b73bd6e53d89ca23dff886a6b412a19a0156382c7a193f58bb7583db",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795647555,
+ "source_sha256": "c0ac475768a4823935761e1c77307bf7efccdea6d0b1a4ff403165dabc60b3ae",
+ "output_sha256": "d736c30f74faae1d65ba68b6aa5a2bb650414ca0969d137fd6518552b14b3040"
+}

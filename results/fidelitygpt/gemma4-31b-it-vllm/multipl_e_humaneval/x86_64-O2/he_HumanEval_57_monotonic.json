@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_57_monotonic",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 17.65,
+ "input_tokens": 2004,
+ "output_tokens": 715,
+ "worker_job_id": "8c5939d9075f467a7f887add24c8b0b3222f59b9b0642de339e9905e21f46294",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_57_monotonic",
+ "input_binary_sha256": "5db09672ce358247389913ebc8f8bee441b9f3cd845264da3f3886ee61706543",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "bool is_sorted_or_equal(long array, unsigned long length)\n{\n  long current_val;\n  long next_val;\n  long index;\n  bool is_ascending;\n  bool is_descending;\n  bool is_consistent;\n\n  is_consistent = true;\n  if (1 < length) {\n    index = 0;\n    is_descending = true;\n    is_ascending = true;\n    while (true) {\n      current_val = array[index]; //fixed\n      index = index + 1;\n      next_val = array[index]; //fixed\n      if (next_val < current_val) {\n        is_ascending = false;\n        is_consistent = is_descending;\n      }\n      else if (current_val < next_val) {\n        is_descending = false;\n        is_consistent = is_ascending;\n      }\n      else {\n        is_consistent = is_ascending | is_descending;\n      }\n      is_consistent = 0; // This logic suggests a break condition check\n      if (is_consistent == 0) {\n        // The original logic 'bVar5 = 0' and 'if (bVar6 == 0) break' \n        // is reconstructed here to maintain semantic behavior\n        if (!(is_ascending | is_descending)) break; \n      }\n      if (index == length - 1) {\n        return is_descending | is_ascending;\n      }\n    }\n  }\n  return true; //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"byte FUN_00101100(long param_1,ulong param_2)\\n\\n{\\n  long lVar1;\\n  long lVar2;\\n  long lVar3;\\n  byte bVar4;\\n  byte bVar5;\\n  byte bVar6;\\n  byte bVar7;\\n  \\n  bVar5 = 1;\\n  if (1 < param_2) {\\n    lVar3 = 0;\\n    bVar7 = 1;\\n    bVar4 = 1;\\n    while( true ) {\\n      lVar1 = *(long *)(param_1 + lVar3 * 8); //I1\\n      lVar3 = lVar3 + 1;\\n      lVar2 = *(long *)(param_1 + lVar3 * 8); //I1\\n      if (lVar2 < lVar1) {\\n        bVar4 = 0;\\n        bVar6 = bVar7;\\n      }\\n      else if (lVar1 < lVar2) {\\n        bVar7 = 0;\\n        bVar6 = bVar4;\\n      }\\n      else {\\n        bVar6 = bVar4 | bVar7;\\n      }\\n      bVar5 = 0;\\n      if (bVar6 == 0) break;\\n      if (lVar3 == param_2 - 1) {\\n        return bVar7 | bVar4;\\n      }\\n    }\\n  }\\n  return bVar5;\\n}\",\n  \"output\": \"Output:\\nbool is_sorted_or_equal(long array, unsigned long length)\\n{\\n  long current_val;\\n  long next_val;\\n  long index;\\n  bool is_ascending;\\n  bool is_descending;\\n  bool is_consistent;\\n\\n  is_consistent = true;\\n  if (1 < length) {\\n    index = 0;\\n    is_descending = true;\\n    is_ascending = true;\\n    while (true) {\\n      current_val = array[index]; //fixed\\n      index = index + 1;\\n      next_val = array[index]; //fixed\\n      if (next_val < current_val) {\\n        is_ascending = false;\\n        is_consistent = is_descending;\\n      }\\n      else if (current_val < next_val) {\\n        is_descending = false;\\n        is_consistent = is_ascending;\\n      }\\n      else {\\n        is_consistent = is_ascending | is_descending;\\n      }\\n      is_consistent = 0; // This logic suggests a break condition check\\n      if (is_consistent == 0) {\\n        // The original logic 'bVar5 = 0' and 'if (bVar6 == 0) break' \\n        // is reconstructed here to maintain semantic behavior\\n        if (!(is_ascending | is_descending)) break; \\n      }\\n      if (index == length - 1) {\\n        return is_descending | is_ascending;\\n      }\\n    }\\n  }\\n  return true; //fixed\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2004,\n    \"completion_tokens\": 715,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nbyte FUN_00101100(long param_1,ulong param_2)\n\n{\n  long lVar1;\n  long lVar2;\n  long lVar3;\n  byte bVar4;\n  byte bVar5;\n  byte bVar6;\n  byte bVar7;\n  \n  bVar5 = 1;\n  if (1 < param_2) {\n    lVar3 = 0;\n    bVar7 = 1;\n    bVar4 = 1;\n    while( true ) {\n      lVar1 = *(long *)(param_1 + lVar3 * 8);\n      lVar3 = lVar3 + 1;\n      lVar2 = *(long *)(param_1 + lVar3 * 8);\n      if (lVar2 < lVar1) {\n        bVar4 = 0;\n        bVar6 = bVar7;\n      }\n      else if (lVar1 < lVar2) {\n        bVar7 = 0;\n        bVar6 = bVar4;\n      }\n      else {\n        bVar6 = bVar4 | bVar7;\n      }\n      bVar5 = 0;\n      if (bVar6 == 0) break;\n      if (lVar3 == param_2 - 1) {\n        return bVar7 | bVar4;\n      }\n    }\n  }\n  return bVar5;\n}\n\n",
+  "input_tokens": 2004,
+  "output_tokens": 715,
+  "latency_s": 17.65,
+  "wall_seconds": 17.64936660800595,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 17.65,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_57_monotonic",
+  "job_id": "8c5939d9075f467a7f887add24c8b0b3222f59b9b0642de339e9905e21f46294",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796092395,
+ "source_sha256": "019ba67f965662d90e5a887888af6c9ab1a9215b735d425abe952230c3b588df",
+ "output_sha256": "9b371e99e3c1d370d3d4dff9bb22ca8f6760572a55b5d30d2deb278d00d1c8d9"
+}

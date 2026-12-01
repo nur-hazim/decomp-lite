@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "cipher",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 53.38,
+ "input_tokens": 11761,
+ "output_tokens": 2085,
+ "worker_job_id": "1c113b28cdb13a564e2fa7b345c52934ef083818e4e49e4f94968e56acbc8011",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001819",
+ "input_binary_sha256": "4c8ea39da2af6170efc1ed311e150c196c6ef162bca0b500fad6fcf72258dfda",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint encrypt_string(char *str, uint key1, int key2)\n{\n  uint len;\n  char *ptr;\n  uint i;\n  char temp;\n\n  // Calculate string length\n  i = 0;\n  while (str[i] != '\\0') {\n    i++;\n  }\n\n  if (i < 0x401) {\n    len = i + 1;\n  }\n  else {\n    str[0x401] = '\\0';\n    len = 0x401;\n  }\n\n  uint is_negative = (key1 >> 0x1f) & 1;\n  ptr = str;\n\n  do {\n    char current_char = *ptr;\n    \n    if ((unsigned char)(current_char + 0xbf) < 0x1a) {\n      // Process uppercase letters\n      int val = ((int)key1 % 0x1a - 0x27 + (int)current_char) % 0x1a;\n      char base = (is_negative == 0) ? 'a' : 'A';\n      *ptr = (char)val + base;\n    }\n    else if ((unsigned char)(current_char + 0x9f) < 0x1a) {\n      // Process lowercase letters\n      int val = ((int)key1 % 0x1a - 0x47 + (int)current_char) % 0x1a;\n      char base = (is_negative != 0) ? 'a' : 'A';\n      *ptr = (char)val + base;\n    }\n    else if ((unsigned char)(current_char - 0x30) < 10) {\n      // Process digits\n      *ptr = (char)((key2 % 10 - 0x26 + (int)current_char) % 10) + '0';\n    }\n\n    ptr++;\n    if (ptr == str + len) {\n      // Swap elements in blocks of 4\n      uint remainder = len & 3;\n      for (i = 0; i < (len & 0xfffffffc); i += 4) {\n        temp = str[i + 2];\n        str[i + 2] = str[i];\n        str[i] = temp;\n        \n        temp = str[i + 3];\n        str[i + 3] = str[i + 1];\n        str[i + 1] = temp;\n      }\n\n      // Handle remaining elements\n      if (remainder == 2) {\n        temp = str[len - 2];\n        str[len - 2] = str[len - 1];\n        str[len - 1] = temp;\n      }\n      else if (remainder == 3) {\n        temp = str[len - 3];\n        str[len - 3] = str[len - 2];\n        str[len - 2] = temp;\n        // Note: The original logic for remainder 3 swaps index [len-3] with [len-2]\n      }\n      return len;\n    }\n  } while (1);\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"uint FUN_001010f9(char *param_1,uint param_2,int param_3)\\n\\n{\\n  byte bVar1; //I4\\n  char cVar2; //I4\\n  long lVar3;\\n  long lVar4; //I4\\n  char cVar5; //I4\\n  int iVar6; //I4\\n  uint uVar7; //I4\\n  char *pcVar8;\\n  uint uVar9; //I4\\n  \\n  lVar4 = 0;\\n  do {\\n    lVar3 = lVar4;\\n    lVar4 = lVar3 + 1;\\n  } while (param_1[lVar3] != '\\\\0');\\n  if ((int)lVar3 < 0x401) {\\n    uVar7 = (int)lVar3 + 1;\\n  }\\n  else {\\n    param_1[0x401] = '\\\\0';\\n    uVar7 = 0x401;\\n  }\\n  uVar9 = param_2 >> 0x1f & param_2;\\n  pcVar8 = param_1;\\n  do {\\n    cVar5 = *pcVar8;\\n    iVar6 = (int)cVar5;\\n    if ((byte)(cVar5 + 0xbfU) < 0x1a) {\\n      iVar6 = ((int)param_2 % 0x1a + -0x27 + iVar6) % 0x1a;\\n      cVar5 = (char)iVar6;\\n      bVar1 = -((iVar6 - 0x41U & 1) == 0);\\n      if (uVar9 == 0) {\\nLAB_001011b3:\\n        cVar2 = (bVar1 & 0xe0) + 0x61;\\n      }\\n      else {\\nLAB_001011bb:\\n        cVar2 = (bVar1 & 0x20) + 0x41;\\n      }\\n      cVar5 = cVar5 + cVar2;\\nLAB_001011d7:\\n      *pcVar8 = cVar5;\\n    }\\n    else {\\n      if ((byte)(cVar5 + 0x9fU) < 0x1a) {\\n        iVar6 = ((int)param_2 % 0x1a + -0x47 + iVar6) % 0x1a;\\n        cVar5 = (char)iVar6; //I4\\n        bVar1 = -((iVar6 - 0x41U & 1) == 0); //I4\\n        if (uVar9 != 0) goto LAB_001011b3; //I3\\n        goto LAB_001011bb; //I3\\n      }\\n      if ((byte)(cVar5 - 0x30U) < 10) {\\n        cVar5 = (char)((param_3 % 10 + -0x26 + iVar6) % 10) + '0'; //I4\\n        goto LAB_001011d7; //I3\\n      }\\n    }\\n    pcVar8 = pcVar8 + 1;\\n    if (param_1 + (int)uVar7 == pcVar8) {\\n      uVar9 = uVar7 & 3; //I4\\n      for (lVar4 = 0; iVar6 = (int)lVar4, iVar6 < (int)(uVar7 & 0xfffffffc); lVar4 = lVar4 + 4) { //I3\\n        cVar5 = param_1[lVar4 + 2]; //I1\\n        param_1[lVar4 + 2] = param_1[lVar4]; //I1\\n        param_1[lVar4] = cVar5; //I1\\n        cVar5 = param_1[lVar4 + 3]; //I1\\n        param_1[lVar4 + 3] = param_1[lVar4 + 1]; //I1\\n        param_1[lVar4 + 1] = cVar5; //I1\\n      }\\n      if (uVar9 != 0) {\\n        if (uVar9 == 2) {\\n          pcVar8 = param_1 + iVar6;\\n          lVar4 = (long)iVar6 + 1;\\n          cVar5 = *pcVar8;\\n        }\\n        else {\\n          if (uVar9 != 3) {\\n            return uVar7;\\n          }\\n          pcVar8 = param_1 + iVar6;\\n          lVar4 = (long)iVar6 + 2;\\n          cVar5 = *pcVar8;\\n        }\\n        *pcVar8 = param_1[lVar4]; //I1\\n        param_1[lVar4] = cVar5; //I1\\n      }\\n      return uVar7;\\n    }\\n  } while( true );\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nuint encrypt_string(char *str, uint key1, int key2)\\n{\\n  uint len;\\n  char *ptr;\\n  uint i;\\n  char temp;\\n\\n  // Calculate string length\\n  i = 0;\\n  while (str[i] != '\\\\0') {\\n    i++;\\n  }\\n\\n  if (i < 0x401) {\\n    len = i + 1;\\n  }\\n  else {\\n    str[0x401] = '\\\\0';\\n    len = 0x401;\\n  }\\n\\n  uint is_negative = (key1 >> 0x1f) & 1;\\n  ptr = str;\\n\\n  do {\\n    char current_char = *ptr;\\n    \\n    if ((unsigned char)(current_char + 0xbf) < 0x1a) {\\n      // Process uppercase letters\\n      int val = ((int)key1 % 0x1a - 0x27 + (int)current_char) % 0x1a;\\n      char base = (is_negative == 0) ? 'a' : 'A';\\n      *ptr = (char)val + base;\\n    }\\n    else if ((unsigned char)(current_char + 0x9f) < 0x1a) {\\n      // Process lowercase letters\\n      int val = ((int)key1 % 0x1a - 0x47 + (int)current_char) % 0x1a;\\n      char base = (is_negative != 0) ? 'a' : 'A';\\n      *ptr = (char)val + base;\\n    }\\n    else if ((unsigned char)(current_char - 0x30) < 10) {\\n      // Process digits\\n      *ptr = (char)((key2 % 10 - 0x26 + (int)current_char) % 10) + '0';\\n    }\\n\\n    ptr++;\\n    if (ptr == str + len) {\\n      // Swap elements in blocks of 4\\n      uint remainder = len & 3;\\n      for (i = 0; i < (len & 0xfffffffc); i += 4) {\\n        temp = str[i + 2];\\n        str[i + 2] = str[i];\\n        str[i] = temp;\\n        \\n        temp = str[i + 3];\\n        str[i + 3] = str[i + 1];\\n        str[i + 1] = temp;\\n      }\\n\\n      // Handle remaining elements\\n      if (remainder == 2) {\\n        temp = str[len - 2];\\n        str[len - 2] = str[len - 1];\\n        str[len - 1] = temp;\\n      }\\n      else if (remainder == 3) {\\n        temp = str[len - 3];\\n        str[len - 3] = str[len - 2];\\n        str[len - 2] = temp;\\n        // Note: The original logic for remainder 3 swaps index [len-3] with [len-2]\\n      }\\n      return len;\\n    }\\n  } while (1);\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 11761,\n    \"completion_tokens\": 2085,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nuint FUN_001010f9(char *param_1,uint param_2,int param_3)\n\n{\n  byte bVar1;\n  char cVar2;\n  long lVar3;\n  long lVar4;\n  char cVar5;\n  int iVar6;\n  uint uVar7;\n  char *pcVar8;\n  uint uVar9;\n  \n  lVar4 = 0;\n  do {\n    lVar3 = lVar4;\n    lVar4 = lVar3 + 1;\n  } while (param_1[lVar3] != '\\0');\n  if ((int)lVar3 < 0x401) {\n    uVar7 = (int)lVar3 + 1;\n  }\n  else {\n    param_1[0x401] = '\\0';\n    uVar7 = 0x401;\n  }\n  uVar9 = param_2 >> 0x1f & param_2;\n  pcVar8 = param_1;\n  do {\n    cVar5 = *pcVar8;\n    iVar6 = (int)cVar5;\n    if ((byte)(cVar5 + 0xbfU) < 0x1a) {\n      iVar6 = ((int)param_2 % 0x1a + -0x27 + iVar6) % 0x1a;\n      cVar5 = (char)iVar6;\n      bVar1 = -((iVar6 - 0x41U & 1) == 0);\n      if (uVar9 == 0) {\nLAB_001011b3:\n        cVar2 = (bVar1 & 0xe0) + 0x61;\n      }\n      else {\nLAB_001011bb:\n        cVar2 = (bVar1 & 0x20) + 0x41;\n      }\n      cVar5 = cVar5 + cVar2;\nLAB_001011d7:\n      *pcVar8 = cVar5;\n    }\n    else {\n      if ((byte)(cVar5 + 0x9fU) < 0x1a) {\n        iVar6 = ((int)param_2 % 0x1a + -0x47 + iVar6) % 0x1a;\n        cVar5 = (char)iVar6;\n        bVar1 = -((iVar6 - 0x41U & 1) == 0);\n        if (uVar9 != 0) goto LAB_001011b3;\n        goto LAB_001011bb;\n      }\n      if ((byte)(cVar5 - 0x30U) < 10) {\n        cVar5 = (char)((param_3 % 10 + -0x26 + iVar6) % 10) + '0';\n        goto LAB_001011d7;\n      }\n    }\n    pcVar8 = pcVar8 + 1;\n    if (param_1 + (int)uVar7 == pcVar8) {\n      uVar9 = uVar7 & 3;\n      for (lVar4 = 0; iVar6 = (int)lVar4, iVar6 < (int)(uVar7 & 0xfffffffc); lVar4 = lVar4 + 4) {\n        cVar5 = param_1[lVar4 + 2];\n        param_1[lVar4 + 2] = param_1[lVar4];\n        param_1[lVar4] = cVar5;\n        cVar5 = param_1[lVar4 + 3];\n        param_1[lVar4 + 3] = param_1[lVar4 + 1];\n        param_1[lVar4 + 1] = cVar5;\n      }\n      if (uVar9 != 0) {\n        if (uVar9 == 2) {\n          pcVar8 = param_1 + iVar6;\n          lVar4 = (long)iVar6 + 1;\n          cVar5 = *pcVar8;\n        }\n        else {\n          if (uVar9 != 3) {\n            return uVar7;\n          }\n          pcVar8 = param_1 + iVar6;\n          lVar4 = (long)iVar6 + 2;\n          cVar5 = *pcVar8;\n        }\n        *pcVar8 = param_1[lVar4];\n        param_1[lVar4] = cVar5;\n      }\n      return uVar7;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 11761,
+  "output_tokens": 2085,
+  "latency_s": 53.38,
+  "wall_seconds": 53.377325918059796,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 53.38,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "test_real:ex001819",
+  "job_id": "1c113b28cdb13a564e2fa7b345c52934ef083818e4e49e4f94968e56acbc8011",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795567377,
+ "source_sha256": "24cb1e7eeb31dcebf7e9d899e4059e71a232e384d071683c75657515afb93528",
+ "output_sha256": "474b4063b29b2336ba5d6380cc1ac5aafe61e0bc411f3bd1c4c33d71198dde5b"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_117_select_words",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 36.61,
+ "input_tokens": 6547,
+ "output_tokens": 1433,
+ "worker_job_id": "075882f5ad6b945aa8e8aeb880cb64ccac3473499f225580db0f9bd848603d35",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_117_select_words",
+ "input_binary_sha256": "7170732a864b0b380362e11ba34775f00c873a9dad031e2f872a20e5a0027c57",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    char **words;\n    long count;\n} WordList;\n\nWordList FUN_001011b9(char *input_str, long target_consonants)\n{\n    WordList result;\n    char *temp_copy;\n    char *token;\n    char *word_copy;\n    void *realloc_ptr;\n    int i;\n    long consonant_count;\n    char current_char;\n\n    result.words = NULL;\n    result.count = 0;\n\n    if (input_str == NULL || *input_str == '\\0') {\n        return result;\n    }\n\n    temp_copy = malloc(strlen(input_str) + 1);\n    if (temp_copy == NULL) {\n        return result;\n    }\n\n    strcpy(temp_copy, input_str);\n    token = strtok(temp_copy, \" \");\n\n    while (token != NULL) {\n        consonant_count = 0;\n        for (i = 0; token[i] != '\\0'; i++) {\n            current_char = token[i];\n            if (current_char > '@' && current_char < '[') {\n                current_char = current_char + ' '; // Convert uppercase to lowercase\n            }\n            if (current_char != 'a' && current_char != 'e' && current_char != 'i' && \n                current_char != 'o' && current_char != 'u') {\n                consonant_count++;\n            }\n        }\n\n        if (consonant_count == target_consonants) {\n            word_copy = malloc(strlen(token) + 1);\n            if (word_copy != NULL) {\n                strcpy(word_copy, token);\n                realloc_ptr = realloc(result.words, (result.count + 1) * sizeof(char *));\n                if (realloc_ptr == NULL) {\n                    free(word_copy);\n                } else {\n                    result.words[result.count] = word_copy; //fixed\n                    result.count++;\n                    result.words = (char **)realloc_ptr;\n                }\n            }\n        }\n        token = strtok(NULL, \" \");\n    }\n\n    free(temp_copy);\n    return result; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_001011b9(char *param_1,long param_2)\\n\\n{\\n  char cVar1;\\n  size_t sVar2; //I4\\n  char *__dest;\\n  char *__dest_00; //I4\\n  void *pvVar3;\\n  undefined1 auVar4 [16]; //I4\\n  int local_44;\\n  char *local_40;\\n  long local_38;\\n  void *local_18; //I4\\n  long local_10;\\n  \\n  local_18 = (void *)0x0;\\n  local_10 = 0;\\n  if ((param_1 == (char *)0x0) || (*param_1 == '\\\\0')) {\\n    local_18 = (void *)0x0;\\n    local_10 = 0;\\n  }\\n  else {\\n    sVar2 = strlen(param_1);\\n    __dest = malloc(sVar2 + 1);\\n    if (__dest == (char *)0x0) {\\n      local_18 = (void *)0x0;\\n      local_10 = 0;\\n    }\\n    else {\\n      strcpy(__dest,param_1);\\n      local_40 = strtok(__dest,\\\" \\\");\\n      while (local_40 != (char *)0x0) {\\n        local_38 = 0;\\n        for (local_44 = 0; local_40[local_44] != '\\\\0'; local_44 = local_44 + 1) {\\n          cVar1 = local_40[local_44];\\n          if (('@' < cVar1) && (cVar1 < '[')) {\\n            cVar1 = cVar1 + ' ';\\n          }\\n          if ((((cVar1 != 'a') && (cVar1 != 'e')) && (cVar1 != 'i')) &&\\n             ((cVar1 != 'o' && (cVar1 != 'u')))) {\\n            local_38 = local_38 + 1;\\n          }\\n        }\\n        if (local_38 == param_2) {\\n          sVar2 = strlen(local_40);\\n          __dest_00 = malloc(sVar2 + 1);\\n          if (__dest_00 != (char *)0x0) {\\n            strcpy(__dest_00,local_40);\\n            pvVar3 = realloc(local_18,(local_10 + 1) * 8);\\n  if (pvVar3 == (void *)0x0) {\\n    free(__dest_00);\\n  }\\n  else {\\n    *(char **)(local_10 * 8 + (long)pvVar3) = __dest_00; //I1\\n    local_10 = local_10 + 1;\\n    local_18 = pvVar3;\\n  }\\n}\\n}\\nlocal_40 = strtok((char *)0x0,\\\" \\\");\\n}\\nfree(__dest);\\n}\\n}\\nauVar4._8_8_ = local_10; //I4\\nauVar4._0_8_ = local_18; //I4\\nreturn auVar4;\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    char **words;\\n    long count;\\n} WordList;\\n\\nWordList FUN_001011b9(char *input_str, long target_consonants)\\n{\\n    WordList result;\\n    char *temp_copy;\\n    char *token;\\n    char *word_copy;\\n    void *realloc_ptr;\\n    int i;\\n    long consonant_count;\\n    char current_char;\\n\\n    result.words = NULL;\\n    result.count = 0;\\n\\n    if (input_str == NULL || *input_str == '\\\\0') {\\n        return result;\\n    }\\n\\n    temp_copy = malloc(strlen(input_str) + 1);\\n    if (temp_copy == NULL) {\\n        return result;\\n    }\\n\\n    strcpy(temp_copy, input_str);\\n    token = strtok(temp_copy, \\\" \\\");\\n\\n    while (token != NULL) {\\n        consonant_count = 0;\\n        for (i = 0; token[i] != '\\\\0'; i++) {\\n            current_char = token[i];\\n            if (current_char > '@' && current_char < '[') {\\n                current_char = current_char + ' '; // Convert uppercase to lowercase\\n            }\\n            if (current_char != 'a' && current_char != 'e' && current_char != 'i' && \\n                current_char != 'o' && current_char != 'u') {\\n                consonant_count++;\\n            }\\n        }\\n\\n        if (consonant_count == target_consonants) {\\n            word_copy = malloc(strlen(token) + 1);\\n            if (word_copy != NULL) {\\n                strcpy(word_copy, token);\\n                realloc_ptr = realloc(result.words, (result.count + 1) * sizeof(char *));\\n                if (realloc_ptr == NULL) {\\n                    free(word_copy);\\n                } else {\\n                    result.words[result.count] = word_copy; //fixed\\n                    result.count++;\\n                    result.words = (char **)realloc_ptr;\\n                }\\n            }\\n        }\\n        token = strtok(NULL, \\\" \\\");\\n    }\\n\\n    free(temp_copy);\\n    return result; //fixed\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6547,\n    \"completion_tokens\": 1433,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_001011b9(char *param_1,long param_2)\n\n{\n  char cVar1;\n  size_t sVar2;\n  char *__dest;\n  char *__dest_00;\n  void *pvVar3;\n  undefined1 auVar4 [16];\n  int local_44;\n  char *local_40;\n  long local_38;\n  void *local_18;\n  long local_10;\n  \n  local_18 = (void *)0x0;\n  local_10 = 0;\n  if ((param_1 == (char *)0x0) || (*param_1 == '\\0')) {\n    local_18 = (void *)0x0;\n    local_10 = 0;\n  }\n  else {\n    sVar2 = strlen(param_1);\n    __dest = malloc(sVar2 + 1);\n    if (__dest == (char *)0x0) {\n      local_18 = (void *)0x0;\n      local_10 = 0;\n    }\n    else {\n      strcpy(__dest,param_1);\n      local_40 = strtok(__dest,\" \");\n      while (local_40 != (char *)0x0) {\n        local_38 = 0;\n        for (local_44 = 0; local_40[local_44] != '\\0'; local_44 = local_44 + 1) {\n          cVar1 = local_40[local_44];\n          if (('@' < cVar1) && (cVar1 < '[')) {\n            cVar1 = cVar1 + ' ';\n          }\n          if ((((cVar1 != 'a') && (cVar1 != 'e')) && (cVar1 != 'i')) &&\n             ((cVar1 != 'o' && (cVar1 != 'u')))) {\n            local_38 = local_38 + 1;\n          }\n        }\n        if (local_38 == param_2) {\n          sVar2 = strlen(local_40);\n          __dest_00 = malloc(sVar2 + 1);\n          if (__dest_00 != (char *)0x0) {\n            strcpy(__dest_00,local_40);\n            pvVar3 = realloc(local_18,(local_10 + 1) * 8);\n            if (pvVar3 == (void *)0x0) {\n              free(__dest_00);\n            }\n            else {\n              *(char **)(local_10 * 8 + (long)pvVar3) = __dest_00;\n              local_10 = local_10 + 1;\n              local_18 = pvVar3;\n            }\n          }\n        }\n        local_40 = strtok((char *)0x0,\" \");\n      }\n      free(__dest);\n    }\n  }\n  auVar4._8_8_ = local_10;\n  auVar4._0_8_ = local_18;\n  return auVar4;\n}\n\n",
+  "input_tokens": 6547,
+  "output_tokens": 1433,
+  "latency_s": 36.61,
+  "wall_seconds": 36.607596524001565,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 36.61,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_117_select_words",
+  "job_id": "075882f5ad6b945aa8e8aeb880cb64ccac3473499f225580db0f9bd848603d35",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796078626,
+ "source_sha256": "6d9e06f7e131a8634a73084630059e1d66fc4164ed87883132269887cf42650b",
+ "output_sha256": "1c5a48594a906c0e8cb40cfcd39462cce7f5f1a886aeab0bca7f0c8284295581"
+}

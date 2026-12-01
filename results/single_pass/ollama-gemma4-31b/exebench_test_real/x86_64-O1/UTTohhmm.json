@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "UTTohhmm",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n00000000000010f9 <sub_10f9>:\n    10f9:\tf3 0f 1e fa          \tendbr64\n    10fd:\t66 0f ef c9          \tpxor   %xmm1,%xmm1\n    1101:\t66 0f 2f c8          \tcomisd %xmm0,%xmm1\n    1105:\t77 2e                \tja     1135\n    1107:\tf2 0f 2c c0          \tcvttsd2si %xmm0,%eax\n    110b:\t89 07                \tmov    %eax,(%rdi)\n    110d:\t66 0f ef c9          \tpxor   %xmm1,%xmm1\n    1111:\tf2 0f 2a c8          \tcvtsi2sd %eax,%xmm1\n    1115:\tf2 0f 5c c1          \tsubsd  %xmm1,%xmm0\n    1119:\tf2 0f 59 05 df 0e 00 \tmulsd  0xedf(%rip),%xmm0        # 2000\n    1120:\t00\n    1121:\tf2 0f 58 05 df 0e 00 \taddsd  0xedf(%rip),%xmm0        # 2008\n    1128:\t00\n    1129:\tf2 0f 2c c0          \tcvttsd2si %xmm0,%eax\n    112d:\t89 06                \tmov    %eax,(%rsi)\n    112f:\t83 f8 3c             \tcmp    $0x3c,%eax\n    1132:\t74 0e                \tje     1142\n    1134:\tc3                   \tret\n    1135:\tc7 07 ff ff ff ff    \tmovl   $0xffffffff,(%rdi)\n    113b:\tc7 06 ff ff ff ff    \tmovl   $0xffffffff,(%rsi)\n    1141:\tc3                   \tret\n    1142:\t83 07 01             \taddl   $0x1,(%rdi)\n    1145:\tc7 06 00 00 00 00    \tmovl   $0x0,(%rsi)\n    114b:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "```c\n#include <stdio.h>\n\nvoid convert_decimal_minutes(double minutes, int *out_min, int *out_sec) {\n    if (minutes < 0.0) {\n        *out_min = -1;\n        *out_sec = -1;\n        return;\n    }\n\n    int min = (int)minutes;\n    *out_min = min;\n\n    double fraction = minutes - (double)min;\n    // The constants 60.0 and 0.5 are inferred from the logic of converting \n    // decimal minutes to seconds with rounding.\n    int sec = (int)(fraction * 60.0 + 0.5);\n    *out_sec = sec;\n\n    if (sec == 60) {\n        (*out_min)++;\n        *out_sec = 0;\n    }\n}\n```",
+   "latency_s": 55.3,
+   "input_tokens": 974,
+   "output_tokens": 2899,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 55.3,
+ "input_tokens": 974,
+ "output_tokens": 2899,
+ "finished_at": 1794824110
+}

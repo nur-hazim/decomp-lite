@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_124_valid_date",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 27.67,
+ "input_tokens": 2569,
+ "output_tokens": 1137,
+ "worker_job_id": "6fd80b5c0f55267fd085e6f12100b45f65cfa137adda5981a9953b2724a003a9",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_124_valid_date",
+ "input_binary_sha256": "e8dc1c25ff4b364faf0b5c54df34f64a53560ffe62ec212bd06bea2fd8a12885",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "unsigned long validate_format(char *input_str)\n{\n  size_t len;\n  unsigned long result;\n  int index_val;\n  int second_val;\n  long i;\n  \n  if (input_str == NULL) {\n    return 0;\n  }\n  \n  len = strlen(input_str);\n  result = 0;\n  \n  if (len == 10) {\n    for (i = 0; i < 10; i++) {\n      if (i == 2 || i == 5) {\n        if (input_str[i] != '-') {\n          return 0;\n        }\n      } else {\n        if (input_str[i] < '0' || input_str[i] > '9') {\n          return 0;\n        }\n      }\n    }\n    \n    index_val = (input_str[1] - '0') + ((input_str[0] - '0') * 5) * 2; //fixed\n    if (index_val >= 0 && index_val < 12) {\n      second_val = (input_str[4] - '0') + ((input_str[3] - '0') * 5) * 2; //fixed\n      unsigned long mask = 1UL << (index_val & 0x3f);\n      \n      if ((mask & 0x15aa) == 0) {\n        if ((mask & 0xa50) == 0) {\n          result = 1;\n          if (index_val == 2) {\n            result = (second_val < 29); //fixed\n          }\n        }\n        else {\n          result = (second_val < 30); //fixed\n        }\n      }\n      else {\n        result = (second_val < 31); //fixed\n      }\n    }\n  }\n  return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"ulong FUN_00101119(char *param_1)\\n\\n{\\n  size_t sVar1;\\n  ulong uVar2;\\n  undefined7 uVar3; // I4 Redundant code\\n  int iVar4;\\n  int iVar5;\\n  long lVar6;\\n  \\n  if (param_1 == (char *)0x0) {\\n    return 0;\\n  }\\n  sVar1 = strlen(param_1);\\n  uVar2 = 0;\\n  if (sVar1 == 10) {\\n    lVar6 = 0;\\n    do {\\n      for (; iVar4 = (int)lVar6, uVar2 = (ulong)(iVar4 == 2 || iVar4 == 5), iVar4 == 2 || iVar4 == 5\\n          ; lVar6 = lVar6 + 1) { // I3 Obfuscated control flow reconstruction\\n        if (param_1[lVar6] != '-') {\\n          return 0;\\n        }\\n      }\\n      if (9 < (byte)(param_1[lVar6] - 0x30U)) { // I2 Character and string literal issues\\n        return uVar2;\\n      }\\n      lVar6 = lVar6 + 1;\\n    } while (lVar6 != 10);\\n    iVar4 = param_1[1] + -0x30 + (*param_1 * 5 + -0xf0) * 2; // I2 Character and string literal issues\\n    if (iVar4 - 1U < 0xc) {\\n      iVar5 = param_1[4] + -0x30 + (param_1[3] * 5 + -0xf0) * 2; // I2 Character and string literal issues\\n      uVar2 = 1L << ((byte)iVar4 & 0x3f);\\n      uVar3 = (undefined7)(uVar2 >> 8); // I4 Redundant code\\n      if ((uVar2 & 0x15aa) == 0) {\\n        if ((uVar2 & 0xa50) == 0) {\\n          uVar2 = 1;\\n          if (iVar4 == 2) {\\n            uVar2 = (ulong)(iVar5 - 1U < 0x1d);\\n          }\\n        }\\n        else {\\n          uVar2 = CONCAT71(uVar3,iVar5 - 1U < 0x1e); // I6 Use of non-typed symbols\\n        }\\n      }\\n      else {\\n        uVar2 = CONCAT71(uVar3,iVar5 - 1U < 0x1f); // I6 Use of non-typed symbols\\n      }\\n    }\\n  }\\n  return uVar2;\\n}\",\n  \"output\": \"Output:\\n```c\\nunsigned long validate_format(char *input_str)\\n{\\n  size_t len;\\n  unsigned long result;\\n  int index_val;\\n  int second_val;\\n  long i;\\n  \\n  if (input_str == NULL) {\\n    return 0;\\n  }\\n  \\n  len = strlen(input_str);\\n  result = 0;\\n  \\n  if (len == 10) {\\n    for (i = 0; i < 10; i++) {\\n      if (i == 2 || i == 5) {\\n        if (input_str[i] != '-') {\\n          return 0;\\n        }\\n      } else {\\n        if (input_str[i] < '0' || input_str[i] > '9') {\\n          return 0;\\n        }\\n      }\\n    }\\n    \\n    index_val = (input_str[1] - '0') + ((input_str[0] - '0') * 5) * 2; //fixed\\n    if (index_val >= 0 && index_val < 12) {\\n      second_val = (input_str[4] - '0') + ((input_str[3] - '0') * 5) * 2; //fixed\\n      unsigned long mask = 1UL << (index_val & 0x3f);\\n      \\n      if ((mask & 0x15aa) == 0) {\\n        if ((mask & 0xa50) == 0) {\\n          result = 1;\\n          if (index_val == 2) {\\n            result = (second_val < 29); //fixed\\n          }\\n        }\\n        else {\\n          result = (second_val < 30); //fixed\\n        }\\n      }\\n      else {\\n        result = (second_val < 31); //fixed\\n      }\\n    }\\n  }\\n  return result;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2569,\n    \"completion_tokens\": 1137,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nulong FUN_00101119(char *param_1)\n\n{\n  size_t sVar1;\n  ulong uVar2;\n  undefined7 uVar3;\n  int iVar4;\n  int iVar5;\n  long lVar6;\n  \n  if (param_1 == (char *)0x0) {\n    return 0;\n  }\n  sVar1 = strlen(param_1);\n  uVar2 = 0;\n  if (sVar1 == 10) {\n    lVar6 = 0;\n    do {\n      for (; iVar4 = (int)lVar6, uVar2 = (ulong)(iVar4 == 2 || iVar4 == 5), iVar4 == 2 || iVar4 == 5\n          ; lVar6 = lVar6 + 1) {\n        if (param_1[lVar6] != '-') {\n          return 0;\n        }\n      }\n      if (9 < (byte)(param_1[lVar6] - 0x30U)) {\n        return uVar2;\n      }\n      lVar6 = lVar6 + 1;\n    } while (lVar6 != 10);\n    iVar4 = param_1[1] + -0x30 + (*param_1 * 5 + -0xf0) * 2;\n    if (iVar4 - 1U < 0xc) {\n      iVar5 = param_1[4] + -0x30 + (param_1[3] * 5 + -0xf0) * 2;\n      uVar2 = 1L << ((byte)iVar4 & 0x3f);\n      uVar3 = (undefined7)(uVar2 >> 8);\n      if ((uVar2 & 0x15aa) == 0) {\n        if ((uVar2 & 0xa50) == 0) {\n          uVar2 = 1;\n          if (iVar4 == 2) {\n            uVar2 = (ulong)(iVar5 - 1U < 0x1d);\n          }\n        }\n        else {\n          uVar2 = CONCAT71(uVar3,iVar5 - 1U < 0x1e);\n        }\n      }\n      else {\n        uVar2 = CONCAT71(uVar3,iVar5 - 1U < 0x1f);\n      }\n    }\n  }\n  return uVar2;\n}\n\n",
+  "input_tokens": 2569,
+  "output_tokens": 1137,
+  "latency_s": 27.67,
+  "wall_seconds": 27.671084203990176,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 27.67,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_124_valid_date",
+  "job_id": "6fd80b5c0f55267fd085e6f12100b45f65cfa137adda5981a9953b2724a003a9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796079941,
+ "source_sha256": "e28c5fa6ed0ddfa3780b4547562cd90f503822e137afdfb54c0a2dedc9979824",
+ "output_sha256": "a30b771870c5b566d39e291379da9e9b1363201527b79248764cfdc2a930f1cb"
+}

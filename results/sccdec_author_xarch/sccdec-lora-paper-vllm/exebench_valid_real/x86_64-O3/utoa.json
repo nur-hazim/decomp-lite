@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utoa",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 5.26,
+ "input_tokens": 2555,
+ "output_tokens": 522,
+ "worker_job_id": "ecbbfc0e4ccfdd1221e9baf04955f98cf6a2514a517f0d160542b769cfe24e8b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000562",
+ "input_binary_sha256": "d0889fe17e8f3e3e0bd865aa408360cd58816438fd47c44c08dcc3751184e5fe",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " int sub_11a0(char *dst, int value, int base) {\n    char buf[128];\n    char *p = buf + 128;\n    char *p1;\n    const char *p2;\n    switch (base) {\n    case 2: p2 = \"01\"; break;\n    case 4: p2 = \"0123\"; break;\n    case 8: p2 = \"01234567\"; break;\n    case 10: p2 = \"0123456789\"; break;\n    case 16: p2 = \"0123456789abcdef\"; break;\n    default: return -1;\n    }\n    *--p = '\\0';\n    do {\n        *--p = p2[value % base];\n        value /= base;\n    } while (value != 0);\n    p1 = memcpy(p, p, buf + 128 - p);\n    *p1 += '\\0';\n    return p1 - p;\n}\n",
+  "raw_text": " int sub_11a0(char *dst, int value, int base) {\n    char buf[128];\n    char *p = buf + 128;\n    char *p1;\n    const char *p2;\n    switch (base) {\n    case 2: p2 = \"01\"; break;\n    case 4: p2 = \"0123\"; break;\n    case 8: p2 = \"01234567\"; break;\n    case 10: p2 = \"0123456789\"; break;\n    case 16: p2 = \"0123456789abcdef\"; break;\n    default: return -1;\n    }\n    *--p = '\\0';\n    do {\n        *--p = p2[value % base];\n        value /= base;\n    } while (value != 0);\n    p1 = memcpy(p, p, buf + 128 - p);\n    *p1 += '\\0';\n    return p1 - p;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<utoa>:\\nendbr64\\nmov    %esi,%eax\\nmov    %edx,%ecx\\ncmp    $0x10,%edx\\nja     1128 <utoa+0x28>\\nmov    $0x10514,%edx\\nbt     %rcx,%rdx\\njae    1128 <utoa+0x28>\\nnopl   0x0(%rax,%rax,1)\\ncltd\\nidiv   %ecx\\ntest   %eax,%eax\\njne    1120 <utoa+0x20>\\nret\\nmov    $0xffffffff,%eax\\nret\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"int sub_11a0(char *dst, int value, int base) {\\n    char buf[128];\\n    char *p = buf + 128;\\n    char *p1;\\n    const char *p2;\\n    switch (base) {\\n    case 2: p2 = \\\"01\\\"; break;\\n    case 4: p2 = \\\"0123\\\"; break;\\n    case 8: p2 = \\\"01234567\\\"; break;\\n    case 10: p2 = \\\"0123456789\\\"; break;\\n    case 16: p2 = \\\"0123456789abcdef\\\"; break;\\n    default: return -1;\\n    }\\n    *--p = '\\\\0';\\n    do {\\n        *--p = p2[value % base];\\n        value /= base;\\n    } while (value != 0);\\n    p1 = memcpy(p, p, buf + 128 - p);\\n    *p1 += '\\\\0';\\n    return p1 - p;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_11a0>:\\nendbr64\\npush   %rbx\\nsub    $0x58,%edx\\nsub    $0xd0,%rsp\\nmovdqa 0xed9(%rip),%xmm0\\nmov    %fs:0x28,%rax\\nmov    %rax,0xc8(%rsp)\\nxor    %eax,%eax\\nmovb   $0x0,0x10(%rsp)\\nmovaps %xmm0,(%rsp)\\nmovdqa 0xec5(%rip),%xmm0\\nmovb   $0x0,0x30(%rsp)\\nmovaps %xmm0,0x20(%rsp)\\ncmp    $0x20,%edx\\nja     1200\\nmov    %esi,%ecx\\nlea    0xe0d(%rip),%rsi\\nmovslq (%rsi,%rdx,4),%rax\\nadd    %rsi,%rax\\nnotrack jmp *%rax\\nnopl   (%rax)\\nmov    $0xffffffff,%eax\\nmov    0xc8(%rsp),%rdx\\nsub    %fs:0x28,%rdx\\njne    12f9\\nadd    $0xd0,%rsp\\npop    %rbx\\nret\\nnopl   (%rax)\\nlea    0xbf(%rsp),%rbx\\nmov    $0xcccccccd,%r9d\\nmov    %rbx,%rdx\\nnopl   0x0(%rax)\\nmov    %ecx,%esi\\nmov    %ecx,%eax\\nsub    $0x1,%rdx\\nimul   %r9,%rsi\\nshr    $0x23,%rsi\\nlea    (%rsi,%rsi,4),%r8d\\nadd    %r8d,%r8d\\nsub    %r8d,%eax\\nadd    $0x30,%eax\\nmov    %al,0x1(%rdx)\\nmov    %ecx,%eax\\nmov    %esi,%ecx\\ncmp    $0x9,%eax\\nja     1240\\nlea    0x1(%rdx),%rsi\\nlea    0xc0(%rsp),%rax\\ncmp    %rax,%rsi\\njae    12f0\\nsub    %rdx,%rbx\\nmov    %rbx,%rdx\\ncall   1070 <memcpy@plt>\\nmov    %rax,%rdi\\nmov    %ebx,%eax\\nadd    %rbx,%rdi\\nmovb   $0x0,(%rdi)\\njmp    1205\\nlea    0xbf(%rsp),%rbx\\nmov    %rbx,%rdx\\nmov    %ecx,%esi\\nsub    $0x1,%rdx\\nmov    %ecx,%eax\\nshr    $0x3,%ecx\\nand    $0x7,%esi\\nadd    $0x30,%esi\\nmov    %sil,0x1(%rdx)\\ncmp    $0x7,%eax\\nja     12a0\\njmp    1269\\nlea    0x20(%rsp),%rsi\\nlea    0xbf(%rsp),%rbx\\nmov    %rbx,%rdx\\nnopl   0x0(%rax)\\nmov    %ecx,%eax\\nsub    $0x1,%rdx\\nand    $0xf,%eax\\nmovzbl (%rsi,%rax,1),%eax\\nmov    %al,0x1(%rdx)\\nmov    %ecx,%eax\\nshr    $0x4,%ecx\\ncmp    $0xf,%eax\\nja     12d0\\njmp    1269\\nnop\\nxor    %eax,%eax\\njmp    128d\\nmov    %rsp,%rsi\\njmp    12c1\\ncall   1060 <__stack_chk_fail@plt>\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 2555,
+  "output_tokens": 522,
+  "latency_s": 5.26,
+  "wall_seconds": 5.2931284090009285,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " int sub_11a0(char *dst, int value, int base) {\n    char buf[128];\n    char *p = buf + 128;\n    char *p1;\n    const char *p2;\n    switch (base) {\n    case 2: p2 = \"01\"; break;\n    case 4: p2 = \"0123\"; break;\n    case 8: p2 = \"01234567\"; break;\n    case 10: p2 = \"0123456789\"; break;\n    case 16: p2 = \"0123456789abcdef\"; break;\n    default: return -1;\n    }\n    *--p = '\\0';\n    do {\n        *--p = p2[value % base];\n        value /= base;\n    } while (value != 0);\n    p1 = memcpy(p, p, buf + 128 - p);\n    *p1 += '\\0';\n    return p1 - p;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-13i94pek/input.asm\",\n  \"query_asm_chars\": 1641,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O3/gcc/none/ex000562/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/utoa.asm\",\n  \"example_chars\": 267,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1697,\n      \"latency_s\": 2.68,\n      \"input_tokens\": 1051,\n      \"output_tokens\": 261\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 2560,\n      \"latency_s\": 2.58,\n      \"input_tokens\": 1504,\n      \"output_tokens\": 261\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-13i94pek/input.asm",
+   "query_asm_chars": 1641,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O3/gcc/none/ex000562/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/utoa.asm",
+   "example_chars": 267,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1697,
+     "latency_s": 2.68,
+     "input_tokens": 1051,
+     "output_tokens": 261
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 2560,
+     "latency_s": 2.58,
+     "input_tokens": 1504,
+     "output_tokens": 261
+    }
+   ]
+  },
+  "source_key": "valid_real:ex000562",
+  "job_id": "ecbbfc0e4ccfdd1221e9baf04955f98cf6a2514a517f0d160542b769cfe24e8b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795663580,
+ "source_sha256": "f496d586a64ddc563c469330ff95cab5ea7ff7775912df0abba4fb663387e6cd",
+ "output_sha256": "38d60e1dfcbe0c817949a6d433fa3776190fe2a1a8ed8ed90a5278fbe66f9b41"
+}

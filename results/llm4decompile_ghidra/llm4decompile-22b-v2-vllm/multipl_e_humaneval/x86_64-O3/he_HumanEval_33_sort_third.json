@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_33_sort_third",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.09,
+ "input_tokens": 960,
+ "output_tokens": 391,
+ "worker_job_id": "d5053d175555a479705000824eed1488bbd66ea3d2868759a7de75739bae980c",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_33_sort_third",
+ "input_binary_sha256": "dc2d0aa8d6f44b165e42f6773ba40b1bea1f3c804f7d22b7d201bfb453d2783c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Array\nsort_array(struct Array array)\n{\n    size_t i, j, k, n;\n    struct Array result = {0, NULL};\n    if (array.length == 0) return result;\n\n    result.values = malloc(array.length * sizeof(long));\n    if (result.values == NULL) return result;\n\n    n = (array.length + 2) / 3;\n    long * buckets = malloc(n * sizeof(long));\n    if (buckets == NULL) {\n        free(result.values);\n        return result;\n    }\n\n    for (i = 0, j = 0; i < array.length; i++) {\n        if (i % 3 == 0) {\n            buckets[j++] = array.values[i];\n        } else {\n            result.values[result.length++] = array.values[i];\n        }\n    }\n\n    for (i = 1; i < n; i++) {\n        long value = buckets[i];\n        j = i - 1;\n        while (j >= 0 && buckets[j] > value) {\n            buckets[j + 1] = buckets[j];\n            j--;\n        }\n        buckets[j + 1] = value;\n    }\n\n    for (i = 0, j = 0; i < array.length; i++) {\n        if (i % 3 == 0) {\n            result.values[result.length++] = buckets[j++];\n        }\n    }\n\n    free(buckets);\n    return result;\n}\n",
+  "raw_text": " struct Array\nsort_array(struct Array array)\n{\n    size_t i, j, k, n;\n    struct Array result = {0, NULL};\n    if (array.length == 0) return result;\n\n    result.values = malloc(array.length * sizeof(long));\n    if (result.values == NULL) return result;\n\n    n = (array.length + 2) / 3;\n    long * buckets = malloc(n * sizeof(long));\n    if (buckets == NULL) {\n        free(result.values);\n        return result;\n    }\n\n    for (i = 0, j = 0; i < array.length; i++) {\n        if (i % 3 == 0) {\n            buckets[j++] = array.values[i];\n        } else {\n            result.values[result.length++] = array.values[i];\n        }\n    }\n\n    for (i = 1; i < n; i++) {\n        long value = buckets[i];\n        j = i - 1;\n        while (j >= 0 && buckets[j] > value) {\n            buckets[j + 1] = buckets[j];\n            j--;\n        }\n        buckets[j + 1] = value;\n    }\n\n    for (i = 0, j = 0; i < array.length; i++) {\n        if (i % 3 == 0) {\n            result.values[result.length++] = buckets[j++];\n        }\n    }\n\n    free(buckets);\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101140(long param_1,long param_2)\n\n{\n  long lVar1;\n  void *__ptr;\n  long *__ptr_00;\n  long lVar2;\n  long *plVar3;\n  long lVar4;\n  ulong uVar5;\n  ulong uVar6;\n  long *plVar7;\n  undefined1 auVar8 [16];\n  \n  if ((param_2 != 0) && (__ptr = malloc(param_2 * 8), __ptr != (void *)0x0)) {\n    uVar5 = (param_2 + 2U) / 3;\n    __ptr_00 = malloc(uVar5 * 8);\n    if (__ptr_00 != (long *)0x0) {\n      lVar2 = 0;\n      lVar4 = 0;\n      do {\n        while (lVar1 = *(long *)(param_1 + lVar2 * 8),\n              0x5555555555555555 < (ulong)(lVar2 * -0x5555555555555555)) {\n          *(long *)((long)__ptr + lVar2 * 8) = lVar1;\n          lVar2 = lVar2 + 1;\n          if (param_2 == lVar2) goto LAB_0010120e;\n        }\n        lVar2 = lVar2 + 1;\n        __ptr_00[lVar4] = lVar1;\n        lVar4 = lVar4 + 1;\n      } while (param_2 != lVar2);\nLAB_0010120e:\n      uVar6 = 1;\n      plVar7 = __ptr_00;\n      if (5 < param_2 + 2U) {\n        do {\n          plVar7 = plVar7 + 1;\n          lVar4 = *plVar7;\n          lVar2 = uVar6 - 1;\n          plVar3 = plVar7;\n          do {\n            if (plVar3[-1] <= lVar4) {\n              *plVar3 = lVar4;\n              goto joined_r0x0010125b;\n            }\n            lVar2 = lVar2 + -1;\n            *plVar3 = plVar3[-1];\n            plVar3 = plVar3 + -1;\n          } while (lVar2 != -1);\n          *__ptr_00 = lVar4;\njoined_r0x0010125b:\n          uVar6 = uVar6 + 1;\n        } while (uVar6 < uVar5);\n      }\n      lVar2 = 0;\n      lVar4 = 0;\n      do {\n        if ((ulong)(lVar2 * -0x5555555555555555) < 0x5555555555555556) {\n          plVar7 = __ptr_00 + lVar4;\n          lVar4 = lVar4 + 1;\n          *(long *)((long)__ptr + lVar2 * 8) = *plVar7;\n        }\n        lVar2 = lVar2 + 1;\n      } while (param_2 != lVar2);\n      free(__ptr_00);\n      goto LAB_0010115c;\n    }\n    free(__ptr);\n  }\n  __ptr = (void *)0x0;\n  param_2 = 0;\nLAB_0010115c:\n  auVar8._8_8_ = param_2;\n  auVar8._0_8_ = __ptr;\n  return auVar8;\n}\n# What is the source code?\n",
+  "input_tokens": 960,
+  "output_tokens": 391,
+  "latency_s": 7.09,
+  "wall_seconds": 7.087678252020851,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_33_sort_third",
+  "job_id": "d5053d175555a479705000824eed1488bbd66ea3d2868759a7de75739bae980c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074977,
+ "source_sha256": "f3fbad69327a38a72930052523cf1574580be219e9518c6ba3e24ddd57a1f369",
+ "output_sha256": "4395e458219cfee55f73c266bfcecc56c89efa51c06f6599034142bac73fc113"
+}

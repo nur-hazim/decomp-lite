@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_6_parse_nested_parens",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.08,
+ "input_tokens": 699,
+ "output_tokens": 441,
+ "worker_job_id": "9350d66a685e202e9349a2df4ccbac1fa0bd20dea2bf30aa8a9b08c4d32e6e8c",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+ "input_binary_sha256": "12b9c65c0d94cfa92538a3285fe6ecc7670f56aab036010326be36f591ef43a2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result\nget_max_depth(char *s)\n{\n    struct Result result = {0, NULL};\n    if (s == NULL) return result;\n\n    size_t count = 0;\n    char *p = s;\n    int in_word = 0;\n    while (*p != '\\0') {\n        if (*p == ' ') {\n            in_word = 0;\n        } else if (!in_word) {\n            in_word = 1;\n            ++count;\n        }\n        ++p;\n    }\n\n    if (count == 0) return result;\n\n    result.count = count;\n    result.depths = (size_t *)malloc(count * sizeof(size_t));\n    if (result.depths == NULL) return result;\n\n    p = s;\n    in_word = 0;\n    size_t index = 0;\n    int depth = 0;\n    int max_depth = 0;\n    while (*p != '\\0') {\n        if (*p == ' ') {\n            if (in_word) {\n                in_word = 0;\n                result.depths[index++] = max_depth;\n            }\n        } else {\n            if (!in_word) {\n                in_word = 1;\n                depth = 0;\n                max_depth = 0;\n            }\n            if (*p == '(') {\n                ++depth;\n                if (depth > max_depth) {\n                    max_depth = depth;\n                }\n            } else if (*p == ')') {\n                --depth;\n            }\n        }\n        ++p;\n    }\n\n    if (in_word) {\n        result.depths[index++] = max_depth;\n    }\n\n    return result;\n}\n",
+  "raw_text": " struct Result\nget_max_depth(char *s)\n{\n    struct Result result = {0, NULL};\n    if (s == NULL) return result;\n\n    size_t count = 0;\n    char *p = s;\n    int in_word = 0;\n    while (*p != '\\0') {\n        if (*p == ' ') {\n            in_word = 0;\n        } else if (!in_word) {\n            in_word = 1;\n            ++count;\n        }\n        ++p;\n    }\n\n    if (count == 0) return result;\n\n    result.count = count;\n    result.depths = (size_t *)malloc(count * sizeof(size_t));\n    if (result.depths == NULL) return result;\n\n    p = s;\n    in_word = 0;\n    size_t index = 0;\n    int depth = 0;\n    int max_depth = 0;\n    while (*p != '\\0') {\n        if (*p == ' ') {\n            if (in_word) {\n                in_word = 0;\n                result.depths[index++] = max_depth;\n            }\n        } else {\n            if (!in_word) {\n                in_word = 1;\n                depth = 0;\n                max_depth = 0;\n            }\n            if (*p == '(') {\n                ++depth;\n                if (depth > max_depth) {\n                    max_depth = depth;\n                }\n            } else if (*p == ')') {\n                --depth;\n            }\n        }\n        ++p;\n    }\n\n    if (in_word) {\n        result.depths[index++] = max_depth;\n    }\n\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101119(char *param_1)\n\n{\n  char cVar1;\n  bool bVar2;\n  char *pcVar3;\n  void *pvVar4;\n  int iVar5;\n  int iVar6;\n  long lVar7;\n  long lVar8;\n  undefined1 auVar9 [16];\n  \n  if (param_1 != (char *)0x0) {\n    bVar2 = false;\n    lVar7 = 0;\n    for (pcVar3 = param_1; *pcVar3 != '\\0'; pcVar3 = pcVar3 + 1) {\n      if (*pcVar3 == ' ') {\n        bVar2 = false;\n      }\n      else if (!bVar2) {\n        lVar7 = lVar7 + 1;\n        bVar2 = true;\n      }\n    }\n    if ((lVar7 != 0) && (pvVar4 = malloc(lVar7 * 8), pvVar4 != (void *)0x0)) {\n      iVar6 = 0;\n      iVar5 = 0;\n      lVar8 = 0;\n      bVar2 = false;\n      for (; cVar1 = *param_1, cVar1 != '\\0'; param_1 = param_1 + 1) {\n        if (cVar1 == ' ') {\n          if (bVar2) {\n            *(long *)((long)pvVar4 + lVar8 * 8) = (long)iVar6;\n            lVar8 = lVar8 + 1;\n            bVar2 = false;\n          }\n        }\n        else {\n          if (!bVar2) {\n            iVar6 = 0;\n            iVar5 = 0;\n          }\n          if (cVar1 == '(') {\n            iVar5 = iVar5 + 1;\n            bVar2 = true;\n            if (iVar6 < iVar5) {\n              iVar6 = iVar5;\n            }\n          }\n          else {\n            bVar2 = true;\n            if (cVar1 == ')') {\n              iVar5 = iVar5 + -1;\n            }\n          }\n        }\n      }\n      if (bVar2) {\n        *(long *)((long)pvVar4 + lVar8 * 8) = (long)iVar6;\n      }\n      goto LAB_001011ce;\n    }\n  }\n  pvVar4 = (void *)0x0;\n  lVar7 = 0;\nLAB_001011ce:\n  auVar9._8_8_ = lVar7;\n  auVar9._0_8_ = pvVar4;\n  return auVar9;\n}\n# What is the source code?\n",
+  "input_tokens": 699,
+  "output_tokens": 441,
+  "latency_s": 8.08,
+  "wall_seconds": 8.082124793960247,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+  "job_id": "9350d66a685e202e9349a2df4ccbac1fa0bd20dea2bf30aa8a9b08c4d32e6e8c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075189,
+ "source_sha256": "35e277c348d7413d97a147926ea24426187ad31b2f72ff1de2b1828edf160bf3",
+ "output_sha256": "2ee2997500ae65073bf6c7d7a78bd867bf18b14b4d4100bf79f84964770d36f8"
+}

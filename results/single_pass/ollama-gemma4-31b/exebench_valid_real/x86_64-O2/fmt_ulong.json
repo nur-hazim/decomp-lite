@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "fmt_ulong",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001100 <sub_1100>:\n    1100:\tf3 0f 1e fa          \tendbr64\n    1104:\t48 89 f1             \tmov    %rsi,%rcx\n    1107:\t48 83 fe 09          \tcmp    $0x9,%rsi\n    110b:\t76 73                \tjbe    1180\n    110d:\t48 89 f2             \tmov    %rsi,%rdx\n    1110:\t41 b8 01 00 00 00    \tmov    $0x1,%r8d\n    1116:\t49 b9 cd cc cc cc cc \tmovabs $0xcccccccccccccccd,%r9\n    111d:\tcc cc cc\n    1120:\t48 89 d0             \tmov    %rdx,%rax\n    1123:\t48 89 d6             \tmov    %rdx,%rsi\n    1126:\t41 83 c0 01          \tadd    $0x1,%r8d\n    112a:\t49 f7 e1             \tmul    %r9\n    112d:\t48 c1 ea 03          \tshr    $0x3,%rdx\n    1131:\t48 83 fe 63          \tcmp    $0x63,%rsi\n    1135:\t77 e9                \tja     1120\n    1137:\t48 85 ff             \ttest   %rdi,%rdi\n    113a:\t74 40                \tje     117c\n    113c:\t49 b9 cd cc cc cc cc \tmovabs $0xcccccccccccccccd,%r9\n    1143:\tcc cc cc\n    1146:\t44 89 c0             \tmov    %r8d,%eax\n    1149:\t48 01 c7             \tadd    %rax,%rdi\n    114c:\t0f 1f 40 00          \tnopl   0x0(%rax)\n    1150:\t48 89 c8             \tmov    %rcx,%rax\n    1153:\t48 83 ef 01          \tsub    $0x1,%rdi\n    1157:\t49 f7 e1             \tmul    %r9\n    115a:\t48 89 c8             \tmov    %rcx,%rax\n    115d:\t48 c1 ea 03          \tshr    $0x3,%rdx\n    1161:\t48 8d 34 92          \tlea    (%rdx,%rdx,4),%rsi\n    1165:\t48 01 f6             \tadd    %rsi,%rsi\n    1168:\t48 29 f0             \tsub    %rsi,%rax\n    116b:\t83 c0 30             \tadd    $0x30,%eax\n    116e:\t88 07                \tmov    %al,(%rdi)\n    1170:\t48 89 c8             \tmov    %rcx,%rax\n    1173:\t48 89 d1             \tmov    %rdx,%rcx\n    1176:\t48 83 f8 09          \tcmp    $0x9,%rax\n    117a:\t77 d4                \tja     1150\n    117c:\t44 89 c0             \tmov    %r8d,%eax\n    117f:\tc3                   \tret\n    1180:\t41 b8 01 00 00 00    \tmov    $0x1,%r8d\n    1186:\teb af                \tjmp    1137\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nint uint64_to_str(char *buf, unsigned long long val) {\n    int digits = 1;\n    if (val > 9) {\n        unsigned long long temp = val;\n        while (temp > 99) {\n            temp /= 10;\n            digits++;\n        }\n        digits++;\n    }\n\n    if (buf == NULL) {\n        return digits;\n    }\n\n    char *ptr = buf + digits;\n    unsigned long long current_val = val;\n    while (current_val > 9) {\n        unsigned long long next_val = current_val / 10;\n        unsigned char rem = (unsigned char)(current_val - next_val * 10);\n        *(--ptr) = rem + '0';\n        current_val = next_val;\n    }\n    *(--ptr) = (unsigned char)(current_val % 10) + '0';\n\n    return digits;\n}",
+   "latency_s": 184.37,
+   "input_tokens": 1318,
+   "output_tokens": 8694,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 184.37,
+ "input_tokens": 1318,
+ "output_tokens": 8694,
+ "finished_at": 1794933635
+}

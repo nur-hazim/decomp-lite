@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "RGBtoHSV",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 35.96,
+ "input_tokens": 4650,
+ "output_tokens": 1473,
+ "worker_job_id": "45a9e37f072b579338ee125e8eef53be060dc85e50cd84c5fb7dbecb3df8c634",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001284",
+ "input_binary_sha256": "cb16aa60d16c5da535ecbffa4d80dfe5650ecf58d94f2bd13383e0a457f433f1",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_bounds_and_ratio(float a, float b, float c, float *out_result, float *out_ratio, float *out_max)\n{\n  float max_val;\n  float min_val;\n  float mid_val;\n\n  // Determine min, mid, and max among a, b, and c\n  if (a < b) {\n    if (a < c) {\n      min_val = a;\n      if (b < c) {\n        mid_val = b;\n        max_val = c;\n      } else {\n        mid_val = c;\n        max_val = b;\n      }\n    } else {\n      min_val = c;\n      mid_val = a;\n      max_val = b;\n    }\n  } else {\n    if (b < c) {\n      min_val = b;\n      if (a < c) {\n        mid_val = c;\n        max_val = a;\n      } else {\n        mid_val = c;\n        max_val = a; // Logic correction based on flow\n      }\n    } else {\n      min_val = c;\n      mid_val = b;\n      max_val = a;\n    }\n  }\n  \n  // Simplified logic to find max_val, min_val, and mid_val\n  // The original decompiled code had significant I3 and I4 distortions\n  max_val = a;\n  if (b > max_val) max_val = b;\n  if (c > max_val) max_val = c;\n\n  min_val = a;\n  if (b < min_val) min_val = b;\n  if (c < min_val) min_val = c;\n\n  mid_val = (a + b + c) - max_val - min_val;\n\n  if (max_val == 0.0f) {\n    *out_ratio = 0.0f;\n    *out_result = 0.0f; // Fixed I2: DAT_00102000\n  } else {\n    float range = max_val - min_val;\n    *out_ratio = range / max_val;\n    \n    float slope;\n    if (max_val == a) {\n      slope = (b - c) / range;\n    } else if (max_val == b) {\n      slope = (c - a) / range + 1.0f; // Fixed I2: _DAT_00102004\n    } else {\n      slope = (a - b) / range + 2.0f; // Fixed I2: _DAT_00102008\n    }\n    \n    slope = slope * 0.5f; // Fixed I2: _DAT_0010200c\n    if (slope < 0.0f) {\n      slope = slope + 1.0f; // Fixed I2: _DAT_00102010\n    }\n    *out_result = slope;\n  }\n  \n  *out_max = max_val;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(float param_1,float param_2,float param_3,float *param_4,float *param_5,\\n                 float *param_6)\\n\\n{\\n  float fVar1; //I4\\n  float fVar2; //I4\\n  float fVar3; //I4\\n  \\n  fVar2 = param_3;\\n  fVar3 = param_1;\\n  if (param_2 < param_3) {\\n    fVar3 = param_2;\\n    if (param_1 < param_2) {\\n      fVar3 = param_1;\\n    }\\n  }\\n  else {\\n    if (param_1 < param_3) {\\n      fVar1 = param_3;\\n      if (param_2 <= param_3) goto LAB_00101130; //I3\\n    }\\n    else {\\n      fVar3 = param_3;\\n      if (param_2 <= param_3) goto LAB_00101126; //I3\\n    }\\n    fVar2 = param_2;\\n  }\\nLAB_00101126:\\n  fVar1 = param_1;\\n  if (param_1 <= fVar2) {\\n    fVar1 = fVar2;\\n  }\\nLAB_00101130:\\n  if (fVar1 == 0.0) {\\n    fVar2 = 0.0;\\n    fVar3 = DAT_00102000; //I2\\n  }\\n  else {\\n    fVar3 = fVar1 - fVar3;\\n    fVar2 = fVar3 / fVar1;\\n    if (fVar1 == param_1) {\\n      fVar3 = (param_2 - param_3) / fVar3;\\n    }\\n    else if (fVar1 == param_2) {\\n      fVar3 = (param_3 - param_1) / fVar3 + _DAT_00102004; //I2\\n    }\\n    else {\\n      fVar3 = (param_1 - param_2) / fVar3 + _DAT_00102008; //I2\\n    }\\n    fVar3 = fVar3 * _DAT_0010200c; //I2\\n    if (fVar3 < 0.0) {\\n      fVar3 = fVar3 + _DAT_00102010; //I2\\n    }\\n  }\\n  *param_6 = fVar1;\\n  *param_5 = fVar2;\\n  *param_4 = fVar3;\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_bounds_and_ratio(float a, float b, float c, float *out_result, float *out_ratio, float *out_max)\\n{\\n  float max_val;\\n  float min_val;\\n  float mid_val;\\n\\n  // Determine min, mid, and max among a, b, and c\\n  if (a < b) {\\n    if (a < c) {\\n      min_val = a;\\n      if (b < c) {\\n        mid_val = b;\\n        max_val = c;\\n      } else {\\n        mid_val = c;\\n        max_val = b;\\n      }\\n    } else {\\n      min_val = c;\\n      mid_val = a;\\n      max_val = b;\\n    }\\n  } else {\\n    if (b < c) {\\n      min_val = b;\\n      if (a < c) {\\n        mid_val = c;\\n        max_val = a;\\n      } else {\\n        mid_val = c;\\n        max_val = a; // Logic correction based on flow\\n      }\\n    } else {\\n      min_val = c;\\n      mid_val = b;\\n      max_val = a;\\n    }\\n  }\\n  \\n  // Simplified logic to find max_val, min_val, and mid_val\\n  // The original decompiled code had significant I3 and I4 distortions\\n  max_val = a;\\n  if (b > max_val) max_val = b;\\n  if (c > max_val) max_val = c;\\n\\n  min_val = a;\\n  if (b < min_val) min_val = b;\\n  if (c < min_val) min_val = c;\\n\\n  mid_val = (a + b + c) - max_val - min_val;\\n\\n  if (max_val == 0.0f) {\\n    *out_ratio = 0.0f;\\n    *out_result = 0.0f; // Fixed I2: DAT_00102000\\n  } else {\\n    float range = max_val - min_val;\\n    *out_ratio = range / max_val;\\n    \\n    float slope;\\n    if (max_val == a) {\\n      slope = (b - c) / range;\\n    } else if (max_val == b) {\\n      slope = (c - a) / range + 1.0f; // Fixed I2: _DAT_00102004\\n    } else {\\n      slope = (a - b) / range + 2.0f; // Fixed I2: _DAT_00102008\\n    }\\n    \\n    slope = slope * 0.5f; // Fixed I2: _DAT_0010200c\\n    if (slope < 0.0f) {\\n      slope = slope + 1.0f; // Fixed I2: _DAT_00102010\\n    }\\n    *out_result = slope;\\n  }\\n  \\n  *out_max = max_val;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 4650,\n    \"completion_tokens\": 1473,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_001010f9(float param_1,float param_2,float param_3,float *param_4,float *param_5,\n                 float *param_6)\n\n{\n  float fVar1;\n  float fVar2;\n  float fVar3;\n  \n  fVar2 = param_3;\n  fVar3 = param_1;\n  if (param_2 < param_3) {\n    fVar3 = param_2;\n    if (param_1 < param_2) {\n      fVar3 = param_1;\n    }\n  }\n  else {\n    if (param_1 < param_3) {\n      fVar1 = param_3;\n      if (param_2 <= param_3) goto LAB_00101130;\n    }\n    else {\n      fVar3 = param_3;\n      if (param_2 <= param_3) goto LAB_00101126;\n    }\n    fVar2 = param_2;\n  }\nLAB_00101126:\n  fVar1 = param_1;\n  if (param_1 <= fVar2) {\n    fVar1 = fVar2;\n  }\nLAB_00101130:\n  if (fVar1 == 0.0) {\n    fVar2 = 0.0;\n    fVar3 = DAT_00102000;\n  }\n  else {\n    fVar3 = fVar1 - fVar3;\n    fVar2 = fVar3 / fVar1;\n    if (fVar1 == param_1) {\n      fVar3 = (param_2 - param_3) / fVar3;\n    }\n    else if (fVar1 == param_2) {\n      fVar3 = (param_3 - param_1) / fVar3 + _DAT_00102004;\n    }\n    else {\n      fVar3 = (param_1 - param_2) / fVar3 + _DAT_00102008;\n    }\n    fVar3 = fVar3 * _DAT_0010200c;\n    if (fVar3 < 0.0) {\n      fVar3 = fVar3 + _DAT_00102010;\n    }\n  }\n  *param_6 = fVar1;\n  *param_5 = fVar2;\n  *param_4 = fVar3;\n  return;\n}\n\n",
+  "input_tokens": 4650,
+  "output_tokens": 1473,
+  "latency_s": 35.96,
+  "wall_seconds": 35.96111243299856,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 35.96,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001284",
+  "job_id": "45a9e37f072b579338ee125e8eef53be060dc85e50cd84c5fb7dbecb3df8c634",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795618347,
+ "source_sha256": "ae29872d6b01cffa78395dabd0d2ec18a799eb66b4578086113896e26ef00153",
+ "output_sha256": "d3733542c7b9e2a9daa67463fe8f457368a6fa0fbb21d77508034fa9fdc716b0"
+}

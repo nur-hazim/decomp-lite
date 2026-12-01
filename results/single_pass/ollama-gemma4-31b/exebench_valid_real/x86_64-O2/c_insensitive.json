@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "c_insensitive",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001100 <sub_1100>:\n    1100:\tf3 0f 1e fa          \tendbr64\n    1104:\t0f b6 07             \tmovzbl (%rdi),%eax\n    1107:\t84 c0                \ttest   %al,%al\n    1109:\t0f 84 81 00 00 00    \tje     1190\n    110f:\t48 89 fa             \tmov    %rdi,%rdx\n    1112:\t66 0f 1f 44 00 00    \tnopw   0x0(%rax,%rax,1)\n    1118:\t8d 48 9f             \tlea    -0x61(%rax),%ecx\n    111b:\t80 f9 19             \tcmp    $0x19,%cl\n    111e:\t77 05                \tja     1125\n    1120:\t83 e8 20             \tsub    $0x20,%eax\n    1123:\t88 02                \tmov    %al,(%rdx)\n    1125:\t0f b6 42 01          \tmovzbl 0x1(%rdx),%eax\n    1129:\t48 83 c2 01          \tadd    $0x1,%rdx\n    112d:\t84 c0                \ttest   %al,%al\n    112f:\t75 e7                \tjne    1118\n    1131:\t0f b6 06             \tmovzbl (%rsi),%eax\n    1134:\t84 c0                \ttest   %al,%al\n    1136:\t74 21                \tje     1159\n    1138:\t48 89 f2             \tmov    %rsi,%rdx\n    113b:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)\n    1140:\t8d 48 9f             \tlea    -0x61(%rax),%ecx\n    1143:\t80 f9 19             \tcmp    $0x19,%cl\n    1146:\t77 05                \tja     114d\n    1148:\t83 e8 20             \tsub    $0x20,%eax\n    114b:\t88 02                \tmov    %al,(%rdx)\n    114d:\t0f b6 42 01          \tmovzbl 0x1(%rdx),%eax\n    1151:\t48 83 c2 01          \tadd    $0x1,%rdx\n    1155:\t84 c0                \ttest   %al,%al\n    1157:\t75 e7                \tjne    1140\n    1159:\t0f b6 07             \tmovzbl (%rdi),%eax\n    115c:\t84 c0                \ttest   %al,%al\n    115e:\t74 1c                \tje     117c\n    1160:\t31 c9                \txor    %ecx,%ecx\n    1162:\t0f b6 14 0e          \tmovzbl (%rsi,%rcx,1),%edx\n    1166:\t84 d2                \ttest   %dl,%dl\n    1168:\t74 12                \tje     117c\n    116a:\t38 c2                \tcmp    %al,%dl\n    116c:\t7c 2b                \tjl     1199\n    116e:\t7f 10                \tjg     1180\n    1170:\t48 83 c1 01          \tadd    $0x1,%rcx\n    1174:\t0f b6 04 0f          \tmovzbl (%rdi,%rcx,1),%eax\n    1178:\t84 c0                \ttest   %al,%al\n    117a:\t75 e6                \tjne    1162\n    117c:\t31 c0                \txor    %eax,%eax\n    117e:\tc3                   \tret\n    117f:\t90                   \tnop\n    1180:\tb8 ff ff ff ff       \tmov    $0xffffffff,%eax\n    1185:\tc3                   \tret\n    1186:\t66 2e 0f 1f 84 00 00 \tcs nopw 0x0(%rax,%rax,1)\n    118d:\t00 00 00\n    1190:\t0f b6 06             \tmovzbl (%rsi),%eax\n    1193:\t84 c0                \ttest   %al,%al\n    1195:\t75 a1                \tjne    1138\n    1197:\teb e3                \tjmp    117c\n    1199:\tb8 01 00 00 00       \tmov    $0x1,%eax\n    119e:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nint compare_strings_case_insensitive(char *s1, char *s2) {\n    if (*s1 != '\\0') {\n        char *p = s1;\n        while (*p != '\\0') {\n            if (*p >= 'a' && *p <= 'z') {\n                *p -= 32;\n            }\n            p++;\n        }\n    }\n\n    if (*s2 != '\\0') {\n        char *p = s2;\n        while (*p != '\\0') {\n            if (*p >= 'a' && *p <= 'z') {\n                *p -= 32;\n            }\n            p++;\n        }\n    }\n\n    if (*s1 == '\\0') {\n        return 0;\n    }\n\n    int i = 0;\n    unsigned char c1 = (unsigned char)s1[0];\n    while (1) {\n        unsigned char c2 = (unsigned char)s2[i];\n        if (c2 == '\\0') {\n            return 0;\n        }\n        if (c2 < c1) {\n            return 1;\n        }\n        if (c2 > c1) {\n            return -1;\n        }\n        i++;\n        c1 = (unsigned char)s1[i];\n        if (c1 == '\\0') {\n            break;\n        }\n    }\n\n    return 0;\n}",
+   "latency_s": 143.48,
+   "input_tokens": 1701,
+   "output_tokens": 6826,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 143.48,
+ "input_tokens": 1701,
+ "output_tokens": 6826,
+ "finished_at": 1794918787
+}

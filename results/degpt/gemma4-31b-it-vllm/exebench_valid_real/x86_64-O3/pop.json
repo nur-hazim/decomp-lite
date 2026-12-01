@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "pop",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 7.73,
+ "input_tokens": 776,
+ "output_tokens": 343,
+ "worker_job_id": "619bd88520ef8b2e03b67b81a117540a0b4d76167cec60a02d9826a8acfa3832",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001681",
+ "input_binary_sha256": "816145d55a068db5c81390f163fb8acf1ae4cc16e8edc1b5eb3b1025a9ad5a5a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "ulong get_byte_at_index(long buffer_base, uint *index_ptr)\n{\n  // Retrieve current index/counter value from the pointer\n  uint current_index = *index_ptr;\n\n  // Check if the index is within the valid range (less than 100)\n  if (current_index < 100) {\n    // Decrement the index value stored at the pointer address\n    *index_ptr = current_index - 1;\n    \n    // Return the byte located at the base address plus the current index\n    return (ulong)*(byte *)(buffer_base + (int)current_index);\n  }\n\n  // Return error value (0xFFFFFFFF) if index is out of bounds\n  return 0xffffffff;\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nulong FUN_00101160(long param_1,uint *param_2)\\n\\n{\\n  uint uVar1;\\n  ulong uVar2;\\n  \\n  uVar1 = *param_2;\\n  uVar2 = 0xffffffff;\\n  if (uVar1 < 100) {\\n    uVar2 = (ulong)*(byte *)(param_1 + (int)uVar1);\\n    *param_2 = uVar1 - 1;\\n  }\\n  return uVar2;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nulong FUN_00101160(long param_1,uint *param_2)\\n\\n{\\n  uint uVar1;\\n  ulong uVar2;\\n  \\n  uVar1 = *param_2;\\n  uVar2 = 0xffffffff;\\n  if (uVar1 < 100) {\\n    uVar2 = (ulong)*(byte *)(param_1 + (int)uVar1);\\n    *param_2 = uVar1 - 1;\\n  }\\n  return uVar2;\\n}\\n\\n\",\n      \"advisor\": \"ulong FUN_00101160(long param_1, uint *param_2)\\n{\\n  uint uVar1 = *param_2;\\n  if (uVar1 < 100) {\\n    *param_2 = uVar1 - 1;\\n    return (ulong)*(byte *)(param_1 + (int)uVar1);\\n  }\\n  return 0xffffffff;\\n}\",\n      \"advisor_response\": \"ulong FUN_00101160(long param_1, uint *param_2)\\n{\\n  uint uVar1 = *param_2;\\n  if (uVar1 < 100) {\\n    *param_2 = uVar1 - 1;\\n    return (ulong)*(byte *)(param_1 + (int)uVar1);\\n  }\\n  return 0xffffffff;\\n}\",\n      \"operator\": \"ulong FUN_00101160(long param_1, uint *param_2)\\n{\\n  uint uVar1 = *param_2;\\n  if (uVar1 < 100) {\\n    *param_2 = uVar1 - 1;\\n    return (ulong)*(byte *)(param_1 + (int)uVar1);\\n  }\\n  return 0xffffffff;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"ulong FUN_00101160(long param_1, uint *param_2)\\n{\\n  uint uVar1 = *param_2;\\n  if (uVar1 < 100) {\\n    *param_2 = uVar1 - 1;\\n    return (ulong)*(byte *)(param_1 + (int)uVar1);\\n  }\\n  return 0xffffffff;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"ulong FUN_00101160(long param_1, uint *param_2)\\n{\\n  uint uVar1 = *param_2;\\n  if (uVar1 < 100) {\\n    *param_2 = uVar1 - 1;\\n    return (ulong)*(byte *)(param_1 + (int)uVar1);\\n  }\\n  return 0xffffffff;\\n}\",\n      \"advisor\": \"\\nulong FUN_00101160(long param_1, uint *param_2)\\n{\\n  // Retrieve current index/counter value from the pointer\\n  uint uVar1 = *param_2;\\n\\n  // Check if the index is within the valid range (less than 100)\\n  if (uVar1 < 100) {\\n    // Decrement the index value stored at the pointer address\\n    *param_2 = uVar1 - 1;\\n    \\n    // Return the byte located at the base address plus the current index\\n    return (ulong)*(byte *)(param_1 + (int)uVar1);\\n  }\\n\\n  // Return error value (0xFFFFFFFF) if index is out of bounds\\n  return 0xffffffff;\\n}\\n\",\n      \"advisor_response\": \"\\nulong FUN_00101160(long param_1, uint *param_2)\\n{\\n  // Retrieve current index/counter value from the pointer\\n  uint uVar1 = *param_2;\\n\\n  // Check if the index is within the valid range (less than 100)\\n  if (uVar1 < 100) {\\n    // Decrement the index value stored at the pointer address\\n    *param_2 = uVar1 - 1;\\n    \\n    // Return the byte located at the base address plus the current index\\n    return (ulong)*(byte *)(param_1 + (int)uVar1);\\n  }\\n\\n  // Return error value (0xFFFFFFFF) if index is out of bounds\\n  return 0xffffffff;\\n}\\n\",\n      \"operator\": \"\\nulong FUN_00101160(long param_1, uint *param_2)\\n{\\n  // Retrieve current index/counter value from the pointer\\n  uint uVar1 = *param_2;\\n\\n  // Check if the index is within the valid range (less than 100)\\n  if (uVar1 < 100) {\\n    // Decrement the index value stored at the pointer address\\n    *param_2 = uVar1 - 1;\\n    \\n    // Return the byte located at the base address plus the current index\\n    return (ulong)*(byte *)(param_1 + (int)uVar1);\\n  }\\n\\n  // Return error value (0xFFFFFFFF) if index is out of bounds\\n  return 0xffffffff;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nulong FUN_00101160(long param_1, uint *param_2)\\n{\\n  // Retrieve current index/counter value from the pointer\\n  uint uVar1 = *param_2;\\n\\n  // Check if the index is within the valid range (less than 100)\\n  if (uVar1 < 100) {\\n    // Decrement the index value stored at the pointer address\\n    *param_2 = uVar1 - 1;\\n    \\n    // Return the byte located at the base address plus the current index\\n    return (ulong)*(byte *)(param_1 + (int)uVar1);\\n  }\\n\\n  // Return error value (0xFFFFFFFF) if index is out of bounds\\n  return 0xffffffff;\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nulong FUN_00101160(long param_1, uint *param_2)\\n{\\n  // Retrieve current index/counter value from the pointer\\n  uint uVar1 = *param_2;\\n\\n  // Check if the index is within the valid range (less than 100)\\n  if (uVar1 < 100) {\\n    // Decrement the index value stored at the pointer address\\n    *param_2 = uVar1 - 1;\\n    \\n    // Return the byte located at the base address plus the current index\\n    return (ulong)*(byte *)(param_1 + (int)uVar1);\\n  }\\n\\n  // Return error value (0xFFFFFFFF) if index is out of bounds\\n  return 0xffffffff;\\n}\\n\",\n      \"advisor\": \"\\nulong get_byte_at_index(long buffer_base, uint *index_ptr)\\n{\\n  // Retrieve current index/counter value from the pointer\\n  uint current_index = *index_ptr;\\n\\n  // Check if the index is within the valid range (less than 100)\\n  if (current_index < 100) {\\n    // Decrement the index value stored at the pointer address\\n    *index_ptr = current_index - 1;\\n    \\n    // Return the byte located at the base address plus the current index\\n    return (ulong)*(byte *)(buffer_base + (int)current_index);\\n  }\\n\\n  // Return error value (0xFFFFFFFF) if index is out of bounds\\n  return 0xffffffff;\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_00101160\\\": \\\"get_byte_at_index\\\", \\\"param_1\\\": \\\"buffer_base\\\", \\\"param_2\\\": \\\"index_ptr\\\", \\\"uVar1\\\": \\\"current_index\\\"}\",\n      \"operator\": \"\\nulong get_byte_at_index(long buffer_base, uint *index_ptr)\\n{\\n  // Retrieve current index/counter value from the pointer\\n  uint current_index = *index_ptr;\\n\\n  // Check if the index is within the valid range (less than 100)\\n  if (current_index < 100) {\\n    // Decrement the index value stored at the pointer address\\n    *index_ptr = current_index - 1;\\n    \\n    // Return the byte located at the base address plus the current index\\n    return (ulong)*(byte *)(buffer_base + (int)current_index);\\n  }\\n\\n  // Return error value (0xFFFFFFFF) if index is out of bounds\\n  return 0xffffffff;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nulong get_byte_at_index(long buffer_base, uint *index_ptr)\\n{\\n  // Retrieve current index/counter value from the pointer\\n  uint current_index = *index_ptr;\\n\\n  // Check if the index is within the valid range (less than 100)\\n  if (current_index < 100) {\\n    // Decrement the index value stored at the pointer address\\n    *index_ptr = current_index - 1;\\n    \\n    // Return the byte located at the base address plus the current index\\n    return (ulong)*(byte *)(buffer_base + (int)current_index);\\n  }\\n\\n  // Return error value (0xFFFFFFFF) if index is out of bounds\\n  return 0xffffffff;\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nulong get_byte_at_index(long buffer_base, uint *index_ptr)\\n{\\n  // Retrieve current index/counter value from the pointer\\n  uint current_index = *index_ptr;\\n\\n  // Check if the index is within the valid range (less than 100)\\n  if (current_index < 100) {\\n    // Decrement the index value stored at the pointer address\\n    *index_ptr = current_index - 1;\\n    \\n    // Return the byte located at the base address plus the current index\\n    return (ulong)*(byte *)(buffer_base + (int)current_index);\\n  }\\n\\n  // Return error value (0xFFFFFFFF) if index is out of bounds\\n  return 0xffffffff;\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nulong FUN_00101160(long param_1,uint *param_2)\n\n{\n  uint uVar1;\n  ulong uVar2;\n  \n  uVar1 = *param_2;\n  uVar2 = 0xffffffff;\n  if (uVar1 < 100) {\n    uVar2 = (ulong)*(byte *)(param_1 + (int)uVar1);\n    *param_2 = uVar1 - 1;\n  }\n  return uVar2;\n}\n\n",
+  "input_tokens": 776,
+  "output_tokens": 343,
+  "latency_s": 7.73,
+  "wall_seconds": 7.726716181998199,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 7.73,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001681",
+  "job_id": "619bd88520ef8b2e03b67b81a117540a0b4d76167cec60a02d9826a8acfa3832",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795627497,
+ "source_sha256": "543b46143624a9852d311d6eaa3b4dee34d00545ae792063d4177ecbacb11472",
+ "output_sha256": "fdfef5e0187dcb83a6c5100923f027fef1019a0f26e8fc2cc6ce1838ab1eed77"
+}

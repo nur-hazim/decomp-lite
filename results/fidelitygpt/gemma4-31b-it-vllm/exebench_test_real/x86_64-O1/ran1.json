@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ran1",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.61,
+ "input_tokens": 5214,
+ "output_tokens": 1422,
+ "worker_job_id": "3a10474d255ccb987ee2d70466127730cdbd563a01fbd09272f9343c92b025f1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000773",
+ "input_binary_sha256": "8c62fe9a7d2af2d4936d898f69939f0bea61b5325f69cf6280fcfa7b78af10e2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void update_state(long *state, int flag)\n{\n  long current_val;\n  int index;\n  long temp_val;\n\n  if (flag == 0) {\n    current_val = *state;\n    if (current_val < 1) {\n      current_val = (current_val == 0) ? 1 : -current_val;\n    }\n    if (global_state_cache != 0) goto UPDATE_CACHE;\n  }\n  else {\n    current_val = *state;\n    if (current_val < 1) {\n      current_val = (current_val == 0) ? 1 : -current_val;\n    }\n  }\n\n  for (int i = 39; i >= 0; i--) {\n    do {\n      current_val = (current_val / 129749) * -2147483647 + current_val * 16775;\n      if (current_val < 0) {\n        current_val = current_val + 2147483647;\n      }\n    } while (i >= 32);\n    state_table[i] = current_val;\n    i--; \n  }\n  \n  *state = current_val;\n  global_state_cache = state_table[0];\n\nUPDATE_CACHE:\n  temp_val = (*state / 129749) * -2147483647 + *state * 16775;\n  if (temp_val < 0) {\n    temp_val = temp_val + 2147483647;\n  }\n  *state = temp_val;\n\n  long cache_val = global_state_cache;\n  if (cache_val < 0) {\n    cache_val = global_state_cache + 1073741823;\n  }\n  \n  index = (int)(cache_val >> 26);\n  long next_val = state_table[index];\n  global_state_cache = next_val;\n  state_table[index] = temp_val;\n\n  if (threshold_min < (double)(float)((double)next_val * scale_factor)) {\n    return;\n  }\n  return;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010112e(long *param_1,int param_2)\\n\\n{\\n  long lVar1; //I4\\n  int iVar2; //I4\\n  long lVar3; //I4\\n  \\n  if (param_2 == 0) {\\n    lVar3 = *param_1;\\n    if (lVar3 < 1) goto LAB_00101143;\\n    if (DAT_00104140 != 0) goto LAB_001011ec;\\n    lVar1 = 1;\\n  }\\n  else {\\n    lVar3 = *param_1;\\n    lVar1 = 1;\\n    if (lVar3 < 1) {\\nLAB_00101143:\\n      lVar1 = -lVar3;\\n      if (lVar3 == 0) {\\n        lVar1 = 1;\\n      }\\n    }\\n  }\\n  lVar3 = 0x27;\\n  do {\\n    while( true ) { //I3\\n      lVar1 = (lVar1 / 0x1f31d) * -0x7fffffff + lVar1 * 0x41a7; //I2\\n      if (lVar1 < 0) {\\n        lVar1 = lVar1 + 0x7fffffff; //I2\\n      }\\n      if ((int)lVar3 < 0x20) break;\\n      lVar3 = lVar3 + -1;\\n    }\\n    (&DAT_00104040)[lVar3] = lVar1; //I1\\n    lVar3 = lVar3 + -1;\\n  } while (lVar3 != -1);\\n  *param_1 = lVar1;\\n  DAT_00104140 = DAT_00104040;\\nLAB_001011ec:\\n  lVar3 = (*param_1 / 0x1f31d) * -0x7fffffff + *param_1 * 0x41a7; //I2\\n  if (lVar3 < 0) {\\n    lVar3 = lVar3 + 0x7fffffff; //I2\\n  }\\n  *param_1 = lVar3;\\n  lVar1 = DAT_00104140 + 0x3ffffff; //I2\\n  if (-1 < DAT_00104140) {\\n    lVar1 = DAT_00104140;\\n  }\\n  iVar2 = (int)(lVar1 >> 0x1a); //I4\\n  lVar1 = (&DAT_00104040)[iVar2]; //I1\\n  DAT_00104140 = lVar1;\\n  (&DAT_00104040)[iVar2] = lVar3; //I1\\n  if (_DAT_00102010 < (double)(float)((double)lVar1 * _DAT_00102008)) {\\n    return;\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\nvoid update_state(long *state, int flag)\\n{\\n  long current_val;\\n  int index;\\n  long temp_val;\\n\\n  if (flag == 0) {\\n    current_val = *state;\\n    if (current_val < 1) {\\n      current_val = (current_val == 0) ? 1 : -current_val;\\n    }\\n    if (global_state_cache != 0) goto UPDATE_CACHE;\\n  }\\n  else {\\n    current_val = *state;\\n    if (current_val < 1) {\\n      current_val = (current_val == 0) ? 1 : -current_val;\\n    }\\n  }\\n\\n  for (int i = 39; i >= 0; i--) {\\n    do {\\n      current_val = (current_val / 129749) * -2147483647 + current_val * 16775;\\n      if (current_val < 0) {\\n        current_val = current_val + 2147483647;\\n      }\\n    } while (i >= 32);\\n    state_table[i] = current_val;\\n    i--; \\n  }\\n  \\n  *state = current_val;\\n  global_state_cache = state_table[0];\\n\\nUPDATE_CACHE:\\n  temp_val = (*state / 129749) * -2147483647 + *state * 16775;\\n  if (temp_val < 0) {\\n    temp_val = temp_val + 2147483647;\\n  }\\n  *state = temp_val;\\n\\n  long cache_val = global_state_cache;\\n  if (cache_val < 0) {\\n    cache_val = global_state_cache + 1073741823;\\n  }\\n  \\n  index = (int)(cache_val >> 26);\\n  long next_val = state_table[index];\\n  global_state_cache = next_val;\\n  state_table[index] = temp_val;\\n\\n  if (threshold_min < (double)(float)((double)next_val * scale_factor)) {\\n    return;\\n  }\\n  return;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5214,\n    \"completion_tokens\": 1422,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_0010112e(long *param_1,int param_2)\n\n{\n  long lVar1;\n  int iVar2;\n  long lVar3;\n  \n  if (param_2 == 0) {\n    lVar3 = *param_1;\n    if (lVar3 < 1) goto LAB_00101143;\n    if (DAT_00104140 != 0) goto LAB_001011ec;\n    lVar1 = 1;\n  }\n  else {\n    lVar3 = *param_1;\n    lVar1 = 1;\n    if (lVar3 < 1) {\nLAB_00101143:\n      lVar1 = -lVar3;\n      if (lVar3 == 0) {\n        lVar1 = 1;\n      }\n    }\n  }\n  lVar3 = 0x27;\n  do {\n    while( true ) {\n      lVar1 = (lVar1 / 0x1f31d) * -0x7fffffff + lVar1 * 0x41a7;\n      if (lVar1 < 0) {\n        lVar1 = lVar1 + 0x7fffffff;\n      }\n      if ((int)lVar3 < 0x20) break;\n      lVar3 = lVar3 + -1;\n    }\n    (&DAT_00104040)[lVar3] = lVar1;\n    lVar3 = lVar3 + -1;\n  } while (lVar3 != -1);\n  *param_1 = lVar1;\n  DAT_00104140 = DAT_00104040;\nLAB_001011ec:\n  lVar3 = (*param_1 / 0x1f31d) * -0x7fffffff + *param_1 * 0x41a7;\n  if (lVar3 < 0) {\n    lVar3 = lVar3 + 0x7fffffff;\n  }\n  *param_1 = lVar3;\n  lVar1 = DAT_00104140 + 0x3ffffff;\n  if (-1 < DAT_00104140) {\n    lVar1 = DAT_00104140;\n  }\n  iVar2 = (int)(lVar1 >> 0x1a);\n  lVar1 = (&DAT_00104040)[iVar2];\n  DAT_00104140 = lVar1;\n  (&DAT_00104040)[iVar2] = lVar3;\n  if (_DAT_00102010 < (double)(float)((double)lVar1 * _DAT_00102008)) {\n    return;\n  }\n  return;\n}\n\n",
+  "input_tokens": 5214,
+  "output_tokens": 1422,
+  "latency_s": 34.61,
+  "wall_seconds": 34.612654517999545,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.61,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000773",
+  "job_id": "3a10474d255ccb987ee2d70466127730cdbd563a01fbd09272f9343c92b025f1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795613884,
+ "source_sha256": "930c31a7a1ad5ae34f40f604e347ec0adda36ba4cd20f91467fc7a2771bc1da0",
+ "output_sha256": "b2b9bc35018c864639636ebaf3c01969c26648f5175ff1bb1e31a652ce9a4f00"
+}

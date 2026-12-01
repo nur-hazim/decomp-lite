@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hsv2rgb",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 3.42,
+ "input_tokens": 1683,
+ "output_tokens": 378,
+ "worker_job_id": "e5bcbd6313723172a42e4059eac95f575cef0bc4e754315f5b65dcdb7885193a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000652",
+ "input_binary_sha256": "90429c4dde04fe9329e5d7a30659dd340b734620b423c2a4ac8f50c1e872bed4",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nhsv_to_rgb(int h, int s, int v, int *r, int *g, int *b)\n{\n    int i, f, p, q, t;\n\n    if (h < 0)\n        h += 360;\n    if (h >= 360)\n        h -= 360;\n\n    i = h / 60;\n    f = h % 60;\n\n    p = v * (255 - s) / 255;\n    q = v * (255 - s * f / 60) / 255;\n    t = v * (255 - s * (60 - f) / 60) / 255;\n\n    switch (i) {\n    case 0:\n        *r = v;\n        *g = t;\n        *b = p;\n        break;\n    case 1:\n        *r = q;\n        *g = v;\n        *b = p;\n        break;\n    case 2:\n        *r = p;\n        *g = v;\n        *b = t;\n        break;\n    case 3:\n        *r = p;\n        *g = q;\n        *b = v;\n        break;\n    case 4:\n        *r = t;\n        *g = p;\n        *b = v;\n        break;\n    case 5:\n        *r = v;\n        *g = p;\n        *b = q;\n        break;\n    }\n}\n",
+  "raw_text": "void\nhsv_to_rgb(int h, int s, int v, int *r, int *g, int *b)\n{\n    int i, f, p, q, t;\n\n    if (h < 0)\n        h += 360;\n    if (h >= 360)\n        h -= 360;\n\n    i = h / 60;\n    f = h % 60;\n\n    p = v * (255 - s) / 255;\n    q = v * (255 - s * f / 60) / 255;\n    t = v * (255 - s * (60 - f) / 60) / 255;\n\n    switch (i) {\n    case 0:\n        *r = v;\n        *g = t;\n        *b = p;\n        break;\n    case 1:\n        *r = q;\n        *g = v;\n        *b = p;\n        break;\n    case 2:\n        *r = p;\n        *g = v;\n        *b = t;\n        break;\n    case 3:\n        *r = p;\n        *g = q;\n        *b = v;\n        break;\n    case 4:\n        *r = t;\n        *g = p;\n        *b = v;\n        break;\n    case 5:\n        *r = v;\n        *g = p;\n        *b = q;\n        break;\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\npush   %rbp\nmov    %edi,%eax\nmov    %rcx,%r11\npush   %rbx\nmov    %esi,%ebx\nmov    %edx,%esi\ntest   %edi,%edi\njns    1200\nmov    %edi,%edx\nmov    $0x91a2b3c5,%ecx\nnot    %edx\nimul   %rcx,%rdx\nshr    $0x2b,%rdx\nand    $0x1,%edx\nadd    $0xe10,%eax\njns    1147\ntest   %edx,%edx\nje     1140\nadd    $0xe10,%eax\njns    1147\nnopl   (%rax)\nadd    $0x1c20,%eax\njs     1140\ntest   %ebx,%ebx\nje     1270\nmov    %eax,%r10d\nimul   $0x1b4e81b5,%r10,%r10\nmov    %r10,%rdi\nshr    $0x26,%r10\nshr    $0x26,%rdi\nimul   $0x258,%edi,%edx\nmov    $0x255a8,%edi\nmov    %edi,%ebp\nsub    %edx,%eax\nmov    $0xff,%edx\nsub    %ebx,%edx\nmov    %eax,%ecx\nimul   %esi,%edx\nmovslq %edx,%rax\nimul   $0xffffffff80808081,%rax,%rax\nshr    $0x20,%rax\nadd    %edx,%eax\nsar    $0x1f,%edx\nsar    $0x7,%eax\nsub    %edx,%eax\nmov    %ecx,%edx\nimul   %ebx,%edx\nsub    %edx,%ebp\nimul   %esi,%ebp\nmovslq %ebp,%rdx\nimul   $0xffffffffdb4f5d05,%rdx,%rdx\nshr    $0x20,%rdx\nadd    %ebp,%edx\nsar    $0x1f,%ebp\nsar    $0x11,%edx\nsub    %ebp,%edx\nmov    $0x258,%ebp\nsub    %ecx,%ebp\nmov    %ebp,%ecx\nimul   %ebx,%ecx\nsub    %ecx,%edi\nimul   %esi,%edi\nmovslq %edi,%rcx\nimul   $0xffffffffdb4f5d05,%rcx,%rcx\nshr    $0x20,%rcx\nadd    %edi,%ecx\nsar    $0x1f,%edi\nsar    $0x11,%ecx\nsub    %edi,%ecx\ncmp    $0x5,%r10d\nja     12f2\nlea    0xe0d(%rip),%rbx\nmov    %r10d,%r10d\nmovslq (%rbx,%r10,4),%rdi\nadd    %rbx,%rdi\nnotrack jmp *%rdi\ncmp    $0xe0f,%edi\njle    1147\nlea    -0xe10(%rdi),%edx\nmov    $0x91a2b3c5,%ecx\nmov    %rdx,%rax\nimul   %rcx,%rdx\nshr    $0x2b,%rdx\nand    $0x1,%edx\ncmp    $0xe0f,%eax\njle    1147\ntest   %edx,%edx\nje     1248\nsub    $0xe10,%eax\ncmp    $0xe0f,%eax\njle    1147\nnopl   0x0(%rax)\nsub    $0x1c20,%eax\ncmp    $0xe0f,%eax\njle    1147\nsub    $0x1c20,%eax\ncmp    $0xe0f,%eax\njg     1248\njmp    1147\nnopl   0x0(%rax)\nmov    %esi,%eax\nmov    %esi,%edx\nmov    %eax,(%r11)\npop    %rbx\nmov    %esi,(%r8)\npop    %rbp\nmov    %edx,(%r9)\nret\nmov    %edx,%ecx\nmov    %eax,%edx\npop    %rbx\npop    %rbp\nmov    %ecx,%eax\nmov    %eax,(%r11)\nmov    %esi,(%r8)\nmov    %edx,(%r9)\nret\nnopw   0x0(%rax,%rax,1)\nmov    %ecx,%edx\nmov    %eax,(%r11)\npop    %rbx\nmov    %esi,(%r8)\npop    %rbp\nmov    %edx,(%r9)\nret\ncs nopw 0x0(%rax,%rax,1)\nmov    %edx,%ecx\nmov    %esi,%edx\nmov    %eax,(%r11)\npop    %rbx\nmov    %ecx,%esi\npop    %rbp\nmov    %esi,(%r8)\nmov    %edx,(%r9)\nret\nnopw   0x0(%rax,%rax,1)\nmov    %esi,%edx\nmov    %eax,%esi\nmov    %ecx,%eax\npop    %rbx\nmov    %eax,(%r11)\npop    %rbp\nmov    %esi,(%r8)\nmov    %edx,(%r9)\nret\nnopw   0x0(%rax,%rax,1)\nmov    %esi,%ecx\nmov    %eax,%esi\npop    %rbx\npop    %rbp\nmov    %ecx,%eax\nmov    %eax,(%r11)\nmov    %esi,(%r8)\nmov    %edx,(%r9)\nret\nmov    %eax,%edx\nmov    %esi,%eax\nmov    %ecx,%esi\njmp    1274\n# What is the source code?\n",
+  "input_tokens": 1683,
+  "output_tokens": 378,
+  "latency_s": 3.42,
+  "wall_seconds": 3.4224594159968547,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex000652",
+  "job_id": "e5bcbd6313723172a42e4059eac95f575cef0bc4e754315f5b65dcdb7885193a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795646033,
+ "source_sha256": "166a0d25342b79e78b9783545302cc666354adbce59fa0e670dd3962695ca1b2",
+ "output_sha256": "99ea2a0be60f91477d28f96533bea543dcef6f5e3f4a19dac109ab34478cc909"
+}

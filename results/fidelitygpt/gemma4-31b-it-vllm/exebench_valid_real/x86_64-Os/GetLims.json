@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "GetLims",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 18.9,
+ "input_tokens": 2111,
+ "output_tokens": 732,
+ "worker_job_id": "22a2f198fe61fca85cf8ca6db7266e4222494a49a1cf84423aa2b7bc020ffd16",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000239",
+ "input_binary_sha256": "b9d46c25fdccda623578ff547f73c26bc1f3134170d72f9916b69ffa383f6f0e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_range_indices(double lower_bound, double upper_bound, double *data_array, int length, int *start_index, int *end_index)\n{\n  int i;\n  bool found_start = false;\n  bool found_end = false;\n\n  if (length != 0) {\n    for (i = 0; i < length; i++) {\n      double current_value = data_array[i];\n      if (!found_start) {\n        if (current_value >= lower_bound && current_value < upper_bound) {\n          *start_index = i;\n          found_start = true;\n        }\n      } else {\n        if (current_value >= upper_bound) {\n          *end_index = i - 1;\n          found_end = true;\n          break;\n        }\n      }\n    }\n    if (found_start) {\n      if (!found_end) {\n        *end_index = length - 1;\n      }\n      return; //fixed\n    }\n  }\n  *start_index = 0;\n  *end_index = -1;\n  return; //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(double param_1,double param_2,long param_3,int param_4,int *param_5,int *param_6)\\n\\n{\\n  double dVar1;\\n  bool bVar2;\\n  bool bVar3;\\n  int iVar4;\\n  long lVar5;\\n  \\n  if (param_4 != 0) {\\n    bVar3 = false;\\n    bVar2 = false;\\n    for (lVar5 = 0; iVar4 = (int)lVar5, iVar4 < param_4; lVar5 = lVar5 + 1) { //I3\\n      dVar1 = *(double *)(param_3 + lVar5 * 8); //I1\\n      if ((dVar1 < param_2) || (!(bool)(bVar2 ^ 1U))) { //I3\\n        if ((param_1 <= dVar1) && ((bool)(bVar2 ^ 1U))) { //I3\\n          *param_5 = iVar4;\\n          goto LAB_00101159; //I3\\n        }\\n        if ((!bVar3) && (dVar1 >= param_2)) {\\n          *param_6 = iVar4 + -1;\\n          bVar3 = true;\\n        }\\n      }\\n      else {\\n        *param_5 = 0;\\n        bVar3 = true;\\n        *param_6 = -1;\\nLAB_00101159:\\n        bVar2 = true;\\n      }\\n    }\\n    if (bVar2) {\\n      if (!bVar3) {\\n        *param_6 = param_4 + -1;\\n      }\\n      return; //I5\\n    }\\n  }\\n  *param_5 = 0;\\n  *param_6 = -1;\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid find_range_indices(double lower_bound, double upper_bound, double *data_array, int length, int *start_index, int *end_index)\\n{\\n  int i;\\n  bool found_start = false;\\n  bool found_end = false;\\n\\n  if (length != 0) {\\n    for (i = 0; i < length; i++) {\\n      double current_value = data_array[i];\\n      if (!found_start) {\\n        if (current_value >= lower_bound && current_value < upper_bound) {\\n          *start_index = i;\\n          found_start = true;\\n        }\\n      } else {\\n        if (current_value >= upper_bound) {\\n          *end_index = i - 1;\\n          found_end = true;\\n          break;\\n        }\\n      }\\n    }\\n    if (found_start) {\\n      if (!found_end) {\\n        *end_index = length - 1;\\n      }\\n      return; //fixed\\n    }\\n  }\\n  *start_index = 0;\\n  *end_index = -1;\\n  return; //fixed\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2111,\n    \"completion_tokens\": 732,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(double param_1,double param_2,long param_3,int param_4,int *param_5,int *param_6)\n\n{\n  double dVar1;\n  bool bVar2;\n  bool bVar3;\n  int iVar4;\n  long lVar5;\n  \n  if (param_4 != 0) {\n    bVar3 = false;\n    bVar2 = false;\n    for (lVar5 = 0; iVar4 = (int)lVar5, iVar4 < param_4; lVar5 = lVar5 + 1) {\n      dVar1 = *(double *)(param_3 + lVar5 * 8);\n      if ((dVar1 < param_2) || (!(bool)(bVar2 ^ 1U))) {\n        if ((param_1 <= dVar1) && ((bool)(bVar2 ^ 1U))) {\n          *param_5 = iVar4;\n          goto LAB_00101159;\n        }\n        if ((!bVar3) && (dVar1 >= param_2)) {\n          *param_6 = iVar4 + -1;\n          bVar3 = true;\n        }\n      }\n      else {\n        *param_5 = 0;\n        bVar3 = true;\n        *param_6 = -1;\nLAB_00101159:\n        bVar2 = true;\n      }\n    }\n    if (bVar2) {\n      if (!bVar3) {\n        *param_6 = param_4 + -1;\n      }\n      return;\n    }\n  }\n  *param_5 = 0;\n  *param_6 = -1;\n  return;\n}\n\n",
+  "input_tokens": 2111,
+  "output_tokens": 732,
+  "latency_s": 18.9,
+  "wall_seconds": 18.901165133000177,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 18.9,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000239",
+  "job_id": "22a2f198fe61fca85cf8ca6db7266e4222494a49a1cf84423aa2b7bc020ffd16",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795617412,
+ "source_sha256": "d6198e22d47baed41320b499baade838669a5bd748ad7429c03e72650b0be19d",
+ "output_sha256": "c9518eee165497fe1c6936595533e35c200047567089d4f18ca896a5cb0b84ad"
+}

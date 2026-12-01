@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "_sjis_shift",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000112e <sub_112e>:\n    112e:\tf3 0f 1e fa          \tendbr64\n    1132:\t8b 07                \tmov    (%rdi),%eax\n    1134:\t44 8b 06             \tmov    (%rsi),%r8d\n    1137:\t41 80 f8 9e          \tcmp    $0x9e,%r8b\n    113b:\t41 0f 96 c1          \tsetbe  %r9b\n    113f:\t45 0f b6 c9          \tmovzbl %r9b,%r9d\n    1143:\t3c a0                \tcmp    $0xa0,%al\n    1145:\t19 d2                \tsbb    %edx,%edx\n    1147:\t83 e2 c0             \tand    $0xffffffc0,%edx\n    114a:\t81 c2 b0 00 00 00    \tadd    $0xb0,%edx\n    1150:\tb9 7e 00 00 00       \tmov    $0x7e,%ecx\n    1155:\t41 80 f8 9e          \tcmp    $0x9e,%r8b\n    1159:\t77 0a                \tja     1165\n    115b:\t41 0f be c8          \tmovsbl %r8b,%ecx\n    115f:\tc1 e9 1f             \tshr    $0x1f,%ecx\n    1162:\t83 c1 1f             \tadd    $0x1f,%ecx\n    1165:\t0f b6 c0             \tmovzbl %al,%eax\n    1168:\t29 d0                \tsub    %edx,%eax\n    116a:\t01 c0                \tadd    %eax,%eax\n    116c:\t44 29 c8             \tsub    %r9d,%eax\n    116f:\t89 07                \tmov    %eax,(%rdi)\n    1171:\t29 0e                \tsub    %ecx,(%rsi)\n    1173:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "```c\n#include <stdint.h>\n\nvoid update_values(int *a, int *b) {\n    unsigned char val_a = (unsigned char)(*a);\n    unsigned char val_b = (unsigned char)(*b);\n\n    int is_b_le_158 = (val_b <= 0x9e) ? 1 : 0;\n    int offset_a = (val_a < 0xa0) ? 112 : 176;\n\n    int dec_b;\n    if (val_b > 0x9e) {\n        dec_b = 126;\n    } else {\n        dec_b = ((signed char)val_b < 0) ? 32 : 31;\n    }\n\n    *a = 2 * ((int)val_a - offset_a) - is_b_le_158;\n    *b -= dec_b;\n}\n```",
+   "latency_s": 88.07,
+   "input_tokens": 926,
+   "output_tokens": 4646,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 88.07,
+ "input_tokens": 926,
+ "output_tokens": 4646,
+ "finished_at": 1794912741
+}

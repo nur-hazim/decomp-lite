@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "rgb2hsv",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.99,
+ "input_tokens": 1209,
+ "output_tokens": 635,
+ "worker_job_id": "82d8383d238342a13d710fbc9451a111fbf35abb37cdb361fce7e1dd13e6c9a3",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001689",
+ "input_binary_sha256": "68cb50d15c3b73a86e3659c85dac7fc8fa947a75348ff7c9405e3deee2374119",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nget_time_diff(int t1, int t2, int t3, int *diff, int *diff_per_sec, int *diff_per_min)\n{\n    int min, sec, msec;\n    int t;\n\n    if (t1 > t2)\n        t = t1;\n    else\n        t = t2;\n    if (t3 > t)\n        t = t3;\n\n    if (t == 0) {\n        *diff = 0;\n        *diff_per_sec = 0;\n        *diff_per_min = 0;\n        return;\n    }\n\n    if (t1 > t2) {\n        if (t1 > t3)\n            t = t3;\n        else\n            t = t1;\n    } else {\n        if (t2 > t3)\n            t = t3;\n        else\n            t = t2;\n    }\n\n    if (t1 == t) {\n        if (t2 > t3) {\n            msec = (t2 - t3) * 60 / (t - t3);\n            sec = msec / 10;\n            msec = msec % 10;\n        } else {\n            msec = (t3 - t2) * 60 / (t - t2);\n            sec = msec / 10;\n            msec = msec % 10;\n        }\n    } else if (t2 == t) {\n        if (t1 > t3) {\n            msec = (t1 - t3) * 60 / (t - t3);\n            sec = msec / 10;\n            msec = msec % 10;\n        } else {\n            msec = (t3 - t1) * 60 / (t - t1);\n            sec = msec / 10;\n            msec = msec % 10;\n        }\n    } else {\n        msec = (t1 - t2) * 60 / (t - t2);\n        sec = msec / 10;\n        msec = msec % 10;\n    }\n\n    while (sec >= 60) {\n        sec -= 60;\n        msec += 10;\n    }\n\n    while (msec >= 100) {\n        msec -= 100;\n        sec += 1;\n    }\n\n    *diff = sec * 100 + msec;\n    *diff_per_sec = (t - t1) * 256 / t;\n    *diff_per_min = t;\n}\n",
+  "raw_text": "void\nget_time_diff(int t1, int t2, int t3, int *diff, int *diff_per_sec, int *diff_per_min)\n{\n    int min, sec, msec;\n    int t;\n\n    if (t1 > t2)\n        t = t1;\n    else\n        t = t2;\n    if (t3 > t)\n        t = t3;\n\n    if (t == 0) {\n        *diff = 0;\n        *diff_per_sec = 0;\n        *diff_per_min = 0;\n        return;\n    }\n\n    if (t1 > t2) {\n        if (t1 > t3)\n            t = t3;\n        else\n            t = t1;\n    } else {\n        if (t2 > t3)\n            t = t3;\n        else\n            t = t2;\n    }\n\n    if (t1 == t) {\n        if (t2 > t3) {\n            msec = (t2 - t3) * 60 / (t - t3);\n            sec = msec / 10;\n            msec = msec % 10;\n        } else {\n            msec = (t3 - t2) * 60 / (t - t2);\n            sec = msec / 10;\n            msec = msec % 10;\n        }\n    } else if (t2 == t) {\n        if (t1 > t3) {\n            msec = (t1 - t3) * 60 / (t - t3);\n            sec = msec / 10;\n            msec = msec % 10;\n        } else {\n            msec = (t3 - t1) * 60 / (t - t1);\n            sec = msec / 10;\n            msec = msec % 10;\n        }\n    } else {\n        msec = (t1 - t2) * 60 / (t - t2);\n        sec = msec / 10;\n        msec = msec % 10;\n    }\n\n    while (sec >= 60) {\n        sec -= 60;\n        msec += 10;\n    }\n\n    while (msec >= 100) {\n        msec -= 100;\n        sec += 1;\n    }\n\n    *diff = sec * 100 + msec;\n    *diff_per_sec = (t - t1) * 256 / t;\n    *diff_per_min = t;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\nmov    %edi,%r11d\nmov    %edx,%eax\nmov    %rcx,%rdi\nmov    %esi,%ecx\ncmp    %edx,%r11d\ncmovge %r11d,%eax\ncmp    %esi,%eax\ncmovge %eax,%ecx\ntest   %ecx,%ecx\nje     11c0\ncmp    %edx,%r11d\npush   %rbp\nmov    %ecx,%r10d\npush   %rbx\nmov    %edx,%ebx\ncmovle %r11d,%ebx\ncmp    %esi,%ebx\ncmovg  %esi,%ebx\nsub    %ebx,%r10d\ncmp    %ebx,%ecx\nje     11b0\ncmp    %r11d,%ecx\nsete   %bpl\ncmp    %edx,%esi\njl     11d8\ntest   %bpl,%bpl\nje     11f8\nsub    %edx,%esi\nimul   $0x258,%esi,%eax\ncltd\nidiv   %r10d\ntest   %eax,%eax\njns    1232\nmov    %eax,%edx\nmov    $0x91a2b3c5,%esi\nnot    %edx\nimul   %rsi,%rdx\nshr    $0x2b,%rdx\nand    $0x1,%edx\nadd    $0xe10,%eax\njns    1197\ntest   %edx,%edx\nje     1190\nadd    $0xe10,%eax\njns    1197\nxchg   %ax,%ax\nadd    $0x1c20,%eax\njs     1190\nmov    %eax,(%rdi)\nmov    %r10d,%eax\npop    %rbx\npop    %rbp\nshl    $0x8,%eax\nsub    %r10d,%eax\ncltd\nidiv   %ecx\nmov    %eax,(%r8)\nmov    %ecx,(%r9)\nret\nxchg   %ax,%ax\nmovl   $0x0,(%rdi)\njmp    1199\nnopl   0x0(%rax,%rax,1)\nmovl   $0x0,(%r9)\nmovl   $0x0,(%rdi)\nmovl   $0x0,(%r8)\nret\nnopl   (%rax)\ntest   %bpl,%bpl\nje     11fc\nsub    %edx,%esi\nimul   $0x3c,%esi,%eax\ncltd\nidiv   %r10d\nlea    0x708(%rax,%rax,4),%eax\nadd    %eax,%eax\njmp    1160\nnopl   0x0(%rax)\ncmp    %edx,%esi\njl     11d8\ncmp    %esi,%eax\njle    1219\nsub    %esi,%r11d\nimul   $0x3c,%r11d,%eax\ncltd\nidiv   %r10d\nlea    0x4b0(%rax,%rax,4),%eax\nadd    %eax,%eax\njmp    1160\nsub    %r11d,%edx\nsub    %ebx,%esi\nimul   $0x3c,%edx,%eax\ncltd\nidiv   %esi\nlea    0x258(%rax,%rax,4),%eax\nadd    %eax,%eax\njmp    1160\ncmp    $0xe0f,%eax\njle    1197\nlea    -0xe10(%rax),%edx\nmov    $0x91a2b3c5,%esi\nmov    %rdx,%rax\nimul   %rsi,%rdx\nshr    $0x2b,%rdx\nand    $0x1,%edx\ncmp    $0xe0f,%eax\njle    1197\ntest   %edx,%edx\nje     1278\nsub    $0xe10,%eax\ncmp    $0xe0f,%eax\njle    1197\nnopl   (%rax)\nsub    $0x1c20,%eax\ncmp    $0xe0f,%eax\njg     1278\njmp    1197\n# What is the source code?\n",
+  "input_tokens": 1209,
+  "output_tokens": 635,
+  "latency_s": 5.99,
+  "wall_seconds": 5.988429390003148,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex001689",
+  "job_id": "82d8383d238342a13d710fbc9451a111fbf35abb37cdb361fce7e1dd13e6c9a3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795649583,
+ "source_sha256": "8455006b4e4c0d81f061e9799280b91272578b1880c05684dc9a36315e2949a4",
+ "output_sha256": "f54d7e8662d1d5207ed037318ca0834d4363afff45e8ccf9f348922fbe6f7556"
+}

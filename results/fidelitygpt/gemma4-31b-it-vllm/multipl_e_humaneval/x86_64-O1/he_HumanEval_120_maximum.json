@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_120_maximum",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 33.26,
+ "input_tokens": 5993,
+ "output_tokens": 1275,
+ "worker_job_id": "82cb04344a71a8127f1475f52a39a89d6afecce74b622be6b3d79f072b5bcba5",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_120_maximum",
+ "input_binary_sha256": "543ed3af1a5595d8b80267c040c5ecc6dbb99d754c043726266e02cbfa4730a6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void* FUN_00101159(void *source_array, ulong element_count, long requested_count)\n{\n  void *temp_buffer;\n  void *result_buffer;\n  size_t buffer_size;\n  ulong i, j;\n  long k;\n\n  if (requested_count < 1) {\n    return NULL;\n  }\n\n  buffer_size = element_count * 8;\n  temp_buffer = malloc(buffer_size);\n  if (temp_buffer == NULL) {\n    return NULL;\n  }\n\n  __memcpy_chk(temp_buffer, source_array, buffer_size, buffer_size);\n\n  if (element_count != 1) {\n    for (i = 0; i < element_count - 1; i++) {\n      j = i + 1;\n      while (j < element_count) {\n        if (((long *)temp_buffer)[j] < ((long *)temp_buffer)[i]) {\n          i = j;\n        }\n        j++;\n      }\n      \n      long temp_val = ((long *)temp_buffer)[j - 1];\n      ((long *)temp_buffer)[j - 1] = ((long *)temp_buffer)[i];\n      ((long *)temp_buffer)[i] = temp_val;\n      \n      i = j - 1;\n    }\n  }\n\n  result_buffer = malloc(requested_count * 8);\n  if (result_buffer == NULL) {\n    free(temp_buffer);\n    return NULL;\n  }\n\n  for (k = 0; k < requested_count; k++) {\n    ((long *)result_buffer)[k] = ((long *)temp_buffer)[element_count - requested_count + k];\n  }\n\n  free(temp_buffer);\n  return result_buffer;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101159(undefined8 param_1,ulong param_2,long param_3)\\n\\n{\\n  undefined8 *puVar1; //I4\\n  size_t __size;\\n  undefined8 uVar2; //I4\\n  void *__ptr;\\n  ulong uVar3; //I4\\n  void *pvVar4;\\n  ulong uVar5; //I4\\n  ulong uVar6; //I4\\n  long lVar7;\\n  undefined1 auVar8 [16]; //I4\\n  \\n  if (param_3 < 1) {\\n    pvVar4 = (void *)0x0;\\n    lVar7 = 0;\\n  }\\n  else {\\n    __size = param_2 * 8;\\n    __ptr = malloc(__size);\\n    if (__ptr == (void *)0x0) {\\n      lVar7 = 0;\\n      pvVar4 = (void *)0x0;\\n    }\\n    else {\\n      __memcpy_chk(__ptr,param_1,__size,__size);\\n      if (param_2 != 1) {\\n        uVar5 = 0;\\n        do {\\n          uVar6 = uVar5 + 1;\\n          uVar3 = uVar6;\\n          if (uVar6 < param_2) {\\n            do {\\n              if (*(long *)((long)__ptr + uVar3 * 8) < *(long *)((long)__ptr + uVar5 * 8)) { //I1\\n                uVar5 = uVar3;\\n              }\\n              uVar3 = uVar3 + 1;\\n            } while (param_2 != uVar3);\\n          }\\n          puVar1 = (undefined8 *)((long)__ptr + uVar5 * 8); //I1\\n          uVar2 = *puVar1;\\n          *puVar1 = *(undefined8 *)((long)__ptr + uVar6 * 8 + -8); //I1\\n          *(undefined8 *)((long)__ptr + uVar6 * 8 + -8) = uVar2; //I1\\n          uVar5 = uVar6;\\n        } while (uVar6 != param_2 - 1);\\n      }\\n      pvVar4 = malloc(param_3 * 8);\\n      if (pvVar4 == (void *)0x0) {\\n        free(__ptr);\\n        lVar7 = 0;\\n      }\\n      else {\\n        lVar7 = 0;\\n        do {\\n          *(undefined8 *)((long)pvVar4 + lVar7 * 8) = //I1\\n               *(undefined8 *)((long)__ptr + lVar7 * 8 + __size + param_3 * -8); //I1\\n          lVar7 = lVar7 + 1;\\n        } while (param_3 != lVar7);\\n        free(__ptr);\\n      }\\n    }\\n  }\\n  auVar8._8_8_ = lVar7; //I1\\n  auVar8._0_8_ = pvVar4; //I1\\n  return auVar8;\",\n  \"output\": \"Output:\\n\\n```c\\nvoid* FUN_00101159(void *source_array, ulong element_count, long requested_count)\\n{\\n  void *temp_buffer;\\n  void *result_buffer;\\n  size_t buffer_size;\\n  ulong i, j;\\n  long k;\\n\\n  if (requested_count < 1) {\\n    return NULL;\\n  }\\n\\n  buffer_size = element_count * 8;\\n  temp_buffer = malloc(buffer_size);\\n  if (temp_buffer == NULL) {\\n    return NULL;\\n  }\\n\\n  __memcpy_chk(temp_buffer, source_array, buffer_size, buffer_size);\\n\\n  if (element_count != 1) {\\n    for (i = 0; i < element_count - 1; i++) {\\n      j = i + 1;\\n      while (j < element_count) {\\n        if (((long *)temp_buffer)[j] < ((long *)temp_buffer)[i]) {\\n          i = j;\\n        }\\n        j++;\\n      }\\n      \\n      long temp_val = ((long *)temp_buffer)[j - 1];\\n      ((long *)temp_buffer)[j - 1] = ((long *)temp_buffer)[i];\\n      ((long *)temp_buffer)[i] = temp_val;\\n      \\n      i = j - 1;\\n    }\\n  }\\n\\n  result_buffer = malloc(requested_count * 8);\\n  if (result_buffer == NULL) {\\n    free(temp_buffer);\\n    return NULL;\\n  }\\n\\n  for (k = 0; k < requested_count; k++) {\\n    ((long *)result_buffer)[k] = ((long *)temp_buffer)[element_count - requested_count + k];\\n  }\\n\\n  free(temp_buffer);\\n  return result_buffer;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 5993,\n    \"completion_tokens\": 1275,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101159(undefined8 param_1,ulong param_2,long param_3)\n\n{\n  undefined8 *puVar1;\n  size_t __size;\n  undefined8 uVar2;\n  void *__ptr;\n  ulong uVar3;\n  void *pvVar4;\n  ulong uVar5;\n  ulong uVar6;\n  long lVar7;\n  undefined1 auVar8 [16];\n  \n  if (param_3 < 1) {\n    pvVar4 = (void *)0x0;\n    lVar7 = 0;\n  }\n  else {\n    __size = param_2 * 8;\n    __ptr = malloc(__size);\n    if (__ptr == (void *)0x0) {\n      lVar7 = 0;\n      pvVar4 = (void *)0x0;\n    }\n    else {\n      __memcpy_chk(__ptr,param_1,__size,__size);\n      if (param_2 != 1) {\n        uVar5 = 0;\n        do {\n          uVar6 = uVar5 + 1;\n          uVar3 = uVar6;\n          if (uVar6 < param_2) {\n            do {\n              if (*(long *)((long)__ptr + uVar3 * 8) < *(long *)((long)__ptr + uVar5 * 8)) {\n                uVar5 = uVar3;\n              }\n              uVar3 = uVar3 + 1;\n            } while (param_2 != uVar3);\n          }\n          puVar1 = (undefined8 *)((long)__ptr + uVar5 * 8);\n          uVar2 = *puVar1;\n          *puVar1 = *(undefined8 *)((long)__ptr + uVar6 * 8 + -8);\n          *(undefined8 *)((long)__ptr + uVar6 * 8 + -8) = uVar2;\n          uVar5 = uVar6;\n        } while (uVar6 != param_2 - 1);\n      }\n      pvVar4 = malloc(param_3 * 8);\n      if (pvVar4 == (void *)0x0) {\n        free(__ptr);\n        lVar7 = 0;\n      }\n      else {\n        lVar7 = 0;\n        do {\n          *(undefined8 *)((long)pvVar4 + lVar7 * 8) =\n               *(undefined8 *)((long)__ptr + lVar7 * 8 + __size + param_3 * -8);\n          lVar7 = lVar7 + 1;\n        } while (param_3 != lVar7);\n        free(__ptr);\n      }\n    }\n  }\n  auVar8._8_8_ = lVar7;\n  auVar8._0_8_ = pvVar4;\n  return auVar8;\n}\n\n",
+  "input_tokens": 5993,
+  "output_tokens": 1275,
+  "latency_s": 33.26,
+  "wall_seconds": 33.26288554701023,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 33.26,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_120_maximum",
+  "job_id": "82cb04344a71a8127f1475f52a39a89d6afecce74b622be6b3d79f072b5bcba5",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796079383,
+ "source_sha256": "85654422728fbfbe6e99647faa2c4eae7b7cb74929f3de494f82060e303c1bfa",
+ "output_sha256": "c105fe33021e3208e4dfcd0066d89a110be125e0dfd716c52c685513a6dced5a"
+}

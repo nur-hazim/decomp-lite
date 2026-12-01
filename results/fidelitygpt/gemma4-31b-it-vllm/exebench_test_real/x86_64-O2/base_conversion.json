@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "base_conversion",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 24.91,
+ "input_tokens": 5774,
+ "output_tokens": 969,
+ "worker_job_id": "5313e39ea4ac8faf1ef32a3ff3f40f72ef7e8e34676f5a5eb87785a0a6359ef6",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000560",
+ "input_binary_sha256": "3dae406123ff7a7fe7989f27ff3a67c4a4df8302b8b8b5b11b1080e210fa3817",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void itoa_reverse(int value, int base, char *buffer)\n{\n  int digit;\n  int index = 0;\n  char *ptr;\n\n  if (value != 0) {\n    do {\n      digit = value % base;\n      value = value / base;\n      if (digit < 10) {\n        *buffer = (char)(digit + '0'); //fixed\n      } else {\n        *buffer = (char)(digit + '7'); //fixed\n      }\n      buffer++;\n      index++;\n    } while (value != 0);\n    \n    *buffer = '\\0'; //fixed\n    ptr = buffer - 1; //fixed\n    int left = 0;\n    int right = index - 1;\n\n    while (left < right) {\n      char temp = buffer[left];\n      buffer[left] = buffer[right];\n      buffer[right] = temp;\n      left++;\n      right--;\n    }\n    return; //fixed\n  }\n  buffer[0] = '0'; //fixed\n  buffer[1] = '\\0'; //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(int param_1,int param_2,char *param_3)\\n\\n{\\n  byte bVar1; //Distortion type 4\\n  char cVar2;\\n  byte bVar3; //Distortion type 4\\n  byte *pbVar4; //Distortion type 4\\n  int iVar5;\\n  long lVar6; //Distortion type 4\\n  int iVar7;\\n  int iVar8;\\n  char *pcVar9; //Distortion type 4\\n  \\n  pcVar9 = param_3;\\n  iVar7 = 0;\\n  if (param_1 != 0) {\\n    do {\\n      iVar8 = iVar7;\\n      iVar5 = param_1 % param_2;\\n      iVar7 = iVar5 - param_2;\\n      if (-1 < iVar5) {\\n        iVar7 = iVar5;\\n      }\\n      param_1 = (param_1 - iVar7) / param_2;\\n      cVar2 = (char)iVar7 + '7'; //Distortion type 2\\n      if (iVar7 < 10) {\\n        cVar2 = (char)iVar7 + '0'; //Distortion type 2\\n      }\\n      *pcVar9 = cVar2;\\n      pcVar9 = pcVar9 + 1;\\n      iVar7 = iVar8 + 1;\\n    } while (param_1 != 0);\\n    param_3[iVar8 + 1] = '\\\\0';\\n    pbVar4 = (byte *)(param_3 + iVar8); //Distortion type 1\\n    lVar6 = 0;\\n    if (iVar8 != 0) {\\n      do {\\n        bVar3 = *pbVar4;\\n        bVar1 = param_3[lVar6];\\n        *pbVar4 = bVar3 ^ bVar1;\\n        bVar3 = bVar3 ^ bVar1 ^ param_3[lVar6];\\n        param_3[lVar6] = bVar3;\\n        lVar6 = lVar6 + 1;\\n        *pbVar4 = *pbVar4 ^ bVar3;\\n        pbVar4 = pbVar4 + -1;\\n      } while ((int)lVar6 < iVar8 - (int)lVar6);\\n    }\\n    return;\\n  }\\n  param_3[0] = '0'; //I1\\n  param_3[1] = '\\\\0'; //I1\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid itoa_reverse(int value, int base, char *buffer)\\n{\\n  int digit;\\n  int index = 0;\\n  char *ptr;\\n\\n  if (value != 0) {\\n    do {\\n      digit = value % base;\\n      value = value / base;\\n      if (digit < 10) {\\n        *buffer = (char)(digit + '0'); //fixed\\n      } else {\\n        *buffer = (char)(digit + '7'); //fixed\\n      }\\n      buffer++;\\n      index++;\\n    } while (value != 0);\\n    \\n    *buffer = '\\\\0'; //fixed\\n    ptr = buffer - 1; //fixed\\n    int left = 0;\\n    int right = index - 1;\\n\\n    while (left < right) {\\n      char temp = buffer[left];\\n      buffer[left] = buffer[right];\\n      buffer[right] = temp;\\n      left++;\\n      right--;\\n    }\\n    return; //fixed\\n  }\\n  buffer[0] = '0'; //fixed\\n  buffer[1] = '\\\\0'; //fixed\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5774,\n    \"completion_tokens\": 969,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(int param_1,int param_2,char *param_3)\n\n{\n  byte bVar1;\n  char cVar2;\n  byte bVar3;\n  byte *pbVar4;\n  int iVar5;\n  long lVar6;\n  int iVar7;\n  int iVar8;\n  char *pcVar9;\n  \n  pcVar9 = param_3;\n  iVar7 = 0;\n  if (param_1 != 0) {\n    do {\n      iVar8 = iVar7;\n      iVar5 = param_1 % param_2;\n      iVar7 = iVar5 - param_2;\n      if (-1 < iVar5) {\n        iVar7 = iVar5;\n      }\n      param_1 = (param_1 - iVar7) / param_2;\n      cVar2 = (char)iVar7 + '7';\n      if (iVar7 < 10) {\n        cVar2 = (char)iVar7 + '0';\n      }\n      *pcVar9 = cVar2;\n      pcVar9 = pcVar9 + 1;\n      iVar7 = iVar8 + 1;\n    } while (param_1 != 0);\n    param_3[iVar8 + 1] = '\\0';\n    pbVar4 = (byte *)(param_3 + iVar8);\n    lVar6 = 0;\n    if (iVar8 != 0) {\n      do {\n        bVar3 = *pbVar4;\n        bVar1 = param_3[lVar6];\n        *pbVar4 = bVar3 ^ bVar1;\n        bVar3 = bVar3 ^ bVar1 ^ param_3[lVar6];\n        param_3[lVar6] = bVar3;\n        lVar6 = lVar6 + 1;\n        *pbVar4 = *pbVar4 ^ bVar3;\n        pbVar4 = pbVar4 + -1;\n      } while ((int)lVar6 < iVar8 - (int)lVar6);\n    }\n    return;\n  }\n  param_3[0] = '0';\n  param_3[1] = '\\0';\n  return;\n}\n\n",
+  "input_tokens": 5774,
+  "output_tokens": 969,
+  "latency_s": 24.91,
+  "wall_seconds": 24.914148177951574,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 24.91,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000560",
+  "job_id": "5313e39ea4ac8faf1ef32a3ff3f40f72ef7e8e34676f5a5eb87785a0a6359ef6",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795561184,
+ "source_sha256": "16045cae340ba6dfea9b5eff127020a196598b880e9f2696a9630ed456893554",
+ "output_sha256": "19eb487432e48f02074b94b9b15abba79b9056ebaf5f02ac33c4175de0e1f75f"
+}

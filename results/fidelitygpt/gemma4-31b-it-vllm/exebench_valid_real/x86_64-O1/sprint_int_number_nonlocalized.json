@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sprint_int_number_nonlocalized",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 28.65,
+ "input_tokens": 4391,
+ "output_tokens": 1076,
+ "worker_job_id": "29d239d9707d50bbaf194cb74add1d2a2a0f79763ae1b31f125b99c4172e20cc",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001898",
+ "input_binary_sha256": "573d7f67dc83112b077409cfc16ba2e2702c3c42b77a25b689d65f5ad419acd2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int itoa_custom(char *buffer, int value, int precision, int show_plus)\n{\n  int pos = 0;\n  int divisor = 1000000000;\n  int digits_to_process = precision;\n  bool has_written_digit = false;\n\n  if (precision < 0) {\n    digits_to_process = 0;\n  }\n\n  if (value < 0) {\n    buffer[pos++] = '-';\n    value = -value;\n  }\n  else if (show_plus != 0) {\n    buffer[pos++] = '+';\n  }\n\n  for (int i = 10; i > 0; i--) {\n    if (digits_to_process == i) {\n      buffer[pos++] = (char)(value / divisor) + '0';\n      has_written_digit = true;\n    }\n    else {\n      if (has_written_digit || (value / divisor) != 0) {\n        buffer[pos++] = (char)(value / divisor) + '0';\n      }\n      has_written_digit = (value / divisor) != 0;\n    }\n    value %= divisor;\n    divisor /= 10;\n  }\n\n  if (!has_written_digit) {\n    buffer[pos++] = '0';\n  }\n  \n  buffer[pos] = '\\0';\n  return pos;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_001010f9(undefined1 *param_1,uint param_2,int param_3,int param_4)\\n\\n{\\n  bool bVar1; //Distortion type 4\\n  int iVar2;\\n  int iVar3;\\n  int iVar4; //Distortion type 4\\n  ulong uVar5; //Distortion type 4\\n  int iVar6;\\n  int iVar7;\\n  bool bVar8; //Distortion type 4\\n  \\n  uVar5 = (ulong)param_2;\\n  iVar7 = param_3;\\n  if (param_3 < 0) {\\n    iVar7 = 0;\\n  }\\n  bVar1 = 9 < param_3;\\n  if ((int)param_2 < 0) {\\n    *param_1 = 0x2d; //Distortion type 2\\n    uVar5 = (ulong)-param_2;\\n    iVar2 = 1;\\n  }\\n  else {\\n    iVar2 = 0;\\n    if (param_4 != 0) {\\n      *param_1 = 0x2b; //Distortion type 2\\n      iVar2 = 1;\\n    }\\n  }\\n  iVar3 = 1000000000;\\n  iVar6 = 10;\\n  do {\\n    iVar4 = (int)uVar5;\\n    if (iVar7 == iVar6) {\\n      uVar5 = (long)iVar4 % (long)iVar3 & 0xffffffff;\\nLAB_00101175:\\n      param_1[iVar2] = (char)(iVar4 / iVar3) + '0'; //Distortion type 1\\n      iVar2 = iVar2 + 1;\\n      bVar1 = true;\\n    }\\n    else {\\n      uVar5 = (long)iVar4 % (long)iVar3 & 0xffffffff;\\n      bVar8 = bVar1 || iVar4 / iVar3 != 0;\\n      bVar1 = false;\\n      if (bVar8) goto LAB_00101175; //Distortion type 3\\n    }\\n    iVar3 = iVar3 / 10;\\n    iVar6 = iVar6 + -1;\\nif (iVar6 == 0) {\\n  if (!bVar1) { //I4\\n    param_1[iVar2] = 0x30; //I2\\n    iVar2 = iVar2 + 1;\\n  }\\n  param_1[iVar2] = 0;\\n  return iVar2;\\n}\\n} while( true ); //I3\\n}\",\n  \"output\": \"Output:\\nint itoa_custom(char *buffer, int value, int precision, int show_plus)\\n{\\n  int pos = 0;\\n  int divisor = 1000000000;\\n  int digits_to_process = precision;\\n  bool has_written_digit = false;\\n\\n  if (precision < 0) {\\n    digits_to_process = 0;\\n  }\\n\\n  if (value < 0) {\\n    buffer[pos++] = '-';\\n    value = -value;\\n  }\\n  else if (show_plus != 0) {\\n    buffer[pos++] = '+';\\n  }\\n\\n  for (int i = 10; i > 0; i--) {\\n    if (digits_to_process == i) {\\n      buffer[pos++] = (char)(value / divisor) + '0';\\n      has_written_digit = true;\\n    }\\n    else {\\n      if (has_written_digit || (value / divisor) != 0) {\\n        buffer[pos++] = (char)(value / divisor) + '0';\\n      }\\n      has_written_digit = (value / divisor) != 0;\\n    }\\n    value %= divisor;\\n    divisor /= 10;\\n  }\\n\\n  if (!has_written_digit) {\\n    buffer[pos++] = '0';\\n  }\\n  \\n  buffer[pos] = '\\\\0';\\n  return pos;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 4391,\n    \"completion_tokens\": 1076,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_001010f9(undefined1 *param_1,uint param_2,int param_3,int param_4)\n\n{\n  bool bVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  ulong uVar5;\n  int iVar6;\n  int iVar7;\n  bool bVar8;\n  \n  uVar5 = (ulong)param_2;\n  iVar7 = param_3;\n  if (param_3 < 0) {\n    iVar7 = 0;\n  }\n  bVar1 = 9 < param_3;\n  if ((int)param_2 < 0) {\n    *param_1 = 0x2d;\n    uVar5 = (ulong)-param_2;\n    iVar2 = 1;\n  }\n  else {\n    iVar2 = 0;\n    if (param_4 != 0) {\n      *param_1 = 0x2b;\n      iVar2 = 1;\n    }\n  }\n  iVar3 = 1000000000;\n  iVar6 = 10;\n  do {\n    iVar4 = (int)uVar5;\n    if (iVar7 == iVar6) {\n      uVar5 = (long)iVar4 % (long)iVar3 & 0xffffffff;\nLAB_00101175:\n      param_1[iVar2] = (char)(iVar4 / iVar3) + '0';\n      iVar2 = iVar2 + 1;\n      bVar1 = true;\n    }\n    else {\n      uVar5 = (long)iVar4 % (long)iVar3 & 0xffffffff;\n      bVar8 = bVar1 || iVar4 / iVar3 != 0;\n      bVar1 = false;\n      if (bVar8) goto LAB_00101175;\n    }\n    iVar3 = iVar3 / 10;\n    iVar6 = iVar6 + -1;\n    if (iVar6 == 0) {\n      if (!bVar1) {\n        param_1[iVar2] = 0x30;\n        iVar2 = iVar2 + 1;\n      }\n      param_1[iVar2] = 0;\n      return iVar2;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 4391,
+  "output_tokens": 1076,
+  "latency_s": 28.65,
+  "wall_seconds": 28.650192905999575,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 28.65,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001898",
+  "job_id": "29d239d9707d50bbaf194cb74add1d2a2a0f79763ae1b31f125b99c4172e20cc",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630019,
+ "source_sha256": "d6c1099137f6330a36aa4d8d2e659040485cc5782863bd0fa292c3b90cc9a5ca",
+ "output_sha256": "b7207f4fe2a71f3ed15644c12b69619a7c7947c50b3c94b5e3498b8a094dce29"
+}

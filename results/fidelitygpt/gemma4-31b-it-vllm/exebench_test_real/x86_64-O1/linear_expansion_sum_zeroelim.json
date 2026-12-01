@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "linear_expansion_sum_zeroelim",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 58.53,
+ "input_tokens": 15095,
+ "output_tokens": 2212,
+ "worker_job_id": "3516502937486600080c2f707bb194cce5fb43a0d0fd78030c974603be335d56",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001105",
+ "input_binary_sha256": "e59cdd71234e8e7d191c3ffb9f4b19ebe4f3761d66aabf5e46e658ef978bad10",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int merge_sorted_arrays(int size1, double *arr1, int size2, double *arr2, double *result)\n{\n  int i = 0;\n  int j = 0;\n  int k = 0;\n  double val1;\n  double val2;\n  double current_sum;\n  double diff;\n  double prev_sum;\n\n  val1 = arr1[0];\n  val2 = arr2[0];\n\n  if (val1 < val2) {\n    prev_sum = arr1[1];\n    val2 = val2;\n    i = 1;\n    j = 0;\n  }\n  else {\n    prev_sum = arr2[1];\n    val1 = val2;\n    val2 = val1;\n    i = 0;\n    j = 1;\n  }\n\n  if ((i < size1) && (j >= size2 || (arr1[i] < arr2[j]))) {\n    current_sum = arr1[i] + val1;\n    diff = current_sum - arr1[i];\n    i = i + 1;\n    val1 = (i < size1) ? arr1[i] : 0.0;\n  }\n  else {\n    current_sum = arr2[j] + val1;\n    diff = current_sum - arr2[j];\n    j = j + 1;\n    val2 = (j < size2) ? arr2[j] : 0.0;\n  }\n\n  val1 = val1 - diff;\n  prev_sum = current_sum;\n\n  if (size1 + size2 < 3) {\n    if (val1 != 0.0) {\n      result[k++] = val1;\n    }\n  }\n  else {\n    int count = 2;\n    do {\n      if ((i < size1) && (j >= size2 || (arr1[i] < arr2[j]))) {\n        current_sum = val1 + arr1[i];\n        diff = current_sum - arr1[i];\n        i = i + 1;\n        val1 = (i < size1) ? arr1[i] : 0.0;\n      }\n      else {\n        current_sum = val1 + arr2[j];\n        diff = current_sum - arr2[j];\n        j = j + 1;\n        val2 = (j < size2) ? arr2[j] : 0.0;\n      }\n      \n      double delta = val1 - diff;\n      double temp_sum = current_sum + prev_sum;\n      val1 = current_sum - prev_sum; // Simplified semantic logic\n      \n      if (delta != 0.0) {\n        result[k++] = delta;\n      }\n      count = count + 1;\n      prev_sum = temp_sum;\n    } while (count != size1 + size2);\n    \n    if (val1 != 0.0) {\n      result[k++] = val1;\n    }\n  }\n\n  if (prev_sum != 0.0 || k == 0) {\n    result[k++] = prev_sum;\n  }\n  \n  return k;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nint FUN_0010112e(int param_1,double *param_2,int param_3,double *param_4,long param_5)\\n\\n{\\n  uint uVar1; //Distortion type 4\\n  int iVar2;\\n  uint uVar3; //Distortion type 4\\n  int iVar4;\\n  bool bVar5; //Distortion type 4\\n  double dVar6; //Distortion type 4\\n  double dVar7; //Distortion type 4\\n  double dVar8; //Distortion type 4\\n  double dVar9; //Distortion type 4\\n  double dVar10; //Distortion type 4\\n  double dVar11; //Distortion type 4\\n  double dVar12; //Distortion type 4\\n  \\n  dVar6 = *param_2;\\n  dVar7 = *param_4;\\n  bVar5 = dVar6 < dVar7 == (double)((ulong)dVar6 ^ _DAT_00102000) < dVar7; //Distortion type 2\\n  if (bVar5) {\\n    dVar12 = param_2[1];\\n    dVar11 = dVar7;\\n  }\\n  else {\\n    dVar11 = param_4[1];\\n    dVar12 = dVar6;\\n    dVar6 = dVar7;\\n  }\\n  uVar3 = (uint)bVar5;\\n  uVar1 = (uint)!bVar5;\\n  if (((int)uVar3 < param_1) &&\\n     ((param_3 <= (int)uVar1 ||\\n      (dVar12 < dVar11 == (double)((ulong)dVar12 ^ _DAT_00102000) < dVar11)))) { //Distortion type 2\\n    dVar10 = dVar12 + dVar6;\\n    dVar7 = dVar10 - dVar12;\\n    uVar3 = uVar3 + 1;\\n    dVar12 = param_2[(int)uVar3];\\n  }\\n  else {\\n    dVar10 = dVar11 + dVar6;\\n    dVar7 = dVar10 - dVar11;\\n    uVar1 = uVar1 + 1;\\n    dVar11 = param_4[(int)uVar1];\\n  }\\n  dVar6 = dVar6 - dVar7;\\n  iVar2 = 2;\\n  iVar4 = 0;\\n  dVar7 = dVar10;\\n  if (param_1 + param_3 < 3) {\\n    if (dVar6 == 0.0) {\\n      iVar4 = 0;\\n      goto LAB_00101358; //I3\\n    }\\n    iVar4 = 0;\\nLAB_0010130a:\\n    *(double *)(param_5 + (long)iVar4 * 8) = dVar6; //I1\\n    iVar4 = iVar4 + 1;\\n  }\\n  else {\\n    do {\\n      if (((int)uVar3 < param_1) &&\\n         ((param_3 <= (int)uVar1 ||\\n          (dVar12 < dVar11 == (double)((ulong)dVar12 ^ _DAT_00102000) < dVar11)))) { //I2\\n        dVar8 = dVar6 + dVar12;\\n        dVar9 = dVar8 - dVar12; //I4\\n        uVar3 = uVar3 + 1;\\n        dVar12 = param_2[(int)uVar3]; //I1\\n      }\\n      else {\\n        dVar8 = dVar6 + dVar11;\\n        dVar9 = dVar8 - dVar11; //I4\\n        uVar1 = uVar1 + 1;\\n        dVar11 = param_4[(int)uVar1]; //I1\\n      }\\n      dVar9 = dVar6 - dVar9;\\n      dVar10 = dVar8 + dVar7;\\n      dVar6 = (dVar7 - (dVar10 - (dVar10 - dVar7))) + (dVar8 - (dVar10 - dVar7)); //I4\\n      if (dVar9 != 0.0) {\\n        *(double *)(param_5 + (long)iVar4 * 8) = dVar9; //I1\\n        iVar4 = iVar4 + 1;\\n      }\\n      iVar2 = iVar2 + 1;\\n      dVar7 = dVar10;\\n    } while (iVar2 != param_1 + param_3);\\n    if (dVar6 != 0.0) goto LAB_0010130a; //I3\\n  }\\n  if ((dVar10 == 0.0) && (iVar4 != 0)) {\\n    return iVar4;\\n  }\\nLAB_00101358:\\n  *(double *)(param_5 + (long)iVar4 * 8) = dVar10; //I1\\n  return iVar4 + 1;\\n}\",\n  \"output\": \"Output:\\n\\nint merge_sorted_arrays(int size1, double *arr1, int size2, double *arr2, double *result)\\n{\\n  int i = 0;\\n  int j = 0;\\n  int k = 0;\\n  double val1;\\n  double val2;\\n  double current_sum;\\n  double diff;\\n  double prev_sum;\\n\\n  val1 = arr1[0];\\n  val2 = arr2[0];\\n\\n  if (val1 < val2) {\\n    prev_sum = arr1[1];\\n    val2 = val2;\\n    i = 1;\\n    j = 0;\\n  }\\n  else {\\n    prev_sum = arr2[1];\\n    val1 = val2;\\n    val2 = val1;\\n    i = 0;\\n    j = 1;\\n  }\\n\\n  if ((i < size1) && (j >= size2 || (arr1[i] < arr2[j]))) {\\n    current_sum = arr1[i] + val1;\\n    diff = current_sum - arr1[i];\\n    i = i + 1;\\n    val1 = (i < size1) ? arr1[i] : 0.0;\\n  }\\n  else {\\n    current_sum = arr2[j] + val1;\\n    diff = current_sum - arr2[j];\\n    j = j + 1;\\n    val2 = (j < size2) ? arr2[j] : 0.0;\\n  }\\n\\n  val1 = val1 - diff;\\n  prev_sum = current_sum;\\n\\n  if (size1 + size2 < 3) {\\n    if (val1 != 0.0) {\\n      result[k++] = val1;\\n    }\\n  }\\n  else {\\n    int count = 2;\\n    do {\\n      if ((i < size1) && (j >= size2 || (arr1[i] < arr2[j]))) {\\n        current_sum = val1 + arr1[i];\\n        diff = current_sum - arr1[i];\\n        i = i + 1;\\n        val1 = (i < size1) ? arr1[i] : 0.0;\\n      }\\n      else {\\n        current_sum = val1 + arr2[j];\\n        diff = current_sum - arr2[j];\\n        j = j + 1;\\n        val2 = (j < size2) ? arr2[j] : 0.0;\\n      }\\n      \\n      double delta = val1 - diff;\\n      double temp_sum = current_sum + prev_sum;\\n      val1 = current_sum - prev_sum; // Simplified semantic logic\\n      \\n      if (delta != 0.0) {\\n        result[k++] = delta;\\n      }\\n      count = count + 1;\\n      prev_sum = temp_sum;\\n    } while (count != size1 + size2);\\n    \\n    if (val1 != 0.0) {\\n      result[k++] = val1;\\n    }\\n  }\\n\\n  if (prev_sum != 0.0 || k == 0) {\\n    result[k++] = prev_sum;\\n  }\\n  \\n  return k;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 15095,\n    \"completion_tokens\": 2212,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nint FUN_0010112e(int param_1,double *param_2,int param_3,double *param_4,long param_5)\n\n{\n  uint uVar1;\n  int iVar2;\n  uint uVar3;\n  int iVar4;\n  bool bVar5;\n  double dVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  double dVar10;\n  double dVar11;\n  double dVar12;\n  \n  dVar6 = *param_2;\n  dVar7 = *param_4;\n  bVar5 = dVar6 < dVar7 == (double)((ulong)dVar6 ^ _DAT_00102000) < dVar7;\n  if (bVar5) {\n    dVar12 = param_2[1];\n    dVar11 = dVar7;\n  }\n  else {\n    dVar11 = param_4[1];\n    dVar12 = dVar6;\n    dVar6 = dVar7;\n  }\n  uVar3 = (uint)bVar5;\n  uVar1 = (uint)!bVar5;\n  if (((int)uVar3 < param_1) &&\n     ((param_3 <= (int)uVar1 ||\n      (dVar12 < dVar11 == (double)((ulong)dVar12 ^ _DAT_00102000) < dVar11)))) {\n    dVar10 = dVar12 + dVar6;\n    dVar7 = dVar10 - dVar12;\n    uVar3 = uVar3 + 1;\n    dVar12 = param_2[(int)uVar3];\n  }\n  else {\n    dVar10 = dVar11 + dVar6;\n    dVar7 = dVar10 - dVar11;\n    uVar1 = uVar1 + 1;\n    dVar11 = param_4[(int)uVar1];\n  }\n  dVar6 = dVar6 - dVar7;\n  iVar2 = 2;\n  iVar4 = 0;\n  dVar7 = dVar10;\n  if (param_1 + param_3 < 3) {\n    if (dVar6 == 0.0) {\n      iVar4 = 0;\n      goto LAB_00101358;\n    }\n    iVar4 = 0;\nLAB_0010130a:\n    *(double *)(param_5 + (long)iVar4 * 8) = dVar6;\n    iVar4 = iVar4 + 1;\n  }\n  else {\n    do {\n      if (((int)uVar3 < param_1) &&\n         ((param_3 <= (int)uVar1 ||\n          (dVar12 < dVar11 == (double)((ulong)dVar12 ^ _DAT_00102000) < dVar11)))) {\n        dVar8 = dVar6 + dVar12;\n        dVar9 = dVar8 - dVar12;\n        uVar3 = uVar3 + 1;\n        dVar12 = param_2[(int)uVar3];\n      }\n      else {\n        dVar8 = dVar6 + dVar11;\n        dVar9 = dVar8 - dVar11;\n        uVar1 = uVar1 + 1;\n        dVar11 = param_4[(int)uVar1];\n      }\n      dVar9 = dVar6 - dVar9;\n      dVar10 = dVar8 + dVar7;\n      dVar6 = (dVar7 - (dVar10 - (dVar10 - dVar7))) + (dVar8 - (dVar10 - dVar7));\n      if (dVar9 != 0.0) {\n        *(double *)(param_5 + (long)iVar4 * 8) = dVar9;\n        iVar4 = iVar4 + 1;\n      }\n      iVar2 = iVar2 + 1;\n      dVar7 = dVar10;\n    } while (iVar2 != param_1 + param_3);\n    if (dVar6 != 0.0) goto LAB_0010130a;\n  }\n  if ((dVar10 == 0.0) && (iVar4 != 0)) {\n    return iVar4;\n  }\nLAB_00101358:\n  *(double *)(param_5 + (long)iVar4 * 8) = dVar10;\n  return iVar4 + 1;\n}\n\n",
+  "input_tokens": 15095,
+  "output_tokens": 2212,
+  "latency_s": 58.53,
+  "wall_seconds": 58.53404072900048,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 58.53,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "test_real:ex001105",
+  "job_id": "3516502937486600080c2f707bb194cce5fb43a0d0fd78030c974603be335d56",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795611921,
+ "source_sha256": "6a55b1a83d02bc399812a8dd39279992597303d423367410d53231c7fcd69885",
+ "output_sha256": "cb7443ec28aed955493c782e1e29152a99e09ef9c568d99536fa05aa97fe006b"
+}

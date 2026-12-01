@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "diff_stat_reg1_reg2",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 13.37,
+ "input_tokens": 840,
+ "output_tokens": 732,
+ "worker_job_id": "0d7e768ef307204a0c26a498e4687703d05c92ab24099d70ac0100166974665e",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002042",
+ "input_binary_sha256": "9ec7b2429bb63df6b8f5f90490ed425c8b5a857c4fb90f152b611df30a5673d2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float ssim(int *img1, float *img2, int w, int h, float a, float b, float c, float d, float e)\n{\n int x, y;\n float avg1 = 0, avg2 = 0;\n float ssim = 0;\n float std = 0;\n int cnt = 0;\n\n for (x = 50; x < w - 50; x++)\n {\n  for (y = 50; y < h - 50; y++)\n  {\n   if (img1[x + y * w] == 1)\n   {\n    int xx, yy;\n    int n = 0;\n    float avg1_s = 0, avg2_s = 0;\n    float std_s = 0;\n\n    for (xx = x - 50; xx <= x + 50; xx++)\n    {\n     for (yy = y - 50; yy <= y + 50; yy++)\n     {\n      if (xx >= 0 && xx < w && yy >= 0 && yy < h && img1[xx + yy * w] == 2)\n      {\n       avg1_s += img2[xx + yy * w];\n       avg2_s += img2[x + y * w];\n       n++;\n      }\n     }\n    }\n\n    if (n > 0)\n    {\n     avg1_s /= n;\n     avg2_s /= n;\n\n     for (xx = x - 50; xx <= x + 50; xx++)\n     {\n      for (yy = y - 50; yy <= y + 50; yy++)\n      {\n       if (xx >= 0 && xx < w && yy >= 0 && yy < h && img1[xx + yy * w] == 2)\n       {\n        float tmp = img2[xx + yy * w] - avg1_s;\n        std_s += tmp * tmp;\n       }\n      }\n     }\n\n     std_s = sqrt(std_s / n);\n\n     ssim += (avg1_s * e - avg2_s) * (avg1_s * e - avg2_s);\n     avg1 += avg1_s;\n     avg2 += avg2_s;\n     std += std_s;\n     cnt++;\n    }\n   }\n  }\n }\n\n if (cnt > 0)\n {\n  avg1 /= cnt;\n  avg2 /= cnt;\n  std /= cnt;\n\n  ssim /= cnt;\n  ssim += 2 * avg1 * avg2 * e * e;\n  ssim /= (avg1 * avg1 * e * e + avg2 * avg2 * e * e + 2 * avg1 * avg2 * e * e);\n }\n else\n {\n  ssim = 0;\n }\n\n return ssim;\n}\n",
+  "raw_text": " float ssim(int *img1, float *img2, int w, int h, float a, float b, float c, float d, float e)\n{\n int x, y;\n float avg1 = 0, avg2 = 0;\n float ssim = 0;\n float std = 0;\n int cnt = 0;\n\n for (x = 50; x < w - 50; x++)\n {\n  for (y = 50; y < h - 50; y++)\n  {\n   if (img1[x + y * w] == 1)\n   {\n    int xx, yy;\n    int n = 0;\n    float avg1_s = 0, avg2_s = 0;\n    float std_s = 0;\n\n    for (xx = x - 50; xx <= x + 50; xx++)\n    {\n     for (yy = y - 50; yy <= y + 50; yy++)\n     {\n      if (xx >= 0 && xx < w && yy >= 0 && yy < h && img1[xx + yy * w] == 2)\n      {\n       avg1_s += img2[xx + yy * w];\n       avg2_s += img2[x + y * w];\n       n++;\n      }\n     }\n    }\n\n    if (n > 0)\n    {\n     avg1_s /= n;\n     avg2_s /= n;\n\n     for (xx = x - 50; xx <= x + 50; xx++)\n     {\n      for (yy = y - 50; yy <= y + 50; yy++)\n      {\n       if (xx >= 0 && xx < w && yy >= 0 && yy < h && img1[xx + yy * w] == 2)\n       {\n        float tmp = img2[xx + yy * w] - avg1_s;\n        std_s += tmp * tmp;\n       }\n      }\n     }\n\n     std_s = sqrt(std_s / n);\n\n     ssim += (avg1_s * e - avg2_s) * (avg1_s * e - avg2_s);\n     avg1 += avg1_s;\n     avg2 += avg2_s;\n     std += std_s;\n     cnt++;\n    }\n   }\n  }\n }\n\n if (cnt > 0)\n {\n  avg1 /= cnt;\n  avg2 /= cnt;\n  std /= cnt;\n\n  ssim /= cnt;\n  ssim += 2 * avg1 * avg2 * e * e;\n  ssim /= (avg1 * avg1 * e * e + avg2 * avg2 * e * e + 2 * avg1 * avg2 * e * e);\n }\n else\n {\n  ssim = 0;\n }\n\n return ssim;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nfloat FUN_00101160(float param_1,float param_2,float param_3,float param_4,float param_5,\n                  long param_6,long param_7,int param_8,int param_9)\n\n{\n  int iVar1;\n  int iVar2;\n  long lVar3;\n  int iVar4;\n  long lVar5;\n  int iVar6;\n  long lVar7;\n  float fVar8;\n  float fVar9;\n  float fVar10;\n  \n  if (param_8 < 0x65) {\n    return DAT_00102000;\n  }\n  fVar10 = 0.0;\n  fVar8 = 0.0;\n  iVar4 = 0x32;\n  lVar5 = (long)(param_8 * 0x32) * 4 + 200;\n  do {\n    if (((100 < param_9) &&\n        (iVar2 = (int)((double)((float)iVar4 * param_1 + param_2) + DAT_00102008) + iVar4,\n        -1 < iVar2)) && (iVar2 < param_8)) {\n      iVar6 = (int)((double)((float)iVar4 * param_3 + param_4) + DAT_00102008);\n      iVar1 = iVar6 + 0x32;\n      iVar6 = iVar6 + param_9 + -0x32;\n      iVar2 = param_8 * iVar1 + iVar2;\n      lVar3 = lVar5;\n      do {\n        while (((*(int *)(param_6 + lVar3) == 1 && (-1 < iVar1)) &&\n               ((iVar1 < param_9 && (lVar7 = (long)iVar2, *(int *)(param_6 + lVar7 * 4) == 2))))) {\n          iVar1 = iVar1 + 1;\n          iVar2 = iVar2 + param_8;\n          fVar10 = fVar10 + _DAT_00102004;\n          fVar9 = *(float *)(param_7 + lVar7 * 4) * param_5 - *(float *)(param_7 + lVar3);\n          lVar3 = lVar3 + (long)param_8 * 4;\n          fVar8 = fVar8 + fVar9 * fVar9;\n          if (iVar6 == iVar1) goto LAB_00101278;\n        }\n        iVar1 = iVar1 + 1;\n        iVar2 = iVar2 + param_8;\n        lVar3 = lVar3 + (long)param_8 * 4;\n      } while (iVar6 != iVar1);\n    }\nLAB_00101278:\n    iVar4 = iVar4 + 1;\n    lVar5 = lVar5 + 4;\n    if (param_8 + -0x32 == iVar4) {\n      if (0.0 < fVar10) {\n        return fVar8 / fVar10;\n      }\n      return DAT_00102000;\n    }\n  } while( true );\n}\n# What is the source code?\n",
+  "input_tokens": 840,
+  "output_tokens": 732,
+  "latency_s": 13.37,
+  "wall_seconds": 13.366114926990122,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex002042",
+  "job_id": "0d7e768ef307204a0c26a498e4687703d05c92ab24099d70ac0100166974665e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795555343,
+ "source_sha256": "2301b87f9bd1670b524691ab8c3109311c033ba0e3eba31118ade41a9041a73d",
+ "output_sha256": "87fdbf89951c74f1b83e0ff30d8a790643d6d6e0b0355c7ff673d805dee08f3a"
+}

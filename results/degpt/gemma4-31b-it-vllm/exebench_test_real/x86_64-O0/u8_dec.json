@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "u8_dec",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 13.09,
+ "input_tokens": 1103,
+ "output_tokens": 588,
+ "worker_job_id": "8327afba90fc2ffe3adf99d47ac519090447604e8e01aff6f717e4c66155cc93",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000853",
+ "input_binary_sha256": "4f7e63c7b48103b8f3d4e2166f8548efcb31962f25d70b84b9c4dfb6b5e1097e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint find_utf8_start(long buffer, uint *index)\n{\n  uint byte_mask;\n\n  do {\n    // Decrement the current index/length pointer\n    *index = *index - 1;\n    \n    // Access character at current offset and mask the top two bits\n    byte_mask = (int)*(char *)(buffer + (int)*index) & 0xc0;\n    \n    // Continue looping if the byte is a UTF-8 continuation byte (10xxxxxx)\n  } while (byte_mask == 0x80 && *index > 0);\n\n  // If the loop stopped on a continuation byte, return the final index\n  if (byte_mask == 0x80) {\n    byte_mask = *index;\n  }\n\n  return byte_mask;\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nuint FUN_0010116e(long param_1,uint *param_2)\\n\\n{\\n  uint uVar1;\\n  \\n  *param_2 = *param_2 - 1;\\n  uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n  if (uVar1 == 0x80) {\\n    *param_2 = *param_2 - 1;\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n    if (uVar1 == 0x80) {\\n      *param_2 = *param_2 - 1;\\n      uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n      if (uVar1 == 0x80) {\\n        *param_2 = *param_2 - 1;\\n        uVar1 = *param_2;\\n      }\\n    }\\n  }\\n  return uVar1;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nuint FUN_0010116e(long param_1,uint *param_2)\\n\\n{\\n  uint uVar1;\\n  \\n  *param_2 = *param_2 - 1;\\n  uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n  if (uVar1 == 0x80) {\\n    *param_2 = *param_2 - 1;\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n    if (uVar1 == 0x80) {\\n      *param_2 = *param_2 - 1;\\n      uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n      if (uVar1 == 0x80) {\\n        *param_2 = *param_2 - 1;\\n        uVar1 = *param_2;\\n      }\\n    }\\n  }\\n  return uVar1;\\n}\\n\\n\",\n      \"advisor\": \"uint FUN_0010116e(long param_1, uint *param_2)\\n{\\n  uint uVar1;\\n\\n  do {\\n    *param_2 = *param_2 - 1;\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n  } while (uVar1 == 0x80 && *param_2 > 0);\\n\\n  if (uVar1 == 0x80) {\\n    uVar1 = *param_2;\\n  }\\n\\n  return uVar1;\\n}\",\n      \"advisor_response\": \"uint FUN_0010116e(long param_1, uint *param_2)\\n{\\n  uint uVar1;\\n\\n  do {\\n    *param_2 = *param_2 - 1;\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n  } while (uVar1 == 0x80 && *param_2 > 0);\\n\\n  if (uVar1 == 0x80) {\\n    uVar1 = *param_2;\\n  }\\n\\n  return uVar1;\\n}\",\n      \"operator\": \"uint FUN_0010116e(long param_1, uint *param_2)\\n{\\n  uint uVar1;\\n\\n  do {\\n    *param_2 = *param_2 - 1;\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n  } while (uVar1 == 0x80 && *param_2 > 0);\\n\\n  if (uVar1 == 0x80) {\\n    uVar1 = *param_2;\\n  }\\n\\n  return uVar1;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"uint FUN_0010116e(long param_1, uint *param_2)\\n{\\n  uint uVar1;\\n\\n  do {\\n    *param_2 = *param_2 - 1;\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n  } while (uVar1 == 0x80 && *param_2 > 0);\\n\\n  if (uVar1 == 0x80) {\\n    uVar1 = *param_2;\\n  }\\n\\n  return uVar1;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"uint FUN_0010116e(long param_1, uint *param_2)\\n{\\n  uint uVar1;\\n\\n  do {\\n    *param_2 = *param_2 - 1;\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n  } while (uVar1 == 0x80 && *param_2 > 0);\\n\\n  if (uVar1 == 0x80) {\\n    uVar1 = *param_2;\\n  }\\n\\n  return uVar1;\\n}\",\n      \"advisor\": \"\\nuint FUN_0010116e(long param_1, uint *param_2)\\n{\\n  uint uVar1;\\n\\n  do {\\n    // Decrement the current index/length pointer\\n    *param_2 = *param_2 - 1;\\n    \\n    // Access character at current offset and mask the top two bits\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n    \\n    // Continue looping if the byte is a UTF-8 continuation byte (10xxxxxx)\\n  } while (uVar1 == 0x80 && *param_2 > 0);\\n\\n  // If the loop stopped on a continuation byte, return the final index\\n  if (uVar1 == 0x80) {\\n    uVar1 = *param_2;\\n  }\\n\\n  return uVar1;\\n}\\n\",\n      \"advisor_response\": \"\\nuint FUN_0010116e(long param_1, uint *param_2)\\n{\\n  uint uVar1;\\n\\n  do {\\n    // Decrement the current index/length pointer\\n    *param_2 = *param_2 - 1;\\n    \\n    // Access character at current offset and mask the top two bits\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n    \\n    // Continue looping if the byte is a UTF-8 continuation byte (10xxxxxx)\\n  } while (uVar1 == 0x80 && *param_2 > 0);\\n\\n  // If the loop stopped on a continuation byte, return the final index\\n  if (uVar1 == 0x80) {\\n    uVar1 = *param_2;\\n  }\\n\\n  return uVar1;\\n}\\n\",\n      \"operator\": \"\\nuint FUN_0010116e(long param_1, uint *param_2)\\n{\\n  uint uVar1;\\n\\n  do {\\n    // Decrement the current index/length pointer\\n    *param_2 = *param_2 - 1;\\n    \\n    // Access character at current offset and mask the top two bits\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n    \\n    // Continue looping if the byte is a UTF-8 continuation byte (10xxxxxx)\\n  } while (uVar1 == 0x80 && *param_2 > 0);\\n\\n  // If the loop stopped on a continuation byte, return the final index\\n  if (uVar1 == 0x80) {\\n    uVar1 = *param_2;\\n  }\\n\\n  return uVar1;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nuint FUN_0010116e(long param_1, uint *param_2)\\n{\\n  uint uVar1;\\n\\n  do {\\n    // Decrement the current index/length pointer\\n    *param_2 = *param_2 - 1;\\n    \\n    // Access character at current offset and mask the top two bits\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n    \\n    // Continue looping if the byte is a UTF-8 continuation byte (10xxxxxx)\\n  } while (uVar1 == 0x80 && *param_2 > 0);\\n\\n  // If the loop stopped on a continuation byte, return the final index\\n  if (uVar1 == 0x80) {\\n    uVar1 = *param_2;\\n  }\\n\\n  return uVar1;\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nuint FUN_0010116e(long param_1, uint *param_2)\\n{\\n  uint uVar1;\\n\\n  do {\\n    // Decrement the current index/length pointer\\n    *param_2 = *param_2 - 1;\\n    \\n    // Access character at current offset and mask the top two bits\\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\\n    \\n    // Continue looping if the byte is a UTF-8 continuation byte (10xxxxxx)\\n  } while (uVar1 == 0x80 && *param_2 > 0);\\n\\n  // If the loop stopped on a continuation byte, return the final index\\n  if (uVar1 == 0x80) {\\n    uVar1 = *param_2;\\n  }\\n\\n  return uVar1;\\n}\\n\",\n      \"advisor\": \"\\nuint find_utf8_start(long buffer, uint *index)\\n{\\n  uint byte_mask;\\n\\n  do {\\n    // Decrement the current index/length pointer\\n    *index = *index - 1;\\n    \\n    // Access character at current offset and mask the top two bits\\n    byte_mask = (int)*(char *)(buffer + (int)*index) & 0xc0;\\n    \\n    // Continue looping if the byte is a UTF-8 continuation byte (10xxxxxx)\\n  } while (byte_mask == 0x80 && *index > 0);\\n\\n  // If the loop stopped on a continuation byte, return the final index\\n  if (byte_mask == 0x80) {\\n    byte_mask = *index;\\n  }\\n\\n  return byte_mask;\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_0010116e\\\": \\\"find_utf8_start\\\", \\\"param_1\\\": \\\"buffer\\\", \\\"param_2\\\": \\\"index\\\", \\\"uVar1\\\": \\\"byte_mask\\\"}\",\n      \"operator\": \"\\nuint find_utf8_start(long buffer, uint *index)\\n{\\n  uint byte_mask;\\n\\n  do {\\n    // Decrement the current index/length pointer\\n    *index = *index - 1;\\n    \\n    // Access character at current offset and mask the top two bits\\n    byte_mask = (int)*(char *)(buffer + (int)*index) & 0xc0;\\n    \\n    // Continue looping if the byte is a UTF-8 continuation byte (10xxxxxx)\\n  } while (byte_mask == 0x80 && *index > 0);\\n\\n  // If the loop stopped on a continuation byte, return the final index\\n  if (byte_mask == 0x80) {\\n    byte_mask = *index;\\n  }\\n\\n  return byte_mask;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nuint find_utf8_start(long buffer, uint *index)\\n{\\n  uint byte_mask;\\n\\n  do {\\n    // Decrement the current index/length pointer\\n    *index = *index - 1;\\n    \\n    // Access character at current offset and mask the top two bits\\n    byte_mask = (int)*(char *)(buffer + (int)*index) & 0xc0;\\n    \\n    // Continue looping if the byte is a UTF-8 continuation byte (10xxxxxx)\\n  } while (byte_mask == 0x80 && *index > 0);\\n\\n  // If the loop stopped on a continuation byte, return the final index\\n  if (byte_mask == 0x80) {\\n    byte_mask = *index;\\n  }\\n\\n  return byte_mask;\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nuint find_utf8_start(long buffer, uint *index)\\n{\\n  uint byte_mask;\\n\\n  do {\\n    // Decrement the current index/length pointer\\n    *index = *index - 1;\\n    \\n    // Access character at current offset and mask the top two bits\\n    byte_mask = (int)*(char *)(buffer + (int)*index) & 0xc0;\\n    \\n    // Continue looping if the byte is a UTF-8 continuation byte (10xxxxxx)\\n  } while (byte_mask == 0x80 && *index > 0);\\n\\n  // If the loop stopped on a continuation byte, return the final index\\n  if (byte_mask == 0x80) {\\n    byte_mask = *index;\\n  }\\n\\n  return byte_mask;\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nuint FUN_0010116e(long param_1,uint *param_2)\n\n{\n  uint uVar1;\n  \n  *param_2 = *param_2 - 1;\n  uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\n  if (uVar1 == 0x80) {\n    *param_2 = *param_2 - 1;\n    uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\n    if (uVar1 == 0x80) {\n      *param_2 = *param_2 - 1;\n      uVar1 = (int)*(char *)(param_1 + (int)*param_2) & 0xc0;\n      if (uVar1 == 0x80) {\n        *param_2 = *param_2 - 1;\n        uVar1 = *param_2;\n      }\n    }\n  }\n  return uVar1;\n}\n\n",
+  "input_tokens": 1103,
+  "output_tokens": 588,
+  "latency_s": 13.09,
+  "wall_seconds": 13.091678788001445,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 13.09,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex000853",
+  "job_id": "8327afba90fc2ffe3adf99d47ac519090447604e8e01aff6f717e4c66155cc93",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795616307,
+ "source_sha256": "612fe4a99a52e469f34aee410d46516993f99777efc9021ac4cea66f6e8d7da6",
+ "output_sha256": "ad7c4e946e6225e9b4fb84a7cb214c674f6bfccaedf35ee53e6baed67cd85f78"
+}

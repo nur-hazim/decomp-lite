@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "myran2",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 41.53,
+ "input_tokens": 6045,
+ "output_tokens": 1715,
+ "worker_job_id": "16cecca57aa375f9afdac46f97e4e328c4968ac894e68206c77c2d5cb8d55322",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000352",
+ "input_binary_sha256": "a5511001f1fb24a070d98d36ff9dda5316c9b8569f30b8c7ede857f2a3bbf138",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void update_state(long *state_val)\n{\n  long current_val;\n  int index;\n  long temp_val;\n  long prev_val;\n  \n  current_val = *state_val;\n  if (current_val < 1) {\n    temp_val = current_val;\n    if (current_val == 0) {\n      current_val = 1;\n      temp_val = g_state_base;\n    }\n    \n    for (int i = 0x27; i >= 0; i--) {\n      while (i >= 0x20) {\n        current_val = (current_val / 0xd1a4) * -0x7fffffab + current_val * 0x9c4e;\n        if (current_val < 0) {\n          current_val = current_val + 0x7fffffab;\n        }\n        i--;\n      }\n      g_state_table[i] = current_val; //fixed\n      g_state_last_entry = g_state_table[0]; //fixed\n      g_state_base = temp_val;\n    }\n  }\n\n  current_val = current_val * 0x9c4e +\n          ((SUB168(SEXT816(-0x63b1c558e51dab79) * SEXT816(current_val), 8) + current_val >> 0xf) -\n          (current_val >> 0x3f)) * -0x7fffffab;\n  if (current_val < 0) {\n    current_val = current_val + 0x7fffffab;\n  }\n  *state_val = current_val;\n\n  temp_val = (g_state_base / 0xce26) * -0x7fffff07 + g_state_base * 0x9ef4;\n  if (temp_val < 0) {\n    temp_val = temp_val + 0x7fffff07;\n  }\n\n  index = (int)(SUB168(SEXT816(-0x7fffffbfffffdfff) * SEXT816(g_state_last_entry), 8) + g_state_last_entry >> 0x19) - (int)(g_state_last_entry >> 0x3f);\n  \n  prev_val = g_state_table[index]; //fixed\n  g_state_base = temp_val;\n  g_state_table[index] = current_val; //fixed\n  g_state_last_entry = prev_val - temp_val;\n  \n  if (g_state_last_entry < 1) {\n    g_state_last_entry = g_state_last_entry + 0x7fffffaa; //fixed\n  }\n  return;\n}\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nvoid FUN_00101160(long *param_1)\\n\\n{\\n  long lVar1;\\n  int iVar2;\\n  long lVar3;\\n  long lVar4; //I4\\n  bool bVar5; //I4\\n  \\n  lVar1 = *param_1;\\n  if (lVar1 < 1) {\\n    lVar3 = lVar1;\\n    if (lVar1 == 0) {\\n      lVar1 = 1;\\n      lVar3 = DAT_00104008;\\n    }\\n    lVar4 = 0x27;\\n    do {\\n      while( true ) {\\n        lVar1 = (lVar1 / 0xd1a4) * -0x7fffffab + lVar1 * 0x9c4e;\\n        if (lVar1 < 0) {\\n          lVar1 = lVar1 + 0x7fffffab;\\n        }\\n        if ((int)lVar4 < 0x20) break;\\n        lVar4 = lVar4 + -1;\\n      }\\n      (&DAT_00104040)[lVar4] = lVar1; //I1\\n      bVar5 = lVar4 != 0;\\n      lVar4 = lVar4 + -1;\\n      DAT_00104028 = DAT_00104040;\\n      DAT_00104008 = lVar3;\\n    } while (bVar5);\\n  }\\n  lVar1 = lVar1 * 0x9c4e +\\n          ((SUB168(SEXT816(-0x63b1c558e51dab79) * SEXT816(lVar1),8) + lVar1 >> 0xf) -\\n          (lVar1 >> 0x3f)) * -0x7fffffab;\\n  if (lVar1 < 0) {\\n    lVar1 = lVar1 + 0x7fffffab;\\n  }\\n  *param_1 = lVar1;\\n  lVar3 = (DAT_00104008 / 0xce26) * -0x7fffff07 + DAT_00104008 * 0x9ef4;\\n  if (lVar3 < 0) {\\n    lVar3 = lVar3 + 0x7fffff07;\\n  }\\n  iVar2 = (int)(SUB168(SEXT816(-0x7fffffbfffffdfff) * SEXT816(DAT_00104028),8) + DAT_00104028 >>\\n               0x19) - (int)(DAT_00104028 >> 0x3f);\\n  lVar4 = (&DAT_00104040)[iVar2]; //I1\\n}\\n  DAT_00104008 = lVar3;\\n  (&DAT_00104040)[iVar2] = lVar1; //I1\\n  DAT_00104028 = lVar4 - lVar3;\\n  if (DAT_00104028 < 1) {\\n    DAT_00104028 = DAT_00104028 + 0x7fffffaa; //I2\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\nvoid update_state(long *state_val)\\n{\\n  long current_val;\\n  int index;\\n  long temp_val;\\n  long prev_val;\\n  \\n  current_val = *state_val;\\n  if (current_val < 1) {\\n    temp_val = current_val;\\n    if (current_val == 0) {\\n      current_val = 1;\\n      temp_val = g_state_base;\\n    }\\n    \\n    for (int i = 0x27; i >= 0; i--) {\\n      while (i >= 0x20) {\\n        current_val = (current_val / 0xd1a4) * -0x7fffffab + current_val * 0x9c4e;\\n        if (current_val < 0) {\\n          current_val = current_val + 0x7fffffab;\\n        }\\n        i--;\\n      }\\n      g_state_table[i] = current_val; //fixed\\n      g_state_last_entry = g_state_table[0]; //fixed\\n      g_state_base = temp_val;\\n    }\\n  }\\n\\n  current_val = current_val * 0x9c4e +\\n          ((SUB168(SEXT816(-0x63b1c558e51dab79) * SEXT816(current_val), 8) + current_val >> 0xf) -\\n          (current_val >> 0x3f)) * -0x7fffffab;\\n  if (current_val < 0) {\\n    current_val = current_val + 0x7fffffab;\\n  }\\n  *state_val = current_val;\\n\\n  temp_val = (g_state_base / 0xce26) * -0x7fffff07 + g_state_base * 0x9ef4;\\n  if (temp_val < 0) {\\n    temp_val = temp_val + 0x7fffff07;\\n  }\\n\\n  index = (int)(SUB168(SEXT816(-0x7fffffbfffffdfff) * SEXT816(g_state_last_entry), 8) + g_state_last_entry >> 0x19) - (int)(g_state_last_entry >> 0x3f);\\n  \\n  prev_val = g_state_table[index]; //fixed\\n  g_state_base = temp_val;\\n  g_state_table[index] = current_val; //fixed\\n  g_state_last_entry = prev_val - temp_val;\\n  \\n  if (g_state_last_entry < 1) {\\n    g_state_last_entry = g_state_last_entry + 0x7fffffaa; //fixed\\n  }\\n  return;\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 6045,\n    \"completion_tokens\": 1715,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_00101160(long *param_1)\n\n{\n  long lVar1;\n  int iVar2;\n  long lVar3;\n  long lVar4;\n  bool bVar5;\n  \n  lVar1 = *param_1;\n  if (lVar1 < 1) {\n    lVar3 = lVar1;\n    if (lVar1 == 0) {\n      lVar1 = 1;\n      lVar3 = DAT_00104008;\n    }\n    lVar4 = 0x27;\n    do {\n      while( true ) {\n        lVar1 = (lVar1 / 0xd1a4) * -0x7fffffab + lVar1 * 0x9c4e;\n        if (lVar1 < 0) {\n          lVar1 = lVar1 + 0x7fffffab;\n        }\n        if ((int)lVar4 < 0x20) break;\n        lVar4 = lVar4 + -1;\n      }\n      (&DAT_00104040)[lVar4] = lVar1;\n      bVar5 = lVar4 != 0;\n      lVar4 = lVar4 + -1;\n      DAT_00104028 = DAT_00104040;\n      DAT_00104008 = lVar3;\n    } while (bVar5);\n  }\n  lVar1 = lVar1 * 0x9c4e +\n          ((SUB168(SEXT816(-0x63b1c558e51dab79) * SEXT816(lVar1),8) + lVar1 >> 0xf) -\n          (lVar1 >> 0x3f)) * -0x7fffffab;\n  if (lVar1 < 0) {\n    lVar1 = lVar1 + 0x7fffffab;\n  }\n  *param_1 = lVar1;\n  lVar3 = (DAT_00104008 / 0xce26) * -0x7fffff07 + DAT_00104008 * 0x9ef4;\n  if (lVar3 < 0) {\n    lVar3 = lVar3 + 0x7fffff07;\n  }\n  iVar2 = (int)(SUB168(SEXT816(-0x7fffffbfffffdfff) * SEXT816(DAT_00104028),8) + DAT_00104028 >>\n               0x19) - (int)(DAT_00104028 >> 0x3f);\n  lVar4 = (&DAT_00104040)[iVar2];\n  DAT_00104008 = lVar3;\n  (&DAT_00104040)[iVar2] = lVar1;\n  DAT_00104028 = lVar4 - lVar3;\n  if (DAT_00104028 < 1) {\n    DAT_00104028 = DAT_00104028 + 0x7fffffaa;\n  }\n  return;\n}\n\n",
+  "input_tokens": 6045,
+  "output_tokens": 1715,
+  "latency_s": 41.53,
+  "wall_seconds": 41.529543702999945,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 41.53,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000352",
+  "job_id": "16cecca57aa375f9afdac46f97e4e328c4968ac894e68206c77c2d5cb8d55322",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795613055,
+ "source_sha256": "4afa8f39886e00307fca2c6da1014dc32302e6883de990218bd58e0a66a51258",
+ "output_sha256": "bc5eb696560a0fd287f30a18f9bc855f1b5831dd9c508307fa1768804f5ea2ce"
+}

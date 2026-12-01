@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "iKinv",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.17,
+ "input_tokens": 2201,
+ "output_tokens": 822,
+ "worker_job_id": "f36b614ce7939702470d44ebf49a99347450e2b54138f1eb81f30600fff314c2",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001687",
+ "input_binary_sha256": "786bdedc397a74a99b431fcfb4226180f19f1155e6747d8dbef8a3d2f23a3b51",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_coordinates(int value, int limit, int *out_x, int *out_y, int *out_z)\n{\n  int current_limit = limit;\n  int diff;\n\n  while (true) {\n    int next_limit = current_limit - 1;\n    diff = limit - next_limit;\n    if (value < diff * diff) break;\n    value = value - diff * diff;\n    current_limit = next_limit;\n  }\n\n  int final_diff = diff - 1;\n  *out_x = current_limit - 1;\n\n  if (value < final_diff * final_diff) {\n    *out_y = current_limit + value / final_diff;\n    *out_z = *out_x + 1 + value % (limit - *out_x - 1);\n    return; //fixed\n  }\n\n  value = value - final_diff * final_diff;\n  if (value < final_diff) {\n    *out_z = *out_x;\n    current_limit = current_limit + value;\n  }\n  else {\n    if (final_diff <= value - final_diff) {\n      *out_z = *out_x;\n      *out_y = *out_x;\n      return; //fixed\n    }\n    *out_z = current_limit + (value - final_diff);\n    current_limit = *out_x;\n  }\n  *out_y = current_limit;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(int param_1,int param_2,int *param_3,int *param_4,int *param_5)\\n\\n{\\n  int iVar1; // I4 Redundant code\\n  int iVar2; // I4 Redundant code\\n  int iVar3; // I4 Redundant code\\n  \\n  iVar2 = param_2;\\n  while( true ) { // I3 Obfuscated control flow reconstruction\\n    iVar1 = iVar2 + -1;\\n    iVar3 = param_2 - iVar1;\\n    if (param_1 < iVar3 * iVar3) break;\\n    param_1 = param_1 - iVar3 * iVar3;\\n    iVar2 = iVar1;\\n  }\\n  iVar3 = iVar3 + -1;\\n  *param_3 = iVar1;\\n  if (param_1 < iVar3 * iVar3) {\\n    *param_4 = iVar2 + param_1 / iVar3;\\n    *param_5 = *param_3 + 1 + param_1 % ((param_2 - *param_3) + -1);\\n    return; // I5 Return exceptions\\n  }\\n  param_1 = param_1 - iVar3 * iVar3;\\n  if (param_1 < iVar3) {\\n    *param_5 = iVar1;\\n    iVar2 = iVar2 + param_1;\\n  }\\n  else {\\n    if (iVar3 <= param_1 - iVar3) {\\n      *param_5 = iVar1;\\n      *param_4 = iVar1;\\n      return; // I5 Return exceptions\\n    }\\n    *param_5 = iVar2 + (param_1 - iVar3);\\n    iVar2 = *param_3;\\n  }\\n  *param_4 = iVar2;\\n  return; // I5 Return exceptions\\n}\",\n  \"output\": \"Output:\\nvoid calculate_coordinates(int value, int limit, int *out_x, int *out_y, int *out_z)\\n{\\n  int current_limit = limit;\\n  int diff;\\n\\n  while (true) {\\n    int next_limit = current_limit - 1;\\n    diff = limit - next_limit;\\n    if (value < diff * diff) break;\\n    value = value - diff * diff;\\n    current_limit = next_limit;\\n  }\\n\\n  int final_diff = diff - 1;\\n  *out_x = current_limit - 1;\\n\\n  if (value < final_diff * final_diff) {\\n    *out_y = current_limit + value / final_diff;\\n    *out_z = *out_x + 1 + value % (limit - *out_x - 1);\\n    return; //fixed\\n  }\\n\\n  value = value - final_diff * final_diff;\\n  if (value < final_diff) {\\n    *out_z = *out_x;\\n    current_limit = current_limit + value;\\n  }\\n  else {\\n    if (final_diff <= value - final_diff) {\\n      *out_z = *out_x;\\n      *out_y = *out_x;\\n      return; //fixed\\n    }\\n    *out_z = current_limit + (value - final_diff);\\n    current_limit = *out_x;\\n  }\\n  *out_y = current_limit;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2201,\n    \"completion_tokens\": 822,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(int param_1,int param_2,int *param_3,int *param_4,int *param_5)\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  \n  iVar2 = param_2;\n  while( true ) {\n    iVar1 = iVar2 + -1;\n    iVar3 = param_2 - iVar1;\n    if (param_1 < iVar3 * iVar3) break;\n    param_1 = param_1 - iVar3 * iVar3;\n    iVar2 = iVar1;\n  }\n  iVar3 = iVar3 + -1;\n  *param_3 = iVar1;\n  if (param_1 < iVar3 * iVar3) {\n    *param_4 = iVar2 + param_1 / iVar3;\n    *param_5 = *param_3 + 1 + param_1 % ((param_2 - *param_3) + -1);\n    return;\n  }\n  param_1 = param_1 - iVar3 * iVar3;\n  if (param_1 < iVar3) {\n    *param_5 = iVar1;\n    iVar2 = iVar2 + param_1;\n  }\n  else {\n    if (iVar3 <= param_1 - iVar3) {\n      *param_5 = iVar1;\n      *param_4 = iVar1;\n      return;\n    }\n    *param_5 = iVar2 + (param_1 - iVar3);\n    iVar2 = *param_3;\n  }\n  *param_4 = iVar2;\n  return;\n}\n\n",
+  "input_tokens": 2201,
+  "output_tokens": 822,
+  "latency_s": 21.17,
+  "wall_seconds": 21.175188808999337,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.17,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001687",
+  "job_id": "f36b614ce7939702470d44ebf49a99347450e2b54138f1eb81f30600fff314c2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795609960,
+ "source_sha256": "e49dea75c77b20cf01cbc94003925715871b1459f9712a878ebf33d043e9e215",
+ "output_sha256": "4c5d9af3d6da40863bdc764a411353351ae65bf7b8e5376745a449ecea5868b3"
+}

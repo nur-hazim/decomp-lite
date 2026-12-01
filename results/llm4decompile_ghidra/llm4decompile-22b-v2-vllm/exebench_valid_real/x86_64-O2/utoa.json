@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utoa",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 16.65,
+ "input_tokens": 1101,
+ "output_tokens": 864,
+ "worker_job_id": "1fbc93a3e03a5eca50cfb531ee96b72ee2154d138a5bc4c98412e7af7ae4ab9c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000562",
+ "input_binary_sha256": "5df93ddf4447df93e4dd9d758295ad72c129be4b13dcf9253e2a56e08139f1f7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\nsnprintf(char *str, unsigned int len, const char *fmt, ...)\n{\n    int i;\n    char *s;\n    const char *hex = \"0123456789abcdef\";\n    const char *HEX = \"0123456789ABCDEF\";\n    char buf[16];\n    va_list ap;\n    va_start(ap, fmt);\n    for (s = str; *fmt; fmt++) {\n        if (*fmt != '%') {\n            *s++ = *fmt;\n            continue;\n        }\n        fmt++;\n        if (*fmt == 's') {\n            const char *s2 = va_arg(ap, const char *);\n            while (*s2)\n                *s++ = *s2++;\n            continue;\n        }\n        if (*fmt == 'x') {\n            i = va_arg(ap, int);\n            goto hex_common;\n        }\n        if (*fmt == 'X') {\n            i = va_arg(ap, int);\n            goto HEX_common;\n        }\n        if (*fmt == 'u') {\n            i = va_arg(ap, unsigned int);\n            goto decimal_common;\n        }\n        if (*fmt == 'i') {\n            i = va_arg(ap, int);\n            if (i < 0) {\n                *s++ = '-';\n                i = -i;\n            }\n            goto decimal_common;\n        }\n        if (*fmt == 'd') {\n            i = va_arg(ap, int);\n            if (i < 0) {\n                *s++ = '-';\n                i = -i;\n            }\n            goto decimal_common;\n        }\n        if (*fmt == 'o') {\n            i = va_arg(ap, int);\n            goto octal_common;\n        }\n        *s++ = *fmt;\n        continue;\n    hex_common:\n        for (i = 8; i; i -= 4) {\n            buf[i-1] = hex[i & 0xf];\n            if (i > 1)\n                continue;\n            while (i < 8) {\n                *s++ = buf[i];\n                i++;\n            }\n        }\n        continue;\n    HEX_common:\n        for (i = 8; i; i -= 4) {\n            buf[i-1] = HEX[i & 0xf];\n            if (i > 1)\n                continue;\n            while (i < 8) {\n                *s++ = buf[i];\n                i++;\n            }\n        }\n        continue;\n    decimal_common:\n        for (i = 10; i; i--) {\n            buf[i-1] = '0' + (i % 10);\n            if (i > 1)\n                continue;\n            while (i < 10) {\n                *s++ = buf[i];\n                i++;\n            }\n        }\n        continue;\n    octal_common:\n        for (i = 8; i; i -= 3) {\n            buf[i-1] = '0' + (i & 0x7);\n            if (i > 1)\n                continue;\n            while (i < 8) {\n                *s++ = buf[i];\n                i++;\n            }\n        }\n        continue;\n    }\n    *s = 0;\n    va_end(ap);\n    return s - str;\n}\n",
+  "raw_text": " int\nsnprintf(char *str, unsigned int len, const char *fmt, ...)\n{\n    int i;\n    char *s;\n    const char *hex = \"0123456789abcdef\";\n    const char *HEX = \"0123456789ABCDEF\";\n    char buf[16];\n    va_list ap;\n    va_start(ap, fmt);\n    for (s = str; *fmt; fmt++) {\n        if (*fmt != '%') {\n            *s++ = *fmt;\n            continue;\n        }\n        fmt++;\n        if (*fmt == 's') {\n            const char *s2 = va_arg(ap, const char *);\n            while (*s2)\n                *s++ = *s2++;\n            continue;\n        }\n        if (*fmt == 'x') {\n            i = va_arg(ap, int);\n            goto hex_common;\n        }\n        if (*fmt == 'X') {\n            i = va_arg(ap, int);\n            goto HEX_common;\n        }\n        if (*fmt == 'u') {\n            i = va_arg(ap, unsigned int);\n            goto decimal_common;\n        }\n        if (*fmt == 'i') {\n            i = va_arg(ap, int);\n            if (i < 0) {\n                *s++ = '-';\n                i = -i;\n            }\n            goto decimal_common;\n        }\n        if (*fmt == 'd') {\n            i = va_arg(ap, int);\n            if (i < 0) {\n                *s++ = '-';\n                i = -i;\n            }\n            goto decimal_common;\n        }\n        if (*fmt == 'o') {\n            i = va_arg(ap, int);\n            goto octal_common;\n        }\n        *s++ = *fmt;\n        continue;\n    hex_common:\n        for (i = 8; i; i -= 4) {\n            buf[i-1] = hex[i & 0xf];\n            if (i > 1)\n                continue;\n            while (i < 8) {\n                *s++ = buf[i];\n                i++;\n            }\n        }\n        continue;\n    HEX_common:\n        for (i = 8; i; i -= 4) {\n            buf[i-1] = HEX[i & 0xf];\n            if (i > 1)\n                continue;\n            while (i < 8) {\n                *s++ = buf[i];\n                i++;\n            }\n        }\n        continue;\n    decimal_common:\n        for (i = 10; i; i--) {\n            buf[i-1] = '0' + (i % 10);\n            if (i > 1)\n                continue;\n            while (i < 10) {\n                *s++ = buf[i];\n                i++;\n            }\n        }\n        continue;\n    octal_common:\n        for (i = 8; i; i -= 3) {\n            buf[i-1] = '0' + (i & 0x7);\n            if (i > 1)\n                continue;\n            while (i < 8) {\n                *s++ = buf[i];\n                i++;\n            }\n        }\n        continue;\n    }\n    *s = 0;\n    va_end(ap);\n    return s - str;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nulong FUN_001011a0(char *param_1,uint param_2,undefined4 param_3)\n\n{\n  ulong uVar1;\n  void *pvVar2;\n  char *pcVar3;\n  char *pcVar4;\n  int iVar5;\n  undefined8 *in_R11;\n  long in_FS_OFFSET;\n  bool bVar6;\n  undefined8 local_d8;\n  undefined8 uStack_d0;\n  undefined1 local_c8;\n  undefined8 local_b8;\n  undefined8 uStack_b0;\n  undefined1 local_a8;\n  char local_1a;\n  char local_19 [9];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  local_c8 = 0;\n  local_d8 = _DAT_00102090;\n  uStack_d0 = _UNK_00102098;\n  local_a8 = 0;\n  local_b8 = _DAT_001020a0;\n  uStack_b0 = _UNK_001020a8;\n  switch(param_3) {\n  case 0x58:\n    uVar1 = 0x10;\n    in_R11 = &local_b8;\n    iVar5 = 0x10;\n    break;\n  default:\n    uVar1 = 0xffffffff;\n    goto LAB_00101205;\n  case 100:\n  case 0x69:\n  case 0x75:\n    pcVar3 = local_19;\n    do {\n      pcVar4 = pcVar3 + -1;\n      *pcVar3 = (char)param_2 + (char)(param_2 / 10) * -10 + '0';\n      bVar6 = 9 < param_2;\n      pcVar3 = pcVar4;\n      param_2 = param_2 / 10;\n    } while (bVar6);\n    goto LAB_00101289;\n  case 0x6f:\n    uVar1 = 8;\n    iVar5 = 8;\n    break;\n  case 0x78:\n    uVar1 = 0x10;\n    iVar5 = 0x10;\n    in_R11 = &local_d8;\n  }\n  pcVar3 = local_19;\n  pcVar4 = &local_1a;\n  if (iVar5 == 0x10) goto LAB_00101273;\n  while (*pcVar3 = ((byte)param_2 & 7) + 0x30, pcVar3 = pcVar4, (uint)uVar1 <= param_2) {\n    while( true ) {\n      param_2 = (uint)(param_2 / uVar1);\n      pcVar4 = pcVar3 + -1;\n      if (iVar5 != 0x10) break;\nLAB_00101273:\n      *pcVar3 = *(char *)((long)in_R11 + (ulong)(param_2 & 0xf));\n      pcVar3 = pcVar4;\n      if (param_2 < (uint)uVar1) goto LAB_00101289;\n    }\n  }\nLAB_00101289:\n  if (pcVar4 + 1 < local_19 + 1) {\n    pcVar3 = local_19 + -(long)pcVar4;\n    pvVar2 = memcpy(param_1,pcVar4 + 1,(size_t)pcVar3);\n    uVar1 = (ulong)pcVar3 & 0xffffffff;\n    param_1 = (char *)((long)pvVar2 + (long)pcVar3);\n  }\n  else {\n    uVar1 = 0;\n  }\n  *param_1 = '\\0';\nLAB_00101205:\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return uVar1;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n# What is the source code?\n",
+  "input_tokens": 1101,
+  "output_tokens": 864,
+  "latency_s": 16.65,
+  "wall_seconds": 16.64925680588931,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000562",
+  "job_id": "1fbc93a3e03a5eca50cfb531ee96b72ee2154d138a5bc4c98412e7af7ae4ab9c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795558800,
+ "source_sha256": "f496d586a64ddc563c469330ff95cab5ea7ff7775912df0abba4fb663387e6cd",
+ "output_sha256": "11941faad422fd942c10edb0c176f102f91c740199e1105f74bdb4a0572ff9ea"
+}

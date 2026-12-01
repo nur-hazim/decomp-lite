@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mat_vec_mul",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 12.2,
+ "input_tokens": 5539,
+ "output_tokens": 660,
+ "worker_job_id": "1cb1c90c7d8c197d40e20c9256124928c254b9cc6c345c125da4dfad5eaa7ad7",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001432",
+ "input_binary_sha256": "cda8d51fa562d0abb818d9dd85bdb27bc3f2c248ce6f6e7bff8ebf8371ed1a7f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void sub_116e(char trans, int m, int n, float *a, int lda, float *b, int ldb, float *c, int ldc) {\n    int i, j;\n    int ldai, ldj;\n    float sum;\n    if (trans == 'n' || trans == 't') {\n        if (lda == m) {\n            ldai = n;\n            ldj = m;\n        } else {\n            ldai = m;\n            ldj = n;\n        }\n        if (trans == 'n') {\n            for (j = 0; j < ldj; j++) {\n                sum = 0.0;\n                for (i = 0; i < ldai; i++) {\n                    sum += a[i + j * ldai] * b[i + ldb * j];\n                }\n                c[j + ldc * j] = sum;\n            }\n        } else {\n            for (j = 0; j < ldj; j++) {\n                sum = 0.0;\n                for (i = 0; i < ldai; i++) {\n                    sum += a[i + lda * j] * b[i + ldb * j];\n                }\n                c[j + ldc * j] = sum;\n            }\n        }\n    }\n}\n",
+  "raw_text": " void sub_116e(char trans, int m, int n, float *a, int lda, float *b, int ldb, float *c, int ldc) {\n    int i, j;\n    int ldai, ldj;\n    float sum;\n    if (trans == 'n' || trans == 't') {\n        if (lda == m) {\n            ldai = n;\n            ldj = m;\n        } else {\n            ldai = m;\n            ldj = n;\n        }\n        if (trans == 'n') {\n            for (j = 0; j < ldj; j++) {\n                sum = 0.0;\n                for (i = 0; i < ldai; i++) {\n                    sum += a[i + j * ldai] * b[i + ldb * j];\n                }\n                c[j + ldc * j] = sum;\n            }\n        } else {\n            for (j = 0; j < ldj; j++) {\n                sum = 0.0;\n                for (i = 0; i < ldai; i++) {\n                    sum += a[i + lda * j] * b[i + ldb * j];\n                }\n                c[j + ldc * j] = sum;\n            }\n        }\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<mat_vec_mul>:\\nendbr64\\npush   %rbp\\nmov    %rsp,%rbp\\nmov    %edi,%eax\\nmov    %esi,-0x28(%rbp)\\nmov    %edx,-0x2c(%rbp)\\nmov    %rcx,-0x38(%rbp)\\nmov    %r8d,-0x30(%rbp)\\nmov    %r9,-0x40(%rbp)\\nmov    %al,-0x24(%rbp)\\ncmpb   $0x6e,-0x24(%rbp)\\nje     1128 <mat_vec_mul+0x2f>\\ncmpb   $0x74,-0x24(%rbp)\\njne    12cd <mat_vec_mul+0x1d4>\\nmov    -0x30(%rbp),%eax\\ncmp    -0x2c(%rbp),%eax\\njne    113e <mat_vec_mul+0x45>\\nmov    -0x28(%rbp),%eax\\nmov    %eax,-0xc(%rbp)\\nmov    -0x2c(%rbp),%eax\\nmov    %eax,-0x8(%rbp)\\njmp    114a <mat_vec_mul+0x51>\\nmov    -0x2c(%rbp),%eax\\nmov    %eax,-0xc(%rbp)\\nmov    -0x28(%rbp),%eax\\nmov    %eax,-0x8(%rbp)\\ncmpb   $0x6e,-0x24(%rbp)\\njne    1213 <mat_vec_mul+0x11a>\\nmovl   $0x0,-0x10(%rbp)\\njmp    1202 <mat_vec_mul+0x109>\\npxor   %xmm0,%xmm0\\nmovss  %xmm0,-0x4(%rbp)\\nmovl   $0x0,-0x14(%rbp)\\njmp    11ce <mat_vec_mul+0xd5>\\nmov    -0x10(%rbp),%eax\\nimul   -0xc(%rbp),%eax\\nmov    %eax,%edx\\nmov    -0x14(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    -0x38(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  (%rax),%xmm1\\nmov    0x10(%rbp),%eax\\nimul   -0x10(%rbp),%eax\\nmov    %eax,%edx\\nmov    -0x14(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    -0x40(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  (%rax),%xmm0\\nmulss  %xmm1,%xmm0\\nmovss  -0x4(%rbp),%xmm1\\naddss  %xmm1,%xmm0\\nmovss  %xmm0,-0x4(%rbp)\\naddl   $0x1,-0x14(%rbp)\\nmov    -0x14(%rbp),%eax\\ncmp    -0xc(%rbp),%eax\\njl     1172 <mat_vec_mul+0x79>\\nmov    0x20(%rbp),%eax\\nimul   -0x10(%rbp),%eax\\nmov    %eax,%edx\\nmov    -0x10(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    0x18(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  -0x4(%rbp),%xmm0\\nmovss  %xmm0,(%rax)\\naddl   $0x1,-0x10(%rbp)\\nmov    -0x10(%rbp),%eax\\ncmp    -0x8(%rbp),%eax\\njl     1160 <mat_vec_mul+0x67>\\njmp    12cd <mat_vec_mul+0x1d4>\\nmovl   $0x0,-0x10(%rbp)\\njmp    12c1 <mat_vec_mul+0x1c8>\\npxor   %xmm0,%xmm0\\nmovss  %xmm0,-0x4(%rbp)\\nmovl   $0x0,-0x14(%rbp)\\njmp    128d <mat_vec_mul+0x194>\\nmov    -0x30(%rbp),%eax\\nimul   -0x10(%rbp),%eax\\nmov    %eax,%edx\\nmov    -0x14(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    -0x38(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  (%rax),%xmm1\\nmov    0x10(%rbp),%eax\\nimul   -0x10(%rbp),%eax\\nmov    %eax,%edx\\nmov    -0x14(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    -0x40(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  (%rax),%xmm0\\nmulss  %xmm1,%xmm0\\nmovss  -0x4(%rbp),%xmm1\\naddss  %xmm1,%xmm0\\nmovss  %xmm0,-0x4(%rbp)\\naddl   $0x1,-0x14(%rbp)\\nmov    -0x14(%rbp),%eax\\ncmp    -0xc(%rbp),%eax\\njl     1231 <mat_vec_mul+0x138>\\nmov    0x20(%rbp),%eax\\nimul   -0x10(%rbp),%eax\\nmov    %eax,%edx\\nmov    -0x10(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    0x18(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  -0x4(%rbp),%xmm0\\nmovss  %xmm0,(%rax)\\naddl   $0x1,-0x10(%rbp)\\nmov    -0x10(%rbp),%eax\\ncmp    -0x8(%rbp),%eax\\njl     121f <mat_vec_mul+0x126>\\nnop\\npop    %rbp\\nret\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void sub_116e(char trans, int m, int n, float *a, int lda, float *b, int ldb, float *c, int ldc) {\\n    int i, j;\\n    int ldai, ldj;\\n    float sum;\\n    if (trans == 'n' || trans == 't') {\\n        if (lda == n) {\\n            ldai = m;\\n            ldj = n;\\n        } else {\\n            ldai = n;\\n            ldj = m;\\n        }\\n        if (trans == 'n') {\\n            for (j = 0; j < ldj; j++) {\\n                sum = 0.0;\\n                for (i = 0; i < ldai; i++) {\\n                    sum += a[i + j * ldai] * b[i + ldb * j];\\n                }\\n                c[j + ldc * j] = sum;\\n            }\\n        } else {\\n            for (j = 0; j < ldj; j++) {\\n                sum = 0.0;\\n                for (i = 0; i < ldai; i++) {\\n                    sum += a[i + lda * j] * b[i + ldb * j];\\n                }\\n                c[j + ldc * j] = sum;\\n            }\\n        }\\n    }\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_116e>:\\nendbr64\\npush   %rbp\\nmov    %rsp,%rbp\\nmov    %edi,%eax\\nmov    %esi,-0x28(%rbp)\\nmov    %edx,-0x2c(%rbp)\\nmov    %rcx,-0x38(%rbp)\\nmov    %r8d,-0x30(%rbp)\\nmov    %r9,-0x40(%rbp)\\nmov    %al,-0x24(%rbp)\\ncmpb   $0x6e,-0x24(%rbp)\\nje     119d\\ncmpb   $0x74,-0x24(%rbp)\\njne    132c\\nmov    -0x30(%rbp),%eax\\ncmp    -0x28(%rbp),%eax\\njne    11b3\\nmov    -0x2c(%rbp),%eax\\nmov    %eax,-0xc(%rbp)\\nmov    -0x28(%rbp),%eax\\nmov    %eax,-0x8(%rbp)\\njmp    11bf\\nmov    -0x28(%rbp),%eax\\nmov    %eax,-0xc(%rbp)\\nmov    -0x2c(%rbp),%eax\\nmov    %eax,-0x8(%rbp)\\ncmpb   $0x6e,-0x24(%rbp)\\njne    127c\\nmovl   $0x0,-0x14(%rbp)\\njmp    126b\\npxor   %xmm0,%xmm0\\nmovss  %xmm0,-0x4(%rbp)\\nmovl   $0x0,-0x10(%rbp)\\njmp    123d\\nmov    -0x14(%rbp),%eax\\nimul   -0xc(%rbp),%eax\\nmov    %eax,%edx\\nmov    -0x10(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    -0x38(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  (%rax),%xmm1\\nmov    0x10(%rbp),%edx\\nmov    -0x10(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    -0x40(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  (%rax),%xmm0\\nmulss  %xmm1,%xmm0\\nmovss  -0x4(%rbp),%xmm1\\naddss  %xmm1,%xmm0\\nmovss  %xmm0,-0x4(%rbp)\\naddl   $0x1,-0x10(%rbp)\\nmov    -0x10(%rbp),%eax\\ncmp    -0xc(%rbp),%eax\\njl     11e7\\nmov    -0x14(%rbp),%edx\\nmov    0x20(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    0x18(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  -0x4(%rbp),%xmm0\\nmovss  %xmm0,(%rax)\\naddl   $0x1,-0x14(%rbp)\\nmov    -0x14(%rbp),%eax\\ncmp    -0x8(%rbp),%eax\\njl     11d5\\njmp    132d\\nmovl   $0x0,-0x14(%rbp)\\njmp    131e\\npxor   %xmm0,%xmm0\\nmovss  %xmm0,-0x4(%rbp)\\nmovl   $0x0,-0x10(%rbp)\\njmp    12f0\\nmov    -0x10(%rbp),%eax\\nimul   -0xc(%rbp),%eax\\nmov    %eax,%edx\\nmov    -0x14(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    -0x38(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  (%rax),%xmm1\\nmov    0x10(%rbp),%edx\\nmov    -0x10(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    -0x40(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  (%rax),%xmm0\\nmulss  %xmm1,%xmm0\\nmovss  -0x4(%rbp),%xmm1\\naddss  %xmm1,%xmm0\\nmovss  %xmm0,-0x4(%rbp)\\naddl   $0x1,-0x10(%rbp)\\nmov    -0x10(%rbp),%eax\\ncmp    -0xc(%rbp),%eax\\njl     129a\\nmov    -0x14(%rbp),%edx\\nmov    0x20(%rbp),%eax\\nadd    %edx,%eax\\ncltq\\nlea    0x0(,%rax,4),%rdx\\nmov    0x18(%rbp),%rax\\nadd    %rdx,%rax\\nmovss  -0x4(%rbp),%xmm0\\nmovss  %xmm0,(%rax)\\naddl   $0x1,-0x14(%rbp)\\nmov    -0x14(%rbp),%eax\\ncmp    -0x8(%rbp),%eax\\njl     1288\\njmp    132d\\nnop\\npop    %rbp\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 5539,
+  "output_tokens": 660,
+  "latency_s": 12.2,
+  "wall_seconds": 12.238595618000545,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void sub_116e(char trans, int m, int n, float *a, int lda, float *b, int ldb, float *c, int ldc) {\n    int i, j;\n    int ldai, ldj;\n    float sum;\n    if (trans == 'n' || trans == 't') {\n        if (lda == n) {\n            ldai = m;\n            ldj = n;\n        } else {\n            ldai = n;\n            ldj = m;\n        }\n        if (trans == 'n') {\n            for (j = 0; j < ldj; j++) {\n                sum = 0.0;\n                for (i = 0; i < ldai; i++) {\n                    sum += a[i + j * ldai] * b[i + ldb * j];\n                }\n                c[j + ldc * j] = sum;\n            }\n        } else {\n            for (j = 0; j < ldj; j++) {\n                sum = 0.0;\n                for (i = 0; i < ldai; i++) {\n                    sum += a[i + lda * j] * b[i + ldb * j];\n                }\n                c[j + ldc * j] = sum;\n            }\n        }\n    }\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-mvrfhs2p/input.asm\",\n  \"query_asm_chars\": 2414,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O0/gcc/none/ex001432/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/mat_vec_mul.asm\",\n  \"example_chars\": 2844,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 2470,\n      \"latency_s\": 3.0,\n      \"input_tokens\": 1640,\n      \"output_tokens\": 330\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 6241,\n      \"latency_s\": 9.2,\n      \"input_tokens\": 3899,\n      \"output_tokens\": 330\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-mvrfhs2p/input.asm",
+   "query_asm_chars": 2414,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O0/gcc/none/ex001432/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/mat_vec_mul.asm",
+   "example_chars": 2844,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 2470,
+     "latency_s": 3.0,
+     "input_tokens": 1640,
+     "output_tokens": 330
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 6241,
+     "latency_s": 9.2,
+     "input_tokens": 3899,
+     "output_tokens": 330
+    }
+   ]
+  },
+  "source_key": "test_real:ex001432",
+  "job_id": "1cb1c90c7d8c197d40e20c9256124928c254b9cc6c345c125da4dfad5eaa7ad7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795655985,
+ "source_sha256": "8c2ef95ff1b6d0ebc37a6cca4ee1536384b56a6fa86d5cbe5a495a7399196c78",
+ "output_sha256": "5614bef31f086604a3d4e5e243237d4c25983c870726ffd61eab84c031bda465"
+}

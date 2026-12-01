@@ -1,0 +1,39 @@
+Words find_words(const char* sentence, size_t length) {
+    Words words = { .count = 0, .word = NULL };
+    if (sentence == NULL || sentence[0] == '\0') return words;
+
+    size_t sentence_length = strlen(sentence);
+    char* sentence_copy = malloc(sentence_length + 1);
+    if (sentence_copy == NULL) return words;
+    __strcpy_chk(sentence_copy, sentence, sentence_length + 1);
+
+    char* token = strtok(sentence_copy, " ");
+    while (token != NULL) {
+        size_t word_length = 0;
+        for (char* c = token; *c != '\0'; c++) {
+            char lower = *c;
+            if (lower >= 'A' && lower <= 'Z') lower += 'a' - 'A';
+            if ((lower >= 'a' && lower <= 'z') ||
+                (lower >= '0' && lower <= '9') ||
+                (lower >= 'A' && lower <= 'Z')) continue;
+            word_length++;
+        }
+        if (word_length == length) {
+            char* word = malloc(strlen(token) + 1);
+            if (word == NULL) continue;
+            __strcpy_chk(word, token, strlen(token) + 1);
+
+            char** new_words = realloc(words.word, (words.count + 1) * sizeof(char*));
+            if (new_words == NULL) {
+                free(word);
+                continue;
+            }
+            words.word = new_words;
+            words.word[words.count++] = word;
+        }
+        token = strtok(NULL, " ");
+    }
+
+    free(sentence_copy);
+    return words;
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "GetLims",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.17,
+ "input_tokens": 2112,
+ "output_tokens": 810,
+ "worker_job_id": "1205467ff226b1c54134ae454589910a9cd67787b383405e9103ff7c7d97f9d9",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000239",
+ "input_binary_sha256": "3c5588bbb1c2b0c46bb60c69017d130db1f161922e5fc139f1ce994e65900a94",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_range_indices(double min_val, double max_val, double *data_array, int length, int *start_index, int *end_index)\n{\n  double current_val;\n  bool found_start;\n  bool found_end;\n  \n  found_start = false;\n  found_end = false;\n  if (length == 0) {\n    *start_index = 0;\n    *end_index = -1;\n  }\n  else {\n    for (int i = 0; i < length; i++) {\n      current_val = data_array[i]; //fixed I1\n      if (found_start || current_val < max_val) {\n        if (found_start || current_val < min_val) {\n          if (!found_end && max_val <= current_val) {\n            *end_index = i - 1;\n            found_end = true;\n          }\n        }\n        else {\n          *start_index = i;\n          found_start = true;\n        }\n      }\n      else {\n        *start_index = 0;\n        *end_index = -1;\n        found_start = true;\n        found_end = true;\n      }\n    }\n    if (found_start) {\n      if (!found_end) {\n        *end_index = length - 1;\n      }\n    }\n    else {\n      *start_index = 0;\n      *end_index = -1;\n    }\n  }\n} //fixed I4, I5\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(double param_1,double param_2,long param_3,int param_4,int *param_5,int *param_6)\\n\\n{\\n  double dVar1;\\n  bool bVar2;\\n  bool bVar3;\\n  undefined4 local_14; //I4\\n  \\n  bVar2 = false;\\n  bVar3 = false;\\n  if (param_4 == 0) {\\n    *param_5 = 0;\\n    *param_6 = -1;\\n  }\\n  else {\\n    for (local_14 = 0; local_14 < param_4; local_14 = local_14 + 1) {\\n      dVar1 = *(double *)(param_3 + (long)local_14 * 8); //I1\\n      if (bVar2 || dVar1 < param_2) {\\n        if (bVar2 || dVar1 < param_1) {\\n          if (!bVar3 && param_2 <= dVar1) {\\n            *param_6 = local_14 + -1;\\n            bVar3 = true;\\n          }\\n        }\\n        else {\\n          *param_5 = local_14;\\n          bVar2 = true;\\n        }\\n      }\\n      else {\\n        *param_5 = 0;\\n        *param_6 = -1;\\n        bVar2 = true;\\n        bVar3 = true;\\n      }\\n    }\\n    if (bVar2) {\\n      if (!bVar3) {\\n        *param_6 = param_4 + -1;\\n      }\\n    }\\n    else {\\n      *param_5 = 0;\\n      *param_6 = -1;\\n    }\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid find_range_indices(double min_val, double max_val, double *data_array, int length, int *start_index, int *end_index)\\n{\\n  double current_val;\\n  bool found_start;\\n  bool found_end;\\n  \\n  found_start = false;\\n  found_end = false;\\n  if (length == 0) {\\n    *start_index = 0;\\n    *end_index = -1;\\n  }\\n  else {\\n    for (int i = 0; i < length; i++) {\\n      current_val = data_array[i]; //fixed I1\\n      if (found_start || current_val < max_val) {\\n        if (found_start || current_val < min_val) {\\n          if (!found_end && max_val <= current_val) {\\n            *end_index = i - 1;\\n            found_end = true;\\n          }\\n        }\\n        else {\\n          *start_index = i;\\n          found_start = true;\\n        }\\n      }\\n      else {\\n        *start_index = 0;\\n        *end_index = -1;\\n        found_start = true;\\n        found_end = true;\\n      }\\n    }\\n    if (found_start) {\\n      if (!found_end) {\\n        *end_index = length - 1;\\n      }\\n    }\\n    else {\\n      *start_index = 0;\\n      *end_index = -1;\\n    }\\n  }\\n} //fixed I4, I5\",\n  \"usage\": {\n    \"prompt_tokens\": 2112,\n    \"completion_tokens\": 810,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(double param_1,double param_2,long param_3,int param_4,int *param_5,int *param_6)\n\n{\n  double dVar1;\n  bool bVar2;\n  bool bVar3;\n  undefined4 local_14;\n  \n  bVar2 = false;\n  bVar3 = false;\n  if (param_4 == 0) {\n    *param_5 = 0;\n    *param_6 = -1;\n  }\n  else {\n    for (local_14 = 0; local_14 < param_4; local_14 = local_14 + 1) {\n      dVar1 = *(double *)(param_3 + (long)local_14 * 8);\n      if (bVar2 || dVar1 < param_2) {\n        if (bVar2 || dVar1 < param_1) {\n          if (!bVar3 && param_2 <= dVar1) {\n            *param_6 = local_14 + -1;\n            bVar3 = true;\n          }\n        }\n        else {\n          *param_5 = local_14;\n          bVar2 = true;\n        }\n      }\n      else {\n        *param_5 = 0;\n        *param_6 = -1;\n        bVar2 = true;\n        bVar3 = true;\n      }\n    }\n    if (bVar2) {\n      if (!bVar3) {\n        *param_6 = param_4 + -1;\n      }\n    }\n    else {\n      *param_5 = 0;\n      *param_6 = -1;\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 2112,
+  "output_tokens": 810,
+  "latency_s": 21.17,
+  "wall_seconds": 21.17231896800149,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.17,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000239",
+  "job_id": "1205467ff226b1c54134ae454589910a9cd67787b383405e9103ff7c7d97f9d9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795617359,
+ "source_sha256": "d6198e22d47baed41320b499baade838669a5bd748ad7429c03e72650b0be19d",
+ "output_sha256": "b417e9d1bee518b5a13d0a348d412afb94a7eae4b99425b70df09c6a8412ac97"
+}

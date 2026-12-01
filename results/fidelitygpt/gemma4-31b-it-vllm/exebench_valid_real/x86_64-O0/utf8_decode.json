@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utf8_decode",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 50.79,
+ "input_tokens": 5293,
+ "output_tokens": 2160,
+ "worker_job_id": "7169b04fc97ab279e2ce769e8d1f51b5945fabb33a0992220d05d4f888854bc9",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000577",
+ "input_binary_sha256": "dc540421f7c6420f72c33d4a9c635c2289e558d9fa17a552ebaf7335b18a4412",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint decode_utf8_char(char *str, int *index)\n{\n  uint code_point;\n  int current_pos;\n  \n  current_pos = *index;\n  if (str[current_pos] < 0) { //fixed\n    if (((unsigned char)str[current_pos] & 0xe0) == 0xc0) { //fixed\n      code_point = ((unsigned char)str[current_pos + 1] & 0x3f) |\n                   (((unsigned char)str[current_pos] & 0x1f) << 6); //fixed\n      current_pos = current_pos + 2;\n    }\n    else if (((unsigned char)str[current_pos] & 0xf0) == 0xe0) { //fixed\n      code_point = ((unsigned char)str[current_pos + 2] & 0x3f) +\n                   ((unsigned char)str[current_pos + 1] & 0x3f) * 0x40 +\n                   ((unsigned char)str[current_pos] & 0x0f) * 0x1000; //fixed\n      current_pos = current_pos + 3;\n    }\n    else if (((unsigned char)str[current_pos] & 0xf8) == 0xf0) { //fixed\n      code_point = ((unsigned char)str[current_pos + 3] & 0x3f) +\n                   (((unsigned char)str[current_pos] & 0x07) << 0x12 |\n                   ((unsigned char)str[current_pos + 1] & 0x3f) << 0x0c) +\n                   ((unsigned char)str[current_pos + 2] & 0x3f) * 0x40; //fixed\n      current_pos = current_pos + 4;\n    }\n    else if (((unsigned char)str[current_pos] & 0xfc) == 0xf8) { //fixed\n      code_point = ((unsigned char)str[current_pos + 4] & 0x3f) +\n                   (((unsigned char)str[current_pos] & 0x03) << 0x18 |\n                   ((unsigned char)str[current_pos + 1] & 0x3f) << 0x12) +\n                   ((unsigned char)str[current_pos + 2] & 0x3f) * 0x1000 +\n                   ((unsigned char)str[current_pos + 3] & 0x3f) * 0x40; //fixed\n      current_pos = current_pos + 5;\n    }\n    else if (((unsigned char)str[current_pos] & 0xfe) == 0xfc) { //fixed\n      code_point = ((unsigned char)str[current_pos + 5] & 0x3f) +\n                   (((unsigned char)str[current_pos] & 0x01) << 0x1e |\n                   ((unsigned char)str[current_pos + 1] & 0x3f) << 0x18) +\n                   ((unsigned char)str[current_pos + 2] & 0x3f) * 0x40000 +\n                   ((unsigned char)str[current_pos + 3] & 0x3f) * 0x1000 +\n                   ((unsigned char)str[current_pos + 4] & 0x3f) * 0x40; //fixed\n      current_pos = current_pos + 6;\n    }\n    else {\n      code_point = 0x3f;\n      current_pos = current_pos + 1;\n    }\n  }\n  else {\n    code_point = (unsigned char)str[current_pos]; //fixed\n    current_pos = current_pos + 1;\n  }\n  *index = current_pos;\n  return code_point;\n}\n",
+  "raw_text": "{\n  \"detected\": \"uint FUN_001010f9(long param_1,int *param_2)\\n\\n{\\n  undefined4 local_10;\\n  undefined4 local_c;\\n  \\n  local_c = *param_2;\\n  if (*(char *)(param_1 + local_c) < '\\\\0') { //Distortion type I1\\n    if (((int)*(char *)(param_1 + local_c) & 0xe0U) == 0xc0) { //Distortion type I1\\n      local_10 = (int)*(char *)(param_1 + (long)local_c + 1) & 0x3fU |\\n                 ((int)*(char *)(param_1 + local_c) & 0x1fU) << 6; //Distortion type I1\\n      local_c = local_c + 2;\\n    }\\n    else if (((int)*(char *)(param_1 + local_c) & 0xf0U) == 0xe0) { //Distortion type I1\\n      local_10 = ((int)*(char *)(param_1 + (long)local_c + 2) & 0x3fU) +\\n                 ((int)*(char *)(param_1 + (long)local_c + 1) & 0x3fU) * 0x40 +\\n                 ((int)*(char *)(param_1 + local_c) & 0xfU) * 0x1000; //Distortion type I1\\n      local_c = local_c + 3;\\n    }\\n    else if (((int)*(char *)(param_1 + local_c) & 0xf8U) == 0xf0) { //Distortion type I1\\n      local_10 = ((int)*(char *)(param_1 + (long)local_c + 3) & 0x3fU) +\\n                 (((int)*(char *)(param_1 + local_c) & 7U) << 0x12 |\\n                 ((int)*(char *)(param_1 + (long)local_c + 1) & 0x3fU) << 0xc) +\\n                 ((int)*(char *)(param_1 + (long)local_c + 2) & 0x3fU) * 0x40; //Distortion type I1\\n      local_c = local_c + 4;\\n    }\\n    else if (((int)*(char *)(param_1 + local_c) & 0xfcU) == 0xf8) { //Distortion type I1\\n      local_10 = ((int)*(char *)(param_1 + (long)local_c + 4) & 0x3fU) +\\n                 (((int)*(char *)(param_1 + local_c) & 3U) << 0x18 |\\n                 ((int)*(char *)(param_1 + (long)local_c + 1) & 0x3fU) << 0x12) +\\n                 ((int)*(char *)(param_1 + (long)local_c + 2) & 0x3fU) * 0x1000 +\\n                 ((int)*(char *)(param_1 + (long)local_c + 3) & 0x3fU) * 0x40; //Distortion type I1\\n      local_c = local_c + 5;\\n    }\\n    else if (((int)*(char *)(param_1 + local_c) & 0xfeU) == 0xfc) { //Distortion type I1\\n      local_10 = ((int)*(char *)(param_1 + (long)local_c + 5) & 0x3fU) +\\n                 (((int)*(char *)(param_1 + local_c) & 1U) << 0x1e |\\n                 ((int)*(char *)(param_1 + (long)local_c + 1) & 0x3fU) << 0x18) +\\n                 ((int)*(char *)(param_1 + (long)local_c + 2) & 0x3fU) * 0x40000 +\\n                 ((int)*(char *)(param_1 + (long)local_c + 3) & 0x3fU) * 0x1000 +\\n                 ((int)*(char *)(param_1 + (long)local_c + 4) & 0x3fU) * 0x40; //Distortion type I1\\n      local_c = local_c + 6;\\n    }\\n    else {\\n      local_10 = 0x3f;\\n      local_c = local_c + 1;\\n    }\\n  }\\n  else {\\n    local_10 = (uint)*(char *)(param_1 + local_c); //I1\\n    local_c = local_c + 1;\\n  }\\n  *param_2 = local_c;\\n  return local_10;\\n}\",\n  \"output\": \"Output:\\nuint decode_utf8_char(char *str, int *index)\\n{\\n  uint code_point;\\n  int current_pos;\\n  \\n  current_pos = *index;\\n  if (str[current_pos] < 0) { //fixed\\n    if (((unsigned char)str[current_pos] & 0xe0) == 0xc0) { //fixed\\n      code_point = ((unsigned char)str[current_pos + 1] & 0x3f) |\\n                   (((unsigned char)str[current_pos] & 0x1f) << 6); //fixed\\n      current_pos = current_pos + 2;\\n    }\\n    else if (((unsigned char)str[current_pos] & 0xf0) == 0xe0) { //fixed\\n      code_point = ((unsigned char)str[current_pos + 2] & 0x3f) +\\n                   ((unsigned char)str[current_pos + 1] & 0x3f) * 0x40 +\\n                   ((unsigned char)str[current_pos] & 0x0f) * 0x1000; //fixed\\n      current_pos = current_pos + 3;\\n    }\\n    else if (((unsigned char)str[current_pos] & 0xf8) == 0xf0) { //fixed\\n      code_point = ((unsigned char)str[current_pos + 3] & 0x3f) +\\n                   (((unsigned char)str[current_pos] & 0x07) << 0x12 |\\n                   ((unsigned char)str[current_pos + 1] & 0x3f) << 0x0c) +\\n                   ((unsigned char)str[current_pos + 2] & 0x3f) * 0x40; //fixed\\n      current_pos = current_pos + 4;\\n    }\\n    else if (((unsigned char)str[current_pos] & 0xfc) == 0xf8) { //fixed\\n      code_point = ((unsigned char)str[current_pos + 4] & 0x3f) +\\n                   (((unsigned char)str[current_pos] & 0x03) << 0x18 |\\n                   ((unsigned char)str[current_pos + 1] & 0x3f) << 0x12) +\\n                   ((unsigned char)str[current_pos + 2] & 0x3f) * 0x1000 +\\n                   ((unsigned char)str[current_pos + 3] & 0x3f) * 0x40; //fixed\\n      current_pos = current_pos + 5;\\n    }\\n    else if (((unsigned char)str[current_pos] & 0xfe) == 0xfc) { //fixed\\n      code_point = ((unsigned char)str[current_pos + 5] & 0x3f) +\\n                   (((unsigned char)str[current_pos] & 0x01) << 0x1e |\\n                   ((unsigned char)str[current_pos + 1] & 0x3f) << 0x18) +\\n                   ((unsigned char)str[current_pos + 2] & 0x3f) * 0x40000 +\\n                   ((unsigned char)str[current_pos + 3] & 0x3f) * 0x1000 +\\n                   ((unsigned char)str[current_pos + 4] & 0x3f) * 0x40; //fixed\\n      current_pos = current_pos + 6;\\n    }\\n    else {\\n      code_point = 0x3f;\\n      current_pos = current_pos + 1;\\n    }\\n  }\\n  else {\\n    code_point = (unsigned char)str[current_pos]; //fixed\\n    current_pos = current_pos + 1;\\n  }\\n  *index = current_pos;\\n  return code_point;\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 5293,\n    \"completion_tokens\": 2160,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nuint FUN_001010f9(long param_1,int *param_2)\n\n{\n  undefined4 local_10;\n  undefined4 local_c;\n  \n  local_c = *param_2;\n  if (*(char *)(param_1 + local_c) < '\\0') {\n    if (((int)*(char *)(param_1 + local_c) & 0xe0U) == 0xc0) {\n      local_10 = (int)*(char *)(param_1 + (long)local_c + 1) & 0x3fU |\n                 ((int)*(char *)(param_1 + local_c) & 0x1fU) << 6;\n      local_c = local_c + 2;\n    }\n    else if (((int)*(char *)(param_1 + local_c) & 0xf0U) == 0xe0) {\n      local_10 = ((int)*(char *)(param_1 + (long)local_c + 2) & 0x3fU) +\n                 ((int)*(char *)(param_1 + (long)local_c + 1) & 0x3fU) * 0x40 +\n                 ((int)*(char *)(param_1 + local_c) & 0xfU) * 0x1000;\n      local_c = local_c + 3;\n    }\n    else if (((int)*(char *)(param_1 + local_c) & 0xf8U) == 0xf0) {\n      local_10 = ((int)*(char *)(param_1 + (long)local_c + 3) & 0x3fU) +\n                 (((int)*(char *)(param_1 + local_c) & 7U) << 0x12 |\n                 ((int)*(char *)(param_1 + (long)local_c + 1) & 0x3fU) << 0xc) +\n                 ((int)*(char *)(param_1 + (long)local_c + 2) & 0x3fU) * 0x40;\n      local_c = local_c + 4;\n    }\n    else if (((int)*(char *)(param_1 + local_c) & 0xfcU) == 0xf8) {\n      local_10 = ((int)*(char *)(param_1 + (long)local_c + 4) & 0x3fU) +\n                 (((int)*(char *)(param_1 + local_c) & 3U) << 0x18 |\n                 ((int)*(char *)(param_1 + (long)local_c + 1) & 0x3fU) << 0x12) +\n                 ((int)*(char *)(param_1 + (long)local_c + 2) & 0x3fU) * 0x1000 +\n                 ((int)*(char *)(param_1 + (long)local_c + 3) & 0x3fU) * 0x40;\n      local_c = local_c + 5;\n    }\n    else if (((int)*(char *)(param_1 + local_c) & 0xfeU) == 0xfc) {\n      local_10 = ((int)*(char *)(param_1 + (long)local_c + 5) & 0x3fU) +\n                 (((int)*(char *)(param_1 + local_c) & 1U) << 0x1e |\n                 ((int)*(char *)(param_1 + (long)local_c + 1) & 0x3fU) << 0x18) +\n                 ((int)*(char *)(param_1 + (long)local_c + 2) & 0x3fU) * 0x40000 +\n                 ((int)*(char *)(param_1 + (long)local_c + 3) & 0x3fU) * 0x1000 +\n                 ((int)*(char *)(param_1 + (long)local_c + 4) & 0x3fU) * 0x40;\n      local_c = local_c + 6;\n    }\n    else {\n      local_10 = 0x3f;\n      local_c = local_c + 1;\n    }\n  }\n  else {\n    local_10 = (uint)*(char *)(param_1 + local_c);\n    local_c = local_c + 1;\n  }\n  *param_2 = local_c;\n  return local_10;\n}\n\n",
+  "input_tokens": 5293,
+  "output_tokens": 2160,
+  "latency_s": 50.79,
+  "wall_seconds": 50.78745164599968,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 50.79,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000577",
+  "job_id": "7169b04fc97ab279e2ce769e8d1f51b5945fabb33a0992220d05d4f888854bc9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795631112,
+ "source_sha256": "c599e1aa522813506254865a7ea7c8b1d717d6f573c7197684989f350a5f45ee",
+ "output_sha256": "2f6ef256cab7bf397f2351ae01aecb543bfbd6b52926f964db330ce89db3185a"
+}

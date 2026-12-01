@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "gc_main",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 13.35,
+ "input_tokens": 1872,
+ "output_tokens": 473,
+ "worker_job_id": "ba4b6ed3183fd5db65447b43e4dec693d78b154e8643337f0852215519121899",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000578",
+ "input_binary_sha256": "1d5d6993686ec148e2fb935b66b55d5f0b674cd590e90d2a6fc30e64b23bf204",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void matrix_multiply(int *matrix_a, int *matrix_b, int *result)\n{\n  int i;\n  int j;\n  int k;\n  int sum;\n  \n  for (i = 0; i < 3; i++) {\n    for (j = 0; j < 3; j++) {\n      sum = 0;\n      for (k = 0; k < 3; k++) {\n        sum = sum + matrix_b[j + k * 3] * matrix_a[k + i * 3]; //fixed\n      }\n      result[j + i * 3] = sum; //fixed\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(long param_1,long param_2,long param_3)\\n\\n{\\n  undefined4 local_18;\\n  undefined4 local_14;\\n  undefined4 local_10;\\n  undefined4 local_c;\\n  \\n  for (local_18 = 0; local_18 < 3; local_18 = local_18 + 1) {\\n    for (local_14 = 0; local_14 < 3; local_14 = local_14 + 1) {\\n      local_10 = 0;\\n      for (local_c = 0; local_c < 3; local_c = local_c + 1) {\\n        local_10 = local_10 +\\n                   *(int *)(param_2 + (long)(local_14 + local_c * 3) * 4) * //I1\\n                   *(int *)(param_1 + (long)(local_c + local_18 * 3) * 4); //I1\\n      }\\n      *(int *)((long)(local_14 + local_18 * 3) * 4 + param_3) = local_10; //I1\\n    }\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid matrix_multiply(int *matrix_a, int *matrix_b, int *result)\\n{\\n  int i;\\n  int j;\\n  int k;\\n  int sum;\\n  \\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 3; j++) {\\n      sum = 0;\\n      for (k = 0; k < 3; k++) {\\n        sum = sum + matrix_b[j + k * 3] * matrix_a[k + i * 3]; //fixed\\n      }\\n      result[j + i * 3] = sum; //fixed\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1872,\n    \"completion_tokens\": 473,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1,long param_2,long param_3)\n\n{\n  undefined4 local_18;\n  undefined4 local_14;\n  undefined4 local_10;\n  undefined4 local_c;\n  \n  for (local_18 = 0; local_18 < 3; local_18 = local_18 + 1) {\n    for (local_14 = 0; local_14 < 3; local_14 = local_14 + 1) {\n      local_10 = 0;\n      for (local_c = 0; local_c < 3; local_c = local_c + 1) {\n        local_10 = local_10 +\n                   *(int *)(param_2 + (long)(local_14 + local_c * 3) * 4) *\n                   *(int *)(param_1 + (long)(local_c + local_18 * 3) * 4);\n      }\n      *(int *)((long)(local_14 + local_18 * 3) * 4 + param_3) = local_10;\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 1872,
+  "output_tokens": 473,
+  "latency_s": 13.35,
+  "wall_seconds": 13.353234593290836,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 13.35,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000578",
+  "job_id": "ba4b6ed3183fd5db65447b43e4dec693d78b154e8643337f0852215519121899",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795569991,
+ "source_sha256": "26f72f1d8214a47f99f7333164c68a65842db588c054dcce1d8f0748d628de00",
+ "output_sha256": "733afa115ca5a6a8bf231c8fe91b30c642db63e9c2481f8290de779e201b4264"
+}

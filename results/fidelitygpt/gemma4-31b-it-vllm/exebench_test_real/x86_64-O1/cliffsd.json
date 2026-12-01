@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "cliffsd",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.57,
+ "input_tokens": 2056,
+ "output_tokens": 701,
+ "worker_job_id": "c52d214a4144d53ff66f2cb4589af5684c553bf5bdba0c34897996515a0b3d46",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001176",
+ "input_binary_sha256": "d63e91284093d52fa0bd1d81400ed6469b0b8b5195a8bee017e4e0f68634e550",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_average_rank(double *data_array, int *array_size, long *comparison_set, int *set_size, double *result)\n{\n  double current_val;\n  double *ptr;\n  int rank;\n  int i;\n  \n  *result = 0.0;\n  if (0 < *set_size) {\n    for (i = 0; i < *set_size; ++i) {\n      if (*array_size < 1) {\n        rank = 0;\n      }\n      else {\n        current_val = comparison_set[i]; //fixed I1\n        rank = 0;\n        for (ptr = data_array; ptr < data_array + *array_size; ++ptr) {\n          if (current_val < *ptr) { //fixed I3\n            rank = rank + 1;\n          }\n          else if (current_val > *ptr) {\n            rank = rank - 1;\n          }\n        }\n      }\n      *result = *result + (double)rank / (double)*set_size;\n    }\n  }\n  *result = *result / (double)*array_size;\n} //fixed I4, I5\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(double *param_1,int *param_2,long param_3,int *param_4,double *param_5)\\n\\n{\\n  double dVar1;\\n  double *pdVar2;\\n  int iVar3;\\n  int iVar4;\\n  long lVar5;\\n  \\n  *param_5 = 0.0;\\n  iVar4 = *param_4;\\n  lVar5 = 0;\\n  if (0 < iVar4) {\\n    do {\\n      if (*param_2 < 1) {\\n        iVar3 = 0;\\n      }\\n      else {\\n        dVar1 = *(double *)(param_3 + lVar5 * 8); //Distortion type I1\\n        iVar3 = 0;\\n        pdVar2 = param_1;\\n        do {\\n          if (dVar1 <= *pdVar2) {\\n            iVar3 = iVar3 + (uint)(dVar1 < *pdVar2); //Distortion type I3\\n          }\\n          else {\\n            iVar3 = iVar3 + -1;\\n          }\\n          pdVar2 = pdVar2 + 1;\\n        } while (pdVar2 != param_1 + *param_2);\\n      }\\n      *param_5 = (double)iVar3 / (double)iVar4 + *param_5;\\n      iVar4 = *param_4; //Distortion type I4\\n      lVar5 = lVar5 + 1;\\n    } while ((int)lVar5 < iVar4);\\n  }\\n  *param_5 = *param_5 / (double)*param_2;\\n  return; //Distortion type I5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_average_rank(double *data_array, int *array_size, long *comparison_set, int *set_size, double *result)\\n{\\n  double current_val;\\n  double *ptr;\\n  int rank;\\n  int i;\\n  \\n  *result = 0.0;\\n  if (0 < *set_size) {\\n    for (i = 0; i < *set_size; ++i) {\\n      if (*array_size < 1) {\\n        rank = 0;\\n      }\\n      else {\\n        current_val = comparison_set[i]; //fixed I1\\n        rank = 0;\\n        for (ptr = data_array; ptr < data_array + *array_size; ++ptr) {\\n          if (current_val < *ptr) { //fixed I3\\n            rank = rank + 1;\\n          }\\n          else if (current_val > *ptr) {\\n            rank = rank - 1;\\n          }\\n        }\\n      }\\n      *result = *result + (double)rank / (double)*set_size;\\n    }\\n  }\\n  *result = *result / (double)*array_size;\\n} //fixed I4, I5\",\n  \"usage\": {\n    \"prompt_tokens\": 2056,\n    \"completion_tokens\": 701,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(double *param_1,int *param_2,long param_3,int *param_4,double *param_5)\n\n{\n  double dVar1;\n  double *pdVar2;\n  int iVar3;\n  int iVar4;\n  long lVar5;\n  \n  *param_5 = 0.0;\n  iVar4 = *param_4;\n  lVar5 = 0;\n  if (0 < iVar4) {\n    do {\n      if (*param_2 < 1) {\n        iVar3 = 0;\n      }\n      else {\n        dVar1 = *(double *)(param_3 + lVar5 * 8);\n        iVar3 = 0;\n        pdVar2 = param_1;\n        do {\n          if (dVar1 <= *pdVar2) {\n            iVar3 = iVar3 + (uint)(dVar1 < *pdVar2);\n          }\n          else {\n            iVar3 = iVar3 + -1;\n          }\n          pdVar2 = pdVar2 + 1;\n        } while (pdVar2 != param_1 + *param_2);\n      }\n      *param_5 = (double)iVar3 / (double)iVar4 + *param_5;\n      iVar4 = *param_4;\n      lVar5 = lVar5 + 1;\n    } while ((int)lVar5 < iVar4);\n  }\n  *param_5 = *param_5 / (double)*param_2;\n  return;\n}\n\n",
+  "input_tokens": 2056,
+  "output_tokens": 701,
+  "latency_s": 19.57,
+  "wall_seconds": 19.569350915029645,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.57,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001176",
+  "job_id": "c52d214a4144d53ff66f2cb4589af5684c553bf5bdba0c34897996515a0b3d46",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795567616,
+ "source_sha256": "79e9bcc69eb0c387fd4fcad60bfdb27b051666c0ccccce52b24d3269d4ddb3ed",
+ "output_sha256": "07fd68ea2af33d51ce23779bd43ee7607017c8dd31b76a8a6b46730c747df233"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_136_largest_smallest_integers",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.17,
+ "input_tokens": 2119,
+ "output_tokens": 791,
+ "worker_job_id": "9e7671a3bf5c41c800a479ba7352303548f6b2ee5f40eb4883777fa6c9497d03",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_136_largest_smallest_integers",
+ "input_binary_sha256": "0e5cacbdf50691bec16f9567566bd899c7ee2638b8e3b1f0c74538591b255403",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint * find_min_max(uint *result, long *data_array, long length)\n{\n  long min_positive;\n  long max_negative;\n  byte has_positive;\n  byte has_negative;\n  long current_val;\n  long i;\n  \n  min_positive = 0;\n  max_negative = 0;\n  has_positive = 0;\n  has_negative = 0;\n\n  for (i = 0; i < length; i++) {\n    current_val = data_array[i]; //fixed\n    if (current_val < 0) {\n      if (!has_negative || max_negative < current_val) {\n        has_negative = 1;\n        max_negative = current_val;\n      }\n      else {\n        has_negative = 1;\n      }\n    }\n    else if (current_val != 0) {\n      if (!has_positive || current_val < min_positive) {\n        has_positive = 1;\n        min_positive = current_val;\n      }\n      else {\n        has_positive = 1;\n      }\n    }\n  }\n\n  result->max_negative = max_negative; //fixed\n  result->min_positive = min_positive; //fixed\n  result->has_negative_flag = (has_negative) ? 0 : 2; //fixed\n  result->has_positive_flag = (has_positive) ? 0 : 2; //fixed\n\n  return result;\n}\n",
+  "raw_text": "{\n  \"detected\": \"uint * FUN_001010f9(uint *param_1,long param_2,long param_3)\\n\\n{\\n  long lVar1;\\n  byte bVar2;\\n  byte bVar3;\\n  long lVar4;\\n  long lVar5;\\n  long lVar6;\\n  \\n  lVar5 = 0;\\n  lVar6 = 0;\\n  bVar3 = 0;\\n  bVar2 = 0;\\n  for (lVar4 = 0; param_3 != lVar4; lVar4 = lVar4 + 1) {\\n    lVar1 = *(long *)(param_2 + lVar4 * 8); //Distortion type I1\\n    if (lVar1 < 0) {\\n      if ((bool)(bVar2 ^ 1 | lVar6 < lVar1)) {\\n        bVar2 = 1;\\n        lVar6 = lVar1;\\n      }\\n      else {\\n        bVar2 = 1;\\n      }\\n    }\\n    else if (lVar1 != 0) {\\n      if ((bool)(bVar3 ^ 1 | lVar1 < lVar5)) {\\n        bVar3 = 1;\\n        lVar5 = lVar1;\\n      }\\n      else {\\n        bVar3 = 1;\\n      }\\n    }\\n  }\\n  *(long *)(param_1 + 2) = lVar6; //Distortion type I1\\n  *(long *)(param_1 + 0x10) = lVar5; //Distortion type I1\\n  *param_1 = -(uint)bVar2 & 2;\\n  param_1[0xe] = -(uint)bVar3 & 2; //Distortion type I1\\n  return param_1;\\n}\",\n  \"output\": \"Output:\\n```c\\nuint * find_min_max(uint *result, long *data_array, long length)\\n{\\n  long min_positive;\\n  long max_negative;\\n  byte has_positive;\\n  byte has_negative;\\n  long current_val;\\n  long i;\\n  \\n  min_positive = 0;\\n  max_negative = 0;\\n  has_positive = 0;\\n  has_negative = 0;\\n\\n  for (i = 0; i < length; i++) {\\n    current_val = data_array[i]; //fixed\\n    if (current_val < 0) {\\n      if (!has_negative || max_negative < current_val) {\\n        has_negative = 1;\\n        max_negative = current_val;\\n      }\\n      else {\\n        has_negative = 1;\\n      }\\n    }\\n    else if (current_val != 0) {\\n      if (!has_positive || current_val < min_positive) {\\n        has_positive = 1;\\n        min_positive = current_val;\\n      }\\n      else {\\n        has_positive = 1;\\n      }\\n    }\\n  }\\n\\n  result->max_negative = max_negative; //fixed\\n  result->min_positive = min_positive; //fixed\\n  result->has_negative_flag = (has_negative) ? 0 : 2; //fixed\\n  result->has_positive_flag = (has_positive) ? 0 : 2; //fixed\\n\\n  return result;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2119,\n    \"completion_tokens\": 791,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nuint * FUN_001010f9(uint *param_1,long param_2,long param_3)\n\n{\n  long lVar1;\n  byte bVar2;\n  byte bVar3;\n  long lVar4;\n  long lVar5;\n  long lVar6;\n  \n  lVar5 = 0;\n  lVar6 = 0;\n  bVar3 = 0;\n  bVar2 = 0;\n  for (lVar4 = 0; param_3 != lVar4; lVar4 = lVar4 + 1) {\n    lVar1 = *(long *)(param_2 + lVar4 * 8);\n    if (lVar1 < 0) {\n      if ((bool)(bVar2 ^ 1 | lVar6 < lVar1)) {\n        bVar2 = 1;\n        lVar6 = lVar1;\n      }\n      else {\n        bVar2 = 1;\n      }\n    }\n    else if (lVar1 != 0) {\n      if ((bool)(bVar3 ^ 1 | lVar1 < lVar5)) {\n        bVar3 = 1;\n        lVar5 = lVar1;\n      }\n      else {\n        bVar3 = 1;\n      }\n    }\n  }\n  *(long *)(param_1 + 2) = lVar6;\n  *(long *)(param_1 + 0x10) = lVar5;\n  *param_1 = -(uint)bVar2 & 2;\n  param_1[0xe] = -(uint)bVar3 & 2;\n  return param_1;\n}\n\n",
+  "input_tokens": 2119,
+  "output_tokens": 791,
+  "latency_s": 20.17,
+  "wall_seconds": 20.172175886982586,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 20.17,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_136_largest_smallest_integers",
+  "job_id": "9e7671a3bf5c41c800a479ba7352303548f6b2ee5f40eb4883777fa6c9497d03",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796081976,
+ "source_sha256": "6d09edffd0e7ac9b45437d18236bbd494787954d0a9698b32aa48495e025372e",
+ "output_sha256": "3fd3459032d9411fb15810c3f9a80ee3254113611ec910323b764b93bfac9a6c"
+}

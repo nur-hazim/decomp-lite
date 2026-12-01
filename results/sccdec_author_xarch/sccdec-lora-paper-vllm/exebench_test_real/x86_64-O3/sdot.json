@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sdot",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 4.55,
+ "input_tokens": 6398,
+ "output_tokens": 465,
+ "worker_job_id": "6313e4d10ff2902f0bf51be42b896381aeb03823bdad42392609e9de114d0542",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001697",
+ "input_binary_sha256": "6220218c95eb06107501561aa9490374ab9b05cbe0f070db6d416b98783dd3ee",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " float sdot(long n, float x[], long stridex, float y[], long stridey)\n{\n  long i;\n  float sum = 0.0;\n  if (n <= 0)\n    return sum;\n  if (stridex == 1 && stridey == 1) {\n    for (i = 0; i < n; i++)\n      sum += x[i] * y[i];\n  } else {\n    if (stridex < 0) {\n      x += (1 - n) * stridex;\n      stridex = -stridex;\n    }\n    if (stridey < 0) {\n      y += (1 - n) * stridey;\n      stridey = -stridey;\n    }\n    for (i = 0; i < n; i++) {\n      sum += x[i * stridex] * y[i * stridey];\n    }\n  }\n  return sum;\n}\n",
+  "raw_text": " float sdot(long n, float x[], long stridex, float y[], long stridey)\n{\n  long i;\n  float sum = 0.0;\n  if (n <= 0)\n    return sum;\n  if (stridex == 1 && stridey == 1) {\n    for (i = 0; i < n; i++)\n      sum += x[i] * y[i];\n  } else {\n    if (stridex < 0) {\n      x += (1 - n) * stridex;\n      stridex = -stridex;\n    }\n    if (stridey < 0) {\n      y += (1 - n) * stridey;\n      stridey = -stridey;\n    }\n    for (i = 0; i < n; i++) {\n      sum += x[i * stridex] * y[i * stridey];\n    }\n  }\n  return sum;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sdot>:\\nendbr64\\nmov    %rcx,%rax\\npxor   %xmm0,%xmm0\\ntest   %rdi,%rdi\\njle    1243 <sdot+0x143>\\ncmp    $0x1,%r8\\njne    11e0 <sdot+0xe0>\\ncmp    $0x1,%rdx\\njne    11e0 <sdot+0xe0>\\nlea    -0x1(%rdi),%rdx\\ncmp    $0x2,%rdx\\njbe    1250 <sdot+0x150>\\nmov    %rdi,%rcx\\nxor    %edx,%edx\\nshr    $0x2,%rcx\\nshl    $0x4,%rcx\\nnopl   0x0(%rax,%rax,1)\\nmovups (%rax,%rdx,1),%xmm1\\nmovups (%rsi,%rdx,1),%xmm3\\nadd    $0x10,%rdx\\nmulps  %xmm3,%xmm1\\naddss  %xmm1,%xmm0\\nmovaps %xmm1,%xmm2\\nshufps $0x55,%xmm1,%xmm2\\naddss  %xmm0,%xmm2\\nmovaps %xmm1,%xmm0\\nunpckhps %xmm1,%xmm0\\nshufps $0xff,%xmm1,%xmm1\\naddss  %xmm2,%xmm0\\naddss  %xmm1,%xmm0\\ncmp    %rcx,%rdx\\njne    1148 <sdot+0x48>\\nmov    %rdi,%rdx\\nand    $0xfffffffffffffffc,%rdx\\ntest   $0x3,%dil\\nje     1248 <sdot+0x148>\\nmovss  (%rsi,%rdx,4),%xmm1\\nmulss  (%rax,%rdx,4),%xmm1\\nlea    0x1(%rdx),%r8\\nlea    0x0(,%rdx,4),%rcx\\naddss  %xmm1,%xmm0\\ncmp    %r8,%rdi\\njle    1243 <sdot+0x143>\\nmovss  0x4(%rax,%rcx,1),%xmm1\\nmulss  0x4(%rsi,%rcx,1),%xmm1\\nadd    $0x2,%rdx\\naddss  %xmm1,%xmm0\\ncmp    %rdx,%rdi\\njle    1243 <sdot+0x143>\\nmovss  0x8(%rax,%rcx,1),%xmm1\\nmulss  0x8(%rsi,%rcx,1),%xmm1\\naddss  %xmm1,%xmm0\\nret\\nnopl   0x0(%rax,%rax,1)\\ntest   %rdx,%rdx\\njns    11f8 <sdot+0xf8>\\nmov    $0x1,%ecx\\nsub    %rdi,%rcx\\nimul   %rdx,%rcx\\nneg    %rdx\\nlea    (%rsi,%rcx,4),%rsi\\ntest   %r8,%r8\\njns    1210 <sdot+0x110>\\nmov    $0x1,%ecx\\nsub    %rdi,%rcx\\nimul   %r8,%rcx\\nneg    %r8\\nlea    (%rax,%rcx,4),%rax\\nshl    $0x2,%rdx\\nmov    %rsi,%rcx\\nshl    $0x2,%r8\\npxor   %xmm0,%xmm0\\nxor    %esi,%esi\\nnopl   0x0(%rax)\\nmovss  (%rcx),%xmm1\\nmulss  (%rax),%xmm1\\nadd    $0x1,%rsi\\nadd    %rdx,%rcx\\nadd    %r8,%rax\\naddss  %xmm1,%xmm0\\ncmp    %rsi,%rdi\\njne    1228 <sdot+0x128>\\nret\\nnopl   0x0(%rax)\\nret\\nnopl   0x0(%rax)\\nxor    %edx,%edx\\njmp    118e <sdot+0x8e>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"float dot(long n, float x[], long stridex, float y[], long stridey)\\n{\\n  long i;\\n  float sum = 0.0;\\n  if (n <= 0)\\n    return sum;\\n  if (stridex == 1 && stridey == 1) {\\n    for (i = 0; i < n; i++)\\n      sum += x[i] * y[i];\\n  } else {\\n    if (stridex < 0) {\\n      x += (1 - n) * stridex;\\n      stridex = -stridex;\\n    }\\n    if (stridey < 0) {\\n      y += (1 - n) * stridey;\\n      stridey = -stridey;\\n    }\\n    for (i = 0; i < n; i++) {\\n      sum += x[i * stridex] * y[i * stridey];\\n    }\\n  }\\n  return sum;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\nmovl   $0x0,0x2f1a(%rip)\\npxor   %xmm1,%xmm1\\ntest   %rdi,%rdi\\njle    1216\\ncmp    $0x1,%rdx\\njne    1220\\ncmp    $0x1,%r8\\njne    1220\\nmovabs $0x6666666666666667,%rax\\n66 66 66\\nimul   %rdi\\nmov    %rdi,%rax\\nsar    $0x3f,%rax\\nsar    $1,%rdx\\nsub    %rax,%rdx\\nlea    (%rdx,%rdx,4),%rax\\nmov    %rdi,%rdx\\nsub    %rax,%rdx\\nje     1358\\ncmp    $0x4,%rdx\\njne    13dc\\nmovups (%rcx),%xmm0\\nmovups (%rsi),%xmm4\\nmulps  %xmm4,%xmm0\\naddss  %xmm0,%xmm1\\nmovaps %xmm0,%xmm2\\nshufps $0x55,%xmm0,%xmm2\\naddss  %xmm1,%xmm2\\nmovaps %xmm0,%xmm1\\nunpckhps %xmm0,%xmm1\\nshufps $0xff,%xmm0,%xmm0\\naddss  %xmm2,%xmm1\\naddss  %xmm0,%xmm1\\nmov    %rdx,0x2e7c(%rip)\\nlea    0x1(%rdx),%rax\\nmovss  %xmm1,0x2e88(%rip)\\ncmp    $0x4,%rdi\\njle    1216\\ncs nopw 0x0(%rax,%rax,1)\\nmovss  -0x4(%rsi,%rax,4),%xmm0\\nmovss  (%rsi,%rax,4),%xmm2\\nmulss  -0x4(%rcx,%rax,4),%xmm0\\nmulss  (%rcx,%rax,4),%xmm2\\naddss  %xmm2,%xmm0\\nmovss  0x4(%rsi,%rax,4),%xmm2\\nmulss  0x4(%rcx,%rax,4),%xmm2\\naddss  %xmm2,%xmm0\\nmovss  0x8(%rsi,%rax,4),%xmm2\\nmulss  0x8(%rcx,%rax,4),%xmm2\\naddss  %xmm2,%xmm0\\nmovss  0xc(%rsi,%rax,4),%xmm2\\nmulss  0xc(%rcx,%rax,4),%xmm2\\nadd    $0x5,%rax\\naddss  %xmm2,%xmm0\\naddss  %xmm0,%xmm1\\ncmp    %rdi,%rax\\njle    11b0\\nmov    %rax,0x2e02(%rip)\\nmovss  %xmm1,0x2e12(%rip)\\nmovaps %xmm1,%xmm0\\nret\\nnopw   0x0(%rax,%rax,1)\\npush   %rbx\\ntest   %rdx,%rdx\\njs     1368\\ntest   %r8,%r8\\njs     1442\\ncmp    $0x1,%r8\\njne    1431\\ncmp    $0x1,%rdx\\njne    1431\\nlea    -0x1(%rdi),%r9\\ncmp    $0x2,%r9\\njbe    141d\\nmov    %rdi,%r10\\nxor    %eax,%eax\\npxor   %xmm1,%xmm1\\nshr    $0x2,%r10\\nshl    $0x4,%r10\\ncs nopw 0x0(%rax,%rax,1)\\nmovups (%rcx,%rax,1),%xmm0\\nmovups (%rsi,%rax,1),%xmm3\\nadd    $0x10,%rax\\nmulps  %xmm3,%xmm0\\naddss  %xmm0,%xmm1\\nmovaps %xmm0,%xmm2\\nshufps $0x55,%xmm0,%xmm2\\naddss  %xmm1,%xmm2\\nmovaps %xmm0,%xmm1\\nunpckhps %xmm0,%xmm1\\nshufps $0xff,%xmm0,%xmm0\\naddss  %xmm2,%xmm1\\naddss  %xmm0,%xmm1\\ncmp    %rax,%r10\\njne    1270\\nmov    %rdi,%rax\\nand    $0xfffffffffffffffc,%rax\\nadd    $0x1,%rax\\nmov    %rax,%r10\\ntest   $0x3,%dil\\nje     1309\\nlea    0x0(,%rax,4),%r11\\nlea    0x0(,%r10,4),%rbx\\nmovss  -0x4(%rcx,%r11,1),%xmm0\\nmulss  -0x4(%rsi,%r10,4),%xmm0\\naddss  %xmm0,%xmm1\\ncmp    %rax,%rdi\\njle    1309\\nmovss  (%rcx,%rax,4),%xmm0\\nmulss  (%rsi,%r10,4),%xmm0\\nadd    $0x2,%rax\\naddss  %xmm0,%xmm1\\ncmp    %rax,%rdi\\njl     1309\\nmovss  0x4(%rcx,%r11,1),%xmm0\\nmulss  0x4(%rsi,%rbx,1),%xmm0\\naddss  %xmm0,%xmm1\\nmov    $0x1,%r11d\\nmov    $0x1,%r10d\\nmov    %rdx,%rax\\nadd    %r11,%rdx\\nadd    $0x1,%rdi\\npop    %rbx\\nimul   %r9,%rax\\nmovaps %xmm1,%xmm0\\nmov    %rdi,0x2ce2(%rip)\\nimul   %r8,%r9\\nadd    %r10,%r8\\nmovss  %xmm1,0x2ceb(%rip)\\nadd    %rdx,%rax\\nadd    %r8,%r9\\nmov    %rax,0x2cce(%rip)\\nmov    %r9,0x2ccf(%rip)\\nret\\nnopw   0x0(%rax,%rax,1)\\nmov    $0x1,%eax\\njmp    11b0\\nnopw   0x0(%rax,%rax,1)\\nmov    $0x1,%r11d\\nsub    %rdi,%r11\\nimul   %rdx,%r11\\nadd    $0x1,%r11\\ntest   %r8,%r8\\njns    1437\\nmov    $0x1,%r10d\\nsub    %rdi,%r10\\nimul   %r8,%r10\\nadd    $0x1,%r10\\nlea    -0x4(%rsi,%r11,4),%rsi\\nlea    -0x4(%rcx,%r10,4),%rcx\\npxor   %xmm1,%xmm1\\nxor    %eax,%eax\\nlea    0x0(,%rdx,4),%rbx\\nlea    0x0(,%r8,4),%r9\\nnopl   0x0(%rax,%rax,1)\\nmovss  (%rsi),%xmm0\\nmulss  (%rcx),%xmm0\\nadd    $0x1,%rax\\nadd    %rbx,%rsi\\nadd    %r9,%rcx\\naddss  %xmm0,%xmm1\\ncmp    %rax,%rdi\\njne    13b8\\nlea    -0x1(%rdi),%r9\\njmp    1315\\nmovss  (%rsi),%xmm0\\nmulss  (%rcx),%xmm0\\naddss  %xmm0,%xmm1\\ncmp    $0x1,%rdx\\nje     118d\\nmovss  0x4(%rcx),%xmm0\\nmulss  0x4(%rsi),%xmm0\\naddss  %xmm0,%xmm1\\ncmp    $0x3,%rdx\\njne    118d\\nmovss  0x8(%rcx),%xmm0\\nmulss  0x8(%rsi),%xmm0\\naddss  %xmm0,%xmm1\\njmp    118d\\nmov    $0x1,%r10d\\npxor   %xmm1,%xmm1\\nmov    $0x1,%eax\\njmp    12b9\\nmov    $0x1,%r11d\\nmov    $0x1,%r10d\\njmp    1393\\nmov    $0x1,%r11d\\njmp    1382\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 6398,
+  "output_tokens": 465,
+  "latency_s": 4.55,
+  "wall_seconds": 4.583690904997638,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " float dot(long n, float x[], long stridex, float y[], long stridey)\n{\n  long i;\n  float sum = 0.0;\n  if (n <= 0)\n    return sum;\n  if (stridex == 1 && stridey == 1) {\n    for (i = 0; i < n; i++)\n      sum += x[i] * y[i];\n  } else {\n    if (stridex < 0) {\n      x += (1 - n) * stridex;\n      stridex = -stridex;\n    }\n    if (stridey < 0) {\n      y += (1 - n) * stridey;\n      stridey = -stridey;\n    }\n    for (i = 0; i < n; i++) {\n      sum += x[i * stridex] * y[i * stridey];\n    }\n  }\n  return sum;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-nrd96osg/input.asm\",\n  \"query_asm_chars\": 3611,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O3/gcc/none/ex001697/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/sdot.asm\",\n  \"example_chars\": 1738,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 3667,\n      \"latency_s\": 2.21,\n      \"input_tokens\": 2490,\n      \"output_tokens\": 232\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 5964,\n      \"latency_s\": 2.34,\n      \"input_tokens\": 3908,\n      \"output_tokens\": 233\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-nrd96osg/input.asm",
+   "query_asm_chars": 3611,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O3/gcc/none/ex001697/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/sdot.asm",
+   "example_chars": 1738,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 3667,
+     "latency_s": 2.21,
+     "input_tokens": 2490,
+     "output_tokens": 232
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 5964,
+     "latency_s": 2.34,
+     "input_tokens": 3908,
+     "output_tokens": 233
+    }
+   ]
+  },
+  "source_key": "test_real:ex001697",
+  "job_id": "6313e4d10ff2902f0bf51be42b896381aeb03823bdad42392609e9de114d0542",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795656908,
+ "source_sha256": "ded70bf3fa206a3a3331d2da0ab1806859440ee6b891662074cc345597a98cd9",
+ "output_sha256": "1f66b0b0a1ba195b7660caeff1d8d1f90d2af37bebf892b69a406adbbadca8b3"
+}

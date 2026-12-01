@@ -1,0 +1,18 @@
+int sub_1160(int *a, int n, int i)
+{
+ int j, k, t;
+
+ for (j = 1; j < n; j <<= 1)
+  if (i % (j << 1) == 0)
+   a[i + j - 1] += a[i + j - 1 + j];
+ if (i == 0)
+  a[n - 1] = 0;
+ for (j = 1; j < n; j <<= 1) {
+  if (i % (j << 1) == 0) {
+   t = a[i + j - 1];
+   a[i + j - 1] = a[i + j - 1 + j];
+   a[i + j - 1 + j] += t;
+  }
+ }
+ return a[i];
+}

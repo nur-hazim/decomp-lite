@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "luaG_getline",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 29.42,
+ "input_tokens": 5970,
+ "output_tokens": 1191,
+ "worker_job_id": "8dd181d0c93a0cfdee37b65ada9ef73694bdc9d87ad2c37429c66538b546b7f9",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002068",
+ "input_binary_sha256": "f538e2bb3b1eed09f06726a7a65f4c57896968669757b5b6a5a21c0a20f4288e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int find_index(int *array, int target, int offset, int *index_out)\n{\n  int current_index;\n  int current_offset;\n  int value;\n\n  if (array == NULL || target == -1) {\n    return -1;\n  }\n\n  if (index_out == NULL) {\n    current_index = 0;\n  }\n  else {\n    current_index = *index_out;\n  }\n\n  current_offset = offset;\n  int *ptr = &array[current_index];\n\n  if (*ptr < 0) {\n    current_index++;\n    current_offset = current_offset - *ptr;\n  }\n\n  while (true) {\n    while (array[current_index] >= 0) {\n      if (array[current_index] <= target) {\n        while (true) {\n          int next_index = current_index + 1;\n          int next_offset = current_offset + 1;\n          value = array[next_index];\n\n          if (value < 0) {\n            next_offset = next_offset - value;\n            value = array[next_index + 1];\n            next_index = next_index + 2;\n          }\n\n          if (target < value) {\n            if (index_out == NULL) {\n              return current_offset;\n            }\n            *index_out = current_index;\n            return current_offset;\n          }\n          current_index = next_index;\n          current_offset = next_offset;\n        }\n      }\n      current_offset = current_offset - 1;\n      current_index = current_index - 1;\n    }\n    current_offset = current_offset + array[current_index];\n    current_index = current_index - 1;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_00101160(int *param_1,int param_2,int param_3,int *param_4)\\n\\n{\\n  int iVar1; //I4\\n  int iVar2; //I4\\n  ulong uVar3; //I4\\n  int *piVar4; //I4\\n  uint uVar5; //I4\\n  ulong uVar6; //I4\\n  int iVar7; //I4\\n  \\n  if ((param_1 == (int *)0x0) || (param_2 == -1)) {\\n    return -1;\\n  }\\n  if (param_4 == (int *)0x0) {\\n    uVar3 = 0;\\n    piVar4 = param_1;\\n  }\\n  else {\\n    uVar3 = (ulong)*param_4;\\n    piVar4 = param_1 + uVar3; //I1\\n  }\\n  if (*piVar4 < 0) {\\n    uVar3 = (ulong)((int)uVar3 + 1);\\n    param_3 = param_3 - *piVar4;\\n  }\\n  do {\\n    uVar3 = (long)(int)uVar3; //I4\\n    do {\\n      uVar6 = uVar3; //I4\\n      uVar3 = uVar6 & 0xffffffff; //I4\\n      if (param_1[uVar6] <= param_2) { //I1\\n        while( true ) {\\n          iVar2 = (int)uVar3; //I4\\n          uVar5 = iVar2 + 1; //I4\\n          iVar7 = param_3 + 1; //I4\\n          iVar1 = param_1[(int)uVar5]; //I1\\n          if (iVar1 < 0) {\\n            iVar7 = iVar7 - iVar1;\\n            iVar1 = param_1[(long)(int)uVar5 + 1]; //I1\\n            uVar5 = iVar2 + 2;\\n          }\\n          if (param_2 < iVar1) break;\\n          uVar3 = (ulong)uVar5;\\n          param_3 = iVar7;\\n        }\\n        if (param_4 == (int *)0x0) {\\n          return param_3;\\n        }\\n        *param_4 = iVar2; //I4\\n        return param_3;\\n      }\\n      param_3 = param_3 + -1;\\n      uVar3 = uVar6 - 1; //I4\\n    } while (-1 < param_1[uVar6 - 1]); //I1\\n    uVar3 = (ulong)((int)uVar6 - 2); //I4\\n    param_3 = param_3 + param_1[uVar6 - 1]; //I1\\n  } while( true );\\n}\",\n  \"output\": \"Output:\\n\\nint find_index(int *array, int target, int offset, int *index_out)\\n{\\n  int current_index;\\n  int current_offset;\\n  int value;\\n\\n  if (array == NULL || target == -1) {\\n    return -1;\\n  }\\n\\n  if (index_out == NULL) {\\n    current_index = 0;\\n  }\\n  else {\\n    current_index = *index_out;\\n  }\\n\\n  current_offset = offset;\\n  int *ptr = &array[current_index];\\n\\n  if (*ptr < 0) {\\n    current_index++;\\n    current_offset = current_offset - *ptr;\\n  }\\n\\n  while (true) {\\n    while (array[current_index] >= 0) {\\n      if (array[current_index] <= target) {\\n        while (true) {\\n          int next_index = current_index + 1;\\n          int next_offset = current_offset + 1;\\n          value = array[next_index];\\n\\n          if (value < 0) {\\n            next_offset = next_offset - value;\\n            value = array[next_index + 1];\\n            next_index = next_index + 2;\\n          }\\n\\n          if (target < value) {\\n            if (index_out == NULL) {\\n              return current_offset;\\n            }\\n            *index_out = current_index;\\n            return current_offset;\\n          }\\n          current_index = next_index;\\n          current_offset = next_offset;\\n        }\\n      }\\n      current_offset = current_offset - 1;\\n      current_index = current_index - 1;\\n    }\\n    current_offset = current_offset + array[current_index];\\n    current_index = current_index - 1;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5970,\n    \"completion_tokens\": 1191,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_00101160(int *param_1,int param_2,int param_3,int *param_4)\n\n{\n  int iVar1;\n  int iVar2;\n  ulong uVar3;\n  int *piVar4;\n  uint uVar5;\n  ulong uVar6;\n  int iVar7;\n  \n  if ((param_1 == (int *)0x0) || (param_2 == -1)) {\n    return -1;\n  }\n  if (param_4 == (int *)0x0) {\n    uVar3 = 0;\n    piVar4 = param_1;\n  }\n  else {\n    uVar3 = (ulong)*param_4;\n    piVar4 = param_1 + uVar3;\n  }\n  if (*piVar4 < 0) {\n    uVar3 = (ulong)((int)uVar3 + 1);\n    param_3 = param_3 - *piVar4;\n  }\n  do {\n    uVar3 = (long)(int)uVar3;\n    do {\n      uVar6 = uVar3;\n      uVar3 = uVar6 & 0xffffffff;\n      if (param_1[uVar6] <= param_2) {\n        while( true ) {\n          iVar2 = (int)uVar3;\n          uVar5 = iVar2 + 1;\n          iVar7 = param_3 + 1;\n          iVar1 = param_1[(int)uVar5];\n          if (iVar1 < 0) {\n            iVar7 = iVar7 - iVar1;\n            iVar1 = param_1[(long)(int)uVar5 + 1];\n            uVar5 = iVar2 + 2;\n          }\n          if (param_2 < iVar1) break;\n          uVar3 = (ulong)uVar5;\n          param_3 = iVar7;\n        }\n        if (param_4 == (int *)0x0) {\n          return param_3;\n        }\n        *param_4 = iVar2;\n        return param_3;\n      }\n      param_3 = param_3 + -1;\n      uVar3 = uVar6 - 1;\n    } while (-1 < param_1[uVar6 - 1]);\n    uVar3 = (ulong)((int)uVar6 - 2);\n    param_3 = param_3 + param_1[uVar6 - 1];\n  } while( true );\n}\n\n",
+  "input_tokens": 5970,
+  "output_tokens": 1191,
+  "latency_s": 29.42,
+  "wall_seconds": 29.420898512998974,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 29.42,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex002068",
+  "job_id": "8dd181d0c93a0cfdee37b65ada9ef73694bdc9d87ad2c37429c66538b546b7f9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795625988,
+ "source_sha256": "7044c3907ac33743e1aa57903ce534b907793ba9e5e888d6de6fcb679b27814a",
+ "output_sha256": "c911adc92e8777353668086757206c8e718ccf16577d458175cf92e0016dfceb"
+}

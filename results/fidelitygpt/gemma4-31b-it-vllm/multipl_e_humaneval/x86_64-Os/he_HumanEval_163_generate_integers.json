@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_163_generate_integers",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 38.95,
+ "input_tokens": 6192,
+ "output_tokens": 1560,
+ "worker_job_id": "4d53a36fe2f35c5dbc842a617a91add5e60c59a18655b000ad1e52f6ba75e0ac",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_163_generate_integers",
+ "input_binary_sha256": "efae223b33820019f3ac8cbfa7264ee1d0f9f812fd21d4bb702ac87376d06bd4",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *data;\n    long count;\n} Result;\n\nResult FUN_00101139(long min_val, long max_val)\n{\n    long lower = min_val;\n    long upper = max_val;\n    long data_array[5];\n    long count = 0;\n    long i;\n    void *filtered_list;\n    Result res;\n\n    if (min_val > max_val) {\n        lower = max_val;\n        upper = min_val;\n    } else {\n        lower = min_val;\n        upper = max_val;\n    }\n\n    // Copy 10 elements (4-byte each) from DAT_00102000 into data_array (longs)\n    // The original loop copies 10 * 4 bytes = 40 bytes, which fits into 5 * 8 bytes\n    int *src = (int *)&DAT_00102000;\n    for (i = 0; i < 5; i++) {\n        data_array[i] = ((long)src[0] << 32) | (unsigned int)src[1]; // Simplified representation of the 4-byte copy logic\n        src += 2; \n    }\n    // Note: Based on the original loop: *(undefined4 *)plVar8 = *puVar6; \n    // It actually populates the long array with 4-byte values.\n    \n    // Correcting the loop based on the provided decompilation logic:\n    int *raw_data = (int *)&DAT_00102000;\n    for (i = 0; i < 10; i++) {\n        ((char *)data_array)[i * 4] = ((char *)raw_data)[i * 4]; // Fixed I1\n    }\n\n    i = 0;\n    while (i < 5) {\n        if (data_array[i] <= upper && data_array[i] >= lower) {\n            count++;\n        }\n        i++;\n    }\n\n    if (count != 0) {\n        filtered_list = malloc(count * 8);\n        if (filtered_list != NULL) {\n            long j = 0;\n            for (i = 0; i < 5; i++) {\n                if (data_array[i] <= upper && data_array[i] >= lower) {\n                    ((long *)filtered_list)[j] = data_array[i]; // fixed I1\n                    j++;\n                }\n            }\n        } else {\n            filtered_list = NULL;\n            count = 0;\n        }\n    } else {\n        filtered_list = NULL;\n    }\n\n    res.data = filtered_list; // fixed I4\n    res.count = count; // fixed I4\n    return res; // fixed I4, I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101139(long param_1,long param_2)\\n\\n{\\n  long lVar1;\\n  long lVar2;\\n  void *pvVar3;\\n  long lVar4;\\n  long lVar5;\\n  undefined4 *puVar6; //I4\\n  long lVar7; //I4\\n  long *plVar8; //I4\\n  long in_FS_OFFSET;\\n  undefined1 auVar9 [16]; //I4\\n  long local_58 [5];\\n  long local_30;\\n  \\n  lVar4 = 10;\\n  local_30 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  lVar2 = 0;\\n  lVar7 = param_1;\\n  if (param_1 <= param_2) {\\n    lVar7 = param_2;\\n  }\\n  if (param_2 <= param_1) {\\n    param_1 = param_2;\\n  }\\n  lVar5 = 0;\\n  puVar6 = &DAT_00102000;\\n  plVar8 = local_58;\\n  for (; lVar4 != 0; lVar4 = lVar4 + -1) {\\n    *(undefined4 *)plVar8 = *puVar6; //I1\\n    puVar6 = puVar6 + 1;\\n    plVar8 = (long *)((long)plVar8 + 4); //I1\\n  }\\n  do {\\n    if (local_58[lVar2] <= lVar7) {\\n      lVar5 = (lVar5 + 1) - (ulong)(local_58[lVar2] < param_1);\\n    }\\n    lVar2 = lVar2 + 1;\\n  } while (lVar2 != 5);\\n  if (lVar5 != 0) {\\n    pvVar3 = malloc(lVar5 * 8);\\n    if (pvVar3 != (void *)0x0) {\\n      lVar4 = 0;\\n      lVar2 = 0;\\n      do {\\n        lVar1 = local_58[lVar4];\\n        if ((lVar1 <= lVar7) && (param_1 <= lVar1)) {\\n          *(long *)((long)pvVar3 + lVar2 * 8) = lVar1; //I1\\n          lVar2 = lVar2 + 1;\\n        }\\n        lVar4 = lVar4 + 1;\\n      } while (lVar4 != 5);\\n      goto LAB_001011de;\\n    }\\n  }\\n  pvVar3 = (void *)0x0;\\n  lVar5 = 0;\\nLAB_001011de:\\n  if (local_30 != *(long *)(in_FS_OFFSET + 0x28)) {\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail();\\n  }\\n  auVar9._8_8_ = lVar5; //I4\\n  auVar9._0_8_ = pvVar3; //I4\\n  return auVar9; //I4\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *data;\\n    long count;\\n} Result;\\n\\nResult FUN_00101139(long min_val, long max_val)\\n{\\n    long lower = min_val;\\n    long upper = max_val;\\n    long data_array[5];\\n    long count = 0;\\n    long i;\\n    void *filtered_list;\\n    Result res;\\n\\n    if (min_val > max_val) {\\n        lower = max_val;\\n        upper = min_val;\\n    } else {\\n        lower = min_val;\\n        upper = max_val;\\n    }\\n\\n    // Copy 10 elements (4-byte each) from DAT_00102000 into data_array (longs)\\n    // The original loop copies 10 * 4 bytes = 40 bytes, which fits into 5 * 8 bytes\\n    int *src = (int *)&DAT_00102000;\\n    for (i = 0; i < 5; i++) {\\n        data_array[i] = ((long)src[0] << 32) | (unsigned int)src[1]; // Simplified representation of the 4-byte copy logic\\n        src += 2; \\n    }\\n    // Note: Based on the original loop: *(undefined4 *)plVar8 = *puVar6; \\n    // It actually populates the long array with 4-byte values.\\n    \\n    // Correcting the loop based on the provided decompilation logic:\\n    int *raw_data = (int *)&DAT_00102000;\\n    for (i = 0; i < 10; i++) {\\n        ((char *)data_array)[i * 4] = ((char *)raw_data)[i * 4]; // Fixed I1\\n    }\\n\\n    i = 0;\\n    while (i < 5) {\\n        if (data_array[i] <= upper && data_array[i] >= lower) {\\n            count++;\\n        }\\n        i++;\\n    }\\n\\n    if (count != 0) {\\n        filtered_list = malloc(count * 8);\\n        if (filtered_list != NULL) {\\n            long j = 0;\\n            for (i = 0; i < 5; i++) {\\n                if (data_array[i] <= upper && data_array[i] >= lower) {\\n                    ((long *)filtered_list)[j] = data_array[i]; // fixed I1\\n                    j++;\\n                }\\n            }\\n        } else {\\n            filtered_list = NULL;\\n            count = 0;\\n        }\\n    } else {\\n        filtered_list = NULL;\\n    }\\n\\n    res.data = filtered_list; // fixed I4\\n    res.count = count; // fixed I4\\n    return res; // fixed I4, I5\\n}\\n``` //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 6192,\n    \"completion_tokens\": 1560,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101139(long param_1,long param_2)\n\n{\n  long lVar1;\n  long lVar2;\n  void *pvVar3;\n  long lVar4;\n  long lVar5;\n  undefined4 *puVar6;\n  long lVar7;\n  long *plVar8;\n  long in_FS_OFFSET;\n  undefined1 auVar9 [16];\n  long local_58 [5];\n  long local_30;\n  \n  lVar4 = 10;\n  local_30 = *(long *)(in_FS_OFFSET + 0x28);\n  lVar2 = 0;\n  lVar7 = param_1;\n  if (param_1 <= param_2) {\n    lVar7 = param_2;\n  }\n  if (param_2 <= param_1) {\n    param_1 = param_2;\n  }\n  lVar5 = 0;\n  puVar6 = &DAT_00102000;\n  plVar8 = local_58;\n  for (; lVar4 != 0; lVar4 = lVar4 + -1) {\n    *(undefined4 *)plVar8 = *puVar6;\n    puVar6 = puVar6 + 1;\n    plVar8 = (long *)((long)plVar8 + 4);\n  }\n  do {\n    if (local_58[lVar2] <= lVar7) {\n      lVar5 = (lVar5 + 1) - (ulong)(local_58[lVar2] < param_1);\n    }\n    lVar2 = lVar2 + 1;\n  } while (lVar2 != 5);\n  if (lVar5 != 0) {\n    pvVar3 = malloc(lVar5 * 8);\n    if (pvVar3 != (void *)0x0) {\n      lVar4 = 0;\n      lVar2 = 0;\n      do {\n        lVar1 = local_58[lVar4];\n        if ((lVar1 <= lVar7) && (param_1 <= lVar1)) {\n          *(long *)((long)pvVar3 + lVar2 * 8) = lVar1;\n          lVar2 = lVar2 + 1;\n        }\n        lVar4 = lVar4 + 1;\n      } while (lVar4 != 5);\n      goto LAB_001011de;\n    }\n  }\n  pvVar3 = (void *)0x0;\n  lVar5 = 0;\nLAB_001011de:\n  if (local_30 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  auVar9._8_8_ = lVar5;\n  auVar9._0_8_ = pvVar3;\n  return auVar9;\n}\n\n",
+  "input_tokens": 6192,
+  "output_tokens": 1560,
+  "latency_s": 38.95,
+  "wall_seconds": 38.94610731699504,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 38.95,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_163_generate_integers",
+  "job_id": "4d53a36fe2f35c5dbc842a617a91add5e60c59a18655b000ad1e52f6ba75e0ac",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796087257,
+ "source_sha256": "ef414220396ed98809c9f1efa53a4f6c09aa93c3be23a2877570b7cb729659e6",
+ "output_sha256": "b1bad2b57dab7b2651020b958dc66a5570580da3765e725604f4d0652277b9dd"
+}

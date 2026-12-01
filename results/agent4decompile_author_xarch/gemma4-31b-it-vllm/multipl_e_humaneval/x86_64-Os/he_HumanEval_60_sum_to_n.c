@@ -1,0 +1,15 @@
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+long he_HumanEval_60_sum_to_n(long param_1)
+
+{
+  long lVar1;
+  
+  lVar1 = 0;
+  if (0 < param_1) {
+    lVar1 = (param_1 + 1) * param_1 >> 1;
+  }
+  return lVar1;
+}

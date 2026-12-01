@@ -1,0 +1,126 @@
+{
+ "repo": "exebench_test_real",
+ "function": "dsplint",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "agent4decompile_author_xarch",
+ "spec": {
+  "method": "agent4decompile_author_xarch",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 3,
+ "latency_s": 71.3,
+ "input_tokens": 7368,
+ "output_tokens": 3264,
+ "worker_job_id": "6e8f362d9206505f2937844f0873f9c1cccc356c56d93c03f12ebc75dc51f786",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001425",
+ "input_binary_sha256": "5935f3728babcdd1441aec95e0a21670ff40c1a3d1f5ecc4295561e93390091f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "#include <string.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <stdbool.h>\n#include <stdint.h>\n\nstatic int last_n = 0;\nstatic int last_low = 0;\nstatic int last_high = 0;\n\nint dsplint(double *xa, double *ya, double *y2a, int n, double x, double *y)\n{\n    int low, high;\n\n    if (last_n == n) {\n        if (x >= xa[last_low - 1]) {\n            low = last_low;\n            high = last_high;\n            if (high <= n && x >= xa[high - 1]) {\n                low = high;\n                high = n;\n                while (high < n && x >= xa[high]) {\n                    high++;\n                }\n                if (high < n) {\n                    high++;\n                } else {\n                    high = n;\n                }\n                if (low < n && x >= xa[low]) {\n                    // This part is handled by the binary search if needed\n                }\n            }\n        } else if (x < xa[last_low - 1]) {\n            low = 1;\n            high = last_low;\n        } else {\n            low = 1;\n            high = n;\n        }\n    } else {\n        low = 1;\n        high = n;\n        last_n = n;\n    }\n\n    if (x < xa[0]) {\n        last_low = 1;\n        last_high = 2;\n        return 1;\n    }\n    if (x > xa[n - 1]) {\n        last_low = n;\n        last_high = n + 1;\n        return 2;\n    }\n\n    while (high - low > 1) {\n        int mid = (low + high) / 2;\n        if (xa[mid - 1] <= x) {\n            low = mid;\n        } else {\n            high = mid;\n        }\n    }\n\n    last_low = low;\n    last_high = high;\n\n    double x_low = xa[low - 1];\n    double x_high = xa[high - 1];\n    double h = x_high - x_low;\n\n    if (h <= 0.0) {\n        return 3;\n    }\n\n    double t = (x - x_low) / h;\n    double t2 = 1.0 - t;\n\n    // Cubic spline interpolation formula:\n    // y = (1-t)^3 * y_low + t^3 * y_high + 3(1-t)^2 * t * (y_low + h * y2_low) ... \n    // Standard form: y = (1-t)ya[low] + t*ya[high] + h^2 * [ (t^3 - t)*y2[low] + ((1-t)^3 - (1-t))*y2[high] ] / 6\n    // Note: y2a usually stores the second derivative.\n    \n    double term1 = (t2 * t2 * t2 - t2) * y2a[low - 1];\n    double term2 = (t * t * t - t) * y2a[high - 1];\n    \n    *y = t2 * ya[low - 1] + t * ya[high - 1] + (h * h / 6.0) * (term1 + term2);\n\n    return 0;\n}\n",
+  "raw_text": "#include <string.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <stdbool.h>\n#include <stdint.h>\n\nstatic int last_n = 0;\nstatic int last_low = 0;\nstatic int last_high = 0;\n\nint dsplint(double *xa, double *ya, double *y2a, int n, double x, double *y)\n{\n    int low, high;\n\n    if (last_n == n) {\n        if (x >= xa[last_low - 1]) {\n            low = last_low;\n            high = last_high;\n            if (high <= n && x >= xa[high - 1]) {\n                low = high;\n                high = n;\n                while (high < n && x >= xa[high]) {\n                    high++;\n                }\n                if (high < n) {\n                    high++;\n                } else {\n                    high = n;\n                }\n                if (low < n && x >= xa[low]) {\n                    // This part is handled by the binary search if needed\n                }\n            }\n        } else if (x < xa[last_low - 1]) {\n            low = 1;\n            high = last_low;\n        } else {\n            low = 1;\n            high = n;\n        }\n    } else {\n        low = 1;\n        high = n;\n        last_n = n;\n    }\n\n    if (x < xa[0]) {\n        last_low = 1;\n        last_high = 2;\n        return 1;\n    }\n    if (x > xa[n - 1]) {\n        last_low = n;\n        last_high = n + 1;\n        return 2;\n    }\n\n    while (high - low > 1) {\n        int mid = (low + high) / 2;\n        if (xa[mid - 1] <= x) {\n            low = mid;\n        } else {\n            high = mid;\n        }\n    }\n\n    last_low = low;\n    last_high = high;\n\n    double x_low = xa[low - 1];\n    double x_high = xa[high - 1];\n    double h = x_high - x_low;\n\n    if (h <= 0.0) {\n        return 3;\n    }\n\n    double t = (x - x_low) / h;\n    double t2 = 1.0 - t;\n\n    // Cubic spline interpolation formula:\n    // y = (1-t)^3 * y_low + t^3 * y_high + 3(1-t)^2 * t * (y_low + h * y2_low) ... \n    // Standard form: y = (1-t)ya[low] + t*ya[high] + h^2 * [ (t^3 - t)*y2[low] + ((1-t)^3 - (1-t))*y2[high] ] / 6\n    // Note: y2a usually stores the second derivative.\n    \n    double term1 = (t2 * t2 * t2 - t2) * y2a[low - 1];\n    double term2 = (t * t * t - t) * y2a[high - 1];\n    \n    *y = t2 * ya[low - 1] + t * ya[high - 1] + (h * h / 6.0) * (term1 + term2);\n\n    return 0;\n}",
+  "system_prompt": "You are an expert C programmer and reverse engineering specialist. Your task is to fix decompiled C code to make it syntactically valid, compilable, and functionally equivalent to the original binary.\n\nCRITICAL RULES:\n1. Output ONLY the fixed C code \u2014 NO explanations, NO markdown.\n2. Do NOT wrap code in ```c or ``` blocks.\n3. Preserve the original logic as much as possible.\n4. Add necessary #include statements and type declarations.\n5. Return ONLY the corrected C code.",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined8\ndsplint(double param_1,double *param_2,long param_3,long param_4,int param_5,double *param_6)\n\n{\n  bool bVar1;\n  bool bVar2;\n  int iVar3;\n  int iVar4;\n  int iVar6;\n  long lVar7;\n  undefined8 uVar8;\n  double dVar9;\n  double dVar10;\n  double dVar11;\n  long lVar5;\n  \n  if (DAT_00104014 == param_5) {\n    if (param_2[(long)DAT_00104010 + -1] <= param_1) {\n      if (param_2[(long)DAT_0010400c + -1] <= param_1) {\n        DAT_00104010 = param_5 + -1;\n        if (DAT_0010400c < param_5 + -1) {\n          DAT_00104010 = DAT_0010400c;\n        }\n        DAT_0010400c = DAT_00104010 + 1;\n        if (param_2[(long)DAT_0010400c + -1] <= param_1) {\n          DAT_0010400c = param_5;\n        }\n        if (param_2[(long)DAT_0010400c + -1] <= param_1 &&\n            param_1 != param_2[(long)DAT_0010400c + -1]) {\n          return 2;\n        }\n      }\n    }\n    else {\n      DAT_0010400c = 2;\n      if (1 < DAT_00104010) {\n        DAT_0010400c = DAT_00104010;\n      }\n      DAT_00104010 = DAT_0010400c + -1;\n      if (param_1 < param_2[(long)DAT_00104010 + -1]) {\n        DAT_00104010 = 1;\n      }\n      if (param_1 < param_2[(long)DAT_00104010 + -1]) {\n        return 1;\n      }\n    }\n  }\n  else {\n    DAT_00104010 = 1;\n    if (param_1 < *param_2) {\n      DAT_0010400c = param_5;\n      DAT_00104010 = 1;\n      DAT_00104014 = param_5;\n      return 1;\n    }\n    DAT_0010400c = param_5;\n    DAT_00104014 = param_5;\n    if (param_2[(long)param_5 + -1] <= param_1 && param_1 != param_2[(long)param_5 + -1]) {\n      DAT_00104010 = 1;\n      return 2;\n    }\n  }\n  bVar1 = false;\n  bVar2 = false;\n  iVar4 = DAT_0010400c;\n  iVar6 = DAT_00104010;\n  if (1 < DAT_0010400c - DAT_00104010) {\n    do {\n      iVar3 = (iVar4 + iVar6) / 2;\n      if (param_2[(long)iVar3 + -1] <= param_1) {\n        bVar1 = true;\n        iVar6 = iVar3;\n      }\n      else {\n        bVar2 = true;\n        iVar4 = iVar3;\n      }\n    } while (1 < iVar4 - iVar6);\n    if (bVar1) {\n      DAT_00104010 = iVar6;\n    }\n    if (bVar2) {\n      DAT_0010400c = iVar4;\n    }\n  }\n  lVar5 = (long)iVar4;\n  lVar7 = (long)iVar6;\n  dVar11 = param_2[lVar5 + -1] - param_2[lVar7 + -1];\n  if (dVar11 <= 0.0) {\n    uVar8 = 3;\n  }\n  else {\n    dVar10 = (param_2[lVar5 + -1] - param_1) / dVar11;\n    dVar9 = (param_1 - param_2[lVar7 + -1]) / dVar11;\n    *param_6 = (((dVar10 * dVar10 - DAT_00102000) * dVar10 * *(double *)(param_4 + -8 + lVar7 * 8) +\n                (dVar9 * dVar9 - DAT_00102000) * dVar9 * *(double *)(param_4 + -8 + lVar5 * 8)) *\n               dVar11 * dVar11) / _DAT_00102008 +\n               dVar9 * *(double *)(param_3 + -8 + lVar5 * 8) +\n               dVar10 * *(double *)(param_3 + -8 + lVar7 * 8);\n    uVar8 = 0;\n  }\n  return uVar8;\n}\n\n",
+  "input_tokens": 7368,
+  "output_tokens": 3264,
+  "latency_s": 71.3,
+  "wall_seconds": 75.06618886394426,
+  "llm_calls": 3,
+  "sidecars": {
+   ".a4d_xarch.json": "{\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"native\",\n  \"oracle_route\": \"native\",\n  \"l3_io_timeout_s\": 5,\n  \"l2_form\": \"object\",\n  \"l3_link_mode\": \"hosted\",\n  \"l3_diff_io\": \"exebench_strict\",\n  \"l3_qemu\": false,\n  \"host_gcc\": null,\n  \"l3_arch\": \"x86_64\",\n  \"iterations\": 4,\n  \"max_iterations\": null,\n  \"max_iterations_requested\": 5,\n  \"xarch_iter_capped\": false,\n  \"xarch_rounds\": 4,\n  \"oracle_cflags\": [],\n  \"syntax_valid\": true,\n  \"compiles\": true,\n  \"re_executable\": true,\n  \"l3_pass_count\": 10,\n  \"l3_total\": 10,\n  \"iteration_history\": [\n    {\n      \"iteration\": 0,\n      \"syntax_pass\": false,\n      \"compilation_pass\": false,\n      \"execution_pass\": null,\n      \"score\": 0\n    },\n    {\n      \"iteration\": 1,\n      \"syntax_pass\": true,\n      \"compilation_pass\": true,\n      \"execution_pass\": false,\n      \"score\": 2\n    },\n    {\n      \"iteration\": 2,\n      \"syntax_pass\": true,\n      \"compilation_pass\": true,\n      \"execution_pass\": false,\n      \"score\": 2\n    },\n    {\n      \"iteration\": 3,\n      \"syntax_pass\": true,\n      \"compilation_pass\": true,\n      \"execution_pass\": true,\n      \"score\": 3\n    }\n  ],\n  \"refine_error\": \"\"\n}\n"
+  },
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "iterations": 4,
+   "llm_calls": 3,
+   "syntax_valid": true,
+   "compiles": true,
+   "re_executable": true,
+   "refine_success": true,
+   "l3_available": true,
+   "l3_arch": "x86_64",
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "native",
+   "oracle_route": "native",
+   "l3_io_timeout_s": 5,
+   "l2_form": "object",
+   "l3_link_mode": "hosted",
+   "l3_diff_io": "exebench_strict",
+   "l3_qemu": false,
+   "host_gcc": null,
+   "constraint_level": 3,
+   "max_iterations": 5,
+   "iteration_history": [
+    {
+     "iteration": 0,
+     "syntax_pass": false,
+     "compilation_pass": false,
+     "execution_pass": null,
+     "score": 0
+    },
+    {
+     "iteration": 1,
+     "syntax_pass": true,
+     "compilation_pass": true,
+     "execution_pass": false,
+     "score": 2
+    },
+    {
+     "iteration": 2,
+     "syntax_pass": true,
+     "compilation_pass": true,
+     "execution_pass": false,
+     "score": 2
+    },
+    {
+     "iteration": 3,
+     "syntax_pass": true,
+     "compilation_pass": true,
+     "execution_pass": true,
+     "score": 3
+    }
+   ],
+   "refine_error": "",
+   "oracle": "author",
+   "author_stage": "l3_execute",
+   "bridge_target": "dsplint",
+   "bridged": false,
+   "l3_pass_count": 10,
+   "l3_total": 10,
+   "name_normalized": 1
+  },
+  "source_key": "test_real:ex001425",
+  "job_id": "6e8f362d9206505f2937844f0873f9c1cccc356c56d93c03f12ebc75dc51f786",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795568891,
+ "source_sha256": "9338d6aac376b814473d817b2af0a7acd7790c34d0792687872aafca75660b75",
+ "output_sha256": "0d7581c127c3f43fd97bffb93ef0e8eb09f757f5152c1f22950b7adabc0ebf82"
+}

@@ -1,0 +1,13 @@
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <stdint.h>
+
+typedef uint32_t undefined4;
+typedef uint64_t undefined8;
+
+undefined8 g(undefined4 *param_1)
+{
+  *param_1 = 10;
+  return 0;
+}

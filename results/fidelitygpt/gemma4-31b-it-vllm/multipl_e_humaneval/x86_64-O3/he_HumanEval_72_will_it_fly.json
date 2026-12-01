@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_72_will_it_fly",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.98,
+ "input_tokens": 2289,
+ "output_tokens": 880,
+ "worker_job_id": "e7467c2deeb15d9e4372eaa376ddc17ede33c7671ea3765403346912a183af8f",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_72_will_it_fly",
+ "input_binary_sha256": "5d8313fcbb92a15f3cc058e1178fb65af7e642a19942709d05dde2d71433f92d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long check_sum_limit(long *data, unsigned long length, long limit)\n{\n  unsigned long half_len;\n  unsigned long i;\n  long sum_low;\n  long sum_high;\n  long *end_ptr;\n\n  half_len = length >> 1;\n  if (half_len != 0) {\n    end_ptr = &data[length - 1];\n    for (i = 0; i < half_len; i++) {\n      if (data[i] != *end_ptr) {\n        return 0;\n      }\n      end_ptr--;\n    }\n    sum_low = 0;\n    sum_high = 0;\n    for (i = 0; i < half_len; i++) {\n      sum_low += data[i * 2];\n      sum_high += data[i * 2 + 1];\n    }\n    sum_low += sum_high;\n    if (length == half_len * 2) {\n      goto LAB_00101177;\n    }\n    sum_low += data[half_len * 2];\n  } else {\n    sum_low = 0;\n    if (length == 0) {\n      goto LAB_00101177;\n    }\n    sum_low += data[0];\n  }\n\nLAB_00101177:\n  return (sum_low <= limit); //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_00101100(long param_1,ulong param_2,long param_3)\\n\\n{\\n  ulong uVar1;\\n  ulong uVar2;\\n  long *plVar3;\\n  ulong uVar4;\\n  long lVar5;\\n  long lVar6;\\n  \\n  uVar4 = param_2 >> 1;\\n  if (uVar4 == 0) {\\n    lVar5 = 0;\\n    uVar4 = 0; // I4\\n    if (param_2 == 0) goto LAB_00101177;\\n  }\\n  else {\\n    plVar3 = (long *)(param_1 + -8 + param_2 * 8); // I1\\n    uVar1 = 0;\\n    do {\\n      if (*(long *)(param_1 + uVar1 * 8) != *plVar3) { // I1\\n        return 0;\\n      }\\n      uVar1 = uVar1 + 1;\\n      plVar3 = plVar3 + -1;\\n    } while (uVar1 != uVar4);\\n    lVar5 = 0;\\n    lVar6 = 0;\\n    uVar1 = 0;\\n    do {\\n      uVar2 = uVar1 + 1;\\n      plVar3 = (long *)(param_1 + uVar1 * 0x10); // I1\\n      lVar5 = lVar5 + *plVar3; // I1\\n      lVar6 = lVar6 + plVar3[1]; // I1\\n      uVar1 = uVar2;\\n    } while (uVar2 < uVar4);\\n    uVar4 = uVar4 * 2;\\n    lVar5 = lVar5 + lVar6;\\n    if (param_2 == uVar4) goto LAB_00101177;\\n  }\\n  lVar5 = lVar5 + *(long *)(param_1 + uVar4 * 8); // I1\\nLAB_00101177:\\n  return CONCAT71((int7)((ulong)lVar5 >> 8),lVar5 <= param_3); // I6\\n}\",\n  \"output\": \"Output:\\n```c\\nlong check_sum_limit(long *data, unsigned long length, long limit)\\n{\\n  unsigned long half_len;\\n  unsigned long i;\\n  long sum_low;\\n  long sum_high;\\n  long *end_ptr;\\n\\n  half_len = length >> 1;\\n  if (half_len != 0) {\\n    end_ptr = &data[length - 1];\\n    for (i = 0; i < half_len; i++) {\\n      if (data[i] != *end_ptr) {\\n        return 0;\\n      }\\n      end_ptr--;\\n    }\\n    sum_low = 0;\\n    sum_high = 0;\\n    for (i = 0; i < half_len; i++) {\\n      sum_low += data[i * 2];\\n      sum_high += data[i * 2 + 1];\\n    }\\n    sum_low += sum_high;\\n    if (length == half_len * 2) {\\n      goto LAB_00101177;\\n    }\\n    sum_low += data[half_len * 2];\\n  } else {\\n    sum_low = 0;\\n    if (length == 0) {\\n      goto LAB_00101177;\\n    }\\n    sum_low += data[0];\\n  }\\n\\nLAB_00101177:\\n  return (sum_low <= limit); //fixed\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2289,\n    \"completion_tokens\": 880,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_00101100(long param_1,ulong param_2,long param_3)\n\n{\n  ulong uVar1;\n  ulong uVar2;\n  long *plVar3;\n  ulong uVar4;\n  long lVar5;\n  long lVar6;\n  \n  uVar4 = param_2 >> 1;\n  if (uVar4 == 0) {\n    lVar5 = 0;\n    uVar4 = 0;\n    if (param_2 == 0) goto LAB_00101177;\n  }\n  else {\n    plVar3 = (long *)(param_1 + -8 + param_2 * 8);\n    uVar1 = 0;\n    do {\n      if (*(long *)(param_1 + uVar1 * 8) != *plVar3) {\n        return 0;\n      }\n      uVar1 = uVar1 + 1;\n      plVar3 = plVar3 + -1;\n    } while (uVar1 != uVar4);\n    lVar5 = 0;\n    lVar6 = 0;\n    uVar1 = 0;\n    do {\n      uVar2 = uVar1 + 1;\n      plVar3 = (long *)(param_1 + uVar1 * 0x10);\n      lVar5 = lVar5 + *plVar3;\n      lVar6 = lVar6 + plVar3[1];\n      uVar1 = uVar2;\n    } while (uVar2 < uVar4);\n    uVar4 = uVar4 * 2;\n    lVar5 = lVar5 + lVar6;\n    if (param_2 == uVar4) goto LAB_00101177;\n  }\n  lVar5 = lVar5 + *(long *)(param_1 + uVar4 * 8);\nLAB_00101177:\n  return CONCAT71((int7)((ulong)lVar5 >> 8),lVar5 <= param_3);\n}\n\n",
+  "input_tokens": 2289,
+  "output_tokens": 880,
+  "latency_s": 21.98,
+  "wall_seconds": 21.981216668034904,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.98,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_72_will_it_fly",
+  "job_id": "e7467c2deeb15d9e4372eaa376ddc17ede33c7671ea3765403346912a183af8f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796094662,
+ "source_sha256": "9d8a03aea6ccd0c60072b240bc3220d565c725b0416a65b170472c2a10375644",
+ "output_sha256": "e002cadd9c53cc4eedb0a4821a4188fe046c27840bc7683cc362bf41cae10ac5"
+}

@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mmove2",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 3.81,
+ "input_tokens": 1188,
+ "output_tokens": 471,
+ "worker_job_id": "602f3d45bc496ca19bc33c2889180115e4aeef010c81cf4518dec5b254b4de1f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002050",
+ "input_binary_sha256": "dc88fd97fef87d73efd84e824ac5b23f228a3d6ccb7e5d303259ddc0267c3a43",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nvnc_resize_window(int *x, int *y, int x1, int y1, int x2, int y2)\n{\n\tint x_size, y_size, x_diff, y_diff;\n\n\tx_size = *x > x1 ? *x - x1 : x1 - *x;\n\ty_size = *y > y1 ? *y - y1 : y1 - *y;\n\tif (x_size < y_size)\n\t\tx_size = y_size;\n\tx_size++;\n\n\tif (x1 > x2)\n\t\tx_diff = x1 - x2;\n\telse\n\t\tx_diff = x2 - x1;\n\tif (y1 > y2)\n\t\ty_diff = y1 - y2;\n\telse\n\t\ty_diff = y2 - y1;\n\n\tif (x_diff == 0 && y_diff == 0)\n\t\treturn;\n\n\tif (x1 > x2) {\n\t\tif (y_diff < x_diff)\n\t\t\t*y = y1 - (x_diff * y_size + (x_diff - 1) / 2) / x_diff;\n\t\telse\n\t\t\t*x = x1 - (y_diff * x_size + (y_diff - 1) / 2) / y_diff;\n\t} else {\n\t\tif (y_diff < x_diff)\n\t\t\t*x = x1 + (y_diff * x_size + (y_diff - 1) / 2) / y_diff;\n\t\telse\n\t\t\t*y = y1 + (x_diff * y_size + (x_diff - 1) / 2) / x_diff;\n\t}\n\n\tif (*x > x1)\n\t\t*x -= x_size;\n\telse\n\t\t*x += x_size;\n\tif (*y > y1)\n\t\t*y -= y_size;\n\telse\n\t\t*y += y_size;\n}\n",
+  "raw_text": "void\nvnc_resize_window(int *x, int *y, int x1, int y1, int x2, int y2)\n{\n\tint x_size, y_size, x_diff, y_diff;\n\n\tx_size = *x > x1 ? *x - x1 : x1 - *x;\n\ty_size = *y > y1 ? *y - y1 : y1 - *y;\n\tif (x_size < y_size)\n\t\tx_size = y_size;\n\tx_size++;\n\n\tif (x1 > x2)\n\t\tx_diff = x1 - x2;\n\telse\n\t\tx_diff = x2 - x1;\n\tif (y1 > y2)\n\t\ty_diff = y1 - y2;\n\telse\n\t\ty_diff = y2 - y1;\n\n\tif (x_diff == 0 && y_diff == 0)\n\t\treturn;\n\n\tif (x1 > x2) {\n\t\tif (y_diff < x_diff)\n\t\t\t*y = y1 - (x_diff * y_size + (x_diff - 1) / 2) / x_diff;\n\t\telse\n\t\t\t*x = x1 - (y_diff * x_size + (y_diff - 1) / 2) / y_diff;\n\t} else {\n\t\tif (y_diff < x_diff)\n\t\t\t*x = x1 + (y_diff * x_size + (y_diff - 1) / 2) / y_diff;\n\t\telse\n\t\t\t*y = y1 + (x_diff * y_size + (x_diff - 1) / 2) / x_diff;\n\t}\n\n\tif (*x > x1)\n\t\t*x -= x_size;\n\telse\n\t\t*x += x_size;\n\tif (*y > y1)\n\t\t*y -= y_size;\n\telse\n\t\t*y += y_size;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\nmov    %rdi,%r10\nmov    %rsi,%r11\nmov    %edx,%esi\nmov    %ecx,%edi\nmov    (%r10),%edx\nmov    %esi,%ecx\npush   %rbp\npush   %rbx\nmov    %edi,%ebx\nmov    %edx,%eax\nsub    %edx,%ecx\nsub    %esi,%eax\ncmp    %esi,%edx\ncmovl  %ecx,%eax\nmov    (%r11),%ecx\nmov    %ecx,%edx\nsub    %ecx,%ebx\nsub    %edi,%edx\ncmp    %edi,%ecx\ncmovl  %ebx,%edx\ncmp    %edx,%eax\ncmovl  %edx,%eax\nlea    0x1(%rax),%ecx\ncmp    %r8d,%esi\njle    1180\nmov    %esi,%ebx\nsub    %r8d,%ebx\ncmp    %r9d,%edi\njle    11a0\nmov    %edi,%ebp\nsub    %r9d,%ebp\ncmp    %ebx,%ebp\njl     11c0\nimul   %ecx,%ebx\nlea    -0x1(%rbp),%eax\nsar    $1,%eax\nadd    %ebx,%eax\ncltd\nidiv   %ebp\ncmp    %r8d,%esi\njg     11fd\nadd    %eax,%esi\nmov    %edi,%eax\nmov    %esi,(%r10)\npop    %rbx\nsub    %ecx,%eax\nadd    %edi,%ecx\ncmp    %r9d,%edi\npop    %rbp\ncmovg  %eax,%ecx\nmov    %ecx,(%r11)\nret\nnopl   (%rax)\nmov    %r8d,%ebx\nsub    %esi,%ebx\ncmp    %r9d,%edi\njg     1147\nmov    %r9d,%ebp\nmov    %ebx,%eax\nsub    %edi,%ebp\nor     %ebp,%eax\njne    1208\npop    %rbx\npop    %rbp\nret\nnopl   0x0(%rax,%rax,1)\nmov    %r9d,%ebp\nsub    %edi,%ebp\ncmp    %ebp,%ebx\njle    11f0\nimul   %ecx,%ebp\nlea    -0x1(%rbx),%eax\nsar    $1,%eax\nadd    %ebp,%eax\ncltd\nidiv   %ebx\nlea    (%rdi,%rax,1),%edx\njmp    11d1\nnopl   0x0(%rax,%rax,1)\nimul   %ecx,%ebp\nlea    -0x1(%rbx),%eax\nsar    $1,%eax\nadd    %ebp,%eax\ncltd\nidiv   %ebx\nsub    %eax,%edi\nmov    %edi,%edx\nmov    %esi,%eax\nmov    %edx,(%r11)\npop    %rbx\nsub    %ecx,%eax\nadd    %esi,%ecx\ncmp    %r8d,%esi\npop    %rbp\ncmovg  %eax,%ecx\nmov    %ecx,(%r10)\nret\ncs nopw 0x0(%rax,%rax,1)\nimul   %ecx,%ebx\nlea    -0x1(%rbp),%eax\nsar    $1,%eax\nadd    %ebx,%eax\ncltd\nidiv   %ebp\nsub    %eax,%esi\njmp    1168\nnopl   0x0(%rax)\ncmp    %ebp,%ebx\njg     11a9\nimul   %ecx,%ebx\nlea    -0x1(%rbp),%edx\nmov    %edx,%eax\nshr    $0x1f,%eax\nadd    %edx,%eax\nsar    $1,%eax\nadd    %ebx,%eax\ncltd\nidiv   %ebp\njmp    1166\n# What is the source code?\n",
+  "input_tokens": 1188,
+  "output_tokens": 471,
+  "latency_s": 3.81,
+  "wall_seconds": 3.807728625004529,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex002050",
+  "job_id": "602f3d45bc496ca19bc33c2889180115e4aeef010c81cf4518dec5b254b4de1f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795646761,
+ "source_sha256": "9104c22fdbc96eb6f6d69b6c948290ee61856917acd53a473bbcc5304e8b1c49",
+ "output_sha256": "8c6be73b51fade9c4b5e3b1d2bf6c353b396e320e4b23e492db98916cc6db759"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_117_select_words",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 37.4,
+ "input_tokens": 7093,
+ "output_tokens": 1489,
+ "worker_job_id": "59c2fe11601f8f838fe3a1450236fc18ddf6a1e3ba00ce39c6e85c2d95a1569d",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_117_select_words",
+ "input_binary_sha256": "9338b620ac9cfb6f687c48d6ab81f0bc0682acd0a386f5a7783b2f4cfba4edfc",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void **words;\n    long count;\n} Result;\n\nResult FUN_001011b9(char *input_str, long target_len)\n{\n    Result res;\n    size_t len;\n    char *temp_str;\n    char *token;\n    char *word_copy;\n    void *realloc_ptr;\n    long word_len;\n    long match_count;\n    char *ptr;\n\n    res.words = NULL;\n    res.count = 0;\n\n    if ((input_str != NULL) && (*input_str != '\\0')) {\n        len = strlen(input_str);\n        temp_str = malloc(len + 1);\n        if (temp_str != NULL) {\n            match_count = 0;\n            strcpy(temp_str, input_str);\n            token = strtok(temp_str, \" \");\n            while (token != NULL) {\n                word_len = 0;\n                ptr = token;\n                while (*ptr != '\\0') {\n                    unsigned char c = (unsigned char)*ptr;\n                    if (c >= 'A' && c <= 'Z') {\n                        c += 0x20; // Convert to lowercase\n                    }\n                    if (!(c >= 'a' && c <= 'z')) {\n                        word_len++;\n                    }\n                    ptr++;\n                }\n                if (word_len == target_len) {\n                    len = strlen(token);\n                    word_copy = malloc(len + 1);\n                    if (word_copy != NULL) {\n                        strcpy(word_copy, token);\n                        realloc_ptr = realloc(res.words, (match_count + 1) * sizeof(void *));\n                        if (realloc_ptr == NULL) {\n                            free(word_copy);\n                        } else {\n                            res.words = realloc_ptr;\n                            res.words[match_count] = word_copy;\n                            match_count++;\n                        }\n                    }\n                }\n                token = strtok(NULL, \" \");\n            }\n            free(temp_str);\n            res.count = match_count;\n        }\n    }\n    return res;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_001011b9(char *param_1,long param_2)\\n\\n{\\n  byte bVar1; // I4\\n  uint uVar2; // I4\\n  size_t sVar3;\\n  char *__s;\\n  byte *__s_00;\\n  void *__ptr;\\n  void *pvVar4;\\n  byte *pbVar5; // I4\\n  long lVar6; // I4\\n  long lVar7; // I4\\n  void *__ptr_00; // I4\\n  undefined1 auVar8 [16]; // I4\\n  \\n  if ((param_1 != (char *)0x0) && (*param_1 != '\\\\0')) {\\n    sVar3 = strlen(param_1);\\n    __s = malloc(sVar3 + 1);\\n    if (__s != (char *)0x0) {\\n      lVar7 = 0;\\n      __strcpy_chk(__s,param_1,sVar3 + 1);\\n      __ptr_00 = (void *)0x0;\\n      __s_00 = (byte *)strtok(__s,\\\" \\\");\\n      while (__s_00 != (byte *)0x0) {\\n        lVar6 = 0;\\n        pbVar5 = __s_00;\\n        while( true ) { // I3\\n          bVar1 = *pbVar5;\\n          uVar2 = (uint)bVar1;\\n          if (bVar1 == 0) break;\\n          if ((byte)(bVar1 + 0xbf) < 0x1a) {\\n            uVar2 = uVar2 + 0x20;\\n          }\\n          if ((0x14 < (byte)(uVar2 - 0x61)) ||\\n             ((0xffffffffffefbeeeU >> ((ulong)(uVar2 - 0x61) & 0x3f) & 1) != 0)) { // I2\\n            lVar6 = lVar6 + 1;\\n          }\\n          pbVar5 = pbVar5 + 1;\\n        }\\n        if (lVar6 == param_2) {\\n          sVar3 = strlen((char *)__s_00);\\n          __ptr = malloc(sVar3 + 1);\\n          if (__ptr != (void *)0x0) {\\n            __strcpy_chk(__ptr,__s_00,sVar3 + 1);\\n            sVar3 = (lVar7 + 1) * 8;\\n            pvVar4 = realloc(__ptr_00,sVar3);\\n            if (pvVar4 == (void *)0x0) {\\n              free(__ptr);\\n            }\\n            else {\\n              *(void **)((long)pvVar4 + (sVar3 - 8)) = __ptr; // I1\\n              lVar7 = lVar7 + 1;\\n              __ptr_00 = pvVar4;\\n            }\\n          }\\n        }\\n        __s_00 = (byte *)strtok((char *)0x0,\\\" \\\");\\n      }\\n      free(__s);\\n      goto LAB_001012f5; // I3\\n    }\\n  }\\n  __ptr_00 = (void *)0x0;\\n  lVar7 = 0;\\nLAB_001012f5:\\n  auVar8._8_8_ = lVar7; // I1\\n  auVar8._0_8_ = __ptr_00; // I1\\n  return auVar8;\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void **words;\\n    long count;\\n} Result;\\n\\nResult FUN_001011b9(char *input_str, long target_len)\\n{\\n    Result res;\\n    size_t len;\\n    char *temp_str;\\n    char *token;\\n    char *word_copy;\\n    void *realloc_ptr;\\n    long word_len;\\n    long match_count;\\n    char *ptr;\\n\\n    res.words = NULL;\\n    res.count = 0;\\n\\n    if ((input_str != NULL) && (*input_str != '\\\\0')) {\\n        len = strlen(input_str);\\n        temp_str = malloc(len + 1);\\n        if (temp_str != NULL) {\\n            match_count = 0;\\n            strcpy(temp_str, input_str);\\n            token = strtok(temp_str, \\\" \\\");\\n            while (token != NULL) {\\n                word_len = 0;\\n                ptr = token;\\n                while (*ptr != '\\\\0') {\\n                    unsigned char c = (unsigned char)*ptr;\\n                    if (c >= 'A' && c <= 'Z') {\\n                        c += 0x20; // Convert to lowercase\\n                    }\\n                    if (!(c >= 'a' && c <= 'z')) {\\n                        word_len++;\\n                    }\\n                    ptr++;\\n                }\\n                if (word_len == target_len) {\\n                    len = strlen(token);\\n                    word_copy = malloc(len + 1);\\n                    if (word_copy != NULL) {\\n                        strcpy(word_copy, token);\\n                        realloc_ptr = realloc(res.words, (match_count + 1) * sizeof(void *));\\n                        if (realloc_ptr == NULL) {\\n                            free(word_copy);\\n                        } else {\\n                            res.words = realloc_ptr;\\n                            res.words[match_count] = word_copy;\\n                            match_count++;\\n                        }\\n                    }\\n                }\\n                token = strtok(NULL, \\\" \\\");\\n            }\\n            free(temp_str);\\n            res.count = match_count;\\n        }\\n    }\\n    return res;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7093,\n    \"completion_tokens\": 1489,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_001011b9(char *param_1,long param_2)\n\n{\n  byte bVar1;\n  uint uVar2;\n  size_t sVar3;\n  char *__s;\n  byte *__s_00;\n  void *__ptr;\n  void *pvVar4;\n  byte *pbVar5;\n  long lVar6;\n  long lVar7;\n  void *__ptr_00;\n  undefined1 auVar8 [16];\n  \n  if ((param_1 != (char *)0x0) && (*param_1 != '\\0')) {\n    sVar3 = strlen(param_1);\n    __s = malloc(sVar3 + 1);\n    if (__s != (char *)0x0) {\n      lVar7 = 0;\n      __strcpy_chk(__s,param_1,sVar3 + 1);\n      __ptr_00 = (void *)0x0;\n      __s_00 = (byte *)strtok(__s,\" \");\n      while (__s_00 != (byte *)0x0) {\n        lVar6 = 0;\n        pbVar5 = __s_00;\n        while( true ) {\n          bVar1 = *pbVar5;\n          uVar2 = (uint)bVar1;\n          if (bVar1 == 0) break;\n          if ((byte)(bVar1 + 0xbf) < 0x1a) {\n            uVar2 = uVar2 + 0x20;\n          }\n          if ((0x14 < (byte)(uVar2 - 0x61)) ||\n             ((0xffffffffffefbeeeU >> ((ulong)(uVar2 - 0x61) & 0x3f) & 1) != 0)) {\n            lVar6 = lVar6 + 1;\n          }\n          pbVar5 = pbVar5 + 1;\n        }\n        if (lVar6 == param_2) {\n          sVar3 = strlen((char *)__s_00);\n          __ptr = malloc(sVar3 + 1);\n          if (__ptr != (void *)0x0) {\n            __strcpy_chk(__ptr,__s_00,sVar3 + 1);\n            sVar3 = (lVar7 + 1) * 8;\n            pvVar4 = realloc(__ptr_00,sVar3);\n            if (pvVar4 == (void *)0x0) {\n              free(__ptr);\n            }\n            else {\n              *(void **)((long)pvVar4 + (sVar3 - 8)) = __ptr;\n              lVar7 = lVar7 + 1;\n              __ptr_00 = pvVar4;\n            }\n          }\n        }\n        __s_00 = (byte *)strtok((char *)0x0,\" \");\n      }\n      free(__s);\n      goto LAB_001012f5;\n    }\n  }\n  __ptr_00 = (void *)0x0;\n  lVar7 = 0;\nLAB_001012f5:\n  auVar8._8_8_ = lVar7;\n  auVar8._0_8_ = __ptr_00;\n  return auVar8;\n}\n\n",
+  "input_tokens": 7093,
+  "output_tokens": 1489,
+  "latency_s": 37.4,
+  "wall_seconds": 37.40149571996881,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 37.4,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_117_select_words",
+  "job_id": "59c2fe11601f8f838fe3a1450236fc18ddf6a1e3ba00ce39c6e85c2d95a1569d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796078776,
+ "source_sha256": "6d9e06f7e131a8634a73084630059e1d66fc4164ed87883132269887cf42650b",
+ "output_sha256": "7633ac2971a1df9e4d491d973c1f2c841bb6d9e37fe31ef65a7b30088da3301a"
+}

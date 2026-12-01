@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_111_histogram",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 47.33,
+ "input_tokens": 10813,
+ "output_tokens": 1869,
+ "worker_job_id": "3d99a775aa52eae377ec480140c5fb0b2e4eee97d4098ef4582bd7b56a137adf",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_111_histogram",
+ "input_binary_sha256": "27ce310f9a221efc2fed708cb72e1581087fac3d869d20e09b2f5ae5a5d66949",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "undefined8 *FUN_00101139(undefined8 *result_struct, char *input_str)\n{\n  char current_char;\n  char **char_list;\n  int *count_list;\n  char *temp_str;\n  long i;\n  int max_freq;\n  int freq_count;\n  int char_freqs[26];\n  long stack_canary;\n\n  stack_canary = __stack_chk_guard; //fixed\n  if (input_str != (char *)0x0) {\n    for (i = 0; i < 26; i++) {\n      char_freqs[i] = 0; //fixed\n    }\n    while (*input_str != '\\0') {\n      current_char = *input_str;\n      if (current_char >= 'a' && current_char <= 'z') {\n        char_freqs[current_char - 'a']++; //fixed\n      }\n      input_str++;\n    }\n    max_freq = 0;\n    for (i = 0; i < 26; i++) {\n      if (char_freqs[i] > max_freq) {\n        max_freq = char_freqs[i];\n      }\n    }\n    if (max_freq != 0) {\n      freq_count = 0;\n      for (i = 0; i < 26; i++) {\n        if (char_freqs[i] == max_freq) {\n          freq_count++;\n        }\n      }\n      char_list = malloc(freq_count * sizeof(char *)); //fixed\n      count_list = malloc(freq_count * sizeof(int)); //fixed\n      int current_idx = 0;\n      for (i = 0; i < 26; i++) {\n        if (char_freqs[i] == max_freq) {\n          temp_str = malloc(2);\n          temp_str[0] = (char)i + 'a';\n          temp_str[1] = '\\0';\n          char_list[current_idx] = temp_str; //fixed\n          count_list[current_idx] = max_freq; //fixed\n          current_idx++;\n        }\n      }\n      result_struct[0] = (undefined8 *)char_list; //fixed\n      result_struct[1] = (undefined8 *)count_list; //fixed\n      result_struct[2] = (undefined8 *)(long)freq_count; //fixed\n      goto LAB_0010124c;\n    }\n  }\n  result_struct[0] = (undefined8 *)0x0; //fixed\n  result_struct[1] = (undefined8 *)0x0; //fixed\n  result_struct[2] = (undefined8 *)0; //fixed\nLAB_0010124c:\n  if (stack_canary != __stack_chk_guard) { //fixed\n    __stack_chk_fail(); //fixed\n  }\n  return result_struct;\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 * FUN_00101139(undefined8 *param_1,char *param_2)\\n\\n{\\n  char cVar1;\\n  void *pvVar2; //Distortion type 4\\n  void *pvVar3; //Distortion type 4\\n  char *pcVar4; //Distortion type 4\\n  long lVar5;\\n  int iVar6;\\n  ulong uVar7; //Distortion type 4\\n  int iVar8;\\n  int *piVar9;\\n  long lVar10; //Distortion type 4\\n  long in_FS_OFFSET; //Distortion type 4\\n  int local_a8 [26];\\n  long local_40; //Distortion type 4\\n  \\n  local_40 = *(long *)(in_FS_OFFSET + 0x28); //Distortion type 1\\n  if (param_2 != (char *)0x0) {\\n    piVar9 = local_a8;\\n    for (lVar5 = 0x1a; lVar5 != 0; lVar5 = lVar5 + -1) {\\n      *piVar9 = 0; //Distortion type 1\\n      piVar9 = piVar9 + 1; //Distortion type 1\\n    }\\n    while( true ) {\\n      cVar1 = *param_2;\\n      if (cVar1 == '\\\\0') break;\\n      if ((byte)(cVar1 + 0x9fU) < 0x1a) {\\n        local_a8[cVar1 + -0x61] = local_a8[cVar1 + -0x61] + 1; //Distortion type 1\\n      }\\n      param_2 = param_2 + 1;\\n    }\\n    lVar5 = 0;\\n    iVar6 = 0;\\n    do {\\n      if (iVar6 < local_a8[lVar5]) {\\n        iVar6 = local_a8[lVar5];\\n      }\\n      lVar5 = lVar5 + 1;\\n    } while (lVar5 != 0x1a);\\n    if (iVar6 != 0) {\\n      lVar5 = 0;\\n      iVar8 = 0;\\n      do {\\n        if (local_a8[lVar5] == iVar6) {\\n          iVar8 = iVar8 + 1;\\n        }\\n        lVar5 = lVar5 + 1;\\n      } while (lVar5 != 0x1a);\\nlVar5 = (long)iVar8; // I4\\nlVar10 = 0;\\npvVar2 = malloc(lVar5 * 8);\\npvVar3 = malloc(lVar5 * 8);\\niVar8 = 0;\\nuVar7 = (long)iVar6; // I4\\ndo {\\n  if (local_a8[lVar10] == (int)uVar7) { // I4\\n    pcVar4 = malloc(2);\\n    uVar7 = uVar7 & 0xffffffff; // I4\\n    *pcVar4 = (char)lVar10 + 'a';\\n    pcVar4[1] = '\\\\0';\\n    *(char **)((long)pvVar2 + (long)iVar8 * 8) = pcVar4; // I1\\n    *(long *)((long)pvVar3 + (long)iVar8 * 8) = (long)iVar6; // I1\\n    iVar8 = iVar8 + 1;\\n  }\\n  lVar10 = lVar10 + 1;\\n} while (lVar10 != 0x1a);\\ngoto LAB_0010124c;\\n}\\n}\\npvVar2 = (void *)0x0;\\npvVar3 = (void *)0x0;\\nlVar5 = 0;\\nLAB_0010124c:\\n*param_1 = pvVar2; // I1\\nparam_1[1] = pvVar3; // I1\\nparam_1[2] = lVar5; // I1\\nif (local_40 == *(long *)(in_FS_OFFSET + 0x28)) { // I6\\n  return param_1;\\n}\\n/* WARNING: Subroutine does not return */\\n__stack_chk_fail(); // I6\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nundefined8 *FUN_00101139(undefined8 *result_struct, char *input_str)\\n{\\n  char current_char;\\n  char **char_list;\\n  int *count_list;\\n  char *temp_str;\\n  long i;\\n  int max_freq;\\n  int freq_count;\\n  int char_freqs[26];\\n  long stack_canary;\\n\\n  stack_canary = __stack_chk_guard; //fixed\\n  if (input_str != (char *)0x0) {\\n    for (i = 0; i < 26; i++) {\\n      char_freqs[i] = 0; //fixed\\n    }\\n    while (*input_str != '\\\\0') {\\n      current_char = *input_str;\\n      if (current_char >= 'a' && current_char <= 'z') {\\n        char_freqs[current_char - 'a']++; //fixed\\n      }\\n      input_str++;\\n    }\\n    max_freq = 0;\\n    for (i = 0; i < 26; i++) {\\n      if (char_freqs[i] > max_freq) {\\n        max_freq = char_freqs[i];\\n      }\\n    }\\n    if (max_freq != 0) {\\n      freq_count = 0;\\n      for (i = 0; i < 26; i++) {\\n        if (char_freqs[i] == max_freq) {\\n          freq_count++;\\n        }\\n      }\\n      char_list = malloc(freq_count * sizeof(char *)); //fixed\\n      count_list = malloc(freq_count * sizeof(int)); //fixed\\n      int current_idx = 0;\\n      for (i = 0; i < 26; i++) {\\n        if (char_freqs[i] == max_freq) {\\n          temp_str = malloc(2);\\n          temp_str[0] = (char)i + 'a';\\n          temp_str[1] = '\\\\0';\\n          char_list[current_idx] = temp_str; //fixed\\n          count_list[current_idx] = max_freq; //fixed\\n          current_idx++;\\n        }\\n      }\\n      result_struct[0] = (undefined8 *)char_list; //fixed\\n      result_struct[1] = (undefined8 *)count_list; //fixed\\n      result_struct[2] = (undefined8 *)(long)freq_count; //fixed\\n      goto LAB_0010124c;\\n    }\\n  }\\n  result_struct[0] = (undefined8 *)0x0; //fixed\\n  result_struct[1] = (undefined8 *)0x0; //fixed\\n  result_struct[2] = (undefined8 *)0; //fixed\\nLAB_0010124c:\\n  if (stack_canary != __stack_chk_guard) { //fixed\\n    __stack_chk_fail(); //fixed\\n  }\\n  return result_struct;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 10813,\n    \"completion_tokens\": 1869,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 * FUN_00101139(undefined8 *param_1,char *param_2)\n\n{\n  char cVar1;\n  void *pvVar2;\n  void *pvVar3;\n  char *pcVar4;\n  long lVar5;\n  int iVar6;\n  ulong uVar7;\n  int iVar8;\n  int *piVar9;\n  long lVar10;\n  long in_FS_OFFSET;\n  int local_a8 [26];\n  long local_40;\n  \n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_2 != (char *)0x0) {\n    piVar9 = local_a8;\n    for (lVar5 = 0x1a; lVar5 != 0; lVar5 = lVar5 + -1) {\n      *piVar9 = 0;\n      piVar9 = piVar9 + 1;\n    }\n    while( true ) {\n      cVar1 = *param_2;\n      if (cVar1 == '\\0') break;\n      if ((byte)(cVar1 + 0x9fU) < 0x1a) {\n        local_a8[cVar1 + -0x61] = local_a8[cVar1 + -0x61] + 1;\n      }\n      param_2 = param_2 + 1;\n    }\n    lVar5 = 0;\n    iVar6 = 0;\n    do {\n      if (iVar6 < local_a8[lVar5]) {\n        iVar6 = local_a8[lVar5];\n      }\n      lVar5 = lVar5 + 1;\n    } while (lVar5 != 0x1a);\n    if (iVar6 != 0) {\n      lVar5 = 0;\n      iVar8 = 0;\n      do {\n        if (local_a8[lVar5] == iVar6) {\n          iVar8 = iVar8 + 1;\n        }\n        lVar5 = lVar5 + 1;\n      } while (lVar5 != 0x1a);\n      lVar5 = (long)iVar8;\n      lVar10 = 0;\n      pvVar2 = malloc(lVar5 * 8);\n      pvVar3 = malloc(lVar5 * 8);\n      iVar8 = 0;\n      uVar7 = (long)iVar6;\n      do {\n        if (local_a8[lVar10] == (int)uVar7) {\n          pcVar4 = malloc(2);\n          uVar7 = uVar7 & 0xffffffff;\n          *pcVar4 = (char)lVar10 + 'a';\n          pcVar4[1] = '\\0';\n          *(char **)((long)pvVar2 + (long)iVar8 * 8) = pcVar4;\n          *(long *)((long)pvVar3 + (long)iVar8 * 8) = (long)iVar6;\n          iVar8 = iVar8 + 1;\n        }\n        lVar10 = lVar10 + 1;\n      } while (lVar10 != 0x1a);\n      goto LAB_0010124c;\n    }\n  }\n  pvVar2 = (void *)0x0;\n  pvVar3 = (void *)0x0;\n  lVar5 = 0;\nLAB_0010124c:\n  *param_1 = pvVar2;\n  param_1[1] = pvVar3;\n  param_1[2] = lVar5;\n  if (local_40 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return param_1;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 10813,
+  "output_tokens": 1869,
+  "latency_s": 47.33,
+  "wall_seconds": 47.331558809033595,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 47.33,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_111_histogram",
+  "job_id": "3d99a775aa52eae377ec480140c5fb0b2e4eee97d4098ef4582bd7b56a137adf",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796077821,
+ "source_sha256": "b612034ed56ec2baf8d6ec4e137ae729c1353affd2e14402d51f5697b2bd6847",
+ "output_sha256": "bc08fd6f9420709bb1013c763c009e88fda474025f8c7716a1bff890bcff93c5"
+}

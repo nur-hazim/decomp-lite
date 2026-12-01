@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_22_filter_integers",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.2,
+ "input_tokens": 2122,
+ "output_tokens": 765,
+ "worker_job_id": "b3ad8839345f3d6423be5299433ad39678d9c5905bb43bb827532166d3e6a18f",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_22_filter_integers",
+ "input_binary_sha256": "9c292de54d5eaadffc4b8babd1541e9af40b86cffe5891f3160b861970fafcb4",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result {\n    void *ptr;\n    long count;\n};\n\nstruct Result FUN_00101119(int *data_array, long element_count)\n{\n    struct Result res;\n    long match_count = 0;\n    int *current_ptr;\n\n    if (element_count == 0) {\n        res.ptr = NULL;\n        res.count = 0;\n    }\n    else {\n        current_ptr = data_array;\n        do {\n            match_count += (*current_ptr == 2);\n            current_ptr += 0xe; // fixed\n        } while (current_ptr != data_array + element_count * 0xe); // fixed\n\n        res.ptr = NULL;\n        if (match_count != 0) {\n            res.ptr = malloc(match_count * 8);\n        }\n\n        current_ptr = data_array;\n        long index = 0;\n        while (current_ptr < data_array + element_count * 0xe) {\n            if (*current_ptr == 2) {\n                ((long *)res.ptr)[index] = *(long *)(current_ptr + 2); // fixed\n                index++;\n            }\n            current_ptr += 0xe; // fixed\n        }\n        res.count = match_count;\n    }\n    return res; // fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101119(int *param_1,long param_2)\\n\\n{\\n  int *piVar1; //I4\\n  void *pvVar2; //I4\\n  long lVar3; //I4\\n  long lVar4; //I4\\n  undefined1 auVar5 [16];\\n  \\n  if (param_2 == 0) {\\n    pvVar2 = (void *)0x0;\\n    lVar4 = 0;\\n  }\\n  else {\\n    lVar4 = 0;\\n    piVar1 = param_1;\\n    do {\\n      lVar4 = lVar4 + (ulong)(*piVar1 == 2);\\n      piVar1 = piVar1 + 0xe; //I1\\n    } while (piVar1 != param_1 + param_2 * 0xe); //I1\\n    pvVar2 = (void *)0x0;\\n    if (lVar4 != 0) {\\n      pvVar2 = malloc(lVar4 * 8);\\n    }\\n    piVar1 = param_1 + param_2 * 0xe; //I1\\n    lVar3 = 0;\\n    do {\\n      if (*param_1 == 2) {\\n        *(undefined8 *)((long)pvVar2 + lVar3 * 8) = *(undefined8 *)(param_1 + 2); //I1\\n        lVar3 = lVar3 + 1;\\n      }\\n      param_1 = param_1 + 0xe; //I1\\n    } while (piVar1 != param_1);\\n  }\\n  auVar5._8_8_ = lVar4; //I1\\n  auVar5._0_8_ = pvVar2; //I1\\n  return auVar5;\\n}\",\n  \"output\": \"Output:\\n```c\\nstruct Result {\\n    void *ptr;\\n    long count;\\n};\\n\\nstruct Result FUN_00101119(int *data_array, long element_count)\\n{\\n    struct Result res;\\n    long match_count = 0;\\n    int *current_ptr;\\n\\n    if (element_count == 0) {\\n        res.ptr = NULL;\\n        res.count = 0;\\n    }\\n    else {\\n        current_ptr = data_array;\\n        do {\\n            match_count += (*current_ptr == 2);\\n            current_ptr += 0xe; // fixed\\n        } while (current_ptr != data_array + element_count * 0xe); // fixed\\n\\n        res.ptr = NULL;\\n        if (match_count != 0) {\\n            res.ptr = malloc(match_count * 8);\\n        }\\n\\n        current_ptr = data_array;\\n        long index = 0;\\n        while (current_ptr < data_array + element_count * 0xe) {\\n            if (*current_ptr == 2) {\\n                ((long *)res.ptr)[index] = *(long *)(current_ptr + 2); // fixed\\n                index++;\\n            }\\n            current_ptr += 0xe; // fixed\\n        }\\n        res.count = match_count;\\n    }\\n    return res; // fixed\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2122,\n    \"completion_tokens\": 765,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101119(int *param_1,long param_2)\n\n{\n  int *piVar1;\n  void *pvVar2;\n  long lVar3;\n  long lVar4;\n  undefined1 auVar5 [16];\n  \n  if (param_2 == 0) {\n    pvVar2 = (void *)0x0;\n    lVar4 = 0;\n  }\n  else {\n    lVar4 = 0;\n    piVar1 = param_1;\n    do {\n      lVar4 = lVar4 + (ulong)(*piVar1 == 2);\n      piVar1 = piVar1 + 0xe;\n    } while (piVar1 != param_1 + param_2 * 0xe);\n    pvVar2 = (void *)0x0;\n    if (lVar4 != 0) {\n      pvVar2 = malloc(lVar4 * 8);\n    }\n    piVar1 = param_1 + param_2 * 0xe;\n    lVar3 = 0;\n    do {\n      if (*param_1 == 2) {\n        *(undefined8 *)((long)pvVar2 + lVar3 * 8) = *(undefined8 *)(param_1 + 2);\n        lVar3 = lVar3 + 1;\n      }\n      param_1 = param_1 + 0xe;\n    } while (piVar1 != param_1);\n  }\n  auVar5._8_8_ = lVar4;\n  auVar5._0_8_ = pvVar2;\n  return auVar5;\n}\n\n",
+  "input_tokens": 2122,
+  "output_tokens": 765,
+  "latency_s": 19.2,
+  "wall_seconds": 19.202735941973515,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.2,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_22_filter_integers",
+  "job_id": "b3ad8839345f3d6423be5299433ad39678d9c5905bb43bb827532166d3e6a18f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796088581,
+ "source_sha256": "b6d14003c6495da0b212dd5e584772c582872b0ed755543ba5bf366af34eb1c9",
+ "output_sha256": "e1de72ac805fc34ac4a125bff3008883a2eed0db000c207c2744d78fc5c8bc03"
+}

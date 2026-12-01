@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mfm_write_single_item",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 17.04,
+ "input_tokens": 2113,
+ "output_tokens": 692,
+ "worker_job_id": "172e121564acf1bb760c3270c43be14ad201b0dcd126fc82b2d2b4810b979304",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001363",
+ "input_binary_sha256": "3d15ab0c7407f8a33fe847d1ab203d4c6a8904c1d206f293227c18c39a4a27ba",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void format_string_with_quotes(char *dest, char *src)\n{\n  char *current_dest;\n  char current_char;\n  \n  *dest = '\\\"';\n  current_dest = dest + 1;\n  current_char = *src;\n  \n  while (current_char != '\\0') {\n    while (current_char != '\\\"') {\n      if (current_char == '\\\\') {\n        *current_dest++ = '\\\\';\n        *current_dest++ = current_char; // Assuming the logic handles escape sequences\n      }\n      else {\n        *current_dest++ = current_char;\n      }\n      src++;\n      current_char = *src;\n      if (current_char == '\\0') break;\n    }\n    src++;\n    *current_dest++ = '\\\"';\n    current_char = *src;\n  }\n  \n  *current_dest++ = '\\\"';\n  *current_dest = ' ';\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101160(undefined1 *param_1,char *param_2)\\n\\n{\\n  undefined2 uVar1; //I4 Redundant code\\n  undefined2 uVar2; //I4 Redundant code\\n  char *pcVar3;\\n  char cVar4;\\n  \\n  *param_1 = 0x22; //I2 Character and string literal issues\\n  uVar2 = DAT_00102002; //I6 Use of non-typed symbols\\n  uVar1 = DAT_00102000; //I6 Use of non-typed symbols\\n  pcVar3 = param_1 + 1;\\n  cVar4 = *param_2;\\n  while (cVar4 != '\\\\0') {\\n    while (cVar4 != '\\\\\\\"') {\\n      if (cVar4 == '\\\\\\\\') {\\n        *(undefined2 *)pcVar3 = uVar1; //I1 Non-inertial dereferencing\\n        pcVar3 = pcVar3 + 2;\\n      }\\n      else {\\n        *pcVar3 = cVar4;\\n        pcVar3 = pcVar3 + 1;\\n      }\\n      cVar4 = param_2[1];\\n      param_2 = param_2 + 1;\\n      if (cVar4 == '\\\\0') goto LAB_001011b7; //I3 Obfuscated control flow reconstruction\\n    }\\n    param_2 = param_2 + 1;\\n    *(undefined2 *)pcVar3 = uVar2; //I1 Non-inertial dereferencing\\n    pcVar3 = pcVar3 + 2;\\n    cVar4 = *param_2;\\n  }\\nLAB_001011b7:\\n  pcVar3[0] = '\\\\\\\"';\\n  pcVar3[1] = ' '; //I2 Character and string literal issues\\n  return; //I5 Return exceptions\\n}\",\n  \"output\": \"Output:\\nvoid format_string_with_quotes(char *dest, char *src)\\n{\\n  char *current_dest;\\n  char current_char;\\n  \\n  *dest = '\\\\\\\"';\\n  current_dest = dest + 1;\\n  current_char = *src;\\n  \\n  while (current_char != '\\\\0') {\\n    while (current_char != '\\\\\\\"') {\\n      if (current_char == '\\\\\\\\') {\\n        *current_dest++ = '\\\\\\\\';\\n        *current_dest++ = current_char; // Assuming the logic handles escape sequences\\n      }\\n      else {\\n        *current_dest++ = current_char;\\n      }\\n      src++;\\n      current_char = *src;\\n      if (current_char == '\\\\0') break;\\n    }\\n    src++;\\n    *current_dest++ = '\\\\\\\"';\\n    current_char = *src;\\n  }\\n  \\n  *current_dest++ = '\\\\\\\"';\\n  *current_dest = ' ';\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2113,\n    \"completion_tokens\": 692,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101160(undefined1 *param_1,char *param_2)\n\n{\n  undefined2 uVar1;\n  undefined2 uVar2;\n  char *pcVar3;\n  char cVar4;\n  \n  *param_1 = 0x22;\n  uVar2 = DAT_00102002;\n  uVar1 = DAT_00102000;\n  pcVar3 = param_1 + 1;\n  cVar4 = *param_2;\n  while (cVar4 != '\\0') {\n    while (cVar4 != '\\\"') {\n      if (cVar4 == '\\\\') {\n        *(undefined2 *)pcVar3 = uVar1;\n        pcVar3 = pcVar3 + 2;\n      }\n      else {\n        *pcVar3 = cVar4;\n        pcVar3 = pcVar3 + 1;\n      }\n      cVar4 = param_2[1];\n      param_2 = param_2 + 1;\n      if (cVar4 == '\\0') goto LAB_001011b7;\n    }\n    param_2 = param_2 + 1;\n    *(undefined2 *)pcVar3 = uVar2;\n    pcVar3 = pcVar3 + 2;\n    cVar4 = *param_2;\n  }\nLAB_001011b7:\n  pcVar3[0] = '\\\"';\n  pcVar3[1] = ' ';\n  return;\n}\n\n",
+  "input_tokens": 2113,
+  "output_tokens": 692,
+  "latency_s": 17.04,
+  "wall_seconds": 17.040958656998555,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 17.04,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001363",
+  "job_id": "172e121564acf1bb760c3270c43be14ad201b0dcd126fc82b2d2b4810b979304",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612727,
+ "source_sha256": "7dc7bf117b410a524e5b611304364eb0dcbf521f2275462cbd8b219e5f697dd4",
+ "output_sha256": "5b170a3335c8cdec83ab0015ef886a867dfe254f14d1f5615932453d2d9e5bb5"
+}

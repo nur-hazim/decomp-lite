@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "HSLtoRGB",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 47.56,
+ "input_tokens": 7007,
+ "output_tokens": 1952,
+ "worker_job_id": "702cb424db538e8df9b14ab68933f4ed2ffabac47955952a993167b270a26313",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002012",
+ "input_binary_sha256": "4c6ee26b2784aed9f18b08d3b1d4bc005e24178270b9a2cf9e8d8ae97db81224",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_bounds(float input_val, float scale, float offset, float *out_min, float *out_mid, float *out_max)\n{\n  float bounds[3];\n  float range_val;\n  float base_val;\n  float current_val;\n\n  if (scale == 0.0f) {\n    if (out_min != NULL) *out_min = offset;\n    if (out_mid != NULL) *out_mid = offset;\n    if (out_max != NULL) *out_max = offset;\n  }\n  else {\n    if (DAT_00102000 <= offset) {\n      range_val = (scale + offset) - scale * offset;\n    }\n    else {\n      range_val = (float)((double)scale + DAT_00102008) * (double)offset;\n    }\n\n    base_val = (float)((double)offset * 2.0 - (double)range_val);\n    \n    bounds[0] = (float)((double)input_val + DAT_00102010);\n    bounds[1] = input_val;\n    bounds[2] = (float)((double)input_val - DAT_00102010);\n\n    for (int i = 0; i < 3; i++) {\n      if (bounds[i] < 0.0f) {\n        bounds[i] = bounds[i] + DAT_00102004;\n      }\n      if (DAT_00102004 < bounds[i]) {\n        bounds[i] = bounds[i] - DAT_00102004;\n      }\n\n      current_val = bounds[i];\n      if (DAT_00102008 <= (double)current_val * DAT_00102018) {\n        if ((DAT_00102008 <= (double)current_val * 2.0) && ((double)current_val * DAT_00102020 < DAT_00102028)) {\n          double temp = (double)(range_val - base_val) * (DAT_00102030 - (double)current_val) * DAT_00102018;\n          bounds[i] = (float)(temp + (double)base_val);\n        } else {\n          bounds[i] = base_val;\n        }\n      }\n      else {\n        double temp = (double)(range_val - base_val) * DAT_00102018 * (double)current_val;\n        bounds[i] = (float)(temp + (double)base_val);\n      }\n    }\n\n    if (out_min != NULL) *out_min = bounds[0];\n    if (out_mid != NULL) *out_mid = bounds[1];\n    if (out_max != NULL) *out_max = bounds[2];\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101119(float param_1,float param_2,float param_3,float *param_4,float *param_5,\\n                 float *param_6)\\n\\n{\\n  float *pfVar1; //I4\\n  long in_FS_OFFSET;\\n  float fVar2; //I4\\n  double dVar3; //I4\\n  float fVar4; //I4\\n  float fVar5; //I4\\n  float local_1c [3];\\n  long local_10 [2];\\n  \\n  local_10[0] = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  if (param_2 == 0.0) {\\n    if (param_4 != (float *)0x0) {\\n      *param_4 = param_3;\\n    }\\n    if (param_5 != (float *)0x0) {\\n      *param_5 = param_3;\\n    }\\n    if (param_6 != (float *)0x0) {\\n      *param_6 = param_3;\\n    }\\n  }\\n  else {\\n    dVar3 = (double)param_3;\\n    if (DAT_00102000 <= param_3) {\\n      fVar5 = (param_2 + param_3) - param_2 * param_3;\\n    }\\n    else {\\n      fVar5 = (float)(((double)param_2 + DAT_00102008) * dVar3);\\n    }\\n    local_1c[1] = param_1;\\n    pfVar1 = local_1c; //I1\\n    fVar4 = (float)((dVar3 + dVar3) - (double)fVar5);\\n    local_1c[2] = (float)((double)param_1 - DAT_00102010);\\n    local_1c[0] = (float)((double)param_1 + DAT_00102010);\\n    do {\\n      if (*pfVar1 < 0.0) { //I1\\n        *pfVar1 = *pfVar1 + DAT_00102004; //I1\\n      }\\n      if (DAT_00102004 < *pfVar1) { //I1\\n        *pfVar1 = *pfVar1 - DAT_00102004; //I1\\n      }\\n      dVar3 = (double)*pfVar1; //I1\\n      if (DAT_00102008 <= dVar3 * DAT_00102018) {\\n        fVar2 = fVar5;\\n        if ((DAT_00102008 <= dVar3 + dVar3) && (fVar2 = fVar4, dVar3 * DAT_00102020 < DAT_00102028)) //I3\\n        {\\n          dVar3 = (double)(fVar5 - fVar4) * (DAT_00102030 - dVar3) * DAT_00102018;\\n          goto LAB_0010129a; //I3\\n        }\\n      }\\n      else {\\n        dVar3 = (double)(fVar5 - fVar4) * DAT_00102018 * dVar3;\\nLAB_0010129a:\\n        fVar2 = (float)(dVar3 + (double)fVar4);\\n      }\\n      *pfVar1 = fVar2; //I1\\n      pfVar1 = pfVar1 + 1; //I1\\n    } while ((float *)local_10 != pfVar1);\\n    if (param_4 != (float *)0x0) {\\n      *param_4 = local_1c[0]; //I1\\n    }\\n    if (param_5 != (float *)0x0) {\\n      *param_5 = local_1c[1]; //I1\\n    }\\n    if (param_6 != (float *)0x0) {\\n      *param_6 = local_1c[2]; //I1\\n    }\\n  }\\n  if (local_10[0] != *(long *)(in_FS_OFFSET + 0x28)) { //I3\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail(); //I6\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid calculate_bounds(float input_val, float scale, float offset, float *out_min, float *out_mid, float *out_max)\\n{\\n  float bounds[3];\\n  float range_val;\\n  float base_val;\\n  float current_val;\\n\\n  if (scale == 0.0f) {\\n    if (out_min != NULL) *out_min = offset;\\n    if (out_mid != NULL) *out_mid = offset;\\n    if (out_max != NULL) *out_max = offset;\\n  }\\n  else {\\n    if (DAT_00102000 <= offset) {\\n      range_val = (scale + offset) - scale * offset;\\n    }\\n    else {\\n      range_val = (float)((double)scale + DAT_00102008) * (double)offset;\\n    }\\n\\n    base_val = (float)((double)offset * 2.0 - (double)range_val);\\n    \\n    bounds[0] = (float)((double)input_val + DAT_00102010);\\n    bounds[1] = input_val;\\n    bounds[2] = (float)((double)input_val - DAT_00102010);\\n\\n    for (int i = 0; i < 3; i++) {\\n      if (bounds[i] < 0.0f) {\\n        bounds[i] = bounds[i] + DAT_00102004;\\n      }\\n      if (DAT_00102004 < bounds[i]) {\\n        bounds[i] = bounds[i] - DAT_00102004;\\n      }\\n\\n      current_val = bounds[i];\\n      if (DAT_00102008 <= (double)current_val * DAT_00102018) {\\n        if ((DAT_00102008 <= (double)current_val * 2.0) && ((double)current_val * DAT_00102020 < DAT_00102028)) {\\n          double temp = (double)(range_val - base_val) * (DAT_00102030 - (double)current_val) * DAT_00102018;\\n          bounds[i] = (float)(temp + (double)base_val);\\n        } else {\\n          bounds[i] = base_val;\\n        }\\n      }\\n      else {\\n        double temp = (double)(range_val - base_val) * DAT_00102018 * (double)current_val;\\n        bounds[i] = (float)(temp + (double)base_val);\\n      }\\n    }\\n\\n    if (out_min != NULL) *out_min = bounds[0];\\n    if (out_mid != NULL) *out_mid = bounds[1];\\n    if (out_max != NULL) *out_max = bounds[2];\\n  }\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7007,\n    \"completion_tokens\": 1952,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101119(float param_1,float param_2,float param_3,float *param_4,float *param_5,\n                 float *param_6)\n\n{\n  float *pfVar1;\n  long in_FS_OFFSET;\n  float fVar2;\n  double dVar3;\n  float fVar4;\n  float fVar5;\n  float local_1c [3];\n  long local_10 [2];\n  \n  local_10[0] = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_2 == 0.0) {\n    if (param_4 != (float *)0x0) {\n      *param_4 = param_3;\n    }\n    if (param_5 != (float *)0x0) {\n      *param_5 = param_3;\n    }\n    if (param_6 != (float *)0x0) {\n      *param_6 = param_3;\n    }\n  }\n  else {\n    dVar3 = (double)param_3;\n    if (DAT_00102000 <= param_3) {\n      fVar5 = (param_2 + param_3) - param_2 * param_3;\n    }\n    else {\n      fVar5 = (float)(((double)param_2 + DAT_00102008) * dVar3);\n    }\n    local_1c[1] = param_1;\n    pfVar1 = local_1c;\n    fVar4 = (float)((dVar3 + dVar3) - (double)fVar5);\n    local_1c[2] = (float)((double)param_1 - DAT_00102010);\n    local_1c[0] = (float)((double)param_1 + DAT_00102010);\n    do {\n      if (*pfVar1 < 0.0) {\n        *pfVar1 = *pfVar1 + DAT_00102004;\n      }\n      if (DAT_00102004 < *pfVar1) {\n        *pfVar1 = *pfVar1 - DAT_00102004;\n      }\n      dVar3 = (double)*pfVar1;\n      if (DAT_00102008 <= dVar3 * DAT_00102018) {\n        fVar2 = fVar5;\n        if ((DAT_00102008 <= dVar3 + dVar3) && (fVar2 = fVar4, dVar3 * DAT_00102020 < DAT_00102028))\n        {\n          dVar3 = (double)(fVar5 - fVar4) * (DAT_00102030 - dVar3) * DAT_00102018;\n          goto LAB_0010129a;\n        }\n      }\n      else {\n        dVar3 = (double)(fVar5 - fVar4) * DAT_00102018 * dVar3;\nLAB_0010129a:\n        fVar2 = (float)(dVar3 + (double)fVar4);\n      }\n      *pfVar1 = fVar2;\n      pfVar1 = pfVar1 + 1;\n    } while ((float *)local_10 != pfVar1);\n    if (param_4 != (float *)0x0) {\n      *param_4 = local_1c[0];\n    }\n    if (param_5 != (float *)0x0) {\n      *param_5 = local_1c[1];\n    }\n    if (param_6 != (float *)0x0) {\n      *param_6 = local_1c[2];\n    }\n  }\n  if (local_10[0] != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return;\n}\n\n",
+  "input_tokens": 7007,
+  "output_tokens": 1952,
+  "latency_s": 47.56,
+  "wall_seconds": 47.56020661490038,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 47.56,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex002012",
+  "job_id": "702cb424db538e8df9b14ab68933f4ed2ffabac47955952a993167b270a26313",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795560373,
+ "source_sha256": "34ed32e5edb2f99e1c97ea9f6216d55bd25af292fd7be334722cd0bc64d939e8",
+ "output_sha256": "a73f6f90a8f569cef8934a801ca20055775d51e7a455d6712cefabf05040f680"
+}

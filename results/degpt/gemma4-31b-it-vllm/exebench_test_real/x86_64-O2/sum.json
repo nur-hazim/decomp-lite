@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sum",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 8.06,
+ "input_tokens": 823,
+ "output_tokens": 336,
+ "worker_job_id": "4cabfc67af98777cdfc1e97fa53524f1ce740892a767b6996a79b3a1198dce17",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002005",
+ "input_binary_sha256": "377f0668ee668c70a08be583a0de1b0458fc31ddad8cef0fd4f28316123a0130",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_cumulative_sum(int *result, int length, int *source_array)\n{\n  int running_total = 0;\n\n  *result = 0; // Initialize output value to 0\n  if (length > 0) { // Check if the count/length is positive\n    for (int index = 0; index < length; index++) {\n      running_total += *source_array++; // Accumulate sum and increment source pointer\n      *result = running_total;    // Update output value with current total\n    }\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_00101100(int *param_1,int param_2,int *param_3)\\n\\n{\\n  int *piVar1;\\n  int iVar2;\\n  \\n  *param_1 = 0;\\n  if (0 < param_2) {\\n    iVar2 = 0;\\n    piVar1 = param_3 + param_2;\\n    do {\\n      iVar2 = iVar2 + *param_3;\\n      param_3 = param_3 + 1;\\n      *param_1 = iVar2;\\n    } while (param_3 != piVar1);\\n  }\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_00101100(int *param_1,int param_2,int *param_3)\\n\\n{\\n  int *piVar1;\\n  int iVar2;\\n  \\n  *param_1 = 0;\\n  if (0 < param_2) {\\n    iVar2 = 0;\\n    piVar1 = param_3 + param_2;\\n    do {\\n      iVar2 = iVar2 + *param_3;\\n      param_3 = param_3 + 1;\\n      *param_1 = iVar2;\\n    } while (param_3 != piVar1);\\n  }\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_00101100(int *param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = 0;\\n\\n  *param_1 = 0;\\n  if (param_2 > 0) {\\n    for (int i = 0; i < param_2; i++) {\\n      iVar2 += *param_3++;\\n      *param_1 = iVar2;\\n    }\\n  }\\n}\",\n      \"advisor_response\": \"void FUN_00101100(int *param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = 0;\\n\\n  *param_1 = 0;\\n  if (param_2 > 0) {\\n    for (int i = 0; i < param_2; i++) {\\n      iVar2 += *param_3++;\\n      *param_1 = iVar2;\\n    }\\n  }\\n}\",\n      \"operator\": \"void FUN_00101100(int *param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = 0;\\n\\n  *param_1 = 0;\\n  if (param_2 > 0) {\\n    for (int i = 0; i < param_2; i++) {\\n      iVar2 += *param_3++;\\n      *param_1 = iVar2;\\n    }\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_00101100(int *param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = 0;\\n\\n  *param_1 = 0;\\n  if (param_2 > 0) {\\n    for (int i = 0; i < param_2; i++) {\\n      iVar2 += *param_3++;\\n      *param_1 = iVar2;\\n    }\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_00101100(int *param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = 0;\\n\\n  *param_1 = 0;\\n  if (param_2 > 0) {\\n    for (int i = 0; i < param_2; i++) {\\n      iVar2 += *param_3++;\\n      *param_1 = iVar2;\\n    }\\n  }\\n}\",\n      \"advisor\": \"\\nvoid FUN_00101100(int *param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = 0;\\n\\n  *param_1 = 0; // Initialize output value to 0\\n  if (param_2 > 0) { // Check if the count/length is positive\\n    for (int i = 0; i < param_2; i++) {\\n      iVar2 += *param_3++; // Accumulate sum and increment source pointer\\n      *param_1 = iVar2;    // Update output value with current total\\n    }\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_00101100(int *param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = 0;\\n\\n  *param_1 = 0; // Initialize output value to 0\\n  if (param_2 > 0) { // Check if the count/length is positive\\n    for (int i = 0; i < param_2; i++) {\\n      iVar2 += *param_3++; // Accumulate sum and increment source pointer\\n      *param_1 = iVar2;    // Update output value with current total\\n    }\\n  }\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_00101100(int *param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = 0;\\n\\n  *param_1 = 0; // Initialize output value to 0\\n  if (param_2 > 0) { // Check if the count/length is positive\\n    for (int i = 0; i < param_2; i++) {\\n      iVar2 += *param_3++; // Accumulate sum and increment source pointer\\n      *param_1 = iVar2;    // Update output value with current total\\n    }\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_00101100(int *param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = 0;\\n\\n  *param_1 = 0; // Initialize output value to 0\\n  if (param_2 > 0) { // Check if the count/length is positive\\n    for (int i = 0; i < param_2; i++) {\\n      iVar2 += *param_3++; // Accumulate sum and increment source pointer\\n      *param_1 = iVar2;    // Update output value with current total\\n    }\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_00101100(int *param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = 0;\\n\\n  *param_1 = 0; // Initialize output value to 0\\n  if (param_2 > 0) { // Check if the count/length is positive\\n    for (int i = 0; i < param_2; i++) {\\n      iVar2 += *param_3++; // Accumulate sum and increment source pointer\\n      *param_1 = iVar2;    // Update output value with current total\\n    }\\n  }\\n}\\n\",\n      \"advisor\": \"\\nvoid calculate_cumulative_sum(int *result, int length, int *source_array)\\n{\\n  int running_total = 0;\\n\\n  *result = 0; // Initialize output value to 0\\n  if (length > 0) { // Check if the count/length is positive\\n    for (int index = 0; index < length; index++) {\\n      running_total += *source_array++; // Accumulate sum and increment source pointer\\n      *result = running_total;    // Update output value with current total\\n    }\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_00101100\\\": \\\"calculate_cumulative_sum\\\", \\\"param_1\\\": \\\"result\\\", \\\"param_2\\\": \\\"length\\\", \\\"param_3\\\": \\\"source_array\\\", \\\"iVar2\\\": \\\"running_total\\\", \\\"i\\\": \\\"index\\\"}\",\n      \"operator\": \"\\nvoid calculate_cumulative_sum(int *result, int length, int *source_array)\\n{\\n  int running_total = 0;\\n\\n  *result = 0; // Initialize output value to 0\\n  if (length > 0) { // Check if the count/length is positive\\n    for (int index = 0; index < length; index++) {\\n      running_total += *source_array++; // Accumulate sum and increment source pointer\\n      *result = running_total;    // Update output value with current total\\n    }\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid calculate_cumulative_sum(int *result, int length, int *source_array)\\n{\\n  int running_total = 0;\\n\\n  *result = 0; // Initialize output value to 0\\n  if (length > 0) { // Check if the count/length is positive\\n    for (int index = 0; index < length; index++) {\\n      running_total += *source_array++; // Accumulate sum and increment source pointer\\n      *result = running_total;    // Update output value with current total\\n    }\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid calculate_cumulative_sum(int *result, int length, int *source_array)\\n{\\n  int running_total = 0;\\n\\n  *result = 0; // Initialize output value to 0\\n  if (length > 0) { // Check if the count/length is positive\\n    for (int index = 0; index < length; index++) {\\n      running_total += *source_array++; // Accumulate sum and increment source pointer\\n      *result = running_total;    // Update output value with current total\\n    }\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_00101100(int *param_1,int param_2,int *param_3)\n\n{\n  int *piVar1;\n  int iVar2;\n  \n  *param_1 = 0;\n  if (0 < param_2) {\n    iVar2 = 0;\n    piVar1 = param_3 + param_2;\n    do {\n      iVar2 = iVar2 + *param_3;\n      param_3 = param_3 + 1;\n      *param_1 = iVar2;\n    } while (param_3 != piVar1);\n  }\n  return;\n}\n\n",
+  "input_tokens": 823,
+  "output_tokens": 336,
+  "latency_s": 8.06,
+  "wall_seconds": 8.061281770000278,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 8.06,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex002005",
+  "job_id": "4cabfc67af98777cdfc1e97fa53524f1ce740892a767b6996a79b3a1198dce17",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795615921,
+ "source_sha256": "6fafae4270348f1504960d3f219866170fa31a404e99a95a79e619f40474cf99",
+ "output_sha256": "72dc4cb278c1e7de48084c81f4f8021c9180995811111b88edb5d9fc659c115f"
+}

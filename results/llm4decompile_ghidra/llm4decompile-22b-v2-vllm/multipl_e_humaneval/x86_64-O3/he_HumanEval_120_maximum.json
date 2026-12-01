@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_120_maximum",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.89,
+ "input_tokens": 853,
+ "output_tokens": 321,
+ "worker_job_id": "38aef453061d85f758ed3f34dd606c7f81e424a21fb50e1530b3ac41211e9f3d",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_120_maximum",
+ "input_binary_sha256": "a82e521563ad3ed16e925741c49c4c5cb08547c63d0a74a8d694542041c80a9b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result find_k_smallest(long *numbers, size_t size, long k)\n{\n    struct Result res = { NULL, 0 };\n    if (k <= 0) {\n        return res;\n    }\n\n    long *copy = malloc(size * sizeof(long));\n    if (copy == NULL) {\n        return res;\n    }\n    __memcpy_chk (copy, numbers, size * sizeof(long), size * sizeof(long));\n\n    for (size_t i = 0; i < size - 1; i++) {\n        size_t min_idx = i;\n        for (size_t j = i + 1; j < size; j++) {\n            if (copy[j] < copy[min_idx]) {\n                min_idx = j;\n            }\n        }\n\n        long tmp = copy[i];\n        copy[i] = copy[min_idx];\n        copy[min_idx] = tmp;\n    }\n\n    res.numbers = malloc(k * sizeof(long));\n    if (res.numbers == NULL) {\n        free(copy);\n        return res;\n    }\n\n    memcpy(res.numbers, copy + size - k, k * sizeof(long));\n    res.size = k;\n\n    free(copy);\n    return res;\n}\n",
+  "raw_text": " struct Result find_k_smallest(long *numbers, size_t size, long k)\n{\n    struct Result res = { NULL, 0 };\n    if (k <= 0) {\n        return res;\n    }\n\n    long *copy = malloc(size * sizeof(long));\n    if (copy == NULL) {\n        return res;\n    }\n    __memcpy_chk (copy, numbers, size * sizeof(long), size * sizeof(long));\n\n    for (size_t i = 0; i < size - 1; i++) {\n        size_t min_idx = i;\n        for (size_t j = i + 1; j < size; j++) {\n            if (copy[j] < copy[min_idx]) {\n                min_idx = j;\n            }\n        }\n\n        long tmp = copy[i];\n        copy[i] = copy[min_idx];\n        copy[min_idx] = tmp;\n    }\n\n    res.numbers = malloc(k * sizeof(long));\n    if (res.numbers == NULL) {\n        free(copy);\n        return res;\n    }\n\n    memcpy(res.numbers, copy + size - k, k * sizeof(long));\n    res.size = k;\n\n    free(copy);\n    return res;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101180(undefined8 param_1,ulong param_2,long param_3)\n\n{\n  size_t __size;\n  long lVar1;\n  long lVar2;\n  long *plVar3;\n  ulong uVar4;\n  long *__ptr;\n  long *plVar5;\n  ulong uVar6;\n  long lVar7;\n  long *plVar8;\n  ulong uVar9;\n  ulong uVar10;\n  long *plVar11;\n  undefined1 auVar12 [16];\n  \n  if (0 < param_3) {\n    __size = param_2 * 8;\n    __ptr = malloc(__size);\n    if (__ptr != (long *)0x0) {\n      __memcpy_chk(__ptr,param_1,__size,__size);\n      uVar9 = 0;\n      plVar11 = __ptr;\n      if (param_2 != 1) {\n        do {\n          while( true ) {\n            uVar10 = uVar9 + 1;\n            lVar1 = *plVar11;\n            if (param_2 <= uVar10) break;\n            plVar3 = plVar11 + 1;\n            uVar4 = uVar10;\n            lVar7 = lVar1;\n            do {\n              while (uVar6 = uVar4, plVar5 = plVar3, lVar2 = *plVar5, lVar7 <= lVar2) {\n                plVar8 = __ptr + uVar9;\n                plVar3 = plVar5 + 1;\n                uVar4 = uVar6 + 1;\n                if (param_2 == uVar6 + 1) goto LAB_00101238;\n              }\n              plVar3 = plVar5 + 1;\n              uVar4 = uVar6 + 1;\n              lVar7 = lVar2;\n              plVar8 = plVar5;\n              uVar9 = uVar6;\n            } while (param_2 != uVar6 + 1);\nLAB_00101238:\n            *plVar8 = lVar1;\n            *plVar11 = lVar7;\n            uVar9 = uVar10;\n            plVar11 = plVar11 + 1;\n            if (uVar10 == param_2 - 1) goto LAB_00101246;\n          }\n          *plVar11 = lVar1;\n          *plVar11 = lVar1;\n          uVar9 = uVar10;\n          plVar11 = plVar11 + 1;\n        } while (uVar10 != param_2 - 1);\n      }\nLAB_00101246:\n      auVar12._0_8_ = malloc(param_3 * 8);\n      if (auVar12._0_8_ != (void *)0x0) {\n        memcpy(auVar12._0_8_,__ptr + (param_2 - param_3),param_3 * 8);\n        free(__ptr);\n        auVar12._8_8_ = param_3;\n        return auVar12;\n      }\n      free(__ptr);\n    }\n  }\n  return ZEXT816(0);\n}\n# What is the source code?\n",
+  "input_tokens": 853,
+  "output_tokens": 321,
+  "latency_s": 5.89,
+  "wall_seconds": 5.890335524978582,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_120_maximum",
+  "job_id": "38aef453061d85f758ed3f34dd606c7f81e424a21fb50e1530b3ac41211e9f3d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074387,
+ "source_sha256": "85654422728fbfbe6e99647faa2c4eae7b7cb74929f3de494f82060e303c1bfa",
+ "output_sha256": "597a4a9d67c672e2774166b5de9bf40b297aaaa055598b46f76e1928d81475dc"
+}

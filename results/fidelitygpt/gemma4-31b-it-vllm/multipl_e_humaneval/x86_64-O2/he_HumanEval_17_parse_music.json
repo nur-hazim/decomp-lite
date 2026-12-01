@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_17_parse_music",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 45.98,
+ "input_tokens": 8948,
+ "output_tokens": 1883,
+ "worker_job_id": "36b48842610cf670e78df34a4e6e01772f07c155a790c14e172cbb9dd34a9d82",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_17_parse_music",
+ "input_binary_sha256": "68dc81b8affb7d44c6adeb7dbe752b8823e2a255557d870f1127f3da072c3af7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *ptr;\n    unsigned long count;\n} Result;\n\nResult FUN_00101120(char *input_str)\n{\n    Result res;\n    char current_char;\n    char next_char;\n    void *buffer;\n    long index;\n    long next_index;\n    unsigned long match_count;\n    unsigned long i;\n\n    res.ptr = NULL;\n    res.count = 0;\n\n    if (input_str == (char *)0x0) {\n        return res;\n    }\n\n    current_char = *input_str;\n    match_count = 0;\n    index = 0;\n\n    if (current_char != '\\0') {\n        do {\n            while (true) {\n                next_char = input_str[index + 1];\n                if (current_char == ' ') {\n                    break;\n                }\n                if (current_char == 'o') {\n                    if (next_char != '|') {\n                        break;\n                    }\n                    match_count = match_count + 1;\n                    index = index + 2;\n                    current_char = input_str[index]; //fixed I1\n                    if (current_char == '\\0') goto END_LOOP; //fixed I3\n                }\n                else {\n                    if ((current_char != '.') || (next_char != '|')) {\n                        break;\n                    }\n                    match_count = match_count + 1;\n                    index = index + 2;\n                    current_char = input_str[index]; //fixed I1\n                    if (current_char == '\\0') goto END_LOOP; //fixed I3\n                }\n            }\n            index = index + 1;\n            current_char = next_char;\n        } while (current_char != '\\0');\n\nEND_LOOP:\n        if ((match_count != 0) && (buffer = malloc(match_count * 8), buffer != (void *)0x0)) {\n            i = 0;\n            index = 0;\n            do {\n                next_char = input_str[index + 1];\n                next_index = index + 1;\n                if (current_char != ' ') {\n                    if (current_char == 'o') {\n                        unsigned long *element = (unsigned long *)buffer + i; //fixed I1\n                        i = i + 1;\n                        if (next_char == '|') {\n                            next_index = index + 2;\n                            *element = 2; //fixed I2\n                            current_char = input_str[next_index]; //fixed I1\n                        }\n                        else {\n                            *element = 4; //fixed I2\n                        }\n                    }\n                    else if ((current_char == '.') && (next_char == '|')) {\n                        next_index = index + 2;\n                        ((unsigned long *)buffer)[i] = 1; //fixed I1, I2\n                        i = i + 1;\n                        current_char = input_str[next_index]; //fixed I1\n                    }\n                }\n                index = next_index;\n            } while ((i < match_count) && (current_char != '\\0'));\n            \n            res.ptr = buffer; //fixed I4\n            res.count = match_count; //fixed I4\n        }\n    }\n\n    return res; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101120(char *param_1)\\n\\n{\\n  undefined8 *puVar1; //Distortion type 4\\n  char cVar2;\\n  char cVar3;\\n  void *pvVar4;\\n  long lVar5;\\n  long lVar6;\\n  char cVar7;\\n  ulong uVar8; //Distortion type 4\\n  ulong uVar9; //Distortion type 4\\n  undefined1 auVar10 [16]; //Distortion type 4\\n  \\n  if (param_1 != (char *)0x0) {\\n    cVar7 = *param_1;\\n    uVar9 = 0;\\n    lVar5 = 0;\\n    cVar3 = cVar7;\\n    if (cVar7 != '\\\\0') {\\n      do {\\n        while( true ) {\\n          cVar2 = param_1[lVar5 + 1]; //Distortion type 1\\n          uVar8 = uVar9; //Distortion type 4\\n          if (cVar3 == ' ') break;\\n          if (cVar3 == 'o') {\\n            uVar8 = uVar9 + 1; //Distortion type 4\\n            if (cVar2 != '|') break;\\n            cVar3 = param_1[lVar5 + 2]; //Distortion type 1\\n          }\\n          else {\\n            if ((cVar3 != '.') || (cVar2 != '|')) break;\\n            cVar3 = param_1[lVar5 + 2]; //Distortion type 1\\n          }\\n          uVar9 = uVar9 + 1;\\n          lVar5 = lVar5 + 2;\\n          if (cVar3 == '\\\\0') goto LAB_00101190; //Distortion type 3\\n        }\\n        uVar9 = uVar8; //Distortion type 4\\n        lVar5 = lVar5 + 1;\\n        cVar3 = cVar2;\\n      } while (cVar2 != '\\\\0');\\nLAB_00101190:\\n      if ((uVar9 != 0) && (pvVar4 = malloc(uVar9 * 8), pvVar4 != (void *)0x0)) {\\n        uVar8 = 0; //Distortion type 4\\n        lVar5 = 0;\\n        do {\\n          cVar3 = param_1[lVar5 + 1]; //Distortion type 1\\n          lVar6 = lVar5 + 1; //Distortion type 4\\n  if (cVar7 != ' ') {\\n    if (cVar7 == 'o') {\\n      puVar1 = (undefined8 *)((long)pvVar4 + uVar8 * 8); //I1\\n      uVar8 = uVar8 + 1;\\n      if (cVar3 == '|') {\\n        lVar6 = lVar5 + 2;\\n        *puVar1 = 2; //I2\\n        cVar3 = param_1[lVar6]; //I1\\n      }\\n      else {\\n        *puVar1 = 4; //I2\\n      }\\n    }\\n    else if ((cVar7 == '.') && (cVar3 == '|')) {\\n      lVar6 = lVar5 + 2;\\n      *(undefined8 *)((long)pvVar4 + uVar8 * 8) = 1; //I1 //I2\\n      uVar8 = uVar8 + 1;\\n      cVar3 = param_1[lVar6]; //I1\\n    }\\n  }\\n  cVar7 = cVar3;\\n} while ((uVar8 < uVar9) && (lVar5 = lVar6, cVar7 != '\\\\0'));\\ngoto LAB_00101225;\\n}\\n}\\n}\\npvVar4 = (void *)0x0;\\nuVar9 = 0;\\nLAB_00101225:\\nauVar10._8_8_ = uVar9; //I1\\nauVar10._0_8_ = pvVar4; //I1\\nreturn auVar10;\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *ptr;\\n    unsigned long count;\\n} Result;\\n\\nResult FUN_00101120(char *input_str)\\n{\\n    Result res;\\n    char current_char;\\n    char next_char;\\n    void *buffer;\\n    long index;\\n    long next_index;\\n    unsigned long match_count;\\n    unsigned long i;\\n\\n    res.ptr = NULL;\\n    res.count = 0;\\n\\n    if (input_str == (char *)0x0) {\\n        return res;\\n    }\\n\\n    current_char = *input_str;\\n    match_count = 0;\\n    index = 0;\\n\\n    if (current_char != '\\\\0') {\\n        do {\\n            while (true) {\\n                next_char = input_str[index + 1];\\n                if (current_char == ' ') {\\n                    break;\\n                }\\n                if (current_char == 'o') {\\n                    if (next_char != '|') {\\n                        break;\\n                    }\\n                    match_count = match_count + 1;\\n                    index = index + 2;\\n                    current_char = input_str[index]; //fixed I1\\n                    if (current_char == '\\\\0') goto END_LOOP; //fixed I3\\n                }\\n                else {\\n                    if ((current_char != '.') || (next_char != '|')) {\\n                        break;\\n                    }\\n                    match_count = match_count + 1;\\n                    index = index + 2;\\n                    current_char = input_str[index]; //fixed I1\\n                    if (current_char == '\\\\0') goto END_LOOP; //fixed I3\\n                }\\n            }\\n            index = index + 1;\\n            current_char = next_char;\\n        } while (current_char != '\\\\0');\\n\\nEND_LOOP:\\n        if ((match_count != 0) && (buffer = malloc(match_count * 8), buffer != (void *)0x0)) {\\n            i = 0;\\n            index = 0;\\n            do {\\n                next_char = input_str[index + 1];\\n                next_index = index + 1;\\n                if (current_char != ' ') {\\n                    if (current_char == 'o') {\\n                        unsigned long *element = (unsigned long *)buffer + i; //fixed I1\\n                        i = i + 1;\\n                        if (next_char == '|') {\\n                            next_index = index + 2;\\n                            *element = 2; //fixed I2\\n                            current_char = input_str[next_index]; //fixed I1\\n                        }\\n                        else {\\n                            *element = 4; //fixed I2\\n                        }\\n                    }\\n                    else if ((current_char == '.') && (next_char == '|')) {\\n                        next_index = index + 2;\\n                        ((unsigned long *)buffer)[i] = 1; //fixed I1, I2\\n                        i = i + 1;\\n                        current_char = input_str[next_index]; //fixed I1\\n                    }\\n                }\\n                index = next_index;\\n            } while ((i < match_count) && (current_char != '\\\\0'));\\n            \\n            res.ptr = buffer; //fixed I4\\n            res.count = match_count; //fixed I4\\n        }\\n    }\\n\\n    return res; //fixed I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 8948,\n    \"completion_tokens\": 1883,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101120(char *param_1)\n\n{\n  undefined8 *puVar1;\n  char cVar2;\n  char cVar3;\n  void *pvVar4;\n  long lVar5;\n  long lVar6;\n  char cVar7;\n  ulong uVar8;\n  ulong uVar9;\n  undefined1 auVar10 [16];\n  \n  if (param_1 != (char *)0x0) {\n    cVar7 = *param_1;\n    uVar9 = 0;\n    lVar5 = 0;\n    cVar3 = cVar7;\n    if (cVar7 != '\\0') {\n      do {\n        while( true ) {\n          cVar2 = param_1[lVar5 + 1];\n          uVar8 = uVar9;\n          if (cVar3 == ' ') break;\n          if (cVar3 == 'o') {\n            uVar8 = uVar9 + 1;\n            if (cVar2 != '|') break;\n            cVar3 = param_1[lVar5 + 2];\n          }\n          else {\n            if ((cVar3 != '.') || (cVar2 != '|')) break;\n            cVar3 = param_1[lVar5 + 2];\n          }\n          uVar9 = uVar9 + 1;\n          lVar5 = lVar5 + 2;\n          if (cVar3 == '\\0') goto LAB_00101190;\n        }\n        uVar9 = uVar8;\n        lVar5 = lVar5 + 1;\n        cVar3 = cVar2;\n      } while (cVar2 != '\\0');\nLAB_00101190:\n      if ((uVar9 != 0) && (pvVar4 = malloc(uVar9 * 8), pvVar4 != (void *)0x0)) {\n        uVar8 = 0;\n        lVar5 = 0;\n        do {\n          cVar3 = param_1[lVar5 + 1];\n          lVar6 = lVar5 + 1;\n          if (cVar7 != ' ') {\n            if (cVar7 == 'o') {\n              puVar1 = (undefined8 *)((long)pvVar4 + uVar8 * 8);\n              uVar8 = uVar8 + 1;\n              if (cVar3 == '|') {\n                lVar6 = lVar5 + 2;\n                *puVar1 = 2;\n                cVar3 = param_1[lVar6];\n              }\n              else {\n                *puVar1 = 4;\n              }\n            }\n            else if ((cVar7 == '.') && (cVar3 == '|')) {\n              lVar6 = lVar5 + 2;\n              *(undefined8 *)((long)pvVar4 + uVar8 * 8) = 1;\n              uVar8 = uVar8 + 1;\n              cVar3 = param_1[lVar6];\n            }\n          }\n          cVar7 = cVar3;\n        } while ((uVar8 < uVar9) && (lVar5 = lVar6, cVar7 != '\\0'));\n        goto LAB_00101225;\n      }\n    }\n  }\n  pvVar4 = (void *)0x0;\n  uVar9 = 0;\nLAB_00101225:\n  auVar10._8_8_ = uVar9;\n  auVar10._0_8_ = pvVar4;\n  return auVar10;\n}\n\n",
+  "input_tokens": 8948,
+  "output_tokens": 1883,
+  "latency_s": 45.98,
+  "wall_seconds": 45.97683904803125,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 45.98,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_17_parse_music",
+  "job_id": "36b48842610cf670e78df34a4e6e01772f07c155a790c14e172cbb9dd34a9d82",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796087500,
+ "source_sha256": "10118085af12d58c7b4e2b04ea9be6922ff89f8f6f883509ae6db095f6fa23bd",
+ "output_sha256": "40508266959405543a346d370953ae41292f7f5862f63926351cac488ebf0710"
+}

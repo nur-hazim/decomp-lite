@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_115_max_fill",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 43.45,
+ "input_tokens": 7307,
+ "output_tokens": 1766,
+ "worker_job_id": "c82d8aa73d35370484089d720b9f435641a19cd80272e57b79035998ad93b410",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_115_max_fill",
+ "input_binary_sha256": "03013222998ad8cc83933da689d8ebfe68d39caa84e2fea42e28403cfdad8bde",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long count_occurrences(long **data_array, long num_elements, long threshold)\n{\n  long total_count;\n  long *current_entry;\n  ulong entry_size;\n  int *entry_data;\n  ulong index;\n  long match_count;\n  long temp_count;\n  long *end_ptr;\n\n  if (num_elements == 0) {\n    return 0;\n  }\n\n  total_count = 0;\n  end_ptr = data_array + num_elements * 2;\n  current_entry = data_array;\n\n  do {\n    entry_size = current_entry[1];\n    entry_data = (int *)*current_entry;\n\n    if (entry_size != 0) {\n      match_count = 0;\n      if (entry_size < 2) {\n        index = 0;\n        if (entry_data[index * 2] == 1) {\n          match_count++;\n        }\n        if ((index + 1 < entry_size) && (entry_data[(index + 1) * 2] == 1)) {\n          match_count++;\n        }\n      }\n      else {\n        temp_count = 0;\n        int *ptr = entry_data;\n        do {\n          if (ptr[0] == _DAT_00102000) temp_count++;\n          if (ptr[1] == _UNK_00102004) temp_count++;\n          if (ptr[2] == _UNK_00102008) temp_count++;\n          if (ptr[3] == _UNK_0010200c) temp_count++;\n          ptr = ptr + 4;\n        } while (ptr != entry_data + (entry_size >> 1) * 4);\n        \n        match_count = temp_count;\n        if ((entry_size & 1) != 0) {\n          index = entry_size & ~1;\n          if (entry_data[index * 2] == 1) {\n            match_count++;\n          }\n          if ((index + 1 < entry_size) && (entry_data[(index + 1) * 2] == 1)) {\n            match_count++;\n          }\n        }\n      }\n\n      if (match_count > 0) {\n        total_count = total_count + (match_count - 1 + threshold) / threshold;\n      }\n    }\n    current_entry = current_entry + 2;\n    if (current_entry == end_ptr) {\n      return total_count;\n    }\n  } while (true);\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_00101100(long *param_1,long param_2,long param_3)\\n\\n{\\n  long *plVar1;\\n  ulong uVar2;\\n  int *piVar3;\\n  undefined1 auVar4 [16];\\n  int iVar5; //I4\\n  int *piVar6; //I4\\n  int *piVar7; //I4\\n  int *piVar8; //I4\\n  int *piVar9; //I4\\n  ulong uVar10;\\n  long lVar11;\\n  undefined1 auVar12 [16];\\n  long lVar13; //I4\\n  long lVar14; //I4\\n  \\n  if (param_2 == 0) {\\n    return 0;\\n  }\\n  lVar11 = 0;\\n  plVar1 = param_1 + param_2 * 2; //I1\\n  do {\\n    uVar2 = param_1[1]; //I1\\n    piVar3 = (int *)*param_1; //I1\\n    if (uVar2 != 0) {\\n      if (uVar2 - 1 < 2) {\\n        uVar10 = 0;\\n        lVar13 = 0;\\nLAB_0010119c:\\n        if (*(long *)(piVar3 + uVar10 * 2) == 1) { //I1\\n          lVar13 = lVar13 + 1;\\n        }\\n        if ((uVar10 + 1 < uVar2) && (*(long *)(piVar3 + uVar10 * 2 + 2) == 1)) { //I1\\n          lVar13 = lVar13 + 1;\\n        }\\n      }\\n      else {\\n        lVar13 = 0;\\n        lVar14 = 0;\\n        piVar9 = piVar3;\\n        do {\\n          iVar5 = *piVar9;\\n          piVar6 = piVar9 + 1; //I4\\n          piVar7 = piVar9 + 2; //I4\\n          piVar8 = piVar9 + 3; //I4\\n          piVar9 = piVar9 + 4;\\n          auVar12._0_4_ = -(uint)(iVar5 == _DAT_00102000); //I1\\n          auVar12._4_4_ = -(uint)(*piVar6 == _UNK_00102004); //I1\\n          auVar12._8_4_ = -(uint)(*piVar7 == _UNK_00102008); //I1\\n          auVar12._12_4_ = -(uint)(*piVar8 == _UNK_0010200c); //I1\\n          auVar4._4_4_ = auVar12._0_4_;\\n          auVar4._0_4_ = auVar12._4_4_;\\n          auVar4._8_4_ = auVar12._12_4_;\\n          auVar4._12_4_ = auVar12._8_4_;\\n          lVar13 = lVar13 - SUB168(auVar12 & auVar4,0); //I4\\n          lVar14 = lVar14 - SUB168(auVar12 & auVar4,8); //I4\\n        } while (piVar3 + (uVar2 >> 1) * 4 != piVar9);\\n        lVar13 = lVar13 + lVar14;\\n        if ((uVar2 & 1) != 0) {\\n          uVar10 = uVar2 & 0xfffffffffffffffe;\\n          goto LAB_0010119c; //I3\\n        }\\n      }\\n      if (0 < lVar13) {\\n        lVar11 = lVar11 + (lVar13 + -1 + param_3) / param_3;\\n      }\\n    }\\n    param_1 = param_1 + 2;\\n    if (plVar1 == param_1) { //I4\\n      return lVar11;\\n    }\\n  } while( true );\\n}\",\n  \"output\": \"Output:\\n\\nlong count_occurrences(long **data_array, long num_elements, long threshold)\\n{\\n  long total_count;\\n  long *current_entry;\\n  ulong entry_size;\\n  int *entry_data;\\n  ulong index;\\n  long match_count;\\n  long temp_count;\\n  long *end_ptr;\\n\\n  if (num_elements == 0) {\\n    return 0;\\n  }\\n\\n  total_count = 0;\\n  end_ptr = data_array + num_elements * 2;\\n  current_entry = data_array;\\n\\n  do {\\n    entry_size = current_entry[1];\\n    entry_data = (int *)*current_entry;\\n\\n    if (entry_size != 0) {\\n      match_count = 0;\\n      if (entry_size < 2) {\\n        index = 0;\\n        if (entry_data[index * 2] == 1) {\\n          match_count++;\\n        }\\n        if ((index + 1 < entry_size) && (entry_data[(index + 1) * 2] == 1)) {\\n          match_count++;\\n        }\\n      }\\n      else {\\n        temp_count = 0;\\n        int *ptr = entry_data;\\n        do {\\n          if (ptr[0] == _DAT_00102000) temp_count++;\\n          if (ptr[1] == _UNK_00102004) temp_count++;\\n          if (ptr[2] == _UNK_00102008) temp_count++;\\n          if (ptr[3] == _UNK_0010200c) temp_count++;\\n          ptr = ptr + 4;\\n        } while (ptr != entry_data + (entry_size >> 1) * 4);\\n        \\n        match_count = temp_count;\\n        if ((entry_size & 1) != 0) {\\n          index = entry_size & ~1;\\n          if (entry_data[index * 2] == 1) {\\n            match_count++;\\n          }\\n          if ((index + 1 < entry_size) && (entry_data[(index + 1) * 2] == 1)) {\\n            match_count++;\\n          }\\n        }\\n      }\\n\\n      if (match_count > 0) {\\n        total_count = total_count + (match_count - 1 + threshold) / threshold;\\n      }\\n    }\\n    current_entry = current_entry + 2;\\n    if (current_entry == end_ptr) {\\n      return total_count;\\n    }\\n  } while (true);\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 7307,\n    \"completion_tokens\": 1766,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nlong FUN_00101100(long *param_1,long param_2,long param_3)\n\n{\n  long *plVar1;\n  ulong uVar2;\n  int *piVar3;\n  undefined1 auVar4 [16];\n  int iVar5;\n  int *piVar6;\n  int *piVar7;\n  int *piVar8;\n  int *piVar9;\n  ulong uVar10;\n  long lVar11;\n  undefined1 auVar12 [16];\n  long lVar13;\n  long lVar14;\n  \n  if (param_2 == 0) {\n    return 0;\n  }\n  lVar11 = 0;\n  plVar1 = param_1 + param_2 * 2;\n  do {\n    uVar2 = param_1[1];\n    piVar3 = (int *)*param_1;\n    if (uVar2 != 0) {\n      if (uVar2 - 1 < 2) {\n        uVar10 = 0;\n        lVar13 = 0;\nLAB_0010119c:\n        if (*(long *)(piVar3 + uVar10 * 2) == 1) {\n          lVar13 = lVar13 + 1;\n        }\n        if ((uVar10 + 1 < uVar2) && (*(long *)(piVar3 + uVar10 * 2 + 2) == 1)) {\n          lVar13 = lVar13 + 1;\n        }\n      }\n      else {\n        lVar13 = 0;\n        lVar14 = 0;\n        piVar9 = piVar3;\n        do {\n          iVar5 = *piVar9;\n          piVar6 = piVar9 + 1;\n          piVar7 = piVar9 + 2;\n          piVar8 = piVar9 + 3;\n          piVar9 = piVar9 + 4;\n          auVar12._0_4_ = -(uint)(iVar5 == _DAT_00102000);\n          auVar12._4_4_ = -(uint)(*piVar6 == _UNK_00102004);\n          auVar12._8_4_ = -(uint)(*piVar7 == _UNK_00102008);\n          auVar12._12_4_ = -(uint)(*piVar8 == _UNK_0010200c);\n          auVar4._4_4_ = auVar12._0_4_;\n          auVar4._0_4_ = auVar12._4_4_;\n          auVar4._8_4_ = auVar12._12_4_;\n          auVar4._12_4_ = auVar12._8_4_;\n          lVar13 = lVar13 - SUB168(auVar12 & auVar4,0);\n          lVar14 = lVar14 - SUB168(auVar12 & auVar4,8);\n        } while (piVar3 + (uVar2 >> 1) * 4 != piVar9);\n        lVar13 = lVar13 + lVar14;\n        if ((uVar2 & 1) != 0) {\n          uVar10 = uVar2 & 0xfffffffffffffffe;\n          goto LAB_0010119c;\n        }\n      }\n      if (0 < lVar13) {\n        lVar11 = lVar11 + (lVar13 + -1 + param_3) / param_3;\n      }\n    }\n    param_1 = param_1 + 2;\n    if (plVar1 == param_1) {\n      return lVar11;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 7307,
+  "output_tokens": 1766,
+  "latency_s": 43.45,
+  "wall_seconds": 43.454496238031425,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 43.45,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_115_max_fill",
+  "job_id": "c82d8aa73d35370484089d720b9f435641a19cd80272e57b79035998ad93b410",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796078459,
+ "source_sha256": "bc2b6786a4c9ad0698026b10e8130b90b6f18d8fc4dd67c9194d079eb6bfd0c3",
+ "output_sha256": "edbaa60f473d6ddc3e9b05ce5d40159f4beec0b2dee4c2cd818769b42d803067"
+}

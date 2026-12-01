@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "iKinv",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 26.61,
+ "input_tokens": 2281,
+ "output_tokens": 1011,
+ "worker_job_id": "d041c73267caf84e515755d0b9a627dc485d13192e0c1aa29896a2958ae5e63c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001687",
+ "input_binary_sha256": "6432a46707acfa79be400a6c3e4ff4b658c46b22a5623fe9f587b1dd5931a448",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_indices(int total_value, int base_value, int *result_idx1, int *result_idx2, int *result_idx3)\n{\n  int remaining_value;\n  \n  *result_idx1 = base_value - 1;\n  remaining_value = total_value;\n  while ((base_value - *result_idx1) * (base_value - *result_idx1) <= remaining_value) {\n    remaining_value = remaining_value - (base_value - *result_idx1) * (base_value - *result_idx1);\n    *result_idx1 = *result_idx1 - 1;\n  }\n  if (remaining_value < (base_value - *result_idx1 - 1) * (base_value - *result_idx1 - 1)) {\n    *result_idx2 = *result_idx1 + remaining_value / (base_value - *result_idx1 - 1) + 1;\n    *result_idx3 = *result_idx1 + remaining_value % (base_value - *result_idx1 - 1) + 1;\n  }\n  else {\n    remaining_value = remaining_value - (base_value - *result_idx1 - 1) * (base_value - *result_idx1 - 1);\n    if (remaining_value < (base_value - *result_idx1 - 1)) {\n      *result_idx3 = *result_idx1;\n      *result_idx2 = remaining_value + *result_idx1 + 1;\n    }\n    else {\n      remaining_value = remaining_value - (base_value - *result_idx1 - 1);\n      if (remaining_value < (base_value - *result_idx1 - 1)) {\n        *result_idx3 = remaining_value + *result_idx1 + 1;\n        *result_idx2 = *result_idx1;\n      }\n      else {\n        *result_idx3 = *result_idx1;\n        *result_idx2 = *result_idx1;\n      }\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(int param_1,int param_2,int *param_3,int *param_4,int *param_5)\\n\\n{\\n  undefined4 local_c; // I6\\n  \\n  *param_3 = param_2 + -1;\\n  local_c = param_1;\\n  while ((param_2 - *param_3) * (param_2 - *param_3) <= local_c) {\\n    local_c = local_c - (param_2 - *param_3) * (param_2 - *param_3);\\n    *param_3 = *param_3 + -1;\\n  }\\n  if (local_c < ((param_2 - *param_3) + -1) * ((param_2 - *param_3) + -1)) {\\n    *param_4 = *param_3 + local_c / ((param_2 - *param_3) + -1) + 1;\\n    *param_5 = *param_3 + local_c % ((param_2 - *param_3) + -1) + 1;\\n  }\\n  else {\\n    local_c = local_c - ((param_2 - *param_3) + -1) * ((param_2 - *param_3) + -1);\\n    if (local_c < (param_2 - *param_3) + -1) {\\n      *param_5 = *param_3;\\n      *param_4 = local_c + *param_3 + 1;\\n    }\\n    else {\\n      local_c = local_c - ((param_2 - *param_3) + -1);\\n      if (local_c < (param_2 - *param_3) + -1) {\\n        *param_5 = local_c + *param_3 + 1;\\n        *param_4 = *param_3;\\n      }\\n      else {\\n        *param_5 = *param_3;\\n        *param_4 = *param_3;\\n      }\\n    }\\n  }\\n  return; // I5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_indices(int total_value, int base_value, int *result_idx1, int *result_idx2, int *result_idx3)\\n{\\n  int remaining_value;\\n  \\n  *result_idx1 = base_value - 1;\\n  remaining_value = total_value;\\n  while ((base_value - *result_idx1) * (base_value - *result_idx1) <= remaining_value) {\\n    remaining_value = remaining_value - (base_value - *result_idx1) * (base_value - *result_idx1);\\n    *result_idx1 = *result_idx1 - 1;\\n  }\\n  if (remaining_value < (base_value - *result_idx1 - 1) * (base_value - *result_idx1 - 1)) {\\n    *result_idx2 = *result_idx1 + remaining_value / (base_value - *result_idx1 - 1) + 1;\\n    *result_idx3 = *result_idx1 + remaining_value % (base_value - *result_idx1 - 1) + 1;\\n  }\\n  else {\\n    remaining_value = remaining_value - (base_value - *result_idx1 - 1) * (base_value - *result_idx1 - 1);\\n    if (remaining_value < (base_value - *result_idx1 - 1)) {\\n      *result_idx3 = *result_idx1;\\n      *result_idx2 = remaining_value + *result_idx1 + 1;\\n    }\\n    else {\\n      remaining_value = remaining_value - (base_value - *result_idx1 - 1);\\n      if (remaining_value < (base_value - *result_idx1 - 1)) {\\n        *result_idx3 = remaining_value + *result_idx1 + 1;\\n        *result_idx2 = *result_idx1;\\n      }\\n      else {\\n        *result_idx3 = *result_idx1;\\n        *result_idx2 = *result_idx1;\\n      }\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2281,\n    \"completion_tokens\": 1011,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(int param_1,int param_2,int *param_3,int *param_4,int *param_5)\n\n{\n  undefined4 local_c;\n  \n  *param_3 = param_2 + -1;\n  local_c = param_1;\n  while ((param_2 - *param_3) * (param_2 - *param_3) <= local_c) {\n    local_c = local_c - (param_2 - *param_3) * (param_2 - *param_3);\n    *param_3 = *param_3 + -1;\n  }\n  if (local_c < ((param_2 - *param_3) + -1) * ((param_2 - *param_3) + -1)) {\n    *param_4 = *param_3 + local_c / ((param_2 - *param_3) + -1) + 1;\n    *param_5 = *param_3 + local_c % ((param_2 - *param_3) + -1) + 1;\n  }\n  else {\n    local_c = local_c - ((param_2 - *param_3) + -1) * ((param_2 - *param_3) + -1);\n    if (local_c < (param_2 - *param_3) + -1) {\n      *param_5 = *param_3;\n      *param_4 = local_c + *param_3 + 1;\n    }\n    else {\n      local_c = local_c - ((param_2 - *param_3) + -1);\n      if (local_c < (param_2 - *param_3) + -1) {\n        *param_5 = local_c + *param_3 + 1;\n        *param_4 = *param_3;\n      }\n      else {\n        *param_5 = *param_3;\n        *param_4 = *param_3;\n      }\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 2281,
+  "output_tokens": 1011,
+  "latency_s": 26.61,
+  "wall_seconds": 26.606740404999982,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 26.61,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001687",
+  "job_id": "d041c73267caf84e515755d0b9a627dc485d13192e0c1aa29896a2958ae5e63c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795609891,
+ "source_sha256": "e49dea75c77b20cf01cbc94003925715871b1459f9712a878ebf33d043e9e215",
+ "output_sha256": "0fab1446e7ff8672a518d6f84bd84a0e656ed875e6e0581884ffcda6cd21a53f"
+}

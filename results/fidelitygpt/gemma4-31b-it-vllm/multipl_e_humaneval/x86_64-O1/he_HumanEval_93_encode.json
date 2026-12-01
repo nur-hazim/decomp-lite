@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_93_encode",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.7,
+ "input_tokens": 2349,
+ "output_tokens": 919,
+ "worker_job_id": "7e97d292626b9fee9af6419a26bebbe17ac3f1cf5767ef41f7f79b40ea05ef5c",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_93_encode",
+ "input_binary_sha256": "880508d0467725766d086e29e683239909f715163bddf35e307d27178ea25fd6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void *strdup_custom(char *src)\n{\n  char *dest;\n  size_t len;\n  size_t i;\n  unsigned char current_char;\n  unsigned int offset;\n  bool is_vowel;\n\n  if (src == NULL) {\n    return NULL;\n  }\n\n  len = strlen(src);\n  dest = malloc(len + 1);\n  if (dest == NULL) {\n    return NULL;\n  }\n\n  if (len != 0) {\n    for (i = 0; i < len; i++) {\n      current_char = (unsigned char)src[i];\n      if ((current_char & 0xdf) + 0xbf < 0x1a) {\n        if (current_char >= 'A' && current_char <= 'Z') {\n          offset = current_char - 'A';\n          is_vowel = (0x104111UL >> offset) & 1;\n          current_char = current_char + ' ' + (is_vowel ? 2 : 0);\n        }\n        else if (current_char >= 'a' && current_char <= 'z') {\n          offset = current_char - 'a';\n          is_vowel = (offset < 0x15) && ((0x104111UL >> offset) & 1);\n          current_char = current_char - 0x20 + (is_vowel ? 2 : 0);\n        }\n      }\n      dest[i] = current_char;\n    }\n  }\n  dest[len] = '\\0';\n\n  return dest;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_00101139(char *param_1)\\n\\n{\\n  char cVar1;\\n  size_t sVar2;\\n  void *pvVar3;\\n  size_t sVar4;\\n  byte bVar5;\\n  uint uVar6;\\n  bool bVar7;\\n  \\n  if (param_1 == (char *)0x0) {\\n    pvVar3 = (void *)0x0;\\n  }\\n  else {\\n    sVar2 = strlen(param_1);\\n    pvVar3 = malloc(sVar2 + 1);\\n    if (pvVar3 != (void *)0x0) {\\n      if (sVar2 != 0) {\\n        sVar4 = 0;\\n        do {\\n          bVar5 = param_1[sVar4];\\n          if ((byte)((bVar5 & 0xdf) + 0xbf) < 0x1a) {\\n            uVar6 = bVar5 - 0x41;\\n            if ((byte)uVar6 < 0x1a) {\\n              bVar7 = (0x104111UL >> ((ulong)uVar6 & 0x3f) & 1) != 0; //I2\\n              cVar1 = ' ';\\n            }\\n            else {\\n              uVar6 = bVar5 - 0x61;\\n              bVar7 = (byte)uVar6 < 0x15 && (0x104111UL >> ((ulong)uVar6 & 0x3f) & 1) != 0; //I2\\n              cVar1 = -0x20; //I2\\n            }\\n            bVar5 = bVar5 + cVar1 + bVar7 * '\\\\x02'; //I2\\n          }\\n          *(byte *)((long)pvVar3 + sVar4) = bVar5; //I1\\n          sVar4 = sVar4 + 1;\\n        } while (sVar2 != sVar4);\\n      }\\n      *(undefined1 *)((long)pvVar3 + sVar2) = 0; //I1\\n    }\\n  }\\n  return pvVar3;\\n}\",\n  \"output\": \"Output:\\nvoid *strdup_custom(char *src)\\n{\\n  char *dest;\\n  size_t len;\\n  size_t i;\\n  unsigned char current_char;\\n  unsigned int offset;\\n  bool is_vowel;\\n\\n  if (src == NULL) {\\n    return NULL;\\n  }\\n\\n  len = strlen(src);\\n  dest = malloc(len + 1);\\n  if (dest == NULL) {\\n    return NULL;\\n  }\\n\\n  if (len != 0) {\\n    for (i = 0; i < len; i++) {\\n      current_char = (unsigned char)src[i];\\n      if ((current_char & 0xdf) + 0xbf < 0x1a) {\\n        if (current_char >= 'A' && current_char <= 'Z') {\\n          offset = current_char - 'A';\\n          is_vowel = (0x104111UL >> offset) & 1;\\n          current_char = current_char + ' ' + (is_vowel ? 2 : 0);\\n        }\\n        else if (current_char >= 'a' && current_char <= 'z') {\\n          offset = current_char - 'a';\\n          is_vowel = (offset < 0x15) && ((0x104111UL >> offset) & 1);\\n          current_char = current_char - 0x20 + (is_vowel ? 2 : 0);\\n        }\\n      }\\n      dest[i] = current_char;\\n    }\\n  }\\n  dest[len] = '\\\\0';\\n\\n  return dest;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2349,\n    \"completion_tokens\": 919,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_00101139(char *param_1)\n\n{\n  char cVar1;\n  size_t sVar2;\n  void *pvVar3;\n  size_t sVar4;\n  byte bVar5;\n  uint uVar6;\n  bool bVar7;\n  \n  if (param_1 == (char *)0x0) {\n    pvVar3 = (void *)0x0;\n  }\n  else {\n    sVar2 = strlen(param_1);\n    pvVar3 = malloc(sVar2 + 1);\n    if (pvVar3 != (void *)0x0) {\n      if (sVar2 != 0) {\n        sVar4 = 0;\n        do {\n          bVar5 = param_1[sVar4];\n          if ((byte)((bVar5 & 0xdf) + 0xbf) < 0x1a) {\n            uVar6 = bVar5 - 0x41;\n            if ((byte)uVar6 < 0x1a) {\n              bVar7 = (0x104111UL >> ((ulong)uVar6 & 0x3f) & 1) != 0;\n              cVar1 = ' ';\n            }\n            else {\n              uVar6 = bVar5 - 0x61;\n              bVar7 = (byte)uVar6 < 0x15 && (0x104111UL >> ((ulong)uVar6 & 0x3f) & 1) != 0;\n              cVar1 = -0x20;\n            }\n            bVar5 = bVar5 + cVar1 + bVar7 * '\\x02';\n          }\n          *(byte *)((long)pvVar3 + sVar4) = bVar5;\n          sVar4 = sVar4 + 1;\n        } while (sVar2 != sVar4);\n      }\n      *(undefined1 *)((long)pvVar3 + sVar2) = 0;\n    }\n  }\n  return pvVar3;\n}\n\n",
+  "input_tokens": 2349,
+  "output_tokens": 919,
+  "latency_s": 22.7,
+  "wall_seconds": 22.698147572984453,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.7,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_93_encode",
+  "job_id": "7e97d292626b9fee9af6419a26bebbe17ac3f1cf5767ef41f7f79b40ea05ef5c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796097277,
+ "source_sha256": "aa4ed1cd139712d41b7ea99614ddade557df9cdaa1ac074af3b99cf5f4ab22d4",
+ "output_sha256": "b060c4393be3eddf0413c4ee799c9d89e220cb176e22bd2311aa328b91eb01cd"
+}

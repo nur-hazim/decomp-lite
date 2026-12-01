@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sprint_int_number_nonlocalized",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 13.05,
+ "input_tokens": 545,
+ "output_tokens": 702,
+ "worker_job_id": "62117eec4e51744c7241c8721e3ede4340a4092e78c5538b00c878a0084ebc90",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001898",
+ "input_binary_sha256": "460056aeb45ab6aa9ca60a2d0d7a397cc896b171fa16d302b76b5d6dee7bef42",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\n__snprintf(char *buf, int n, const char *fmt, int i, int precision, int width)\n{\n int len = 0;\n int flag = 0;\n int base;\n int d;\n int upper = 0;\n int noprecision = 0;\n int zeropad = 0;\n int pos;\n int f;\n int w;\n int p;\n\n if (precision < 0) {\n  precision = 0;\n }\n if (width < 0) {\n  width = 0;\n }\n if (width > 9) {\n  flag = 1;\n }\n if (i < 0) {\n  i = -i;\n  buf[len++] = '-';\n } else {\n  if (i > 0) {\n   flag = 1;\n  }\n  if (upper) {\n   buf[len++] = '+';\n  }\n }\n\n if (precision == 0) {\n  noprecision = 1;\n }\n if (zeropad) {\n  flag = 1;\n }\n\n base = 10;\n switch (fmt) {\n case 'X':\n  upper = 1;\n case 'x':\n  base = 16;\n  break;\n case 'o':\n  base = 8;\n  break;\n case 'b':\n  base = 2;\n  break;\n case 's':\n  return __sprint_string((char *)i, buf + len, n - len);\n case 'c':\n  buf[len++] = i;\n  break;\n }\n\n if (base == 10) {\n  if (zeropad) {\n   while (width > 0) {\n    if (width <= precision) {\n     flag = 1;\n    }\n    buf[len++] = '0';\n    width--;\n   }\n  }\n  do {\n   d = (i % base);\n   i = (i / base);\n   if (i == 0) {\n    flag = 1;\n   }\n   if (flag) {\n    buf[len++] = d + '0';\n   }\n   precision--;\n  } while (precision > 0);\n } else {\n  do {\n   d = (i % base);\n   i = (i / base);\n   if (d == 0) {\n    flag = 1;\n   }\n   if (flag) {\n    if (upper) {\n     buf[len++] = \"0123456789ABCDEF\"[d];\n    } else {\n     buf[len++] = \"0123456789abcdef\"[d];\n    }\n   }\n   precision--;\n  } while (precision > 0);\n }\n\n if (!flag) {\n  buf[len++] = '0';\n }\n buf[len] = '\\0';\n return len;\n}\n",
+  "raw_text": " int\n__snprintf(char *buf, int n, const char *fmt, int i, int precision, int width)\n{\n int len = 0;\n int flag = 0;\n int base;\n int d;\n int upper = 0;\n int noprecision = 0;\n int zeropad = 0;\n int pos;\n int f;\n int w;\n int p;\n\n if (precision < 0) {\n  precision = 0;\n }\n if (width < 0) {\n  width = 0;\n }\n if (width > 9) {\n  flag = 1;\n }\n if (i < 0) {\n  i = -i;\n  buf[len++] = '-';\n } else {\n  if (i > 0) {\n   flag = 1;\n  }\n  if (upper) {\n   buf[len++] = '+';\n  }\n }\n\n if (precision == 0) {\n  noprecision = 1;\n }\n if (zeropad) {\n  flag = 1;\n }\n\n base = 10;\n switch (fmt) {\n case 'X':\n  upper = 1;\n case 'x':\n  base = 16;\n  break;\n case 'o':\n  base = 8;\n  break;\n case 'b':\n  base = 2;\n  break;\n case 's':\n  return __sprint_string((char *)i, buf + len, n - len);\n case 'c':\n  buf[len++] = i;\n  break;\n }\n\n if (base == 10) {\n  if (zeropad) {\n   while (width > 0) {\n    if (width <= precision) {\n     flag = 1;\n    }\n    buf[len++] = '0';\n    width--;\n   }\n  }\n  do {\n   d = (i % base);\n   i = (i / base);\n   if (i == 0) {\n    flag = 1;\n   }\n   if (flag) {\n    buf[len++] = d + '0';\n   }\n   precision--;\n  } while (precision > 0);\n } else {\n  do {\n   d = (i % base);\n   i = (i / base);\n   if (d == 0) {\n    flag = 1;\n   }\n   if (flag) {\n    if (upper) {\n     buf[len++] = \"0123456789ABCDEF\"[d];\n    } else {\n     buf[len++] = \"0123456789abcdef\"[d];\n    }\n   }\n   precision--;\n  } while (precision > 0);\n }\n\n if (!flag) {\n  buf[len++] = '0';\n }\n buf[len] = '\\0';\n return len;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nint FUN_001010f9(undefined1 *param_1,int param_2,int param_3,int param_4)\n\n{\n  bool bVar1;\n  int iVar2;\n  int local_38;\n  int local_34;\n  int local_18;\n  int local_14;\n  int local_10;\n  \n  local_14 = 0;\n  local_10 = 1000000000;\n  local_38 = param_3;\n  if (param_3 < 0) {\n    local_38 = 0;\n  }\n  bVar1 = 9 < local_38;\n  if (param_2 < 0) {\n    local_14 = 1;\n    *param_1 = 0x2d;\n    local_34 = -param_2;\n  }\n  else {\n    local_34 = param_2;\n    if (param_4 != 0) {\n      local_14 = 1;\n      *param_1 = 0x2b;\n    }\n  }\n  for (local_18 = 10; local_18 != 0; local_18 = local_18 + -1) {\n    if (local_38 == local_18) {\n      bVar1 = true;\n    }\n    iVar2 = local_34 / local_10;\n    local_34 = local_34 % local_10;\n    if ((iVar2 != 0) || (bVar1)) {\n      param_1[local_14] = (char)iVar2 + '0';\n      bVar1 = true;\n      local_14 = local_14 + 1;\n    }\n    local_10 = local_10 / 10;\n  }\n  if (!bVar1) {\n    param_1[local_14] = 0x30;\n    local_14 = local_14 + 1;\n  }\n  param_1[local_14] = 0;\n  return local_14;\n}\n# What is the source code?\n",
+  "input_tokens": 545,
+  "output_tokens": 702,
+  "latency_s": 13.05,
+  "wall_seconds": 13.051842503249645,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex001898",
+  "job_id": "62117eec4e51744c7241c8721e3ede4340a4092e78c5538b00c878a0084ebc90",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795558602,
+ "source_sha256": "d6c1099137f6330a36aa4d8d2e659040485cc5782863bd0fa292c3b90cc9a5ca",
+ "output_sha256": "45c9598d32ad3ec066baedb485d5106be7a434e149311fc0051c37ed741cd2dc"
+}

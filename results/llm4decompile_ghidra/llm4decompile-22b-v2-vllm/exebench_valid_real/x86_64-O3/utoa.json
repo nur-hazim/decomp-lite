@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utoa",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 18.25,
+ "input_tokens": 979,
+ "output_tokens": 959,
+ "worker_job_id": "af8196effe12ebef56f0d87f37443818691744283c50576546cd531514ef7fe7",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000562",
+ "input_binary_sha256": "d0889fe17e8f3e3e0bd865aa408360cd58816438fd47c44c08dcc3751184e5fe",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\n__snprintf(char *buf, unsigned int len, const char *fmt, ...)\n{\n    va_list ap;\n    int done;\n    int i;\n    char *p;\n    char *bp;\n    char digits[20];\n    char lowerdigits[] = \"0123456789abcdef\";\n    char upperdigits[] = \"0123456789ABCDEF\";\n    char *dp;\n\n    bp = buf;\n    p = bp;\n    va_start(ap, fmt);\n    for (;;) {\n        while ((*fmt != '%') && (*fmt != '\\0')) {\n            *p++ = *fmt++;\n            if (--len == 0)\n                goto out;\n        }\n        if (*fmt == '\\0')\n            break;\n        fmt++;\n\n\n\n\n\n\n        if (*fmt == 's') {\n            char *s;\n\n            s = va_arg(ap, char *);\n            while (*s != '\\0') {\n                *p++ = *s++;\n                if (--len == 0)\n                    goto out;\n            }\n            continue;\n        }\n\n\n\n\n\n\n        if (*fmt == 'o')\n            dp = lowerdigits;\n        else if (*fmt == 'X')\n            dp = upperdigits;\n        else if (*fmt == 'x')\n            dp = lowerdigits;\n        else if (*fmt == 'i')\n            dp = lowerdigits;\n        else if (*fmt == 'd')\n            dp = lowerdigits;\n        else if (*fmt == 'u')\n            dp = lowerdigits;\n        else\n            return -1;\n\n\n\n\n\n\n        i = va_arg(ap, int);\n        if (*fmt == 'o') {\n            do {\n                char c;\n\n                c = (i & 07) + '0';\n                *p++ = c;\n                if (--len == 0)\n                    goto out;\n                i = (unsigned int)i >> 3;\n            } while (i != 0);\n        } else if ((*fmt == 'X') || (*fmt == 'x')) {\n            do {\n                char c;\n\n                c = dp[i & 0x0f];\n                *p++ = c;\n                if (--len == 0)\n                    goto out;\n                i = (unsigned int)i >> 4;\n            } while (i != 0);\n        } else if ((*fmt == 'i') || (*fmt == 'd')) {\n            int sign;\n\n            sign = 0;\n            if (i < 0) {\n                sign = '-';\n                i = -i;\n            }\n            do {\n                char c;\n\n                c = i % 10 + '0';\n                *p++ = c;\n                if (--len == 0)\n                    goto out;\n                i = i / 10;\n            } while (i != 0);\n            if (sign) {\n                *p++ = sign;\n                if (--len == 0)\n                    goto out;\n            }\n        } else if (*fmt == 'u') {\n            do {\n                char c;\n\n                c = i % 10 + '0';\n                *p++ = c;\n                if (--len == 0)\n                    goto out;\n                i = i / 10;\n            } while (i != 0);\n        }\n\n\n\n\n\n\n        while (digits < dp) {\n            *p++ = *--dp;\n            if (--len == 0)\n                goto out;\n        }\n    }\n    done = p - bp;\n    *p = '\\0';\n    return done;\n\nout:\n    *p = '\\0';\n    return -1;\n}\n",
+  "raw_text": " int\n__snprintf(char *buf, unsigned int len, const char *fmt, ...)\n{\n    va_list ap;\n    int done;\n    int i;\n    char *p;\n    char *bp;\n    char digits[20];\n    char lowerdigits[] = \"0123456789abcdef\";\n    char upperdigits[] = \"0123456789ABCDEF\";\n    char *dp;\n\n    bp = buf;\n    p = bp;\n    va_start(ap, fmt);\n    for (;;) {\n        while ((*fmt != '%') && (*fmt != '\\0')) {\n            *p++ = *fmt++;\n            if (--len == 0)\n                goto out;\n        }\n        if (*fmt == '\\0')\n            break;\n        fmt++;\n\n\n\n\n\n\n        if (*fmt == 's') {\n            char *s;\n\n            s = va_arg(ap, char *);\n            while (*s != '\\0') {\n                *p++ = *s++;\n                if (--len == 0)\n                    goto out;\n            }\n            continue;\n        }\n\n\n\n\n\n\n        if (*fmt == 'o')\n            dp = lowerdigits;\n        else if (*fmt == 'X')\n            dp = upperdigits;\n        else if (*fmt == 'x')\n            dp = lowerdigits;\n        else if (*fmt == 'i')\n            dp = lowerdigits;\n        else if (*fmt == 'd')\n            dp = lowerdigits;\n        else if (*fmt == 'u')\n            dp = lowerdigits;\n        else\n            return -1;\n\n\n\n\n\n\n        i = va_arg(ap, int);\n        if (*fmt == 'o') {\n            do {\n                char c;\n\n                c = (i & 07) + '0';\n                *p++ = c;\n                if (--len == 0)\n                    goto out;\n                i = (unsigned int)i >> 3;\n            } while (i != 0);\n        } else if ((*fmt == 'X') || (*fmt == 'x')) {\n            do {\n                char c;\n\n                c = dp[i & 0x0f];\n                *p++ = c;\n                if (--len == 0)\n                    goto out;\n                i = (unsigned int)i >> 4;\n            } while (i != 0);\n        } else if ((*fmt == 'i') || (*fmt == 'd')) {\n            int sign;\n\n            sign = 0;\n            if (i < 0) {\n                sign = '-';\n                i = -i;\n            }\n            do {\n                char c;\n\n                c = i % 10 + '0';\n                *p++ = c;\n                if (--len == 0)\n                    goto out;\n                i = i / 10;\n            } while (i != 0);\n            if (sign) {\n                *p++ = sign;\n                if (--len == 0)\n                    goto out;\n            }\n        } else if (*fmt == 'u') {\n            do {\n                char c;\n\n                c = i % 10 + '0';\n                *p++ = c;\n                if (--len == 0)\n                    goto out;\n                i = i / 10;\n            } while (i != 0);\n        }\n\n\n\n\n\n\n        while (digits < dp) {\n            *p++ = *--dp;\n            if (--len == 0)\n                goto out;\n        }\n    }\n    done = p - bp;\n    *p = '\\0';\n    return done;\n\nout:\n    *p = '\\0';\n    return -1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nulong FUN_001011a0(char *param_1,uint param_2,undefined4 param_3)\n\n{\n  bool bVar1;\n  ulong uVar2;\n  void *pvVar3;\n  char *pcVar4;\n  char *pcVar5;\n  undefined8 *puVar6;\n  long in_FS_OFFSET;\n  undefined8 local_d8;\n  undefined8 uStack_d0;\n  undefined1 local_c8;\n  undefined8 local_b8;\n  undefined8 uStack_b0;\n  undefined1 local_a8;\n  char local_19 [9];\n  long local_10;\n  \n  puVar6 = &local_d8;\n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  local_c8 = 0;\n  local_d8 = _DAT_00102090;\n  uStack_d0 = _UNK_00102098;\n  local_a8 = 0;\n  local_b8 = _DAT_001020a0;\n  uStack_b0 = _UNK_001020a8;\n  switch(param_3) {\n  case 0x58:\n    puVar6 = &local_b8;\n    goto LAB_001012c1;\n  default:\n    uVar2 = 0xffffffff;\n    goto LAB_00101205;\n  case 100:\n  case 0x69:\n  case 0x75:\n    pcVar4 = local_19;\n    do {\n      pcVar5 = pcVar4 + -1;\n      *pcVar4 = (char)param_2 + (char)(param_2 / 10) * -10 + '0';\n      bVar1 = 9 < param_2;\n      pcVar4 = pcVar5;\n      param_2 = param_2 / 10;\n    } while (bVar1);\n    break;\n  case 0x6f:\n    pcVar4 = local_19;\n    do {\n      pcVar5 = pcVar4 + -1;\n      *pcVar4 = ((byte)param_2 & 7) + 0x30;\n      bVar1 = 7 < param_2;\n      pcVar4 = pcVar5;\n      param_2 = param_2 >> 3;\n    } while (bVar1);\n    break;\n  case 0x78:\nLAB_001012c1:\n    pcVar4 = local_19;\n    do {\n      pcVar5 = pcVar4 + -1;\n      *pcVar4 = *(char *)((long)puVar6 + (ulong)(param_2 & 0xf));\n      bVar1 = 0xf < param_2;\n      pcVar4 = pcVar5;\n      param_2 = param_2 >> 4;\n    } while (bVar1);\n  }\n  if (pcVar5 + 1 < local_19 + 1) {\n    pcVar4 = local_19 + -(long)pcVar5;\n    pvVar3 = memcpy(param_1,pcVar5 + 1,(size_t)pcVar4);\n    uVar2 = (ulong)pcVar4 & 0xffffffff;\n    param_1 = (char *)((long)pvVar3 + (long)pcVar4);\n  }\n  else {\n    uVar2 = 0;\n  }\n  *param_1 = '\\0';\nLAB_00101205:\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return uVar2;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n# What is the source code?\n",
+  "input_tokens": 979,
+  "output_tokens": 959,
+  "latency_s": 18.25,
+  "wall_seconds": 18.24653173610568,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000562",
+  "job_id": "af8196effe12ebef56f0d87f37443818691744283c50576546cd531514ef7fe7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795558803,
+ "source_sha256": "f496d586a64ddc563c469330ff95cab5ea7ff7775912df0abba4fb663387e6cd",
+ "output_sha256": "1582b2cbf8a1711310706302af075f9bc36bc1ae3e630c94f3bff07a3dbfc572"
+}

@@ -1,0 +1,28 @@
+
+long FUN_001010f9(long param_1)
+
+{
+  bool bVar1;
+  undefined8 local_20;
+  undefined8 local_18;
+  
+  local_20 = 1;
+  bVar1 = false;
+  local_18 = param_1;
+  if (param_1 == 0) {
+    local_20 = 0;
+  }
+  else {
+    for (; 0 < local_18; local_18 = local_18 / 10) {
+      if ((local_18 % 10 & 1U) != 0) {
+        local_20 = local_20 * (local_18 % 10);
+        bVar1 = true;
+      }
+    }
+    if (!bVar1) {
+      local_20 = 0;
+    }
+  }
+  return local_20;
+}
+

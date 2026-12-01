@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mat_vec_mul",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 2.59,
+ "input_tokens": 2816,
+ "output_tokens": 274,
+ "worker_job_id": "4c4b15ed8f7b5498531ff1084fefc574f18e614f2b66a86925ee81e742205d03",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001432",
+ "input_binary_sha256": "05bf5af1486b45d4ac9fb8ef3c045157c60cdb0b2efd3273db00d07532532c99",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void sub_1160(char trans, int m, int n, float alpha, float *a, int lda, float *b, int ldb, float beta, float *c, int ldc)\n{\n    int i, j, k;\n    float sum;\n\n    if(trans=='n' || trans=='N')\n    {\n        for(j=0; j<n; j++)\n        {\n            for(k=0; k<m; k++)\n            {\n                sum = alpha*a[k+j*lda];\n                c[k+j*ldc] = sum + beta*c[k+j*ldc];\n            }\n        }\n    }\n    else if(trans=='t' || trans=='T')\n    {\n        for(j=0; j<n; j++)\n        {\n            for(k=0; k<m; k++)\n            {\n                sum = alpha*a[j+k*lda];\n                c[k+j*ldc] = sum + beta*c[k+j*ldc];\n            }\n        }\n    }\n}\n",
+  "raw_text": "void sub_1160(char trans, int m, int n, float alpha, float *a, int lda, float *b, int ldb, float beta, float *c, int ldc)\n{\n    int i, j, k;\n    float sum;\n\n    if(trans=='n' || trans=='N')\n    {\n        for(j=0; j<n; j++)\n        {\n            for(k=0; k<m; k++)\n            {\n                sum = alpha*a[k+j*lda];\n                c[k+j*ldc] = sum + beta*c[k+j*ldc];\n            }\n        }\n    }\n    else if(trans=='t' || trans=='T')\n    {\n        for(j=0; j<n; j++)\n        {\n            for(k=0; k<m; k++)\n            {\n                sum = alpha*a[j+k*lda];\n                c[k+j*ldc] = sum + beta*c[k+j*ldc];\n            }\n        }\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1160>:\nendbr64\npush   %r15\nmovslq %edx,%rax\npush   %r14\npush   %r13\npush   %r12\npush   %rbp\nmov    %rcx,%rbp\npush   %rbx\nmov    0x38(%rsp),%r12d\ncmp    $0x6e,%dil\nje     1190\ncmp    $0x74,%dil\nje     1190\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\npop    %r15\nret\ncmp    %esi,%r8d\nje     144c\ncmp    $0x6e,%dil\nje     131a\ntest   %eax,%eax\njle    1185\nmov    %esi,%r8d\nmovslq %r12d,%rdx\nmov    %rax,-0x28(%rsp)\nlea    -0x1(%rsi),%eax\nshr    $0x2,%r8d\nlea    (%r9,%rdx,4),%rdi\nmovslq 0x48(%rsp),%rdx\nmov    %esi,%r15d\nshl    $0x4,%r8\nmov    %rdi,-0x18(%rsp)\nmov    %rbp,%r13\nand    $0xfffffffc,%r15d\nadd    %rdi,%r8\nmov    0x40(%rsp),%rdi\nmov    %eax,-0x10(%rsp)\nmovslq %esi,%rax\nmov    %rax,%r11\nlea    (%rax,%rax,2),%r10\nlea    (%rdi,%rdx,4),%rdi\nshl    $0x4,%r11\nshl    $0x2,%r10\nmov    %rdi,-0x20(%rsp)\nxor    %edi,%edi\nxchg   %ax,%ax\npxor   %xmm1,%xmm1\ntest   %esi,%esi\njle    12f2\ncmpl   $0x2,-0x10(%rsp)\njbe    1460\nmov    -0x18(%rsp),%rcx\nmov    %r13,%rdx\npxor   %xmm1,%xmm1\nnopl   0x0(%rax,%rax,1)\nmovss  (%rdx,%r10,1),%xmm0\nmovss  (%rdx,%rax,8),%xmm2\nadd    $0x10,%rcx\nmovss  (%rdx,%rax,4),%xmm3\nmovups -0x10(%rcx),%xmm4\nunpcklps %xmm0,%xmm2\nmovss  (%rdx),%xmm0\nadd    %r11,%rdx\nunpcklps %xmm3,%xmm0\nmovlhps %xmm2,%xmm0\nmulps  %xmm4,%xmm0\naddss  %xmm0,%xmm1\nmovaps %xmm0,%xmm2\nshufps $0x55,%xmm0,%xmm2\naddss  %xmm2,%xmm1\nmovaps %xmm0,%xmm2\nunpckhps %xmm0,%xmm2\nshufps $0xff,%xmm0,%xmm0\naddss  %xmm2,%xmm1\naddss  %xmm0,%xmm1\ncmp    %rcx,%r8\njne    1228\nmov    %r15d,%edx\ncmp    %r15d,%esi\nje     12f2\nmov    %esi,%ecx\nlea    (%r12,%rdx,1),%r14d\nmov    %edi,-0xc(%rsp)\nimul   %edx,%ecx\nmovslq %r14d,%r14\nmovss  (%r9,%r14,4),%xmm0\nlea    (%rcx,%rdi,1),%ebx\nmovslq %ebx,%rbx\nmulss  0x0(%rbp,%rbx,4),%xmm0\nlea    0x1(%rdx),%ebx\naddss  %xmm0,%xmm1\ncmp    %ebx,%esi\njle    12f2\nadd    %esi,%ecx\nadd    %r12d,%ebx\nadd    $0x2,%edx\nlea    (%rcx,%rdi,1),%r14d\nmovslq %ebx,%rbx\nmovslq %r14d,%r14\nmovss  0x0(%rbp,%r14,4),%xmm0\nmulss  (%r9,%rbx,4),%xmm0\naddss  %xmm0,%xmm1\ncmp    %edx,%esi\njle    12f2\nadd    %esi,%ecx\nadd    %r12d,%edx\nadd    %edi,%ecx\nmovslq %edx,%rdx\nmovslq %ecx,%rcx\nmovss  0x0(%rbp,%rcx,4),%xmm0\nmulss  (%r9,%rdx,4),%xmm0\naddss  %xmm0,%xmm1\nmov    -0x20(%rsp),%rbx\nadd    $0x4,%r13\nmovss  %xmm1,(%rbx,%rdi,4)\nadd    $0x1,%rdi\ncmp    %rdi,-0x28(%rsp)\njne    1200\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\npop    %r15\nret\ntest   %eax,%eax\njle    1185\nmovslq 0x48(%rsp),%rdx\nmov    0x40(%rsp),%rdi\nmov    %esi,%r13d\nmov    %esi,%ebx\nlea    -0x1(%rsi),%r11d\nand    $0xfffffffc,%r13d\nand    $0x3,%ebx\nadd    %rdx,%rax\nlea    (%rdi,%rdx,4),%r8\nmov    %esi,%edx\nlea    (%rdi,%rax,4),%r10\nshr    $0x2,%edx\nmovslq %r12d,%rax\nxor    %edi,%edi\nlea    (%r9,%rax,4),%rcx\nshl    $0x4,%rdx\nnopl   0x0(%rax)\npxor   %xmm1,%xmm1\ntest   %esi,%esi\njle    142d\ncmp    $0x2,%r11d\njbe    146b\nmovslq %edi,%rax\npxor   %xmm1,%xmm1\nlea    0x0(%rbp,%rax,4),%r14\nxor    %eax,%eax\nnopl   0x0(%rax)\nmovups (%rcx,%rax,1),%xmm0\nmovups (%r14,%rax,1),%xmm5\nadd    $0x10,%rax\nmulps  %xmm5,%xmm0\naddss  %xmm0,%xmm1\nmovaps %xmm0,%xmm2\nshufps $0x55,%xmm0,%xmm2\naddss  %xmm1,%xmm2\nmovaps %xmm0,%xmm1\nunpckhps %xmm0,%xmm1\nshufps $0xff,%xmm0,%xmm0\naddss  %xmm2,%xmm1\naddss  %xmm0,%xmm1\ncmp    %rax,%rdx\njne    1388\nmov    %r13d,%eax\ntest   %ebx,%ebx\nje     142d\nlea    (%rdi,%rax,1),%r15d\nlea    (%r12,%rax,1),%r14d\nmovslq %r14d,%r14\nmovslq %r15d,%r15\nmovss  0x0(%rbp,%r15,4),%xmm0\nmulss  (%r9,%r14,4),%xmm0\nlea    0x1(%rax),%r14d\naddss  %xmm0,%xmm1\ncmp    %esi,%r14d\njge    142d\nlea    (%rdi,%r14,1),%r15d\nadd    %r12d,%r14d\nadd    $0x2,%eax\nmovslq %r15d,%r15\nmovslq %r14d,%r14\nmovss  0x0(%rbp,%r15,4),%xmm0\nmulss  (%r9,%r14,4),%xmm0\naddss  %xmm0,%xmm1\ncmp    %eax,%esi\njle    142d\nlea    (%rax,%r12,1),%r14d\nadd    %edi,%eax\nmovslq %r14d,%r14\ncltq\nmovss  (%r9,%r14,4),%xmm0\nmulss  0x0(%rbp,%rax,4),%xmm0\naddss  %xmm0,%xmm1\nmovss  %xmm1,(%r8)\nadd    $0x4,%r8\nadd    %esi,%edi\ncmp    %r8,%r10\njne    1360\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\npop    %r15\nret\nmov    %eax,%esi\nmovslq %r8d,%rax\ncmp    $0x6e,%dil\njne    11a3\njmp    131a\npxor   %xmm1,%xmm1\nxor    %edx,%edx\njmp    1281\npxor   %xmm1,%xmm1\nxor    %eax,%eax\njmp    13c5\n# What is the source code?\n",
+  "input_tokens": 2816,
+  "output_tokens": 274,
+  "latency_s": 2.59,
+  "wall_seconds": 2.5881326620001346,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex001432",
+  "job_id": "4c4b15ed8f7b5498531ff1084fefc574f18e614f2b66a86925ee81e742205d03",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795646724,
+ "source_sha256": "8c2ef95ff1b6d0ebc37a6cca4ee1536384b56a6fa86d5cbe5a495a7399196c78",
+ "output_sha256": "0b7870a10acd7edeae72fa11d8f4590cb3ec2ea19474a37f0d7d6b52dc90d86e"
+}

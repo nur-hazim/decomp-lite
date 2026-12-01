@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "dctsub4",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 12.04,
+ "input_tokens": 1863,
+ "output_tokens": 451,
+ "worker_job_id": "d99dedd08b50b038d78156ce96255fa6478799cab8671156d9407a31e093b31b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001674",
+ "input_binary_sha256": "5e10ee44e07c7546c7a832f687afce1a75c25b029d5350c3a5272cbb110f80e9",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void rotate_and_scale(int type, float *vector)\n{\n  float x = vector[1];\n  float y = vector[3];\n  \n  if (type >> 1 == 2) {\n    float cos_val = DAT_00102000;\n    float sin_val = DAT_00102004;\n    \n    vector[1] = x * cos_val + y * sin_val;\n    vector[3] = x * sin_val - y * cos_val;\n  }\n  \n  int index = type >> 1;\n  vector[index] = vector[index] * DAT_00102008;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(int param_1,long param_2)\\n\\n{\\n  float *pfVar1;\\n  float fVar2;\\n  float fVar3;\\n  \\n  if (param_1 >> 1 == 2) {\\n    fVar2 = *(float *)(param_2 + 4) * DAT_00102004; //I1\\n    fVar3 = *(float *)(param_2 + 0xc) * DAT_00102000; //I1\\n    *(float *)(param_2 + 4) =\\n         *(float *)(param_2 + 4) * DAT_00102000 + *(float *)(param_2 + 0xc) * DAT_00102004; //I1\\n    *(float *)(param_2 + 0xc) = fVar2 - fVar3; //I1\\n  }\\n  pfVar1 = (float *)(param_2 + (long)(param_1 >> 1) * 4); //I1\\n  *pfVar1 = DAT_00102008 * *pfVar1;\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid rotate_and_scale(int type, float *vector)\\n{\\n  float x = vector[1];\\n  float y = vector[3];\\n  \\n  if (type >> 1 == 2) {\\n    float cos_val = DAT_00102000;\\n    float sin_val = DAT_00102004;\\n    \\n    vector[1] = x * cos_val + y * sin_val;\\n    vector[3] = x * sin_val - y * cos_val;\\n  }\\n  \\n  int index = type >> 1;\\n  vector[index] = vector[index] * DAT_00102008;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1863,\n    \"completion_tokens\": 451,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(int param_1,long param_2)\n\n{\n  float *pfVar1;\n  float fVar2;\n  float fVar3;\n  \n  if (param_1 >> 1 == 2) {\n    fVar2 = *(float *)(param_2 + 4) * DAT_00102004;\n    fVar3 = *(float *)(param_2 + 0xc) * DAT_00102000;\n    *(float *)(param_2 + 4) =\n         *(float *)(param_2 + 4) * DAT_00102000 + *(float *)(param_2 + 0xc) * DAT_00102004;\n    *(float *)(param_2 + 0xc) = fVar2 - fVar3;\n  }\n  pfVar1 = (float *)(param_2 + (long)(param_1 >> 1) * 4);\n  *pfVar1 = DAT_00102008 * *pfVar1;\n  return;\n}\n\n",
+  "input_tokens": 1863,
+  "output_tokens": 451,
+  "latency_s": 12.04,
+  "wall_seconds": 12.043793079908937,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 12.04,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001674",
+  "job_id": "d99dedd08b50b038d78156ce96255fa6478799cab8671156d9407a31e093b31b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795568365,
+ "source_sha256": "b03b9710504ab69c549443af734534e240aab7b4c6305176073498c3cd179341",
+ "output_sha256": "7a603b079b2d57d7710e37fcc95bab9afbe2e3d6473f5219534d6ed40d82e4ab"
+}

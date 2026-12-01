@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "read_hci_event",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.5,
+ "input_tokens": 2148,
+ "output_tokens": 784,
+ "worker_job_id": "81a436d8ed7c4dd24d7f0c2922df56e7a1a162a7bfa94e15e47591ccf840b772",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001827",
+ "input_binary_sha256": "b9a7c1be0cfdfbeca8f3931e26cbee2aae4dfa86c273170a21ed5cccb13f34a3",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int read_packet(int fd, char *buffer, int max_len)\n{\n  ssize_t bytes_read;\n  int total_read;\n  unsigned int payload_len;\n\n  if (max_len < 1) {\n    return -1;\n  }\n\n  do {\n    bytes_read = read(fd, buffer, 1);\n    if (bytes_read < 1) {\n      return -1;\n    }\n  } while (buffer[0] != 0x04);\n\n  total_read = 1;\n  while (total_read < 3) {\n    bytes_read = read(fd, &buffer[total_read], 3 - total_read);\n    if (bytes_read < 1) {\n      return -1;\n    }\n    total_read += bytes_read;\n  }\n\n  payload_len = (unsigned int)buffer[2];\n  if (payload_len > (unsigned int)(max_len - 3)) {\n    payload_len = (unsigned int)(max_len - 3);\n  }\n\n  while (total_read < 3 + payload_len) {\n    bytes_read = read(fd, &buffer[total_read], (3 + payload_len) - total_read);\n    if (bytes_read < 1) {\n      return -1;\n    }\n    total_read += bytes_read;\n  }\n\n  return total_read;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_00101120(int param_1,char *param_2,int param_3)\\n\\n{\\n  uint uVar1;\\n  ssize_t sVar2;\\n  int iVar3;\\n  \\n  if (param_3 < 1) {\\nLAB_0010115c:\\n    iVar3 = -1;\\n  }\\n  else {\\n    do {\\n      sVar2 = read(param_1,param_2,1);\\n      if ((int)sVar2 < 1) goto LAB_0010115c;\\n    } while (*param_2 != '\\\\x04'); //I2\\n    iVar3 = 1;\\n    do {\\n      sVar2 = read(param_1,param_2 + iVar3,(ulong)(3 - iVar3)); //I1\\n      if ((int)sVar2 < 1) goto LAB_0010115c;\\n      iVar3 = iVar3 + (int)sVar2;\\n    } while (iVar3 < 3);\\n    uVar1 = param_3 - 3U;\\n    if ((int)(uint)(byte)param_2[2] <= (int)(param_3 - 3U)) {\\n      uVar1 = (uint)(byte)param_2[2];\\n    }\\n    for (; iVar3 + -2 <= (int)uVar1; iVar3 = iVar3 + (int)sVar2) { //I3\\n      sVar2 = read(param_1,param_2 + iVar3,(ulong)(uVar1 - (iVar3 + -3))); //I1\\n      if ((int)sVar2 < 1) goto LAB_0010115c;\\n    }\\n  }\\n  return iVar3;\\n}\",\n  \"output\": \"Output:\\nint read_packet(int fd, char *buffer, int max_len)\\n{\\n  ssize_t bytes_read;\\n  int total_read;\\n  unsigned int payload_len;\\n\\n  if (max_len < 1) {\\n    return -1;\\n  }\\n\\n  do {\\n    bytes_read = read(fd, buffer, 1);\\n    if (bytes_read < 1) {\\n      return -1;\\n    }\\n  } while (buffer[0] != 0x04);\\n\\n  total_read = 1;\\n  while (total_read < 3) {\\n    bytes_read = read(fd, &buffer[total_read], 3 - total_read);\\n    if (bytes_read < 1) {\\n      return -1;\\n    }\\n    total_read += bytes_read;\\n  }\\n\\n  payload_len = (unsigned int)buffer[2];\\n  if (payload_len > (unsigned int)(max_len - 3)) {\\n    payload_len = (unsigned int)(max_len - 3);\\n  }\\n\\n  while (total_read < 3 + payload_len) {\\n    bytes_read = read(fd, &buffer[total_read], (3 + payload_len) - total_read);\\n    if (bytes_read < 1) {\\n      return -1;\\n    }\\n    total_read += bytes_read;\\n  }\\n\\n  return total_read;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2148,\n    \"completion_tokens\": 784,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_00101120(int param_1,char *param_2,int param_3)\n\n{\n  uint uVar1;\n  ssize_t sVar2;\n  int iVar3;\n  \n  if (param_3 < 1) {\nLAB_0010115c:\n    iVar3 = -1;\n  }\n  else {\n    do {\n      sVar2 = read(param_1,param_2,1);\n      if ((int)sVar2 < 1) goto LAB_0010115c;\n    } while (*param_2 != '\\x04');\n    iVar3 = 1;\n    do {\n      sVar2 = read(param_1,param_2 + iVar3,(ulong)(3 - iVar3));\n      if ((int)sVar2 < 1) goto LAB_0010115c;\n      iVar3 = iVar3 + (int)sVar2;\n    } while (iVar3 < 3);\n    uVar1 = param_3 - 3U;\n    if ((int)(uint)(byte)param_2[2] <= (int)(param_3 - 3U)) {\n      uVar1 = (uint)(byte)param_2[2];\n    }\n    for (; iVar3 + -2 <= (int)uVar1; iVar3 = iVar3 + (int)sVar2) {\n      sVar2 = read(param_1,param_2 + iVar3,(ulong)(uVar1 - (iVar3 + -3)));\n      if ((int)sVar2 < 1) goto LAB_0010115c;\n    }\n  }\n  return iVar3;\n}\n\n",
+  "input_tokens": 2148,
+  "output_tokens": 784,
+  "latency_s": 19.5,
+  "wall_seconds": 19.49736416199994,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.5,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001827",
+  "job_id": "81a436d8ed7c4dd24d7f0c2922df56e7a1a162a7bfa94e15e47591ccf840b772",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795614322,
+ "source_sha256": "88cf194b528e2f280dd8bfe3f8527f1c006ea5b3bb57820b280d0fa9ffc3d2c3",
+ "output_sha256": "eb9e435bd8b8ab5f19cc93243a60f6c1c9e82823dc1289d9948c7684e1775f36"
+}

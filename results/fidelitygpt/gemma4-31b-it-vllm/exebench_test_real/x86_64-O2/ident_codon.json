@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ident_codon",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 18.35,
+ "input_tokens": 1992,
+ "output_tokens": 687,
+ "worker_job_id": "03c8e382bd04969a51a09f47e529453bbacfdf8cb46341e98948c60cad4aa3d4",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001876",
+ "input_binary_sha256": "c241a615dffb596c382eb0858df12157cdbbdd528593982c4c3fe17e303e7bd5",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int encode_dna_sequence(char *sequence)\n{\n  char encoded_val;\n  char *current_char;\n  \n  current_char = sequence;\n  do {\n    if (*current_char == '\\0') {\n      return 0;\n    }\n    switch(*current_char) {\n    case 'A':\n    case 'a':\n      encoded_val = 3; //fixed\n      break;\n    case 'C':\n    case 'c':\n      encoded_val = 2; //fixed\n      break;\n    case 'G':\n    case 'g':\n      encoded_val = 4; //fixed\n      break;\n    case 'T':\n    case 'U':\n    case 't':\n    case 'u':\n      encoded_val = 1; //fixed\n      break;\n    default:\n      encoded_val = 0; //fixed\n      break;\n    }\n    *current_char = encoded_val;\n    current_char++;\n  } while (current_char != sequence + 3);\n\n  if ((int)sequence[0] * (int)sequence[1] * (int)sequence[2] == 0) {\n    return 0;\n  }\n  return (sequence[0] - 1) * 16 + (sequence[1] - 4) + sequence[2] * 4; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_00101160(char *param_1)\\n\\n{\\n  char cVar1;\\n  char *pcVar2;\\n  \\n  pcVar2 = param_1;\\n  do {\\n    if (*pcVar2 == '\\\\0') {\\n      return 0;\\n    }\\n    switch(*pcVar2) {\\n    case 'A':\\n    case 'a':\\n      cVar1 = '\\\\x03'; //I2\\n      break;\\n    default:\\n      cVar1 = '\\\\0'; //I2\\n      break;\\n    case 'C':\\n    case 'c':\\n      cVar1 = '\\\\x02'; //I2\\n      break;\\n    case 'G':\\n    case 'g':\\n      cVar1 = '\\\\x04'; //I2\\n      break;\\n    case 'T':\\n    case 'U':\\n    case 't':\\n    case 'u':\\n      cVar1 = '\\\\x01'; //I2\\n    }\\n    *pcVar2 = cVar1;\\n    pcVar2 = pcVar2 + 1;\\n  } while (pcVar2 != param_1 + 3);\\n  if ((int)*param_1 * (int)param_1[1] * (int)param_1[2] == 0) {\\n    return 0;\\n  }\\n  return (*param_1 + -1) * 0x10 + (int)param_1[1] + -4 + param_1[2] * 4;\\n}\",\n  \"output\": \"Output:\\nint encode_dna_sequence(char *sequence)\\n{\\n  char encoded_val;\\n  char *current_char;\\n  \\n  current_char = sequence;\\n  do {\\n    if (*current_char == '\\\\0') {\\n      return 0;\\n    }\\n    switch(*current_char) {\\n    case 'A':\\n    case 'a':\\n      encoded_val = 3; //fixed\\n      break;\\n    case 'C':\\n    case 'c':\\n      encoded_val = 2; //fixed\\n      break;\\n    case 'G':\\n    case 'g':\\n      encoded_val = 4; //fixed\\n      break;\\n    case 'T':\\n    case 'U':\\n    case 't':\\n    case 'u':\\n      encoded_val = 1; //fixed\\n      break;\\n    default:\\n      encoded_val = 0; //fixed\\n      break;\\n    }\\n    *current_char = encoded_val;\\n    current_char++;\\n  } while (current_char != sequence + 3);\\n\\n  if ((int)sequence[0] * (int)sequence[1] * (int)sequence[2] == 0) {\\n    return 0;\\n  }\\n  return (sequence[0] - 1) * 16 + (sequence[1] - 4) + sequence[2] * 4; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 1992,\n    \"completion_tokens\": 687,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_00101160(char *param_1)\n\n{\n  char cVar1;\n  char *pcVar2;\n  \n  pcVar2 = param_1;\n  do {\n    if (*pcVar2 == '\\0') {\n      return 0;\n    }\n    switch(*pcVar2) {\n    case 'A':\n    case 'a':\n      cVar1 = '\\x03';\n      break;\n    default:\n      cVar1 = '\\0';\n      break;\n    case 'C':\n    case 'c':\n      cVar1 = '\\x02';\n      break;\n    case 'G':\n    case 'g':\n      cVar1 = '\\x04';\n      break;\n    case 'T':\n    case 'U':\n    case 't':\n    case 'u':\n      cVar1 = '\\x01';\n    }\n    *pcVar2 = cVar1;\n    pcVar2 = pcVar2 + 1;\n  } while (pcVar2 != param_1 + 3);\n  if ((int)*param_1 * (int)param_1[1] * (int)param_1[2] == 0) {\n    return 0;\n  }\n  return (*param_1 + -1) * 0x10 + (int)param_1[1] + -4 + param_1[2] * 4;\n}\n\n",
+  "input_tokens": 1992,
+  "output_tokens": 687,
+  "latency_s": 18.35,
+  "wall_seconds": 18.353171017000022,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 18.35,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001876",
+  "job_id": "03c8e382bd04969a51a09f47e529453bbacfdf8cb46341e98948c60cad4aa3d4",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795610059,
+ "source_sha256": "a20cb20fa530a3b76fff3397a535d54e7d236a0762072a3219dea55bcb5ac13a",
+ "output_sha256": "b678bdbf349d603eaf71eedd3564707c05e8518bf7b931d01de95a7941bab106"
+}

@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "dsplint",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 10.09,
+ "input_tokens": 5438,
+ "output_tokens": 983,
+ "worker_job_id": "ad5a7aa92556f8042cdb56f015241d42434763f51bae3b6f5ec92eea362e1d63",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001425",
+ "input_binary_sha256": "750721139aae9e6647b82133a23c23cf587a780e1f8d89d8ec9579c89d58db66",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " int splint(double x, double *xp, double *yp, double *ypp, int n, int k, double *y)\n{\n    static int klo = 1, khi = 1, nlo, nhi;\n    double h, b, a, y1, y2, y11, y21, y12, y22, w1, w2;\n    if (k != nlo) {\n        nlo = k;\n        klo = 1;\n    }\n    if (x < xp[0]) {\n        nhi = (n < khi ? n : khi);\n        khi = nhi - 1;\n        if (x < xp[khi])\n            return 1;\n    } else if (x > xp[n-1]) {\n        nlo = (nlo < n-1 ? nlo : n-1);\n        klo = nlo + 1;\n        if (x > xp[nlo])\n            return 2;\n    } else {\n        klo = khi = nlo;\n        while (khi - klo > 1) {\n            k = (khi + klo) / 2;\n            if (x < xp[k])\n                khi = k;\n            else\n                klo = k;\n        }\n        if (x < xp[klo])\n            return 3;\n        else if (x > xp[khi])\n            return 4;\n    }\n    h = xp[khi] - xp[klo];\n    a = (xp[khi] - x) / h;\n    b = (x - xp[klo]) / h;\n    y1 = a * yp[klo] + b * yp[khi];\n    y2 = ((a * a * a - a) * ypp[klo] + (b * b * b - b) * ypp[khi]) * h * h / 6.0;\n    *y = y1 + y2;\n    return 0;\n}\n",
+  "raw_text": " int splint(double x, double *xp, double *yp, double *ypp, int n, int k, double *y)\n{\n    static int klo = 1, khi = 1, nlo, nhi;\n    double h, b, a, y1, y2, y11, y21, y12, y22, w1, w2;\n    if (k != nlo) {\n        nlo = k;\n        klo = 1;\n    }\n    if (x < xp[0]) {\n        nhi = (n < khi ? n : khi);\n        khi = nhi - 1;\n        if (x < xp[khi])\n            return 1;\n    } else if (x > xp[n-1]) {\n        nlo = (nlo < n-1 ? nlo : n-1);\n        klo = nlo + 1;\n        if (x > xp[nlo])\n            return 2;\n    } else {\n        klo = khi = nlo;\n        while (khi - klo > 1) {\n            k = (khi + klo) / 2;\n            if (x < xp[k])\n                khi = k;\n            else\n                klo = k;\n        }\n        if (x < xp[klo])\n            return 3;\n        else if (x > xp[khi])\n            return 4;\n    }\n    h = xp[khi] - xp[klo];\n    a = (xp[khi] - x) / h;\n    b = (x - xp[klo]) / h;\n    y1 = a * yp[klo] + b * yp[khi];\n    y2 = ((a * a * a - a) * ypp[klo] + (b * b * b - b) * ypp[khi]) * h * h / 6.0;\n    *y = y1 + y2;\n    return 0;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<dsplint>:\\nendbr64\\ncmp    %ecx,0x2f0a(%rip)\\nmov    %rdi,%rax\\nje     111f <dsplint+0x1f>\\nmov    %ecx,0x2eff(%rip)\\nmovl   $0x1,0x2eed(%rip)\\nmovsd  (%rax),%xmm1\\ncomisd %xmm0,%xmm1\\njbe    11f0 <dsplint+0xf0>\\nmov    0x2ed5(%rip),%ecx\\ncmp    %ecx,%edx\\ncmovg  %ecx,%edx\\nmov    $0x1,%ecx\\nsub    $0x1,%edx\\nmov    %edx,0x2ec2(%rip)\\nmovslq %edx,%rdx\\nmovsd  (%rax,%rdx,8),%xmm3\\nlea    0x0(,%rdx,8),%rdi\\ncomisd %xmm0,%xmm3\\nja     11e9 <dsplint+0xe9>\\nmovslq 0x2ea5(%rip),%rcx\\nmovsd  (%rax,%rcx,8),%xmm1\\nlea    0x0(,%rcx,8),%rdx\\nmovapd %xmm3,%xmm6\\nsubsd  %xmm0,%xmm3\\nsubsd  %xmm1,%xmm0\\nxor    %ecx,%ecx\\nsubsd  %xmm1,%xmm6\\nmovsd  (%rsi,%rdx,1),%xmm4\\nmovsd  (%rsi,%rdi,1),%xmm5\\ndivsd  %xmm6,%xmm3\\ndivsd  %xmm6,%xmm0\\nmovapd %xmm3,%xmm2\\nmulsd  %xmm3,%xmm2\\nmulsd  %xmm3,%xmm2\\nsubsd  %xmm3,%xmm2\\nmulsd  %xmm4,%xmm2\\nmulsd  %xmm3,%xmm4\\nmovapd %xmm0,%xmm1\\nmulsd  %xmm0,%xmm1\\nmulsd  %xmm0,%xmm1\\nsubsd  %xmm0,%xmm1\\nmulsd  %xmm5,%xmm1\\nmulsd  %xmm0,%xmm5\\naddsd  %xmm2,%xmm1\\naddsd  %xmm5,%xmm4\\nmulsd  %xmm6,%xmm1\\nmulsd  %xmm6,%xmm1\\ndivsd  0xe20(%rip),%xmm1\\naddsd  %xmm4,%xmm1\\nmovsd  %xmm1,(%r8)\\nmov    %ecx,%eax\\nret\\nnopl   0x0(%rax)\\nmovslq %edx,%rdi\\nmovslq 0x2e1a(%rip),%rcx\\ncomisd -0x8(%rax,%rdi,8),%xmm0\\njbe    1258 <dsplint+0x158>\\nsub    $0x1,%edx\\ncmp    %ecx,%edx\\ncmovg  %ecx,%edx\\nlea    0x1(%rdx),%ecx\\nmov    %edx,0x2e01(%rip)\\nmovslq %edx,%rdx\\ncomisd (%rax,%rdx,8),%xmm0\\nmov    %ecx,0x2deb(%rip)\\nlea    0x0(,%rdx,8),%r9\\nmov    $0x2,%ecx\\nja     11e9 <dsplint+0xe9>\\nmovslq 0x2dd1(%rip),%rdx\\nmovsd  0x8(%rax,%r9,1),%xmm1\\nmovsd  (%rax,%rdx,8),%xmm3\\nlea    0x0(,%rdx,8),%rdi\\nlea    0x8(%r9),%rdx\\njmp    1174 <dsplint+0x74>\\nnopl   0x0(%rax)\\nmovsd  (%rax,%rcx,8),%xmm3\\nmov    %ecx,0x2da5(%rip)\\nlea    0x0(,%rcx,8),%rdi\\nmov    %ecx,0x2d9b(%rip)\\nmov    $0x3,%ecx\\ncomisd %xmm0,%xmm3\\nja     11e9 <dsplint+0xe9>\\ncomisd %xmm3,%xmm0\\nmov    $0x4,%ecx\\nja     11e9 <dsplint+0xe9>\\nmovapd %xmm3,%xmm1\\nmov    %rdi,%rdx\\njmp    1174 <dsplint+0x74>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"int spline(double x, double *xp, double *yp, int n, int k, double *y)\\n{\\n    static int klo = 1, khi = 1, nlo, nhi;\\n    double h, b, a, y1, y2, y11, y21, y12, y22, w1, w2;\\n    if (k != nlo) {\\n        nlo = k;\\n        klo = 1;\\n    }\\n    if (x < xp[0]) {\\n        nhi = (n < khi ? n : khi);\\n        khi = nhi - 1;\\n        if (x < xp[khi])\\n            return 1;\\n    } else if (x > xp[n-1]) {\\n        nlo = (nlo < n-1 ? nlo : n-1);\\n        klo = nlo + 1;\\n        if (x > xp[nlo])\\n            return 2;\\n    } else {\\n        klo = khi = nlo;\\n        while (khi - klo > 1) {\\n            k = (khi + klo) / 2;\\n            if (x < xp[k])\\n                khi = k;\\n            else\\n                klo = k;\\n        }\\n        if (x < xp[klo])\\n            return 3;\\n        else if (x > xp[khi])\\n            return 4;\\n    }\\n    h = xp[khi] - xp[klo];\\n    a = (xp[khi] - x) / h;\\n    b = (x - xp[klo]) / h;\\n    y1 = a * yp[klo] + b * yp[khi];\\n    y2 = ((a * a * a - a) * yp[klo] + (b * b * b - b) * yp[khi]) * h * h / 6.0;\\n    *y = y1 + y2;\\n    return 0;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\ncmp    %ecx,0x2f0a(%rip)\\npush   %rbp\\nmov    %rsi,%r11\\nlea    -0x8(%rdi),%rbp\\npush   %rbx\\nmov    %rdx,%rbx\\nmov    %ecx,%edx\\nje     1260\\nmovsd  (%rdi),%xmm1\\nmov    %ecx,0x2eec(%rip)\\nmovl   $0x1,0x2ede(%rip)\\ncomisd %xmm0,%xmm1\\nmov    %ecx,0x2ed0(%rip)\\nja     12bf\\nmovslq %ecx,%rax\\nmov    $0x1,%ecx\\ncomisd 0x0(%rbp,%rax,8),%xmm0\\nja     1314\\nmov    %edx,%eax\\nxor    %edi,%edi\\nxor    %r9d,%r9d\\nmov    $0x1,%r10d\\nsub    %ecx,%eax\\ncmp    $0x1,%eax\\njle    11b6\\nnopw   0x0(%rax,%rax,1)\\nlea    (%rcx,%rdx,1),%esi\\nmov    %esi,%eax\\nshr    $0x1f,%eax\\nadd    %esi,%eax\\nsar    $1,%eax\\nmovslq %eax,%rsi\\nmovsd  0x0(%rbp,%rsi,8),%xmm1\\ncomisd %xmm0,%xmm1\\ncmova  %eax,%edx\\ncmovbe %eax,%ecx\\ncmovbe %r10d,%edi\\ncmova  %r10d,%r9d\\nmov    %edx,%eax\\nsub    %ecx,%eax\\ncmp    $0x1,%eax\\njg     1170\\ntest   %dil,%dil\\nje     11ab\\nmov    %ecx,0x2e65(%rip)\\ntest   %r9b,%r9b\\nje     11b6\\nmov    %edx,0x2e56(%rip)\\nmovslq %edx,%rdx\\nmovslq %ecx,%rcx\\npxor   %xmm4,%xmm4\\nmovsd  0x0(%rbp,%rdx,8),%xmm2\\nmovsd  0x0(%rbp,%rcx,8),%xmm1\\nmovapd %xmm2,%xmm3\\nsubsd  %xmm1,%xmm3\\ncomisd %xmm3,%xmm4\\njae    1320\\nsubsd  %xmm0,%xmm2\\nsubsd  %xmm1,%xmm0\\nmovsd  0xe12(%rip),%xmm5\\nxor    %eax,%eax\\ndivsd  %xmm3,%xmm2\\ndivsd  %xmm3,%xmm0\\nmulsd  %xmm3,%xmm3\\nmovapd %xmm2,%xmm1\\nmulsd  %xmm2,%xmm1\\nsubsd  %xmm5,%xmm1\\nmulsd  %xmm2,%xmm1\\nmulsd  -0x8(%rbx,%rcx,8),%xmm1\\nmulsd  -0x8(%r11,%rcx,8),%xmm2\\nmovapd %xmm0,%xmm4\\nmulsd  %xmm0,%xmm4\\nsubsd  %xmm5,%xmm4\\nmulsd  %xmm0,%xmm4\\nmulsd  -0x8(%rbx,%rdx,8),%xmm4\\nmulsd  -0x8(%r11,%rdx,8),%xmm0\\naddsd  %xmm4,%xmm1\\naddsd  %xmm2,%xmm0\\nmulsd  %xmm3,%xmm1\\ndivsd  0xdbe(%rip),%xmm1\\naddsd  %xmm0,%xmm1\\nmovsd  %xmm1,(%r8)\\npop    %rbx\\npop    %rbp\\nret\\ncs nopw 0x0(%rax,%rax,1)\\nmovslq 0x2da9(%rip),%rsi\\nmovsd  0x0(%rbp,%rsi,8),%xmm1\\nmov    %rsi,%rcx\\ncomisd %xmm0,%xmm1\\njbe    12d0\\nmov    $0x2,%edx\\ncmp    %edx,%esi\\ncmovge %esi,%edx\\nlea    -0x1(%rdx),%ecx\\nmov    %edx,0x2d83(%rip)\\nmovslq %ecx,%rsi\\nmov    %ecx,0x2d7e(%rip)\\nmovsd  0x0(%rbp,%rsi,8),%xmm1\\ncomisd %xmm0,%xmm1\\njbe    1156\\nmovsd  (%rdi),%xmm1\\nmov    $0x1,%ecx\\nmovl   $0x1,0x2d5b(%rip)\\ncomisd %xmm0,%xmm1\\njbe    1156\\nmov    $0x1,%eax\\npop    %rbx\\npop    %rbp\\nret\\nnopw   0x0(%rax,%rax,1)\\nmovslq 0x2d35(%rip),%rsi\\ncomisd 0x0(%rbp,%rsi,8),%xmm0\\nmov    %rsi,%rax\\njb     1330\\nlea    -0x1(%rdx),%ecx\\ncmp    %esi,%ecx\\ncmovg  %esi,%ecx\\nlea    0x1(%rcx),%eax\\nmov    %ecx,0x2d1d(%rip)\\nmovslq %eax,%rsi\\nmov    %eax,0x2d10(%rip)\\nmovsd  0x0(%rbp,%rsi,8),%xmm1\\ncomisd %xmm1,%xmm0\\njae    1337\\nmov    %eax,%edx\\ncomisd %xmm1,%xmm0\\njbe    1156\\nmov    $0x2,%eax\\npop    %rbx\\npop    %rbp\\nret\\nnopl   0x0(%rax)\\nmov    $0x3,%eax\\njmp    1253\\nnopw   0x0(%rax,%rax,1)\\nmov    %eax,%edx\\njmp    1156\\nmovslq %edx,%rax\\nmov    %edx,0x2ccc(%rip)\\nmovsd  0x0(%rbp,%rax,8),%xmm1\\njmp    130a\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 5438,
+  "output_tokens": 983,
+  "latency_s": 10.09,
+  "wall_seconds": 10.111658645000716,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " int spline(double x, double *xp, double *yp, int n, int k, double *y)\n{\n    static int klo = 1, khi = 1, nlo, nhi;\n    double h, b, a, y1, y2, y11, y21, y12, y22, w1, w2;\n    if (k != nlo) {\n        nlo = k;\n        klo = 1;\n    }\n    if (x < xp[0]) {\n        nhi = (n < khi ? n : khi);\n        khi = nhi - 1;\n        if (x < xp[khi])\n            return 1;\n    } else if (x > xp[n-1]) {\n        nlo = (nlo < n-1 ? nlo : n-1);\n        klo = nlo + 1;\n        if (x > xp[nlo])\n            return 2;\n    } else {\n        klo = khi = nlo;\n        while (khi - klo > 1) {\n            k = (khi + klo) / 2;\n            if (x < xp[k])\n                khi = k;\n            else\n                klo = k;\n        }\n        if (x < xp[klo])\n            return 3;\n        else if (x > xp[khi])\n            return 4;\n    }\n    h = xp[khi] - xp[klo];\n    a = (xp[khi] - x) / h;\n    b = (x - xp[klo]) / h;\n    y1 = a * yp[klo] + b * yp[khi];\n    y2 = ((a * a * a - a) * yp[klo] + (b * b * b - b) * yp[khi]) * h * h / 6.0;\n    *y = y1 + y2;\n    return 0;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-3qrff5bz/input.asm\",\n  \"query_asm_chars\": 2685,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O2/gcc/none/ex001425/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/dsplint.asm\",\n  \"example_chars\": 1901,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 2741,\n      \"latency_s\": 4.86,\n      \"input_tokens\": 1822,\n      \"output_tokens\": 489\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 5736,\n      \"latency_s\": 5.23,\n      \"input_tokens\": 3616,\n      \"output_tokens\": 494\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-3qrff5bz/input.asm",
+   "query_asm_chars": 2685,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O2/gcc/none/ex001425/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/dsplint.asm",
+   "example_chars": 1901,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 2741,
+     "latency_s": 4.86,
+     "input_tokens": 1822,
+     "output_tokens": 489
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 5736,
+     "latency_s": 5.23,
+     "input_tokens": 3616,
+     "output_tokens": 494
+    }
+   ]
+  },
+  "source_key": "test_real:ex001425",
+  "job_id": "ad5a7aa92556f8042cdb56f015241d42434763f51bae3b6f5ec92eea362e1d63",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795653193,
+ "source_sha256": "9338d6aac376b814473d817b2af0a7acd7790c34d0792687872aafca75660b75",
+ "output_sha256": "e86731144be0e6cbacff6d3da57da1ef579e4f17c221afe7de79b6b2ad942b50"
+}

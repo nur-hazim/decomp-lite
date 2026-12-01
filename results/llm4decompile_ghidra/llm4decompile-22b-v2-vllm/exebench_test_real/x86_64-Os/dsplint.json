@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "dsplint",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 15.2,
+ "input_tokens": 1416,
+ "output_tokens": 769,
+ "worker_job_id": "e56a4a7a3c4ed2a6cd84e5da9ae935bb9831d98925558ddb3ce4ef5de647785e",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001425",
+ "input_binary_sha256": "2605717b986deafeafb2a20ec34e60d8c4407820cff17bf77607c2652d9ee569",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\ninterp_quad(double *x, double *y, double *yprime, int n, double x0, double *y0)\n{\n int rc = 0;\n int ihi,ilo,imid;\n double xhi,xlo,xmid,a,b,c,d,e,f,g,h,r,s,t,u,v,w;\n\n\n\n\n\n\n\n if (n == 1) {\n  ilo = 1;\n  ihi = 1;\n } else {\n  if (x0 < x[0]) {\n   ilo = 1;\n   ihi = 2;\n  } else if (x0 >= x[n-1]) {\n   ilo = n-1;\n   ihi = n;\n  } else {\n   ilo = 1;\n   ihi = n;\n  }\n }\n\n\n\n\n\n\n\n if (n > 1) {\n  while (ihi - ilo > 1) {\n   imid = (ilo + ihi) / 2;\n   if (x0 < x[imid-1]) {\n    ihi = imid;\n   } else {\n    ilo = imid;\n   }\n  }\n }\n\n\n\n\n\n\n\n xlo = x[ilo-1];\n xhi = x[ihi-1];\n if (xlo == xhi) {\n  rc = 2;\n  goto done;\n }\n\n\n\n\n\n\n\n if (x0 == xlo) {\n  *y0 = y[ilo-1];\n  rc = 3;\n  goto done;\n }\n\n\n\n\n\n\n\n if (x0 == xhi) {\n  *y0 = y[ihi-1];\n  rc = 3;\n  goto done;\n }\n\n\n\n\n\n\n\n h = xhi - xlo;\n if (h == 0.0) {\n  rc = 1;\n  goto done;\n }\n\n\n\n\n\n\n\n a = (xhi - x0) / h;\n b = (x0 - xlo) / h;\n\n\n\n\n\n\n\n c = a * a - 0.5;\n d = b * b - 0.5;\n e = a * (a - 1.0);\n f = b * (b - 1.0);\n g = 6.0 * (a - b) / h;\n\n\n\n\n\n\n\n s = a * yprime[ilo-1] + b * yprime[ihi-1];\n t = c * yprime[ilo-1] + d * yprime[ihi-1];\n u = e * y[ilo-1] + f * y[ihi-1];\n v = g * (y[ihi-1] - y[ilo-1]);\n w = b * y[ilo-1] + a * y[ihi-1];\n\n\n\n\n\n\n\n r = h * h / 6.0;\n *y0 = (s * h * h / 6.0) + (t * r) + (u * r) + (v * r) + w;\n\ndone:\n return rc;\n}\n",
+  "raw_text": " int\ninterp_quad(double *x, double *y, double *yprime, int n, double x0, double *y0)\n{\n int rc = 0;\n int ihi,ilo,imid;\n double xhi,xlo,xmid,a,b,c,d,e,f,g,h,r,s,t,u,v,w;\n\n\n\n\n\n\n\n if (n == 1) {\n  ilo = 1;\n  ihi = 1;\n } else {\n  if (x0 < x[0]) {\n   ilo = 1;\n   ihi = 2;\n  } else if (x0 >= x[n-1]) {\n   ilo = n-1;\n   ihi = n;\n  } else {\n   ilo = 1;\n   ihi = n;\n  }\n }\n\n\n\n\n\n\n\n if (n > 1) {\n  while (ihi - ilo > 1) {\n   imid = (ilo + ihi) / 2;\n   if (x0 < x[imid-1]) {\n    ihi = imid;\n   } else {\n    ilo = imid;\n   }\n  }\n }\n\n\n\n\n\n\n\n xlo = x[ilo-1];\n xhi = x[ihi-1];\n if (xlo == xhi) {\n  rc = 2;\n  goto done;\n }\n\n\n\n\n\n\n\n if (x0 == xlo) {\n  *y0 = y[ilo-1];\n  rc = 3;\n  goto done;\n }\n\n\n\n\n\n\n\n if (x0 == xhi) {\n  *y0 = y[ihi-1];\n  rc = 3;\n  goto done;\n }\n\n\n\n\n\n\n\n h = xhi - xlo;\n if (h == 0.0) {\n  rc = 1;\n  goto done;\n }\n\n\n\n\n\n\n\n a = (xhi - x0) / h;\n b = (x0 - xlo) / h;\n\n\n\n\n\n\n\n c = a * a - 0.5;\n d = b * b - 0.5;\n e = a * (a - 1.0);\n f = b * (b - 1.0);\n g = 6.0 * (a - b) / h;\n\n\n\n\n\n\n\n s = a * yprime[ilo-1] + b * yprime[ihi-1];\n t = c * yprime[ilo-1] + d * yprime[ihi-1];\n u = e * y[ilo-1] + f * y[ihi-1];\n v = g * (y[ihi-1] - y[ilo-1]);\n w = b * y[ilo-1] + a * y[ihi-1];\n\n\n\n\n\n\n\n r = h * h / 6.0;\n *y0 = (s * h * h / 6.0) + (t * r) + (u * r) + (v * r) + w;\n\ndone:\n return rc;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nFUN_001010f9(double param_1,double *param_2,long param_3,long param_4,int param_5,double *param_6)\n\n{\n  int iVar1;\n  bool bVar2;\n  bool bVar3;\n  int iVar4;\n  undefined8 uVar5;\n  long lVar6;\n  long lVar7;\n  double dVar8;\n  double dVar9;\n  double dVar10;\n  \n  if (DAT_00104014 == param_5) {\n    if (param_1 < param_2[(long)DAT_00104010 + -1]) {\n      DAT_0010400c = DAT_00104010;\n      if (DAT_00104010 < 2) {\n        DAT_0010400c = 2;\n      }\n      DAT_00104010 = DAT_0010400c + -1;\n      if (param_1 < param_2[(long)DAT_00104010 + -1]) {\n        DAT_00104010 = 1;\n      }\n      if (param_1 < param_2[(long)DAT_00104010 + -1]) {\n        return 1;\n      }\n      goto LAB_0010113c;\n    }\n    if (param_1 < param_2[(long)DAT_0010400c + -1]) goto LAB_0010113c;\n    DAT_00104010 = param_5 + -1;\n    if (DAT_0010400c < param_5 + -1) {\n      DAT_00104010 = DAT_0010400c;\n    }\n    DAT_0010400c = DAT_00104010 + 1;\n    if (param_2[(long)DAT_0010400c + -1] <= param_1) {\n      DAT_0010400c = param_5;\n    }\n    dVar10 = param_2[(long)DAT_0010400c + -1];\n    dVar8 = param_2[(long)DAT_0010400c + -1];\n  }\n  else {\n    DAT_00104010 = 1;\n    if (param_1 < *param_2) {\n      DAT_00104014 = param_5;\n      DAT_00104010 = 1;\n      DAT_0010400c = param_5;\n      return 1;\n    }\n    dVar10 = param_2[(long)param_5 + -1];\n    dVar8 = param_2[(long)param_5 + -1];\n    DAT_0010400c = param_5;\n    DAT_00104014 = param_5;\n  }\n  if (dVar8 <= param_1 && param_1 != dVar10) {\n    return 2;\n  }\nLAB_0010113c:\n  lVar7 = (long)DAT_00104010;\n  bVar3 = false;\n  bVar2 = false;\n  iVar1 = DAT_0010400c;\n  while( true ) {\n    lVar6 = (long)iVar1;\n    iVar4 = (int)lVar7;\n    if (iVar1 - iVar4 < 2) break;\n    iVar4 = (iVar1 + iVar4) / 2;\n    if (param_1 < param_2[(long)iVar4 + -1]) {\n      bVar3 = true;\n      iVar1 = iVar4;\n    }\n    else {\n      lVar7 = (long)iVar4;\n      bVar2 = true;\n    }\n  }\n  if (bVar2) {\n    DAT_00104010 = iVar4;\n  }\n  if (bVar3) {\n    DAT_0010400c = iVar1;\n  }\n  uVar5 = 3;\n  dVar10 = param_2[lVar6 + -1] - param_2[lVar7 + -1];\n  if (0.0 < dVar10) {\n    uVar5 = 0;\n    dVar9 = (param_2[lVar6 + -1] - param_1) / dVar10;\n    dVar8 = (param_1 - param_2[lVar7 + -1]) / dVar10;\n    *param_6 = (((dVar9 * dVar9 - DAT_00102000) * dVar9 * *(double *)(param_4 + -8 + lVar7 * 8) +\n                (dVar8 * dVar8 - DAT_00102000) * dVar8 * *(double *)(param_4 + -8 + lVar6 * 8)) *\n               dVar10 * dVar10) / _DAT_00102008 +\n               dVar8 * *(double *)(param_3 + -8 + lVar6 * 8) +\n               dVar9 * *(double *)(param_3 + -8 + lVar7 * 8);\n  }\n  return uVar5;\n}\n# What is the source code?\n",
+  "input_tokens": 1416,
+  "output_tokens": 769,
+  "latency_s": 15.2,
+  "wall_seconds": 15.197633494623005,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001425",
+  "job_id": "e56a4a7a3c4ed2a6cd84e5da9ae935bb9831d98925558ddb3ce4ef5de647785e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795555401,
+ "source_sha256": "9338d6aac376b814473d817b2af0a7acd7790c34d0792687872aafca75660b75",
+ "output_sha256": "61d47b5f568bdb87897bbff860bc60829111d093796b0e656bdd80e1c104a90a"
+}

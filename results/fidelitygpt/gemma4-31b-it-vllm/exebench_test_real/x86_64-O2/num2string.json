@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "num2string",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.52,
+ "input_tokens": 2264,
+ "output_tokens": 883,
+ "worker_job_id": "8b669f04957be71ec2b60e0ac07159b2bbef3b60f4dd7d78178723d269feb3ff",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001098",
+ "input_binary_sha256": "ac14db5a12c1e296d93ba04777f2a11a2f6686e6fd1b4668fc51823260a8958d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long format_number_to_string(long value, int limit, int *current_pos, char *buffer)\n{\n  int pos;\n  long remaining_value;\n  long next_value;\n  \n  buffer[16] = '\\0'; //fixed\n  *current_pos = 0;\n  remaining_value = -value;\n  if (-value < 0) {\n    remaining_value = value;\n  }\n  char *ptr = buffer + 16;\n  do {\n    while (true) {\n      next_value = remaining_value / 10;\n      *(--ptr) = (char)(remaining_value % 10) + '0'; //fixed\n      pos = *current_pos;\n      *current_pos = pos + 1;\n      if (pos + 1 != limit) break;\n      *(--ptr) = '.'; //fixed\n      *current_pos = *current_pos + 1;\n      if (next_value == 0) goto LAB_001011f4;\n      limit = 0;\n      remaining_value = next_value;\n    }\n    ptr--;\n    remaining_value = next_value;\n  } while ((remaining_value + 9 > 0x12) || (limit != 0)); //fixed\nLAB_001011f4:\n  if (value < 0) {\n    *(--ptr) = '-'; //fixed\n    *current_pos = *current_pos + 1;\n    return (long)ptr;\n  }\n  return (long)ptr;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_00101160(long param_1,int param_2,int *param_3,long param_4)\\n\\n{\\n  int iVar1;\\n  long lVar2;\\n  ulong uVar3;\\n  long lVar4;\\n  \\n  *(undefined1 *)(param_4 + 0x10) = 0; //I1\\n  *param_3 = 0;\\n  lVar4 = -param_1;\\n  if (-param_1 < 0) {\\n    lVar4 = param_1;\\n  }\\n  param_4 = param_4 + 0x10;\\n  do {\\n    while( true ) {\\n      lVar2 = lVar4 / 10;\\n      *(char *)(param_4 + -1) = (char)lVar4 + (char)lVar2 * -10 + '0'; //I1\\n      iVar1 = *param_3;\\n      *param_3 = iVar1 + 1;\\n      if (iVar1 + 1 != param_2) break;\\n      *(undefined1 *)(param_4 + -2) = 0x2e; //I1, I2\\n      param_4 = param_4 + -2;\\n      *param_3 = *param_3 + 1;\\n      if (lVar2 == 0) goto LAB_001011f4;\\n      param_2 = 0;\\n      lVar4 = lVar2;\\n    }\\n    uVar3 = lVar4 + 9;\\n    param_4 = param_4 + -1;\\n    lVar4 = lVar2;\\n  } while ((0x12 < uVar3) || (param_2 != 0)); //I3\\nLAB_001011f4:\\n  if (param_1 < 0) {\\n    *(undefined1 *)(param_4 + -1) = 0x2d; //I1, I2\\n    *param_3 = *param_3 + 1;\\n    return param_4 + -1;\\n  }\\n  return param_4;\\n}\",\n  \"output\": \"Output:\\nlong format_number_to_string(long value, int limit, int *current_pos, char *buffer)\\n{\\n  int pos;\\n  long remaining_value;\\n  long next_value;\\n  \\n  buffer[16] = '\\\\0'; //fixed\\n  *current_pos = 0;\\n  remaining_value = -value;\\n  if (-value < 0) {\\n    remaining_value = value;\\n  }\\n  char *ptr = buffer + 16;\\n  do {\\n    while (true) {\\n      next_value = remaining_value / 10;\\n      *(--ptr) = (char)(remaining_value % 10) + '0'; //fixed\\n      pos = *current_pos;\\n      *current_pos = pos + 1;\\n      if (pos + 1 != limit) break;\\n      *(--ptr) = '.'; //fixed\\n      *current_pos = *current_pos + 1;\\n      if (next_value == 0) goto LAB_001011f4;\\n      limit = 0;\\n      remaining_value = next_value;\\n    }\\n    ptr--;\\n    remaining_value = next_value;\\n  } while ((remaining_value + 9 > 0x12) || (limit != 0)); //fixed\\nLAB_001011f4:\\n  if (value < 0) {\\n    *(--ptr) = '-'; //fixed\\n    *current_pos = *current_pos + 1;\\n    return (long)ptr;\\n  }\\n  return (long)ptr;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2264,\n    \"completion_tokens\": 883,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_00101160(long param_1,int param_2,int *param_3,long param_4)\n\n{\n  int iVar1;\n  long lVar2;\n  ulong uVar3;\n  long lVar4;\n  \n  *(undefined1 *)(param_4 + 0x10) = 0;\n  *param_3 = 0;\n  lVar4 = -param_1;\n  if (-param_1 < 0) {\n    lVar4 = param_1;\n  }\n  param_4 = param_4 + 0x10;\n  do {\n    while( true ) {\n      lVar2 = lVar4 / 10;\n      *(char *)(param_4 + -1) = (char)lVar4 + (char)lVar2 * -10 + '0';\n      iVar1 = *param_3;\n      *param_3 = iVar1 + 1;\n      if (iVar1 + 1 != param_2) break;\n      *(undefined1 *)(param_4 + -2) = 0x2e;\n      param_4 = param_4 + -2;\n      *param_3 = *param_3 + 1;\n      if (lVar2 == 0) goto LAB_001011f4;\n      param_2 = 0;\n      lVar4 = lVar2;\n    }\n    uVar3 = lVar4 + 9;\n    param_4 = param_4 + -1;\n    lVar4 = lVar2;\n  } while ((0x12 < uVar3) || (param_2 != 0));\nLAB_001011f4:\n  if (param_1 < 0) {\n    *(undefined1 *)(param_4 + -1) = 0x2d;\n    *param_3 = *param_3 + 1;\n    return param_4 + -1;\n  }\n  return param_4;\n}\n\n",
+  "input_tokens": 2264,
+  "output_tokens": 883,
+  "latency_s": 21.52,
+  "wall_seconds": 21.519501188000504,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.52,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001098",
+  "job_id": "8b669f04957be71ec2b60e0ac07159b2bbef3b60f4dd7d78178723d269feb3ff",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795613259,
+ "source_sha256": "4791530944a9afab7d938e20f4e287f61410cb89b16271966566b97f451bb3d3",
+ "output_sha256": "2697a102bb9ba74a6c4cd5dec82de9cd9d2f9707645aac3802d60e8ab16eab91"
+}

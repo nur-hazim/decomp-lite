@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "read_hci_event",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.88,
+ "input_tokens": 427,
+ "output_tokens": 265,
+ "worker_job_id": "81e572fb13e8e354465301f44ac50fc97bba2995c0b429aac7bca1f5298ed7ae",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001827",
+ "input_binary_sha256": "8bbe4051e97c53d927eabfc511d8d184e0f7b84f535e6f4f99120f36086e2a9f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int read_packet(int fd, unsigned char *buf, int maxsize)\n{\n int i, r, size;\n\n if (maxsize < 1)\n  return -1;\n\n for (i = 0; i < 4; i++) {\n  r = read(fd, buf + i, 1);\n  if (r < 1)\n   return -1;\n  if (buf[i] == 0x04)\n   break;\n }\n\n for (i = 1; i < 4;) {\n  r = read(fd, buf + i, 4 - i);\n  if (r < 1)\n   return -1;\n  i += r;\n }\n\n size = buf[3];\n if (size > maxsize - 4)\n  size = maxsize - 4;\n\n for (i = 4; i < size + 4;) {\n  r = read(fd, buf + i, size - (i - 4));\n  if (r < 1)\n   return -1;\n  i += r;\n }\n\n return i;\n}\n",
+  "raw_text": " int read_packet(int fd, unsigned char *buf, int maxsize)\n{\n int i, r, size;\n\n if (maxsize < 1)\n  return -1;\n\n for (i = 0; i < 4; i++) {\n  r = read(fd, buf + i, 1);\n  if (r < 1)\n   return -1;\n  if (buf[i] == 0x04)\n   break;\n }\n\n for (i = 1; i < 4;) {\n  r = read(fd, buf + i, 4 - i);\n  if (r < 1)\n   return -1;\n  i += r;\n }\n\n size = buf[3];\n if (size > maxsize - 4)\n  size = maxsize - 4;\n\n for (i = 4; i < size + 4;) {\n  r = read(fd, buf + i, size - (i - 4));\n  if (r < 1)\n   return -1;\n  i += r;\n }\n\n return i;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nint FUN_00101119(int param_1,char *param_2,int param_3)\n\n{\n  uint uVar1;\n  ssize_t sVar2;\n  int iVar3;\n  \n  if (param_3 < 1) {\n    iVar3 = -1;\n  }\n  else {\n    do {\n      sVar2 = read(param_1,param_2,1);\n      if ((int)sVar2 < 1) {\n        return -1;\n      }\n    } while (*param_2 != '\\x04');\n    iVar3 = 1;\n    do {\n      sVar2 = read(param_1,param_2 + iVar3,(ulong)(3 - iVar3));\n      if ((int)sVar2 < 1) {\n        return -1;\n      }\n      iVar3 = iVar3 + (int)sVar2;\n    } while (iVar3 < 3);\n    uVar1 = param_3 - 3U;\n    if ((int)(uint)(byte)param_2[2] <= (int)(param_3 - 3U)) {\n      uVar1 = (uint)(byte)param_2[2];\n    }\n    for (; iVar3 + -2 <= (int)uVar1; iVar3 = iVar3 + (int)sVar2) {\n      sVar2 = read(param_1,param_2 + iVar3,(ulong)(uVar1 - (iVar3 + -3)));\n      if ((int)sVar2 < 1) {\n        return -1;\n      }\n    }\n  }\n  return iVar3;\n}\n# What is the source code?\n",
+  "input_tokens": 427,
+  "output_tokens": 265,
+  "latency_s": 4.88,
+  "wall_seconds": 4.883116135839373,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001827",
+  "job_id": "81e572fb13e8e354465301f44ac50fc97bba2995c0b429aac7bca1f5298ed7ae",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556485,
+ "source_sha256": "88cf194b528e2f280dd8bfe3f8527f1c006ea5b3bb57820b280d0fa9ffc3d2c3",
+ "output_sha256": "4d58dec604534b8702504013747ea0de0802f6ae65bf79e27e9414d6727113fc"
+}

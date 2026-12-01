@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "num2string",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.06,
+ "input_tokens": 2116,
+ "output_tokens": 762,
+ "worker_job_id": "2eaf5d54ac7559e31eb0bc2772067188b9a5350cefbe93250a082983bb00d6e3",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001098",
+ "input_binary_sha256": "174e104f2ca08907c653d823545ca221f5b7dc992abf0cff98309dd5420c4057",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *itoa_with_precision(long value, int precision, int *length, char *buffer)\n{\n  char *current_ptr;\n  int remaining_precision;\n  char *ptr;\n  long abs_value;\n  \n  abs_value = value;\n  if (value < 0) {\n    abs_value = -value;\n  }\n  \n  ptr = buffer + 0x10; //fixed\n  *ptr = '\\0';\n  *length = 0;\n  remaining_precision = precision;\n  \n  do {\n    ptr[-1] = (char)(abs_value % 10) + '0'; //fixed\n    *length = *length + 1;\n    current_ptr = ptr - 1;\n    \n    if (remaining_precision == *length) {\n      ptr[-2] = '.'; //fixed\n      *length = *length + 1;\n      remaining_precision = 0;\n      current_ptr = ptr - 2;\n    }\n    \n    ptr = current_ptr;\n    abs_value = abs_value / 10;\n  } while ((abs_value != 0) || (remaining_precision != 0));\n  \n  if (value < 0) {\n    ptr = ptr - 1;\n    *ptr = '-';\n    *length = *length + 1;\n  }\n  \n  return ptr;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"char * FUN_0010116e(long param_1,int param_2,int *param_3,long param_4)\\n\\n{\\n  char *pcVar1;\\n  int local_34;\\n  char *local_18;\\n  long local_10;\\n  \\n  local_10 = param_1;\\n  if (param_1 < 0) {\\n    local_10 = -param_1;\\n  }\\n  local_18 = (char *)(param_4 + 0x10); //I1\\n  *local_18 = '\\\\0';\\n  *param_3 = 0;\\n  local_34 = param_2;\\n  do {\\n    local_18[-1] = (char)local_10 + (char)(local_10 / 10) * -10 + '0'; //I1\\n    *param_3 = *param_3 + 1;\\n    pcVar1 = local_18 + -1;\\n    if (local_34 == *param_3) {\\n      local_18[-2] = '.'; //I1\\n      *param_3 = *param_3 + 1;\\n      local_34 = 0;\\n      pcVar1 = local_18 + -2;\\n    }\\n    local_18 = pcVar1;\\n    local_10 = local_10 / 10;\\n  } while ((local_10 != 0) || (local_34 != 0));\\n  if (param_1 < 0) {\\n    local_18 = local_18 + -1;\\n    *local_18 = '-';\\n    *param_3 = *param_3 + 1;\\n  }\\n  return local_18;\\n}\",\n  \"output\": \"Output:\\nchar *itoa_with_precision(long value, int precision, int *length, char *buffer)\\n{\\n  char *current_ptr;\\n  int remaining_precision;\\n  char *ptr;\\n  long abs_value;\\n  \\n  abs_value = value;\\n  if (value < 0) {\\n    abs_value = -value;\\n  }\\n  \\n  ptr = buffer + 0x10; //fixed\\n  *ptr = '\\\\0';\\n  *length = 0;\\n  remaining_precision = precision;\\n  \\n  do {\\n    ptr[-1] = (char)(abs_value % 10) + '0'; //fixed\\n    *length = *length + 1;\\n    current_ptr = ptr - 1;\\n    \\n    if (remaining_precision == *length) {\\n      ptr[-2] = '.'; //fixed\\n      *length = *length + 1;\\n      remaining_precision = 0;\\n      current_ptr = ptr - 2;\\n    }\\n    \\n    ptr = current_ptr;\\n    abs_value = abs_value / 10;\\n  } while ((abs_value != 0) || (remaining_precision != 0));\\n  \\n  if (value < 0) {\\n    ptr = ptr - 1;\\n    *ptr = '-';\\n    *length = *length + 1;\\n  }\\n  \\n  return ptr;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2116,\n    \"completion_tokens\": 762,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nchar * FUN_0010116e(long param_1,int param_2,int *param_3,long param_4)\n\n{\n  char *pcVar1;\n  int local_34;\n  char *local_18;\n  long local_10;\n  \n  local_10 = param_1;\n  if (param_1 < 0) {\n    local_10 = -param_1;\n  }\n  local_18 = (char *)(param_4 + 0x10);\n  *local_18 = '\\0';\n  *param_3 = 0;\n  local_34 = param_2;\n  do {\n    local_18[-1] = (char)local_10 + (char)(local_10 / 10) * -10 + '0';\n    *param_3 = *param_3 + 1;\n    pcVar1 = local_18 + -1;\n    if (local_34 == *param_3) {\n      local_18[-2] = '.';\n      *param_3 = *param_3 + 1;\n      local_34 = 0;\n      pcVar1 = local_18 + -2;\n    }\n    local_18 = pcVar1;\n    local_10 = local_10 / 10;\n  } while ((local_10 != 0) || (local_34 != 0));\n  if (param_1 < 0) {\n    local_18 = local_18 + -1;\n    *local_18 = '-';\n    *param_3 = *param_3 + 1;\n  }\n  return local_18;\n}\n\n",
+  "input_tokens": 2116,
+  "output_tokens": 762,
+  "latency_s": 19.06,
+  "wall_seconds": 19.060441646999607,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.06,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001098",
+  "job_id": "2eaf5d54ac7559e31eb0bc2772067188b9a5350cefbe93250a082983bb00d6e3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795613226,
+ "source_sha256": "4791530944a9afab7d938e20f4e287f61410cb89b16271966566b97f451bb3d3",
+ "output_sha256": "6b744ae4d73d0ff0c14e0ce1acbf82736048959e9680752746cebb0d667f4dbc"
+}

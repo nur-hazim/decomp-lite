@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "dsplint",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.63,
+ "input_tokens": 2020,
+ "output_tokens": 537,
+ "worker_job_id": "42e96607893a0c4c36624b500b28bf6a36a8c12163967bae071f0efb4399f50e",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001425",
+ "input_binary_sha256": "630b9a69569234f9b485c897fa7d1439c4de7f0aa495c7bcd0d7652c80ca741f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int lagrange_interpolation(double *x, double *y, double *dy, int n, double xx, double *yy)\n{\n  int i, j, k, l, m;\n  double d, f, g, h, s;\n\n  if (n == nold) {\n    if (xx < x[0]) {\n      i = 2;\n      j = 1;\n    } else if (xx > x[nold-1]) {\n      i = nold-1;\n      j = nold-2;\n    } else {\n      i = nold;\n      j = nold;\n      while (xx < x[i-1]) i--;\n      while (xx > x[i]) i++;\n      j = i-1;\n    }\n  } else {\n    i = n;\n    j = 1;\n    nold = n;\n    first = 1;\n  }\n  if (xx < x[i-1]) {\n    k = 1;\n    l = 0;\n  } else if (xx > x[j]) {\n    k = 0;\n    l = 1;\n  } else {\n    k = 1;\n    l = 1;\n    while (xx < x[(i+j)/2]) {\n      i = (i+j)/2;\n      l = 0;\n    }\n    while (xx > x[(i+j)/2]) {\n      j = (i+j)/2;\n      k = 0;\n    }\n  }\n  if (l) {\n    m = i;\n    i = j;\n    j = m;\n  }\n  if (k) {\n    m = i;\n    i = j;\n    j = m;\n  }\n  d = x[i] - x[j];\n  if (d <= 0.0) return 1;\n  f = (x[i] - xx) / d;\n  g = (xx - x[j]) / d;\n  h = d*d;\n  s = f*f*(f*dy[j] + g*dy[i]) + g*g*(f*y[j] + g*y[i]);\n  *yy = s / 6.0;\n  return 0;\n}\n",
+  "raw_text": "int lagrange_interpolation(double *x, double *y, double *dy, int n, double xx, double *yy)\n{\n  int i, j, k, l, m;\n  double d, f, g, h, s;\n\n  if (n == nold) {\n    if (xx < x[0]) {\n      i = 2;\n      j = 1;\n    } else if (xx > x[nold-1]) {\n      i = nold-1;\n      j = nold-2;\n    } else {\n      i = nold;\n      j = nold;\n      while (xx < x[i-1]) i--;\n      while (xx > x[i]) i++;\n      j = i-1;\n    }\n  } else {\n    i = n;\n    j = 1;\n    nold = n;\n    first = 1;\n  }\n  if (xx < x[i-1]) {\n    k = 1;\n    l = 0;\n  } else if (xx > x[j]) {\n    k = 0;\n    l = 1;\n  } else {\n    k = 1;\n    l = 1;\n    while (xx < x[(i+j)/2]) {\n      i = (i+j)/2;\n      l = 0;\n    }\n    while (xx > x[(i+j)/2]) {\n      j = (i+j)/2;\n      k = 0;\n    }\n  }\n  if (l) {\n    m = i;\n    i = j;\n    j = m;\n  }\n  if (k) {\n    m = i;\n    i = j;\n    j = m;\n  }\n  d = x[i] - x[j];\n  if (d <= 0.0) return 1;\n  f = (x[i] - xx) / d;\n  g = (xx - x[j]) / d;\n  h = d*d;\n  s = f*f*(f*dy[j] + g*dy[i]) + g*g*(f*y[j] + g*y[i]);\n  *yy = s / 6.0;\n  return 0;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\nmov    %rdi,%rax\nmov    %rdx,%rdi\nmovslq %ecx,%rdx\ncmp    %edx,0x2f01(%rip)\npush   %rbp\nlea    -0x8(%rax),%r11\npush   %rbx\nje     11e0\nmovsd  (%rax),%xmm1\nmov    %edx,0x2eeb(%rip)\nmovl   $0x1,0x2edd(%rip)\ncomisd %xmm0,%xmm1\nmov    %edx,0x2ecf(%rip)\nja     11b0\nmovslq %edx,%rax\nlea    -0x1(%rdx),%r9d\nmov    $0x1,%r10d\ncomisd (%r11,%rax,8),%xmm0\nja     136c\ncmp    $0x1,%r9d\njle    13aa\nxor    %ebx,%ebx\nxor    %ebp,%ebp\ncs nopw 0x0(%rax,%rax,1)\nlea    (%r10,%rdx,1),%ecx\nmov    %ecx,%eax\nshr    $0x1f,%eax\nadd    %ecx,%eax\nsar    $1,%eax\nmovslq %eax,%rcx\nmov    %eax,%r9d\nmovsd  (%r11,%rcx,8),%xmm1\ncomisd %xmm0,%xmm1\nja     11c0\nmov    %edx,%r10d\nsub    %eax,%r10d\ncmp    $0x1,%r10d\njle    1250\nmov    %eax,%r10d\nmov    $0x1,%ebx\njmp    1170\nnopl   0x0(%rax)\nmov    $0x1,%eax\npop    %rbx\npop    %rbp\nret\nnopl   0x0(%rax,%rax,1)\nmov    %eax,%edx\nsub    %r10d,%edx\ncmp    $0x1,%edx\njle    1300\nmovslq %eax,%rdx\nmov    $0x1,%ebp\njmp    1170\nnopl   0x0(%rax,%rax,1)\nmovslq 0x2e29(%rip),%rcx\nmovsd  (%r11,%rcx,8),%xmm1\nmov    %rcx,%r10\ncomisd %xmm0,%xmm1\njbe    1320\nmov    $0x2,%edx\ncmp    %edx,%ecx\ncmovge %rcx,%rdx\nlea    -0x1(%rdx),%r9d\nmov    %edx,0x2dfd(%rip)\nmovslq %r9d,%rcx\nmov    %r9d,0x2df7(%rip)\nmovsd  (%r11,%rcx,8),%xmm1\ncomisd %xmm0,%xmm1\njbe    125f\nmovl   $0x1,0x2de1(%rip)\nmovsd  (%rax),%xmm1\ncomisd %xmm0,%xmm1\nja     11b0\nmov    $0x1,%r10d\njmp    1158\nnopl   0x0(%rax,%rax,1)\nmov    %eax,0x2dba(%rip)\ntest   %bpl,%bpl\njne    130a\nmovsd  (%r11,%rdx,8),%xmm2\nmovsd  (%r11,%rcx,8),%xmm1\npxor   %xmm4,%xmm4\nmovapd %xmm2,%xmm3\nsubsd  %xmm1,%xmm3\ncomisd %xmm3,%xmm4\njae    13a0\nsubsd  %xmm0,%xmm2\nsubsd  %xmm1,%xmm0\nxor    %eax,%eax\npop    %rbx\nmovsd  0xd6c(%rip),%xmm5\npop    %rbp\ndivsd  %xmm3,%xmm2\ndivsd  %xmm3,%xmm0\nmulsd  %xmm3,%xmm3\nmovapd %xmm2,%xmm1\nmulsd  %xmm2,%xmm1\nsubsd  %xmm5,%xmm1\nmulsd  %xmm2,%xmm1\nmulsd  -0x8(%rdi,%rcx,8),%xmm1\nmulsd  -0x8(%rsi,%rcx,8),%xmm2\nmovapd %xmm0,%xmm4\nmulsd  %xmm0,%xmm4\nsubsd  %xmm5,%xmm4\nmulsd  %xmm0,%xmm4\nmulsd  -0x8(%rdi,%rdx,8),%xmm4\nmulsd  -0x8(%rsi,%rdx,8),%xmm0\naddsd  %xmm4,%xmm1\naddsd  %xmm2,%xmm0\nmulsd  %xmm3,%xmm1\ndivsd  0xd1b(%rip),%xmm1\naddsd  %xmm0,%xmm1\nmovsd  %xmm1,(%r8)\nret\nnopw   0x0(%rax,%rax,1)\ntest   %bl,%bl\njne    1378\nmovslq %eax,%rdx\nmov    %r10d,%r9d\nmov    %edx,0x2cfc(%rip)\nmovslq %r9d,%rcx\njmp    125f\nnopl   0x0(%rax,%rax,1)\nmovslq 0x2ce5(%rip),%rcx\ncomisd (%r11,%rcx,8),%xmm0\nmov    %rcx,%rax\njb     1388\nlea    -0x1(%rdx),%r10d\ncmp    %ecx,%r10d\ncmovg  %ecx,%r10d\nlea    0x1(%r10),%eax\nmov    %r10d,0x2cc8(%rip)\nmovslq %eax,%rcx\nmov    %eax,0x2cbb(%rip)\ncomisd (%r11,%rcx,8),%xmm0\njb     1388\nmovslq %edx,%rcx\nmov    %edx,0x2caa(%rip)\nmov    %edx,%eax\ncomisd (%r11,%rcx,8),%xmm0\njbe    1388\nmov    $0x2,%eax\npop    %rbx\npop    %rbp\nret\nnopl   0x0(%rax)\nmov    %r10d,0x2c91(%rip)\njmp    1304\nnopl   0x0(%rax)\nmov    %eax,%r9d\nmovslq %eax,%rdx\nsub    %r10d,%r9d\njmp    1158\ncs nopw 0x0(%rax,%rax,1)\nmov    $0x3,%eax\njmp    11b5\nmovslq %r10d,%rcx\njmp    125f\n# What is the source code?\n",
+  "input_tokens": 2020,
+  "output_tokens": 537,
+  "latency_s": 4.63,
+  "wall_seconds": 4.6312987839992275,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex001425",
+  "job_id": "42e96607893a0c4c36624b500b28bf6a36a8c12163967bae071f0efb4399f50e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795645624,
+ "source_sha256": "9338d6aac376b814473d817b2af0a7acd7790c34d0792687872aafca75660b75",
+ "output_sha256": "428cb75d3463d6c220f4a92d4af597dcce5b4511da5badf3387f2146657c2eb7"
+}

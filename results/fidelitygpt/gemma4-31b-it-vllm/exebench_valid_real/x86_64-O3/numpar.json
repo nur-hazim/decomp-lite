@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "numpar",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 42.64,
+ "input_tokens": 14008,
+ "output_tokens": 1751,
+ "worker_job_id": "5823a687092b4a87890bd530018d5c703cf10a9ba7b8927f91eb807d4eaeb761",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001475",
+ "input_binary_sha256": "893cf0597dba3d6d7a2fd9dbd79f7569f385f9a960a6b37a5a426b772a53d2ed",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_duplicate_values(double *data_array, unsigned int *array_size, int *unique_count)\n{\n  unsigned int size = *array_size;\n  int *index_map = (int *)alloca((size * sizeof(int)) + 15);\n  int i;\n  int j;\n  int k;\n  int current_unique_idx = 0;\n  int match_count = -1;\n\n  if (size > 0) {\n    for (i = 0; i < size; i++) {\n      // Count how many elements before the current one match the current unique index\n      if (match_count > 0) {\n        for (k = 0; k < match_count; k++) {\n          if (index_map[k] == current_unique_idx) {\n            current_unique_idx++;\n          }\n        }\n      }\n\n      int next_unique_idx = current_unique_idx + 1;\n      if (next_unique_idx < size) {\n        double current_val = data_array[current_unique_idx];\n        for (j = next_unique_idx; j < size; j++) {\n          int temp_j = j;\n          if (match_count > 0) {\n            for (k = 0; k < match_count; k++) {\n              if (index_map[k] == temp_j) {\n                temp_j++;\n              }\n            }\n          }\n          \n          if (current_val - data_array[temp_j] == 0.0) {\n            match_count++;\n            *unique_count = *unique_count - 1;\n            index_map[match_count] = temp_j;\n          }\n          j++;\n        }\n      }\n      current_unique_idx = next_unique_idx;\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101180(long param_1,uint *param_2,int *param_3)\\n\\n{\\n  double dVar1; //I4\\n  uint uVar2;\\n  int iVar3; //I4\\n  bool bVar4; //I4\\n  long lVar5;\\n  undefined1 *puVar6;\\n  ulong uVar7; //I4\\n  ulong uVar8; //I4\\n  int *piVar9;\\n  int iVar10;\\n  undefined1 *puVar11;\\n  int iVar13;\\n  int iVar14;\\n  int iVar15; //I4\\n  long in_FS_OFFSET;\\n  double dVar16; //I4\\n  undefined1 auStack_38 [8];\\n  long local_30;\\n  undefined1 *puVar12;\\n  \\n  puVar11 = auStack_38;\\n  local_30 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  uVar2 = *param_2;\\n  uVar7 = (ulong)(int)uVar2;\\n  uVar8 = uVar7 * 4 + 0xf;\\n  puVar12 = auStack_38;\\n  puVar6 = auStack_38;\\n  while (puVar12 != auStack_38 + -(uVar8 & 0xfffffffffffff000)) { //I3\\n    puVar11 = puVar6 + -0x1000;\\n    *(undefined8 *)(puVar6 + -8) = *(undefined8 *)(puVar6 + -8); //I4\\n    puVar12 = puVar6 + -0x1000;\\n    puVar6 = puVar6 + -0x1000;\\n  }\\n  uVar8 = (ulong)((uint)uVar8 & 0xff0);\\n  lVar5 = -uVar8;\\n  if (uVar8 != 0) {\\n    *(undefined8 *)(puVar11 + -8) = *(undefined8 *)(puVar11 + -8); //I4\\n  }\\n  iVar14 = -1;\\n  iVar13 = 0;\\n  if (0 < (int)uVar2) {\\n    do {\\n      if (0 < iVar14) {\\n        piVar9 = (int *)(puVar11 + lVar5); //I1\\n        do {\\n          iVar15 = *piVar9;\\n          piVar9 = piVar9 + 1;\\n          iVar13 = iVar13 + (uint)(iVar15 == iVar13);\\n        } while (piVar9 != (int *)(puVar11 + (long)iVar14 * 4 + lVar5)); //I1\\n      }\\n      iVar15 = iVar13 + 1;\\n      if (iVar15 < (int)uVar7) {\\n        dVar1 = *(double *)(param_1 + (long)iVar13 * 8); //I1\\n        iVar10 = iVar15;\\n        do {\\n          if (0 < iVar14) {\\n            piVar9 = (int *)(puVar11 + lVar5); //I1\\n            do {\\n              iVar3 = *piVar9;\\n              piVar9 = piVar9 + 1;\\n              iVar10 = iVar10 + (uint)(iVar3 == iVar10);\\n            } while (piVar9 != (int *)(puVar11 + (long)iVar14 * 4 + lVar5)); //I1\\n          }\\n          dVar16 = dVar1 - *(double *)(param_1 + (long)iVar10 * 8); //I1\\n          if ((0.0 <= dVar16) && (dVar16 == 0.0)) {\\n            iVar14 = iVar14 + 1;\\n            *param_3 = *param_3 + -1;\\n            uVar7 = (ulong)*param_2;\\n            *(int *)(puVar11 + (long)iVar14 * 4 + lVar5) = iVar10; //I1\\n          }\\n          iVar10 = iVar10 + 1;\\n        } while (iVar10 < (int)uVar7);\\n      }\\n      bVar4 = iVar13 < (int)uVar7 + -1; //I4\\n      iVar13 = iVar15;\\n    } while (bVar4); //I4\\n  }\\n  if (local_30 == *(long *)(in_FS_OFFSET + 0x28)) { //I6\\n    return;\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  *(undefined8 *)(puVar11 + lVar5 + -8) = 0x1012de; //I1\\n  __stack_chk_fail(); //I6\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid find_duplicate_values(double *data_array, unsigned int *array_size, int *unique_count)\\n{\\n  unsigned int size = *array_size;\\n  int *index_map = (int *)alloca((size * sizeof(int)) + 15);\\n  int i;\\n  int j;\\n  int k;\\n  int current_unique_idx = 0;\\n  int match_count = -1;\\n\\n  if (size > 0) {\\n    for (i = 0; i < size; i++) {\\n      // Count how many elements before the current one match the current unique index\\n      if (match_count > 0) {\\n        for (k = 0; k < match_count; k++) {\\n          if (index_map[k] == current_unique_idx) {\\n            current_unique_idx++;\\n          }\\n        }\\n      }\\n\\n      int next_unique_idx = current_unique_idx + 1;\\n      if (next_unique_idx < size) {\\n        double current_val = data_array[current_unique_idx];\\n        for (j = next_unique_idx; j < size; j++) {\\n          int temp_j = j;\\n          if (match_count > 0) {\\n            for (k = 0; k < match_count; k++) {\\n              if (index_map[k] == temp_j) {\\n                temp_j++;\\n              }\\n            }\\n          }\\n          \\n          if (current_val - data_array[temp_j] == 0.0) {\\n            match_count++;\\n            *unique_count = *unique_count - 1;\\n            index_map[match_count] = temp_j;\\n          }\\n          j++;\\n        }\\n      }\\n      current_unique_idx = next_unique_idx;\\n    }\\n  }\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 14008,\n    \"completion_tokens\": 1751,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101180(long param_1,uint *param_2,int *param_3)\n\n{\n  double dVar1;\n  uint uVar2;\n  int iVar3;\n  bool bVar4;\n  long lVar5;\n  undefined1 *puVar6;\n  ulong uVar7;\n  ulong uVar8;\n  int *piVar9;\n  int iVar10;\n  undefined1 *puVar11;\n  int iVar13;\n  int iVar14;\n  int iVar15;\n  long in_FS_OFFSET;\n  double dVar16;\n  undefined1 auStack_38 [8];\n  long local_30;\n  undefined1 *puVar12;\n  \n  puVar11 = auStack_38;\n  local_30 = *(long *)(in_FS_OFFSET + 0x28);\n  uVar2 = *param_2;\n  uVar7 = (ulong)(int)uVar2;\n  uVar8 = uVar7 * 4 + 0xf;\n  puVar12 = auStack_38;\n  puVar6 = auStack_38;\n  while (puVar12 != auStack_38 + -(uVar8 & 0xfffffffffffff000)) {\n    puVar11 = puVar6 + -0x1000;\n    *(undefined8 *)(puVar6 + -8) = *(undefined8 *)(puVar6 + -8);\n    puVar12 = puVar6 + -0x1000;\n    puVar6 = puVar6 + -0x1000;\n  }\n  uVar8 = (ulong)((uint)uVar8 & 0xff0);\n  lVar5 = -uVar8;\n  if (uVar8 != 0) {\n    *(undefined8 *)(puVar11 + -8) = *(undefined8 *)(puVar11 + -8);\n  }\n  iVar14 = -1;\n  iVar13 = 0;\n  if (0 < (int)uVar2) {\n    do {\n      if (0 < iVar14) {\n        piVar9 = (int *)(puVar11 + lVar5);\n        do {\n          iVar15 = *piVar9;\n          piVar9 = piVar9 + 1;\n          iVar13 = iVar13 + (uint)(iVar15 == iVar13);\n        } while (piVar9 != (int *)(puVar11 + (long)iVar14 * 4 + lVar5));\n      }\n      iVar15 = iVar13 + 1;\n      if (iVar15 < (int)uVar7) {\n        dVar1 = *(double *)(param_1 + (long)iVar13 * 8);\n        iVar10 = iVar15;\n        do {\n          if (0 < iVar14) {\n            piVar9 = (int *)(puVar11 + lVar5);\n            do {\n              iVar3 = *piVar9;\n              piVar9 = piVar9 + 1;\n              iVar10 = iVar10 + (uint)(iVar3 == iVar10);\n            } while (piVar9 != (int *)(puVar11 + (long)iVar14 * 4 + lVar5));\n          }\n          dVar16 = dVar1 - *(double *)(param_1 + (long)iVar10 * 8);\n          if ((0.0 <= dVar16) && (dVar16 == 0.0)) {\n            iVar14 = iVar14 + 1;\n            *param_3 = *param_3 + -1;\n            uVar7 = (ulong)*param_2;\n            *(int *)(puVar11 + (long)iVar14 * 4 + lVar5) = iVar10;\n          }\n          iVar10 = iVar10 + 1;\n        } while (iVar10 < (int)uVar7);\n      }\n      bVar4 = iVar13 < (int)uVar7 + -1;\n      iVar13 = iVar15;\n    } while (bVar4);\n  }\n  if (local_30 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return;\n  }\n                    /* WARNING: Subroutine does not return */\n  *(undefined8 *)(puVar11 + lVar5 + -8) = 0x1012de;\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 14008,
+  "output_tokens": 1751,
+  "latency_s": 42.64,
+  "wall_seconds": 42.64067066500138,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 42.64,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001475",
+  "job_id": "5823a687092b4a87890bd530018d5c703cf10a9ba7b8927f91eb807d4eaeb761",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795627069,
+ "source_sha256": "c48e8a61c7403ba451de352821f059de17d1c25a6ae6df6e6445982ff92c931c",
+ "output_sha256": "26b3646b07da3f09d064bda17d805b711da2be8e836a4f9efef78c9c27977259"
+}

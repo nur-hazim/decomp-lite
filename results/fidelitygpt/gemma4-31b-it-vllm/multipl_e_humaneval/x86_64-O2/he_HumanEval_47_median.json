@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_47_median",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 27.5,
+ "input_tokens": 4983,
+ "output_tokens": 1065,
+ "worker_job_id": "a05d6bb44673efd7f10960a0b584dad41a1a134e2a290a78d510bea3bf7586de",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_47_median",
+ "input_binary_sha256": "e87c01929adce91e9ebd970d35ccb9fb364739b67c6612869ac9f7a5469eb59a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "double calculate_median(void *data_ptr, ulong count)\n{\n  long *array;\n  double median;\n  \n  if (count == 0) {\n    return 0.0;\n  }\n\n  array = malloc(count * sizeof(long));\n  if (array == NULL) {\n    return 0.0;\n  }\n\n  memcpy(array, data_ptr, count * sizeof(long));\n\n  // Insertion Sort to find the median\n  for (ulong i = 1; i < count; i++) {\n    long key = array[i];\n    long j = i - 1;\n    while (j >= 0 && array[j] > key) {\n      array[j + 1] = array[j];\n      j--;\n    }\n    array[j + 1] = key;\n  }\n\n  if ((count & 1) == 0) {\n    // Even number of elements: average of the two middle elements\n    median = ((double)array[(count >> 1) - 1] + (double)array[count >> 1]) * 0.5; //fixed\n  } else {\n    // Odd number of elements: the middle element\n    median = (double)array[count >> 1];\n  }\n\n  free(array);\n  return median;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\ndouble FUN_00101160(undefined8 param_1,ulong param_2)\\n\\n{\\n  size_t __size; //I4\\n  long lVar1; //I4\\n  void *pvVar2; //I4\\n  long *__ptr;\\n  long *plVar3; //I4\\n  long lVar4; //I4\\n  long *plVar5; //I4\\n  long lVar6; //I4\\n  double dVar7;\\n  \\n  if (param_2 == 0) {\\n    return 0.0;\\n  }\\n  __size = param_2 * 8;\\n  pvVar2 = malloc(__size);\\n  if (pvVar2 == (void *)0x0) {\\n    return 0.0;\\n  }\\n  __ptr = (long *)__memcpy_chk(pvVar2,param_1,__size,__size);\\n  lVar6 = 0;\\n  plVar5 = __ptr + 1; //I1\\n  if (param_2 != 1) {\\n    do {\\n      lVar1 = *plVar5;\\n      plVar3 = plVar5;\\n      lVar4 = lVar6;\\n      do {\\n        if (plVar3[-1] <= lVar1) { //I1\\n          *plVar3 = lVar1;\\n          goto joined_r0x001011fb;\\n        }\\n        lVar4 = lVar4 + -1;\\n        *plVar3 = plVar3[-1]; //I1\\n        plVar3 = plVar3 + -1; //I1\\n      } while (lVar4 != -1);\\n      *__ptr = lVar1;\\njoined_r0x001011fb:\\n      lVar6 = lVar6 + 1;\\n      plVar5 = plVar5 + 1; //I1\\n    } while (__ptr + param_2 != plVar5); //I1\\n    if ((param_2 & 1) == 0) {\\n      dVar7 = ((double)__ptr[(param_2 >> 1) - 1] + (double)__ptr[param_2 >> 1]) * _DAT_00102000; //I2\\n      goto LAB_00101235;\\n    }\\n}\\ndVar7 = (double)__ptr[param_2 >> 1];\\nLAB_00101235:\\nfree(__ptr);\\nreturn dVar7;\\n}\",\n  \"output\": \"Output:\\n\\ndouble calculate_median(void *data_ptr, ulong count)\\n{\\n  long *array;\\n  double median;\\n  \\n  if (count == 0) {\\n    return 0.0;\\n  }\\n\\n  array = malloc(count * sizeof(long));\\n  if (array == NULL) {\\n    return 0.0;\\n  }\\n\\n  memcpy(array, data_ptr, count * sizeof(long));\\n\\n  // Insertion Sort to find the median\\n  for (ulong i = 1; i < count; i++) {\\n    long key = array[i];\\n    long j = i - 1;\\n    while (j >= 0 && array[j] > key) {\\n      array[j + 1] = array[j];\\n      j--;\\n    }\\n    array[j + 1] = key;\\n  }\\n\\n  if ((count & 1) == 0) {\\n    // Even number of elements: average of the two middle elements\\n    median = ((double)array[(count >> 1) - 1] + (double)array[count >> 1]) * 0.5; //fixed\\n  } else {\\n    // Odd number of elements: the middle element\\n    median = (double)array[count >> 1];\\n  }\\n\\n  free(array);\\n  return median;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 4983,\n    \"completion_tokens\": 1065,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\ndouble FUN_00101160(undefined8 param_1,ulong param_2)\n\n{\n  size_t __size;\n  long lVar1;\n  void *pvVar2;\n  long *__ptr;\n  long *plVar3;\n  long lVar4;\n  long *plVar5;\n  long lVar6;\n  double dVar7;\n  \n  if (param_2 == 0) {\n    return 0.0;\n  }\n  __size = param_2 * 8;\n  pvVar2 = malloc(__size);\n  if (pvVar2 == (void *)0x0) {\n    return 0.0;\n  }\n  __ptr = (long *)__memcpy_chk(pvVar2,param_1,__size,__size);\n  lVar6 = 0;\n  plVar5 = __ptr + 1;\n  if (param_2 != 1) {\n    do {\n      lVar1 = *plVar5;\n      plVar3 = plVar5;\n      lVar4 = lVar6;\n      do {\n        if (plVar3[-1] <= lVar1) {\n          *plVar3 = lVar1;\n          goto joined_r0x001011fb;\n        }\n        lVar4 = lVar4 + -1;\n        *plVar3 = plVar3[-1];\n        plVar3 = plVar3 + -1;\n      } while (lVar4 != -1);\n      *__ptr = lVar1;\njoined_r0x001011fb:\n      lVar6 = lVar6 + 1;\n      plVar5 = plVar5 + 1;\n    } while (__ptr + param_2 != plVar5);\n    if ((param_2 & 1) == 0) {\n      dVar7 = ((double)__ptr[(param_2 >> 1) - 1] + (double)__ptr[param_2 >> 1]) * _DAT_00102000;\n      goto LAB_00101235;\n    }\n  }\n  dVar7 = (double)__ptr[param_2 >> 1];\nLAB_00101235:\n  free(__ptr);\n  return dVar7;\n}\n\n",
+  "input_tokens": 4983,
+  "output_tokens": 1065,
+  "latency_s": 27.5,
+  "wall_seconds": 27.505167334980797,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 27.5,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_47_median",
+  "job_id": "a05d6bb44673efd7f10960a0b584dad41a1a134e2a290a78d510bea3bf7586de",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796091663,
+ "source_sha256": "0b2ad3d47c4c05064f742149a8520a3a214b59576fc483551045b1e6e123a929",
+ "output_sha256": "e304927edb9befb14950cd856495e5a73d545dacb52d6efe3714c9609d033300"
+}

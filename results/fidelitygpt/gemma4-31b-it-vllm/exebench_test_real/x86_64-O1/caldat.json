@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "caldat",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 31.57,
+ "input_tokens": 2538,
+ "output_tokens": 1222,
+ "worker_job_id": "6c8d205ddd1a83b4f722fbed02b93237ba8e8e55d7bf9c1fc765987427327ee3",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001400",
+ "input_binary_sha256": "7bc8447be2d775fe7acd4bdce2114a22845be62406cc6552773d8b56ebdb2c4a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_coordinates(long input_value, int *out_index, int *out_remainder, int *out_offset)\n{\n  int index;\n  long temp_val;\n  long base_offset;\n  int adjusted_index;\n  long calculated_base;\n  \n  if (input_value < 0x231519) {\n    if (input_value < 0) {\n      input_value = input_value % 0x8ead;\n      if (input_value < 0) input_value += 0x8ead;\n    }\n  }\n  else {\n    temp_val = (long)(((double)(input_value - 0x1c7dd0) - DAT_00102000) / DAT_00102008);\n    input_value = (temp_val + 1 + input_value) - (long)((double)temp_val * DAT_00102000);\n  }\n\n  temp_val = (long)(((double)(input_value - 0x2534ca) - DAT_00102010) / DAT_00102018 + DAT_00102020);\n  calculated_base = (long)((double)(temp_val * 0x16d) + (double)temp_val * DAT_00102000);\n  long quotient = (long)((double)((input_value + 0x5f4) - calculated_base) / DAT_00102028);\n  \n  index = (int)quotient;\n  adjusted_index = index - 1;\n  if (adjusted_index > 0xc) {\n    adjusted_index = index - 0xd;\n  }\n\n  *out_remainder = ((int)(input_value + 0x5f4) - (int)calculated_base) - (int)(long)((double)quotient * DAT_00102028);\n  *out_index = adjusted_index;\n  *out_offset = (int)temp_val - 0x126b;\n\n  if (*out_index > 2) {\n    *out_offset = (int)temp_val - 0x126c;\n  }\n\n  if (*out_offset <= 0) {\n    *out_offset = *out_offset - 1;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nvoid FUN_001010f9(long param_1,int *param_2,int *param_3,int *param_4)\\n\\n{\\n  int iVar1;\\n  long lVar2;\\n  long lVar3;\\n  int iVar4;\\n  long lVar5;\\n  \\n  if (param_1 < 0x231519) {\\n    if (param_1 < 0) {\\n      param_1 = param_1 + (param_1 / 0x8ead) * -0x8ead + 0x8ead;\\n    }\\n  }\\n  else {\\n    lVar2 = (long)(((double)(param_1 + -0x1c7dd0) - DAT_00102000) / _DAT_00102008); //I6\\n    param_1 = (lVar2 + 1 + param_1) - (long)((double)lVar2 * DAT_00102000); //I6\\n  }\\n  lVar2 = (long)(((double)(param_1 + -0x2534ca) - _DAT_00102010) / _DAT_00102018 + _DAT_00102020); //I6\\n  lVar5 = (long)((double)(lVar2 * 0x16d) + (double)lVar2 * DAT_00102000); //I6\\n  lVar3 = (long)((double)((param_1 + 0x5f4) - lVar5) / DAT_00102028); //I6\\n  iVar1 = (int)lVar3;\\n  iVar4 = iVar1 + -1;\\n  if (0xc < iVar4) {\\n    iVar4 = iVar1 + -0xd;\\n  }\\n  *param_3 = ((int)(param_1 + 0x5f4) - (int)lVar5) - (int)(long)((double)lVar3 * DAT_00102028); //I6\\n  *param_2 = iVar4;\\n  *param_4 = (int)lVar2 + -0x126b;\\n  if (2 < *param_2) {\\n    *param_4 = (int)lVar2 + -0x126c;\\n  }\\n  if (0 < *param_4) {\\n    return; //I5\\n  }\\n  *param_4 = *param_4 + -1;\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid calculate_coordinates(long input_value, int *out_index, int *out_remainder, int *out_offset)\\n{\\n  int index;\\n  long temp_val;\\n  long base_offset;\\n  int adjusted_index;\\n  long calculated_base;\\n  \\n  if (input_value < 0x231519) {\\n    if (input_value < 0) {\\n      input_value = input_value % 0x8ead;\\n      if (input_value < 0) input_value += 0x8ead;\\n    }\\n  }\\n  else {\\n    temp_val = (long)(((double)(input_value - 0x1c7dd0) - DAT_00102000) / DAT_00102008);\\n    input_value = (temp_val + 1 + input_value) - (long)((double)temp_val * DAT_00102000);\\n  }\\n\\n  temp_val = (long)(((double)(input_value - 0x2534ca) - DAT_00102010) / DAT_00102018 + DAT_00102020);\\n  calculated_base = (long)((double)(temp_val * 0x16d) + (double)temp_val * DAT_00102000);\\n  long quotient = (long)((double)((input_value + 0x5f4) - calculated_base) / DAT_00102028);\\n  \\n  index = (int)quotient;\\n  adjusted_index = index - 1;\\n  if (adjusted_index > 0xc) {\\n    adjusted_index = index - 0xd;\\n  }\\n\\n  *out_remainder = ((int)(input_value + 0x5f4) - (int)calculated_base) - (int)(long)((double)quotient * DAT_00102028);\\n  *out_index = adjusted_index;\\n  *out_offset = (int)temp_val - 0x126b;\\n\\n  if (*out_index > 2) {\\n    *out_offset = (int)temp_val - 0x126c;\\n  }\\n\\n  if (*out_offset <= 0) {\\n    *out_offset = *out_offset - 1;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2538,\n    \"completion_tokens\": 1222,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_001010f9(long param_1,int *param_2,int *param_3,int *param_4)\n\n{\n  int iVar1;\n  long lVar2;\n  long lVar3;\n  int iVar4;\n  long lVar5;\n  \n  if (param_1 < 0x231519) {\n    if (param_1 < 0) {\n      param_1 = param_1 + (param_1 / 0x8ead) * -0x8ead + 0x8ead;\n    }\n  }\n  else {\n    lVar2 = (long)(((double)(param_1 + -0x1c7dd0) - DAT_00102000) / _DAT_00102008);\n    param_1 = (lVar2 + 1 + param_1) - (long)((double)lVar2 * DAT_00102000);\n  }\n  lVar2 = (long)(((double)(param_1 + -0x2534ca) - _DAT_00102010) / _DAT_00102018 + _DAT_00102020);\n  lVar5 = (long)((double)(lVar2 * 0x16d) + (double)lVar2 * DAT_00102000);\n  lVar3 = (long)((double)((param_1 + 0x5f4) - lVar5) / DAT_00102028);\n  iVar1 = (int)lVar3;\n  iVar4 = iVar1 + -1;\n  if (0xc < iVar4) {\n    iVar4 = iVar1 + -0xd;\n  }\n  *param_3 = ((int)(param_1 + 0x5f4) - (int)lVar5) - (int)(long)((double)lVar3 * DAT_00102028);\n  *param_2 = iVar4;\n  *param_4 = (int)lVar2 + -0x126b;\n  if (2 < *param_2) {\n    *param_4 = (int)lVar2 + -0x126c;\n  }\n  if (0 < *param_4) {\n    return;\n  }\n  *param_4 = *param_4 + -1;\n  return;\n}\n\n",
+  "input_tokens": 2538,
+  "output_tokens": 1222,
+  "latency_s": 31.57,
+  "wall_seconds": 31.57487947307527,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.57,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001400",
+  "job_id": "6c8d205ddd1a83b4f722fbed02b93237ba8e8e55d7bf9c1fc765987427327ee3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795566800,
+ "source_sha256": "ddb5c533a8bf722c6ae98f7b54a09a66a072309a328e69ffd0548360818312e6",
+ "output_sha256": "9677de4231d863d36507869a5d04fcdf050d44f0a3a4c166a5d09fe03b3fbf8a"
+}

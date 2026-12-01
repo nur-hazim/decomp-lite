@@ -1,0 +1,67 @@
+{
+ "repo": "exebench_test_real",
+ "function": "parPrefixSumBlelloch",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.56,
+ "input_tokens": 2442,
+ "output_tokens": 913,
+ "worker_job_id": "3a3d5ffa019cad2a65c8bdd8531f2ab340aa8ad13a0f024652cab9dffde1041f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001934",
+ "input_binary_sha256": "fca480ed6db70069d2c10fad7545896e90961b475f80133d0f58327dea1a3a13",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int compute_fft_butterfly(int *data, int n, int offset) //fixed\n{\n  int i;\n  int step;\n  int count;\n  int temp;\n\n  count = 0;\n  for (i = 1; i < n; i = i << 1) {\n    step = i * 2;\n    if (offset % step == 0) {\n      data[step + offset - 1] = data[i + offset - 1] + data[step + offset - 1]; //fixed\n    }\n    count = count + 1; //fixed\n  }\n\n  if (offset == 0) {\n    data[n - 1] = 0; //fixed\n  }\n\n  for (i = 1 << (count - 1 & 0x1f); i > 0; i = i >> 1) {\n    step = i * 2;\n    if (offset % step == 0) {\n      temp = data[i + offset - 1]; //fixed\n      data[i + offset - 1] = data[step + offset - 1]; //fixed\n      data[step + offset - 1] = temp + data[i + offset - 1]; //fixed\n    }\n  }\n  return data[offset]; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined4 FUN_0010116e(long param_1,int param_2,int param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  char cVar3;\\n  undefined4 local_1c;\\n  undefined4 local_18;\\n  \\n  cVar3 = '\\\\0';\\n  for (local_1c = 1; local_1c < param_2; local_1c = local_1c << 1) {\\n    iVar2 = local_1c * 2;\\n    if (param_3 % iVar2 == 0) {\\n      *(int *)(param_1 + (long)(iVar2 + param_3) * 4 + -4) = //Distortion I1\\n           *(int *)(param_1 + (long)(local_1c + param_3) * 4 + -4) + //Distortion I1\\n           *(int *)(param_1 + (long)(iVar2 + param_3) * 4 + -4); //Distortion I1\\n    }\\n    cVar3 = cVar3 + '\\\\x01'; //Distortion I2\\n  }\\n  if (param_3 == 0) {\\n    *(undefined4 *)(param_1 + (long)param_2 * 4 + -4) = 0; //Distortion I1\\n  }\\n  for (local_18 = 1 << (cVar3 - 1U & 0x1f); 0 < local_18; local_18 = local_18 >> 1) {\\n    iVar2 = local_18 * 2;\\n    if (param_3 % iVar2 == 0) {\\n      iVar1 = *(int *)(param_1 + (long)(local_18 + param_3) * 4 + -4); //Distortion I1\\n      *(undefined4 *)(param_1 + (long)(local_18 + param_3) * 4 + -4) = //Distortion I1\\n           *(undefined4 *)(param_1 + (long)(iVar2 + param_3) * 4 + -4); //Distortion I1\\n      *(int *)(param_1 + (long)(iVar2 + param_3) * 4 + -4) = //Distortion I1\\n           iVar1 + *(int *)(param_1 + (long)(local_18 + param_3) * 4 + -4); //Distortion I1\\n    }\\n  }\\n  return *(undefined4 *)(param_1 + (long)param_3 * 4); //Distortion I1\\n}\",\n  \"output\": \"Output:\\nint compute_fft_butterfly(int *data, int n, int offset) //fixed\\n{\\n  int i;\\n  int step;\\n  int count;\\n  int temp;\\n\\n  count = 0;\\n  for (i = 1; i < n; i = i << 1) {\\n    step = i * 2;\\n    if (offset % step == 0) {\\n      data[step + offset - 1] = data[i + offset - 1] + data[step + offset - 1]; //fixed\\n    }\\n    count = count + 1; //fixed\\n  }\\n\\n  if (offset == 0) {\\n    data[n - 1] = 0; //fixed\\n  }\\n\\n  for (i = 1 << (count - 1 & 0x1f); i > 0; i = i >> 1) {\\n    step = i * 2;\\n    if (offset % step == 0) {\\n      temp = data[i + offset - 1]; //fixed\\n      data[i + offset - 1] = data[step + offset - 1]; //fixed\\n      data[step + offset - 1] = temp + data[i + offset - 1]; //fixed\\n    }\\n  }\\n  return data[offset]; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2442,\n    \"completion_tokens\": 913,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined4 FUN_0010116e(long param_1,int param_2,int param_3)\n\n{\n  int iVar1;\n  int iVar2;\n  char cVar3;\n  undefined4 local_1c;\n  undefined4 local_18;\n  \n  cVar3 = '\\0';\n  for (local_1c = 1; local_1c < param_2; local_1c = local_1c << 1) {\n    iVar2 = local_1c * 2;\n    if (param_3 % iVar2 == 0) {\n      *(int *)(param_1 + (long)(iVar2 + param_3) * 4 + -4) =\n           *(int *)(param_1 + (long)(local_1c + param_3) * 4 + -4) +\n           *(int *)(param_1 + (long)(iVar2 + param_3) * 4 + -4);\n    }\n    cVar3 = cVar3 + '\\x01';\n  }\n  if (param_3 == 0) {\n    *(undefined4 *)(param_1 + (long)param_2 * 4 + -4) = 0;\n  }\n  for (local_18 = 1 << (cVar3 - 1U & 0x1f); 0 < local_18; local_18 = local_18 >> 1) {\n    iVar2 = local_18 * 2;\n    if (param_3 % iVar2 == 0) {\n      iVar1 = *(int *)(param_1 + (long)(local_18 + param_3) * 4 + -4);\n      *(undefined4 *)(param_1 + (long)(local_18 + param_3) * 4 + -4) =\n           *(undefined4 *)(param_1 + (long)(iVar2 + param_3) * 4 + -4);\n      *(int *)(param_1 + (long)(iVar2 + param_3) * 4 + -4) =\n           iVar1 + *(int *)(param_1 + (long)(local_18 + param_3) * 4 + -4);\n    }\n  }\n  return *(undefined4 *)(param_1 + (long)param_3 * 4);\n}\n\n",
+  "input_tokens": 2442,
+  "output_tokens": 913,
+  "latency_s": 22.56,
+  "wall_seconds": 22.55976967300012,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.56,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001934",
+  "job_id": "3a3d5ffa019cad2a65c8bdd8531f2ab340aa8ad13a0f024652cab9dffde1041f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include",
+  "-lgomp"
+ ],
+ "status": "ok",
+ "finished_at": 1795613323,
+ "source_sha256": "dc8983ff9008bc7bb36df14b9c75662e4a916922193268776886071c8f865b3e",
+ "output_sha256": "cb92d9ac53bb6fce9d681d38bae04690edcda3d8f856eb5b07200972fdb1b00e"
+}

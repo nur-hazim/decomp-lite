@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "str_copy",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 8.93,
+ "input_tokens": 1213,
+ "output_tokens": 393,
+ "worker_job_id": "51b81789b4c2b615a081d3bdea5e6d7386151a2212685d27662429c06fc9beb8",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000378",
+ "input_binary_sha256": "d9039b4da941f1db790225e92e80da370bee863f80da002a715961efb626a33b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int strcpy_with_length(char *dest, char *src)\n{\n  int total_bytes = 0; // Accumulator for the total number of bytes copied\n  while (1) {\n    // Copy data in 4-byte chunks for optimization\n    for (int i = 0; i < 4; i++) {\n      dest[i] = src[i];\n      // Check if the null terminator is reached\n      if (src[i] == '\\0') {\n        return total_bytes + i; // Return total length of the string copied\n      }\n    }\n    // Advance pointers and counter by 4 bytes\n    dest += 4;\n    src += 4;\n    total_bytes += 4;\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nint FUN_001010f9(char *param_1,char *param_2)\\n\\n{\\n  char cVar1;\\n  int iVar2;\\n  \\n  cVar1 = *param_2;\\n  *param_1 = cVar1;\\n  iVar2 = 0;\\n  while( true ) {\\n    if (cVar1 == '\\\\0') {\\n      return iVar2;\\n    }\\n    cVar1 = param_2[1];\\n    param_1[1] = cVar1;\\n    if (cVar1 == '\\\\0') {\\n      return iVar2 + 1;\\n    }\\n    cVar1 = param_2[2];\\n    param_1[2] = cVar1;\\n    if (cVar1 == '\\\\0') {\\n      return iVar2 + 2;\\n    }\\n    cVar1 = param_2[3];\\n    param_1[3] = cVar1;\\n    if (cVar1 == '\\\\0') break;\\n    param_1 = param_1 + 4;\\n    param_2 = param_2 + 4;\\n    iVar2 = iVar2 + 4;\\n    cVar1 = *param_2;\\n    *param_1 = cVar1;\\n  }\\n  return iVar2 + 3;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nint FUN_001010f9(char *param_1,char *param_2)\\n\\n{\\n  char cVar1;\\n  int iVar2;\\n  \\n  cVar1 = *param_2;\\n  *param_1 = cVar1;\\n  iVar2 = 0;\\n  while( true ) {\\n    if (cVar1 == '\\\\0') {\\n      return iVar2;\\n    }\\n    cVar1 = param_2[1];\\n    param_1[1] = cVar1;\\n    if (cVar1 == '\\\\0') {\\n      return iVar2 + 1;\\n    }\\n    cVar1 = param_2[2];\\n    param_1[2] = cVar1;\\n    if (cVar1 == '\\\\0') {\\n      return iVar2 + 2;\\n    }\\n    cVar1 = param_2[3];\\n    param_1[3] = cVar1;\\n    if (cVar1 == '\\\\0') break;\\n    param_1 = param_1 + 4;\\n    param_2 = param_2 + 4;\\n    iVar2 = iVar2 + 4;\\n    cVar1 = *param_2;\\n    *param_1 = cVar1;\\n  }\\n  return iVar2 + 3;\\n}\\n\\n\",\n      \"advisor\": \"int FUN_001010f9(char *param_1, char *param_2)\\n{\\n  int iVar2 = 0;\\n  while (1) {\\n    for (int i = 0; i < 4; i++) {\\n      param_1[i] = param_2[i];\\n      if (param_2[i] == '\\\\0') {\\n        return iVar2 + i;\\n      }\\n    }\\n    param_1 += 4;\\n    param_2 += 4;\\n    iVar2 += 4;\\n  }\\n}\",\n      \"advisor_response\": \"int FUN_001010f9(char *param_1, char *param_2)\\n{\\n  int iVar2 = 0;\\n  while (1) {\\n    for (int i = 0; i < 4; i++) {\\n      param_1[i] = param_2[i];\\n      if (param_2[i] == '\\\\0') {\\n        return iVar2 + i;\\n      }\\n    }\\n    param_1 += 4;\\n    param_2 += 4;\\n    iVar2 += 4;\\n  }\\n}\",\n      \"operator\": \"int FUN_001010f9(char *param_1, char *param_2)\\n{\\n  int iVar2 = 0;\\n  while (1) {\\n    for (int i = 0; i < 4; i++) {\\n      param_1[i] = param_2[i];\\n      if (param_2[i] == '\\\\0') {\\n        return iVar2 + i;\\n      }\\n    }\\n    param_1 += 4;\\n    param_2 += 4;\\n    iVar2 += 4;\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"int FUN_001010f9(char *param_1, char *param_2)\\n{\\n  int iVar2 = 0;\\n  while (1) {\\n    for (int i = 0; i < 4; i++) {\\n      param_1[i] = param_2[i];\\n      if (param_2[i] == '\\\\0') {\\n        return iVar2 + i;\\n      }\\n    }\\n    param_1 += 4;\\n    param_2 += 4;\\n    iVar2 += 4;\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"int FUN_001010f9(char *param_1, char *param_2)\\n{\\n  int iVar2 = 0;\\n  while (1) {\\n    for (int i = 0; i < 4; i++) {\\n      param_1[i] = param_2[i];\\n      if (param_2[i] == '\\\\0') {\\n        return iVar2 + i;\\n      }\\n    }\\n    param_1 += 4;\\n    param_2 += 4;\\n    iVar2 += 4;\\n  }\\n}\",\n      \"advisor\": \"\\nint FUN_001010f9(char *param_1, char *param_2)\\n{\\n  int iVar2 = 0; // Accumulator for the total number of bytes copied\\n  while (1) {\\n    // Copy data in 4-byte chunks for optimization\\n    for (int i = 0; i < 4; i++) {\\n      param_1[i] = param_2[i];\\n      // Check if the null terminator is reached\\n      if (param_2[i] == '\\\\0') {\\n        return iVar2 + i; // Return total length of the string copied\\n      }\\n    }\\n    // Advance pointers and counter by 4 bytes\\n    param_1 += 4;\\n    param_2 += 4;\\n    iVar2 += 4;\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nint FUN_001010f9(char *param_1, char *param_2)\\n{\\n  int iVar2 = 0; // Accumulator for the total number of bytes copied\\n  while (1) {\\n    // Copy data in 4-byte chunks for optimization\\n    for (int i = 0; i < 4; i++) {\\n      param_1[i] = param_2[i];\\n      // Check if the null terminator is reached\\n      if (param_2[i] == '\\\\0') {\\n        return iVar2 + i; // Return total length of the string copied\\n      }\\n    }\\n    // Advance pointers and counter by 4 bytes\\n    param_1 += 4;\\n    param_2 += 4;\\n    iVar2 += 4;\\n  }\\n}\\n\",\n      \"operator\": \"\\nint FUN_001010f9(char *param_1, char *param_2)\\n{\\n  int iVar2 = 0; // Accumulator for the total number of bytes copied\\n  while (1) {\\n    // Copy data in 4-byte chunks for optimization\\n    for (int i = 0; i < 4; i++) {\\n      param_1[i] = param_2[i];\\n      // Check if the null terminator is reached\\n      if (param_2[i] == '\\\\0') {\\n        return iVar2 + i; // Return total length of the string copied\\n      }\\n    }\\n    // Advance pointers and counter by 4 bytes\\n    param_1 += 4;\\n    param_2 += 4;\\n    iVar2 += 4;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nint FUN_001010f9(char *param_1, char *param_2)\\n{\\n  int iVar2 = 0; // Accumulator for the total number of bytes copied\\n  while (1) {\\n    // Copy data in 4-byte chunks for optimization\\n    for (int i = 0; i < 4; i++) {\\n      param_1[i] = param_2[i];\\n      // Check if the null terminator is reached\\n      if (param_2[i] == '\\\\0') {\\n        return iVar2 + i; // Return total length of the string copied\\n      }\\n    }\\n    // Advance pointers and counter by 4 bytes\\n    param_1 += 4;\\n    param_2 += 4;\\n    iVar2 += 4;\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nint FUN_001010f9(char *param_1, char *param_2)\\n{\\n  int iVar2 = 0; // Accumulator for the total number of bytes copied\\n  while (1) {\\n    // Copy data in 4-byte chunks for optimization\\n    for (int i = 0; i < 4; i++) {\\n      param_1[i] = param_2[i];\\n      // Check if the null terminator is reached\\n      if (param_2[i] == '\\\\0') {\\n        return iVar2 + i; // Return total length of the string copied\\n      }\\n    }\\n    // Advance pointers and counter by 4 bytes\\n    param_1 += 4;\\n    param_2 += 4;\\n    iVar2 += 4;\\n  }\\n}\\n\",\n      \"advisor\": \"\\nint strcpy_with_length(char *dest, char *src)\\n{\\n  int total_bytes = 0; // Accumulator for the total number of bytes copied\\n  while (1) {\\n    // Copy data in 4-byte chunks for optimization\\n    for (int i = 0; i < 4; i++) {\\n      dest[i] = src[i];\\n      // Check if the null terminator is reached\\n      if (src[i] == '\\\\0') {\\n        return total_bytes + i; // Return total length of the string copied\\n      }\\n    }\\n    // Advance pointers and counter by 4 bytes\\n    dest += 4;\\n    src += 4;\\n    total_bytes += 4;\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"strcpy_with_length\\\", \\\"param_1\\\": \\\"dest\\\", \\\"param_2\\\": \\\"src\\\", \\\"iVar2\\\": \\\"total_bytes\\\"}\",\n      \"operator\": \"\\nint strcpy_with_length(char *dest, char *src)\\n{\\n  int total_bytes = 0; // Accumulator for the total number of bytes copied\\n  while (1) {\\n    // Copy data in 4-byte chunks for optimization\\n    for (int i = 0; i < 4; i++) {\\n      dest[i] = src[i];\\n      // Check if the null terminator is reached\\n      if (src[i] == '\\\\0') {\\n        return total_bytes + i; // Return total length of the string copied\\n      }\\n    }\\n    // Advance pointers and counter by 4 bytes\\n    dest += 4;\\n    src += 4;\\n    total_bytes += 4;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nint strcpy_with_length(char *dest, char *src)\\n{\\n  int total_bytes = 0; // Accumulator for the total number of bytes copied\\n  while (1) {\\n    // Copy data in 4-byte chunks for optimization\\n    for (int i = 0; i < 4; i++) {\\n      dest[i] = src[i];\\n      // Check if the null terminator is reached\\n      if (src[i] == '\\\\0') {\\n        return total_bytes + i; // Return total length of the string copied\\n      }\\n    }\\n    // Advance pointers and counter by 4 bytes\\n    dest += 4;\\n    src += 4;\\n    total_bytes += 4;\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nint strcpy_with_length(char *dest, char *src)\\n{\\n  int total_bytes = 0; // Accumulator for the total number of bytes copied\\n  while (1) {\\n    // Copy data in 4-byte chunks for optimization\\n    for (int i = 0; i < 4; i++) {\\n      dest[i] = src[i];\\n      // Check if the null terminator is reached\\n      if (src[i] == '\\\\0') {\\n        return total_bytes + i; // Return total length of the string copied\\n      }\\n    }\\n    // Advance pointers and counter by 4 bytes\\n    dest += 4;\\n    src += 4;\\n    total_bytes += 4;\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nint FUN_001010f9(char *param_1,char *param_2)\n\n{\n  char cVar1;\n  int iVar2;\n  \n  cVar1 = *param_2;\n  *param_1 = cVar1;\n  iVar2 = 0;\n  while( true ) {\n    if (cVar1 == '\\0') {\n      return iVar2;\n    }\n    cVar1 = param_2[1];\n    param_1[1] = cVar1;\n    if (cVar1 == '\\0') {\n      return iVar2 + 1;\n    }\n    cVar1 = param_2[2];\n    param_1[2] = cVar1;\n    if (cVar1 == '\\0') {\n      return iVar2 + 2;\n    }\n    cVar1 = param_2[3];\n    param_1[3] = cVar1;\n    if (cVar1 == '\\0') break;\n    param_1 = param_1 + 4;\n    param_2 = param_2 + 4;\n    iVar2 = iVar2 + 4;\n    cVar1 = *param_2;\n    *param_1 = cVar1;\n  }\n  return iVar2 + 3;\n}\n\n",
+  "input_tokens": 1213,
+  "output_tokens": 393,
+  "latency_s": 8.93,
+  "wall_seconds": 8.930168278002384,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 8.93,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000378",
+  "job_id": "51b81789b4c2b615a081d3bdea5e6d7386151a2212685d27662429c06fc9beb8",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630319,
+ "source_sha256": "0f25fdeedc41c08be3a6f0bb8c4cbb5bc9bd9d56af706310ddef35900d523988",
+ "output_sha256": "881d0e2addfb9cf5fc4a5c70d6869ae6a15c8889a5b446fe818473d5638ed38c"
+}

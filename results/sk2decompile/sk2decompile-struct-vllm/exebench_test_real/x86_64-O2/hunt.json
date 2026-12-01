@@ -1,0 +1,72 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hunt",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sk2decompile-struct-vllm",
+ "pipeline": "sk2decompile",
+ "spec": {
+  "method": "sk2decompile",
+  "model": "sk2decompile-struct-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 12.55,
+ "input_tokens": 1344,
+ "output_tokens": 929,
+ "worker_job_id": "f2415d5c5a4e306101549fa5193d6c33a4c2f8f101852bed45c6b71d82eba89e",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000694",
+ "input_binary_sha256": "9c92503bfbf74a12c22d1b81b9b14cdbebf0798cfd9184488ba2d148af0dafcf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void _find_index(float value, float *array, unsigned long n,\n                 unsigned long *index) {\n  unsigned long step = 1;\n  unsigned long last_step = 0;\n  unsigned long temp;\n  int ascending;\n  ascending = (array[0] < array[1]) ? 1 : 0;\n  if (n <= *index - 1) {\n    *index = 0;\n  } else {\n    if (ascending == (array[*index] <= value)) {\n      last_step = *index;\n      *index = last_step + step;\n      while (last_step + step <= n) {\n        if (ascending == (array[*index] <= value)) {\n          last_step = *index;\n          *index = last_step + step;\n          step *= 2;\n        } else {\n          *index = last_step;\n          break;\n        }\n      }\n    } else {\n      if (*index == 1) {\n        *index = 0;\n        return;\n      }\n      *index = *index - 1;\n      if (ascending == (array[*index] > value)) {\n        temp = step;\n        step *= 2;\n        while (step <= last_step) {\n          *index = last_step - step;\n          if (ascending == (array[*index] > value)) {\n            last_step = *index;\n            step *= 2;\n          } else {\n            *index = last_step;\n            break;\n          }\n        }\n      }\n    }\n  }\n  while (last_step + 1 != step) {\n    step = (last_step + step) / 2;\n    if (ascending == (array[step] <= value)) {\n      *index = step;\n      last_step = step;\n    }\n  }\n}\n",
+  "raw_text": "void _find_index(float value, float *array, unsigned long n,\n                 unsigned long *index) {\n  unsigned long step = 1;\n  unsigned long last_step = 0;\n  unsigned long temp;\n  int ascending;\n  ascending = (array[0] < array[1]) ? 1 : 0;\n  if (n <= *index - 1) {\n    *index = 0;\n  } else {\n    if (ascending == (array[*index] <= value)) {\n      last_step = *index;\n      *index = last_step + step;\n      while (last_step + step <= n) {\n        if (ascending == (array[*index] <= value)) {\n          last_step = *index;\n          *index = last_step + step;\n          step *= 2;\n        } else {\n          *index = last_step;\n          break;\n        }\n      }\n    } else {\n      if (*index == 1) {\n        *index = 0;\n        return;\n      }\n      *index = *index - 1;\n      if (ascending == (array[*index] > value)) {\n        temp = step;\n        step *= 2;\n        while (step <= last_step) {\n          *index = last_step - step;\n          if (ascending == (array[*index] > value)) {\n            last_step = *index;\n            step *= 2;\n          } else {\n            *index = last_step;\n            break;\n          }\n        }\n      }\n    }\n  }\n  while (last_step + 1 != step) {\n    step = (last_step + step) / 2;\n    if (ascending == (array[step] <= value)) {\n      *index = step;\n      last_step = step;\n    }\n  }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the normalized code:\nvoid func1(float var1, float *var2, unsigned long var3, unsigned long *var4) {\n  unsigned long var5 = 1;\n  unsigned long var6 = 0;\n  unsigned long var7;\n  int var8;\n  var8 = (var2[0] < var2[1]) ? 1 : 0;\n  if (var3 <= *var4 - 1) {\n    *var4 = 0;\n  } else {\n    if (var8 == (var2[*var4] <= var1)) {\n      var6 = *var4;\n      *var4 = var6 + var5;\n      while (var6 + var5 <= var3) {\n        if (var8 == (var2[*var4] <= var1)) {\n          var6 = *var4;\n          *var4 = var6 + var5;\n          var5 *= 2;\n        } else {\n          *var4 = var6;\n          break;\n        }\n      }\n    } else {\n      if (*var4 == 1) {\n        *var4 = 0;\n        return;\n      }\n      *var4 = *var4 - 1;\n      if (var8 == (var2[*var4] > var1)) {\n        var7 = var5;\n        var5 *= 2;\n        while (var5 <= var6) {\n          *var4 = var6 - var5;\n          if (var8 == (var2[*var4] > var1)) {\n            var6 = *var4;\n            var5 *= 2;\n          } else {\n            *var4 = var6;\n            break;\n          }\n        }\n      }\n    }\n  }\n  while (var6 + 1 != var5) {\n    var5 = (var6 + var5) / 2;\n    if (var8 == (var2[var5] <= var1)) {\n      *var4 = var5;\n      var6 = var5;\n    }\n  }\n}\n# What is the source code?\n",
+  "input_tokens": 1344,
+  "output_tokens": 929,
+  "latency_s": 12.55,
+  "wall_seconds": 12.557765867000853,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "pseudo_source": "ghidra",
+   "ghidra_normalized": true,
+   "pseudo_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-jitw84nx/pseudoc.c",
+   "struct_ir": "void func1(float var1, float *var2, unsigned long var3, unsigned long *var4) {\n  unsigned long var5 = 1;\n  unsigned long var6 = 0;\n  unsigned long var7;\n  int var8;\n  var8 = (var2[0] < var2[1]) ? 1 : 0;\n  if (var3 <= *var4 - 1) {\n    *var4 = 0;\n  } else {\n    if (var8 == (var2[*var4] <= var1)) {\n      var6 = *var4;\n      *var4 = var6 + var5;\n      while (var6 + var5 <= var3) {\n        if (var8 == (var2[*var4] <= var1)) {\n          var6 = *var4;\n          *var4 = var6 + var5;\n          var5 *= 2;\n        } else {\n          *var4 = var6;\n          break;\n        }\n      }\n    } else {\n      if (*var4 == 1) {\n        *var4 = 0;\n        return;\n      }\n      *var4 = *var4 - 1;\n      if (var8 == (var2[*var4] > var1)) {\n        var7 = var5;\n        var5 *= 2;\n        while (var5 <= var6) {\n          *var4 = var6 - var5;\n          if (var8 == (var2[*var4] > var1)) {\n            var6 = *var4;\n            var5 *= 2;\n          } else {\n            *var4 = var6;\n            break;\n          }\n        }\n      }\n    }\n  }\n  while (var6 + 1 != var5) {\n    var5 = (var6 + var5) / 2;\n    if (var8 == (var2[var5] <= var1)) {\n      *var4 = var5;\n      var6 = var5;\n    }\n  }\n}",
+   "struct_prompt": "# This is the assembly code:\nvoid FUN_00101100(float param_1, long param_2, unsigned long param_3,\n                  unsigned long *param_4)\n{\n  float *pfVar1;\n  float fVar2;\n  bool bVar3;\n  unsigned long uVar4;\n  unsigned long uVar5;\n  unsigned long uVar6;\n  long lVar7;\n  fVar2 = *(float *)(param_2 + param_3 * 4);\n  uVar4 = *param_4;\n  uVar6 = uVar4 - 1;\n  bVar3 = *(float *)(param_2 + 4) <= fVar2 && fVar2 != *(float *)(param_2 + 4);\n  if (uVar6 < param_3) {\n    if (bVar3 == *(float *)(param_2 + uVar4 * 4) <= param_1) {\n      lVar7 = 1;\n      uVar6 = uVar4 + 1;\n      if (uVar4 == param_3) {\n        return;\n      }\n      do {\n        uVar4 = uVar6;\n        if (bVar3 != *(float *)(param_2 + uVar4 * 4) <= param_1) {\n          uVar6 = *param_4;\n          goto LAB_00101147;\n        }\n        lVar7 = lVar7 * 2;\n        *param_4 = uVar4;\n        uVar6 = uVar4 + lVar7;\n      } while (uVar4 + lVar7 <= param_3);\n      uVar6 = uVar4;\n      uVar4 = param_3 + 1;\n    } else {\n      if (uVar4 == 1) {\n        *param_4 = 0;\n        return;\n      }\n      fVar2 = *(float *)(param_2 + uVar6 * 4);\n      *param_4 = uVar6;\n      if (bVar3 == param_1 < fVar2) {\n        uVar5 = 1;\n        do {\n          uVar4 = uVar6;\n          if (uVar4 <= uVar5 * 2) {\n            *param_4 = 0;\n            uVar6 = 0;\n            break;\n          }\n          uVar6 = uVar4 + uVar5 * -2;\n          fVar2 = *(float *)(param_2 + uVar6 * 4);\n          *param_4 = uVar6;\n          uVar5 = uVar5 * 2;\n        } while (bVar3 == param_1 < fVar2);\n      }\n    }\n  } else {\n    *param_4 = 0;\n    uVar6 = 0;\n    uVar4 = param_3 + 1;\n  }\nLAB_00101147:\n  while (uVar5 = uVar4, uVar5 - uVar6 != 1) {\n    uVar4 = uVar5 + uVar6 >> 1;\n    pfVar1 = (float *)(param_2 + uVar4 * 4);\n    if (bVar3 == (*pfVar1 <= param_1 && param_1 != *pfVar1)) {\n      *param_4 = uVar4;\n      uVar6 = uVar4;\n      uVar4 = uVar5;\n    }\n  }\n  return;\n}\n# What is the source code?\n",
+   "pseudo_latency_s": 0.01,
+   "struct_latency_s": 5.9,
+   "ident_latency_s": 6.64,
+   "ident_model_key": "sk2decompile-ident-vllm"
+  },
+  "source_key": "test_real:ex000694",
+  "job_id": "f2415d5c5a4e306101549fa5193d6c33a4c2f8f101852bed45c6b71d82eba89e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795635924,
+ "source_sha256": "f3ddd749383408e5d4970f095ab1a90f125c09dfb3d9067bf765a5119b311950",
+ "output_sha256": "962d4d6c5fc0d633d19b45396692eff52240a8e20db3f9ef653439183f1118f8"
+}

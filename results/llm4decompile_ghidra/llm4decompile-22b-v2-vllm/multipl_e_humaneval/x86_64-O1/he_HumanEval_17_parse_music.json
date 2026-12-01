@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_17_parse_music",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.6,
+ "input_tokens": 974,
+ "output_tokens": 471,
+ "worker_job_id": "47a07a4c62e0229728bbd40db98f8cc2a1abdc2592c26406825523d397907158",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_17_parse_music",
+ "input_binary_sha256": "9756412786aeaef998b626fcdb62450b3b02d9d05a78bcfd3982bf1ddd3265d3",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct options\n{\n    size_t count;\n    size_t *values;\n};\n\n struct options parse_options(const char *str)\n{\n    struct options opts = {0};\n    size_t i;\n\n    if (str == NULL)\n        return opts;\n\n    for (i = 0; str[i] != '\\0'; i++) {\n        if (str[i] == ' ')\n            continue;\n        if (str[i] == 'o') {\n            opts.count++;\n            if (str[i + 1] == '|')\n                i++;\n            continue;\n        }\n        if (str[i] == '.') {\n            if (str[i + 1] == '|') {\n                opts.count++;\n                i++;\n            }\n            continue;\n        }\n    }\n\n    if (opts.count == 0)\n        return opts;\n\n    opts.values = malloc(opts.count * sizeof(size_t));\n    if (opts.values == NULL) {\n        opts.count = 0;\n        return opts;\n    }\n\n    size_t j = 0;\n    for (i = 0; str[i] != '\\0' && j < opts.count; i++) {\n        if (str[i] == ' ')\n            continue;\n        if (str[i] == 'o') {\n            if (str[i + 1] == '|') {\n                opts.values[j] = 2;\n                i++;\n            } else {\n                opts.values[j] = 4;\n            }\n            j++;\n            continue;\n        }\n        if (str[i] == '.') {\n            if (str[i + 1] == '|') {\n                opts.values[j] = 1;\n                i++;\n                j++;\n            }\n            continue;\n        }\n    }\n\n    return opts;\n}\n",
+  "raw_text": " struct options\n{\n    size_t count;\n    size_t *values;\n};\n\n struct options parse_options(const char *str)\n{\n    struct options opts = {0};\n    size_t i;\n\n    if (str == NULL)\n        return opts;\n\n    for (i = 0; str[i] != '\\0'; i++) {\n        if (str[i] == ' ')\n            continue;\n        if (str[i] == 'o') {\n            opts.count++;\n            if (str[i + 1] == '|')\n                i++;\n            continue;\n        }\n        if (str[i] == '.') {\n            if (str[i + 1] == '|') {\n                opts.count++;\n                i++;\n            }\n            continue;\n        }\n    }\n\n    if (opts.count == 0)\n        return opts;\n\n    opts.values = malloc(opts.count * sizeof(size_t));\n    if (opts.values == NULL) {\n        opts.count = 0;\n        return opts;\n    }\n\n    size_t j = 0;\n    for (i = 0; str[i] != '\\0' && j < opts.count; i++) {\n        if (str[i] == ' ')\n            continue;\n        if (str[i] == 'o') {\n            if (str[i + 1] == '|') {\n                opts.values[j] = 2;\n                i++;\n            } else {\n                opts.values[j] = 4;\n            }\n            j++;\n            continue;\n        }\n        if (str[i] == '.') {\n            if (str[i + 1] == '|') {\n                opts.values[j] = 1;\n                i++;\n                j++;\n            }\n            continue;\n        }\n    }\n\n    return opts;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101119(char *param_1)\n\n{\n  char cVar1;\n  void *pvVar2;\n  ulong uVar3;\n  long lVar4;\n  long lVar5;\n  char cVar6;\n  ulong uVar7;\n  undefined1 auVar8 [16];\n  \n  if (param_1 == (char *)0x0) {\n    uVar7 = 0;\n    pvVar2 = (void *)0x0;\n  }\n  else {\n    cVar6 = *param_1;\n    if (cVar6 == '\\0') {\n      pvVar2 = (void *)0x0;\n      uVar7 = 0;\n    }\n    else {\n      uVar7 = 0;\n      lVar5 = 0;\n      cVar1 = cVar6;\n      do {\n        if (cVar1 == ' ') {\n          lVar4 = lVar5 + 1;\n        }\n        else if (cVar1 == 'o') {\n          uVar7 = uVar7 + 1;\n          lVar4 = lVar5 + 1;\n          if (param_1[lVar5 + 1] == '|') {\n            lVar4 = lVar5 + 2;\n          }\n        }\n        else if (cVar1 == '.') {\n          lVar4 = lVar5 + 1;\n          if (param_1[lVar5 + 1] == '|') {\n            uVar7 = uVar7 + 1;\n            lVar4 = lVar5 + 2;\n          }\n        }\n        else {\n          lVar4 = lVar5 + 1;\n        }\n        cVar1 = param_1[lVar4];\n        lVar5 = lVar4;\n      } while (cVar1 != '\\0');\n      pvVar2 = (void *)0x0;\n      if (uVar7 != 0) {\n        pvVar2 = malloc(uVar7 * 8);\n        if (pvVar2 == (void *)0x0) {\n          uVar7 = 0;\n        }\n        else {\n          uVar3 = 0;\n          lVar5 = 0;\n          do {\n            if (cVar6 == ' ') {\n              lVar4 = lVar5 + 1;\n            }\n            else if (cVar6 == 'o') {\n              lVar4 = lVar5 + 1;\n              if (param_1[lVar5 + 1] == '|') {\n                *(undefined8 *)((long)pvVar2 + uVar3 * 8) = 2;\n                lVar4 = lVar5 + 2;\n                uVar3 = uVar3 + 1;\n              }\n              else {\n                *(undefined8 *)((long)pvVar2 + uVar3 * 8) = 4;\n                uVar3 = uVar3 + 1;\n              }\n            }\n            else if (cVar6 == '.') {\n              lVar4 = lVar5 + 1;\n              if (param_1[lVar5 + 1] == '|') {\n                *(undefined8 *)((long)pvVar2 + uVar3 * 8) = 1;\n                lVar4 = lVar5 + 2;\n                uVar3 = uVar3 + 1;\n              }\n            }\n            else {\n              lVar4 = lVar5 + 1;\n            }\n            cVar6 = param_1[lVar4];\n          } while ((uVar3 < uVar7) && (lVar5 = lVar4, cVar6 != '\\0'));\n        }\n      }\n    }\n  }\n  auVar8._8_8_ = uVar7;\n  auVar8._0_8_ = pvVar2;\n  return auVar8;\n}\n# What is the source code?\n",
+  "input_tokens": 974,
+  "output_tokens": 471,
+  "latency_s": 8.6,
+  "wall_seconds": 8.604907806031406,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_17_parse_music",
+  "job_id": "47a07a4c62e0229728bbd40db98f8cc2a1abdc2592c26406825523d397907158",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074867,
+ "source_sha256": "10118085af12d58c7b4e2b04ea9be6922ff89f8f6f883509ae6db095f6fa23bd",
+ "output_sha256": "b73c30fa011d4f28d04ca211d723103d1470bd4168e865839c539f9f5989a99a"
+}

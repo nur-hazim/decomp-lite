@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_12_longest",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.11,
+ "input_tokens": 2256,
+ "output_tokens": 831,
+ "worker_job_id": "55708366efc87ac071da6e2e803dae1efda33c10afdd464128601e10021c120a",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_12_longest",
+ "input_binary_sha256": "012aeb5226335ced982c29648b966936f882963b20bc190b06d5d05d8288d4f8",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result {\n    void *ptr;\n    long length;\n};\n\nstruct ReturnValue {\n    struct Result *res;\n    void *context;\n};\n\nReturnValue FUN_00101159(struct Result *result, char **str_array, long count, undefined8 param_4, void *context)\n{\n    char *longest_str;\n    size_t max_len = 0;\n    size_t current_len;\n    char *current_str;\n    void *buffer;\n    ReturnValue ret;\n\n    if (count == 0) {\n        result->ptr = NULL;\n    }\n    else {\n        current_str = str_array[0];\n        max_len = strlen(current_str);\n        longest_str = current_str;\n\n        for (long i = 1; i < count; i++) {\n            current_str = str_array[i];\n            current_len = strlen(current_str);\n            if (current_len > max_len) {\n                max_len = current_len;\n                longest_str = current_str;\n            }\n        }\n\n        buffer = malloc(max_len + 1);\n        if (buffer != NULL) {\n            memcpy(buffer, longest_str, max_len + 1);\n        }\n        \n        result->ptr = buffer;\n        result->length = max_len;\n    }\n\n    ret.res = result;\n    ret.context = context;\n    return ret;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16]\\nFUN_00101159(undefined4 *param_1,undefined8 *param_2,long param_3,undefined8 param_4,\\n            undefined8 param_5)\\n\\n{\\n  undefined8 *puVar1;\\n  char *__s;\\n  size_t sVar2;\\n  void *pvVar3;\\n  undefined8 uVar4; // I4\\n  ulong uVar5;\\n  char *pcVar6;\\n  undefined1 auVar7 [16];\\n  \\n  if (param_3 == 0) {\\n    *param_1 = 0;\\n  }\\n  else {\\n    __s = (char *)*param_2;\\n    puVar1 = param_2 + param_3;\\n    sVar2 = strlen(__s);\\n    while (pcVar6 = __s, uVar5 = sVar2, param_2 = param_2 + 1, param_2 != puVar1) {\\n      __s = (char *)*param_2;\\n      sVar2 = strlen(__s);\\n      if (sVar2 <= uVar5) {\\n        sVar2 = uVar5;\\n        __s = pcVar6;\\n      }\\n    }\\n    sVar2 = uVar5 + 1;\\n    pvVar3 = malloc(sVar2);\\n    uVar4 = 0;\\n    if (pvVar3 != (void *)0x0) {\\n      uVar4 = __memcpy_chk(pvVar3,pcVar6,sVar2,sVar2); // I4\\n    }\\n    *param_1 = 4;\\n    *(undefined8 *)(param_1 + 6) = uVar4; // I1\\n    *(ulong *)(param_1 + 8) = uVar5; // I1\\n  }\\n  auVar7._8_8_ = param_5; // I1\\n  auVar7._0_8_ = param_1; // I1\\n  return auVar7;\\n}\",\n  \"output\": \"Output:\\nstruct Result {\\n    void *ptr;\\n    long length;\\n};\\n\\nstruct ReturnValue {\\n    struct Result *res;\\n    void *context;\\n};\\n\\nReturnValue FUN_00101159(struct Result *result, char **str_array, long count, undefined8 param_4, void *context)\\n{\\n    char *longest_str;\\n    size_t max_len = 0;\\n    size_t current_len;\\n    char *current_str;\\n    void *buffer;\\n    ReturnValue ret;\\n\\n    if (count == 0) {\\n        result->ptr = NULL;\\n    }\\n    else {\\n        current_str = str_array[0];\\n        max_len = strlen(current_str);\\n        longest_str = current_str;\\n\\n        for (long i = 1; i < count; i++) {\\n            current_str = str_array[i];\\n            current_len = strlen(current_str);\\n            if (current_len > max_len) {\\n                max_len = current_len;\\n                longest_str = current_str;\\n            }\\n        }\\n\\n        buffer = malloc(max_len + 1);\\n        if (buffer != NULL) {\\n            memcpy(buffer, longest_str, max_len + 1);\\n        }\\n        \\n        result->ptr = buffer;\\n        result->length = max_len;\\n    }\\n\\n    ret.res = result;\\n    ret.context = context;\\n    return ret;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2256,\n    \"completion_tokens\": 831,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16]\nFUN_00101159(undefined4 *param_1,undefined8 *param_2,long param_3,undefined8 param_4,\n            undefined8 param_5)\n\n{\n  undefined8 *puVar1;\n  char *__s;\n  size_t sVar2;\n  void *pvVar3;\n  undefined8 uVar4;\n  ulong uVar5;\n  char *pcVar6;\n  undefined1 auVar7 [16];\n  \n  if (param_3 == 0) {\n    *param_1 = 0;\n  }\n  else {\n    __s = (char *)*param_2;\n    puVar1 = param_2 + param_3;\n    sVar2 = strlen(__s);\n    while (pcVar6 = __s, uVar5 = sVar2, param_2 = param_2 + 1, param_2 != puVar1) {\n      __s = (char *)*param_2;\n      sVar2 = strlen(__s);\n      if (sVar2 <= uVar5) {\n        sVar2 = uVar5;\n        __s = pcVar6;\n      }\n    }\n    sVar2 = uVar5 + 1;\n    pvVar3 = malloc(sVar2);\n    uVar4 = 0;\n    if (pvVar3 != (void *)0x0) {\n      uVar4 = __memcpy_chk(pvVar3,pcVar6,sVar2,sVar2);\n    }\n    *param_1 = 4;\n    *(undefined8 *)(param_1 + 6) = uVar4;\n    *(ulong *)(param_1 + 8) = uVar5;\n  }\n  auVar7._8_8_ = param_5;\n  auVar7._0_8_ = param_1;\n  return auVar7;\n}\n\n",
+  "input_tokens": 2256,
+  "output_tokens": 831,
+  "latency_s": 22.11,
+  "wall_seconds": 22.105361419031397,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.11,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_12_longest",
+  "job_id": "55708366efc87ac071da6e2e803dae1efda33c10afdd464128601e10021c120a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796081390,
+ "source_sha256": "b7c4c7024184a17f6cfcbc91c8843e0f553cebd99b080e859a922ab71d3dceab",
+ "output_sha256": "19bc201b75cc582bb2e1386e3d49eb1b8018e7c366795845a60a9ca48cb7fe5a"
+}

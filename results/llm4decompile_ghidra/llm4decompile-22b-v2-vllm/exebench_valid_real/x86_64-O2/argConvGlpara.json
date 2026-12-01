@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "argConvGlpara",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 11.88,
+ "input_tokens": 338,
+ "output_tokens": 643,
+ "worker_job_id": "d1e3dfbf643be502746690dab2340f5b75847fc0ae3a683c90382060155c6012",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001154",
+ "input_binary_sha256": "dc9a1594c887b5c29e0fad1ec87b82c42713b59ec74bbfd8649ccf591f02757a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nmat4_to_quat(const mat4_t *m, quat_t *q)\n{\n\n\n\n\n\n\n\n    int i, j, k;\n    float s;\n    float tmp[4];\n\n    for (i = 0; i < 4; i++) {\n        for (j = 0; j < 4; j++) {\n            tmp[i] = (float)m->m[i * 4 + j];\n        }\n    }\n\n    k = 0;\n    for (i = 0; i < 4; i++) {\n        for (j = i; j < 4; j++) {\n            q->v[k++] = tmp[i * 4 + j];\n        }\n    }\n\n    s = q->v[0] + q->v[5] + q->v[10];\n    if (s > 0.0f) {\n        s = (float)sqrt(s);\n        q->v[3] = s * 0.5f;\n        s = 0.5f / s;\n        q->v[0] = (q->v[5] - q->v[10]) * s;\n        q->v[1] = (q->v[6] - q->v[8]) * s;\n        q->v[2] = (q->v[1] - q->v[4]) * s;\n    } else {\n        i = 0;\n        if (q->v[5] > q->v[i * 4]) {\n            i = 1;\n        }\n        if (q->v[10] > q->v[i * 4]) {\n            i = 2;\n        }\n        j = (i + 1) % 3;\n        k = (i + 2) % 3;\n        s = q->v[i * 4 + i] - q->v[j * 4 + j] - q->v[k * 4 + k] + q->v[3];\n        s = (float)sqrt(s);\n        q->v[i] = s * 0.5f;\n        s = 0.5f / s;\n        q->v[3] = (q->v[j * 4 + k] - q->v[k * 4 + j]) * s;\n        q->v[j] = (q->v[j * 4 + i] + q->v[i * 4 + j]) * s;\n        q->v[k] = (q->v[k * 4 + i] + q->v[i * 4 + k]) * s;\n    }\n}\n",
+  "raw_text": " void\nmat4_to_quat(const mat4_t *m, quat_t *q)\n{\n\n\n\n\n\n\n\n    int i, j, k;\n    float s;\n    float tmp[4];\n\n    for (i = 0; i < 4; i++) {\n        for (j = 0; j < 4; j++) {\n            tmp[i] = (float)m->m[i * 4 + j];\n        }\n    }\n\n    k = 0;\n    for (i = 0; i < 4; i++) {\n        for (j = i; j < 4; j++) {\n            q->v[k++] = tmp[i * 4 + j];\n        }\n    }\n\n    s = q->v[0] + q->v[5] + q->v[10];\n    if (s > 0.0f) {\n        s = (float)sqrt(s);\n        q->v[3] = s * 0.5f;\n        s = 0.5f / s;\n        q->v[0] = (q->v[5] - q->v[10]) * s;\n        q->v[1] = (q->v[6] - q->v[8]) * s;\n        q->v[2] = (q->v[1] - q->v[4]) * s;\n    } else {\n        i = 0;\n        if (q->v[5] > q->v[i * 4]) {\n            i = 1;\n        }\n        if (q->v[10] > q->v[i * 4]) {\n            i = 2;\n        }\n        j = (i + 1) % 3;\n        k = (i + 2) % 3;\n        s = q->v[i * 4 + i] - q->v[j * 4 + j] - q->v[k * 4 + k] + q->v[3];\n        s = (float)sqrt(s);\n        q->v[i] = s * 0.5f;\n        s = 0.5f / s;\n        q->v[3] = (q->v[j * 4 + k] - q->v[k * 4 + j]) * s;\n        q->v[j] = (q->v[j * 4 + i] + q->v[i * 4 + j]) * s;\n        q->v[k] = (q->v[k * 4 + i] + q->v[i * 4 + k]) * s;\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_00101100(double *param_1,float *param_2)\n\n{\n  double *pdVar1;\n  double dVar2;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  float *pfVar6;\n  \n  pdVar1 = param_1 + 0xc;\n  pfVar6 = param_2;\n  do {\n    dVar2 = *param_1;\n    dVar3 = param_1[1];\n    dVar4 = param_1[2];\n    dVar5 = param_1[3];\n    param_1 = param_1 + 4;\n    *pfVar6 = (float)dVar2;\n    pfVar6[4] = (float)dVar3;\n    pfVar6[0xc] = (float)dVar5;\n    pfVar6[8] = (float)dVar4;\n    pfVar6 = pfVar6 + 1;\n  } while (pdVar1 != param_1);\n  param_2[0xb] = 0.0;\n  param_2[7] = 0.0;\n  param_2[3] = 0.0;\n  param_2[0xf] = 1.0;\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 338,
+  "output_tokens": 643,
+  "latency_s": 11.88,
+  "wall_seconds": 11.883859974332154,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex001154",
+  "job_id": "d1e3dfbf643be502746690dab2340f5b75847fc0ae3a683c90382060155c6012",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795557142,
+ "source_sha256": "174295da62b23fd3e05249498a9f6f4cff4c9db4c9f692670ddd6f63592b40ec",
+ "output_sha256": "6f4141ef29e530183f5f836aa999e551f7787388860d0d9c5e710572eea11268"
+}

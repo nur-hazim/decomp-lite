@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "librock_fillTemplateTokenize",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.4,
+ "input_tokens": 2285,
+ "output_tokens": 925,
+ "worker_job_id": "8ef67518b45f44c17ceff2eebb7914343d650997066458e366d36c5ff88e0eda",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001938",
+ "input_binary_sha256": "3df576d5d398e95f21460e80e6ab84936f990f1667fc9b1edfedc93a98e4c888",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *parse_parameter(char *buffer, int offset, int *length)\n{\n  char *current_pos;\n  char *found_char;\n  int current_len;\n\n  current_len = *length;\n  current_pos = buffer + offset; //fixed I1\n  found_char = memchr(current_pos, '@', (size_t)current_len); //fixed I2\n  if (found_char != NULL) {\n    if (found_char <= current_pos) {\n      if ((1 < current_len) && (current_pos[1] == '/') && (current_pos[2] == '/')) { //fixed I1\n        found_char = memchr(current_pos, '\\n', (size_t)current_len); //fixed I2\n        if (found_char != NULL) {\n          int line_len = (int)(found_char - current_pos); //fixed I1, I4\n          if ((buffer == current_pos) || (current_pos[-1] == '\\n')) { //fixed I1\n            line_len = line_len + 1;\n          }\n          *length = line_len;\n        }\n        return \"1-comment\";\n      }\n      current_pos = memchr(current_pos + 1, '@', (size_t)(current_len - 1)); //fixed I1, I2\n      if (current_pos == NULL) {\n        return \"2-Error-non-closing\";\n      }\n      *length = (int)(current_pos + 1 - (buffer + offset)); //fixed I1\n      return \"3-parameter\";\n    }\n    *length = (int)(found_char - current_pos); //fixed I1\n  }\n  return \"0-body\";\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"char * FUN_0010114c(void *param_1,int param_2,int *param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  void *pvVar3;\\n  void *pvVar4;\\n  \\n  iVar1 = *param_3;\\n  pvVar4 = (void *)((long)param_1 + (long)param_2); //I1\\n  pvVar3 = memchr(pvVar4,0x40,(long)iVar1); //I2\\n  if (pvVar3 != (void *)0x0) {\\n    iVar2 = (int)pvVar4; //I1\\n    if (pvVar3 <= pvVar4) {\\n      if (((1 < iVar1) && (*(char *)((long)pvVar4 + 1) == '/')) &&\\n         (*(char *)((long)pvVar4 + 2) == '/')) { //I1\\n        pvVar3 = memchr(pvVar4,10,(long)iVar1); //I2\\n        if (pvVar3 != (void *)0x0) {\\n          iVar2 = (int)pvVar3 - iVar2; //I1\\n          if ((param_1 == pvVar4) || (*(char *)((long)pvVar4 + -1) == '\\\\n')) { //I1\\n            iVar2 = iVar2 + 1;\\n          }\\n          *param_3 = iVar2;\\n        }\\n        return \\\"1-comment\\\";\\n      }\\n      pvVar4 = memchr((void *)((long)pvVar4 + 1),0x40,(long)(iVar1 + -1)); //I1, I2\\n      if (pvVar4 == (void *)0x0) {\\n        return \\\"2-Error-non-closing\\\";\\n      }\\n      *param_3 = ((int)pvVar4 + 1) - iVar2; //I1\\n      return \\\"3-parameter\\\";\\n    }\\n    *param_3 = (int)pvVar3 - iVar2; //I1\\n  }\\n  return \\\"0-body\\\";\\n}\",\n  \"output\": \"Output:\\nchar *parse_parameter(char *buffer, int offset, int *length)\\n{\\n  char *current_pos;\\n  char *found_char;\\n  int current_len;\\n\\n  current_len = *length;\\n  current_pos = buffer + offset; //fixed I1\\n  found_char = memchr(current_pos, '@', (size_t)current_len); //fixed I2\\n  if (found_char != NULL) {\\n    if (found_char <= current_pos) {\\n      if ((1 < current_len) && (current_pos[1] == '/') && (current_pos[2] == '/')) { //fixed I1\\n        found_char = memchr(current_pos, '\\\\n', (size_t)current_len); //fixed I2\\n        if (found_char != NULL) {\\n          int line_len = (int)(found_char - current_pos); //fixed I1, I4\\n          if ((buffer == current_pos) || (current_pos[-1] == '\\\\n')) { //fixed I1\\n            line_len = line_len + 1;\\n          }\\n          *length = line_len;\\n        }\\n        return \\\"1-comment\\\";\\n      }\\n      current_pos = memchr(current_pos + 1, '@', (size_t)(current_len - 1)); //fixed I1, I2\\n      if (current_pos == NULL) {\\n        return \\\"2-Error-non-closing\\\";\\n      }\\n      *length = (int)(current_pos + 1 - (buffer + offset)); //fixed I1\\n      return \\\"3-parameter\\\";\\n    }\\n    *length = (int)(found_char - current_pos); //fixed I1\\n  }\\n  return \\\"0-body\\\";\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2285,\n    \"completion_tokens\": 925,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nchar * FUN_0010114c(void *param_1,int param_2,int *param_3)\n\n{\n  int iVar1;\n  int iVar2;\n  void *pvVar3;\n  void *pvVar4;\n  \n  iVar1 = *param_3;\n  pvVar4 = (void *)((long)param_1 + (long)param_2);\n  pvVar3 = memchr(pvVar4,0x40,(long)iVar1);\n  if (pvVar3 != (void *)0x0) {\n    iVar2 = (int)pvVar4;\n    if (pvVar3 <= pvVar4) {\n      if (((1 < iVar1) && (*(char *)((long)pvVar4 + 1) == '/')) &&\n         (*(char *)((long)pvVar4 + 2) == '/')) {\n        pvVar3 = memchr(pvVar4,10,(long)iVar1);\n        if (pvVar3 != (void *)0x0) {\n          iVar2 = (int)pvVar3 - iVar2;\n          if ((param_1 == pvVar4) || (*(char *)((long)pvVar4 + -1) == '\\n')) {\n            iVar2 = iVar2 + 1;\n          }\n          *param_3 = iVar2;\n        }\n        return \"1-comment\";\n      }\n      pvVar4 = memchr((void *)((long)pvVar4 + 1),0x40,(long)(iVar1 + -1));\n      if (pvVar4 == (void *)0x0) {\n        return \"2-Error-non-closing\";\n      }\n      *param_3 = ((int)pvVar4 + 1) - iVar2;\n      return \"3-parameter\";\n    }\n    *param_3 = (int)pvVar3 - iVar2;\n  }\n  return \"0-body\";\n}\n\n",
+  "input_tokens": 2285,
+  "output_tokens": 925,
+  "latency_s": 22.4,
+  "wall_seconds": 22.399211522999394,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.4,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001938",
+  "job_id": "8ef67518b45f44c17ceff2eebb7914343d650997066458e366d36c5ff88e0eda",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795611648,
+ "source_sha256": "61c6c65b591f0eb3fb090f85521430734ae47375936a4ca0ceb5b7d35ed0f9d4",
+ "output_sha256": "0e44302eca713310a1b0a66d1f6f8b250b4f0b3cb8f9c35fa4211f588ecd921a"
+}

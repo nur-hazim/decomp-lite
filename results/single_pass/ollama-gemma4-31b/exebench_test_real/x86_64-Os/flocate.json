@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "flocate",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000112c <sub_112c>:\n    112c:\tf3 0f 1e fa          \tendbr64\n    1130:\tf3 0f 10 0f          \tmovss  (%rdi),%xmm1\n    1134:\t44 8d 46 01          \tlea    0x1(%rsi),%r8d\n    1138:\tba 01 00 00 00       \tmov    $0x1,%edx\n    113d:\t83 fe 01             \tcmp    $0x1,%esi\n    1140:\t74 0d                \tje     114f\n    1142:\tf3 0f 10 57 04       \tmovss  0x4(%rdi),%xmm2\n    1147:\t31 d2                \txor    %edx,%edx\n    1149:\t0f 2f d1             \tcomiss %xmm1,%xmm2\n    114c:\t0f 97 c2             \tseta   %dl\n    114f:\t41 89 d1             \tmov    %edx,%r9d\n    1152:\t89 d1                \tmov    %edx,%ecx\n    1154:\t48 83 ef 04          \tsub    $0x4,%rdi\n    1158:\t31 c0                \txor    %eax,%eax\n    115a:\t41 83 f1 01          \txor    $0x1,%r9d\n    115e:\t83 e1 01             \tand    $0x1,%ecx\n    1161:\t44 89 c2             \tmov    %r8d,%edx\n    1164:\t29 c2                \tsub    %eax,%edx\n    1166:\tff ca                \tdec    %edx\n    1168:\t7e 2b                \tjle    1195\n    116a:\t41 8d 14 00          \tlea    (%r8,%rax,1),%edx\n    116e:\td1 fa                \tsar    $1,%edx\n    1170:\t4c 63 d2             \tmovslq %edx,%r10\n    1173:\tf3 42 0f 10 14 97    \tmovss  (%rdi,%r10,4),%xmm2\n    1179:\t0f 2f c2             \tcomiss %xmm2,%xmm0\n    117c:\t72 04                \tjb     1182\n    117e:\t84 c9                \ttest   %cl,%cl\n    1180:\t75 0f                \tjne    1191\n    1182:\t45 84 c9             \ttest   %r9b,%r9b\n    1185:\t74 05                \tje     118c\n    1187:\t0f 2f d0             \tcomiss %xmm0,%xmm2\n    118a:\t73 05                \tjae    1191\n    118c:\t41 89 d0             \tmov    %edx,%r8d\n    118f:\t89 c2                \tmov    %eax,%edx\n    1191:\t89 d0                \tmov    %edx,%eax\n    1193:\teb cc                \tjmp    1161\n    1195:\t0f 2e c1             \tucomiss %xmm1,%xmm0\n    1198:\t7a 02                \tjp     119c\n    119a:\t74 10                \tje     11ac\n    119c:\t48 63 d6             \tmovslq %esi,%rdx\n    119f:\t0f 2e 04 97          \tucomiss (%rdi,%rdx,4),%xmm0\n    11a3:\t7a 0c                \tjp     11b1\n    11a5:\t75 0a                \tjne    11b1\n    11a7:\t8d 46 ff             \tlea    -0x1(%rsi),%eax\n    11aa:\teb 05                \tjmp    11b1\n    11ac:\tb8 01 00 00 00       \tmov    $0x1,%eax\n    11b1:\tff c8                \tdec    %eax\n    11b3:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stdbool.h>\n\nint sub_112c(float *arr, int size, float target) {\n    if (size <= 0) {\n        return -1;\n    }\n\n    float first = arr[0];\n    int high = size + 1;\n    int is_ascending;\n\n    if (size == 1) {\n        is_ascending = 1;\n    } else {\n        is_ascending = (arr[1] > arr[0]);\n    }\n\n    int low = 0;\n    int ascending_flag = is_ascending & 1;\n    int descending_flag = is_ascending ^ 1;\n\n    while (high - low - 1 > 0) {\n        int mid = (low + high) / 2;\n        float val = arr[mid - 1];\n\n        if (val < target) {\n            if (descending_flag) {\n                if (target >= val) {\n                    low = mid;\n                } else {\n                    high = mid;\n                }\n            } else {\n                high = mid;\n            }\n        } else {\n            if (ascending_flag != 0) {\n                low = mid;\n            } else {\n                if (descending_flag) {\n                    if (target >= val) {\n                        low = mid;\n                    } else {\n                        high = mid;\n                    }\n                } else {\n                    high = mid;\n                }\n            }\n        }\n    }\n\n    if (target == first) {\n        return 0;\n    }\n\n    if (target == arr[size - 1]) {\n        return size - 2;\n    }\n\n    return -1;\n}",
+   "latency_s": 195.27,
+   "input_tokens": 1531,
+   "output_tokens": 9444,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 195.27,
+ "input_tokens": 1531,
+ "output_tokens": 9444,
+ "finished_at": 1794846792
+}

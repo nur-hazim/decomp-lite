@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "median_filt",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 33.47,
+ "input_tokens": 5361,
+ "output_tokens": 1294,
+ "worker_job_id": "e180c436aa6b3ae370a4e682069a6570c6a4adfadebc5434e8e0eab64575d923",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001502",
+ "input_binary_sha256": "26316b2ca8c929142db5f12a91e11acfe5deb5eab188d5ded4dd75780fafcd91",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void sort_floats(float *input_array)\n{\n  float sorted_list[8];\n  long stack_canary;\n  int current_size;\n  int i;\n  int j;\n  float current_val;\n\n  current_size = 0;\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\n  \n  for (i = 0; i < 8; i++) {\n    current_val = input_array[i];\n    \n    // Find insertion point\n    for (j = current_size - 1; j >= 0; j--) {\n      if (sorted_list[j] < current_val) {\n        break;\n      }\n    }\n\n    if (j == current_size - 1) {\n      sorted_list[current_size] = current_val;\n    } else if (j < current_size - 1) {\n      // Shift elements to the right to make space for insertion\n      memmove(&sorted_list[j + 1], &sorted_list[j], (current_size - j) * sizeof(float));\n      sorted_list[j] = current_val;\n    } else {\n      // Insert at the beginning\n      memmove(&sorted_list[1], &sorted_list[0], current_size * sizeof(float));\n      sorted_list[0] = current_val;\n    }\n    \n    current_size++;\n  }\n\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\n    __stack_chk_fail();\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001011a0(long param_1)\\n\\n{\\n  float *pfVar1; //I4\\n  float fVar2; //I4\\n  ulong uVar3; //I4\\n  long lVar4; //I4\\n  int iVar5; //I4\\n  long lVar6; //I4\\n  long lVar7;\\n  long in_FS_OFFSET;\\n  float local_58;\\n  undefined1 auStack_54 [12];\\n  undefined1 local_48 [16];\\n  undefined4 local_38;\\n  long local_30;\\n  \\n  lVar7 = 0;\\n  lVar6 = -1;\\n  local_30 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  local_38 = 0;\\n  local_58 = 0.0;\\n  auStack_54 = (undefined1  [12])0x0;\\n  local_48 = (undefined1  [16])0x0;\\n  do {\\n    while (iVar5 = (int)lVar6, iVar5 == -1) { //I3\\n      pfVar1 = (float *)(param_1 + lVar7); //I1\\n      lVar7 = lVar7 + 4;\\n      local_58 = *pfVar1;\\n      lVar6 = 0;\\n    }\\n    fVar2 = *(float *)(param_1 + lVar7); //I1\\n    uVar3 = 0xffffffff; //I2\\n    lVar4 = lVar6; //I4\\n    do {\\n      pfVar1 = &local_58 + lVar4; //I1\\n      if (*pfVar1 <= fVar2 && fVar2 != *pfVar1) {\\n        if (iVar5 == (int)lVar4) {\\n          *(float *)((long)&local_58 + lVar7) = fVar2; //I1\\n        }\\n        else {\\n          if ((int)lVar4 < iVar5) {\\n            memmove((void *)(uVar3 * -4 + lVar7 + (long)&local_58),&local_58 + (lVar6 - uVar3),\\n                    uVar3 * 4 + 4); //I1\\n          }\\n          *(float *)(auStack_54 + lVar4 * 4) = fVar2; //I1\\n        }\\n        goto LAB_00101256; //I3\\n      }\\n      lVar4 = lVar4 + -1;\\n      uVar3 = (ulong)((int)uVar3 + 1); //I4\\n    } while ((int)lVar4 != -1);\\n    memmove((void *)(lVar7 + lVar6 * -4 + (long)&local_58),&local_58,(lVar6 + 1) * 4); //I1\\n    local_58 = *(float *)(param_1 + lVar7); //I1\\nLAB_00101256:\\n    lVar6 = lVar6 + 1;\\n    lVar7 = lVar7 + 4;\\n    if (lVar6 == 8) {\\n      if (local_30 == *(long *)(in_FS_OFFSET + 0x28)) {\\n        return;\\n      }\\n                    /* WARNING: Subroutine does not return */\\n      __stack_chk_fail(); //I6\\n    }\\n  } while( true );\\n}\",\n  \"output\": \"Output:\\n\\nvoid sort_floats(float *input_array)\\n{\\n  float sorted_list[8];\\n  long stack_canary;\\n  int current_size;\\n  int i;\\n  int j;\\n  float current_val;\\n\\n  current_size = 0;\\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\\n  \\n  for (i = 0; i < 8; i++) {\\n    current_val = input_array[i];\\n    \\n    // Find insertion point\\n    for (j = current_size - 1; j >= 0; j--) {\\n      if (sorted_list[j] < current_val) {\\n        break;\\n      }\\n    }\\n\\n    if (j == current_size - 1) {\\n      sorted_list[current_size] = current_val;\\n    } else if (j < current_size - 1) {\\n      // Shift elements to the right to make space for insertion\\n      memmove(&sorted_list[j + 1], &sorted_list[j], (current_size - j) * sizeof(float));\\n      sorted_list[j] = current_val;\\n    } else {\\n      // Insert at the beginning\\n      memmove(&sorted_list[1], &sorted_list[0], current_size * sizeof(float));\\n      sorted_list[0] = current_val;\\n    }\\n    \\n    current_size++;\\n  }\\n\\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\\n    __stack_chk_fail();\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5361,\n    \"completion_tokens\": 1294,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001011a0(long param_1)\n\n{\n  float *pfVar1;\n  float fVar2;\n  ulong uVar3;\n  long lVar4;\n  int iVar5;\n  long lVar6;\n  long lVar7;\n  long in_FS_OFFSET;\n  float local_58;\n  undefined1 auStack_54 [12];\n  undefined1 local_48 [16];\n  undefined4 local_38;\n  long local_30;\n  \n  lVar7 = 0;\n  lVar6 = -1;\n  local_30 = *(long *)(in_FS_OFFSET + 0x28);\n  local_38 = 0;\n  local_58 = 0.0;\n  auStack_54 = (undefined1  [12])0x0;\n  local_48 = (undefined1  [16])0x0;\n  do {\n    while (iVar5 = (int)lVar6, iVar5 == -1) {\n      pfVar1 = (float *)(param_1 + lVar7);\n      lVar7 = lVar7 + 4;\n      local_58 = *pfVar1;\n      lVar6 = 0;\n    }\n    fVar2 = *(float *)(param_1 + lVar7);\n    uVar3 = 0xffffffff;\n    lVar4 = lVar6;\n    do {\n      pfVar1 = &local_58 + lVar4;\n      if (*pfVar1 <= fVar2 && fVar2 != *pfVar1) {\n        if (iVar5 == (int)lVar4) {\n          *(float *)((long)&local_58 + lVar7) = fVar2;\n        }\n        else {\n          if ((int)lVar4 < iVar5) {\n            memmove((void *)(uVar3 * -4 + lVar7 + (long)&local_58),&local_58 + (lVar6 - uVar3),\n                    uVar3 * 4 + 4);\n          }\n          *(float *)(auStack_54 + lVar4 * 4) = fVar2;\n        }\n        goto LAB_00101256;\n      }\n      lVar4 = lVar4 + -1;\n      uVar3 = (ulong)((int)uVar3 + 1);\n    } while ((int)lVar4 != -1);\n    memmove((void *)(lVar7 + lVar6 * -4 + (long)&local_58),&local_58,(lVar6 + 1) * 4);\n    local_58 = *(float *)(param_1 + lVar7);\nLAB_00101256:\n    lVar6 = lVar6 + 1;\n    lVar7 = lVar7 + 4;\n    if (lVar6 == 8) {\n      if (local_30 == *(long *)(in_FS_OFFSET + 0x28)) {\n        return;\n      }\n                    /* WARNING: Subroutine does not return */\n      __stack_chk_fail();\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 5361,
+  "output_tokens": 1294,
+  "latency_s": 33.47,
+  "wall_seconds": 33.4656783219998,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 33.47,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001502",
+  "job_id": "e180c436aa6b3ae370a4e682069a6570c6a4adfadebc5434e8e0eab64575d923",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612566,
+ "source_sha256": "f0e946d1fa6750f75491b39064ff637ada754fae80792ac7da738e2d643fa235",
+ "output_sha256": "c175fcf531ce61376a1439a000492563bf2e1934506259e6ca82e9e078a4506a"
+}

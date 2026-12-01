@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "RGBtoHSV",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 53.11,
+ "input_tokens": 4681,
+ "output_tokens": 2270,
+ "worker_job_id": "838fcca64b5b05a195588f0f950596629c15d6ce4340c05daa203794e69d6e43",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001284",
+ "input_binary_sha256": "0a16a0dc69e8f2f67591e4ea893011d7e35f31cde90dcd10e8449fbf0ca68671",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_metrics(float val1, float val2, float val3, float *result_out, float *ratio_out, float *max_out)\n{\n  float max_val;\n  float min_val;\n  float diff_val;\n\n  if (val3 <= val2) {\n    if (val1 < val3) {\n      max_val = val3;\n      min_val = val1;\n      if (val3 == val2) {\n        *max_out = val3;\n        if (val3 == 0.0f) {\n          *ratio_out = 0.0f;\n          *result_out = 0.0f; //fixed I2\n          return;\n        }\n        diff_val = val3 - val1;\n        *ratio_out = diff_val / val3;\n      } else {\n        max_val = val2;\n        min_val = val1;\n        if (max_val < val1) {\n          *max_out = val1;\n          if (val1 == 0.0f) {\n            *ratio_out = 0.0f;\n            *result_out = 0.0f; //fixed I2\n            return;\n          }\n          diff_val = val1 - min_val;\n          *ratio_out = diff_val / val1;\n        } else {\n          *max_out = max_val;\n          if (max_val == 0.0f) {\n            *ratio_out = 0.0f;\n            *result_out = 0.0f; //fixed I2\n            return;\n          }\n          diff_val = max_val - min_val;\n          *ratio_out = diff_val / max_val;\n        }\n      }\n    } else {\n      max_val = (val3 < val2) ? val3 : val2; //fixed I3\n      min_val = val3;\n      if (max_val < val1) {\n        *max_out = val1;\n        if (val1 == 0.0f) {\n          *ratio_out = 0.0f;\n          *result_out = 0.0f; //fixed I2\n          return;\n        }\n        diff_val = val1 - min_val;\n        *ratio_out = diff_val / val1;\n      } else {\n        *max_out = max_val;\n        if (max_val == 0.0f) {\n          *ratio_out = 0.0f;\n          *result_out = 0.0f; //fixed I2\n          return;\n        }\n        diff_val = max_val - min_val;\n        *ratio_out = diff_val / max_val;\n      }\n    }\n\n    if (val2 == max_val) {\n      diff_val = 1.0f + (val3 - val1) / min_val; //fixed I2\n    } else {\n      diff_val = (val1 - val2) / min_val + 0.0f; //fixed I2\n    }\n  } else {\n    min_val = val2;\n    if (val2 <= val1) {\n      max_val = val2;\n      min_val = val2;\n      if (max_val < val1) {\n        *max_out = val1;\n        if (val1 == 0.0f) {\n          *ratio_out = 0.0f;\n          *result_out = 0.0f; //fixed I2\n          return;\n        }\n        diff_val = val1 - min_val;\n        *ratio_out = diff_val / val1;\n        diff_val = (val2 - val3) / diff_val;\n      } else {\n        *max_out = max_val;\n        if (max_val == 0.0f) {\n          *ratio_out = 0.0f;\n          *result_out = 0.0f; //fixed I2\n          return;\n        }\n        diff_val = max_val - min_val;\n        *ratio_out = diff_val / max_val;\n        diff_val = (val2 - val3) / diff_val;\n      }\n    } else {\n      min_val = val1;\n      if (val1 <= val3) {\n        *max_out = max_val;\n        if (max_val == 0.0f) {\n          *ratio_out = 0.0f;\n          *result_out = 0.0f; //fixed I2\n          return;\n        }\n        diff_val = max_val - min_val;\n        *ratio_out = diff_val / max_val;\n      } else {\n        *max_out = val1;\n        if (val1 == 0.0f) {\n          *ratio_out = 0.0f;\n          *result_out = 0.0f; //fixed I2\n          return;\n        }\n        diff_val = val1 - min_val;\n        *ratio_out = diff_val / val1;\n        diff_val = (val2 - val3) / diff_val;\n      }\n    }\n  }\n\n  diff_val = diff_val * 1.0f; //fixed I2\n  if (diff_val < 0.0f) {\n    diff_val = diff_val + 0.0f; //fixed I2\n  }\n  *result_out = diff_val;\n} //fixed I4, I3, I2\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(float param_1,float param_2,float param_3,float *param_4,float *param_5,\\n                 float *param_6)\\n\\n{\\n  float fVar1; //I4\\n  float fVar2; //I4\\n  \\n  fVar1 = param_3;\\n  if (param_3 <= param_2) {\\n    if (param_1 < param_3) {\\n      fVar1 = param_2;\\n      fVar2 = param_1;\\n      if (param_3 < param_2) goto LAB_00101118; //I3\\n      *param_6 = param_3;\\n      if (param_3 == 0.0) goto LAB_00101200; //I3\\n      fVar2 = param_3 - param_1;\\n      *param_5 = fVar2 / param_3;\\n      fVar1 = param_3;\\n    }\\n    else {\\n      fVar1 = (float)(~-(uint)(param_3 < param_2) & (uint)param_3 |\\n                     -(uint)(param_3 < param_2) & (uint)param_2); //I3\\n      fVar2 = param_3;\\nLAB_00101118:\\n      if (fVar1 < param_1) goto LAB_0010111d; //I3\\nLAB_0010117b:\\n      *param_6 = fVar1;\\n      if (fVar1 == 0.0) {\\nLAB_00101200:\\n        fVar1 = DAT_00102000; //I2\\n        *param_5 = 0.0;\\n        *param_4 = fVar1;\\n        return;\\n      }\\n      fVar2 = fVar1 - fVar2;\\n      *param_5 = fVar2 / fVar1;\\n      if (fVar1 == param_1) goto LAB_00101142; //I3\\n    }\\n    if (param_2 == fVar1) {\\n      fVar2 = DAT_00102004 + (param_3 - param_1) / fVar2; //I2\\n    }\\n    else {\\n      fVar2 = (param_1 - param_2) / fVar2 + _DAT_00102008; //I2\\n    }\\n  }\\n  else {\\n    fVar2 = param_2;\\n    if (param_2 <= param_1) goto LAB_00101118;\\n    fVar2 = param_1;\\n    if (param_1 <= param_3) goto LAB_0010117b;\\nLAB_0010111d:\\n    *param_6 = param_1;\\n    if (param_1 == 0.0) goto LAB_00101200;\\n    fVar2 = param_1 - fVar2;\\n    *param_5 = fVar2 / param_1;\\nLAB_00101142:\\n    fVar2 = (param_2 - param_3) / fVar2;\\n  }\\n  fVar2 = fVar2 * _DAT_0010200c; //I2\\n  if (fVar2 < 0.0) {\\n    fVar2 = fVar2 + _DAT_00102010; //I2\\n  }\\n  *param_4 = fVar2;\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\nvoid calculate_metrics(float val1, float val2, float val3, float *result_out, float *ratio_out, float *max_out)\\n{\\n  float max_val;\\n  float min_val;\\n  float diff_val;\\n\\n  if (val3 <= val2) {\\n    if (val1 < val3) {\\n      max_val = val3;\\n      min_val = val1;\\n      if (val3 == val2) {\\n        *max_out = val3;\\n        if (val3 == 0.0f) {\\n          *ratio_out = 0.0f;\\n          *result_out = 0.0f; //fixed I2\\n          return;\\n        }\\n        diff_val = val3 - val1;\\n        *ratio_out = diff_val / val3;\\n      } else {\\n        max_val = val2;\\n        min_val = val1;\\n        if (max_val < val1) {\\n          *max_out = val1;\\n          if (val1 == 0.0f) {\\n            *ratio_out = 0.0f;\\n            *result_out = 0.0f; //fixed I2\\n            return;\\n          }\\n          diff_val = val1 - min_val;\\n          *ratio_out = diff_val / val1;\\n        } else {\\n          *max_out = max_val;\\n          if (max_val == 0.0f) {\\n            *ratio_out = 0.0f;\\n            *result_out = 0.0f; //fixed I2\\n            return;\\n          }\\n          diff_val = max_val - min_val;\\n          *ratio_out = diff_val / max_val;\\n        }\\n      }\\n    } else {\\n      max_val = (val3 < val2) ? val3 : val2; //fixed I3\\n      min_val = val3;\\n      if (max_val < val1) {\\n        *max_out = val1;\\n        if (val1 == 0.0f) {\\n          *ratio_out = 0.0f;\\n          *result_out = 0.0f; //fixed I2\\n          return;\\n        }\\n        diff_val = val1 - min_val;\\n        *ratio_out = diff_val / val1;\\n      } else {\\n        *max_out = max_val;\\n        if (max_val == 0.0f) {\\n          *ratio_out = 0.0f;\\n          *result_out = 0.0f; //fixed I2\\n          return;\\n        }\\n        diff_val = max_val - min_val;\\n        *ratio_out = diff_val / max_val;\\n      }\\n    }\\n\\n    if (val2 == max_val) {\\n      diff_val = 1.0f + (val3 - val1) / min_val; //fixed I2\\n    } else {\\n      diff_val = (val1 - val2) / min_val + 0.0f; //fixed I2\\n    }\\n  } else {\\n    min_val = val2;\\n    if (val2 <= val1) {\\n      max_val = val2;\\n      min_val = val2;\\n      if (max_val < val1) {\\n        *max_out = val1;\\n        if (val1 == 0.0f) {\\n          *ratio_out = 0.0f;\\n          *result_out = 0.0f; //fixed I2\\n          return;\\n        }\\n        diff_val = val1 - min_val;\\n        *ratio_out = diff_val / val1;\\n        diff_val = (val2 - val3) / diff_val;\\n      } else {\\n        *max_out = max_val;\\n        if (max_val == 0.0f) {\\n          *ratio_out = 0.0f;\\n          *result_out = 0.0f; //fixed I2\\n          return;\\n        }\\n        diff_val = max_val - min_val;\\n        *ratio_out = diff_val / max_val;\\n        diff_val = (val2 - val3) / diff_val;\\n      }\\n    } else {\\n      min_val = val1;\\n      if (val1 <= val3) {\\n        *max_out = max_val;\\n        if (max_val == 0.0f) {\\n          *ratio_out = 0.0f;\\n          *result_out = 0.0f; //fixed I2\\n          return;\\n        }\\n        diff_val = max_val - min_val;\\n        *ratio_out = diff_val / max_val;\\n      } else {\\n        *max_out = val1;\\n        if (val1 == 0.0f) {\\n          *ratio_out = 0.0f;\\n          *result_out = 0.0f; //fixed I2\\n          return;\\n        }\\n        diff_val = val1 - min_val;\\n        *ratio_out = diff_val / val1;\\n        diff_val = (val2 - val3) / diff_val;\\n      }\\n    }\\n  }\\n\\n  diff_val = diff_val * 1.0f; //fixed I2\\n  if (diff_val < 0.0f) {\\n    diff_val = diff_val + 0.0f; //fixed I2\\n  }\\n  *result_out = diff_val;\\n} //fixed I4, I3, I2\",\n  \"usage\": {\n    \"prompt_tokens\": 4681,\n    \"completion_tokens\": 2270,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_00101100(float param_1,float param_2,float param_3,float *param_4,float *param_5,\n                 float *param_6)\n\n{\n  float fVar1;\n  float fVar2;\n  \n  fVar1 = param_3;\n  if (param_3 <= param_2) {\n    if (param_1 < param_3) {\n      fVar1 = param_2;\n      fVar2 = param_1;\n      if (param_3 < param_2) goto LAB_00101118;\n      *param_6 = param_3;\n      if (param_3 == 0.0) goto LAB_00101200;\n      fVar2 = param_3 - param_1;\n      *param_5 = fVar2 / param_3;\n      fVar1 = param_3;\n    }\n    else {\n      fVar1 = (float)(~-(uint)(param_3 < param_2) & (uint)param_3 |\n                     -(uint)(param_3 < param_2) & (uint)param_2);\n      fVar2 = param_3;\nLAB_00101118:\n      if (fVar1 < param_1) goto LAB_0010111d;\nLAB_0010117b:\n      *param_6 = fVar1;\n      if (fVar1 == 0.0) {\nLAB_00101200:\n        fVar1 = DAT_00102000;\n        *param_5 = 0.0;\n        *param_4 = fVar1;\n        return;\n      }\n      fVar2 = fVar1 - fVar2;\n      *param_5 = fVar2 / fVar1;\n      if (fVar1 == param_1) goto LAB_00101142;\n    }\n    if (param_2 == fVar1) {\n      fVar2 = DAT_00102004 + (param_3 - param_1) / fVar2;\n    }\n    else {\n      fVar2 = (param_1 - param_2) / fVar2 + _DAT_00102008;\n    }\n  }\n  else {\n    fVar2 = param_2;\n    if (param_2 <= param_1) goto LAB_00101118;\n    fVar2 = param_1;\n    if (param_1 <= param_3) goto LAB_0010117b;\nLAB_0010111d:\n    *param_6 = param_1;\n    if (param_1 == 0.0) goto LAB_00101200;\n    fVar2 = param_1 - fVar2;\n    *param_5 = fVar2 / param_1;\nLAB_00101142:\n    fVar2 = (param_2 - param_3) / fVar2;\n  }\n  fVar2 = fVar2 * _DAT_0010200c;\n  if (fVar2 < 0.0) {\n    fVar2 = fVar2 + _DAT_00102010;\n  }\n  *param_4 = fVar2;\n  return;\n}\n\n",
+  "input_tokens": 4681,
+  "output_tokens": 2270,
+  "latency_s": 53.11,
+  "wall_seconds": 53.10780857900136,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 53.11,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001284",
+  "job_id": "838fcca64b5b05a195588f0f950596629c15d6ce4340c05daa203794e69d6e43",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795618326,
+ "source_sha256": "ae29872d6b01cffa78395dabd0d2ec18a799eb66b4578086113896e26ef00153",
+ "output_sha256": "b28c2fc94127a664144b0f7a706e4964d226f6cae94579f3a6fb80247e81b5c0"
+}

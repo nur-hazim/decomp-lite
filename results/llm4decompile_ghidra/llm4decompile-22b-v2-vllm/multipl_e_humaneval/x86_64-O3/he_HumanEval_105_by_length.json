@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_105_by_length",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 12.39,
+ "input_tokens": 2327,
+ "output_tokens": 641,
+ "worker_job_id": "f53ca3dd4078a1f8212d6cc213ed0a5a34d08e0af459eb987e3cdd3c1e7a3b7d",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_105_by_length",
+ "input_binary_sha256": "12d0d346dc6658af65c3a522d09122a364374ee7bea64b6dd4c84501cd3fff3d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result\nIntsToWords(long *numbers, size_t size)\n{\n    struct Result result;\n    result.size = 0;\n    result.words = NULL;\n\n    size_t count = 0;\n    for (size_t i = 0; i < size; i++)\n    {\n        if (numbers[i] > 0 && numbers[i] < 10)\n        {\n            count++;\n        }\n    }\n\n    if (count == 0)\n    {\n        return result;\n    }\n\n    long *validNumbers = malloc(count * sizeof(long));\n    size_t j = 0;\n    for (size_t i = 0; i < size; i++)\n    {\n        if (numbers[i] > 0 && numbers[i] < 10)\n        {\n            validNumbers[j] = numbers[i];\n            j++;\n        }\n    }\n\n    for (size_t i = 0; i < count; i++)\n    {\n        for (size_t j = i + 1; j < count; j++)\n        {\n            if (validNumbers[i] > validNumbers[j])\n            {\n                long tmp = validNumbers[i];\n                validNumbers[i] = validNumbers[j];\n                validNumbers[j] = tmp;\n            }\n        }\n    }\n\n    size_t i = 0;\n    size_t k = count - 1;\n    while (i < count / 2)\n    {\n        long tmp = validNumbers[i];\n        validNumbers[i] = validNumbers[k];\n        validNumbers[k] = tmp;\n        i++;\n        k--;\n    }\n\n    char *numberNames[] = {\n        \"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\", \"Eight\", \"Nine\"\n    };\n\n    result.size = count;\n    result.words = malloc(count * sizeof(char *));\n    for (size_t i = 0; i < count / 2; i++)\n    {\n        result.words[2 * i] = numberNames[validNumbers[i]];\n        result.words[2 * i + 1] = numberNames[validNumbers[count - i - 1]];\n    }\n\n    if (count % 2 != 0)\n    {\n        result.words[count - 1] = numberNames[validNumbers[count / 2]];\n    }\n\n    free(validNumbers);\n\n    return result;\n}\n",
+  "raw_text": " struct Result\nIntsToWords(long *numbers, size_t size)\n{\n    struct Result result;\n    result.size = 0;\n    result.words = NULL;\n\n    size_t count = 0;\n    for (size_t i = 0; i < size; i++)\n    {\n        if (numbers[i] > 0 && numbers[i] < 10)\n        {\n            count++;\n        }\n    }\n\n    if (count == 0)\n    {\n        return result;\n    }\n\n    long *validNumbers = malloc(count * sizeof(long));\n    size_t j = 0;\n    for (size_t i = 0; i < size; i++)\n    {\n        if (numbers[i] > 0 && numbers[i] < 10)\n        {\n            validNumbers[j] = numbers[i];\n            j++;\n        }\n    }\n\n    for (size_t i = 0; i < count; i++)\n    {\n        for (size_t j = i + 1; j < count; j++)\n        {\n            if (validNumbers[i] > validNumbers[j])\n            {\n                long tmp = validNumbers[i];\n                validNumbers[i] = validNumbers[j];\n                validNumbers[j] = tmp;\n            }\n        }\n    }\n\n    size_t i = 0;\n    size_t k = count - 1;\n    while (i < count / 2)\n    {\n        long tmp = validNumbers[i];\n        validNumbers[i] = validNumbers[k];\n        validNumbers[k] = tmp;\n        i++;\n        k--;\n    }\n\n    char *numberNames[] = {\n        \"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\", \"Eight\", \"Nine\"\n    };\n\n    result.size = count;\n    result.words = malloc(count * sizeof(char *));\n    for (size_t i = 0; i < count / 2; i++)\n    {\n        result.words[2 * i] = numberNames[validNumbers[i]];\n        result.words[2 * i + 1] = numberNames[validNumbers[count - i - 1]];\n    }\n\n    if (count % 2 != 0)\n    {\n        result.words[count - 1] = numberNames[validNumbers[count / 2]];\n    }\n\n    free(validNumbers);\n\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101160(long *param_1,long param_2)\n\n{\n  size_t __size;\n  char *pcVar1;\n  long lVar2;\n  ulong uVar3;\n  long *plVar4;\n  long *plVar5;\n  void *pvVar6;\n  ulong uVar7;\n  long lVar8;\n  ulong uVar9;\n  ulong uVar10;\n  long lVar11;\n  long *plVar12;\n  ulong uVar13;\n  ulong uVar14;\n  long *plVar15;\n  long *plVar16;\n  long in_FS_OFFSET;\n  undefined1 auVar17 [16];\n  char *local_98 [4];\n  undefined *local_78;\n  undefined *puStack_70;\n  undefined *local_68;\n  char *pcStack_60;\n  char *local_58;\n  undefined *puStack_50;\n  long local_40;\n  \n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_2 == 0) {\n    pvVar6 = (void *)0x0;\n    uVar10 = 0;\n    goto LAB_001013ec;\n  }\n  plVar5 = param_1 + param_2;\n  uVar10 = 0;\n  plVar4 = param_1;\n  do {\n    uVar10 = uVar10 + (*plVar4 - 1U < 9);\n    plVar4 = plVar4 + 1;\n  } while (plVar4 != plVar5);\n  pvVar6 = (void *)0x0;\n  if (uVar10 == 0) goto LAB_001013ec;\n  __size = uVar10 * 8;\n  plVar4 = malloc(__size);\n  lVar8 = 0;\n  do {\n    if (*param_1 - 1U < 9) {\n      plVar4[lVar8] = *param_1;\n      lVar8 = lVar8 + 1;\n    }\n    param_1 = param_1 + 1;\n  } while (param_1 != plVar5);\n  uVar7 = uVar10 - 1;\n  if (uVar10 == 1) {\n    local_98[0] = \"\";\n    local_98[1] = \"One\";\n    local_98[2] = \"Two\";\n    local_98[3] = \"Three\";\n    local_78 = &DAT_0010200e;\n    puStack_70 = &DAT_00102013;\n    local_68 = &DAT_00102018;\n    pcStack_60 = \"Seven\";\n    local_58 = \"Eight\";\n    puStack_50 = &DAT_00102028;\n    pvVar6 = malloc(8);\n    uVar7 = 0;\nLAB_001013d7:\n    *(char **)((long)pvVar6 + uVar7 * 8) = local_98[plVar4[uVar7]];\n  }\n  else {\n    uVar13 = 0;\n    plVar5 = plVar4;\n    do {\n      while( true ) {\n        uVar14 = uVar13 + 1;\n        lVar8 = *plVar5;\n        if (uVar10 <= uVar14) break;\n        plVar16 = plVar5 + 1;\n        uVar3 = uVar14;\n        lVar11 = lVar8;\n        do {\n          while (uVar9 = uVar3, plVar15 = plVar16, lVar2 = *plVar15, lVar11 <= lVar2) {\n            plVar12 = plVar4 + uVar13;\n            plVar16 = plVar15 + 1;\n            uVar3 = uVar9 + 1;\n            if (uVar10 == uVar9 + 1) goto LAB_00101300;\n          }\n          plVar16 = plVar15 + 1;\n          uVar3 = uVar9 + 1;\n          lVar11 = lVar2;\n          plVar12 = plVar15;\n          uVar13 = uVar9;\n        } while (uVar10 != uVar9 + 1);\nLAB_00101300:\n        *plVar12 = lVar8;\n        *plVar5 = lVar11;\n        uVar13 = uVar14;\n        plVar5 = plVar5 + 1;\n        if (uVar14 == uVar7) goto LAB_0010130e;\n      }\n      *plVar5 = lVar8;\n      *plVar5 = lVar8;\n      uVar13 = uVar14;\n      plVar5 = plVar5 + 1;\n    } while (uVar14 != uVar7);\nLAB_0010130e:\n    uVar13 = uVar10 >> 1;\n    if ((uVar13 - 1 < 2) ||\n       ((lVar8 = __size + uVar13 * -8, uVar13 * 8 - lVar8 != 0 && lVar8 <= (long)(uVar13 * 8) &&\n        (0 < (long)__size)))) {\n      plVar5 = plVar4 + uVar7;\n      plVar16 = plVar4;\n      do {\n        lVar8 = *plVar16;\n        plVar15 = plVar16 + 1;\n        *plVar16 = *plVar5;\n        *plVar5 = lVar8;\n        plVar5 = plVar5 + -1;\n        plVar16 = plVar15;\n      } while (plVar15 != plVar4 + uVar13);\n    }\n    else {\n      uVar14 = uVar10 >> 2;\n      plVar5 = plVar4 + (uVar10 - 2);\n      plVar16 = plVar4;\n      do {\n        lVar8 = *plVar5;\n        lVar11 = *plVar16;\n        lVar2 = plVar16[1];\n        plVar15 = plVar16 + 2;\n        *plVar16 = plVar5[1];\n        plVar16[1] = lVar8;\n        *plVar5 = lVar2;\n        plVar5[1] = lVar11;\n        plVar5 = plVar5 + -2;\n        plVar16 = plVar15;\n      } while (plVar4 + uVar14 * 2 != plVar15);\n      if (uVar13 != uVar14 * 2) {\n        lVar8 = plVar4[uVar14 * 2];\n        plVar4[uVar14 * 2] = plVar4[uVar7 + uVar14 * -2];\n        plVar4[uVar7 + uVar14 * -2] = lVar8;\n      }\n    }\n    local_98[0] = \"\";\n    local_98[1] = \"One\";\n    local_98[2] = \"Two\";\n    local_98[3] = \"Three\";\n    local_78 = &DAT_0010200e;\n    puStack_70 = &DAT_00102013;\n    local_68 = &DAT_00102018;\n    pcStack_60 = \"Seven\";\n    local_58 = \"Eight\";\n    puStack_50 = &DAT_00102028;\n    pvVar6 = malloc(__size);\n    lVar8 = 0;\n    do {\n      pcVar1 = local_98[((long *)((long)plVar4 + lVar8))[1]];\n      *(undefined8 *)((long)pvVar6 + lVar8) = local_98[*(long *)((long)plVar4 + lVar8)];\n      ((undefined8 *)((long)pvVar6 + lVar8))[1] = pcVar1;\n      lVar8 = lVar8 + 0x10;\n    } while ((uVar10 >> 1) * 0x10 != lVar8);\n    if ((uVar10 & 1) != 0) {\n      uVar7 = uVar10 & 0xfffffffffffffffe;\n      goto LAB_001013d7;\n    }\n  }\n  free(plVar4);\nLAB_001013ec:\n  if (local_40 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  auVar17._8_8_ = uVar10;\n  auVar17._0_8_ = pvVar6;\n  return auVar17;\n}\n# What is the source code?\n",
+  "input_tokens": 2327,
+  "output_tokens": 641,
+  "latency_s": 12.39,
+  "wall_seconds": 12.394418269046582,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_105_by_length",
+  "job_id": "f53ca3dd4078a1f8212d6cc213ed0a5a34d08e0af459eb987e3cdd3c1e7a3b7d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074256,
+ "source_sha256": "da3639ea34bad3ef7db2461b29bfcc98996031fb6c664746ee9b666937d64e11",
+ "output_sha256": "0505db3c00d87b68213956700f91f1b56fa992b3837efb76ec2f5e19db0fa08b"
+}

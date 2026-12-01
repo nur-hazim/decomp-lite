@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "cipher",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 60.92,
+ "input_tokens": 10838,
+ "output_tokens": 2494,
+ "worker_job_id": "648853780ac40e7097a51163a83614f10e3082a59923bbcbfb1afc552a2ac811",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001819",
+ "input_binary_sha256": "afad0c2afd87c3b80afb2b8b08aff62a915df331ab24546fbb0220c2f6f7f212",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int encrypt_string(char *str, unsigned int key, int seed)\n{\n  int len;\n  int i;\n  int shift;\n  int temp_val;\n  char temp_char;\n  bool is_negative_odd;\n  \n  for (len = 0; str[len] != '\\0'; len = len + 1) { //fixed I1\n  }\n  len = len + 1;\n  if (0x401 < len) {\n    len = 0x401;\n    str[0x401] = 0; //fixed I1\n  }\n  \n  shift = (int)key % 0x1a + 0x1a;\n  is_negative_odd = ((int)key < 0) && ((key & 1) != 0); //fixed I4\n\n  for (i = 0; i < len; i = i + 1) {\n    if ((str[i] < 'A') || ('Z' < str[i])) { //fixed I1\n      if ((str[i] < 'a') || ('z' < str[i])) { //fixed I1\n        if (('/' < str[i]) && (str[i] < ':')) { //fixed I1\n          temp_val = (int)str[i] + seed % 10 - 0x26; //fixed I1\n          str[i] = (char)(temp_val % 10) + '0'; //fixed I1\n        }\n      }\n      else {\n        temp_val = (shift + str[i] - 0x61) % 0x1a; //fixed I1\n        if (is_negative_odd) {\n          temp_char = ((temp_val - 0x41U & 1) == 0) ? 'A' : 'a'; //fixed I3, I4\n        }\n        else {\n          temp_char = ((temp_val - 0x41U & 1) == 0) ? 'a' : 'A'; //fixed I3, I4\n        }\n        str[i] = (char)temp_val + temp_char; //fixed I1\n      }\n    }\n    else {\n      temp_val = (shift + str[i] - 0x41) % 0x1a; //fixed I1\n      if (is_negative_odd) {\n        temp_char = ((temp_val - 0x41U & 1) == 0) ? 'a' : 'A'; //fixed I3, I4\n      }\n      else {\n        temp_char = ((temp_val - 0x41U & 1) == 0) ? 'A' : 'a'; //fixed I3, I4\n      }\n      str[i] = (char)temp_val + temp_char; //fixed I1\n    }\n  }\n\n  int remainder = len % 4;\n  for (i = 0; i < len - remainder; i = i + 4) {\n    temp_char = str[i]; //fixed I1\n    str[i] = str[i + 2]; //fixed I1\n    str[i + 2] = temp_char; //fixed I1\n    temp_char = str[i + 1]; //fixed I1\n    str[i + 1] = str[i + 3]; //fixed I1\n    str[i + 3] = temp_char; //fixed I1\n  }\n\n  if (remainder != 0) {\n    if (remainder == 3) {\n      temp_char = str[i]; //fixed I1\n      str[i] = str[i + 2]; //fixed I1\n      str[i + 2] = temp_char; //fixed I1\n    }\n    else if (remainder == 2) {\n      temp_char = str[i]; //fixed I1\n      str[i] = str[i + 1]; //fixed I1\n      str[i + 1] = temp_char; //fixed I1\n    }\n  }\n  return len;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_001010f9(long param_1,uint param_2,int param_3)\\n\\n{\\n  undefined1 uVar1; //I4\\n  bool bVar2; //I4\\n  char cVar3; //I4\\n  int iVar4;\\n  int iVar5;\\n  int local_28;\\n  int local_20;\\n  \\n  for (local_28 = 0; *(char *)(param_1 + local_28) != '\\\\0'; local_28 = local_28 + 1) { //I1\\n  }\\n  local_28 = local_28 + 1;\\n  if (0x401 < local_28) {\\n    local_28 = 0x401;\\n    *(undefined1 *)(param_1 + 0x401) = 0; //I1\\n  }\\n  iVar5 = (int)param_2 % 0x1a + 0x1a;\\n  if (((int)param_2 < 0) && ((param_2 & 1) != 0)) {\\n    bVar2 = true;\\n  }\\n  else {\\n    bVar2 = false;\\n  }\\n  for (local_20 = 0; local_20 < local_28; local_20 = local_20 + 1) {\\n    if ((*(char *)(param_1 + local_20) < 'A') || ('Z' < *(char *)(param_1 + local_20))) { //I1\\n      if ((*(char *)(param_1 + local_20) < 'a') || ('z' < *(char *)(param_1 + local_20))) { //I1\\n        if (('/' < *(char *)(param_1 + local_20)) && (*(char *)(param_1 + local_20) < ':')) { //I1\\n          iVar4 = (int)*(char *)(param_1 + local_20) + param_3 % 10 + -0x26; //I1\\n          *(char *)(param_1 + local_20) = (char)iVar4 + (char)(iVar4 / 10) * -10 + '0'; //I1\\n        }\\n      }\\n      else {\\n        iVar4 = (iVar5 + *(char *)(param_1 + local_20) + -0x61) % 0x1a; //I1\\n        if (bVar2) {\\n          if ((iVar4 - 0x41U & 1) == 0) {\\n            cVar3 = 'A';\\n          }\\n          else {\\n            cVar3 = 'a';\\n          }\\n        }\\n        else if ((iVar4 - 0x41U & 1) == 0) {\\n            cVar3 = 'a';\\n        }\\n        else {\\n            cVar3 = 'A';\\n        }\\n        *(char *)(param_1 + local_20) = (char)iVar4 + cVar3; //I1\\n      }\\n    }\\n    else {\\n      iVar4 = (iVar5 + *(char *)(param_1 + local_20) + -0x41) % 0x1a; //I1\\n      if (bVar2) {\\n        if ((iVar4 - 0x41U & 1) == 0) {\\n          cVar3 = 'a';\\n        }\\n        else {\\n          cVar3 = 'A';\\n        }\\n      }\\n      else if ((iVar4 - 0x41U & 1) == 0) {\\n        cVar3 = 'A';\\n      }\\n      else {\\n        cVar3 = 'a';\\n      }\\n      *(char *)(param_1 + local_20) = (char)iVar4 + cVar3; //I1\\n    }\\n  }\\n  iVar5 = local_28 % 4;\\n  for (local_20 = 0; local_20 < local_28 - iVar5; local_20 = local_20 + 4) {\\n    uVar1 = *(undefined1 *)(param_1 + local_20); //I1\\n    *(undefined1 *)(param_1 + local_20) = *(undefined1 *)(param_1 + (long)local_20 + 2); //I1\\n    *(undefined1 *)((long)local_20 + 2 + param_1) = uVar1; //I1\\n    uVar1 = *(undefined1 *)(param_1 + (long)local_20 + 1); //I1\\n    *(undefined1 *)(param_1 + (long)local_20 + 1) = *(undefined1 *)(param_1 + (long)local_20 + 3); //I1\\n    *(undefined1 *)((long)local_20 + 3 + param_1) = uVar1; //I1\\n  }\\n  if (iVar5 != 0) {\\n    if (iVar5 == 3) {\\n      uVar1 = *(undefined1 *)(param_1 + local_20); //I1\\n      *(undefined1 *)(param_1 + local_20) = *(undefined1 *)(param_1 + (long)local_20 + 2); //I1\\n      *(undefined1 *)((long)local_20 + 2 + param_1) = uVar1; //I1\\n    }\\n    else if (((iVar5 < 4) && (iVar5 != 1)) && (iVar5 == 2)) {\\n      uVar1 = *(undefined1 *)(param_1 + local_20); //I1\\n      *(undefined1 *)(param_1 + local_20) = *(undefined1 *)(param_1 + (long)local_20 + 1); //I1\\n      *(undefined1 *)((long)local_20 + 1 + param_1) = uVar1; //I1\\n    }\\n  }\\n  return local_28;\",\n  \"output\": \"Output:\\n\\nint encrypt_string(char *str, unsigned int key, int seed)\\n{\\n  int len;\\n  int i;\\n  int shift;\\n  int temp_val;\\n  char temp_char;\\n  bool is_negative_odd;\\n  \\n  for (len = 0; str[len] != '\\\\0'; len = len + 1) { //fixed I1\\n  }\\n  len = len + 1;\\n  if (0x401 < len) {\\n    len = 0x401;\\n    str[0x401] = 0; //fixed I1\\n  }\\n  \\n  shift = (int)key % 0x1a + 0x1a;\\n  is_negative_odd = ((int)key < 0) && ((key & 1) != 0); //fixed I4\\n\\n  for (i = 0; i < len; i = i + 1) {\\n    if ((str[i] < 'A') || ('Z' < str[i])) { //fixed I1\\n      if ((str[i] < 'a') || ('z' < str[i])) { //fixed I1\\n        if (('/' < str[i]) && (str[i] < ':')) { //fixed I1\\n          temp_val = (int)str[i] + seed % 10 - 0x26; //fixed I1\\n          str[i] = (char)(temp_val % 10) + '0'; //fixed I1\\n        }\\n      }\\n      else {\\n        temp_val = (shift + str[i] - 0x61) % 0x1a; //fixed I1\\n        if (is_negative_odd) {\\n          temp_char = ((temp_val - 0x41U & 1) == 0) ? 'A' : 'a'; //fixed I3, I4\\n        }\\n        else {\\n          temp_char = ((temp_val - 0x41U & 1) == 0) ? 'a' : 'A'; //fixed I3, I4\\n        }\\n        str[i] = (char)temp_val + temp_char; //fixed I1\\n      }\\n    }\\n    else {\\n      temp_val = (shift + str[i] - 0x41) % 0x1a; //fixed I1\\n      if (is_negative_odd) {\\n        temp_char = ((temp_val - 0x41U & 1) == 0) ? 'a' : 'A'; //fixed I3, I4\\n      }\\n      else {\\n        temp_char = ((temp_val - 0x41U & 1) == 0) ? 'A' : 'a'; //fixed I3, I4\\n      }\\n      str[i] = (char)temp_val + temp_char; //fixed I1\\n    }\\n  }\\n\\n  int remainder = len % 4;\\n  for (i = 0; i < len - remainder; i = i + 4) {\\n    temp_char = str[i]; //fixed I1\\n    str[i] = str[i + 2]; //fixed I1\\n    str[i + 2] = temp_char; //fixed I1\\n    temp_char = str[i + 1]; //fixed I1\\n    str[i + 1] = str[i + 3]; //fixed I1\\n    str[i + 3] = temp_char; //fixed I1\\n  }\\n\\n  if (remainder != 0) {\\n    if (remainder == 3) {\\n      temp_char = str[i]; //fixed I1\\n      str[i] = str[i + 2]; //fixed I1\\n      str[i + 2] = temp_char; //fixed I1\\n    }\\n    else if (remainder == 2) {\\n      temp_char = str[i]; //fixed I1\\n      str[i] = str[i + 1]; //fixed I1\\n      str[i + 1] = temp_char; //fixed I1\\n    }\\n  }\\n  return len;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 10838,\n    \"completion_tokens\": 2494,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_001010f9(long param_1,uint param_2,int param_3)\n\n{\n  undefined1 uVar1;\n  bool bVar2;\n  char cVar3;\n  int iVar4;\n  int iVar5;\n  int local_28;\n  int local_20;\n  \n  for (local_28 = 0; *(char *)(param_1 + local_28) != '\\0'; local_28 = local_28 + 1) {\n  }\n  local_28 = local_28 + 1;\n  if (0x401 < local_28) {\n    local_28 = 0x401;\n    *(undefined1 *)(param_1 + 0x401) = 0;\n  }\n  iVar5 = (int)param_2 % 0x1a + 0x1a;\n  if (((int)param_2 < 0) && ((param_2 & 1) != 0)) {\n    bVar2 = true;\n  }\n  else {\n    bVar2 = false;\n  }\n  for (local_20 = 0; local_20 < local_28; local_20 = local_20 + 1) {\n    if ((*(char *)(param_1 + local_20) < 'A') || ('Z' < *(char *)(param_1 + local_20))) {\n      if ((*(char *)(param_1 + local_20) < 'a') || ('z' < *(char *)(param_1 + local_20))) {\n        if (('/' < *(char *)(param_1 + local_20)) && (*(char *)(param_1 + local_20) < ':')) {\n          iVar4 = (int)*(char *)(param_1 + local_20) + param_3 % 10 + -0x26;\n          *(char *)(param_1 + local_20) = (char)iVar4 + (char)(iVar4 / 10) * -10 + '0';\n        }\n      }\n      else {\n        iVar4 = (iVar5 + *(char *)(param_1 + local_20) + -0x61) % 0x1a;\n        if (bVar2) {\n          if ((iVar4 - 0x41U & 1) == 0) {\n            cVar3 = 'A';\n          }\n          else {\n            cVar3 = 'a';\n          }\n        }\n        else if ((iVar4 - 0x41U & 1) == 0) {\n          cVar3 = 'a';\n        }\n        else {\n          cVar3 = 'A';\n        }\n        *(char *)(param_1 + local_20) = (char)iVar4 + cVar3;\n      }\n    }\n    else {\n      iVar4 = (iVar5 + *(char *)(param_1 + local_20) + -0x41) % 0x1a;\n      if (bVar2) {\n        if ((iVar4 - 0x41U & 1) == 0) {\n          cVar3 = 'a';\n        }\n        else {\n          cVar3 = 'A';\n        }\n      }\n      else if ((iVar4 - 0x41U & 1) == 0) {\n        cVar3 = 'A';\n      }\n      else {\n        cVar3 = 'a';\n      }\n      *(char *)(param_1 + local_20) = (char)iVar4 + cVar3;\n    }\n  }\n  iVar5 = local_28 % 4;\n  for (local_20 = 0; local_20 < local_28 - iVar5; local_20 = local_20 + 4) {\n    uVar1 = *(undefined1 *)(param_1 + local_20);\n    *(undefined1 *)(param_1 + local_20) = *(undefined1 *)(param_1 + (long)local_20 + 2);\n    *(undefined1 *)((long)local_20 + 2 + param_1) = uVar1;\n    uVar1 = *(undefined1 *)(param_1 + (long)local_20 + 1);\n    *(undefined1 *)(param_1 + (long)local_20 + 1) = *(undefined1 *)(param_1 + (long)local_20 + 3);\n    *(undefined1 *)((long)local_20 + 3 + param_1) = uVar1;\n  }\n  if (iVar5 != 0) {\n    if (iVar5 == 3) {\n      uVar1 = *(undefined1 *)(param_1 + local_20);\n      *(undefined1 *)(param_1 + local_20) = *(undefined1 *)(param_1 + (long)local_20 + 2);\n      *(undefined1 *)((long)local_20 + 2 + param_1) = uVar1;\n    }\n    else if (((iVar5 < 4) && (iVar5 != 1)) && (iVar5 == 2)) {\n      uVar1 = *(undefined1 *)(param_1 + local_20);\n      *(undefined1 *)(param_1 + local_20) = *(undefined1 *)(param_1 + (long)local_20 + 1);\n      *(undefined1 *)((long)local_20 + 1 + param_1) = uVar1;\n    }\n  }\n  return local_28;\n}\n\n",
+  "input_tokens": 10838,
+  "output_tokens": 2494,
+  "latency_s": 60.92,
+  "wall_seconds": 60.923495249822736,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 60.92,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "test_real:ex001819",
+  "job_id": "648853780ac40e7097a51163a83614f10e3082a59923bbcbfb1afc552a2ac811",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795567133,
+ "source_sha256": "24cb1e7eeb31dcebf7e9d899e4059e71a232e384d071683c75657515afb93528",
+ "output_sha256": "1090e51c2b677bcf73e3d1f8b464b402d39247f5848936f43611640e514c826c"
+}

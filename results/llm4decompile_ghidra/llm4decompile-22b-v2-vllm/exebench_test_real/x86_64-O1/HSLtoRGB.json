@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "HSLtoRGB",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 9.24,
+ "input_tokens": 1014,
+ "output_tokens": 446,
+ "worker_job_id": "5f1b1dac86e06dab8c0cc1228fb4063a3292f064231e1c4f83914e3f11c659bf",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002012",
+ "input_binary_sha256": "7e53cd925f0fd78024000c037e3f7c383e7f41f8ce32899f2f047a12219fcead",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nHSLtoRGB(float h, float s, float l, float *r, float *g, float *b)\n{\n float c, m;\n float hh[3];\n float rr, gg, bb;\n\n if (s == 0.0) {\n  if (r) *r = l;\n  if (g) *g = l;\n  if (b) *b = l;\n  return;\n }\n\n c = (l < 0.5) ? (2.0 * s * l) : (2.0 * s * (1.0 - l));\n m = 2.0 * l - c;\n\n hh[0] = h + (1.0 / 12.0);\n hh[1] = h;\n hh[2] = h - (1.0 / 12.0);\n\n for (int i = 0; i < 3; i++) {\n  if (hh[i] < 0.0) hh[i] += 1.0;\n  else if (hh[i] > 1.0) hh[i] -= 1.0;\n\n  if ((hh[i] * 6.0) < 1.0)\n   hh[i] = m + (c * 6.0 * hh[i]);\n  else if ((hh[i] * 2.0) < 1.0)\n   hh[i] = m + (c * 6.0 * (1.0 - hh[i]));\n  else\n   hh[i] = m;\n }\n\n rr = hh[0];\n gg = hh[1];\n bb = hh[2];\n\n if (r) *r = rr;\n if (g) *g = gg;\n if (b) *b = bb;\n}\n",
+  "raw_text": " void\nHSLtoRGB(float h, float s, float l, float *r, float *g, float *b)\n{\n float c, m;\n float hh[3];\n float rr, gg, bb;\n\n if (s == 0.0) {\n  if (r) *r = l;\n  if (g) *g = l;\n  if (b) *b = l;\n  return;\n }\n\n c = (l < 0.5) ? (2.0 * s * l) : (2.0 * s * (1.0 - l));\n m = 2.0 * l - c;\n\n hh[0] = h + (1.0 / 12.0);\n hh[1] = h;\n hh[2] = h - (1.0 / 12.0);\n\n for (int i = 0; i < 3; i++) {\n  if (hh[i] < 0.0) hh[i] += 1.0;\n  else if (hh[i] > 1.0) hh[i] -= 1.0;\n\n  if ((hh[i] * 6.0) < 1.0)\n   hh[i] = m + (c * 6.0 * hh[i]);\n  else if ((hh[i] * 2.0) < 1.0)\n   hh[i] = m + (c * 6.0 * (1.0 - hh[i]));\n  else\n   hh[i] = m;\n }\n\n rr = hh[0];\n gg = hh[1];\n bb = hh[2];\n\n if (r) *r = rr;\n if (g) *g = gg;\n if (b) *b = bb;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_00101119(float param_1,float param_2,float param_3,float *param_4,float *param_5,\n                 float *param_6)\n\n{\n  float fVar1;\n  float *pfVar2;\n  long in_FS_OFFSET;\n  float fVar3;\n  float fVar4;\n  double dVar5;\n  float local_1c [3];\n  long local_10 [2];\n  \n  local_10[0] = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_2 == 0.0) {\n    if (param_4 != (float *)0x0) {\n      *param_4 = param_3;\n    }\n    if (param_5 != (float *)0x0) {\n      *param_5 = param_3;\n    }\n    if (param_6 != (float *)0x0) {\n      *param_6 = param_3;\n    }\n  }\n  else {\n    if (DAT_00102000 <= param_3) {\n      fVar4 = (param_2 + param_3) - param_2 * param_3;\n    }\n    else {\n      fVar4 = (float)(((double)param_2 + DAT_00102008) * (double)param_3);\n    }\n    fVar1 = (param_3 + param_3) - fVar4;\n    local_1c[0] = (float)((double)param_1 + DAT_00102010);\n    local_1c[1] = param_1;\n    local_1c[2] = (float)((double)param_1 - DAT_00102010);\n    pfVar2 = local_1c;\n    do {\n      fVar3 = *pfVar2;\n      if (fVar3 < 0.0) {\n        *pfVar2 = fVar3 + DAT_00102004;\n      }\n      else if (DAT_00102004 < fVar3) {\n        *pfVar2 = fVar3 - DAT_00102004;\n      }\n      dVar5 = (double)*pfVar2;\n      if (dVar5 * DAT_00102018 < DAT_00102008) {\n        fVar3 = (float)((double)(fVar4 - fVar1) * DAT_00102018 * dVar5 + (double)fVar1);\n      }\n      else {\n        fVar3 = fVar4;\n        if ((DAT_00102008 <= dVar5 + dVar5) && (fVar3 = fVar1, dVar5 * _DAT_00102020 < DAT_00102028)\n           ) {\n          fVar3 = (float)((double)(fVar4 - fVar1) * (DAT_00102030 - dVar5) * DAT_00102018 +\n                         (double)fVar1);\n        }\n      }\n      *pfVar2 = fVar3;\n      pfVar2 = pfVar2 + 1;\n    } while (pfVar2 != (float *)local_10);\n    if (param_4 != (float *)0x0) {\n      *param_4 = local_1c[0];\n    }\n    if (param_5 != (float *)0x0) {\n      *param_5 = local_1c[1];\n    }\n    if (param_6 != (float *)0x0) {\n      *param_6 = local_1c[2];\n    }\n  }\n  if (local_10[0] == *(long *)(in_FS_OFFSET + 0x28)) {\n    return;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n# What is the source code?\n",
+  "input_tokens": 1014,
+  "output_tokens": 446,
+  "latency_s": 9.24,
+  "wall_seconds": 9.241325476206839,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex002012",
+  "job_id": "5f1b1dac86e06dab8c0cc1228fb4063a3292f064231e1c4f83914e3f11c659bf",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795554888,
+ "source_sha256": "34ed32e5edb2f99e1c97ea9f6216d55bd25af292fd7be334722cd0bc64d939e8",
+ "output_sha256": "416dd886c2518a234c86000b43ec8cc536d1fa5cc15dc8ed76b4867f79df9168"
+}

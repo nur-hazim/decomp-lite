@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "librock_fillTemplateTokenize",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.34,
+ "input_tokens": 561,
+ "output_tokens": 447,
+ "worker_job_id": "f45476f61cbc72c231317baa77883b5d8bf1960bad52570eb5a897ae2666eefc",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001938",
+ "input_binary_sha256": "d42cb5283091e19a59e59444924f21efd4609ab27295d06d356045919beaf1e0",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *\nparse_mailbox_spec(char *mbox_spec, int mbox_spec_len, int *mbox_len)\n{\n    char *mbox_end;\n    int len;\n\n    mbox_end = memchr(mbox_spec + mbox_spec_len, '@', *mbox_len);\n    if (mbox_end == NULL)\n return \"0-body\";\n\n    if (mbox_end > mbox_spec + mbox_spec_len) {\n *mbox_len = mbox_end - (mbox_spec + mbox_spec_len);\n return \"0-body\";\n    }\n\n\n\n\n\n    if (*mbox_len > 1 && mbox_spec[mbox_spec_len + 1] == '/' &&\n mbox_spec[mbox_spec_len + 2] == '/') {\n mbox_end = memchr(mbox_spec + mbox_spec_len, '\\n', *mbox_len);\n if (mbox_end != NULL) {\n     if (mbox_spec + mbox_spec_len == mbox_spec ||\n  *(mbox_spec + mbox_spec_len - 1) == '\\n')\n  *mbox_len = mbox_end - (mbox_spec + mbox_spec_len) + 1;\n     else\n  *mbox_len = mbox_end - (mbox_spec + mbox_spec_len);\n     return \"1-comment\";\n }\n    }\n\n\n\n\n\n    mbox_end = memchr(mbox_spec + mbox_spec_len + 1, '@', *mbox_len - 1);\n    if (mbox_end == NULL)\n return \"2-Error-non-closing\";\n\n    *mbox_len = mbox_end - (mbox_spec + mbox_spec_len) + 1;\n    return \"3-parameter\";\n}\n",
+  "raw_text": " char *\nparse_mailbox_spec(char *mbox_spec, int mbox_spec_len, int *mbox_len)\n{\n    char *mbox_end;\n    int len;\n\n    mbox_end = memchr(mbox_spec + mbox_spec_len, '@', *mbox_len);\n    if (mbox_end == NULL)\n return \"0-body\";\n\n    if (mbox_end > mbox_spec + mbox_spec_len) {\n *mbox_len = mbox_end - (mbox_spec + mbox_spec_len);\n return \"0-body\";\n    }\n\n\n\n\n\n    if (*mbox_len > 1 && mbox_spec[mbox_spec_len + 1] == '/' &&\n mbox_spec[mbox_spec_len + 2] == '/') {\n mbox_end = memchr(mbox_spec + mbox_spec_len, '\\n', *mbox_len);\n if (mbox_end != NULL) {\n     if (mbox_spec + mbox_spec_len == mbox_spec ||\n  *(mbox_spec + mbox_spec_len - 1) == '\\n')\n  *mbox_len = mbox_end - (mbox_spec + mbox_spec_len) + 1;\n     else\n  *mbox_len = mbox_end - (mbox_spec + mbox_spec_len);\n     return \"1-comment\";\n }\n    }\n\n\n\n\n\n    mbox_end = memchr(mbox_spec + mbox_spec_len + 1, '@', *mbox_len - 1);\n    if (mbox_end == NULL)\n return \"2-Error-non-closing\";\n\n    *mbox_len = mbox_end - (mbox_spec + mbox_spec_len) + 1;\n    return \"3-parameter\";\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nchar * FUN_0010114e(void *param_1,int param_2,int *param_3)\n\n{\n  int iVar1;\n  int iVar2;\n  void *pvVar3;\n  void *pvVar4;\n  char *pcVar5;\n  \n  pvVar4 = (void *)((long)param_1 + (long)param_2);\n  iVar1 = *param_3;\n  pvVar3 = memchr(pvVar4,0x40,(long)iVar1);\n  pcVar5 = \"0-body\";\n  if (pvVar3 != (void *)0x0) {\n    iVar2 = (int)pvVar4;\n    if (pvVar4 < pvVar3) {\n      *param_3 = (int)pvVar3 - iVar2;\n    }\n    else if (((iVar1 < 2) || (*(char *)((long)pvVar4 + 1) != '/')) ||\n            (*(char *)((long)pvVar4 + 2) != '/')) {\n      pvVar4 = memchr((void *)((long)pvVar4 + 1),0x40,(long)(iVar1 + -1));\n      pcVar5 = \"2-Error-non-closing\";\n      if (pvVar4 != (void *)0x0) {\n        *param_3 = ((int)pvVar4 + 1) - iVar2;\n        pcVar5 = \"3-parameter\";\n      }\n    }\n    else {\n      pvVar3 = memchr(pvVar4,10,(long)iVar1);\n      pcVar5 = \"1-comment\";\n      if (pvVar3 != (void *)0x0) {\n        if ((param_1 == pvVar4) || (*(char *)((long)pvVar4 + -1) == '\\n')) {\n          *param_3 = ((int)pvVar3 - iVar2) + 1;\n          pcVar5 = \"1-comment\";\n        }\n        else {\n          *param_3 = (int)pvVar3 - iVar2;\n          pcVar5 = \"1-comment\";\n        }\n      }\n    }\n  }\n  return pcVar5;\n}\n# What is the source code?\n",
+  "input_tokens": 561,
+  "output_tokens": 447,
+  "latency_s": 8.34,
+  "wall_seconds": 8.345025158952922,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001938",
+  "job_id": "f45476f61cbc72c231317baa77883b5d8bf1960bad52570eb5a897ae2666eefc",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556138,
+ "source_sha256": "61c6c65b591f0eb3fb090f85521430734ae47375936a4ca0ceb5b7d35ed0f9d4",
+ "output_sha256": "624d80cbe8c1d4ede82dd138ec9d59a67502739e2d225d8c86420a78852231ba"
+}

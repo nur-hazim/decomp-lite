@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sgml__utf8_get_char",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 48.36,
+ "input_tokens": 3511,
+ "output_tokens": 2084,
+ "worker_job_id": "30abd13a4d98519feaac7a00bfc5ee1a13f1a986a35ca860e19dc18c8f387a51",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000439",
+ "input_binary_sha256": "8f99b29b0dff3afc2abe7543f1aea2f22b5f082b8164515335b8f21944fe2b8f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *decode_utf8(char *str, uint *codepoint)\n\n{\n  if ((((int)*str & 0xe0U) == 0xc0) && (((int)str[1] & 0xc0U) == 0x80)) {\n    *codepoint = ((int)*str & 0x1fU) << 6 | (int)str[1] & 0x3fU;\n    str = str + 2;\n  }\n  else if ((((int)*str & 0xf0U) == 0xe0) &&\n          ((((int)str[1] & 0xc0U) == 0x80 && (((int)str[2] & 0xc0U) == 0x80)))) {\n    *codepoint = ((int)*str & 0xfU) << 0xc | ((int)str[1] & 0x3fU) << 6 |\n               (int)str[2] & 0x3fU;\n    str = str + 3;\n  }\n  else if ((((int)*str & 0xf8U) == 0xf0) &&\n          (((((int)str[1] & 0xc0U) == 0x80 && (((int)str[2] & 0xc0U) == 0x80)) &&\n           (((int)str[3] & 0xc0U) == 0x80)))) {\n    *codepoint = ((int)*str & 7U) << 0x12 | ((int)str[1] & 0x3fU) << 0xc |\n               ((int)str[2] & 0x3fU) << 6 | (int)str[3] & 0x3fU;\n    str = str + 4;\n  }\n  else if (((((int)*str & 0xfcU) == 0xf8) && (((int)str[1] & 0xc0U) == 0x80)) &&\n          ((((int)str[2] & 0xc0U) == 0x80 &&\n           ((((int)str[3] & 0xc0U) == 0x80 && (((int)str[4] & 0xc0U) == 0x80)))))) {\n    *codepoint = ((int)*str & 3U) << 0x18 | ((int)str[1] & 0x3fU) << 0x12 |\n               ((int)str[2] & 0x3fU) << 0xc | ((int)str[3] & 0x3fU) << 6 |\n               (int)str[4] & 0x3fU;\n    str = str + 5;\n  }\n  else if ((((int)*str & 0xfeU) == 0xfc) &&\n          ((((((int)str[1] & 0xc0U) == 0x80 && (((int)str[2] & 0xc0U) == 0x80)) &&\n            (((int)str[3] & 0xc0U) == 0x80)) &&\n           ((((int)str[4] & 0xc0U) == 0x80 && (((int)str[5] & 0xc0U) == 0x80)))))) {\n    *codepoint = ((int)*str & 1U) << 0x1e | ((int)str[1] & 0x3fU) << 0x18 |\n               ((int)str[2] & 0x3fU) << 0x12 | ((int)str[3] & 0x3fU) << 0xc |\n               ((int)str[4] & 0x3fU) << 6 | (int)str[5] & 0x3fU;\n    str = str + 6; //fixed\n  }\n  else {\n    *codepoint = (int)*str;\n    str = str + 1;\n  }\n  return str;\n}\n",
+  "raw_text": "{\n  \"detected\": \"char * FUN_001010f9(char *param_1,uint *param_2)\\n\\n{\\n  if ((((int)*param_1 & 0xe0U) == 0xc0) && (((int)param_1[1] & 0xc0U) == 0x80)) {\\n    *param_2 = ((int)*param_1 & 0x1fU) << 6 | (int)param_1[1] & 0x3fU;\\n    param_1 = param_1 + 2;\\n  }\\n  else if ((((int)*param_1 & 0xf0U) == 0xe0) &&\\n          ((((int)param_1[1] & 0xc0U) == 0x80 && (((int)param_1[2] & 0xc0U) == 0x80)))) {\\n    *param_2 = ((int)param_1[1] & 0x3fU) << 6 | ((int)*param_1 & 0xfU) << 0xc |\\n               (int)param_1[2] & 0x3fU;\\n    param_1 = param_1 + 3;\\n  }\\n  else if ((((int)*param_1 & 0xf8U) == 0xf0) &&\\n          (((((int)param_1[1] & 0xc0U) == 0x80 && (((int)param_1[2] & 0xc0U) == 0x80)) &&\\n           (((int)param_1[3] & 0xc0U) == 0x80)))) {\\n    *param_2 = ((int)*param_1 & 7U) << 0x12 | ((int)param_1[1] & 0x3fU) << 0xc |\\n               ((int)param_1[2] & 0x3fU) << 6 | (int)param_1[3] & 0x3fU;\\n    param_1 = param_1 + 4;\\n  }\\n  else if (((((int)*param_1 & 0xfcU) == 0xf8) && (((int)param_1[1] & 0xc0U) == 0x80)) &&\\n          ((((int)param_1[2] & 0xc0U) == 0x80 &&\\n           ((((int)param_1[3] & 0xc0U) == 0x80 && (((int)param_1[4] & 0xc0U) == 0x80)))))) {\\n    *param_2 = ((int)*param_1 & 3U) << 0x18 | ((int)param_1[1] & 0x3fU) << 0x12 |\\n               ((int)param_1[2] & 0x3fU) << 0xc | ((int)param_1[3] & 0x3fU) << 6 |\\n               (int)param_1[4] & 0x3fU;\\n    param_1 = param_1 + 5;\\n  }\\n  else if ((((int)*param_1 & 0xfeU) == 0xfc) &&\\n          ((((((int)param_1[1] & 0xc0U) == 0x80 && (((int)param_1[2] & 0xc0U) == 0x80)) &&\\n            (((int)param_1[3] & 0xc0U) == 0x80)) &&\\n           ((((int)param_1[4] & 0xc0U) == 0x80 && (((int)param_1[5] & 0xc0U) == 0x80)))))) {\\n    *param_2 = ((int)*param_1 & 1U) << 0x1e | ((int)param_1[1] & 0x3fU) << 0x18 |\\n               ((int)param_1[2] & 0x3fU) << 0x12 | ((int)param_1[3] & 0x3fU) << 0xc |\\n               ((int)param_1[4] & 0x3fU) << 6 | (int)param_1[5] & 0x3fU;\\n    param_1 = param_1 + 4; //I3\\n  }\\n  else {\\n    *param_2 = (int)*param_1;\\n    param_1 = param_1 + 1;\\n  }\\n  return param_1;\\n}\",\n  \"output\": \"Output:\\nchar *decode_utf8(char *str, uint *codepoint)\\n\\n{\\n  if ((((int)*str & 0xe0U) == 0xc0) && (((int)str[1] & 0xc0U) == 0x80)) {\\n    *codepoint = ((int)*str & 0x1fU) << 6 | (int)str[1] & 0x3fU;\\n    str = str + 2;\\n  }\\n  else if ((((int)*str & 0xf0U) == 0xe0) &&\\n          ((((int)str[1] & 0xc0U) == 0x80 && (((int)str[2] & 0xc0U) == 0x80)))) {\\n    *codepoint = ((int)*str & 0xfU) << 0xc | ((int)str[1] & 0x3fU) << 6 |\\n               (int)str[2] & 0x3fU;\\n    str = str + 3;\\n  }\\n  else if ((((int)*str & 0xf8U) == 0xf0) &&\\n          (((((int)str[1] & 0xc0U) == 0x80 && (((int)str[2] & 0xc0U) == 0x80)) &&\\n           (((int)str[3] & 0xc0U) == 0x80)))) {\\n    *codepoint = ((int)*str & 7U) << 0x12 | ((int)str[1] & 0x3fU) << 0xc |\\n               ((int)str[2] & 0x3fU) << 6 | (int)str[3] & 0x3fU;\\n    str = str + 4;\\n  }\\n  else if (((((int)*str & 0xfcU) == 0xf8) && (((int)str[1] & 0xc0U) == 0x80)) &&\\n          ((((int)str[2] & 0xc0U) == 0x80 &&\\n           ((((int)str[3] & 0xc0U) == 0x80 && (((int)str[4] & 0xc0U) == 0x80)))))) {\\n    *codepoint = ((int)*str & 3U) << 0x18 | ((int)str[1] & 0x3fU) << 0x12 |\\n               ((int)str[2] & 0x3fU) << 0xc | ((int)str[3] & 0x3fU) << 6 |\\n               (int)str[4] & 0x3fU;\\n    str = str + 5;\\n  }\\n  else if ((((int)*str & 0xfeU) == 0xfc) &&\\n          ((((((int)str[1] & 0xc0U) == 0x80 && (((int)str[2] & 0xc0U) == 0x80)) &&\\n            (((int)str[3] & 0xc0U) == 0x80)) &&\\n           ((((int)str[4] & 0xc0U) == 0x80 && (((int)str[5] & 0xc0U) == 0x80)))))) {\\n    *codepoint = ((int)*str & 1U) << 0x1e | ((int)str[1] & 0x3fU) << 0x18 |\\n               ((int)str[2] & 0x3fU) << 0x12 | ((int)str[3] & 0x3fU) << 0xc |\\n               ((int)str[4] & 0x3fU) << 6 | (int)str[5] & 0x3fU;\\n    str = str + 6; //fixed\\n  }\\n  else {\\n    *codepoint = (int)*str;\\n    str = str + 1;\\n  }\\n  return str;\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 3511,\n    \"completion_tokens\": 2084,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nchar * FUN_001010f9(char *param_1,uint *param_2)\n\n{\n  if ((((int)*param_1 & 0xe0U) == 0xc0) && (((int)param_1[1] & 0xc0U) == 0x80)) {\n    *param_2 = ((int)*param_1 & 0x1fU) << 6 | (int)param_1[1] & 0x3fU;\n    param_1 = param_1 + 2;\n  }\n  else if ((((int)*param_1 & 0xf0U) == 0xe0) &&\n          ((((int)param_1[1] & 0xc0U) == 0x80 && (((int)param_1[2] & 0xc0U) == 0x80)))) {\n    *param_2 = ((int)param_1[1] & 0x3fU) << 6 | ((int)*param_1 & 0xfU) << 0xc |\n               (int)param_1[2] & 0x3fU;\n    param_1 = param_1 + 3;\n  }\n  else if ((((int)*param_1 & 0xf8U) == 0xf0) &&\n          (((((int)param_1[1] & 0xc0U) == 0x80 && (((int)param_1[2] & 0xc0U) == 0x80)) &&\n           (((int)param_1[3] & 0xc0U) == 0x80)))) {\n    *param_2 = ((int)*param_1 & 7U) << 0x12 | ((int)param_1[1] & 0x3fU) << 0xc |\n               ((int)param_1[2] & 0x3fU) << 6 | (int)param_1[3] & 0x3fU;\n    param_1 = param_1 + 4;\n  }\n  else if (((((int)*param_1 & 0xfcU) == 0xf8) && (((int)param_1[1] & 0xc0U) == 0x80)) &&\n          ((((int)param_1[2] & 0xc0U) == 0x80 &&\n           ((((int)param_1[3] & 0xc0U) == 0x80 && (((int)param_1[4] & 0xc0U) == 0x80)))))) {\n    *param_2 = ((int)*param_1 & 3U) << 0x18 | ((int)param_1[1] & 0x3fU) << 0x12 |\n               ((int)param_1[2] & 0x3fU) << 0xc | ((int)param_1[3] & 0x3fU) << 6 |\n               (int)param_1[4] & 0x3fU;\n    param_1 = param_1 + 5;\n  }\n  else if ((((int)*param_1 & 0xfeU) == 0xfc) &&\n          ((((((int)param_1[1] & 0xc0U) == 0x80 && (((int)param_1[2] & 0xc0U) == 0x80)) &&\n            (((int)param_1[3] & 0xc0U) == 0x80)) &&\n           ((((int)param_1[4] & 0xc0U) == 0x80 && (((int)param_1[5] & 0xc0U) == 0x80)))))) {\n    *param_2 = ((int)*param_1 & 1U) << 0x1e | ((int)param_1[1] & 0x3fU) << 0x18 |\n               ((int)param_1[2] & 0x3fU) << 0x12 | ((int)param_1[3] & 0x3fU) << 0xc |\n               ((int)param_1[4] & 0x3fU) << 6 | (int)param_1[5] & 0x3fU;\n    param_1 = param_1 + 4;\n  }\n  else {\n    *param_2 = (int)*param_1;\n    param_1 = param_1 + 1;\n  }\n  return param_1;\n}\n\n",
+  "input_tokens": 3511,
+  "output_tokens": 2084,
+  "latency_s": 48.36,
+  "wall_seconds": 48.36057018700012,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 48.36,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000439",
+  "job_id": "30abd13a4d98519feaac7a00bfc5ee1a13f1a986a35ca860e19dc18c8f387a51",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795628983,
+ "source_sha256": "fb917a0ace643cfabcdf341abec0d48b21ca6c004a269d3daf79390d96efcbe2",
+ "output_sha256": "12278d8802f5efb40e20a1a1995ca77a5d48cfa56064d063a46981065c889070"
+}

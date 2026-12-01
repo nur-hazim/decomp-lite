@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "SubtBigNbr",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 7.52,
+ "input_tokens": 802,
+ "output_tokens": 335,
+ "worker_job_id": "cf633582ae0c7285f571aedbd8811a18b75e6bc5af47dde864c8211cbc03c2b5",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000550",
+ "input_binary_sha256": "b18600917f52ffc624ae3b5ddb083e12580d1e43246a1ec5edb4edccfeacc95d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_abs_diff(int *array_a, int *array_b, uint *result_array)\n{\n  // Calculate the difference between the first elements of the input arrays\n  int difference = *array_a - *array_b;\n\n  // Store the absolute value/positive mask of the difference in the first output element\n  *result_array = difference & 0x7fffffff;\n\n  // Handle the borrow/carry from the first subtraction and apply it to the second elements\n  result_array[1] = ((difference >> 0x1f) + array_a[1] - array_b[1]) & 0x7fffffff;\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_0010112c(int *param_1,int *param_2,uint *param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  \\n  iVar1 = *param_1;\\n  iVar2 = *param_2;\\n  *param_3 = iVar1 - iVar2 & 0x7fffffff;\\n  param_3[1] = ((iVar1 - iVar2 >> 0x1f) + param_1[1]) - param_2[1] & 0x7fffffff;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_0010112c(int *param_1,int *param_2,uint *param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  \\n  iVar1 = *param_1;\\n  iVar2 = *param_2;\\n  *param_3 = iVar1 - iVar2 & 0x7fffffff;\\n  param_3[1] = ((iVar1 - iVar2 >> 0x1f) + param_1[1]) - param_2[1] & 0x7fffffff;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_0010112c(int *param_1, int *param_2, uint *param_3)\\n{\\n  int diff = *param_1 - *param_2;\\n  *param_3 = diff & 0x7fffffff;\\n  param_3[1] = ((diff >> 0x1f) + param_1[1] - param_2[1]) & 0x7fffffff;\\n}\",\n      \"advisor_response\": \"void FUN_0010112c(int *param_1, int *param_2, uint *param_3)\\n{\\n  int diff = *param_1 - *param_2;\\n  *param_3 = diff & 0x7fffffff;\\n  param_3[1] = ((diff >> 0x1f) + param_1[1] - param_2[1]) & 0x7fffffff;\\n}\",\n      \"operator\": \"void FUN_0010112c(int *param_1, int *param_2, uint *param_3)\\n{\\n  int diff = *param_1 - *param_2;\\n  *param_3 = diff & 0x7fffffff;\\n  param_3[1] = ((diff >> 0x1f) + param_1[1] - param_2[1]) & 0x7fffffff;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_0010112c(int *param_1, int *param_2, uint *param_3)\\n{\\n  int diff = *param_1 - *param_2;\\n  *param_3 = diff & 0x7fffffff;\\n  param_3[1] = ((diff >> 0x1f) + param_1[1] - param_2[1]) & 0x7fffffff;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_0010112c(int *param_1, int *param_2, uint *param_3)\\n{\\n  int diff = *param_1 - *param_2;\\n  *param_3 = diff & 0x7fffffff;\\n  param_3[1] = ((diff >> 0x1f) + param_1[1] - param_2[1]) & 0x7fffffff;\\n}\",\n      \"advisor\": \"\\nvoid FUN_0010112c(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the difference between the first elements of the input arrays\\n  int diff = *param_1 - *param_2;\\n\\n  // Store the absolute value/positive mask of the difference in the first output element\\n  *param_3 = diff & 0x7fffffff;\\n\\n  // Handle the borrow/carry from the first subtraction and apply it to the second elements\\n  param_3[1] = ((diff >> 0x1f) + param_1[1] - param_2[1]) & 0x7fffffff;\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_0010112c(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the difference between the first elements of the input arrays\\n  int diff = *param_1 - *param_2;\\n\\n  // Store the absolute value/positive mask of the difference in the first output element\\n  *param_3 = diff & 0x7fffffff;\\n\\n  // Handle the borrow/carry from the first subtraction and apply it to the second elements\\n  param_3[1] = ((diff >> 0x1f) + param_1[1] - param_2[1]) & 0x7fffffff;\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_0010112c(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the difference between the first elements of the input arrays\\n  int diff = *param_1 - *param_2;\\n\\n  // Store the absolute value/positive mask of the difference in the first output element\\n  *param_3 = diff & 0x7fffffff;\\n\\n  // Handle the borrow/carry from the first subtraction and apply it to the second elements\\n  param_3[1] = ((diff >> 0x1f) + param_1[1] - param_2[1]) & 0x7fffffff;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_0010112c(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the difference between the first elements of the input arrays\\n  int diff = *param_1 - *param_2;\\n\\n  // Store the absolute value/positive mask of the difference in the first output element\\n  *param_3 = diff & 0x7fffffff;\\n\\n  // Handle the borrow/carry from the first subtraction and apply it to the second elements\\n  param_3[1] = ((diff >> 0x1f) + param_1[1] - param_2[1]) & 0x7fffffff;\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_0010112c(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the difference between the first elements of the input arrays\\n  int diff = *param_1 - *param_2;\\n\\n  // Store the absolute value/positive mask of the difference in the first output element\\n  *param_3 = diff & 0x7fffffff;\\n\\n  // Handle the borrow/carry from the first subtraction and apply it to the second elements\\n  param_3[1] = ((diff >> 0x1f) + param_1[1] - param_2[1]) & 0x7fffffff;\\n}\\n\",\n      \"advisor\": \"\\nvoid calculate_abs_diff(int *array_a, int *array_b, uint *result_array)\\n{\\n  // Calculate the difference between the first elements of the input arrays\\n  int difference = *array_a - *array_b;\\n\\n  // Store the absolute value/positive mask of the difference in the first output element\\n  *result_array = difference & 0x7fffffff;\\n\\n  // Handle the borrow/carry from the first subtraction and apply it to the second elements\\n  result_array[1] = ((difference >> 0x1f) + array_a[1] - array_b[1]) & 0x7fffffff;\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_0010112c\\\": \\\"calculate_abs_diff\\\", \\\"param_1\\\": \\\"array_a\\\", \\\"param_2\\\": \\\"array_b\\\", \\\"param_3\\\": \\\"result_array\\\", \\\"diff\\\": \\\"difference\\\"}\",\n      \"operator\": \"\\nvoid calculate_abs_diff(int *array_a, int *array_b, uint *result_array)\\n{\\n  // Calculate the difference between the first elements of the input arrays\\n  int difference = *array_a - *array_b;\\n\\n  // Store the absolute value/positive mask of the difference in the first output element\\n  *result_array = difference & 0x7fffffff;\\n\\n  // Handle the borrow/carry from the first subtraction and apply it to the second elements\\n  result_array[1] = ((difference >> 0x1f) + array_a[1] - array_b[1]) & 0x7fffffff;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid calculate_abs_diff(int *array_a, int *array_b, uint *result_array)\\n{\\n  // Calculate the difference between the first elements of the input arrays\\n  int difference = *array_a - *array_b;\\n\\n  // Store the absolute value/positive mask of the difference in the first output element\\n  *result_array = difference & 0x7fffffff;\\n\\n  // Handle the borrow/carry from the first subtraction and apply it to the second elements\\n  result_array[1] = ((difference >> 0x1f) + array_a[1] - array_b[1]) & 0x7fffffff;\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid calculate_abs_diff(int *array_a, int *array_b, uint *result_array)\\n{\\n  // Calculate the difference between the first elements of the input arrays\\n  int difference = *array_a - *array_b;\\n\\n  // Store the absolute value/positive mask of the difference in the first output element\\n  *result_array = difference & 0x7fffffff;\\n\\n  // Handle the borrow/carry from the first subtraction and apply it to the second elements\\n  result_array[1] = ((difference >> 0x1f) + array_a[1] - array_b[1]) & 0x7fffffff;\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_0010112c(int *param_1,int *param_2,uint *param_3)\n\n{\n  int iVar1;\n  int iVar2;\n  \n  iVar1 = *param_1;\n  iVar2 = *param_2;\n  *param_3 = iVar1 - iVar2 & 0x7fffffff;\n  param_3[1] = ((iVar1 - iVar2 >> 0x1f) + param_1[1]) - param_2[1] & 0x7fffffff;\n  return;\n}\n\n",
+  "input_tokens": 802,
+  "output_tokens": 335,
+  "latency_s": 7.52,
+  "wall_seconds": 7.517731898929924,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 7.52,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex000550",
+  "job_id": "cf633582ae0c7285f571aedbd8811a18b75e6bc5af47dde864c8211cbc03c2b5",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795560934,
+ "source_sha256": "331378d85df344af51fe972f7ca98c778d87fa5c1043d9920ac206d3af3fabf6",
+ "output_sha256": "6bac41e353cec7b57ddcd1c0ee4ebdc798bd6431d3e1274bdf4e54fdf058b948"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "median_filt",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 32.58,
+ "input_tokens": 5303,
+ "output_tokens": 1274,
+ "worker_job_id": "a3efb2097fad6df248e665007a3f07aa0a0d8e7ecc804b9d6bcb1c5a43021e92",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001502",
+ "input_binary_sha256": "2e170c799d0d2576897be4d396643e3f0595645aa72f644e4d36a0b4822e966c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void sort_floats(long param_1)\n{\n  float data[9];\n  long stack_canary;\n  int i;\n  int j;\n  float current_val;\n\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\n\n  for (i = 0; i < 9; i++) {\n    data[i] = 0.0;\n  }\n\n  for (i = 0; i < 9; i++) {\n    current_val = *(float *)(param_1 + 4 + i * 4);\n    \n    // Insertion sort logic\n    j = i - 1;\n    while (j >= 0 && data[j] < current_val) {\n      data[j + 1] = data[j];\n      j--;\n    }\n    data[j + 1] = current_val;\n  }\n\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\n    __stack_chk_fail();\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010114e(long param_1)\\n\\n{\\n  float fVar1; //I4\\n  int iVar2; //I4\\n  ulong uVar3; //I4\\n  float *pfVar4; //I4\\n  int iVar5; //I4\\n  ulong uVar6; //I4\\n  bool bVar7; //I4\\n  float *pfVar8; //I4\\n  int iVar9;\\n  long in_FS_OFFSET;\\n  float local_48 [9];\\n  undefined4 local_24;\\n  long local_20; //I4\\n  \\n  pfVar4 = local_48;\\n  pfVar8 = local_48;\\n  local_20 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  do {\\n    *pfVar4 = 0.0;\\n    pfVar4 = pfVar4 + 1;\\n  } while (pfVar4 != (float *)&local_24);\\n  uVar6 = 0xffffffffffffffff;\\n  iVar9 = 0;\\n  do {\\n    iVar5 = (int)uVar6;\\n    if (iVar5 < 0) {\\nLAB_00101265:\\n      local_48[0] = *(float *)(param_1 + 4 + uVar6 * 4); //I1\\n    }\\n    else {\\n      bVar7 = true;\\n      uVar3 = uVar6;\\n      do {\\n        if ((bVar7) &&\\n           (fVar1 = *(float *)(param_1 + 4 + uVar6 * 4), //I1\\n           local_48[uVar3] <= fVar1 && fVar1 != local_48[uVar3])) {\\n          iVar2 = (int)uVar3;\\n          if (iVar2 == iVar5) {\\n            *pfVar8 = fVar1;\\n            bVar7 = false;\\n          }\\n          else {\\n            if (iVar2 < iVar5) {\\n              pfVar4 = pfVar8;\\n              do {\\n                *pfVar4 = pfVar4[-1]; //I1\\n                pfVar4 = pfVar4 + -1; //I4\\n              } while (pfVar4 != pfVar8 + (-1 - (ulong)(uint)((iVar9 + -2) - iVar2))); //I1\\n            }\\n            local_48[iVar2 + 1] = fVar1; //I1, I4\\n            bVar7 = false; //I4\\n          }\\n        }\\n        uVar3 = uVar3 - 1; //I4\\n      } while (-1 < (int)uVar3); //I4\\n      if (bVar7) { //I4\\n        pfVar4 = pfVar8; //I4\\n        do {\\n          *pfVar4 = pfVar4[-1]; //I1\\n          pfVar4 = pfVar4 + -1; //I4\\n        } while (pfVar4 != pfVar8 + (-1 - (uVar6 & 0xffffffff))); //I1, I4\\n        goto LAB_00101265; //I3\\n      }\\n    }\\n    iVar9 = iVar9 + 1;\\n    pfVar8 = pfVar8 + 1; //I4\\n    uVar6 = uVar6 + 1; //I4\\n    if (iVar9 == 9) {\\n      if (local_20 == *(long *)(in_FS_OFFSET + 0x28)) { //I1, I4, I6\\n        return;\\n      }\\n                    /* WARNING: Subroutine does not return */\\n      __stack_chk_fail(local_48[4]); //I1, I6\\n    }\\n  } while( true ); //I3\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid sort_floats(long param_1)\\n{\\n  float data[9];\\n  long stack_canary;\\n  int i;\\n  int j;\\n  float current_val;\\n\\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\\n\\n  for (i = 0; i < 9; i++) {\\n    data[i] = 0.0;\\n  }\\n\\n  for (i = 0; i < 9; i++) {\\n    current_val = *(float *)(param_1 + 4 + i * 4);\\n    \\n    // Insertion sort logic\\n    j = i - 1;\\n    while (j >= 0 && data[j] < current_val) {\\n      data[j + 1] = data[j];\\n      j--;\\n    }\\n    data[j + 1] = current_val;\\n  }\\n\\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\\n    __stack_chk_fail();\\n  }\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 5303,\n    \"completion_tokens\": 1274,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010114e(long param_1)\n\n{\n  float fVar1;\n  int iVar2;\n  ulong uVar3;\n  float *pfVar4;\n  int iVar5;\n  ulong uVar6;\n  bool bVar7;\n  float *pfVar8;\n  int iVar9;\n  long in_FS_OFFSET;\n  float local_48 [9];\n  undefined4 local_24;\n  long local_20;\n  \n  pfVar4 = local_48;\n  pfVar8 = local_48;\n  local_20 = *(long *)(in_FS_OFFSET + 0x28);\n  do {\n    *pfVar4 = 0.0;\n    pfVar4 = pfVar4 + 1;\n  } while (pfVar4 != (float *)&local_24);\n  uVar6 = 0xffffffffffffffff;\n  iVar9 = 0;\n  do {\n    iVar5 = (int)uVar6;\n    if (iVar5 < 0) {\nLAB_00101265:\n      local_48[0] = *(float *)(param_1 + 4 + uVar6 * 4);\n    }\n    else {\n      bVar7 = true;\n      uVar3 = uVar6;\n      do {\n        if ((bVar7) &&\n           (fVar1 = *(float *)(param_1 + 4 + uVar6 * 4),\n           local_48[uVar3] <= fVar1 && fVar1 != local_48[uVar3])) {\n          iVar2 = (int)uVar3;\n          if (iVar2 == iVar5) {\n            *pfVar8 = fVar1;\n            bVar7 = false;\n          }\n          else {\n            if (iVar2 < iVar5) {\n              pfVar4 = pfVar8;\n              do {\n                *pfVar4 = pfVar4[-1];\n                pfVar4 = pfVar4 + -1;\n              } while (pfVar4 != pfVar8 + (-1 - (ulong)(uint)((iVar9 + -2) - iVar2)));\n            }\n            local_48[iVar2 + 1] = fVar1;\n            bVar7 = false;\n          }\n        }\n        uVar3 = uVar3 - 1;\n      } while (-1 < (int)uVar3);\n      if (bVar7) {\n        pfVar4 = pfVar8;\n        do {\n          *pfVar4 = pfVar4[-1];\n          pfVar4 = pfVar4 + -1;\n        } while (pfVar4 != pfVar8 + (-1 - (uVar6 & 0xffffffff)));\n        goto LAB_00101265;\n      }\n    }\n    iVar9 = iVar9 + 1;\n    pfVar8 = pfVar8 + 1;\n    uVar6 = uVar6 + 1;\n    if (iVar9 == 9) {\n      if (local_20 == *(long *)(in_FS_OFFSET + 0x28)) {\n        return;\n      }\n                    /* WARNING: Subroutine does not return */\n      __stack_chk_fail(local_48[4]);\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 5303,
+  "output_tokens": 1274,
+  "latency_s": 32.58,
+  "wall_seconds": 32.582659436999165,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 32.58,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001502",
+  "job_id": "a3efb2097fad6df248e665007a3f07aa0a0d8e7ecc804b9d6bcb1c5a43021e92",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612549,
+ "source_sha256": "f0e946d1fa6750f75491b39064ff637ada754fae80792ac7da738e2d643fa235",
+ "output_sha256": "9b31a7e946b90b70e594c2cf4b45b3f0d22197886f0a76e3a5b1555872d62f83"
+}

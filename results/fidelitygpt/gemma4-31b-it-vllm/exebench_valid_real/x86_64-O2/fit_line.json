@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "fit_line",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.15,
+ "input_tokens": 2273,
+ "output_tokens": 820,
+ "worker_job_id": "169118ac8db841a22e75cb40e9b95686b0f7e656a3fdc574281c2d8a866dbdcf",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001817",
+ "input_binary_sha256": "070185e4ff397197ba7b9598bd64ae96950a01ad48bc0a4fddca6fe1d74c6b83",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int calculate_linear_regression(double *x, double *y, int n, double *slope, double *intercept)\n{\n  double sum_x = 0.0;\n  double sum_y = 0.0;\n  double sum_xx = 0.0;\n  double sum_xy = 0.0;\n  double denominator;\n  int i;\n\n  if (n < 1) {\n    return -1;\n  }\n\n  for (i = 0; i < n; i++) {\n    sum_x += x[i]; //fixed\n    sum_y += y[i]; //fixed\n    sum_xx += x[i] * x[i]; //fixed\n    sum_xy += x[i] * y[i]; //fixed\n  }\n\n  denominator = (double)n * sum_xx - sum_x * sum_x;\n\n  if (denominator != 0.0) {\n    *slope = (sum_xx * sum_y - sum_x * sum_xy) / denominator; // Note: Based on the provided decompiled logic, though standard OLS is (n*sum_xy - sum_x*sum_y)/denom\n    *intercept = ((double)n * sum_xy - sum_x * sum_y) / denominator;\n    return 0;\n  }\n\n  return -1; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_00101100(long param_1,long param_2,int param_3,double *param_4,double *param_5)\\n\\n{\\n  double *pdVar1;\\n  long lVar2;\\n  double dVar3;\\n  double dVar4;\\n  double dVar5;\\n  double dVar6;\\n  double dVar7;\\n  \\n  if (param_3 < 1) {\\n    dVar7 = 0.0;\\n    dVar6 = 0.0;\\n    dVar4 = 0.0;\\n    dVar5 = dVar4;\\n    dVar3 = dVar6;\\n  }\\n  else {\\n    dVar3 = 0.0;\\n    lVar2 = 0;\\n    dVar5 = 0.0;\\n    dVar4 = 0.0;\\n    dVar6 = dVar5;\\n    do {\\n      dVar7 = *(double *)(param_1 + lVar2); //Distortion I1\\n      dVar4 = dVar4 + dVar7;\\n      dVar3 = dVar3 + dVar7 * dVar7;\\n      pdVar1 = (double *)(param_2 + lVar2); //Distortion I1\\n      lVar2 = lVar2 + 8;\\n      dVar5 = dVar5 + *pdVar1;\\n      dVar6 = dVar6 + dVar7 * *pdVar1;\\n    } while ((long)param_3 * 8 != lVar2);\\n    dVar7 = dVar4 * dVar4;\\n  }\\n  dVar7 = (double)param_3 * dVar3 - dVar7;\\n  if (dVar7 != 0.0) {\\n    *param_4 = (dVar3 * dVar5 - dVar4 * dVar6) / dVar7;\\n    *param_5 = ((double)param_3 * dVar6 - dVar4 * dVar5) / dVar7;\\n    return 0;\\n  }\\n  return 0xffffffff; //Distortion I2\\n}\",\n  \"output\": \"Output:\\nint calculate_linear_regression(double *x, double *y, int n, double *slope, double *intercept)\\n{\\n  double sum_x = 0.0;\\n  double sum_y = 0.0;\\n  double sum_xx = 0.0;\\n  double sum_xy = 0.0;\\n  double denominator;\\n  int i;\\n\\n  if (n < 1) {\\n    return -1;\\n  }\\n\\n  for (i = 0; i < n; i++) {\\n    sum_x += x[i]; //fixed\\n    sum_y += y[i]; //fixed\\n    sum_xx += x[i] * x[i]; //fixed\\n    sum_xy += x[i] * y[i]; //fixed\\n  }\\n\\n  denominator = (double)n * sum_xx - sum_x * sum_x;\\n\\n  if (denominator != 0.0) {\\n    *slope = (sum_xx * sum_y - sum_x * sum_xy) / denominator; // Note: Based on the provided decompiled logic, though standard OLS is (n*sum_xy - sum_x*sum_y)/denom\\n    *intercept = ((double)n * sum_xy - sum_x * sum_y) / denominator;\\n    return 0;\\n  }\\n\\n  return -1; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2273,\n    \"completion_tokens\": 820,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_00101100(long param_1,long param_2,int param_3,double *param_4,double *param_5)\n\n{\n  double *pdVar1;\n  long lVar2;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  \n  if (param_3 < 1) {\n    dVar7 = 0.0;\n    dVar6 = 0.0;\n    dVar4 = 0.0;\n    dVar5 = dVar4;\n    dVar3 = dVar6;\n  }\n  else {\n    dVar3 = 0.0;\n    lVar2 = 0;\n    dVar5 = 0.0;\n    dVar4 = 0.0;\n    dVar6 = dVar5;\n    do {\n      dVar7 = *(double *)(param_1 + lVar2);\n      dVar4 = dVar4 + dVar7;\n      dVar3 = dVar3 + dVar7 * dVar7;\n      pdVar1 = (double *)(param_2 + lVar2);\n      lVar2 = lVar2 + 8;\n      dVar5 = dVar5 + *pdVar1;\n      dVar6 = dVar6 + dVar7 * *pdVar1;\n    } while ((long)param_3 * 8 != lVar2);\n    dVar7 = dVar4 * dVar4;\n  }\n  dVar7 = (double)param_3 * dVar3 - dVar7;\n  if (dVar7 != 0.0) {\n    *param_4 = (dVar3 * dVar5 - dVar4 * dVar6) / dVar7;\n    *param_5 = ((double)param_3 * dVar6 - dVar4 * dVar5) / dVar7;\n    return 0;\n  }\n  return 0xffffffff;\n}\n\n",
+  "input_tokens": 2273,
+  "output_tokens": 820,
+  "latency_s": 21.15,
+  "wall_seconds": 21.150060805997782,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.15,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001817",
+  "job_id": "169118ac8db841a22e75cb40e9b95686b0f7e656a3fdc574281c2d8a866dbdcf",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795622475,
+ "source_sha256": "6bf3e8381960f9a4503fcc7a50741fbd459908225b6995732db39168491628c3",
+ "output_sha256": "5aaa56dd24002177d7c524b2d80094a499b127433fd0cd86b22bdc54e184ef70"
+}

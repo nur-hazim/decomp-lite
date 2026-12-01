@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mat_vec_mul",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 25.02,
+ "input_tokens": 2510,
+ "output_tokens": 984,
+ "worker_job_id": "13d383115f2d99522594d2a2fd8be4f1547be60a1294f5b0ed1b5db21e1d0716",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001432",
+ "input_binary_sha256": "cda8d51fa562d0abb818d9dd85bdb27bc3f2c248ce6f6e7bff8ebf8371ed1a7f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void matrix_vector_multiply(char transpose, int rows, int cols, float *matrix, int row_stride, float *vector_in, int vector_offset, float *vector_out, int output_offset)\n{\n  int i;\n  int j;\n  float sum;\n  int current_rows;\n  int current_cols;\n\n  if ((transpose == 'n') || (transpose == 't')) {\n    current_cols = rows;\n    current_rows = cols;\n    if (row_stride == rows) {\n      current_cols = cols;\n      current_rows = rows;\n    }\n    if (transpose == 'n') {\n      for (i = 0; i < current_rows; i++) {\n        sum = 0.0f;\n        for (j = 0; j < current_cols; j++) {\n          sum += vector_in[j + vector_offset] * matrix[j + i * current_cols]; //fixed\n        }\n        vector_out[output_offset + i] = sum; //fixed\n      }\n    }\n    else {\n      for (i = 0; i < current_rows; i++) {\n        sum = 0.0f;\n        for (j = 0; j < current_cols; j++) {\n          sum += vector_in[j + vector_offset] * matrix[i + j * current_cols]; //fixed\n        }\n        vector_out[output_offset + i] = sum; //fixed\n      }\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010116e(char param_1,int param_2,int param_3,long param_4,int param_5,long param_6,\\n                 int param_7,long param_8,int param_9)\\n\\n{\\n  int local_1c;\\n  int local_18;\\n  int local_14;\\n  int local_10;\\n  float local_c;\\n  \\n  if ((param_1 == 'n') || (param_1 == 't')) {\\n    local_14 = param_2;\\n    local_10 = param_3;\\n    if (param_5 == param_2) {\\n      local_14 = param_3;\\n      local_10 = param_2;\\n    }\\n    if (param_1 == 'n') {\\n      for (local_1c = 0; local_1c < local_10; local_1c = local_1c + 1) {\\n        local_c = 0.0;\\n        for (local_18 = 0; local_18 < local_14; local_18 = local_18 + 1) {\\n          local_c = *(float *)(param_6 + (long)(local_18 + param_7) * 4) * //Distortion I1\\n                    *(float *)(param_4 + (long)(local_18 + local_1c * local_14) * 4) + local_c; //Distortion I1\\n        }\\n        *(float *)(param_8 + (long)(param_9 + local_1c) * 4) = local_c; //Distortion I1\\n      }\\n    }\\n    else {\\n      for (local_1c = 0; local_1c < local_10; local_1c = local_1c + 1) {\\n        local_c = 0.0;\\n        for (local_18 = 0; local_18 < local_14; local_18 = local_18 + 1) {\\n          local_c = *(float *)(param_6 + (long)(local_18 + param_7) * 4) * //Distortion I1\\n                    *(float *)(param_4 + (long)(local_1c + local_18 * local_14) * 4) + local_c; //Distortion I1\\n        }\\n        *(float *)(param_8 + (long)(param_9 + local_1c) * 4) = local_c; //Distortion I1\\n      }\\n    }\\n  }\\n  return; //Distortion I5\\n}\",\n  \"output\": \"Output:\\nvoid matrix_vector_multiply(char transpose, int rows, int cols, float *matrix, int row_stride, float *vector_in, int vector_offset, float *vector_out, int output_offset)\\n{\\n  int i;\\n  int j;\\n  float sum;\\n  int current_rows;\\n  int current_cols;\\n\\n  if ((transpose == 'n') || (transpose == 't')) {\\n    current_cols = rows;\\n    current_rows = cols;\\n    if (row_stride == rows) {\\n      current_cols = cols;\\n      current_rows = rows;\\n    }\\n    if (transpose == 'n') {\\n      for (i = 0; i < current_rows; i++) {\\n        sum = 0.0f;\\n        for (j = 0; j < current_cols; j++) {\\n          sum += vector_in[j + vector_offset] * matrix[j + i * current_cols]; //fixed\\n        }\\n        vector_out[output_offset + i] = sum; //fixed\\n      }\\n    }\\n    else {\\n      for (i = 0; i < current_rows; i++) {\\n        sum = 0.0f;\\n        for (j = 0; j < current_cols; j++) {\\n          sum += vector_in[j + vector_offset] * matrix[i + j * current_cols]; //fixed\\n        }\\n        vector_out[output_offset + i] = sum; //fixed\\n      }\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2510,\n    \"completion_tokens\": 984,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010116e(char param_1,int param_2,int param_3,long param_4,int param_5,long param_6,\n                 int param_7,long param_8,int param_9)\n\n{\n  int local_1c;\n  int local_18;\n  int local_14;\n  int local_10;\n  float local_c;\n  \n  if ((param_1 == 'n') || (param_1 == 't')) {\n    local_14 = param_2;\n    local_10 = param_3;\n    if (param_5 == param_2) {\n      local_14 = param_3;\n      local_10 = param_2;\n    }\n    if (param_1 == 'n') {\n      for (local_1c = 0; local_1c < local_10; local_1c = local_1c + 1) {\n        local_c = 0.0;\n        for (local_18 = 0; local_18 < local_14; local_18 = local_18 + 1) {\n          local_c = *(float *)(param_6 + (long)(local_18 + param_7) * 4) *\n                    *(float *)(param_4 + (long)(local_18 + local_1c * local_14) * 4) + local_c;\n        }\n        *(float *)(param_8 + (long)(param_9 + local_1c) * 4) = local_c;\n      }\n    }\n    else {\n      for (local_1c = 0; local_1c < local_10; local_1c = local_1c + 1) {\n        local_c = 0.0;\n        for (local_18 = 0; local_18 < local_14; local_18 = local_18 + 1) {\n          local_c = *(float *)(param_6 + (long)(local_18 + param_7) * 4) *\n                    *(float *)(param_4 + (long)(local_1c + local_18 * local_14) * 4) + local_c;\n        }\n        *(float *)(param_8 + (long)(param_9 + local_1c) * 4) = local_c;\n      }\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 2510,
+  "output_tokens": 984,
+  "latency_s": 25.02,
+  "wall_seconds": 25.02069608599959,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 25.02,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001432",
+  "job_id": "13d383115f2d99522594d2a2fd8be4f1547be60a1294f5b0ed1b5db21e1d0716",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612349,
+ "source_sha256": "8c2ef95ff1b6d0ebc37a6cca4ee1536384b56a6fa86d5cbe5a495a7399196c78",
+ "output_sha256": "f0cabdc5d7a319b2b067e095243a183a3b798872d36eaa3426941bee7694f769"
+}

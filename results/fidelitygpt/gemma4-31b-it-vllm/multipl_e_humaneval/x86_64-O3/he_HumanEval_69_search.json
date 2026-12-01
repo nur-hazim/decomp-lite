@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_69_search",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 23.84,
+ "input_tokens": 2406,
+ "output_tokens": 968,
+ "worker_job_id": "5f0b3c0d76688bfa9b9ef49953ebfb30b3bdb19876e48b3adaf76b9e9384e2ad",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_69_search",
+ "input_binary_sha256": "cecb772d5286a574ab330d9eaa0798c90ca7fdec4a5a97ee4fa2e02520ff7ef2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long find_max_frequency_value(long *input_array, size_t array_size)\n{\n  size_t total_bytes;\n  long current_val;\n  long count;\n  long max_val;\n  long *sorted_array;\n  size_t i;\n  size_t j;\n\n  if ((input_array != 0) && (array_size != 0)) {\n    total_bytes = array_size * sizeof(long);\n    sorted_array = malloc(total_bytes);\n    if (sorted_array != (void *)0x0) {\n      __memcpy_chk(sorted_array, input_array, total_bytes, total_bytes);\n      max_val = -1;\n      qsort(sorted_array, array_size, sizeof(long), FUN_00101180);\n      \n      for (i = 0; i < array_size; ) {\n        current_val = sorted_array[i]; //fixed I1\n        count = 0;\n        for (j = i; j < array_size; j++) { //fixed I3\n          if (sorted_array[j] != current_val) { //fixed I1\n            break;\n          }\n          count++;\n        }\n        \n        if (current_val >= 1 && count >= current_val) { //fixed I3\n          if (max_val < current_val) {\n            max_val = current_val;\n          }\n        }\n        i = j; //fixed I3\n      }\n      free(sorted_array);\n      return max_val;\n    }\n  }\n  return -1;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_001011a0(long param_1,size_t param_2)\\n\\n{\\n  size_t __size;\\n  long lVar1;\\n  ulong uVar2;\\n  void *__base;\\n  ulong uVar3;\\n  long lVar4;\\n  ulong uVar5;\\n  long lVar6;\\n  \\n  if ((param_1 != 0) && (param_2 != 0)) {\\n    __size = param_2 * 8;\\n    __base = malloc(__size);\\n    if (__base != (void *)0x0) {\\n      __memcpy_chk(__base,param_1,__size,__size);\\n      lVar6 = -1;\\n      qsort(__base,param_2,8,FUN_00101180);\\n      uVar5 = 0;\\n      do {\\n        lVar1 = *(long *)((long)__base + uVar5 * 8); //Distortion I1\\n        lVar4 = 0;\\n        uVar3 = uVar5;\\n        if (uVar5 < param_2) {\\n          do {\\n            if (*(long *)((long)__base + uVar3 * 8) != lVar1) { //Distortion I1\\n              uVar2 = uVar3;\\n              if ((lVar1 < 1) || (lVar4 < lVar1)) goto joined_r0x00101250; //Distortion I3\\n              goto LAB_0010126a; //Distortion I3\\n            }\\n            lVar4 = lVar4 + 1;\\n            uVar3 = uVar3 + 1;\\n          } while (lVar4 != param_2 - uVar5);\\n        }\\n        if ((lVar4 < lVar1) || (lVar1 < 1)) break;\\nLAB_0010126a:\\n        if (lVar6 < lVar1) {\\n          lVar6 = lVar1;\\n        }\\n        uVar2 = uVar5;\\n        if (param_2 <= uVar3) break;\\njoined_r0x00101250: //Distortion I3\\n        uVar5 = uVar3;\\n      } while (uVar2 < param_2);\\n      free(__base);\\n      return lVar6;\\n    }\\n  }\\n  return -1;\\n}\",\n  \"output\": \"Output:\\nlong find_max_frequency_value(long *input_array, size_t array_size)\\n{\\n  size_t total_bytes;\\n  long current_val;\\n  long count;\\n  long max_val;\\n  long *sorted_array;\\n  size_t i;\\n  size_t j;\\n\\n  if ((input_array != 0) && (array_size != 0)) {\\n    total_bytes = array_size * sizeof(long);\\n    sorted_array = malloc(total_bytes);\\n    if (sorted_array != (void *)0x0) {\\n      __memcpy_chk(sorted_array, input_array, total_bytes, total_bytes);\\n      max_val = -1;\\n      qsort(sorted_array, array_size, sizeof(long), FUN_00101180);\\n      \\n      for (i = 0; i < array_size; ) {\\n        current_val = sorted_array[i]; //fixed I1\\n        count = 0;\\n        for (j = i; j < array_size; j++) { //fixed I3\\n          if (sorted_array[j] != current_val) { //fixed I1\\n            break;\\n          }\\n          count++;\\n        }\\n        \\n        if (current_val >= 1 && count >= current_val) { //fixed I3\\n          if (max_val < current_val) {\\n            max_val = current_val;\\n          }\\n        }\\n        i = j; //fixed I3\\n      }\\n      free(sorted_array);\\n      return max_val;\\n    }\\n  }\\n  return -1;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2406,\n    \"completion_tokens\": 968,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_001011a0(long param_1,size_t param_2)\n\n{\n  size_t __size;\n  long lVar1;\n  ulong uVar2;\n  void *__base;\n  ulong uVar3;\n  long lVar4;\n  ulong uVar5;\n  long lVar6;\n  \n  if ((param_1 != 0) && (param_2 != 0)) {\n    __size = param_2 * 8;\n    __base = malloc(__size);\n    if (__base != (void *)0x0) {\n      __memcpy_chk(__base,param_1,__size,__size);\n      lVar6 = -1;\n      qsort(__base,param_2,8,FUN_00101180);\n      uVar5 = 0;\n      do {\n        lVar1 = *(long *)((long)__base + uVar5 * 8);\n        lVar4 = 0;\n        uVar3 = uVar5;\n        if (uVar5 < param_2) {\n          do {\n            if (*(long *)((long)__base + uVar3 * 8) != lVar1) {\n              uVar2 = uVar3;\n              if ((lVar1 < 1) || (lVar4 < lVar1)) goto joined_r0x00101250;\n              goto LAB_0010126a;\n            }\n            lVar4 = lVar4 + 1;\n            uVar3 = uVar3 + 1;\n          } while (lVar4 != param_2 - uVar5);\n        }\n        if ((lVar4 < lVar1) || (lVar1 < 1)) break;\nLAB_0010126a:\n        if (lVar6 < lVar1) {\n          lVar6 = lVar1;\n        }\n        uVar2 = uVar5;\n        if (param_2 <= uVar3) break;\njoined_r0x00101250:\n        uVar5 = uVar3;\n      } while (uVar2 < param_2);\n      free(__base);\n      return lVar6;\n    }\n  }\n  return -1;\n}\n\n",
+  "input_tokens": 2406,
+  "output_tokens": 968,
+  "latency_s": 23.84,
+  "wall_seconds": 23.835357078991365,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 23.84,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_69_search",
+  "job_id": "5f0b3c0d76688bfa9b9ef49953ebfb30b3bdb19876e48b3adaf76b9e9384e2ad",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796094034,
+ "source_sha256": "02b078c1f0be6e573d6bc969ac956f341091f76e8d82d9cd74b2d12016e55ef7",
+ "output_sha256": "247624f046f8ab48f028654b6f4171d24bf62e73b459cd9580f7fd4707ab76dd"
+}

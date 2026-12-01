@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_26_remove_duplicates",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.15,
+ "input_tokens": 707,
+ "output_tokens": 396,
+ "worker_job_id": "f180b0152054276dd5d27dbf400057e6a82e65aa622ca6fb12d6232acc5346da",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_26_remove_duplicates",
+ "input_binary_sha256": "dd0472f388c2903a77ac05d6e980f47def5133b48f034076b9e5bb211d4c8d64",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Set\n{\n    uint64_t *data;\n    size_t size;\n};\n\n struct Set removeDuplicates(uint64_t *data, size_t size)\n{\n    struct Set result = {0};\n    if (size == 0)\n    {\n        return result;\n    }\n\n    char *flags = calloc(size, sizeof(char));\n    if (flags == NULL)\n    {\n        return result;\n    }\n\n    for (size_t i = 0; i < size; i++)\n    {\n        for (size_t j = i + 1; j < size; j++)\n        {\n            if (data[i] == data[j])\n            {\n                flags[i] = 1;\n                flags[j] = 1;\n            }\n        }\n    }\n\n    for (size_t i = 0; i < size; i++)\n    {\n        if (flags[i] == 0)\n        {\n            result.size++;\n        }\n    }\n\n    if (result.size > 0)\n    {\n        result.data = malloc(result.size * sizeof(uint64_t));\n        if (result.data != NULL)\n        {\n            size_t index = 0;\n            for (size_t i = 0; i < size; i++)\n            {\n                if (flags[i] == 0)\n                {\n                    result.data[index] = data[i];\n                    index++;\n                }\n            }\n        }\n    }\n\n    free(flags);\n    return result;\n}\n",
+  "raw_text": " struct Set\n{\n    uint64_t *data;\n    size_t size;\n};\n\n struct Set removeDuplicates(uint64_t *data, size_t size)\n{\n    struct Set result = {0};\n    if (size == 0)\n    {\n        return result;\n    }\n\n    char *flags = calloc(size, sizeof(char));\n    if (flags == NULL)\n    {\n        return result;\n    }\n\n    for (size_t i = 0; i < size; i++)\n    {\n        for (size_t j = i + 1; j < size; j++)\n        {\n            if (data[i] == data[j])\n            {\n                flags[i] = 1;\n                flags[j] = 1;\n            }\n        }\n    }\n\n    for (size_t i = 0; i < size; i++)\n    {\n        if (flags[i] == 0)\n        {\n            result.size++;\n        }\n    }\n\n    if (result.size > 0)\n    {\n        result.data = malloc(result.size * sizeof(uint64_t));\n        if (result.data != NULL)\n        {\n            size_t index = 0;\n            for (size_t i = 0; i < size; i++)\n            {\n                if (flags[i] == 0)\n                {\n                    result.data[index] = data[i];\n                    index++;\n                }\n            }\n        }\n    }\n\n    free(flags);\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101159(long param_1,size_t param_2)\n\n{\n  void *__ptr;\n  ulong uVar1;\n  size_t sVar3;\n  void *pvVar4;\n  ulong uVar5;\n  long lVar6;\n  long lVar7;\n  undefined1 auVar8 [16];\n  ulong uVar2;\n  \n  if ((param_2 == 0) || (__ptr = calloc(param_2,1), __ptr == (void *)0x0)) {\n    pvVar4 = (void *)0x0;\n    lVar7 = 0;\n  }\n  else {\n    uVar2 = 0;\n    do {\n      uVar1 = uVar2 + 1;\n      for (uVar5 = uVar1; uVar5 < param_2; uVar5 = uVar5 + 1) {\n        if (*(long *)(param_1 + -8 + uVar1 * 8) == *(long *)(param_1 + uVar5 * 8)) {\n          *(undefined1 *)((long)__ptr + uVar2) = 1;\n          *(undefined1 *)((long)__ptr + uVar5) = 1;\n        }\n      }\n      uVar2 = uVar1;\n    } while (param_2 != uVar1);\n    sVar3 = 0;\n    lVar7 = 0;\n    do {\n      if (*(char *)((long)__ptr + sVar3) == '\\0') {\n        lVar7 = lVar7 + 1;\n      }\n      sVar3 = sVar3 + 1;\n    } while (param_2 != sVar3);\n    if ((lVar7 == 0) || (pvVar4 = malloc(lVar7 * 8), pvVar4 == (void *)0x0)) {\n      pvVar4 = (void *)0x0;\n    }\n    else {\n      sVar3 = 0;\n      lVar6 = 0;\n      do {\n        if (*(char *)((long)__ptr + sVar3) == '\\0') {\n          *(undefined8 *)((long)pvVar4 + lVar6 * 8) = *(undefined8 *)(param_1 + sVar3 * 8);\n          lVar6 = lVar6 + 1;\n        }\n        sVar3 = sVar3 + 1;\n      } while (param_2 != sVar3);\n    }\n    free(__ptr);\n    if (pvVar4 == (void *)0x0) {\n      lVar7 = 0;\n    }\n  }\n  auVar8._8_8_ = lVar7;\n  auVar8._0_8_ = pvVar4;\n  return auVar8;\n}\n# What is the source code?\n",
+  "input_tokens": 707,
+  "output_tokens": 396,
+  "latency_s": 8.15,
+  "wall_seconds": 8.154082610970363,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_26_remove_duplicates",
+  "job_id": "f180b0152054276dd5d27dbf400057e6a82e65aa622ca6fb12d6232acc5346da",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074941,
+ "source_sha256": "e78dccb3747813d3bf812b8a926dacd7f51d2d9e77f9df6678f6aaac2842b4d3",
+ "output_sha256": "fa477874109d986169e64131a49342dbbb4ef363a48fdb6922bf87978b38ee56"
+}

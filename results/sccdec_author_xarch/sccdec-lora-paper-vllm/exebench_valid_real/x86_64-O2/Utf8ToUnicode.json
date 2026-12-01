@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "Utf8ToUnicode",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 10.95,
+ "input_tokens": 4573,
+ "output_tokens": 1140,
+ "worker_job_id": "c0d874d4872296b0fbd2c72e6c717c5fa1f726d26db6811ffe84015a2bc304c6",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000567",
+ "input_binary_sha256": "f7d939042ec35ad545988f08eb23fa75d4d37bcb627a62fc9748742ce16cdfcd",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " int utf8_to_unicode(const char *utf8, int *unicode, int *bytes, size_t len) {\n    int c = utf8[0];\n    if ((c & 0xf8) == 0xf0) {\n        if (len < 4 || (utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80 || (utf8[3] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 4;\n        *unicode |= (c & 0x07) << 18;\n        *unicode <<= 6;\n        *unicode |= (utf8[1] & 0x3f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[2] & 0x3f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[3] & 0x3f);\n    } else if ((c & 0xf0) == 0xe0) {\n        if (len < 3 || (utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 3;\n        *unicode |= (c & 0x0f) << 12;\n        *unicode <<= 6;\n        *unicode |= (utf8[1] & 0x3f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[2] & 0x3f);\n    } else if ((c & 0xe0) == 0xc0) {\n        if (len < 2 || (utf8[1] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 2;\n        *unicode |= (c & 0x1f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[1] & 0x3f);\n    } else if (c & 0x80) {\n        return 2;\n    } else {\n        *bytes = 1;\n        *unicode = c;\n    }\n    return 0;\n}\n",
+  "raw_text": " int utf8_to_unicode(const char *utf8, int *unicode, int *bytes, size_t len) {\n    int c = utf8[0];\n    if ((c & 0xf8) == 0xf0) {\n        if (len < 4 || (utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80 || (utf8[3] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 4;\n        *unicode |= (c & 0x07) << 18;\n        *unicode <<= 6;\n        *unicode |= (utf8[1] & 0x3f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[2] & 0x3f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[3] & 0x3f);\n    } else if ((c & 0xf0) == 0xe0) {\n        if (len < 3 || (utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 3;\n        *unicode |= (c & 0x0f) << 12;\n        *unicode <<= 6;\n        *unicode |= (utf8[1] & 0x3f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[2] & 0x3f);\n    } else if ((c & 0xe0) == 0xc0) {\n        if (len < 2 || (utf8[1] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 2;\n        *unicode |= (c & 0x1f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[1] & 0x3f);\n    } else if (c & 0x80) {\n        return 2;\n    } else {\n        *bytes = 1;\n        *unicode = c;\n    }\n    return 0;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<Utf8ToUnicode>:\\nendbr64\\nmov    %rdx,%r9\\nmovsbl (%rdi),%edx\\nmov    %rdi,%rax\\nmov    %edx,%r8d\\nand    $0xf8,%r8d\\ncmp    $0xf0,%r8d\\nje     11d0 <Utf8ToUnicode+0xd0>\\nmov    %edx,%r8d\\nand    $0xf0,%r8d\\ncmp    $0xe0,%r8d\\nje     1168 <Utf8ToUnicode+0x68>\\nmov    %edx,%r8d\\nand    $0xe0,%r8d\\ncmp    $0xc0,%r8d\\nje     1270 <Utf8ToUnicode+0x170>\\ntest   %dl,%dl\\njs     12c0 <Utf8ToUnicode+0x1c0>\\nmovl   $0x1,(%r9)\\nxor    %edi,%edi\\nmov    %edx,(%rsi)\\nmov    %edi,%eax\\nret\\nnopl   0x0(%rax)\\nmov    $0x2,%edi\\ncmp    $0x2,%rcx\\njbe    1161 <Utf8ToUnicode+0x61>\\nmovsbl 0x1(%rax),%ecx\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1161 <Utf8ToUnicode+0x61>\\nmovsbl 0x2(%rax),%ecx\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1161 <Utf8ToUnicode+0x61>\\nshl    $0xc,%edx\\nmovl   $0x3,(%r9)\\nxor    %edi,%edi\\nmovzwl %dx,%ecx\\nor     (%rsi),%ecx\\nshl    $0x6,%ecx\\nmov    %ecx,(%rsi)\\nmovsbl 0x1(%rax),%edx\\nshl    $0x6,%edx\\nand    $0xfc0,%edx\\nor     %ecx,%edx\\nshl    $0x6,%edx\\nmov    %edx,(%rsi)\\nmovzbl 0x2(%rax),%eax\\nand    $0x3f,%eax\\nor     %edx,%eax\\nmov    %eax,(%rsi)\\njmp    1161 <Utf8ToUnicode+0x61>\\nxchg   %ax,%ax\\nmov    $0x2,%edi\\ncmp    $0x3,%rcx\\njbe    1161 <Utf8ToUnicode+0x61>\\nmovsbl 0x1(%rax),%ecx\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1161 <Utf8ToUnicode+0x61>\\nmovsbl 0x2(%rax),%ecx\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1161 <Utf8ToUnicode+0x61>\\nmovsbl 0x3(%rax),%ecx\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1161 <Utf8ToUnicode+0x61>\\nshl    $0x12,%edx\\nmovl   $0x4,(%r9)\\nxor    %edi,%edi\\nand    $0x1c0000,%edx\\nor     (%rsi),%edx\\nshl    $0x6,%edx\\nmov    %edx,(%rsi)\\nmovsbl 0x1(%rax),%ecx\\nshl    $0x6,%ecx\\nand    $0xfc0,%ecx\\nor     %edx,%ecx\\nshl    $0x6,%ecx\\nmov    %ecx,(%rsi)\\nmovsbl 0x2(%rax),%edx\\nshl    $0x6,%edx\\nand    $0xfc0,%edx\\nor     %ecx,%edx\\nshl    $0x6,%edx\\nmov    %edx,(%rsi)\\nmovzbl 0x3(%rax),%eax\\nand    $0x3f,%eax\\nor     %edx,%eax\\nmov    %eax,(%rsi)\\njmp    1161 <Utf8ToUnicode+0x61>\\nxchg   %ax,%ax\\ncmp    $0x1,%rcx\\njbe    12c0 <Utf8ToUnicode+0x1c0>\\nmovsbl 0x1(%rax),%ecx\\nmov    $0x2,%edi\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1161 <Utf8ToUnicode+0x61>\\nshl    $0x6,%edx\\nmovl   $0x2,(%r9)\\nxor    %edi,%edi\\nand    $0x7c0,%edx\\nor     (%rsi),%edx\\nshl    $0x6,%edx\\nmov    %edx,(%rsi)\\nmovzbl 0x1(%rax),%eax\\nand    $0x3f,%eax\\nor     %edx,%eax\\nmov    %eax,(%rsi)\\njmp    1161 <Utf8ToUnicode+0x61>\\nnopw   0x0(%rax,%rax,1)\\nmov    $0x2,%edi\\njmp    1161 <Utf8ToUnicode+0x61>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"int utf8_to_unicode(const char *utf8, int *unicode, int *bytes, size_t len) {\\n    int c = utf8[0];\\n    if ((c & 0xf8) == 0xf0) {\\n        if (len < 4 || (utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80 || (utf8[3] & 0xc0) != 0x80) {\\n            return 2;\\n        }\\n        *bytes = 4;\\n        *unicode |= (c & 0x07) << 18;\\n        *unicode <<= 6;\\n        *unicode |= (utf8[1] & 0x3f) << 6;\\n        *unicode <<= 6;\\n        *unicode |= (utf8[2] & 0x3f) << 6;\\n        *unicode <<= 6;\\n        *unicode |= (utf8[3] & 0x3f);\\n    } else if ((c & 0xf0) == 0xe0) {\\n        if (len < 3 || (utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80) {\\n            return 2;\\n        }\\n        *bytes = 3;\\n        *unicode |= (c & 0x0f) << 12;\\n        *unicode <<= 6;\\n        *unicode |= (utf8[1] & 0x3f) << 6;\\n        *unicode <<= 6;\\n        *unicode |= (utf8[2] & 0x3f);\\n    } else if ((c & 0xe0) == 0xc0) {\\n        if (len < 2 || (utf8[1] & 0xc0) != 0x80) {\\n            return 2;\\n        }\\n        *bytes = 2;\\n        *unicode |= (c & 0x1f) << 6;\\n        *unicode <<= 6;\\n        *unicode |= (utf8[1] & 0x3f);\\n    } else if (c & 0x80) {\\n        return 2;\\n    } else {\\n        *bytes = 1;\\n        *unicode = c;\\n    }\\n    return 0;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\nmov    %rdi,%rax\\nmovsbl (%rdi),%edi\\nmov    %rdx,%r9\\nmov    %edi,%r8d\\nmov    %edi,%edx\\nand    $0xf8,%r8d\\ncmp    $0xf0,%r8d\\nje     11d0\\nmov    %edi,%r8d\\nand    $0xf0,%r8d\\ncmp    $0xe0,%r8d\\nje     1170\\nmov    %edi,%r8d\\nand    $0xe0,%r8d\\ncmp    $0xc0,%r8d\\nje     1260\\nmov    $0x1,%r8d\\ntest   %dil,%dil\\njs     1167\\nmovl   $0x1,(%r9)\\nmov    %edi,(%rsi)\\nxor    %r8d,%r8d\\nmov    %r8d,%eax\\nret\\nnopl   0x0(%rax,%rax,1)\\nmov    $0x2,%r8d\\ncmp    $0x2,%rcx\\njbe    1167\\nmovsbl 0x1(%rax),%ecx\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1167\\nmovsbl 0x2(%rax),%ecx\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1167\\nmov    %edi,%ecx\\nmovl   $0x3,(%r9)\\nand    $0xf,%ecx\\nor     (%rsi),%ecx\\nshl    $0x6,%ecx\\nmov    %ecx,(%rsi)\\nmovzbl 0x1(%rax),%edx\\nand    $0x3f,%edx\\nor     %ecx,%edx\\nshl    $0x6,%edx\\nmov    %edx,(%rsi)\\nmovzbl 0x2(%rax),%eax\\nand    $0x3f,%eax\\nor     %edx,%eax\\nmov    %eax,(%rsi)\\njmp    1164\\nxchg   %ax,%ax\\nmov    $0x2,%r8d\\ncmp    $0x3,%rcx\\njbe    1167\\nmovsbl 0x1(%rax),%ecx\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1167\\nmovsbl 0x2(%rax),%ecx\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1167\\nmovsbl 0x3(%rax),%ecx\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1167\\nmovl   $0x4,(%r9)\\nand    $0x7,%edx\\nor     (%rsi),%edx\\nshl    $0x6,%edx\\nmov    %edx,(%rsi)\\nmovzbl 0x1(%rax),%ecx\\nand    $0x3f,%ecx\\nor     %edx,%ecx\\nshl    $0x6,%ecx\\nmov    %ecx,(%rsi)\\nmovzbl 0x2(%rax),%edx\\nand    $0x3f,%edx\\nor     %ecx,%edx\\nshl    $0x6,%edx\\nmov    %edx,(%rsi)\\nmovzbl 0x3(%rax),%eax\\nand    $0x3f,%eax\\nor     %edx,%eax\\nmov    %eax,(%rsi)\\njmp    1164\\nnopl   0x0(%rax,%rax,1)\\ncmp    $0x1,%rcx\\njbe    12a8\\nmovsbl 0x1(%rax),%ecx\\nmov    $0x2,%r8d\\nand    $0xc0,%ecx\\ncmp    $0x80,%ecx\\njne    1167\\nmovl   $0x2,(%r9)\\nand    $0x1f,%edx\\nor     (%rsi),%edx\\nshl    $0x6,%edx\\nmov    %edx,(%rsi)\\nmovzbl 0x1(%rax),%eax\\nand    $0x3f,%eax\\nor     %edx,%eax\\nmov    %eax,(%rsi)\\njmp    1164\\nnopl   0x0(%rax,%rax,1)\\nmov    $0x2,%r8d\\njmp    1167\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 4573,
+  "output_tokens": 1140,
+  "latency_s": 10.95,
+  "wall_seconds": 10.979975082998862,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " int utf8_to_unicode(const char *utf8, int *unicode, int *bytes, size_t len) {\n    int c = utf8[0];\n    if ((c & 0xf8) == 0xf0) {\n        if (len < 4 || (utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80 || (utf8[3] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 4;\n        *unicode |= (c & 0x07) << 18;\n        *unicode <<= 6;\n        *unicode |= (utf8[1] & 0x3f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[2] & 0x3f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[3] & 0x3f);\n    } else if ((c & 0xf0) == 0xe0) {\n        if (len < 3 || (utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 3;\n        *unicode |= (c & 0x0f) << 12;\n        *unicode <<= 6;\n        *unicode |= (utf8[1] & 0x3f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[2] & 0x3f);\n    } else if ((c & 0xe0) == 0xc0) {\n        if (len < 2 || (utf8[1] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 2;\n        *unicode |= (c & 0x1f) << 6;\n        *unicode <<= 6;\n        *unicode |= (utf8[1] & 0x3f);\n    } else if (c & 0x80) {\n        return 2;\n    } else {\n        *bytes = 1;\n        *unicode = c;\n    }\n    return 0;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-xtwlp4wl/input.asm\",\n  \"query_asm_chars\": 1897,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O2/gcc/none/ex000567/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/Utf8ToUnicode.asm\",\n  \"example_chars\": 2367,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1953,\n      \"latency_s\": 5.38,\n      \"input_tokens\": 1239,\n      \"output_tokens\": 570\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 5593,\n      \"latency_s\": 5.57,\n      \"input_tokens\": 3334,\n      \"output_tokens\": 570\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-xtwlp4wl/input.asm",
+   "query_asm_chars": 1897,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O2/gcc/none/ex000567/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/Utf8ToUnicode.asm",
+   "example_chars": 2367,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1953,
+     "latency_s": 5.38,
+     "input_tokens": 1239,
+     "output_tokens": 570
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 5593,
+     "latency_s": 5.57,
+     "input_tokens": 3334,
+     "output_tokens": 570
+    }
+   ]
+  },
+  "source_key": "valid_real:ex000567",
+  "job_id": "c0d874d4872296b0fbd2c72e6c717c5fa1f726d26db6811ffe84015a2bc304c6",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795658562,
+ "source_sha256": "6704e03455b2947eae24f177f8f65836d84dc2abbd1f94e104b218dac5f9404e",
+ "output_sha256": "ed3ca64ed0e513bbaa126dc4300b0f0280eaa0874ba981fcc6778a950c322688"
+}

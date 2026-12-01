@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "linear_expansion_sum_zeroelim",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 56.56,
+ "input_tokens": 12862,
+ "output_tokens": 2271,
+ "worker_job_id": "7d6cb5023f5f3c8ec2d00ce03070efaf4b6e1024aff19a8f8c05c359de79c5f3",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001105",
+ "input_binary_sha256": "607bc83902225fce896c751bca19c966c2be7a2d0fdafa7984443cfe71771222",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int merge_sorted_arrays(int size1, double *arr1, int size2, double *arr2, double *result)\n{\n  int i;\n  int idx1;\n  int idx2;\n  double current_val;\n  double next_val1;\n  double next_val2;\n  double diff;\n  double sum;\n  double temp_sum;\n\n  double val1 = arr1[0];\n  double val2 = arr2[0];\n\n  if (val1 < val2) {\n    current_val = val1;\n    next_val1 = arr1[1];\n    idx1 = 1;\n    idx2 = 0;\n  }\n  else {\n    current_val = val2;\n    next_val2 = arr2[1];\n    idx1 = 0;\n    idx2 = 1;\n  }\n\n  if ((idx1 < size1) && (size2 <= idx2 || next_val1 < next_val2)) {\n    diff = current_val;\n    sum = current_val;\n    idx1 = idx1 + 1;\n    next_val1 = (idx1 < size1) ? arr1[idx1] : 0.0;\n  }\n  else {\n    diff = current_val;\n    sum = current_val;\n    idx2 = idx2 + 1;\n    next_val2 = (idx2 < size2) ? arr2[idx2] : 0.0;\n  }\n\n  i = 0;\n  for (int count = 2; count < size1 + size2; count = count + 1) {\n    if ((idx1 < size1) && (size2 <= idx2 || next_val1 < next_val2)) {\n      temp_sum = current_val + next_val1;\n      diff = temp_sum - next_val1;\n      idx1 = idx1 + 1;\n      next_val1 = (idx1 < size1) ? arr1[idx1] : 0.0;\n    }\n    else {\n      temp_sum = current_val + next_val2;\n      diff = temp_sum - next_val2;\n      idx2 = idx2 + 1;\n      next_val2 = (idx2 < size2) ? arr2[idx2] : 0.0;\n    }\n    \n    double delta = current_val - diff;\n    sum = sum + temp_sum;\n    current_val = temp_sum; // Simplified semantic logic //fixed\n\n    if (delta != 0.0) {\n      result[i] = delta; //fixed\n      i = i + 1;\n    }\n    sum = sum; \n  }\n\n  if (current_val != 0.0) {\n    result[i] = current_val; //fixed\n    i = i + 1;\n  }\n\n  if ((sum != 0.0) || (i == 0)) {\n    result[i] = sum; //fixed\n    i = i + 1;\n  }\n\n  return i;\n}\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_0010112c(int param_1,double *param_2,int param_3,double *param_4,long param_5)\\n\\n{\\n  uint uVar1; //I4\\n  uint uVar2; //I4\\n  int iVar3; //I4\\n  uint uVar4; //I4\\n  uint uVar5; //I4\\n  long lVar6; //I4\\n  int iVar7;\\n  bool bVar8; //I4\\n  double dVar9; //I4\\n  double dVar10; //I4\\n  double dVar11; //I4\\n  double dVar12; //I4\\n  double dVar13; //I4\\n  double dVar14; //I4\\n  double dVar15; //I4\\n  \\n  uVar2 = DAT_00102000._4_4_; //I1\\n  uVar1 = (uint)DAT_00102000; //I1\\n  dVar11 = *param_2;\\n  dVar12 = *param_4;\\n  bVar8 = dVar11 < dVar12 !=\\n          (double)CONCAT44((uint)((ulong)dVar11 >> 0x20) ^ DAT_00102000._4_4_, //I3\\n                           SUB84(dVar11,0) ^ (uint)DAT_00102000) < dVar12; //I3\\n  if (bVar8) {\\n    dVar10 = param_4[1];\\n    dVar9 = dVar12;\\n  }\\n  else {\\n    dVar9 = dVar11;\\n    dVar10 = dVar12;\\n    dVar11 = param_2[1];\\n  }\\n  uVar4 = (uint)bVar8;\\n  uVar5 = (uint)!bVar8;\\n  if (((int)uVar5 < param_1) &&\\n     ((param_3 <= (int)uVar4 ||\\n      (dVar11 < dVar10 ==\\n       (double)CONCAT44((uint)((ulong)dVar11 >> 0x20) ^ DAT_00102000._4_4_, //I3\\n                        SUB84(dVar11,0) ^ (uint)DAT_00102000) < dVar10)))) { //I3\\n    uVar5 = uVar5 + 1;\\n    dVar12 = dVar11 + dVar9;\\n    dVar13 = dVar12 - dVar11;\\n    dVar11 = param_2[(int)uVar5];\\n  }\\n  else {\\n    uVar4 = uVar4 + 1;\\n    dVar12 = dVar10 + dVar9;\\n    dVar13 = dVar12 - dVar10;\\n    dVar10 = param_4[(int)uVar4]; //I1\\n  }\\n  dVar9 = dVar9 - dVar13;\\n  iVar3 = 0;\\n  for (iVar7 = 2; iVar7 < param_1 + param_3; iVar7 = iVar7 + 1) {\\n    if (((int)uVar5 < param_1) &&\\n       ((param_3 <= (int)uVar4 ||\\n        (dVar11 < dVar10 ==\\n         (double)CONCAT44((uint)((ulong)dVar11 >> 0x20) ^ uVar2,SUB84(dVar11,0) ^ uVar1) < dVar10))) //I3\\n       ) {\\n      uVar5 = uVar5 + 1;\\n      dVar13 = dVar9 + dVar11;\\n      dVar14 = dVar13 - dVar11; //I4\\n      dVar11 = param_2[(int)uVar5]; //I1\\n    }\\n    else {\\n      uVar4 = uVar4 + 1;\\n      dVar13 = dVar9 + dVar10;\\n      dVar14 = dVar13 - dVar10; //I4\\n      dVar10 = param_4[(int)uVar4]; //I1\\n    }\\n    dVar14 = dVar9 - dVar14;\\n    dVar15 = dVar12 + dVar13;\\n    dVar9 = (dVar12 - (dVar15 - (dVar15 - dVar12))) + (dVar13 - (dVar15 - dVar12)); //I4\\n    if (dVar14 != 0.0) {\\n      lVar6 = (long)iVar3; //I4\\n      iVar3 = iVar3 + 1;\\n      *(double *)(param_5 + lVar6 * 8) = dVar14; //I1\\n    }\\n    dVar12 = dVar15;\\n  }\\n  if (dVar9 != 0.0) {\\n    lVar6 = (long)iVar3; //I4\\n    iVar3 = iVar3 + 1;\\n    *(double *)(param_5 + lVar6 * 8) = dVar9; //I1\\n  }\\n  if ((dVar12 != 0.0) || (iVar3 == 0)) {\\n    lVar6 = (long)iVar3; //I4\\n    iVar3 = iVar3 + 1;\\n    *(double *)(param_5 + lVar6 * 8) = dVar12; //I1\\n  }\\n  return iVar3;\",\n  \"output\": \"Output:\\n\\n```c\\nint merge_sorted_arrays(int size1, double *arr1, int size2, double *arr2, double *result)\\n{\\n  int i;\\n  int idx1;\\n  int idx2;\\n  double current_val;\\n  double next_val1;\\n  double next_val2;\\n  double diff;\\n  double sum;\\n  double temp_sum;\\n\\n  double val1 = arr1[0];\\n  double val2 = arr2[0];\\n\\n  if (val1 < val2) {\\n    current_val = val1;\\n    next_val1 = arr1[1];\\n    idx1 = 1;\\n    idx2 = 0;\\n  }\\n  else {\\n    current_val = val2;\\n    next_val2 = arr2[1];\\n    idx1 = 0;\\n    idx2 = 1;\\n  }\\n\\n  if ((idx1 < size1) && (size2 <= idx2 || next_val1 < next_val2)) {\\n    diff = current_val;\\n    sum = current_val;\\n    idx1 = idx1 + 1;\\n    next_val1 = (idx1 < size1) ? arr1[idx1] : 0.0;\\n  }\\n  else {\\n    diff = current_val;\\n    sum = current_val;\\n    idx2 = idx2 + 1;\\n    next_val2 = (idx2 < size2) ? arr2[idx2] : 0.0;\\n  }\\n\\n  i = 0;\\n  for (int count = 2; count < size1 + size2; count = count + 1) {\\n    if ((idx1 < size1) && (size2 <= idx2 || next_val1 < next_val2)) {\\n      temp_sum = current_val + next_val1;\\n      diff = temp_sum - next_val1;\\n      idx1 = idx1 + 1;\\n      next_val1 = (idx1 < size1) ? arr1[idx1] : 0.0;\\n    }\\n    else {\\n      temp_sum = current_val + next_val2;\\n      diff = temp_sum - next_val2;\\n      idx2 = idx2 + 1;\\n      next_val2 = (idx2 < size2) ? arr2[idx2] : 0.0;\\n    }\\n    \\n    double delta = current_val - diff;\\n    sum = sum + temp_sum;\\n    current_val = temp_sum; // Simplified semantic logic //fixed\\n\\n    if (delta != 0.0) {\\n      result[i] = delta; //fixed\\n      i = i + 1;\\n    }\\n    sum = sum; \\n  }\\n\\n  if (current_val != 0.0) {\\n    result[i] = current_val; //fixed\\n    i = i + 1;\\n  }\\n\\n  if ((sum != 0.0) || (i == 0)) {\\n    result[i] = sum; //fixed\\n    i = i + 1;\\n  }\\n\\n  return i;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 12862,\n    \"completion_tokens\": 2271,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_0010112c(int param_1,double *param_2,int param_3,double *param_4,long param_5)\n\n{\n  uint uVar1;\n  uint uVar2;\n  int iVar3;\n  uint uVar4;\n  uint uVar5;\n  long lVar6;\n  int iVar7;\n  bool bVar8;\n  double dVar9;\n  double dVar10;\n  double dVar11;\n  double dVar12;\n  double dVar13;\n  double dVar14;\n  double dVar15;\n  \n  uVar2 = DAT_00102000._4_4_;\n  uVar1 = (uint)DAT_00102000;\n  dVar11 = *param_2;\n  dVar12 = *param_4;\n  bVar8 = dVar11 < dVar12 !=\n          (double)CONCAT44((uint)((ulong)dVar11 >> 0x20) ^ DAT_00102000._4_4_,\n                           SUB84(dVar11,0) ^ (uint)DAT_00102000) < dVar12;\n  if (bVar8) {\n    dVar10 = param_4[1];\n    dVar9 = dVar12;\n  }\n  else {\n    dVar9 = dVar11;\n    dVar10 = dVar12;\n    dVar11 = param_2[1];\n  }\n  uVar4 = (uint)bVar8;\n  uVar5 = (uint)!bVar8;\n  if (((int)uVar5 < param_1) &&\n     ((param_3 <= (int)uVar4 ||\n      (dVar11 < dVar10 ==\n       (double)CONCAT44((uint)((ulong)dVar11 >> 0x20) ^ DAT_00102000._4_4_,\n                        SUB84(dVar11,0) ^ (uint)DAT_00102000) < dVar10)))) {\n    uVar5 = uVar5 + 1;\n    dVar12 = dVar11 + dVar9;\n    dVar13 = dVar12 - dVar11;\n    dVar11 = param_2[(int)uVar5];\n  }\n  else {\n    uVar4 = uVar4 + 1;\n    dVar12 = dVar10 + dVar9;\n    dVar13 = dVar12 - dVar10;\n    dVar10 = param_4[(int)uVar4];\n  }\n  dVar9 = dVar9 - dVar13;\n  iVar3 = 0;\n  for (iVar7 = 2; iVar7 < param_1 + param_3; iVar7 = iVar7 + 1) {\n    if (((int)uVar5 < param_1) &&\n       ((param_3 <= (int)uVar4 ||\n        (dVar11 < dVar10 ==\n         (double)CONCAT44((uint)((ulong)dVar11 >> 0x20) ^ uVar2,SUB84(dVar11,0) ^ uVar1) < dVar10)))\n       ) {\n      uVar5 = uVar5 + 1;\n      dVar13 = dVar9 + dVar11;\n      dVar14 = dVar13 - dVar11;\n      dVar11 = param_2[(int)uVar5];\n    }\n    else {\n      uVar4 = uVar4 + 1;\n      dVar13 = dVar9 + dVar10;\n      dVar14 = dVar13 - dVar10;\n      dVar10 = param_4[(int)uVar4];\n    }\n    dVar14 = dVar9 - dVar14;\n    dVar15 = dVar12 + dVar13;\n    dVar9 = (dVar12 - (dVar15 - (dVar15 - dVar12))) + (dVar13 - (dVar15 - dVar12));\n    if (dVar14 != 0.0) {\n      lVar6 = (long)iVar3;\n      iVar3 = iVar3 + 1;\n      *(double *)(param_5 + lVar6 * 8) = dVar14;\n    }\n    dVar12 = dVar15;\n  }\n  if (dVar9 != 0.0) {\n    lVar6 = (long)iVar3;\n    iVar3 = iVar3 + 1;\n    *(double *)(param_5 + lVar6 * 8) = dVar9;\n  }\n  if ((dVar12 != 0.0) || (iVar3 == 0)) {\n    lVar6 = (long)iVar3;\n    iVar3 = iVar3 + 1;\n    *(double *)(param_5 + lVar6 * 8) = dVar12;\n  }\n  return iVar3;\n}\n\n",
+  "input_tokens": 12862,
+  "output_tokens": 2271,
+  "latency_s": 56.56,
+  "wall_seconds": 56.55757920799988,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 56.56,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "test_real:ex001105",
+  "job_id": "7d6cb5023f5f3c8ec2d00ce03070efaf4b6e1024aff19a8f8c05c359de79c5f3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612043,
+ "source_sha256": "6a55b1a83d02bc399812a8dd39279992597303d423367410d53231c7fcd69885",
+ "output_sha256": "a3c8efdc1a64d1fb7f755db8552a8eb014a1b3daa15c37371af4bf0f56a7091b"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sha_hash",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 66.79,
+ "input_tokens": 13644,
+ "output_tokens": 2669,
+ "worker_job_id": "739818a260e420dc0a6985b8746e185d99f557a52f3e4c680bac5d44dc9dff10",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000033",
+ "input_binary_sha256": "c27d0421d6cbdcf2cf3fcfec8cc3d000660003b1ca3d85aa7e7cf7240a954547",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void tea_encrypt(uint32_t *data, uint32_t *key)\n{\n  uint32_t schedule[80];\n  uint32_t v0, v1, v2, v3, v4;\n  uint32_t sum;\n  uint32_t i;\n\n  v0 = key[0];\n  v1 = key[1];\n  v2 = key[2];\n  v3 = key[3];\n  v4 = key[4];\n\n  for (i = 0; i < 16; i++) {\n    uint32_t val = data[i];\n    schedule[i] = ((val >> 24) & 0xff) | ((val << 24) & 0xff000000) | \n                  ((val & 0xff00) << 8) | ((val >> 8) & 0xff00);\n  }\n\n  for (i = 16; i < 80; i++) {\n    uint32_t temp = schedule[i - 16] ^ schedule[i - 3] ^ schedule[i - 8] ^ schedule[i - 14];\n    schedule[i] = (temp << 1) | (temp >> 31);\n  }\n\n  for (i = 0; i < 20; i++) {\n    sum = (v0 << 5 | v0 >> 27) + ((~v1 & v3) | (v1 & v2)) + v4;\n    v4 = v3;\n    v3 = v2;\n    v2 = (v1 >> 2) | (v1 << 30);\n    v1 = v0;\n    v0 = schedule[i] + sum + 0x5a827999;\n  }\n\n  for (; i < 40; i++) {\n    sum = (v0 << 5 | v0 >> 27) + (v1 ^ v2 ^ v3) + v4;\n    v4 = v3;\n    v3 = v2;\n    v2 = (v1 >> 2) | (v1 << 30);\n    v1 = v0;\n    v0 = schedule[i] + sum + 0x6ed9eba1;\n  }\n\n  for (; i < 60; i++) {\n    sum = (v0 << 5 | v0 >> 27) + ((v2 & v3) | ((v2 | v3) & v1)) + v4;\n    v4 = v3;\n    v3 = v2;\n    v2 = (v1 >> 2) | (v1 << 30);\n    v1 = v0;\n    v0 = schedule[i] + sum + 0x8f1bbcdc;\n  }\n\n  for (; i < 80; i++) {\n    sum = (v0 << 5 | v0 >> 27) + (v1 ^ v2 ^ v3) + v4;\n    v4 = v3;\n    v3 = v2;\n    v2 = (v1 >> 2) | (v1 << 30);\n    v1 = v0;\n    v0 = schedule[i] + sum + 0xca62c1d6;\n  }\n\n  key[0] += v0;\n  key[1] += v1;\n  key[2] += v2;\n  key[3] += v3;\n  key[4] += v4;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_0010118e(long param_1,uint *param_2)\\n\\n{\\n  uint uVar1; //I4\\n  ulong uVar2; //I4\\n  int iVar3; //I4\\n  long in_FS_OFFSET;\\n  uint local_178;\\n  uint local_174;\\n  uint local_170;\\n  uint local_16c;\\n  uint local_168;\\n  uint local_164;\\n  uint auStack_158 [82];\\n  long local_10; //I4\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  local_178 = *param_2;\\n  local_174 = param_2[1];\\n  local_170 = param_2[2];\\n  local_16c = param_2[3];\\n  local_168 = param_2[4];\\n  for (local_164 = 0; local_164 < 0x10; local_164 = local_164 + 1) {\\n    auStack_158[local_164] =\\n         *(uint *)(param_1 + (ulong)local_164 * 4) >> 0x18 | //I1\\n         *(int *)(param_1 + (ulong)local_164 * 4) << 0x18 | //I1\\n         (*(uint *)(param_1 + (ulong)local_164 * 4) & 0xff00) << 8 | //I1\\n         *(int *)(param_1 + (ulong)local_164 * 4) >> 8 & 0xff00U; //I1\\n  }\\n  for (local_164 = 0x10; local_164 < 0x50; local_164 = local_164 + 1) {\\n    uVar1 = auStack_158[local_164 - 0x10] ^\\n            auStack_158[local_164 - 3] ^ auStack_158[local_164 - 8] ^ auStack_158[local_164 - 0xe];\\n    auStack_158[local_164] = uVar1 << 1 | (uint)((int)uVar1 < 0);\\n  }\\n  for (local_164 = 0; local_164 < 0x14; local_164 = local_164 + 1) {\\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) + (~local_174 & local_16c | local_174 & local_170)\\n            + local_168;\\n    uVar2 = (ulong)local_164; //I4\\n    local_168 = local_16c;\\n    local_16c = local_170;\\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\\n    local_174 = local_178;\\n    local_178 = auStack_158[uVar2] + iVar3 + 0x5a827999; //I2\\n  }\\n  for (; local_164 < 0x28; local_164 = local_164 + 1) {\\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) + (local_174 ^ local_170 ^ local_16c) + local_168;\\n    uVar2 = (ulong)local_164; //I4\\n    local_168 = local_16c;\\n    local_16c = local_170;\\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\\n    local_174 = local_178;\\n    local_178 = auStack_158[uVar2] + iVar3 + 0x6ed9eba1;\\n  }\\n  for (; local_164 < 0x3c; local_164 = local_164 + 1) {\\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) +\\n            (local_170 & local_16c | (local_170 | local_16c) & local_174) + local_168; //I4\\n    uVar2 = (ulong)local_164; //I4\\n    local_168 = local_16c;\\n    local_16c = local_170;\\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\\n    local_174 = local_178;\\n    local_178 = auStack_158[uVar2] + iVar3 + 0x8f1bbcdc;\\n  }\\n  for (; local_164 < 0x50; local_164 = local_164 + 1) {\\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) + (local_174 ^ local_170 ^ local_16c) + local_168; //I4\\n    uVar2 = (ulong)local_164; //I4\\n    local_168 = local_16c;\\n    local_16c = local_170;\\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\\n    local_174 = local_178;\\n    local_178 = auStack_158[uVar2] + iVar3 + 0xca62c1d6;\\n  }\\n  *param_2 = local_178 + *param_2;\\n  param_2[1] = param_2[1] + local_174;\\n  param_2[2] = param_2[2] + local_170;\\n  param_2[3] = param_2[3] + local_16c;\\n  param_2[4] = param_2[4] + local_168;\\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //I3\\n    return 0;\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail(); //I6\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid tea_encrypt(uint32_t *data, uint32_t *key)\\n{\\n  uint32_t schedule[80];\\n  uint32_t v0, v1, v2, v3, v4;\\n  uint32_t sum;\\n  uint32_t i;\\n\\n  v0 = key[0];\\n  v1 = key[1];\\n  v2 = key[2];\\n  v3 = key[3];\\n  v4 = key[4];\\n\\n  for (i = 0; i < 16; i++) {\\n    uint32_t val = data[i];\\n    schedule[i] = ((val >> 24) & 0xff) | ((val << 24) & 0xff000000) | \\n                  ((val & 0xff00) << 8) | ((val >> 8) & 0xff00);\\n  }\\n\\n  for (i = 16; i < 80; i++) {\\n    uint32_t temp = schedule[i - 16] ^ schedule[i - 3] ^ schedule[i - 8] ^ schedule[i - 14];\\n    schedule[i] = (temp << 1) | (temp >> 31);\\n  }\\n\\n  for (i = 0; i < 20; i++) {\\n    sum = (v0 << 5 | v0 >> 27) + ((~v1 & v3) | (v1 & v2)) + v4;\\n    v4 = v3;\\n    v3 = v2;\\n    v2 = (v1 >> 2) | (v1 << 30);\\n    v1 = v0;\\n    v0 = schedule[i] + sum + 0x5a827999;\\n  }\\n\\n  for (; i < 40; i++) {\\n    sum = (v0 << 5 | v0 >> 27) + (v1 ^ v2 ^ v3) + v4;\\n    v4 = v3;\\n    v3 = v2;\\n    v2 = (v1 >> 2) | (v1 << 30);\\n    v1 = v0;\\n    v0 = schedule[i] + sum + 0x6ed9eba1;\\n  }\\n\\n  for (; i < 60; i++) {\\n    sum = (v0 << 5 | v0 >> 27) + ((v2 & v3) | ((v2 | v3) & v1)) + v4;\\n    v4 = v3;\\n    v3 = v2;\\n    v2 = (v1 >> 2) | (v1 << 30);\\n    v1 = v0;\\n    v0 = schedule[i] + sum + 0x8f1bbcdc;\\n  }\\n\\n  for (; i < 80; i++) {\\n    sum = (v0 << 5 | v0 >> 27) + (v1 ^ v2 ^ v3) + v4;\\n    v4 = v3;\\n    v3 = v2;\\n    v2 = (v1 >> 2) | (v1 << 30);\\n    v1 = v0;\\n    v0 = schedule[i] + sum + 0xca62c1d6;\\n  }\\n\\n  key[0] += v0;\\n  key[1] += v1;\\n  key[2] += v2;\\n  key[3] += v3;\\n  key[4] += v4;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 13644,\n    \"completion_tokens\": 2669,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_0010118e(long param_1,uint *param_2)\n\n{\n  uint uVar1;\n  ulong uVar2;\n  int iVar3;\n  long in_FS_OFFSET;\n  uint local_178;\n  uint local_174;\n  uint local_170;\n  uint local_16c;\n  uint local_168;\n  uint local_164;\n  uint auStack_158 [82];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  local_178 = *param_2;\n  local_174 = param_2[1];\n  local_170 = param_2[2];\n  local_16c = param_2[3];\n  local_168 = param_2[4];\n  for (local_164 = 0; local_164 < 0x10; local_164 = local_164 + 1) {\n    auStack_158[local_164] =\n         *(uint *)(param_1 + (ulong)local_164 * 4) >> 0x18 |\n         *(int *)(param_1 + (ulong)local_164 * 4) << 0x18 |\n         (*(uint *)(param_1 + (ulong)local_164 * 4) & 0xff00) << 8 |\n         *(int *)(param_1 + (ulong)local_164 * 4) >> 8 & 0xff00U;\n  }\n  for (local_164 = 0x10; local_164 < 0x50; local_164 = local_164 + 1) {\n    uVar1 = auStack_158[local_164 - 0x10] ^\n            auStack_158[local_164 - 3] ^ auStack_158[local_164 - 8] ^ auStack_158[local_164 - 0xe];\n    auStack_158[local_164] = uVar1 << 1 | (uint)((int)uVar1 < 0);\n  }\n  for (local_164 = 0; local_164 < 0x14; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) + (~local_174 & local_16c | local_174 & local_170)\n            + local_168;\n    uVar2 = (ulong)local_164;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\n    local_174 = local_178;\n    local_178 = auStack_158[uVar2] + iVar3 + 0x5a827999;\n  }\n  for (; local_164 < 0x28; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) + (local_174 ^ local_170 ^ local_16c) + local_168;\n    uVar2 = (ulong)local_164;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\n    local_174 = local_178;\n    local_178 = auStack_158[uVar2] + iVar3 + 0x6ed9eba1;\n  }\n  for (; local_164 < 0x3c; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) +\n            (local_170 & local_16c | (local_170 | local_16c) & local_174) + local_168;\n    uVar2 = (ulong)local_164;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\n    local_174 = local_178;\n    local_178 = auStack_158[uVar2] + iVar3 + 0x8f1bbcdc;\n  }\n  for (; local_164 < 0x50; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) + (local_174 ^ local_170 ^ local_16c) + local_168;\n    uVar2 = (ulong)local_164;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\n    local_174 = local_178;\n    local_178 = auStack_158[uVar2] + iVar3 + 0xca62c1d6;\n  }\n  *param_2 = local_178 + *param_2;\n  param_2[1] = param_2[1] + local_174;\n  param_2[2] = param_2[2] + local_170;\n  param_2[3] = param_2[3] + local_16c;\n  param_2[4] = param_2[4] + local_168;\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return 0;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 13644,
+  "output_tokens": 2669,
+  "latency_s": 66.79,
+  "wall_seconds": 66.79229679999844,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 66.79,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000033",
+  "job_id": "739818a260e420dc0a6985b8746e185d99f557a52f3e4c680bac5d44dc9dff10",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795629192,
+ "source_sha256": "0702a488dc3e1eea6d6ed37912848014ded73c18c64dfe04ec544a2d1ad9fb17",
+ "output_sha256": "fffd49536bbfe81cec446329ba98d0357d87070299903ea2fd5543532cd92762"
+}

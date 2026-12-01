@@ -1,0 +1,61 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_19_sort_numbers",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 9.07,
+ "input_tokens": 2955,
+ "output_tokens": 834,
+ "worker_job_id": "e074194cf444b006752afe5afad21ba300d07f5da9000af00ecae1d9b41edcaf",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_19_sort_numbers",
+ "input_binary_sha256": "30e416ed2c505c95a3ce54593a56ebf8d0dc2e5be16d353d68efddd2e7ca38ba",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *\nnum2words(char *num)\n{\n    char *ret;\n    char *num_copy;\n    char *num_copy_copy;\n    char *token;\n    char *tokens[10];\n    char *words[10] = {\n        \"zero\", \"one\", \"two\", \"three\", \"four\", \"five\", \"six\", \"seven\", \"eight\",\n        \"nine\"\n    };\n    int i, j, k, l, n, len;\n    int *num_int;\n\n    if (num == NULL || *num == '\\0') {\n        ret = malloc(1);\n        if (ret == NULL) {\n            return NULL;\n        }\n        *ret = '\\0';\n        return ret;\n    }\n\n    len = strlen(num) + 1;\n    num_copy = malloc(len);\n    if (num_copy == NULL) {\n        return NULL;\n    }\n    __memcpy_chk(num_copy, num, len, len);\n\n    num_copy_copy = malloc(len * sizeof(char *));\n    if (num_copy_copy == NULL) {\n        free(num_copy);\n        return NULL;\n    }\n\n    token = strtok(num_copy, \" \");\n    i = 0;\n    while (token != NULL) {\n        tokens[i] = token;\n        token = strtok(NULL, \" \");\n        i++;\n    }\n    n = i;\n\n    num_int = malloc(n * sizeof(int));\n    if (num_int == NULL) {\n        free(num_copy);\n        free(num_copy_copy);\n        return NULL;\n    }\n\n    for (i = 0; i < n; i++) {\n        num_int[i] = -1;\n        for (j = 0; j < 10; j++) {\n            if (!strcmp(tokens[i], words[j])) {\n                num_int[i] = j;\n                break;\n            }\n        }\n    }\n\n    for (i = 0; i < n; i++) {\n        for (j = i + 1; j < n; j++) {\n            if (num_int[i] > num_int[j]) {\n                k = num_int[i];\n                num_int[i] = num_int[j];\n                num_int[j] = k;\n            }\n        }\n    }\n\n    len = 0;\n    for (i = 0; i < n; i++) {\n        len += strlen(words[num_int[i]]);\n        if (i < n - 1) {\n            len++;\n        }\n    }\n    len++;\n\n    ret = malloc(len);\n    if (ret == NULL) {\n        free(num_copy);\n        free(num_copy_copy);\n        free(num_int);\n        return NULL;\n    }\n    *ret = '\\0';\n\n    for (i = 0; i < n; i++) {\n        __strcat_chk(ret, words[num_int[i]], len);\n        if (i < n - 1) {\n            __strcat_chk(ret, \" \", len);\n        }\n    }\n\n    free(num_copy);\n    free(num_copy_copy);\n    free(num_int);\n\n    return ret;\n}\n",
+  "raw_text": "char *\nnum2words(char *num)\n{\n    char *ret;\n    char *num_copy;\n    char *num_copy_copy;\n    char *token;\n    char *tokens[10];\n    char *words[10] = {\n        \"zero\", \"one\", \"two\", \"three\", \"four\", \"five\", \"six\", \"seven\", \"eight\",\n        \"nine\"\n    };\n    int i, j, k, l, n, len;\n    int *num_int;\n\n    if (num == NULL || *num == '\\0') {\n        ret = malloc(1);\n        if (ret == NULL) {\n            return NULL;\n        }\n        *ret = '\\0';\n        return ret;\n    }\n\n    len = strlen(num) + 1;\n    num_copy = malloc(len);\n    if (num_copy == NULL) {\n        return NULL;\n    }\n    __memcpy_chk(num_copy, num, len, len);\n\n    num_copy_copy = malloc(len * sizeof(char *));\n    if (num_copy_copy == NULL) {\n        free(num_copy);\n        return NULL;\n    }\n\n    token = strtok(num_copy, \" \");\n    i = 0;\n    while (token != NULL) {\n        tokens[i] = token;\n        token = strtok(NULL, \" \");\n        i++;\n    }\n    n = i;\n\n    num_int = malloc(n * sizeof(int));\n    if (num_int == NULL) {\n        free(num_copy);\n        free(num_copy_copy);\n        return NULL;\n    }\n\n    for (i = 0; i < n; i++) {\n        num_int[i] = -1;\n        for (j = 0; j < 10; j++) {\n            if (!strcmp(tokens[i], words[j])) {\n                num_int[i] = j;\n                break;\n            }\n        }\n    }\n\n    for (i = 0; i < n; i++) {\n        for (j = i + 1; j < n; j++) {\n            if (num_int[i] > num_int[j]) {\n                k = num_int[i];\n                num_int[i] = num_int[j];\n                num_int[j] = k;\n            }\n        }\n    }\n\n    len = 0;\n    for (i = 0; i < n; i++) {\n        len += strlen(words[num_int[i]]);\n        if (i < n - 1) {\n            len++;\n        }\n    }\n    len++;\n\n    ret = malloc(len);\n    if (ret == NULL) {\n        free(num_copy);\n        free(num_copy_copy);\n        free(num_int);\n        return NULL;\n    }\n    *ret = '\\0';\n\n    for (i = 0; i < n; i++) {\n        __strcat_chk(ret, words[num_int[i]], len);\n        if (i < n - 1) {\n            __strcat_chk(ret, \" \", len);\n        }\n    }\n\n    free(num_copy);\n    free(num_copy_copy);\n    free(num_int);\n\n    return ret;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\npush   %r15\npush   %r14\npush   %r13\npush   %r12\npush   %rbp\npush   %rbx\nsub    $0x98,%rsp\nmov    %fs:0x28,%rax\nmov    %rax,0x88(%rsp)\nxor    %eax,%eax\ntest   %rdi,%rdi\nje     1235\ncmpb   $0x0,(%rdi)\nmov    %rdi,%rbx\njne    1280\nmov    $0x1,%edi\ncall   1120 <malloc@plt>\nmov    %rax,%r12\ntest   %rax,%rax\nje     124a\nmovb   $0x0,(%rax)\nmov    0x88(%rsp),%rax\nsub    %fs:0x28,%rax\njne    15aa\nadd    $0x98,%rsp\nmov    %r12,%rax\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\npop    %r15\nret\ncs nopw 0x0(%rax,%rax,1)\nlea    0xd7e(%rip),%rax\nlea    0xd72(%rip),%rcx\nmovq   %rax,%xmm1\nmovq   %rcx,%xmm0\nlea    0xd6e(%rip),%rax\npunpcklqdq %xmm1,%xmm0\nlea    0xd5f(%rip),%rcx\nmovq   %rax,%xmm2\nmovaps %xmm0,0x30(%rsp)\nmovq   %rcx,%xmm0\nlea    0xd58(%rip),%rax\nlea    0xd4c(%rip),%rcx\npunpcklqdq %xmm2,%xmm0\nmovq   %rax,%xmm3\nlea    0xd4a(%rip),%rax\nmovaps %xmm0,0x40(%rsp)\nmovq   %rcx,%xmm0\nlea    0xd35(%rip),%rcx\nmovq   %rax,%xmm4\npunpcklqdq %xmm3,%xmm0\nlea    0xd2f(%rip),%rdx\nlea    0xd2e(%rip),%rax\nmovaps %xmm0,0x50(%rsp)\nmovq   %rcx,%xmm0\nmovq   %rax,%xmm5\npunpcklqdq %xmm4,%xmm0\nmovaps %xmm0,0x60(%rsp)\nmovq   %rdx,%xmm0\npunpcklqdq %xmm5,%xmm0\nmovaps %xmm0,0x70(%rsp)\ncall   10e0 <strlen@plt>\nlea    0x1(%rax),%r12\nmov    %rax,%rbp\nmov    %r12,%rdi\ncall   1120 <malloc@plt>\nmov    %rax,0x20(%rsp)\ntest   %rax,%rax\nje     158c\nmov    %r12,%rcx\nmov    %r12,%rdx\nmov    %rbx,%rsi\nmov    %rax,%rdi\ncall   1110 <__memcpy_chk@plt>\nlea    0x0(,%rbp,8),%rdi\ncall   1120 <malloc@plt>\nmov    %rax,0x28(%rsp)\ntest   %rax,%rax\nje     1582\nmov    0x20(%rsp),%rdi\nlea    0xcb3(%rip),%rsi\ncall   1130 <strtok@plt>\ntest   %rax,%rax\nje     1569\nmov    0x28(%rsp),%rbx\nxor    %r12d,%r12d\nmov    %rbx,0x10(%rsp)\nnopw   0x0(%rax,%rax,1)\nmov    %rax,(%rbx)\nlea    0xc88(%rip),%rsi\nxor    %edi,%edi\nmov    %r12d,%ebp\nadd    $0x8,%rbx\nlea    0x1(%r12),%r12d\ncall   1130 <strtok@plt>\ntest   %rax,%rax\njne    13a0\nmovslq %r12d,%rdi\nshl    $0x2,%rdi\ncall   1120 <malloc@plt>\nmov    %rax,0x8(%rsp)\ntest   %rax,%rax\nje     1594\nmov    0x8(%rsp),%r12\nmovslq %ebp,%r13\nlea    0x30(%rsp),%r14\nlea    0x4(%r12,%r13,4),%rax\nmov    %rax,0x18(%rsp)\nnopl   0x0(%rax,%rax,1)\nmov    0x10(%rsp),%rax\nmovl   $0xffffffff,(%r12)\nff\nxor    %r15d,%r15d\nmov    (%rax),%rbx\nnopl   0x0(%rax,%rax,1)\nmov    (%r14,%r15,8),%rsi\nmov    %rbx,%rdi\ncall   1100 <strcmp@plt>\ntest   %eax,%eax\nje     1560\nadd    $0x1,%r15\ncmp    $0xa,%r15\njne    1410\nmov    0x18(%rsp),%rax\nadd    $0x4,%r12\naddq   $0x8,0x10(%rsp)\ncmp    %rax,%r12\njne    13f8\ntest   %ebp,%ebp\nje     1494\nmov    0x8(%rsp),%rax\nxor    %r8d,%r8d\nlea    0x4(%rax),%r9\nmov    %r9,%rsi\nnopl   (%rax)\ncmp    %r8d,%ebp\njle    1487\nmov    %ebp,%eax\nsub    %r8d,%eax\nadd    %r8,%rax\nlea    (%r9,%rax,4),%rdi\nmov    %rsi,%rax\nnopl   0x0(%rax)\nmov    -0x4(%rsi),%edx\nmov    (%rax),%ecx\ncmp    %ecx,%edx\njle    147e\nmov    %ecx,-0x4(%rsi)\nmov    %edx,(%rax)\nadd    $0x4,%rax\ncmp    %rdi,%rax\njne    1470\nadd    $0x1,%r8\nadd    $0x4,%rsi\ncmp    %r13,%r8\njne    1458\nxor    %r12d,%r12d\nxor    %ebx,%ebx\njmp    14a3\nnopl   0x0(%rax,%rax,1)\nmov    %rax,%r12\nmov    0x8(%rsp),%rax\nmovslq (%rax,%r12,4),%rax\nmov    0x30(%rsp,%rax,8),%rdi\ncall   10e0 <strlen@plt>\nadd    %rax,%rbx\nxor    %eax,%eax\ncmp    %r12d,%ebp\nsetg   %al\nadd    %rax,%rbx\nlea    0x1(%r12),%rax\ncmp    %r13,%r12\njne    14a0\nadd    $0x1,%rbx\nmov    %rbx,%rdi\ncall   1120 <malloc@plt>\nmov    %rax,%r12\ntest   %rax,%rax\nje     15af\nmovb   $0x0,(%rax)\nxor    %r15d,%r15d\njmp    14fc\nxchg   %ax,%ax\nlea    0x1(%r15),%rax\ncmp    %r13,%r15\nje     1535\nmov    %rax,%r15\nmov    0x8(%rsp),%rax\nmov    %rbx,%rdx\nmov    %r12,%rdi\nmovslq (%rax,%r15,4),%rax\nmov    0x30(%rsp,%rax,8),%rsi\ncall   10c0 <__strcat_chk@plt>\ncmp    %r15d,%ebp\njle    14f0\nmov    %rbx,%rdx\nlea    0xb0e(%rip),%rsi\nmov    %r12,%rdi\ncall   10c0 <__strcat_chk@plt>\nlea    0x1(%r15),%rax\ncmp    %r13,%r15\njne    14f9\nmov    0x20(%rsp),%rdi\ncall   10d0 <free@plt>\nmov    0x28(%rsp),%rdi\ncall   10d0 <free@plt>\nmov    0x8(%rsp),%rdi\ncall   10d0 <free@plt>\njmp    124a\nnopl   0x0(%rax,%rax,1)\nmov    %r15d,(%r12)\njmp    142e\nmov    0x20(%rsp),%rdi\ncall   10d0 <free@plt>\nmov    0x28(%rsp),%rdi\ncall   10d0 <free@plt>\njmp    1235\nmov    0x20(%rsp),%rdi\ncall   10d0 <free@plt>\nxor    %r12d,%r12d\njmp    124a\nmov    0x20(%rsp),%rdi\ncall   10d0 <free@plt>\nmov    0x28(%rsp),%rdi\ncall   10d0 <free@plt>\njmp    158c\ncall   10f0 <__stack_chk_fail@plt>\nmov    0x20(%rsp),%rdi\ncall   10d0 <free@plt>\nmov    0x28(%rsp),%rdi\ncall   10d0 <free@plt>\nmov    0x8(%rsp),%rdi\ncall   10d0 <free@plt>\njmp    158c\n# What is the source code?\n",
+  "input_tokens": 2955,
+  "output_tokens": 834,
+  "latency_s": 9.07,
+  "wall_seconds": 9.073982135974802,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "humaneval:HumanEval_19_sort_numbers",
+  "job_id": "e074194cf444b006752afe5afad21ba300d07f5da9000af00ecae1d9b41edcaf",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796101306,
+ "source_sha256": "24b79652da8b343ce3527af806459bd6d4804bd506c48314f8470982f6e96fa4",
+ "output_sha256": "699130b3933d47211635b0511c9bd882943d04071a07dc42bb20df8ffe179d8b"
+}

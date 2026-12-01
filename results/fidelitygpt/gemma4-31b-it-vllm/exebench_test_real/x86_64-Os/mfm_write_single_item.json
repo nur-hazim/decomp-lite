@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mfm_write_single_item",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 14.17,
+ "input_tokens": 1947,
+ "output_tokens": 547,
+ "worker_job_id": "0b2bdab738e072768d8579e8617d97d5577ef4f92ff665c4dfd76de0aad85faa",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001363",
+ "input_binary_sha256": "e2c28f047f1616536712f7a35d3000a0fcf12e8a245ddd9fe8030a9e68b3a9e1",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *escape_string(char *dest, char *src) //fixed\n{\n  char current_char;\n  char *ptr = dest;\n  \n  *ptr++ = '\\\"'; //fixed\n  do {\n    current_char = *src;\n    if (current_char == '\\0') {\n      *ptr++ = '\\\"'; //fixed\n      *ptr++ = ' '; //fixed\n      return ptr; //fixed\n    }\n    if (current_char == '\\\"') {\n      *ptr++ = '\\\\'; //fixed\n      *ptr++ = '\\\"'; //fixed\n    }\n    else if (current_char == '\\\\') {\n      *ptr++ = '\\\\'; //fixed\n      *ptr++ = '\\\\'; //fixed\n    }\n    else {\n      *ptr++ = current_char; //fixed\n    }\n    src++;\n  } while (true); //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"char * FUN_0010112c(undefined1 *param_1,char *param_2) //I6 Use of non-typed symbols\\n\\n{\\n  char cVar1;\\n  char *pcVar2;\\n  \\n  *param_1 = 0x22; //I2 Character and string literal issues\\n  pcVar2 = param_1 + 1;\\n  do {\\n    cVar1 = *param_2;\\n    if (cVar1 == '\\\\0') {\\n      pcVar2[0] = '\\\\\\\"';\\n      pcVar2[1] = ' ';\\n      return pcVar2 + 2;\\n    }\\n    if (cVar1 == '\\\\\\\"') {\\n      pcVar2[0] = '\\\\\\\\';\\n      pcVar2[1] = '\\\\\\\"';\\nLAB_00101153:\\n      pcVar2 = pcVar2 + 2;\\n    }\\n    else {\\n      if (cVar1 == '\\\\\\\\') {\\n        pcVar2[0] = '\\\\\\\\';\\n        pcVar2[1] = '\\\\\\\\';\\n        goto LAB_00101153; //I3 Obfuscated control flow reconstruction\\n      }\\n      *pcVar2 = cVar1;\\n      pcVar2 = pcVar2 + 1;\\n    }\\n    param_2 = param_2 + 1;\\n  } while( true ); //I3 Obfuscated control flow reconstruction\\n}\",\n  \"output\": \"Output:\\nchar *escape_string(char *dest, char *src) //fixed\\n{\\n  char current_char;\\n  char *ptr = dest;\\n  \\n  *ptr++ = '\\\\\\\"'; //fixed\\n  do {\\n    current_char = *src;\\n    if (current_char == '\\\\0') {\\n      *ptr++ = '\\\\\\\"'; //fixed\\n      *ptr++ = ' '; //fixed\\n      return ptr; //fixed\\n    }\\n    if (current_char == '\\\\\\\"') {\\n      *ptr++ = '\\\\\\\\'; //fixed\\n      *ptr++ = '\\\\\\\"'; //fixed\\n    }\\n    else if (current_char == '\\\\\\\\') {\\n      *ptr++ = '\\\\\\\\'; //fixed\\n      *ptr++ = '\\\\\\\\'; //fixed\\n    }\\n    else {\\n      *ptr++ = current_char; //fixed\\n    }\\n    src++;\\n  } while (true); //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 1947,\n    \"completion_tokens\": 547,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nchar * FUN_0010112c(undefined1 *param_1,char *param_2)\n\n{\n  char cVar1;\n  char *pcVar2;\n  \n  *param_1 = 0x22;\n  pcVar2 = param_1 + 1;\n  do {\n    cVar1 = *param_2;\n    if (cVar1 == '\\0') {\n      pcVar2[0] = '\\\"';\n      pcVar2[1] = ' ';\n      return pcVar2 + 2;\n    }\n    if (cVar1 == '\\\"') {\n      pcVar2[0] = '\\\\';\n      pcVar2[1] = '\\\"';\nLAB_00101153:\n      pcVar2 = pcVar2 + 2;\n    }\n    else {\n      if (cVar1 == '\\\\') {\n        pcVar2[0] = '\\\\';\n        pcVar2[1] = '\\\\';\n        goto LAB_00101153;\n      }\n      *pcVar2 = cVar1;\n      pcVar2 = pcVar2 + 1;\n    }\n    param_2 = param_2 + 1;\n  } while( true );\n}\n\n",
+  "input_tokens": 1947,
+  "output_tokens": 547,
+  "latency_s": 14.17,
+  "wall_seconds": 14.16932069699942,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 14.17,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001363",
+  "job_id": "0b2bdab738e072768d8579e8617d97d5577ef4f92ff665c4dfd76de0aad85faa",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612760,
+ "source_sha256": "7dc7bf117b410a524e5b611304364eb0dcbf521f2275462cbd8b219e5f697dd4",
+ "output_sha256": "afe95a3d957d1d1e70263ef64167ad7cc649ac79b76e965adbc9612dba57f3da"
+}

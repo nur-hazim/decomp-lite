@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "chk_args",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.72,
+ "input_tokens": 590,
+ "output_tokens": 367,
+ "worker_job_id": "023345676e975ab9e97a599ea1230b70b63ba96180da40e7330cee30160f981b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001907",
+ "input_binary_sha256": "7e137ad9bfd3a61675e630e6bc5120596457bcf3af21a471e0857514a0129b3d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\ncheck_alignment (int width, int height,\n   int x, int y, int xstride, int ystride,\n   int xscale, int yscale,\n   int xint, int yint, int xperiod, int yperiod,\n   int *xalign, int *yalign)\n{\n  if (x & 3 || y & 3 || xint & 3 || yint & 3 ||\n      xperiod & 3 || yperiod & 3 ||\n      width <= 0 || height <= 0 ||\n      xint < 0 || yint < 0 ||\n      xscale <= 0 || yscale <= 0 ||\n      xperiod <= 0 || yperiod <= 0 ||\n      x + xstride > width || y + ystride > height ||\n      xint + xperiod > xint || yint + yperiod > yint)\n    return 0;\n\n  if (xscale == xperiod)\n    *xalign = 1;\n  else if (xscale * 2 == xperiod)\n    *xalign = 2;\n  else if (xscale * 2 == xperiod)\n    *xalign = 0;\n  else\n    return 0;\n\n  if (yscale == yperiod)\n    *yalign = 1;\n  else if (yscale * 2 == yperiod)\n    *yalign = 2;\n  else if (yscale * 2 == yperiod)\n    *yalign = 0;\n  else\n    return 0;\n\n  return 1;\n}\n",
+  "raw_text": " int\ncheck_alignment (int width, int height,\n   int x, int y, int xstride, int ystride,\n   int xscale, int yscale,\n   int xint, int yint, int xperiod, int yperiod,\n   int *xalign, int *yalign)\n{\n  if (x & 3 || y & 3 || xint & 3 || yint & 3 ||\n      xperiod & 3 || yperiod & 3 ||\n      width <= 0 || height <= 0 ||\n      xint < 0 || yint < 0 ||\n      xscale <= 0 || yscale <= 0 ||\n      xperiod <= 0 || yperiod <= 0 ||\n      x + xstride > width || y + ystride > height ||\n      xint + xperiod > xint || yint + yperiod > yint)\n    return 0;\n\n  if (xscale == xperiod)\n    *xalign = 1;\n  else if (xscale * 2 == xperiod)\n    *xalign = 2;\n  else if (xscale * 2 == xperiod)\n    *xalign = 0;\n  else\n    return 0;\n\n  if (yscale == yperiod)\n    *yalign = 1;\n  else if (yscale * 2 == yperiod)\n    *yalign = 2;\n  else if (yscale * 2 == yperiod)\n    *yalign = 0;\n  else\n    return 0;\n\n  return 1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nFUN_001010f9(uint param_1,int param_2,int param_3,uint param_4,uint param_5,uint param_6,int param_7\n            ,int param_8,uint param_9,int param_10,int param_11,uint param_12,uint param_13,\n            uint param_14,int param_15,int param_16,undefined4 *param_17,undefined4 *param_18)\n\n{\n  undefined4 uVar1;\n  \n  if (((((((param_4 | param_12 | param_1 | param_9) & 3) == 0) && (0 < param_2)) && (0 < param_3))\n      && ((((0 < param_10 && (0 < param_11)) &&\n           ((-1 < (int)(param_13 | param_14 | param_6 | param_5) && ((0 < param_7 && (0 < param_8)))\n            ))) && (0 < param_15)))) &&\n     ((((0 < param_16 && ((int)(param_5 + param_7) <= param_2)) &&\n       ((int)(param_6 + param_8) <= param_3)) &&\n      (((int)(param_13 + param_15) <= param_10 && ((int)(param_14 + param_16) <= param_11)))))) {\n    if (param_7 == param_15) {\n      uVar1 = 1;\n    }\n    else if (param_15 * 2 == param_7) {\n      uVar1 = 2;\n    }\n    else {\n      if (param_7 * 2 != param_15) {\n        return 0;\n      }\n      uVar1 = 0;\n    }\n    *param_17 = uVar1;\n    if (param_8 == param_16) {\n      *param_18 = 1;\n      return 1;\n    }\n    if (param_16 * 2 == param_8) {\n      *param_18 = 2;\n      return 1;\n    }\n    if (param_7 * 2 == param_15) {\n      *param_18 = 0;\n      return 1;\n    }\n  }\n  return 0;\n}\n# What is the source code?\n",
+  "input_tokens": 590,
+  "output_tokens": 367,
+  "latency_s": 6.72,
+  "wall_seconds": 6.7220305958762765,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex001907",
+  "job_id": "023345676e975ab9e97a599ea1230b70b63ba96180da40e7330cee30160f981b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795557247,
+ "source_sha256": "c3c390ab9b247523252b43e72ef8872c7cae345816fceefbb6377732a96167f1",
+ "output_sha256": "ca1c03a590b55572d3a787da90ed5aca2c0d1569839bc850549bfa0d1ba71886"
+}

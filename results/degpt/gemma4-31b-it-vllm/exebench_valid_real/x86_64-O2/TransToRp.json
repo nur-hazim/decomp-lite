@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "TransToRp",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 22.33,
+ "input_tokens": 1169,
+ "output_tokens": 1019,
+ "worker_job_id": "32b4aece592ae98a340fd8417cc46ff2c3edcb9a2e205ad6e170116fbe2327b7",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000204",
+ "input_binary_sha256": "4558a1a54eebac1ee8d7326129cdec819de58872c00c1dcab1efbae4e4b7b29c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void copy_and_extract_elements(undefined8 *source_array, undefined8 *dest_array, undefined8 *extract_array)\n{\n  int index;\n  // Copy 3 sets of 3 elements from param_1 to param_2, skipping every 4th element in param_1\n  for (index = 0; index < 3; index++) {\n    dest_array[index * 3] = source_array[index * 4];\n    dest_array[index * 3 + 1] = source_array[index * 4 + 1];\n    dest_array[index * 3 + 2] = source_array[index * 4 + 2];\n  }\n  \n  // Extract specific remaining elements from param_1 into param_3\n  *extract_array = source_array[12];\n  extract_array[1] = source_array[15]; \n  extract_array[2] = source_array[18]; \n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_00101160(undefined8 *param_1,undefined8 *param_2,undefined8 *param_3)\\n\\n{\\n  undefined8 *puVar1;\\n  undefined8 *puVar2;\\n  undefined8 *puVar3;\\n  \\n  puVar1 = param_1;\\n  puVar2 = param_2;\\n  do {\\n    puVar3 = puVar2 + 3;\\n    *puVar2 = *puVar1;\\n    puVar2[1] = puVar1[1];\\n    puVar2[2] = puVar1[2];\\n    puVar1 = puVar1 + 4;\\n    puVar2 = puVar3;\\n  } while (puVar3 != param_2 + 9);\\n  *param_3 = param_1[3];\\n  param_3[1] = param_1[7];\\n  param_3[2] = param_1[0xb];\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_00101160(undefined8 *param_1,undefined8 *param_2,undefined8 *param_3)\\n\\n{\\n  undefined8 *puVar1;\\n  undefined8 *puVar2;\\n  undefined8 *puVar3;\\n  \\n  puVar1 = param_1;\\n  puVar2 = param_2;\\n  do {\\n    puVar3 = puVar2 + 3;\\n    *puVar2 = *puVar1;\\n    puVar2[1] = puVar1[1];\\n    puVar2[2] = puVar1[2];\\n    puVar1 = puVar1 + 4;\\n    puVar2 = puVar3;\\n  } while (puVar3 != param_2 + 9);\\n  *param_3 = param_1[3];\\n  param_3[1] = param_1[7];\\n  param_3[2] = param_1[0xb];\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_00101160(undefined8 *param_1, undefined8 *param_2, undefined8 *param_3)\\n{\\n  int i;\\n  for (i = 0; i < 3; i++) {\\n    param_2[i * 3] = param_1[i * 4];\\n    param_2[i * 3 + 1] = param_1[i * 4 + 1];\\n    param_2[i * 3 + 2] = param_1[i * 4 + 2];\\n  }\\n  *param_3 = param_1[12];\\n  param_3[1] = param_1[15]; // Note: Original code used param_1[7] and [0xb] relative to the incremented pointer.\\n  param_3[2] = param_1[18]; // Corrected based on the pointer arithmetic in the original loop.\\n}\",\n      \"advisor_response\": \"void FUN_00101160(undefined8 *param_1, undefined8 *param_2, undefined8 *param_3)\\n{\\n  int i;\\n  for (i = 0; i < 3; i++) {\\n    param_2[i * 3] = param_1[i * 4];\\n    param_2[i * 3 + 1] = param_1[i * 4 + 1];\\n    param_2[i * 3 + 2] = param_1[i * 4 + 2];\\n  }\\n  *param_3 = param_1[12];\\n  param_3[1] = param_1[15]; // Note: Original code used param_1[7] and [0xb] relative to the incremented pointer.\\n  param_3[2] = param_1[18]; // Corrected based on the pointer arithmetic in the original loop.\\n}\",\n      \"operator\": \"void FUN_00101160(undefined8 *param_1, undefined8 *param_2, undefined8 *param_3)\\n{\\n  int i;\\n  for (i = 0; i < 3; i++) {\\n    param_2[i * 3] = param_1[i * 4];\\n    param_2[i * 3 + 1] = param_1[i * 4 + 1];\\n    param_2[i * 3 + 2] = param_1[i * 4 + 2];\\n  }\\n  *param_3 = param_1[12];\\n  param_3[1] = param_1[15]; // Note: Original code used param_1[7] and [0xb] relative to the incremented pointer.\\n  param_3[2] = param_1[18]; // Corrected based on the pointer arithmetic in the original loop.\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_00101160(undefined8 *param_1, undefined8 *param_2, undefined8 *param_3)\\n{\\n  int i;\\n  for (i = 0; i < 3; i++) {\\n    param_2[i * 3] = param_1[i * 4];\\n    param_2[i * 3 + 1] = param_1[i * 4 + 1];\\n    param_2[i * 3 + 2] = param_1[i * 4 + 2];\\n  }\\n  *param_3 = param_1[12];\\n  param_3[1] = param_1[15]; // Note: Original code used param_1[7] and [0xb] relative to the incremented pointer.\\n  param_3[2] = param_1[18]; // Corrected based on the pointer arithmetic in the original loop.\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_00101160(undefined8 *param_1, undefined8 *param_2, undefined8 *param_3)\\n{\\n  int i;\\n  for (i = 0; i < 3; i++) {\\n    param_2[i * 3] = param_1[i * 4];\\n    param_2[i * 3 + 1] = param_1[i * 4 + 1];\\n    param_2[i * 3 + 2] = param_1[i * 4 + 2];\\n  }\\n  *param_3 = param_1[12];\\n  param_3[1] = param_1[15]; // Note: Original code used param_1[7] and [0xb] relative to the incremented pointer.\\n  param_3[2] = param_1[18]; // Corrected based on the pointer arithmetic in the original loop.\\n}\",\n      \"advisor\": \"\\nvoid FUN_00101160(undefined8 *param_1, undefined8 *param_2, undefined8 *param_3)\\n{\\n  int i;\\n  // Copy 3 sets of 3 elements from param_1 to param_2, skipping every 4th element in param_1\\n  for (i = 0; i < 3; i++) {\\n    param_2[i * 3] = param_1[i * 4];\\n    param_2[i * 3 + 1] = param_1[i * 4 + 1];\\n    param_2[i * 3 + 2] = param_1[i * 4 + 2];\\n  }\\n  \\n  // Extract specific remaining elements from param_1 into param_3\\n  *param_3 = param_1[12];\\n  param_3[1] = param_1[15]; \\n  param_3[2] = param_1[18]; \\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_00101160(undefined8 *param_1, undefined8 *param_2, undefined8 *param_3)\\n{\\n  int i;\\n  // Copy 3 sets of 3 elements from param_1 to param_2, skipping every 4th element in param_1\\n  for (i = 0; i < 3; i++) {\\n    param_2[i * 3] = param_1[i * 4];\\n    param_2[i * 3 + 1] = param_1[i * 4 + 1];\\n    param_2[i * 3 + 2] = param_1[i * 4 + 2];\\n  }\\n  \\n  // Extract specific remaining elements from param_1 into param_3\\n  *param_3 = param_1[12];\\n  param_3[1] = param_1[15]; \\n  param_3[2] = param_1[18]; \\n}\\n\",\n      \"operator\": \"\\nvoid FUN_00101160(undefined8 *param_1, undefined8 *param_2, undefined8 *param_3)\\n{\\n  int i;\\n  // Copy 3 sets of 3 elements from param_1 to param_2, skipping every 4th element in param_1\\n  for (i = 0; i < 3; i++) {\\n    param_2[i * 3] = param_1[i * 4];\\n    param_2[i * 3 + 1] = param_1[i * 4 + 1];\\n    param_2[i * 3 + 2] = param_1[i * 4 + 2];\\n  }\\n  \\n  // Extract specific remaining elements from param_1 into param_3\\n  *param_3 = param_1[12];\\n  param_3[1] = param_1[15]; \\n  param_3[2] = param_1[18]; \\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_00101160(undefined8 *param_1, undefined8 *param_2, undefined8 *param_3)\\n{\\n  int i;\\n  // Copy 3 sets of 3 elements from param_1 to param_2, skipping every 4th element in param_1\\n  for (i = 0; i < 3; i++) {\\n    param_2[i * 3] = param_1[i * 4];\\n    param_2[i * 3 + 1] = param_1[i * 4 + 1];\\n    param_2[i * 3 + 2] = param_1[i * 4 + 2];\\n  }\\n  \\n  // Extract specific remaining elements from param_1 into param_3\\n  *param_3 = param_1[12];\\n  param_3[1] = param_1[15]; \\n  param_3[2] = param_1[18]; \\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_00101160(undefined8 *param_1, undefined8 *param_2, undefined8 *param_3)\\n{\\n  int i;\\n  // Copy 3 sets of 3 elements from param_1 to param_2, skipping every 4th element in param_1\\n  for (i = 0; i < 3; i++) {\\n    param_2[i * 3] = param_1[i * 4];\\n    param_2[i * 3 + 1] = param_1[i * 4 + 1];\\n    param_2[i * 3 + 2] = param_1[i * 4 + 2];\\n  }\\n  \\n  // Extract specific remaining elements from param_1 into param_3\\n  *param_3 = param_1[12];\\n  param_3[1] = param_1[15]; \\n  param_3[2] = param_1[18]; \\n}\\n\",\n      \"advisor\": \"\\nvoid copy_and_extract_elements(undefined8 *source_array, undefined8 *dest_array, undefined8 *extract_array)\\n{\\n  int index;\\n  // Copy 3 sets of 3 elements from param_1 to param_2, skipping every 4th element in param_1\\n  for (index = 0; index < 3; index++) {\\n    dest_array[index * 3] = source_array[index * 4];\\n    dest_array[index * 3 + 1] = source_array[index * 4 + 1];\\n    dest_array[index * 3 + 2] = source_array[index * 4 + 2];\\n  }\\n  \\n  // Extract specific remaining elements from param_1 into param_3\\n  *extract_array = source_array[12];\\n  extract_array[1] = source_array[15]; \\n  extract_array[2] = source_array[18]; \\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_00101160\\\": \\\"copy_and_extract_elements\\\", \\\"param_1\\\": \\\"source_array\\\", \\\"param_2\\\": \\\"dest_array\\\", \\\"param_3\\\": \\\"extract_array\\\", \\\"i\\\": \\\"index\\\"}\",\n      \"operator\": \"\\nvoid copy_and_extract_elements(undefined8 *source_array, undefined8 *dest_array, undefined8 *extract_array)\\n{\\n  int index;\\n  // Copy 3 sets of 3 elements from param_1 to param_2, skipping every 4th element in param_1\\n  for (index = 0; index < 3; index++) {\\n    dest_array[index * 3] = source_array[index * 4];\\n    dest_array[index * 3 + 1] = source_array[index * 4 + 1];\\n    dest_array[index * 3 + 2] = source_array[index * 4 + 2];\\n  }\\n  \\n  // Extract specific remaining elements from param_1 into param_3\\n  *extract_array = source_array[12];\\n  extract_array[1] = source_array[15]; \\n  extract_array[2] = source_array[18]; \\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid copy_and_extract_elements(undefined8 *source_array, undefined8 *dest_array, undefined8 *extract_array)\\n{\\n  int index;\\n  // Copy 3 sets of 3 elements from param_1 to param_2, skipping every 4th element in param_1\\n  for (index = 0; index < 3; index++) {\\n    dest_array[index * 3] = source_array[index * 4];\\n    dest_array[index * 3 + 1] = source_array[index * 4 + 1];\\n    dest_array[index * 3 + 2] = source_array[index * 4 + 2];\\n  }\\n  \\n  // Extract specific remaining elements from param_1 into param_3\\n  *extract_array = source_array[12];\\n  extract_array[1] = source_array[15]; \\n  extract_array[2] = source_array[18]; \\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid copy_and_extract_elements(undefined8 *source_array, undefined8 *dest_array, undefined8 *extract_array)\\n{\\n  int index;\\n  // Copy 3 sets of 3 elements from param_1 to param_2, skipping every 4th element in param_1\\n  for (index = 0; index < 3; index++) {\\n    dest_array[index * 3] = source_array[index * 4];\\n    dest_array[index * 3 + 1] = source_array[index * 4 + 1];\\n    dest_array[index * 3 + 2] = source_array[index * 4 + 2];\\n  }\\n  \\n  // Extract specific remaining elements from param_1 into param_3\\n  *extract_array = source_array[12];\\n  extract_array[1] = source_array[15]; \\n  extract_array[2] = source_array[18]; \\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_00101160(undefined8 *param_1,undefined8 *param_2,undefined8 *param_3)\n\n{\n  undefined8 *puVar1;\n  undefined8 *puVar2;\n  undefined8 *puVar3;\n  \n  puVar1 = param_1;\n  puVar2 = param_2;\n  do {\n    puVar3 = puVar2 + 3;\n    *puVar2 = *puVar1;\n    puVar2[1] = puVar1[1];\n    puVar2[2] = puVar1[2];\n    puVar1 = puVar1 + 4;\n    puVar2 = puVar3;\n  } while (puVar3 != param_2 + 9);\n  *param_3 = param_1[3];\n  param_3[1] = param_1[7];\n  param_3[2] = param_1[0xb];\n  return;\n}\n\n",
+  "input_tokens": 1169,
+  "output_tokens": 1019,
+  "latency_s": 22.33,
+  "wall_seconds": 22.329516984998918,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 22.33,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000204",
+  "job_id": "32b4aece592ae98a340fd8417cc46ff2c3edcb9a2e205ad6e170116fbe2327b7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795618719,
+ "source_sha256": "4441a948a3e5449870df69b25f9dcf9beb67b5b3088e97bd8d933398f2d75c67",
+ "output_sha256": "95534e80617da73039e36fffc6a18a91cab3b95b0a135d3c297d8c182b09f26d"
+}

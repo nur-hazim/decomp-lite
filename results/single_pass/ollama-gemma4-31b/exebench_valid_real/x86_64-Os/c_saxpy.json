@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "c_saxpy",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n00000000000010f9 <sub_10f9>:\n    10f9:\tf3 0f 1e fa          \tendbr64\n    10fd:\t85 ff                \ttest   %edi,%edi\n    10ff:\t48 89 f1             \tmov    %rsi,%rcx\n    1102:\t40 0f 9e c6          \tsetle  %sil\n    1106:\t0f 8e a1 00 00 00    \tjle    11ad\n    110c:\t0f 57 c9             \txorps  %xmm1,%xmm1\n    110f:\t66 0f 2e c1          \tucomisd %xmm1,%xmm0\n    1113:\t0f 9b c0             \tsetnp  %al\n    1116:\t0f 45 c6             \tcmovne %esi,%eax\n    1119:\t84 c0                \ttest   %al,%al\n    111b:\t0f 85 8c 00 00 00    \tjne    11ad\n    1121:\t89 f8                \tmov    %edi,%eax\n    1123:\t83 e0 03             \tand    $0x3,%eax\n    1126:\t74 22                \tje     114a\n    1128:\tbe 01 00 00 00       \tmov    $0x1,%esi\n    112d:\tf2 0f 10 4c f1 f8    \tmovsd  -0x8(%rcx,%rsi,8),%xmm1\n    1133:\tf2 0f 59 c8          \tmulsd  %xmm0,%xmm1\n    1137:\tf2 0f 58 4c f2 f8    \taddsd  -0x8(%rdx,%rsi,8),%xmm1\n    113d:\tf2 0f 11 4c f2 f8    \tmovsd  %xmm1,-0x8(%rdx,%rsi,8)\n    1143:\t48 ff c6             \tinc    %rsi\n    1146:\t39 f0                \tcmp    %esi,%eax\n    1148:\t7d e3                \tjge    112d\n    114a:\tff c0                \tinc    %eax\n    114c:\t48 98                \tcltq\n    114e:\t39 c7                \tcmp    %eax,%edi\n    1150:\t7c 5b                \tjl     11ad\n    1152:\tf2 0f 10 4c c1 f8    \tmovsd  -0x8(%rcx,%rax,8),%xmm1\n    1158:\tf2 0f 59 c8          \tmulsd  %xmm0,%xmm1\n    115c:\tf2 0f 58 4c c2 f8    \taddsd  -0x8(%rdx,%rax,8),%xmm1\n    1162:\tf2 0f 11 4c c2 f8    \tmovsd  %xmm1,-0x8(%rdx,%rax,8)\n    1168:\tf2 0f 10 0c c1       \tmovsd  (%rcx,%rax,8),%xmm1\n    116d:\tf2 0f 59 c8          \tmulsd  %xmm0,%xmm1\n    1171:\tf2 0f 58 0c c2       \taddsd  (%rdx,%rax,8),%xmm1\n    1176:\tf2 0f 11 0c c2       \tmovsd  %xmm1,(%rdx,%rax,8)\n    117b:\tf2 0f 10 4c c1 08    \tmovsd  0x8(%rcx,%rax,8),%xmm1\n    1181:\tf2 0f 59 c8          \tmulsd  %xmm0,%xmm1\n    1185:\tf2 0f 58 4c c2 08    \taddsd  0x8(%rdx,%rax,8),%xmm1\n    118b:\tf2 0f 11 4c c2 08    \tmovsd  %xmm1,0x8(%rdx,%rax,8)\n    1191:\tf2 0f 10 4c c1 10    \tmovsd  0x10(%rcx,%rax,8),%xmm1\n    1197:\tf2 0f 59 c8          \tmulsd  %xmm0,%xmm1\n    119b:\tf2 0f 58 4c c2 10    \taddsd  0x10(%rdx,%rax,8),%xmm1\n    11a1:\tf2 0f 11 4c c2 10    \tmovsd  %xmm1,0x10(%rdx,%rax,8)\n    11a7:\t48 83 c0 04          \tadd    $0x4,%rax\n    11ab:\teb a1                \tjmp    114e\n    11ad:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <math.h>\n\nvoid vec_add_scaled(double scalar, int n, const double *src, double *dst) {\n    if (n <= 0) {\n        return;\n    }\n\n    if (isnan(scalar)) {\n        return;\n    }\n\n    int i = 0;\n    int remainder = n % 4;\n\n    for (; i < remainder; i++) {\n        dst[i] += scalar * src[i];\n    }\n\n    for (; i < n; i += 4) {\n        dst[i] += scalar * src[i];\n        dst[i + 1] += scalar * src[i + 1];\n        dst[i + 2] += scalar * src[i + 2];\n        dst[i + 3] += scalar * src[i + 3];\n    }\n}",
+   "latency_s": 157.62,
+   "input_tokens": 1716,
+   "output_tokens": 7399,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 157.62,
+ "input_tokens": 1716,
+ "output_tokens": 7399,
+ "finished_at": 1794919687
+}

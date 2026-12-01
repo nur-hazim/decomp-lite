@@ -1,0 +1,133 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "smooth_gaps",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "agent4decompile_author_xarch",
+ "spec": {
+  "method": "agent4decompile_author_xarch",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 76.61,
+ "input_tokens": 6558,
+ "output_tokens": 3625,
+ "worker_job_id": "c61bb86c6f255c3f32129f3f0fc958085033588455939f1c2762dbcc91df3469",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001334",
+ "input_binary_sha256": "8c7527e0073631495e68f7afff0d81d22eaffffb55c22757d75f745f13216afa",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "#include <string.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <stdint.h>\n\ntypedef uint64_t ulong;\ntypedef uint32_t uint;\ntypedef uint64_t undefined8;\ntypedef uint8_t undefined1;\ntypedef uint32_t undefined4;\n\nextern double DAT_00102000;\nextern uint64_t DAT_00102008;\n\ntypedef struct {\n    float _0_4_;\n    float _4_4_;\n    float _8_4_;\n    float _12_4_;\n} float4;\n\nfloat4 divps(float4 a, float4 b) {\n    float4 res;\n    res._0_4_ = a._0_4_ / b._0_4_;\n    res._4_4_ = a._4_4_ / b._4_4_;\n    res._8_4_ = a._8_4_ / b._8_4_;\n    res._12_4_ = a._12_4_ / b._12_4_;\n    return res;\n}\n\nuint64_t CONCAT44(uint32_t high, uint32_t low) {\n    return ((uint64_t)high << 32) | low;\n}\n\nvoid smooth_gaps(float param_1, long param_2, int param_3, uint param_4) {\n    ulong uVar1;\n    undefined8 *puVar2;\n    undefined8 *puVar3;\n    undefined8 *puVar4;\n    int iVar5;\n    int iVar6;\n    int iVar7;\n    float fVar8;\n    float4 auVar9;\n    float4 auVar10;\n    double dVar11;\n    undefined4 uVar12;\n    float fVar13;\n\n    iVar5 = param_4 - ((param_4 & 1) == 0);\n    iVar6 = iVar5 / 2;\n    if (iVar6 < param_3 - iVar6) {\n        fVar13 = (float)iVar5;\n        dVar11 = DAT_00102000 - (double)param_1;\n        iVar7 = 0;\n        uVar12 = (undefined4)DAT_00102008;\n        uVar1 = (ulong)DAT_00102008 >> 0x20;\n        puVar4 = (undefined8 *)(param_2 + 0x6c + (long)(iVar6 << 6) * 4);\n        iVar5 = iVar6;\n        do {\n            memset(&auVar10, 0, sizeof(float4));\n            fVar8 = 0.0;\n            if ((-iVar6 - iVar6) < 0) {\n                fVar8 = 0.0;\n                puVar2 = (undefined8 *)(param_2 + 0x6c + (long)iVar7 * 4);\n                memset(&auVar9, 0, sizeof(float4));\n                do {\n                    puVar3 = puVar2 + 1;\n                    auVar10._0_4_ = auVar9._0_4_ + (float)*puVar2 * param_1;\n                    auVar10._4_4_ = auVar9._4_4_ + (float)((ulong)*puVar2 >> 0x20) * param_1;\n                    auVar10._8_4_ = auVar9._8_4_ + 0.0f * 0.0f;\n                    auVar10._12_4_ = auVar9._12_4_ + 0.0f * 0.0f;\n                    fVar8 = fVar8 + *(float *)(puVar2 + 1) * param_1;\n                    puVar2 = puVar3;\n                    auVar9 = auVar10;\n                } while ((undefined8 *)(((long)(iVar5 - iVar6) + (ulong)(uint)(iVar6 * 2)) * 0x100 + param_2 + 0x6c) != puVar3);\n            }\n            auVar9._4_4_ = fVar13;\n            auVar9._0_4_ = fVar13;\n            auVar9._8_4_ = (float)uVar12;\n            auVar9._12_4_ = (float)(int)uVar1;\n            auVar10 = divps(auVar10, auVar9);\n            iVar5 = iVar5 + 1;\n            iVar7 = iVar7 + 0x40;\n            \n            float res_low = (float)((double)(float)*puVar4 * dVar11 + (double)auVar10._0_4_);\n            float res_high = (float)((double)(float)((ulong)*puVar4 >> 0x20) * dVar11 + (double)auVar10._4_4_);\n            uint32_t low_bits = *(uint32_t *)&res_low;\n            uint32_t high_bits = *(uint32_t *)&res_high;\n            *puVar4 = CONCAT44(high_bits, low_bits);\n            \n            *(float *)(puVar4 + 1) = (float)((double)*(float *)(puVar4 + 1) * dVar11 + (double)(fVar8 / fVar13));\n            puVar4 = puVar4 + 1;\n        } while (param_3 - iVar6 != iVar5);\n        return;\n    }\n}\n",
+  "raw_text": "#include <string.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <stdint.h>\n\ntypedef uint64_t ulong;\ntypedef uint32_t uint;\ntypedef uint64_t undefined8;\ntypedef uint8_t undefined1;\ntypedef uint32_t undefined4;\n\nextern double DAT_00102000;\nextern uint64_t DAT_00102008;\n\ntypedef struct {\n    float _0_4_;\n    float _4_4_;\n    float _8_4_;\n    float _12_4_;\n} float4;\n\nfloat4 divps(float4 a, float4 b) {\n    float4 res;\n    res._0_4_ = a._0_4_ / b._0_4_;\n    res._4_4_ = a._4_4_ / b._4_4_;\n    res._8_4_ = a._8_4_ / b._8_4_;\n    res._12_4_ = a._12_4_ / b._12_4_;\n    return res;\n}\n\nuint64_t CONCAT44(uint32_t high, uint32_t low) {\n    return ((uint64_t)high << 32) | low;\n}\n\nvoid smooth_gaps(float param_1, long param_2, int param_3, uint param_4) {\n    ulong uVar1;\n    undefined8 *puVar2;\n    undefined8 *puVar3;\n    undefined8 *puVar4;\n    int iVar5;\n    int iVar6;\n    int iVar7;\n    float fVar8;\n    float4 auVar9;\n    float4 auVar10;\n    double dVar11;\n    undefined4 uVar12;\n    float fVar13;\n\n    iVar5 = param_4 - ((param_4 & 1) == 0);\n    iVar6 = iVar5 / 2;\n    if (iVar6 < param_3 - iVar6) {\n        fVar13 = (float)iVar5;\n        dVar11 = DAT_00102000 - (double)param_1;\n        iVar7 = 0;\n        uVar12 = (undefined4)DAT_00102008;\n        uVar1 = (ulong)DAT_00102008 >> 0x20;\n        puVar4 = (undefined8 *)(param_2 + 0x6c + (long)(iVar6 << 6) * 4);\n        iVar5 = iVar6;\n        do {\n            memset(&auVar10, 0, sizeof(float4));\n            fVar8 = 0.0;\n            if ((-iVar6 - iVar6) < 0) {\n                fVar8 = 0.0;\n                puVar2 = (undefined8 *)(param_2 + 0x6c + (long)iVar7 * 4);\n                memset(&auVar9, 0, sizeof(float4));\n                do {\n                    puVar3 = puVar2 + 1;\n                    auVar10._0_4_ = auVar9._0_4_ + (float)*puVar2 * param_1;\n                    auVar10._4_4_ = auVar9._4_4_ + (float)((ulong)*puVar2 >> 0x20) * param_1;\n                    auVar10._8_4_ = auVar9._8_4_ + 0.0f * 0.0f;\n                    auVar10._12_4_ = auVar9._12_4_ + 0.0f * 0.0f;\n                    fVar8 = fVar8 + *(float *)(puVar2 + 1) * param_1;\n                    puVar2 = puVar3;\n                    auVar9 = auVar10;\n                } while ((undefined8 *)(((long)(iVar5 - iVar6) + (ulong)(uint)(iVar6 * 2)) * 0x100 + param_2 + 0x6c) != puVar3);\n            }\n            auVar9._4_4_ = fVar13;\n            auVar9._0_4_ = fVar13;\n            auVar9._8_4_ = (float)uVar12;\n            auVar9._12_4_ = (float)(int)uVar1;\n            auVar10 = divps(auVar10, auVar9);\n            iVar5 = iVar5 + 1;\n            iVar7 = iVar7 + 0x40;\n            \n            float res_low = (float)((double)(float)*puVar4 * dVar11 + (double)auVar10._0_4_);\n            float res_high = (float)((double)(float)((ulong)*puVar4 >> 0x20) * dVar11 + (double)auVar10._4_4_);\n            uint32_t low_bits = *(uint32_t *)&res_low;\n            uint32_t high_bits = *(uint32_t *)&res_high;\n            *puVar4 = CONCAT44(high_bits, low_bits);\n            \n            *(float *)(puVar4 + 1) = (float)((double)*(float *)(puVar4 + 1) * dVar11 + (double)(fVar8 / fVar13));\n            puVar4 = puVar4 + 1;\n        } while (param_3 - iVar6 != iVar5);\n        return;\n    }\n}",
+  "system_prompt": "You are an expert C programmer and reverse engineering specialist. Your task is to fix decompiled C code to make it syntactically valid, compilable, and functionally equivalent to the original binary.\n\nCRITICAL RULES:\n1. Output ONLY the fixed C code \u2014 NO explanations, NO markdown.\n2. Do NOT wrap code in ```c or ``` blocks.\n3. Preserve the original logic as much as possible.\n4. Add necessary #include statements and type declarations.\n5. Return ONLY the corrected C code.",
+  "user_prompt": "\nvoid smooth_gaps(float param_1,long param_2,int param_3,uint param_4)\n\n{\n  ulong uVar1;\n  undefined8 *puVar2;\n  undefined8 *puVar3;\n  undefined8 *puVar4;\n  int iVar5;\n  int iVar6;\n  int iVar7;\n  float in_XMM0_Dc;\n  float in_XMM0_Dd;\n  float fVar8;\n  undefined1 auVar9 [16];\n  undefined1 auVar10 [16];\n  double dVar11;\n  undefined4 uVar12;\n  float fVar13;\n  \n  iVar5 = param_4 - ((param_4 & 1) == 0);\n  iVar6 = iVar5 / 2;\n  if (iVar6 < param_3 - iVar6) {\n    fVar13 = (float)iVar5;\n    dVar11 = DAT_00102000 - (double)param_1;\n    iVar7 = 0;\n    uVar12 = (undefined4)DAT_00102008;\n    uVar1 = (ulong)DAT_00102008 >> 0x20;\n    puVar4 = (undefined8 *)(param_2 + 0x6c + (long)(iVar6 << 6) * 4);\n    iVar5 = iVar6;\n    do {\n      auVar10 = ZEXT816(0);\n      fVar8 = 0.0;\n      if (SBORROW4(-iVar6,iVar6) != iVar6 * -2 < 0) {\n        fVar8 = 0.0;\n        puVar2 = (undefined8 *)(param_2 + 0x6c + (long)iVar7 * 4);\n        auVar9 = ZEXT816(0);\n        do {\n          puVar3 = puVar2 + 0x20;\n          auVar10._0_4_ = auVar9._0_4_ + (float)*puVar2 * param_1;\n          auVar10._4_4_ = auVar9._4_4_ + (float)((ulong)*puVar2 >> 0x20) * param_1;\n          auVar10._8_4_ = auVar9._8_4_ + in_XMM0_Dc * 0.0;\n          auVar10._12_4_ = auVar9._12_4_ + in_XMM0_Dd * 0.0;\n          fVar8 = fVar8 + *(float *)(puVar2 + 1) * param_1;\n          puVar2 = puVar3;\n          auVar9 = auVar10;\n        } while ((undefined8 *)\n                 (((long)(iVar5 - iVar6) + (ulong)(uint)(iVar6 * 2)) * 0x100 + param_2 + 0x6c) !=\n                 puVar3);\n      }\n      auVar9._4_4_ = fVar13;\n      auVar9._0_4_ = fVar13;\n      auVar9._8_4_ = uVar12;\n      auVar9._12_4_ = (int)uVar1;\n      auVar10 = divps(auVar10,auVar9);\n      iVar5 = iVar5 + 1;\n      iVar7 = iVar7 + 0x40;\n      *puVar4 = CONCAT44((float)((double)(float)((ulong)*puVar4 >> 0x20) * dVar11 +\n                                (double)auVar10._4_4_),\n                         (float)((double)(float)*puVar4 * dVar11 + (double)auVar10._0_4_));\n      *(float *)(puVar4 + 1) =\n           (float)((double)*(float *)(puVar4 + 1) * dVar11 + (double)(fVar8 / fVar13));\n      puVar4 = puVar4 + 0x20;\n    } while (param_3 - iVar6 != iVar5);\n    return;\n  }\n  return;\n}\n\n",
+  "input_tokens": 6558,
+  "output_tokens": 3625,
+  "latency_s": 76.61,
+  "wall_seconds": 82.38949421799771,
+  "llm_calls": 5,
+  "sidecars": {
+   ".a4d_xarch.json": "{\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"native\",\n  \"oracle_route\": \"native\",\n  \"l3_io_timeout_s\": 5,\n  \"l2_form\": \"object\",\n  \"l3_link_mode\": \"hosted\",\n  \"l3_diff_io\": \"exebench_strict\",\n  \"l3_qemu\": false,\n  \"host_gcc\": null,\n  \"l3_arch\": \"x86_64\",\n  \"iterations\": 5,\n  \"max_iterations\": null,\n  \"max_iterations_requested\": 5,\n  \"xarch_iter_capped\": false,\n  \"xarch_rounds\": 6,\n  \"oracle_cflags\": [],\n  \"syntax_valid\": true,\n  \"compiles\": true,\n  \"re_executable\": false,\n  \"l3_pass_count\": null,\n  \"l3_total\": null,\n  \"iteration_history\": [\n    {\n      \"iteration\": 0,\n      \"syntax_pass\": false,\n      \"compilation_pass\": false,\n      \"execution_pass\": null,\n      \"score\": 0\n    },\n    {\n      \"iteration\": 1,\n      \"syntax_pass\": false,\n      \"compilation_pass\": false,\n      \"execution_pass\": null,\n      \"score\": 0\n    },\n    {\n      \"iteration\": 2,\n      \"syntax_pass\": true,\n      \"compilation_pass\": true,\n      \"execution_pass\": false,\n      \"score\": 2\n    },\n    {\n      \"iteration\": 3,\n      \"syntax_pass\": true,\n      \"compilation_pass\": true,\n      \"execution_pass\": false,\n      \"score\": 2\n    },\n    {\n      \"iteration\": 4,\n      \"syntax_pass\": true,\n      \"compilation_pass\": true,\n      \"execution_pass\": false,\n      \"score\": 2\n    }\n  ],\n  \"refine_error\": \"Max iterations reached\"\n}\n"
+  },
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "iterations": 5,
+   "llm_calls": 5,
+   "syntax_valid": true,
+   "compiles": true,
+   "re_executable": false,
+   "refine_success": false,
+   "l3_available": true,
+   "l3_arch": "x86_64",
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "native",
+   "oracle_route": "native",
+   "l3_io_timeout_s": 5,
+   "l2_form": "object",
+   "l3_link_mode": "hosted",
+   "l3_diff_io": "exebench_strict",
+   "l3_qemu": false,
+   "host_gcc": null,
+   "constraint_level": 3,
+   "max_iterations": 5,
+   "iteration_history": [
+    {
+     "iteration": 0,
+     "syntax_pass": false,
+     "compilation_pass": false,
+     "execution_pass": null,
+     "score": 0
+    },
+    {
+     "iteration": 1,
+     "syntax_pass": false,
+     "compilation_pass": false,
+     "execution_pass": null,
+     "score": 0
+    },
+    {
+     "iteration": 2,
+     "syntax_pass": true,
+     "compilation_pass": true,
+     "execution_pass": false,
+     "score": 2
+    },
+    {
+     "iteration": 3,
+     "syntax_pass": true,
+     "compilation_pass": true,
+     "execution_pass": false,
+     "score": 2
+    },
+    {
+     "iteration": 4,
+     "syntax_pass": true,
+     "compilation_pass": true,
+     "execution_pass": false,
+     "score": 2
+    }
+   ],
+   "refine_error": "Max iterations reached",
+   "oracle": "author",
+   "author_stage": "l2_compile",
+   "bridge_target": "smooth_gaps",
+   "bridged": false,
+   "l3_pass_count": null,
+   "l3_total": null,
+   "name_normalized": 1
+  },
+  "source_key": "valid_real:ex001334",
+  "job_id": "c61bb86c6f255c3f32129f3f0fc958085033588455939f1c2762dbcc91df3469",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795629649,
+ "source_sha256": "b99fb5f068c23bb531602b04cf0ccfc78f1ff894633ca9e426296a1bb3d0216b",
+ "output_sha256": "f6fdcee16a55ba1ec62ef1c330bf4bf199ce78b9bd801899bd1de94ce72b395a"
+}

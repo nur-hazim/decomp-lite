@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "rmRGBtoHSV",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 47.44,
+ "input_tokens": 10360,
+ "output_tokens": 1939,
+ "worker_job_id": "cd880441fee659c69effe21dbdd423c9a68a95984e153e82791b28aec86ec56c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001751",
+ "input_binary_sha256": "8ff2089f89e6dc3e5e38d6cf6473df5ba9de46b96088d32d16a10d0c6fd52410",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_bounds_and_ratio(float val1, float val2, float val3, float *out_ratio, float *out_diff_pct, float *out_max)\n{\n  float max_val;\n  float min_val;\n  float mid_val;\n  double diff;\n  double ratio_val;\n\n  // Determine max, mid, and min among the three input parameters\n  if (val1 <= val2) {\n    if (val3 < val2) {\n      max_val = val2;\n      mid_val = val1;\n      min_val = val3;\n    } else {\n      max_val = val3;\n      mid_val = val2;\n      min_val = val1;\n    }\n  } else {\n    if (val3 < val1) {\n      max_val = val1;\n      mid_val = val2;\n      min_val = val3;\n    } else {\n      max_val = val3;\n      mid_val = val1;\n      min_val = val2;\n    }\n  }\n\n  if (max_val == 0.0f) {\n    *out_ratio = 0.0f;\n    *out_diff_pct = 0.0f;\n    *out_max = max_val;\n    return;\n  }\n\n  diff = (double)max_val - (double)min_val; //fixed I4\n  *out_diff_pct = (float)(diff / (double)max_val); //fixed I4\n  *out_max = max_val;\n\n  if (diff != 0.0) {\n    double term1 = ((double)max_val - (double)val2) / diff; //fixed I4\n    double term2 = ((double)max_val - (double)val3) / diff; //fixed I4\n    double term3;\n\n    if ((double)val1 == (double)max_val) {\n      term3 = term2 - term1; //fixed I4\n    } else {\n      term3 = ((double)max_val - (double)val1) / diff; //fixed I4\n      if ((double)val2 == (double)max_val) {\n        term3 = (term3 + 0.0) - term2; //fixed I4, I6\n      } else if ((double)val3 == (double)max_val) {\n        term3 = (term1 + 0.0) - term3; //fixed I4, I6\n      }\n    }\n\n    ratio_val = 1.0 * term3; //fixed I6\n    if (ratio_val < 0.0) {\n      *out_ratio = (float)((ratio_val + 1.0) / 1.0); //fixed I6\n      return;\n    }\n    *out_ratio = (float)(ratio_val / 1.0); //fixed I6\n  } else {\n    *out_ratio = 0.0f; //fixed I4\n  }\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(float param_1,float param_2,float param_3,float *param_4,float *param_5,\\n                 float *param_6)\\n\\n{\\n  bool bVar1; //Distortion type 4\\n  float fVar2; //Distortion type 4\\n  double dVar3; //Distortion type 4\\n  double dVar4; //Distortion type 4\\n  float fVar5; //Distortion type 4\\n  double dVar6; //Distortion type 4\\n  double dVar7; //Distortion type 4\\n  double dVar8; //Distortion type 4\\n  double dVar9; //Distortion type 4\\n  double dVar10; //Distortion type 4\\n  double in_XMM9_Qa; //Distortion type 4\\n  \\n  dVar9 = (double)param_1;\\n  dVar8 = (double)param_2;\\n  dVar7 = (double)param_3;\\n  dVar4 = dVar7;\\n  if (param_1 <= param_2) {\\n    dVar3 = dVar9;\\n    if (param_3 < param_2) {\\n      param_3 = param_2;\\n      dVar4 = dVar8;\\n      dVar10 = dVar7;\\n      if (param_2 <= param_1) goto LAB_0010115a; //Distortion type 3\\n    }\\n    else {\\n      bVar1 = param_2 <= param_1;\\n      param_1 = param_3;\\n      dVar10 = dVar7;\\n      if (bVar1) goto LAB_00101137; //Distortion type 3\\n    }\\n  }\\n  else {\\n    dVar10 = dVar9;\\n    dVar3 = dVar8;\\n    if (param_3 < param_1) {\\nLAB_00101137: //Distortion type 3\\n      param_3 = param_1;\\n      dVar4 = dVar10;\\n      dVar3 = dVar8;\\n    }\\n  }\\n  param_2 = param_3;\\n  dVar10 = dVar3;\\n  if (dVar7 <= dVar3) {\\n    dVar10 = dVar7; //I4\\n  }\\nLAB_0010115a:\\n  if (dVar4 == 0.0) {\\n    *param_4 = 0.0;\\n    *param_5 = 0.0;\\n    *param_6 = param_2;\\n    return;\\n  }\\n  dVar10 = dVar4 - dVar10; //I4\\n  fVar5 = (float)(dVar10 / dVar4); //I4\\n  fVar2 = 0.0; //I4\\n  if (dVar10 / dVar4 != 0.0) {\\n    dVar3 = (dVar4 - dVar8) / dVar10; //I4\\n    dVar6 = (dVar4 - dVar7) / dVar10; //I4\\n    if (dVar9 == dVar4) {\\n      in_XMM9_Qa = dVar6 - dVar3; //I4\\n    }\\n    else {\\n      dVar10 = (dVar4 - dVar9) / dVar10; //I4\\n      if (dVar8 == dVar4) {\\n        in_XMM9_Qa = (dVar10 + _DAT_00102000) - dVar6; //I4, I6\\n      }\\n      else if (dVar7 == dVar4) {\\n        in_XMM9_Qa = (dVar3 + _DAT_00102008) - dVar10; //I4, I6\\n      }\\n    }\\n    dVar4 = DAT_00102010 * in_XMM9_Qa; //I6\\n    if (dVar4 < 0.0) {\\n      *param_4 = (float)((dVar4 + DAT_00102018) / DAT_00102018); //I6\\n      *param_5 = fVar5;\\n      *param_6 = param_2;\\n      return;\\n    }\\n    fVar2 = (float)(dVar4 / DAT_00102018); //I6\\n  }\\n  *param_4 = fVar2;\\n  *param_5 = fVar5;\\n  *param_6 = param_2;\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid calculate_bounds_and_ratio(float val1, float val2, float val3, float *out_ratio, float *out_diff_pct, float *out_max)\\n{\\n  float max_val;\\n  float min_val;\\n  float mid_val;\\n  double diff;\\n  double ratio_val;\\n\\n  // Determine max, mid, and min among the three input parameters\\n  if (val1 <= val2) {\\n    if (val3 < val2) {\\n      max_val = val2;\\n      mid_val = val1;\\n      min_val = val3;\\n    } else {\\n      max_val = val3;\\n      mid_val = val2;\\n      min_val = val1;\\n    }\\n  } else {\\n    if (val3 < val1) {\\n      max_val = val1;\\n      mid_val = val2;\\n      min_val = val3;\\n    } else {\\n      max_val = val3;\\n      mid_val = val1;\\n      min_val = val2;\\n    }\\n  }\\n\\n  if (max_val == 0.0f) {\\n    *out_ratio = 0.0f;\\n    *out_diff_pct = 0.0f;\\n    *out_max = max_val;\\n    return;\\n  }\\n\\n  diff = (double)max_val - (double)min_val; //fixed I4\\n  *out_diff_pct = (float)(diff / (double)max_val); //fixed I4\\n  *out_max = max_val;\\n\\n  if (diff != 0.0) {\\n    double term1 = ((double)max_val - (double)val2) / diff; //fixed I4\\n    double term2 = ((double)max_val - (double)val3) / diff; //fixed I4\\n    double term3;\\n\\n    if ((double)val1 == (double)max_val) {\\n      term3 = term2 - term1; //fixed I4\\n    } else {\\n      term3 = ((double)max_val - (double)val1) / diff; //fixed I4\\n      if ((double)val2 == (double)max_val) {\\n        term3 = (term3 + 0.0) - term2; //fixed I4, I6\\n      } else if ((double)val3 == (double)max_val) {\\n        term3 = (term1 + 0.0) - term3; //fixed I4, I6\\n      }\\n    }\\n\\n    ratio_val = 1.0 * term3; //fixed I6\\n    if (ratio_val < 0.0) {\\n      *out_ratio = (float)((ratio_val + 1.0) / 1.0); //fixed I6\\n      return;\\n    }\\n    *out_ratio = (float)(ratio_val / 1.0); //fixed I6\\n  } else {\\n    *out_ratio = 0.0f; //fixed I4\\n  }\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 10360,\n    \"completion_tokens\": 1939,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_00101100(float param_1,float param_2,float param_3,float *param_4,float *param_5,\n                 float *param_6)\n\n{\n  bool bVar1;\n  float fVar2;\n  double dVar3;\n  double dVar4;\n  float fVar5;\n  double dVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  double dVar10;\n  double in_XMM9_Qa;\n  \n  dVar9 = (double)param_1;\n  dVar8 = (double)param_2;\n  dVar7 = (double)param_3;\n  dVar4 = dVar7;\n  if (param_1 <= param_2) {\n    dVar3 = dVar9;\n    if (param_3 < param_2) {\n      param_3 = param_2;\n      dVar4 = dVar8;\n      dVar10 = dVar7;\n      if (param_2 <= param_1) goto LAB_0010115a;\n    }\n    else {\n      bVar1 = param_2 <= param_1;\n      param_1 = param_3;\n      dVar10 = dVar7;\n      if (bVar1) goto LAB_00101137;\n    }\n  }\n  else {\n    dVar10 = dVar9;\n    dVar3 = dVar8;\n    if (param_3 < param_1) {\nLAB_00101137:\n      param_3 = param_1;\n      dVar4 = dVar10;\n      dVar3 = dVar8;\n    }\n  }\n  param_2 = param_3;\n  dVar10 = dVar3;\n  if (dVar7 <= dVar3) {\n    dVar10 = dVar7;\n  }\nLAB_0010115a:\n  if (dVar4 == 0.0) {\n    *param_4 = 0.0;\n    *param_5 = 0.0;\n    *param_6 = param_2;\n    return;\n  }\n  dVar10 = dVar4 - dVar10;\n  fVar5 = (float)(dVar10 / dVar4);\n  fVar2 = 0.0;\n  if (dVar10 / dVar4 != 0.0) {\n    dVar3 = (dVar4 - dVar8) / dVar10;\n    dVar6 = (dVar4 - dVar7) / dVar10;\n    if (dVar9 == dVar4) {\n      in_XMM9_Qa = dVar6 - dVar3;\n    }\n    else {\n      dVar10 = (dVar4 - dVar9) / dVar10;\n      if (dVar8 == dVar4) {\n        in_XMM9_Qa = (dVar10 + _DAT_00102000) - dVar6;\n      }\n      else if (dVar7 == dVar4) {\n        in_XMM9_Qa = (dVar3 + _DAT_00102008) - dVar10;\n      }\n    }\n    dVar4 = DAT_00102010 * in_XMM9_Qa;\n    if (dVar4 < 0.0) {\n      *param_4 = (float)((dVar4 + DAT_00102018) / DAT_00102018);\n      *param_5 = fVar5;\n      *param_6 = param_2;\n      return;\n    }\n    fVar2 = (float)(dVar4 / DAT_00102018);\n  }\n  *param_4 = fVar2;\n  *param_5 = fVar5;\n  *param_6 = param_2;\n  return;\n}\n\n",
+  "input_tokens": 10360,
+  "output_tokens": 1939,
+  "latency_s": 47.44,
+  "wall_seconds": 47.44229412899949,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 47.44,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "test_real:ex001751",
+  "job_id": "cd880441fee659c69effe21dbdd423c9a68a95984e153e82791b28aec86ec56c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795614654,
+ "source_sha256": "06603e1427477429269a21177365a4659c95ff1513a27d34adbd452cdda15810",
+ "output_sha256": "a9269b6a9d3d565bb2f031c23ba2f1baaffce73fd7d896efbbd5eba600ab72ce"
+}

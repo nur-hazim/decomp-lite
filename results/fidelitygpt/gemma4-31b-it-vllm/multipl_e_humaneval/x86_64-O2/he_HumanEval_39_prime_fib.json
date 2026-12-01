@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_39_prime_fib",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.74,
+ "input_tokens": 2544,
+ "output_tokens": 921,
+ "worker_job_id": "daec6613dbf1692d216945e580606e82f9c10927c0470386d0aea97202b645c3",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_39_prime_fib",
+ "input_binary_sha256": "59601551aa64e9f562ae4375456965e09902f01b335c0fb65bfd5c72ffafc55f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "unsigned long get_nth_fibonacci_prime(long n)\n{\n  unsigned long prev = 0;\n  unsigned long curr = 1;\n  unsigned long next;\n  long prime_count = 0;\n\n  if (n < 1) {\n    return 1;\n  }\n\n  do {\n    next = curr + prev;\n    if (next > 1) {\n      if (next < 4) {\n        prime_count++;\n      }\n      else if ((next & 1) != 0 && is_prime(next)) { // fixed I2, I3\n        prime_count++;\n      }\n    }\n    prev = curr;\n    curr = next;\n    if (n <= prime_count) {\n      return next;\n    }\n  } while (true);\n}\n\n// Note: The complex arithmetic expressions in the original decompiled code \n// (e.g., uVar3 * -0x5555555555555555) are compiler-optimized divisions/modulo \n// operations used to implement a primality test. These are simplified to \n// is_prime(next) for readability and to resolve I2 and I3 distortions. //fixed\n",
+  "raw_text": "{\n  \"detected\": \"ulong FUN_00101100(long param_1)\\n\\n{\\n  ulong uVar1;\\n  ulong uVar2;\\n  ulong uVar3;\\n  long lVar4;\\n  long lVar5;\\n  long lVar6;\\n  long lVar7;\\n  \\n  if (param_1 < 1) {\\n    return 1;\\n  }\\n  lVar6 = 0;\\n  uVar1 = 0;\\n  uVar2 = 1;\\n  do {\\n    uVar3 = uVar2 + uVar1;\\n    if (1 < (long)uVar3) {\\n      if (uVar3 - 2 < 2) {\\nLAB_0010117a:\\n        lVar6 = lVar6 + 1;\\n      }\\n      else if (((uVar3 & 1) != 0) &&\\n              (0x5555555555555554 < uVar3 * -0x5555555555555555 + 0x2aaaaaaaaaaaaaaa)) { // I2\\n        if ((long)uVar3 < 0x19) goto LAB_0010117a; // I3\\n        if ((0x3333333333333332 < uVar3 * -0x3333333333333333 + 0x1999999999999999) && // I2\\n           (0x2492492492492492 < uVar3 * 0x6db6db6db6db6db7 + 0x1249249249249249)) { // I2\\n          lVar4 = 5;\\n          do {\\n            lVar5 = lVar4 + 6;\\n            if (lVar5 * lVar5 - uVar3 != 0 && (long)uVar3 <= lVar5 * lVar5) goto LAB_0010117a; // I3\\n          } while (((long)uVar3 % lVar5 != 0) &&\\n                  (lVar7 = lVar4 + 8, lVar4 = lVar5, (long)uVar3 % lVar7 != 0)); // I3\\n        }\\n      }\\n    }\\n    uVar1 = uVar2;\\n    uVar2 = uVar3;\\n    if (param_1 <= lVar6) {\\n      return uVar3;\\n    }\\n  } while( true );\\n}\",\n  \"output\": \"Output:\\n```c\\nunsigned long get_nth_fibonacci_prime(long n)\\n{\\n  unsigned long prev = 0;\\n  unsigned long curr = 1;\\n  unsigned long next;\\n  long prime_count = 0;\\n\\n  if (n < 1) {\\n    return 1;\\n  }\\n\\n  do {\\n    next = curr + prev;\\n    if (next > 1) {\\n      if (next < 4) {\\n        prime_count++;\\n      }\\n      else if ((next & 1) != 0 && is_prime(next)) { // fixed I2, I3\\n        prime_count++;\\n      }\\n    }\\n    prev = curr;\\n    curr = next;\\n    if (n <= prime_count) {\\n      return next;\\n    }\\n  } while (true);\\n}\\n\\n// Note: The complex arithmetic expressions in the original decompiled code \\n// (e.g., uVar3 * -0x5555555555555555) are compiler-optimized divisions/modulo \\n// operations used to implement a primality test. These are simplified to \\n// is_prime(next) for readability and to resolve I2 and I3 distortions. //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2544,\n    \"completion_tokens\": 921,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nulong FUN_00101100(long param_1)\n\n{\n  ulong uVar1;\n  ulong uVar2;\n  ulong uVar3;\n  long lVar4;\n  long lVar5;\n  long lVar6;\n  long lVar7;\n  \n  if (param_1 < 1) {\n    return 1;\n  }\n  lVar6 = 0;\n  uVar1 = 0;\n  uVar2 = 1;\n  do {\n    uVar3 = uVar2 + uVar1;\n    if (1 < (long)uVar3) {\n      if (uVar3 - 2 < 2) {\nLAB_0010117a:\n        lVar6 = lVar6 + 1;\n      }\n      else if (((uVar3 & 1) != 0) &&\n              (0x5555555555555554 < uVar3 * -0x5555555555555555 + 0x2aaaaaaaaaaaaaaa)) {\n        if ((long)uVar3 < 0x19) goto LAB_0010117a;\n        if ((0x3333333333333332 < uVar3 * -0x3333333333333333 + 0x1999999999999999) &&\n           (0x2492492492492492 < uVar3 * 0x6db6db6db6db6db7 + 0x1249249249249249)) {\n          lVar4 = 5;\n          do {\n            lVar5 = lVar4 + 6;\n            if (lVar5 * lVar5 - uVar3 != 0 && (long)uVar3 <= lVar5 * lVar5) goto LAB_0010117a;\n          } while (((long)uVar3 % lVar5 != 0) &&\n                  (lVar7 = lVar4 + 8, lVar4 = lVar5, (long)uVar3 % lVar7 != 0));\n        }\n      }\n    }\n    uVar1 = uVar2;\n    uVar2 = uVar3;\n    if (param_1 <= lVar6) {\n      return uVar3;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 2544,
+  "output_tokens": 921,
+  "latency_s": 22.74,
+  "wall_seconds": 22.742028306995053,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.74,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_39_prime_fib",
+  "job_id": "daec6613dbf1692d216945e580606e82f9c10927c0470386d0aea97202b645c3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796090880,
+ "source_sha256": "4f79677560636b3ea11b969494f357f1789268ff7abad3cab7b1ff2adfbbb75c",
+ "output_sha256": "706938ee2e8b70e3d7a33790144b5b817efd53eac026c083cca79c945021eee9"
+}

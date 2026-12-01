@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ftoa",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.23,
+ "input_tokens": 971,
+ "output_tokens": 509,
+ "worker_job_id": "90f64ea5ea94172cd27b1e443c2692597579c156ec5cb69bb7040eceb37bd581",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001032",
+ "input_binary_sha256": "6a543691c4a7344eb0c821466823843b8dc847806da04cca509ff726e6b64820",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *\ndtoa(double n, char *buf, int ndigits)\n{\n    char *p1, *p2, *p3;\n    unsigned long l;\n    int sign, decpt;\n\n    if (n == 0.0) {\n        buf[0] = '0';\n        buf[1] = 0;\n        return buf;\n    }\n    if (n < 0.0) {\n        *buf = '-';\n        p1 = buf + 1;\n        n = -n;\n    } else {\n        p1 = buf;\n    }\n    if (ndigits < 0) {\n        for (decpt = 6; decpt > 0; decpt--)\n            if (n >= 1e6)\n                break;\n    } else {\n        decpt = ndigits;\n        if (decpt > 13)\n            decpt = 13;\n    }\n    l = (unsigned long) n;\n    n -= l;\n    p2 = p1;\n    if (l == 0) {\n        *p2++ = '0';\n    } else {\n        while (l > 0) {\n            *p2++ = (l % 10) + '0';\n            l /= 10;\n        }\n    }\n    p3 = p2;\n    while (p2 > p1) {\n        *p2 = *p1;\n        *p1++ = *--p2;\n    }\n    if (decpt > 0) {\n        *p3++ = '.';\n        while (decpt > 0) {\n            n *= 10.0;\n            l = (unsigned long) n;\n            *p3++ = '0' + l;\n            n -= l;\n            decpt--;\n        }\n    }\n    *p3 = 0;\n    while (*--p3 == '0')\n        *p3 = 0;\n    if (*p3 == 0 && *(p3 - 1) == '.')\n        *p3 = '0';\n    return buf;\n}\n",
+  "raw_text": " char *\ndtoa(double n, char *buf, int ndigits)\n{\n    char *p1, *p2, *p3;\n    unsigned long l;\n    int sign, decpt;\n\n    if (n == 0.0) {\n        buf[0] = '0';\n        buf[1] = 0;\n        return buf;\n    }\n    if (n < 0.0) {\n        *buf = '-';\n        p1 = buf + 1;\n        n = -n;\n    } else {\n        p1 = buf;\n    }\n    if (ndigits < 0) {\n        for (decpt = 6; decpt > 0; decpt--)\n            if (n >= 1e6)\n                break;\n    } else {\n        decpt = ndigits;\n        if (decpt > 13)\n            decpt = 13;\n    }\n    l = (unsigned long) n;\n    n -= l;\n    p2 = p1;\n    if (l == 0) {\n        *p2++ = '0';\n    } else {\n        while (l > 0) {\n            *p2++ = (l % 10) + '0';\n            l /= 10;\n        }\n    }\n    p3 = p2;\n    while (p2 > p1) {\n        *p2 = *p1;\n        *p1++ = *--p2;\n    }\n    if (decpt > 0) {\n        *p3++ = '.';\n        while (decpt > 0) {\n            n *= 10.0;\n            l = (unsigned long) n;\n            *p3++ = '0' + l;\n            n -= l;\n            decpt--;\n        }\n    }\n    *p3 = 0;\n    while (*--p3 == '0')\n        *p3 = 0;\n    if (*p3 == 0 && *(p3 - 1) == '.')\n        *p3 = '0';\n    return buf;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nchar * FUN_0010112c(double param_1,char *param_2,uint param_3)\n\n{\n  char cVar1;\n  double dVar2;\n  long lVar3;\n  char *pcVar4;\n  long lVar5;\n  char *pcVar6;\n  char *pcVar7;\n  long lVar8;\n  \n  pcVar6 = param_2;\n  if (param_1 < 0.0) {\n    *param_2 = '-';\n    param_1 = (double)CONCAT44((uint)((ulong)param_1 >> 0x20) ^ _UNK_00102004,\n                               SUB84(param_1,0) ^ _DAT_00102000);\n    pcVar6 = param_2 + 1;\n  }\n  if ((int)param_3 < 0) {\n    param_3 = 6;\n    if ((((DAT_00102010 <= param_1) && (param_3 = 5, DAT_00102018 <= param_1)) &&\n        (param_3 = 4, DAT_00102020 <= param_1)) &&\n       ((param_3 = 3, DAT_00102028 <= param_1 && (param_3 = 2, DAT_00102030 <= param_1)))) {\n      param_3 = (uint)(param_1 < DAT_00102038);\n    }\n  }\n  else if (0xd < (int)param_3) {\n    param_3 = 0xd;\n  }\n  lVar8 = (long)param_1;\n  lVar5 = lVar8;\n  pcVar4 = pcVar6;\n  if (lVar8 == 0) {\n    *pcVar6 = '0';\n    pcVar7 = pcVar6 + 1;\n  }\n  else {\n    do {\n      pcVar7 = pcVar4 + 1;\n      lVar3 = lVar5 / 10;\n      *pcVar4 = (char)(lVar5 % 10) + '0';\n      pcVar4 = pcVar7;\n      lVar5 = lVar3;\n    } while (lVar3 != 0);\n    for (; pcVar6 < pcVar4; pcVar6 = pcVar6 + 1) {\n      cVar1 = pcVar4[-1];\n      pcVar4[-1] = *pcVar6;\n      *pcVar6 = cVar1;\n      pcVar4 = pcVar4 + -1;\n    }\n  }\n  if (param_3 != 0) {\n    *pcVar7 = '.';\n    dVar2 = DAT_00102018;\n    lVar5 = 0;\n    param_1 = param_1 - (double)lVar8;\n    do {\n      cVar1 = (char)(int)(param_1 * dVar2);\n      pcVar7[lVar5 + 1] = cVar1 + '0';\n      lVar5 = lVar5 + 1;\n      param_1 = param_1 * dVar2 - (double)(int)cVar1;\n    } while (param_3 != (uint)lVar5);\n    pcVar7 = pcVar7 + (int)(param_3 + 1);\n  }\n  *pcVar7 = '\\0';\n  while( true ) {\n    pcVar6 = pcVar7 + -1;\n    if (*pcVar6 != '0') break;\n    *pcVar6 = '\\0';\n    pcVar7 = pcVar6;\n  }\n  if ((*pcVar7 == '\\0') && (*pcVar6 == '.')) {\n    *pcVar7 = '0';\n  }\n  return param_2;\n}\n# What is the source code?\n",
+  "input_tokens": 971,
+  "output_tokens": 509,
+  "latency_s": 10.23,
+  "wall_seconds": 10.225807595998049,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001032",
+  "job_id": "90f64ea5ea94172cd27b1e443c2692597579c156ec5cb69bb7040eceb37bd581",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795555634,
+ "source_sha256": "474dc4b00881677545034ae5fb6274f0e7ae972e4f56fbde8e11bd1dc46619fb",
+ "output_sha256": "976fb2fa835e3283d4fd5c62a138f332399f2f7636848c82971d63f6c8dd4116"
+}

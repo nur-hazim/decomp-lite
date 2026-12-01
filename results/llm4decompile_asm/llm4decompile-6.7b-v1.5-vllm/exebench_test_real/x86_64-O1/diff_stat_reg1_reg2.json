@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "diff_stat_reg1_reg2",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 2.16,
+ "input_tokens": 1185,
+ "output_tokens": 277,
+ "worker_job_id": "37e4ce34647acb32b0f1778e8157d15c1b04f59e042b61cd0eea5301c40a1bd7",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002042",
+ "input_binary_sha256": "d9c5f3053b67023f4298acc2f7467d657248ccbcf81584cb913a63e12973c844",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float sub_112e(int *map, float *data, int w, int h, float x, float y, float dx, float dy)\n{\n int i, j, ix, iy;\n float sum = 0, sum2 = 0;\n\n for (j = 50; j < h - 50; j++) {\n  for (i = 50; i < w - 50; i++) {\n   ix = (int)(x * i + y * j + 0.5);\n   iy = (int)(dx * i + dy * j + 0.5);\n   if (map[iy * w + ix] == 1 && ix >= 0 && ix < w && iy >= 0 && iy < h && map[iy * w + ix] == 2) {\n    sum += (data[iy * w + ix] - data[j * w + i]) * (data[iy * w + ix] - data[j * w + i]);\n    sum2++;\n   }\n  }\n }\n if (sum2 <= 0)\n  return 1000000;\n return sum / sum2;\n}\n",
+  "raw_text": "float sub_112e(int *map, float *data, int w, int h, float x, float y, float dx, float dy)\n{\n int i, j, ix, iy;\n float sum = 0, sum2 = 0;\n\n for (j = 50; j < h - 50; j++) {\n  for (i = 50; i < w - 50; i++) {\n   ix = (int)(x * i + y * j + 0.5);\n   iy = (int)(dx * i + dy * j + 0.5);\n   if (map[iy * w + ix] == 1 && ix >= 0 && ix < w && iy >= 0 && iy < h && map[iy * w + ix] == 2) {\n    sum += (data[iy * w + ix] - data[j * w + i]) * (data[iy * w + ix] - data[j * w + i]);\n    sum2++;\n   }\n  }\n }\n if (sum2 <= 0)\n  return 1000000;\n return sum / sum2;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_112e>:\nendbr64\npush   %r15\npush   %r14\npush   %r13\npush   %r12\npush   %rbp\npush   %rbx\nmov    %rsi,-0x8(%rsp)\ncmp    $0x64,%edx\njle    1277\nmovaps %xmm0,%xmm8\nmov    %rdi,%r8\nmov    %edx,%esi\nmov    %ecx,%r12d\nimul   $0x32,%edx,%eax\ncltq\nlea    0xc8(,%rax,4),%rbp\nlea    -0x32(%rdx),%r14d\nmovslq %edx,%r9\nshl    $0x2,%r9\npxor   %xmm9,%xmm9\nmovaps %xmm9,%xmm0\nmov    $0x32,%r11d\nmovsd  0xe83(%rip),%xmm7\nlea    -0x32(%rcx),%r15d\nmovss  0xe72(%rip),%xmm10\njmp    11f8\nadd    %esi,%ecx\nadd    $0x1,%eax\nadd    %r9,%rdx\ncmp    %edi,%eax\nje     11e6\ncmpl   $0x1,(%r8,%rdx,1)\njne    1194\ntest   %bl,%bl\nje     1194\ncmp    %r10d,%esi\njle    1194\ntest   %eax,%eax\njs     1194\ncmp    %eax,%r12d\njle    1194\nmovslq %ecx,%r13\ncmpl   $0x2,(%r8,%r13,4)\njne    1194\nmov    -0x8(%rsp),%r11\nmovaps %xmm4,%xmm5\nmulss  (%r11,%r13,4),%xmm5\nsubss  (%r11,%rdx,1),%xmm5\nmulss  %xmm5,%xmm5\naddss  %xmm5,%xmm0\naddss  %xmm10,%xmm9\njmp    1194\nmov    -0xc(%rsp),%r11d\nadd    $0x1,%r11d\nadd    $0x4,%rbp\ncmp    %r14d,%r11d\nje     125d\npxor   %xmm5,%xmm5\ncvtsi2ss %r11d,%xmm5\nmovaps %xmm5,%xmm6\nmulss  %xmm8,%xmm6\naddss  %xmm1,%xmm6\ncvtss2sd %xmm6,%xmm6\naddsd  %xmm7,%xmm6\ncvttsd2si %xmm6,%r10d\nmulss  %xmm2,%xmm5\naddss  %xmm3,%xmm5\ncvtss2sd %xmm5,%xmm5\naddsd  %xmm7,%xmm5\ncvttsd2si %xmm5,%edi\ncmp    $0x64,%r12d\njle    11eb\nlea    0x32(%rdi),%eax\nlea    (%r10,%r11,1),%ecx\nmov    %eax,%edx\nimul   %esi,%edx\nadd    %edx,%ecx\nadd    %r15d,%edi\nmov    %rbp,%rdx\nadd    %r11d,%r10d\nmov    %r10d,%ebx\nnot    %ebx\nshr    $0x1f,%ebx\nmov    %r11d,-0xc(%rsp)\njmp    11a0\npxor   %xmm1,%xmm1\ncomiss %xmm9,%xmm1\njae    1281\ndivss  %xmm9,%xmm0\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\npop    %r15\nret\nmovss  0xd81(%rip),%xmm0\njmp    126c\nmovss  0xd77(%rip),%xmm0\njmp    126c\n# What is the source code?\n",
+  "input_tokens": 1185,
+  "output_tokens": 277,
+  "latency_s": 2.16,
+  "wall_seconds": 2.1640804080016096,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex002042",
+  "job_id": "37e4ce34647acb32b0f1778e8157d15c1b04f59e042b61cd0eea5301c40a1bd7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795645525,
+ "source_sha256": "2301b87f9bd1670b524691ab8c3109311c033ba0e3eba31118ade41a9041a73d",
+ "output_sha256": "f91fbec941de5dd9a64b6347f10b027eacebedcda1bf91669e84373641798f1b"
+}

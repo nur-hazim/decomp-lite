@@ -1,0 +1,4 @@
+static void func0(char *buf)
+{
+	buf[2] = 'r';
+}

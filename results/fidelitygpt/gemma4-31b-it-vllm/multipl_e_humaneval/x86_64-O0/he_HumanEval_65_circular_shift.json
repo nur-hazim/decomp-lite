@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_65_circular_shift",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 43.8,
+ "input_tokens": 8749,
+ "output_tokens": 1763,
+ "worker_job_id": "7d1c77675e82a499ae54f79790d7432ec812c8246ae59dd1e5a48d7ecda6dee5",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_65_circular_shift",
+ "input_binary_sha256": "1b8a8fa2b76a238dc02b0b08dfb34960dec66fc92409ca9934cd6c9737618c82",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void *rotate_number_to_string(unsigned long num, long shift)\n{\n  char temp_buf[40];\n  int len;\n  char *str_num;\n  char *rotated_str;\n  unsigned long abs_num;\n  int i;\n\n  abs_num = (num > 0) ? num : -num;\n  len = 0;\n\n  if (abs_num == 0) {\n    len = 1;\n    temp_buf[0] = '0';\n  }\n  else {\n    while (abs_num != 0) {\n      temp_buf[len++] = (abs_num % 10) + '0';\n      abs_num /= 10;\n    }\n    for (i = 0; i < len / 2; i++) {\n      char tmp = temp_buf[i];\n      temp_buf[i] = temp_buf[len - 1 - i];\n      temp_buf[len - 1 - i] = tmp;\n    }\n  }\n\n  str_num = malloc(len + 1);\n  for (i = 0; i < len; i++) {\n    str_num[i] = temp_buf[i];\n  }\n  str_num[len] = '\\0';\n\n  rotated_str = malloc(len + 1);\n  if (len < shift) {\n    for (i = 0; i < len; i++) {\n      rotated_str[i] = str_num[len - 1 - i];\n    }\n    rotated_str[len] = '\\0';\n  }\n  else {\n    int offset = (int)(shift % len);\n    for (i = 0; i < offset; i++) {\n      rotated_str[i] = str_num[i + (len - offset)];\n    }\n    for (i = 0; i < len - offset; i++) {\n      rotated_str[i + offset] = str_num[i];\n    }\n    rotated_str[len] = '\\0';\n  }\n\n  free(str_num);\n  return rotated_str;\n}\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_00101159(ulong param_1,long param_2)\\n\\n{\\n  char cVar1;\\n  int iVar2;\\n  void *__ptr;\\n  void *pvVar3; //I4\\n  long in_FS_OFFSET;\\n  int local_6c;\\n  int local_68;\\n  int local_64;\\n  int local_60; //I4\\n  int local_5c; //I4\\n  int local_58; //I4\\n  ulong local_50;\\n  char acStack_38 [40];\\n  long local_10; //I4\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  local_50 = param_1;\\n  if (-1 < (long)-param_1) {\\n    local_50 = -param_1;\\n  }\\n  local_6c = 0;\\n  if (local_50 == 0) {\\n    local_6c = 1;\\n    acStack_38[0] = '0';\\n  }\\n  else {\\n    for (; local_50 != 0; local_50 = local_50 / 10) {\\n      acStack_38[local_6c] =\\n           (char)local_50 + ((char)(local_50 / 10 << 2) + (char)(local_50 / 10)) * -2 + '0'; //I3\\n      local_6c = local_6c + 1;\\n    }\\n    for (local_68 = 0; local_68 < local_6c / 2; local_68 = local_68 + 1) {\\n      cVar1 = acStack_38[local_68];\\n      acStack_38[local_68] = acStack_38[(local_6c + -1) - local_68];\\n      acStack_38[(local_6c + -1) - local_68] = cVar1;\\n    }\\n  }\\n  __ptr = malloc((long)(local_6c + 1));\\n  for (local_64 = 0; local_64 < local_6c; local_64 = local_64 + 1) {\\n    *(char *)((long)local_64 + (long)__ptr) = acStack_38[local_64]; //I1\\n  }\\n  *(undefined1 *)((long)__ptr + (long)local_6c) = 0; //I1\\n  pvVar3 = malloc((long)(local_6c + 1));\\n  if (local_6c < param_2) {\\n    for (local_60 = 0; local_60 < local_6c; local_60 = local_60 + 1) {\\n      *(undefined1 *)((long)pvVar3 + (long)local_60) =  //I1\\n           *(undefined1 *)((long)__ptr + (long)((local_6c + -1) - local_60)); //I1\\n    }\\n    *(undefined1 *)((long)pvVar3 + (long)local_6c) = 0; //I1\\n  }\\n  else {\\n    iVar2 = (int)(param_2 % (long)local_6c);\\n    for (local_5c = 0; local_5c < iVar2; local_5c = local_5c + 1) {\\n      *(undefined1 *)((long)pvVar3 + (long)local_5c) =\\n           *(undefined1 *)((long)__ptr + (long)(local_5c + (local_6c - iVar2))); //I1\\n    }\\n    for (local_58 = 0; local_58 < local_6c - iVar2; local_58 = local_58 + 1) {\\n      *(undefined1 *)((long)pvVar3 + (long)(local_58 + iVar2)) =\\n           *(undefined1 *)((long)__ptr + (long)local_58); //I1\\n    }\\n    *(undefined1 *)((long)pvVar3 + (long)local_6c) = 0; //I1\\n  }\\n  free(__ptr);\\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) { //I6\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail(); //I6\\n  }\\n  return pvVar3;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid *rotate_number_to_string(unsigned long num, long shift)\\n{\\n  char temp_buf[40];\\n  int len;\\n  char *str_num;\\n  char *rotated_str;\\n  unsigned long abs_num;\\n  int i;\\n\\n  abs_num = (num > 0) ? num : -num;\\n  len = 0;\\n\\n  if (abs_num == 0) {\\n    len = 1;\\n    temp_buf[0] = '0';\\n  }\\n  else {\\n    while (abs_num != 0) {\\n      temp_buf[len++] = (abs_num % 10) + '0';\\n      abs_num /= 10;\\n    }\\n    for (i = 0; i < len / 2; i++) {\\n      char tmp = temp_buf[i];\\n      temp_buf[i] = temp_buf[len - 1 - i];\\n      temp_buf[len - 1 - i] = tmp;\\n    }\\n  }\\n\\n  str_num = malloc(len + 1);\\n  for (i = 0; i < len; i++) {\\n    str_num[i] = temp_buf[i];\\n  }\\n  str_num[len] = '\\\\0';\\n\\n  rotated_str = malloc(len + 1);\\n  if (len < shift) {\\n    for (i = 0; i < len; i++) {\\n      rotated_str[i] = str_num[len - 1 - i];\\n    }\\n    rotated_str[len] = '\\\\0';\\n  }\\n  else {\\n    int offset = (int)(shift % len);\\n    for (i = 0; i < offset; i++) {\\n      rotated_str[i] = str_num[i + (len - offset)];\\n    }\\n    for (i = 0; i < len - offset; i++) {\\n      rotated_str[i + offset] = str_num[i];\\n    }\\n    rotated_str[len] = '\\\\0';\\n  }\\n\\n  free(str_num);\\n  return rotated_str;\\n}\\n``` //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 8749,\n    \"completion_tokens\": 1763,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_00101159(ulong param_1,long param_2)\n\n{\n  char cVar1;\n  int iVar2;\n  void *__ptr;\n  void *pvVar3;\n  long in_FS_OFFSET;\n  int local_6c;\n  int local_68;\n  int local_64;\n  int local_60;\n  int local_5c;\n  int local_58;\n  ulong local_50;\n  char acStack_38 [40];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  local_50 = param_1;\n  if (-1 < (long)-param_1) {\n    local_50 = -param_1;\n  }\n  local_6c = 0;\n  if (local_50 == 0) {\n    local_6c = 1;\n    acStack_38[0] = '0';\n  }\n  else {\n    for (; local_50 != 0; local_50 = local_50 / 10) {\n      acStack_38[local_6c] =\n           (char)local_50 + ((char)(local_50 / 10 << 2) + (char)(local_50 / 10)) * -2 + '0';\n      local_6c = local_6c + 1;\n    }\n    for (local_68 = 0; local_68 < local_6c / 2; local_68 = local_68 + 1) {\n      cVar1 = acStack_38[local_68];\n      acStack_38[local_68] = acStack_38[(local_6c + -1) - local_68];\n      acStack_38[(local_6c + -1) - local_68] = cVar1;\n    }\n  }\n  __ptr = malloc((long)(local_6c + 1));\n  for (local_64 = 0; local_64 < local_6c; local_64 = local_64 + 1) {\n    *(char *)((long)local_64 + (long)__ptr) = acStack_38[local_64];\n  }\n  *(undefined1 *)((long)__ptr + (long)local_6c) = 0;\n  pvVar3 = malloc((long)(local_6c + 1));\n  if (local_6c < param_2) {\n    for (local_60 = 0; local_60 < local_6c; local_60 = local_60 + 1) {\n      *(undefined1 *)((long)pvVar3 + (long)local_60) =\n           *(undefined1 *)((long)__ptr + (long)((local_6c + -1) - local_60));\n    }\n    *(undefined1 *)((long)pvVar3 + (long)local_6c) = 0;\n  }\n  else {\n    iVar2 = (int)(param_2 % (long)local_6c);\n    for (local_5c = 0; local_5c < iVar2; local_5c = local_5c + 1) {\n      *(undefined1 *)((long)pvVar3 + (long)local_5c) =\n           *(undefined1 *)((long)__ptr + (long)(local_5c + (local_6c - iVar2)));\n    }\n    for (local_58 = 0; local_58 < local_6c - iVar2; local_58 = local_58 + 1) {\n      *(undefined1 *)((long)pvVar3 + (long)(local_58 + iVar2)) =\n           *(undefined1 *)((long)__ptr + (long)local_58);\n    }\n    *(undefined1 *)((long)pvVar3 + (long)local_6c) = 0;\n  }\n  free(__ptr);\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return pvVar3;\n}\n\n",
+  "input_tokens": 8749,
+  "output_tokens": 1763,
+  "latency_s": 43.8,
+  "wall_seconds": 43.80031795002287,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 43.8,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_65_circular_shift",
+  "job_id": "7d1c77675e82a499ae54f79790d7432ec812c8246ae59dd1e5a48d7ecda6dee5",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796093353,
+ "source_sha256": "0351218be41d63a2d032ff007bb2bd651a9342cb3e8558ee0a1ed7bdd9752f34",
+ "output_sha256": "f18bce95d7a495d4a2454aebc1a2cc229c983d18ff8af61b64b3cb62bcb4677a"
+}

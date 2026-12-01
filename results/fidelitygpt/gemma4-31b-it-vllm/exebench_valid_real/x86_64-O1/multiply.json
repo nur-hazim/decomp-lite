@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "multiply",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 11.65,
+ "input_tokens": 1711,
+ "output_tokens": 452,
+ "worker_job_id": "a78db1aab0dc44bf56fe98b0faae49b42dedcc1b7cf6563243936e0f7fdb8949",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000995",
+ "input_binary_sha256": "33b5ad9bd6ae2315e17f7889dcd0471d028f843be98cc87953b0dd249f8af8d6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_scaled_value(int factor_a, int factor_b, unsigned int *result)\n{\n  unsigned int product_mask;\n  double scaled_value;\n  \n  product_mask = (unsigned int)(factor_a * factor_b) & 0x7fffffff;\n  result[0] = product_mask;\n  \n  if (product_mask < 0x40000000) {\n    scaled_value = (double)factor_a * (double)factor_b + 0.0; //fixed I2\n  }\n  else {\n    scaled_value = (double)factor_a * (double)factor_b - 0.0; //fixed I2\n  }\n  \n  result[1] = (unsigned int)(long)(scaled_value * 1.0); //fixed I1, I2\n} //fixed I5\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nvoid FUN_0010112e(int param_1,int param_2,uint *param_3)\\n\\n{\\n  uint uVar1;\\n  double dVar2;\\n  \\n  uVar1 = param_1 * param_2 & 0x7fffffff;\\n  *param_3 = uVar1;\\n  if (uVar1 < 0x40000000) {\\n    dVar2 = (double)param_1 * (double)param_2 + _DAT_00102000; //I2\\n  }\\n  else {\\n    dVar2 = (double)param_1 * (double)param_2 - _DAT_00102000; //I2\\n  }\\n  param_3[1] = (uint)(long)(dVar2 * _DAT_00102008); //I1 //I2\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_scaled_value(int factor_a, int factor_b, unsigned int *result)\\n{\\n  unsigned int product_mask;\\n  double scaled_value;\\n  \\n  product_mask = (unsigned int)(factor_a * factor_b) & 0x7fffffff;\\n  result[0] = product_mask;\\n  \\n  if (product_mask < 0x40000000) {\\n    scaled_value = (double)factor_a * (double)factor_b + 0.0; //fixed I2\\n  }\\n  else {\\n    scaled_value = (double)factor_a * (double)factor_b - 0.0; //fixed I2\\n  }\\n  \\n  result[1] = (unsigned int)(long)(scaled_value * 1.0); //fixed I1, I2\\n} //fixed I5\",\n  \"usage\": {\n    \"prompt_tokens\": 1711,\n    \"completion_tokens\": 452,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_0010112e(int param_1,int param_2,uint *param_3)\n\n{\n  uint uVar1;\n  double dVar2;\n  \n  uVar1 = param_1 * param_2 & 0x7fffffff;\n  *param_3 = uVar1;\n  if (uVar1 < 0x40000000) {\n    dVar2 = (double)param_1 * (double)param_2 + _DAT_00102000;\n  }\n  else {\n    dVar2 = (double)param_1 * (double)param_2 - _DAT_00102000;\n  }\n  param_3[1] = (uint)(long)(dVar2 * _DAT_00102008);\n  return;\n}\n\n",
+  "input_tokens": 1711,
+  "output_tokens": 452,
+  "latency_s": 11.65,
+  "wall_seconds": 11.646401071997388,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 11.65,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000995",
+  "job_id": "a78db1aab0dc44bf56fe98b0faae49b42dedcc1b7cf6563243936e0f7fdb8949",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795626488,
+ "source_sha256": "51f7af9d0707eb59b1e86d8cc0c175a57dfa04c61db5bb8452c0e90143136ec9",
+ "output_sha256": "a250a35dbd6e690677c0549aeca02a7321e96dbd7e4000a5d1d166f4db40978a"
+}

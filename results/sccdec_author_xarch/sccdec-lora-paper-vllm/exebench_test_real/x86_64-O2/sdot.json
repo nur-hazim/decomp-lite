@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sdot",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 7.42,
+ "input_tokens": 4271,
+ "output_tokens": 819,
+ "worker_job_id": "a51b120c3ccbc7e0b5036f88c817525ecbf64108ba78c3a7b5db7da6b252e871",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001697",
+ "input_binary_sha256": "2b9c4622b7657e51eded140a8432da9473b408de95ae7a6144fc3f4d561aea81",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " float\nsdot(long n, float *sx, long incx, float *sy, long incy)\n{\n  long i, m, ix, iy;\n  float stemp;\n\n  stemp = 0.0;\n  if (n <= 0)\n    return stemp;\n  if (incx == 1 && incy == 1)\n    goto L20;\n\n\n\n\n\n  ix = 1;\n  iy = 1;\n  if (incx < 0)\n    ix = (-n+1) * incx + 1;\n  if (incy < 0)\n    iy = (-n+1) * incy + 1;\n  for (i = 1; i <= n; i++) {\n    stemp += sx[ix] * sy[iy];\n    ix += incx;\n    iy += incy;\n  }\n  return stemp;\n\n L20:\n  m = n % 5;\n  if (m == 0)\n    goto L40;\n  for (i = 1; i <= m; i++) {\n    stemp += sx[i] * sy[i];\n  }\n  if (n < 5)\n    return stemp;\n L40:\n  for (i = m+1; i <= n; i += 5) {\n    stemp += sx[i] * sy[i] + sx[i+1] * sy[i+1] + sx[i+2] * sy[i+2] +\n      sx[i+3] * sy[i+3] + sx[i+4] * sy[i+4];\n  }\n  return stemp;\n}\n",
+  "raw_text": " float\nsdot(long n, float *sx, long incx, float *sy, long incy)\n{\n  long i, m, ix, iy;\n  float stemp;\n\n  stemp = 0.0;\n  if (n <= 0)\n    return stemp;\n  if (incx == 1 && incy == 1)\n    goto L20;\n\n\n\n\n\n  ix = 1;\n  iy = 1;\n  if (incx < 0)\n    ix = (-n+1) * incx + 1;\n  if (incy < 0)\n    iy = (-n+1) * incy + 1;\n  for (i = 1; i <= n; i++) {\n    stemp += sx[ix] * sy[iy];\n    ix += incx;\n    iy += incy;\n  }\n  return stemp;\n\n L20:\n  m = n % 5;\n  if (m == 0)\n    goto L40;\n  for (i = 1; i <= m; i++) {\n    stemp += sx[i] * sy[i];\n  }\n  if (n < 5)\n    return stemp;\n L40:\n  for (i = m+1; i <= n; i += 5) {\n    stemp += sx[i] * sy[i] + sx[i+1] * sy[i+1] + sx[i+2] * sy[i+2] +\n      sx[i+3] * sy[i+3] + sx[i+4] * sy[i+4];\n  }\n  return stemp;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sdot>:\\nendbr64\\npxor   %xmm1,%xmm1\\ntest   %rdi,%rdi\\njle    11cf <sdot+0xcf>\\ncmp    $0x1,%rdx\\njne    11d8 <sdot+0xd8>\\ncmp    $0x1,%r8\\njne    11d8 <sdot+0xd8>\\nmovabs $0x6666666666666667,%rax\\n66 66 66\\nimul   %rdi\\nmov    %rdi,%rax\\nsar    $0x3f,%rax\\nsar    $1,%rdx\\nsub    %rax,%rdx\\nlea    (%rdx,%rdx,4),%rax\\nmov    %rdi,%rdx\\nsub    %rax,%rdx\\nmov    $0x1,%eax\\nje     1240 <sdot+0x140>\\nmovss  (%rsi,%rax,4),%xmm0\\nmulss  (%rcx,%rax,4),%xmm0\\nadd    $0x1,%rax\\naddss  %xmm0,%xmm1\\ncmp    %rax,%rdx\\njge    1154 <sdot+0x54>\\nadd    $0x1,%rdx\\ncmp    $0x4,%rdi\\njle    11cf <sdot+0xcf>\\nnopl   (%rax)\\nmovss  (%rsi,%rdx,4),%xmm0\\nmovss  0x4(%rsi,%rdx,4),%xmm2\\nmulss  (%rcx,%rdx,4),%xmm0\\nmulss  0x4(%rcx,%rdx,4),%xmm2\\naddss  %xmm2,%xmm0\\nmovss  0x8(%rsi,%rdx,4),%xmm2\\nmulss  0x8(%rcx,%rdx,4),%xmm2\\naddss  %xmm2,%xmm0\\nmovss  0xc(%rsi,%rdx,4),%xmm2\\nmulss  0xc(%rcx,%rdx,4),%xmm2\\naddss  %xmm2,%xmm0\\nmovss  0x10(%rsi,%rdx,4),%xmm2\\nmulss  0x10(%rcx,%rdx,4),%xmm2\\nadd    $0x5,%rdx\\naddss  %xmm2,%xmm0\\naddss  %xmm0,%xmm1\\ncmp    %rdx,%rdi\\njge    1178 <sdot+0x78>\\nmovaps %xmm1,%xmm0\\nret\\nnopl   0x0(%rax,%rax,1)\\nmov    $0x1,%r9d\\ntest   %rdx,%rdx\\njns    11ee <sdot+0xee>\\nsub    %rdi,%r9\\nimul   %rdx,%r9\\nadd    $0x1,%r9\\nmov    $0x1,%eax\\ntest   %r8,%r8\\njns    1203 <sdot+0x103>\\nsub    %rdi,%rax\\nimul   %r8,%rax\\nadd    $0x1,%rax\\nlea    (%rcx,%rax,4),%rcx\\nshl    $0x2,%rdx\\nlea    (%rsi,%r9,4),%rsi\\nshl    $0x2,%r8\\nadd    $0x1,%rdi\\npxor   %xmm1,%xmm1\\nmov    $0x1,%eax\\nmovss  (%rsi),%xmm0\\nmulss  (%rcx),%xmm0\\nadd    $0x1,%rax\\nadd    %rdx,%rsi\\nadd    %r8,%rcx\\naddss  %xmm0,%xmm1\\ncmp    %rdi,%rax\\njne    1220 <sdot+0x120>\\nmovaps %xmm1,%xmm0\\nret\\nnop\\nmov    $0x1,%edx\\njmp    1178 <sdot+0x78>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"float\\nsdot(long n, float *sx, long incx, float *sy, long incy)\\n{\\n  long i, m, ix, iy;\\n  float stemp;\\n\\n  stemp = 0.0;\\n  if (n <= 0)\\n    return stemp;\\n  if (incx == 1 && incy == 1)\\n    goto L20;\\n\\n\\n\\n\\n\\n  ix = 1;\\n  iy = 1;\\n  if (incx < 0)\\n    ix = (-n+1) * incx + 1;\\n  if (incy < 0)\\n    iy = (-n+1) * incy + 1;\\n  for (i = 1; i <= n; i++) {\\n    stemp += sx[ix] * sy[iy];\\n    ix += incx;\\n    iy += incy;\\n  }\\n  return stemp;\\n\\n\\n L20:\\n  m = n % 5;\\n  if (m == 0)\\n    goto L40;\\n  for (i = 1; i <= m; i++) {\\n    stemp += sx[i] * sy[i];\\n  }\\n  if (n < 5)\\n    return stemp;\\n L40:\\n  for (i = m+1; i <= n; i += 5) {\\n    stemp += sx[i] * sy[i] + sx[i+1] * sy[i+1] + sx[i+2] * sy[i+2] +\\n      sx[i+3] * sy[i+3] + sx[i+4] * sy[i+4];\\n  }\\n  return stemp;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\nmovl   $0x0,0x2f1a(%rip)\\npxor   %xmm1,%xmm1\\ntest   %rdi,%rdi\\njle    11f6\\nmov    %rdx,%r9\\ncmp    $0x1,%rdx\\njne    1200\\ncmp    $0x1,%r8\\njne    1200\\nmovabs $0x6666666666666667,%rax\\n66 66 66\\nimul   %rdi\\nmov    %rdi,%rax\\nsar    $0x3f,%rax\\nsar    $1,%rdx\\nsub    %rax,%rdx\\nlea    (%rdx,%rdx,4),%rax\\nmov    %rdi,%rdx\\nsub    %rax,%rdx\\nje     12b0\\nxor    %eax,%eax\\nxchg   %ax,%ax\\nmovss  (%rsi,%rax,4),%xmm0\\nmulss  (%rcx,%rax,4),%xmm0\\nadd    $0x1,%rax\\naddss  %xmm0,%xmm1\\ncmp    %rax,%rdx\\njne    1160\\nmov    %rdx,0x2e92(%rip)\\nlea    0x1(%rdx),%rax\\nmovss  %xmm1,0x2e9e(%rip)\\ncmp    $0x4,%rdi\\njle    11f6\\nmovss  -0x4(%rsi,%rax,4),%xmm0\\nmovss  (%rsi,%rax,4),%xmm2\\nmulss  -0x4(%rcx,%rax,4),%xmm0\\nmulss  (%rcx,%rax,4),%xmm2\\naddss  %xmm2,%xmm0\\nmovss  0x4(%rsi,%rax,4),%xmm2\\nmulss  0x4(%rcx,%rax,4),%xmm2\\naddss  %xmm2,%xmm0\\nmovss  0x8(%rsi,%rax,4),%xmm2\\nmulss  0x8(%rcx,%rax,4),%xmm2\\naddss  %xmm2,%xmm0\\nmovss  0xc(%rsi,%rax,4),%xmm2\\nmulss  0xc(%rcx,%rax,4),%xmm2\\nadd    $0x5,%rax\\naddss  %xmm2,%xmm0\\naddss  %xmm0,%xmm1\\ncmp    %rdi,%rax\\njle    1190\\nmov    %rax,0x2e22(%rip)\\nmovss  %xmm1,0x2e32(%rip)\\nmovaps %xmm1,%xmm0\\nret\\nnopw   0x0(%rax,%rax,1)\\npush   %rbp\\nmov    $0x1,%ebp\\npush   %rbx\\ntest   %r9,%r9\\njns    1217\\nsub    %rdi,%rbp\\nimul   %r9,%rbp\\nadd    $0x1,%rbp\\nmov    $0x1,%ebx\\ntest   %r8,%r8\\njns    122c\\nsub    %rdi,%rbx\\nimul   %r8,%rbx\\nadd    $0x1,%rbx\\nlea    -0x4(%rsi,%rbp,4),%rsi\\nlea    -0x4(%rcx,%rbx,4),%rdx\\npxor   %xmm1,%xmm1\\nxor    %eax,%eax\\nlea    0x0(,%r9,4),%r11\\nlea    0x0(,%r8,4),%r10\\nnopl   0x0(%rax)\\nmovss  (%rsi),%xmm0\\nmulss  (%rdx),%xmm0\\nmov    %rax,%rcx\\nadd    $0x1,%rax\\nadd    %r11,%rsi\\nadd    %r10,%rdx\\naddss  %xmm0,%xmm1\\ncmp    %rax,%rdi\\njne    1250\\nmov    %r9,%rax\\nadd    %rbp,%r9\\nmovaps %xmm1,%xmm0\\nmovss  %xmm1,0x2da9(%rip)\\nimul   %rcx,%rax\\nadd    %r9,%rax\\nmov    %rax,0x2d8b(%rip)\\nmov    %r8,%rax\\nadd    %rbx,%r8\\npop    %rbx\\nimul   %rcx,%rax\\nadd    $0x2,%rcx\\npop    %rbp\\nmov    %rcx,0x2d6c(%rip)\\nadd    %r8,%rax\\nmov    %rax,0x2d72(%rip)\\nret\\nnop\\nmov    $0x1,%eax\\njmp    1190\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 4271,
+  "output_tokens": 819,
+  "latency_s": 7.42,
+  "wall_seconds": 7.4585523800051305,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " float\nsdot(long n, float *sx, long incx, float *sy, long incy)\n{\n  long i, m, ix, iy;\n  float stemp;\n\n  stemp = 0.0;\n  if (n <= 0)\n    return stemp;\n  if (incx == 1 && incy == 1)\n    goto L20;\n\n\n\n\n\n  ix = 1;\n  iy = 1;\n  if (incx < 0)\n    ix = (-n+1) * incx + 1;\n  if (incy < 0)\n    iy = (-n+1) * incy + 1;\n  for (i = 1; i <= n; i++) {\n    stemp += sx[ix] * sy[iy];\n    ix += incx;\n    iy += incy;\n  }\n  return stemp;\n\n\n L20:\n  m = n % 5;\n  if (m == 0)\n    goto L40;\n  for (i = 1; i <= m; i++) {\n    stemp += sx[i] * sy[i];\n  }\n  if (n < 5)\n    return stemp;\n L40:\n  for (i = m+1; i <= n; i += 5) {\n    stemp += sx[i] * sy[i] + sx[i+1] * sy[i+1] + sx[i+2] * sy[i+2] +\n      sx[i+3] * sy[i+3] + sx[i+4] * sy[i+4];\n  }\n  return stemp;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 0,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-98xdrsat/input.asm\",\n  \"query_asm_chars\": 1990,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O2/gcc/none/ex001697/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/sdot.asm\",\n  \"example_chars\": 1646,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 2046,\n      \"latency_s\": 3.62,\n      \"input_tokens\": 1364,\n      \"output_tokens\": 410\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 4481,\n      \"latency_s\": 3.8,\n      \"input_tokens\": 2907,\n      \"output_tokens\": 409\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 0,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-98xdrsat/input.asm",
+   "query_asm_chars": 1990,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O2/gcc/none/ex001697/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/sdot.asm",
+   "example_chars": 1646,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 2046,
+     "latency_s": 3.62,
+     "input_tokens": 1364,
+     "output_tokens": 410
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 4481,
+     "latency_s": 3.8,
+     "input_tokens": 2907,
+     "output_tokens": 409
+    }
+   ]
+  },
+  "source_key": "test_real:ex001697",
+  "job_id": "a51b120c3ccbc7e0b5036f88c817525ecbf64108ba78c3a7b5db7da6b252e871",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795656903,
+ "source_sha256": "ded70bf3fa206a3a3331d2da0ab1806859440ee6b891662074cc345597a98cd9",
+ "output_sha256": "fe8df995c293baa0b8f9c181ed8529d7fec930bbc346b32f5c33f27ec36482bc"
+}

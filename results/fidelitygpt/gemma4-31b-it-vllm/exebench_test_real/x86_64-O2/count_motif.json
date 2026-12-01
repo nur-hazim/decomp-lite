@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "count_motif",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.32,
+ "input_tokens": 2179,
+ "output_tokens": 883,
+ "worker_job_id": "1731b41667e763f5c81191bef0e5aa958cd49abad9fffa3099538fa590970e04",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000240",
+ "input_binary_sha256": "106983e461ac27993ceb63b91d8887859eb35ec539aafed805a6ca54222356b9",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_index_range(int *data_array, int min_val, int max_val, int threshold, int index, int *result)\n{\n  int current_val;\n  unsigned long current_idx;\n  long count;\n  int found_idx;\n  \n  current_idx = (unsigned long)index;\n  current_val = data_array[current_idx]; //fixed I1\n  if (threshold <= current_val) {\n    result[1] = index; //fixed I1\n    result[0] = 0;\n    return; //fixed I5\n  }\n  found_idx = 0;\n  count = (long)(index + 1);\n  if (max_val <= current_val) {\n    found_idx = found_idx + 1;\n  } else {\n    do {\n      current_idx = current_idx + 1;\n      if (min_val < (int)count) {\n        result[0] = found_idx;\n        result[1] = (int)current_idx; //fixed I1\n        return; //fixed I5\n      }\n      count = count + 1;\n      current_val = data_array[count - 1]; //fixed I1\n      if (threshold <= current_val) {\n        result[0] = found_idx;\n        result[1] = (int)current_idx; //fixed I1\n        return; //fixed I5\n      }\n      if (current_val < max_val) {\n        continue; //fixed I3\n      }\n      found_idx = found_idx + 1;\n    } while (true); //fixed I3\n  }\n} //fixed I3, I4, I6\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101160(long param_1,int param_2,int param_3,int param_4,int param_5,int *param_6)\\n\\n{\\n  int iVar1;\\n  ulong uVar2;\\n  long lVar3;\\n  int iVar4;\\n  \\n  uVar2 = (ulong)param_3;\\n  iVar1 = *(int *)(param_1 + uVar2 * 4); //Distortion type I1\\n  if (param_5 <= iVar1) {\\n    param_6[1] = param_3; //Distortion type I1\\n    *param_6 = 0;\\n    return; //Distortion type I5\\n  }\\n  iVar4 = 0;\\n  lVar3 = (long)(param_3 + 1);\\n  if (param_4 <= iVar1) goto LAB_001011b1; //Distortion type I3\\nLAB_00101188:\\n  uVar2 = (ulong)((int)uVar2 + 1);\\n  do {\\n    if (param_2 < (int)lVar3) {\\nLAB_00101190:\\n      *param_6 = iVar4;\\n      param_6[1] = (int)uVar2; //Distortion type I1\\n      return; //Distortion type I5\\n    }\\n    lVar3 = lVar3 + 1;\\n    iVar1 = *(int *)(param_1 + -4 + lVar3 * 4); //Distortion type I1\\n    if (param_5 <= iVar1) goto LAB_00101190; //Distortion type I3\\n    if (iVar1 < param_4) goto LAB_00101188; //Distortion type I3\\nLAB_001011b1:\\n    iVar4 = iVar4 + 1;\\n  } while( true ); //Distortion type I3\\n}\",\n  \"output\": \"Output:\\nvoid find_index_range(int *data_array, int min_val, int max_val, int threshold, int index, int *result)\\n{\\n  int current_val;\\n  unsigned long current_idx;\\n  long count;\\n  int found_idx;\\n  \\n  current_idx = (unsigned long)index;\\n  current_val = data_array[current_idx]; //fixed I1\\n  if (threshold <= current_val) {\\n    result[1] = index; //fixed I1\\n    result[0] = 0;\\n    return; //fixed I5\\n  }\\n  found_idx = 0;\\n  count = (long)(index + 1);\\n  if (max_val <= current_val) {\\n    found_idx = found_idx + 1;\\n  } else {\\n    do {\\n      current_idx = current_idx + 1;\\n      if (min_val < (int)count) {\\n        result[0] = found_idx;\\n        result[1] = (int)current_idx; //fixed I1\\n        return; //fixed I5\\n      }\\n      count = count + 1;\\n      current_val = data_array[count - 1]; //fixed I1\\n      if (threshold <= current_val) {\\n        result[0] = found_idx;\\n        result[1] = (int)current_idx; //fixed I1\\n        return; //fixed I5\\n      }\\n      if (current_val < max_val) {\\n        continue; //fixed I3\\n      }\\n      found_idx = found_idx + 1;\\n    } while (true); //fixed I3\\n  }\\n} //fixed I3, I4, I6\",\n  \"usage\": {\n    \"prompt_tokens\": 2179,\n    \"completion_tokens\": 883,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101160(long param_1,int param_2,int param_3,int param_4,int param_5,int *param_6)\n\n{\n  int iVar1;\n  ulong uVar2;\n  long lVar3;\n  int iVar4;\n  \n  uVar2 = (ulong)param_3;\n  iVar1 = *(int *)(param_1 + uVar2 * 4);\n  if (param_5 <= iVar1) {\n    param_6[1] = param_3;\n    *param_6 = 0;\n    return;\n  }\n  iVar4 = 0;\n  lVar3 = (long)(param_3 + 1);\n  if (param_4 <= iVar1) goto LAB_001011b1;\nLAB_00101188:\n  uVar2 = (ulong)((int)uVar2 + 1);\n  do {\n    if (param_2 < (int)lVar3) {\nLAB_00101190:\n      *param_6 = iVar4;\n      param_6[1] = (int)uVar2;\n      return;\n    }\n    lVar3 = lVar3 + 1;\n    iVar1 = *(int *)(param_1 + -4 + lVar3 * 4);\n    if (param_5 <= iVar1) goto LAB_00101190;\n    if (iVar1 < param_4) goto LAB_00101188;\nLAB_001011b1:\n    iVar4 = iVar4 + 1;\n  } while( true );\n}\n\n",
+  "input_tokens": 2179,
+  "output_tokens": 883,
+  "latency_s": 22.32,
+  "wall_seconds": 22.3221043930389,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.32,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000240",
+  "job_id": "1731b41667e763f5c81191bef0e5aa958cd49abad9fffa3099538fa590970e04",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795567864,
+ "source_sha256": "842b59d58af809d96e8de47f41bbc2f893e3538d1f027aeeb396ee28703c0506",
+ "output_sha256": "2d558ec010816522674b36e29d89e9fd72e972d0986ccb623c9e382a9dc163b8"
+}

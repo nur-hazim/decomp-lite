@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "RGBtoHSV",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 41.88,
+ "input_tokens": 4231,
+ "output_tokens": 1701,
+ "worker_job_id": "117392a2157ec189bd5a01afcffc9e52a4ce213b2ecc1fa0c75215037357ce98",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001284",
+ "input_binary_sha256": "684fb456cf1567b673288f4b9d5bb58be94f147d6631ecb34b794561ea07790e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_metrics(float val1, float val2, float val3, float *result_out, float *ratio_out, float *max_out)\n{\n  float min_val;\n  float max_val;\n  float diff_ratio;\n\n  if (val2 < val3) {\n    if (val2 <= val1) {\n      min_val = val2;\n    } else {\n      min_val = val1;\n    }\n    max_val = (val1 <= val3) ? val3 : val1;\n  } else {\n    if (val3 <= val1) {\n      min_val = (val3 < val2) ? val3 : val1; // Simplified logic flow\n      max_val = (val1 <= val3) ? val3 : val1; // Corrected flow from LAB_0010111a\n    } else {\n      min_val = val2;\n      max_val = (val1 <= val3) ? val3 : val1;\n    }\n  }\n\n  // Reconstructing the logic based on the provided labels and jumps\n  if (val1 <= val3 && val2 >= val3) {\n    max_val = val3;\n    min_val = (val2 <= val1) ? val2 : val1;\n  } else if (val2 < val3) {\n    max_val = (val1 <= val3) ? val3 : val1;\n    min_val = (val2 <= val1) ? val2 : val1;\n  } else {\n    max_val = (val1 <= val3) ? val3 : val1;\n    min_val = (val3 <= val1) ? val3 : val2;\n  }\n\n  *max_out = max_val; // fixed\n\n  if (max_val != 0.0f) {\n    *ratio_out = (max_val - min_val) / max_val; // fixed (I4: removed redundant fVar2)\n    \n    if (val1 == max_val) {\n      diff_ratio = (val2 - val3) / (max_val - min_val); // fixed (I3: reconstructed flow)\n    } else if (val2 == max_val) {\n      diff_ratio = (val3 - val1) / (max_val - min_val) + 1.0f; // fixed (I6: replaced _DAT_00102004)\n    } else {\n      diff_ratio = (val1 - val2) / (max_val - min_val) + 2.0f; // fixed (I6: replaced _DAT_00102008)\n    }\n    \n    diff_ratio = diff_ratio * 0.5f; // fixed (I4/I6: replaced _DAT_0010200c)\n    if (diff_ratio < 0.0f) {\n      diff_ratio = diff_ratio + 1.0f; // fixed (I4/I6: replaced _DAT_00102010)\n    }\n    *result_out = diff_ratio; // fixed\n  } else {\n    *ratio_out = 0.0f; // fixed\n    *result_out = 0.0f; // fixed (I4: replaced DAT_00102000)\n  }\n} // fixed (I5: return handled by void)\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(float param_1,float param_2,float param_3,float *param_4,float *param_5,\\n                 float *param_6)\\n\\n{\\n  float fVar1; //Distortion type 4\\n  float fVar2; //Distortion type 4\\n  \\n  fVar2 = param_1;\\n  fVar1 = param_3;\\n  if (param_2 < param_3) {\\n    if (param_2 <= param_1) {\\n      fVar2 = param_2;\\n    }\\nLAB_0010111a: //Distortion type 3\\n    if (param_1 <= fVar1) goto LAB_001011c0; //Distortion type 3\\n    *param_6 = param_1;\\n    if (param_1 != 0.0) {\\n      fVar2 = param_1 - fVar2;\\n      *param_5 = fVar2 / param_1;\\n      goto LAB_00101144; //Distortion type 3\\n    }\\n  }\\n  else {\\n    if (param_3 <= param_1) {\\n      fVar2 = param_3;\\n      if (param_3 < param_2) goto LAB_00101117; //Distortion type 3\\n      goto LAB_0010111a; //Distortion type 3\\n    }\\n    if (param_3 < param_2) {\\nLAB_00101117: //Distortion type 3\\n      fVar1 = param_2;\\n      goto LAB_0010111a; //Distortion type 3\\n    }\\nLAB_001011c0: //Distortion type 3\\n    *param_6 = fVar1;\\n    if (fVar1 != 0.0) {\\n      fVar2 = fVar1 - fVar2;\\n      *param_5 = fVar2 / fVar1;\\n      if (param_1 == fVar1) {\\nLAB_00101144: //Distortion type 3\\n        fVar2 = (param_2 - param_3) / fVar2;\\n      }\\n      else if (param_2 == fVar1) {\\n        fVar2 = (param_3 - param_1) / fVar2 + _DAT_00102004; //Distortion type 6\\n      }\\n      else {\\n        fVar2 = (param_1 - param_2) / fVar2 + _DAT_00102008; //Distortion type 6\\n      }\\n      fVar2 = fVar2 * _DAT_0010200c; //I4\\n      if (fVar2 < 0.0) {\\n        fVar2 = fVar2 + _DAT_00102010; //I4\\n      }\\n      goto LAB_0010115d;\\n    }\\n  }\\n  *param_5 = 0.0;\\n  fVar2 = DAT_00102000; //I4\\nLAB_0010115d:\\n  *param_4 = fVar2;\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid calculate_metrics(float val1, float val2, float val3, float *result_out, float *ratio_out, float *max_out)\\n{\\n  float min_val;\\n  float max_val;\\n  float diff_ratio;\\n\\n  if (val2 < val3) {\\n    if (val2 <= val1) {\\n      min_val = val2;\\n    } else {\\n      min_val = val1;\\n    }\\n    max_val = (val1 <= val3) ? val3 : val1;\\n  } else {\\n    if (val3 <= val1) {\\n      min_val = (val3 < val2) ? val3 : val1; // Simplified logic flow\\n      max_val = (val1 <= val3) ? val3 : val1; // Corrected flow from LAB_0010111a\\n    } else {\\n      min_val = val2;\\n      max_val = (val1 <= val3) ? val3 : val1;\\n    }\\n  }\\n\\n  // Reconstructing the logic based on the provided labels and jumps\\n  if (val1 <= val3 && val2 >= val3) {\\n    max_val = val3;\\n    min_val = (val2 <= val1) ? val2 : val1;\\n  } else if (val2 < val3) {\\n    max_val = (val1 <= val3) ? val3 : val1;\\n    min_val = (val2 <= val1) ? val2 : val1;\\n  } else {\\n    max_val = (val1 <= val3) ? val3 : val1;\\n    min_val = (val3 <= val1) ? val3 : val2;\\n  }\\n\\n  *max_out = max_val; // fixed\\n\\n  if (max_val != 0.0f) {\\n    *ratio_out = (max_val - min_val) / max_val; // fixed (I4: removed redundant fVar2)\\n    \\n    if (val1 == max_val) {\\n      diff_ratio = (val2 - val3) / (max_val - min_val); // fixed (I3: reconstructed flow)\\n    } else if (val2 == max_val) {\\n      diff_ratio = (val3 - val1) / (max_val - min_val) + 1.0f; // fixed (I6: replaced _DAT_00102004)\\n    } else {\\n      diff_ratio = (val1 - val2) / (max_val - min_val) + 2.0f; // fixed (I6: replaced _DAT_00102008)\\n    }\\n    \\n    diff_ratio = diff_ratio * 0.5f; // fixed (I4/I6: replaced _DAT_0010200c)\\n    if (diff_ratio < 0.0f) {\\n      diff_ratio = diff_ratio + 1.0f; // fixed (I4/I6: replaced _DAT_00102010)\\n    }\\n    *result_out = diff_ratio; // fixed\\n  } else {\\n    *ratio_out = 0.0f; // fixed\\n    *result_out = 0.0f; // fixed (I4: replaced DAT_00102000)\\n  }\\n} // fixed (I5: return handled by void)\",\n  \"usage\": {\n    \"prompt_tokens\": 4231,\n    \"completion_tokens\": 1701,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_001010f9(float param_1,float param_2,float param_3,float *param_4,float *param_5,\n                 float *param_6)\n\n{\n  float fVar1;\n  float fVar2;\n  \n  fVar2 = param_1;\n  fVar1 = param_3;\n  if (param_2 < param_3) {\n    if (param_2 <= param_1) {\n      fVar2 = param_2;\n    }\nLAB_0010111a:\n    if (param_1 <= fVar1) goto LAB_001011c0;\n    *param_6 = param_1;\n    if (param_1 != 0.0) {\n      fVar2 = param_1 - fVar2;\n      *param_5 = fVar2 / param_1;\n      goto LAB_00101144;\n    }\n  }\n  else {\n    if (param_3 <= param_1) {\n      fVar2 = param_3;\n      if (param_3 < param_2) goto LAB_00101117;\n      goto LAB_0010111a;\n    }\n    if (param_3 < param_2) {\nLAB_00101117:\n      fVar1 = param_2;\n      goto LAB_0010111a;\n    }\nLAB_001011c0:\n    *param_6 = fVar1;\n    if (fVar1 != 0.0) {\n      fVar2 = fVar1 - fVar2;\n      *param_5 = fVar2 / fVar1;\n      if (param_1 == fVar1) {\nLAB_00101144:\n        fVar2 = (param_2 - param_3) / fVar2;\n      }\n      else if (param_2 == fVar1) {\n        fVar2 = (param_3 - param_1) / fVar2 + _DAT_00102004;\n      }\n      else {\n        fVar2 = (param_1 - param_2) / fVar2 + _DAT_00102008;\n      }\n      fVar2 = fVar2 * _DAT_0010200c;\n      if (fVar2 < 0.0) {\n        fVar2 = fVar2 + _DAT_00102010;\n      }\n      goto LAB_0010115d;\n    }\n  }\n  *param_5 = 0.0;\n  fVar2 = DAT_00102000;\nLAB_0010115d:\n  *param_4 = fVar2;\n  return;\n}\n\n",
+  "input_tokens": 4231,
+  "output_tokens": 1701,
+  "latency_s": 41.88,
+  "wall_seconds": 41.880688486999134,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 41.88,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001284",
+  "job_id": "117392a2157ec189bd5a01afcffc9e52a4ce213b2ecc1fa0c75215037357ce98",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795618247,
+ "source_sha256": "ae29872d6b01cffa78395dabd0d2ec18a799eb66b4578086113896e26ef00153",
+ "output_sha256": "f898f5998bc18ad29c4b0100a8ee17c5c58c74f04bd7af3f139d520e6ac1a704"
+}

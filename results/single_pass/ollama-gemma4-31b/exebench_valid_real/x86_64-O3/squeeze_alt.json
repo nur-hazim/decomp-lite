@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "squeeze_alt",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001100 <sub_1100>:\n    1100:\tf3 0f 1e fa          \tendbr64\n    1104:\t44 0f b6 07          \tmovzbl (%rdi),%r8d\n    1108:\t4c 8d 4f 01          \tlea    0x1(%rdi),%r9\n    110c:\t45 31 d2             \txor    %r10d,%r10d\n    110f:\t45 84 c0             \ttest   %r8b,%r8b\n    1112:\t74 49                \tje     115d\n    1114:\t0f 1f 40 00          \tnopl   0x0(%rax)\n    1118:\t0f b6 06             \tmovzbl (%rsi),%eax\n    111b:\t48 8d 56 01          \tlea    0x1(%rsi),%rdx\n    111f:\t84 c0                \ttest   %al,%al\n    1121:\t75 0e                \tjne    1131\n    1123:\teb 1a                \tjmp    113f\n    1125:\t0f 1f 00             \tnopl   (%rax)\n    1128:\t48 83 c2 01          \tadd    $0x1,%rdx\n    112c:\t44 38 c1             \tcmp    %r8b,%cl\n    112f:\t74 19                \tje     114a\n    1131:\t89 c1                \tmov    %eax,%ecx\n    1133:\t0f b6 02             \tmovzbl (%rdx),%eax\n    1136:\t84 c0                \ttest   %al,%al\n    1138:\t75 ee                \tjne    1128\n    113a:\t44 38 c1             \tcmp    %r8b,%cl\n    113d:\t74 0b                \tje     114a\n    113f:\t49 63 c2             \tmovslq %r10d,%rax\n    1142:\t41 83 c2 01          \tadd    $0x1,%r10d\n    1146:\t44 88 04 07          \tmov    %r8b,(%rdi,%rax,1)\n    114a:\t45 0f b6 01          \tmovzbl (%r9),%r8d\n    114e:\t49 83 c1 01          \tadd    $0x1,%r9\n    1152:\t45 84 c0             \ttest   %r8b,%r8b\n    1155:\t75 c1                \tjne    1118\n    1157:\t4d 63 d2             \tmovslq %r10d,%r10\n    115a:\t4c 01 d7             \tadd    %r10,%rdi\n    115d:\tc6 07 00             \tmovb   $0x0,(%rdi)\n    1160:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nvoid remove_chars(char *str, const char *filter) {\n    if (!str) return;\n\n    unsigned char c = (unsigned char)*str;\n    char *read_ptr = str + 1;\n    int write_idx = 0;\n\n    while (c != '\\0') {\n        const char *f_ptr = filter;\n        int found = 0;\n\n        while (*f_ptr != '\\0') {\n            if ((unsigned char)*f_ptr == c) {\n                found = 1;\n                break;\n            }\n            f_ptr++;\n        }\n\n        if (!found) {\n            str[write_idx++] = (char)c;\n        }\n\n        c = (unsigned char)*read_ptr++;\n    }\n\n    str[write_idx] = '\\0';\n}",
+   "latency_s": 67.68,
+   "input_tokens": 1179,
+   "output_tokens": 3201,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 67.68,
+ "input_tokens": 1179,
+ "output_tokens": 3201,
+ "finished_at": 1794970358
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_108_count_nums",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.4,
+ "input_tokens": 2313,
+ "output_tokens": 805,
+ "worker_job_id": "d11285442a09ea16a2cc911d0cbd183d9e129d774bfac2ccaea1c67b16b951d2",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_108_count_nums",
+ "input_binary_sha256": "1046f989aa1f88951bc1bb1f49c40c1d4b157e7a46596dcf3b18af2a88983f5e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long count_special_numbers(long *numbers, long length) //fixed\n{\n  long count = 0; //fixed\n  long i = 0; //fixed\n\n  while (i < length) { //fixed\n    long current_val = numbers[i]; //fixed (I1)\n    if (current_val < 0) { //fixed\n      long abs_val = -current_val; //fixed\n      long sum_of_digits = 0; //fixed\n      long temp_val = abs_val; //fixed\n\n      while (temp_val > 0) { //fixed (I3)\n        sum_of_digits += temp_val % 10; //fixed\n        temp_val /= 10; //fixed\n      }\n\n      long last_digit = abs_val % 10; //fixed (I3 - reconstructed from redundant loop)\n      if (sum_of_digits > (last_digit * 2)) { //fixed\n        count++; //fixed\n      }\n    } else if (current_val > 0) { //fixed\n      count++; //fixed\n    }\n    i++; //fixed\n  }\n  return count; //fixed (I5)\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_001010f9(long param_1,long param_2)\\n\\n{\\n  bool bVar1;\\n  ulong uVar2;\\n  long lVar3;\\n  long lVar4;\\n  ulong uVar5;\\n  long lVar6;\\n  \\n  lVar4 = 0;\\n  lVar3 = 0;\\n  do {\\n    if (param_2 == lVar4) {\\n      return lVar3;\\n    }\\n    lVar6 = *(long *)(param_1 + lVar4 * 8); //Distortion type I1\\n    if (lVar6 < 1) {\\n      if (lVar6 != 0) {\\nLAB_00101126:\\n        uVar2 = -lVar6;\\n        lVar6 = 0;\\n        uVar5 = uVar2;\\n        do {\\n          lVar6 = lVar6 + uVar5 % 10;\\n          bVar1 = 9 < uVar5;\\n          uVar5 = uVar5 / 10;\\n        } while (bVar1);\\n        for (; 9 < uVar2; uVar2 = uVar2 / 10) {\\n        } //Distortion type I3\\n        if (lVar6 <= (long)(uVar2 * 2)) goto LAB_0010116f;\\n        do {\\n          lVar3 = lVar3 + 1;\\nLAB_0010116f:\\n          while( true ) { //Distortion type I3\\n            lVar4 = lVar4 + 1;\\n            if (param_2 == lVar4) {\\n              return lVar3;\\n            }\\n            lVar6 = *(long *)(param_1 + lVar4 * 8); //Distortion type I1\\n            if (0 < lVar6) break;\\n            if (lVar6 != 0) goto LAB_00101126;\\n          }\\n        } while( true );\\n      }\\n    }\\n    else {\\n      lVar3 = lVar3 + 1;\\n    }\\n    lVar4 = lVar4 + 1;\\n  } while( true );\\n}\",\n  \"output\": \"Output:\\nlong count_special_numbers(long *numbers, long length) //fixed\\n{\\n  long count = 0; //fixed\\n  long i = 0; //fixed\\n\\n  while (i < length) { //fixed\\n    long current_val = numbers[i]; //fixed (I1)\\n    if (current_val < 0) { //fixed\\n      long abs_val = -current_val; //fixed\\n      long sum_of_digits = 0; //fixed\\n      long temp_val = abs_val; //fixed\\n\\n      while (temp_val > 0) { //fixed (I3)\\n        sum_of_digits += temp_val % 10; //fixed\\n        temp_val /= 10; //fixed\\n      }\\n\\n      long last_digit = abs_val % 10; //fixed (I3 - reconstructed from redundant loop)\\n      if (sum_of_digits > (last_digit * 2)) { //fixed\\n        count++; //fixed\\n      }\\n    } else if (current_val > 0) { //fixed\\n      count++; //fixed\\n    }\\n    i++; //fixed\\n  }\\n  return count; //fixed (I5)\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2313,\n    \"completion_tokens\": 805,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_001010f9(long param_1,long param_2)\n\n{\n  bool bVar1;\n  ulong uVar2;\n  long lVar3;\n  long lVar4;\n  ulong uVar5;\n  long lVar6;\n  \n  lVar4 = 0;\n  lVar3 = 0;\n  do {\n    if (param_2 == lVar4) {\n      return lVar3;\n    }\n    lVar6 = *(long *)(param_1 + lVar4 * 8);\n    if (lVar6 < 1) {\n      if (lVar6 != 0) {\nLAB_00101126:\n        uVar2 = -lVar6;\n        lVar6 = 0;\n        uVar5 = uVar2;\n        do {\n          lVar6 = lVar6 + uVar5 % 10;\n          bVar1 = 9 < uVar5;\n          uVar5 = uVar5 / 10;\n        } while (bVar1);\n        for (; 9 < uVar2; uVar2 = uVar2 / 10) {\n        }\n        if (lVar6 <= (long)(uVar2 * 2)) goto LAB_0010116f;\n        do {\n          lVar3 = lVar3 + 1;\nLAB_0010116f:\n          while( true ) {\n            lVar4 = lVar4 + 1;\n            if (param_2 == lVar4) {\n              return lVar3;\n            }\n            lVar6 = *(long *)(param_1 + lVar4 * 8);\n            if (0 < lVar6) break;\n            if (lVar6 != 0) goto LAB_00101126;\n          }\n        } while( true );\n      }\n    }\n    else {\n      lVar3 = lVar3 + 1;\n    }\n    lVar4 = lVar4 + 1;\n  } while( true );\n}\n\n",
+  "input_tokens": 2313,
+  "output_tokens": 805,
+  "latency_s": 20.4,
+  "wall_seconds": 20.40144737099763,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 20.4,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_108_count_nums",
+  "job_id": "d11285442a09ea16a2cc911d0cbd183d9e129d774bfac2ccaea1c67b16b951d2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796077150,
+ "source_sha256": "3e7d9bf95d26df653925bd14745f4b82c9a57913296295fd2db80de60d0d0521",
+ "output_sha256": "081475a3d640d54eabc69ee14d23c4c3a5472fb8cf15875138b0fad98adef6d6"
+}

@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "median_for_sorted_data",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001100 <sub_1100>:\n    1100:\tf3 0f 1e fa          \tendbr64\n    1104:\t66 0f ef c0          \tpxor   %xmm0,%xmm0\n    1108:\t85 f6                \ttest   %esi,%esi\n    110a:\t74 30                \tje     113c\n    110c:\t8d 46 ff             \tlea    -0x1(%rsi),%eax\n    110f:\t89 c1                \tmov    %eax,%ecx\n    1111:\tc1 e9 1f             \tshr    $0x1f,%ecx\n    1114:\t01 c1                \tadd    %eax,%ecx\n    1116:\t89 f0                \tmov    %esi,%eax\n    1118:\tc1 e8 1f             \tshr    $0x1f,%eax\n    111b:\td1 f9                \tsar    $1,%ecx\n    111d:\t01 f0                \tadd    %esi,%eax\n    111f:\t48 63 f1             \tmovslq %ecx,%rsi\n    1122:\td1 f8                \tsar    $1,%eax\n    1124:\tf2 0f 10 04 f7       \tmovsd  (%rdi,%rsi,8),%xmm0\n    1129:\t39 c1                \tcmp    %eax,%ecx\n    112b:\t74 0f                \tje     113c\n    112d:\t48 98                \tcltq\n    112f:\tf2 0f 58 04 c7       \taddsd  (%rdi,%rax,8),%xmm0\n    1134:\tf2 0f 59 05 c4 0e 00 \tmulsd  0xec4(%rip),%xmm0        # 2000\n    113b:\t00\n    113c:\tf2 0f 11 02          \tmovsd  %xmm0,(%rdx)\n    1140:\t31 c0                \txor    %eax,%eax\n    1142:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "```c\n#include <stddef.h>\n\n/**\n * Calculates the median of a sorted array of doubles.\n * \n * @param data    Pointer to the sorted array of doubles.\n * @param n       The number of elements in the array.\n * @param result  Pointer where the calculated median will be stored.\n * @return        Returns 0 upon completion.\n */\nint calculate_median(double *data, int n, double *result) {\n    if (n <= 0) {\n        *result = 0.0;\n        return 0;\n    }\n\n    // Calculate indices for the middle elements.\n    // For odd n: low == high == (n-1)/2\n    // For even n: low == (n-1)/2, high == n/2\n    int low = (n - 1) / 2;\n    int high = n / 2;\n\n    double median = data[low];\n\n    if (low != high) {\n        // If the number of elements is even, the median is the average of the two middle elements.\n        // The constant 0.5 is used for division by 2.\n        median = (median + data[high]) * 0.5;\n    }\n\n    *result = median;\n    return 0;\n}\n```",
+   "latency_s": 99.87,
+   "input_tokens": 928,
+   "output_tokens": 4703,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 99.87,
+ "input_tokens": 928,
+ "output_tokens": 4703,
+ "finished_at": 1794871627
+}

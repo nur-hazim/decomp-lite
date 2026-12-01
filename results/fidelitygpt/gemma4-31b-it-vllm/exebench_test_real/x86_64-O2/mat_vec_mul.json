@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mat_vec_mul",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 37.71,
+ "input_tokens": 7472,
+ "output_tokens": 1350,
+ "worker_job_id": "8850ebd491dc07428a796ad4a3c647b659b3f13e4aff9a3306deef760d7cea75",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001432",
+ "input_binary_sha256": "d8ba2f4bbebaaccadb6a420d31dcd22a0519e4cb135be3363c937db0efcbe64c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void matrix_multiply(char transpose, int rows_a, int cols_a, float *matrix_a, int rows_b, long base_a,\n                     int offset_a, long base_b, int offset_b)\n{\n  float sum;\n  int i, j;\n\n  if ((transpose != 'n') && (transpose != 't')) {\n    return;\n  }\n\n  if (rows_b != rows_a) {\n    rows_b = cols_a;\n    cols_a = rows_a;\n  }\n\n  if (transpose == 'n') {\n    if (0 < rows_b) {\n      for (i = 0; i < rows_b; i++) {\n        sum = 0.0;\n        for (j = 0; j < cols_a; j++) {\n          sum = sum + matrix_a[i * cols_a + j] * ((float *)base_a)[offset_a + j]; //fixed\n        }\n        ((float *)base_b)[offset_b + i] = sum; //fixed\n      }\n      return;\n    }\n  }\n  else if (0 < rows_b) {\n    for (i = 0; i < rows_b; i++) {\n      sum = 0.0;\n      for (j = 0; j < cols_a; j++) {\n        sum = sum + matrix_a[j * rows_b + i] * ((float *)base_a)[offset_a + j]; //fixed\n      }\n      ((float *)base_b)[offset_b + i] = sum; //fixed\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101160(char param_1,int param_2,int param_3,float *param_4,int param_5,long param_6,\\n                 int param_7,long param_8,int param_9)\\n\\n{\\n  float fVar1; //Distortion type 4\\n  float fVar2; //Distortion type 4\\n  long lVar3; //Distortion type 4\\n  float *pfVar4; //Distortion type 4\\n  float *pfVar5; //Distortion type 4\\n  long lVar6; //Distortion type 4\\n  int iVar7; //Distortion type 4\\n  float fVar8; //Distortion type 4\\n  \\n  if ((param_1 != 'n') && (param_1 != 't')) {\\n    return;\\n  }\\n  if (param_5 != param_2) {\\n    param_5 = param_3;\\n    param_3 = param_2;\\n  }\\n  if (param_1 == 'n') {\\n    if (0 < param_5) {\\n      pfVar4 = (float *)(param_8 + (long)param_9 * 4); //Distortion type 1\\n      iVar7 = 0;\\n      do {\\n        fVar8 = 0.0;\\n        if (0 < param_3) {\\n          fVar8 = 0.0;\\n          lVar6 = 0;\\n          do {\\n            lVar3 = lVar6 + (long)iVar7 * 4; //Distortion type 1\\n            pfVar5 = (float *)(param_6 + (long)param_7 * 4 + lVar6); //Distortion type 1\\n            lVar6 = lVar6 + 4;\\n            fVar8 = fVar8 + *(float *)((long)param_4 + lVar3) * *pfVar5; //Distortion type 1\\n          } while (lVar6 != (long)param_3 * 4);\\n        }\\n        *pfVar4 = fVar8;\\n        pfVar4 = pfVar4 + 1;\\n        iVar7 = iVar7 + param_3;\\n      } while ((float *)(param_8 + ((long)param_5 + (long)param_9) * 4) != pfVar4); //Distortion type 1\\n      return;\\n    }\\n  }\\n  else if (0 < param_5) {\\n    lVar6 = 0;\\n    do {\\n      fVar8 = 0.0;\\n      pfVar4 = (float *)(param_6 + (long)param_7 * 4); //Distortion type 1\\n      pfVar5 = param_4;\\n      if (0 < param_3) {\\n        do {\\n          fVar1 = *pfVar5; //I4\\n          fVar2 = *pfVar4; //I4\\n          pfVar4 = pfVar4 + 1; //I1\\n          pfVar5 = pfVar5 + param_3; //I1\\n          fVar8 = fVar8 + fVar1 * fVar2;\\n        } while (pfVar4 != (float *)(param_6 + ((long)param_7 + (long)param_3) * 4)); //I1\\n      }\\n      *(float *)(param_8 + (long)param_9 * 4 + lVar6 * 4) = fVar8; //I1\\n      lVar6 = lVar6 + 1;\\n      param_4 = param_4 + 1;\\n    } while (lVar6 != param_5);\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid matrix_multiply(char transpose, int rows_a, int cols_a, float *matrix_a, int rows_b, long base_a,\\n                     int offset_a, long base_b, int offset_b)\\n{\\n  float sum;\\n  int i, j;\\n\\n  if ((transpose != 'n') && (transpose != 't')) {\\n    return;\\n  }\\n\\n  if (rows_b != rows_a) {\\n    rows_b = cols_a;\\n    cols_a = rows_a;\\n  }\\n\\n  if (transpose == 'n') {\\n    if (0 < rows_b) {\\n      for (i = 0; i < rows_b; i++) {\\n        sum = 0.0;\\n        for (j = 0; j < cols_a; j++) {\\n          sum = sum + matrix_a[i * cols_a + j] * ((float *)base_a)[offset_a + j]; //fixed\\n        }\\n        ((float *)base_b)[offset_b + i] = sum; //fixed\\n      }\\n      return;\\n    }\\n  }\\n  else if (0 < rows_b) {\\n    for (i = 0; i < rows_b; i++) {\\n      sum = 0.0;\\n      for (j = 0; j < cols_a; j++) {\\n        sum = sum + matrix_a[j * rows_b + i] * ((float *)base_a)[offset_a + j]; //fixed\\n      }\\n      ((float *)base_b)[offset_b + i] = sum; //fixed\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 7472,\n    \"completion_tokens\": 1350,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101160(char param_1,int param_2,int param_3,float *param_4,int param_5,long param_6,\n                 int param_7,long param_8,int param_9)\n\n{\n  float fVar1;\n  float fVar2;\n  long lVar3;\n  float *pfVar4;\n  float *pfVar5;\n  long lVar6;\n  int iVar7;\n  float fVar8;\n  \n  if ((param_1 != 'n') && (param_1 != 't')) {\n    return;\n  }\n  if (param_5 != param_2) {\n    param_5 = param_3;\n    param_3 = param_2;\n  }\n  if (param_1 == 'n') {\n    if (0 < param_5) {\n      pfVar4 = (float *)(param_8 + (long)param_9 * 4);\n      iVar7 = 0;\n      do {\n        fVar8 = 0.0;\n        if (0 < param_3) {\n          fVar8 = 0.0;\n          lVar6 = 0;\n          do {\n            lVar3 = lVar6 + (long)iVar7 * 4;\n            pfVar5 = (float *)(param_6 + (long)param_7 * 4 + lVar6);\n            lVar6 = lVar6 + 4;\n            fVar8 = fVar8 + *(float *)((long)param_4 + lVar3) * *pfVar5;\n          } while (lVar6 != (long)param_3 * 4);\n        }\n        *pfVar4 = fVar8;\n        pfVar4 = pfVar4 + 1;\n        iVar7 = iVar7 + param_3;\n      } while ((float *)(param_8 + ((long)param_5 + (long)param_9) * 4) != pfVar4);\n      return;\n    }\n  }\n  else if (0 < param_5) {\n    lVar6 = 0;\n    do {\n      fVar8 = 0.0;\n      pfVar4 = (float *)(param_6 + (long)param_7 * 4);\n      pfVar5 = param_4;\n      if (0 < param_3) {\n        do {\n          fVar1 = *pfVar5;\n          fVar2 = *pfVar4;\n          pfVar4 = pfVar4 + 1;\n          pfVar5 = pfVar5 + param_3;\n          fVar8 = fVar8 + fVar1 * fVar2;\n        } while (pfVar4 != (float *)(param_6 + ((long)param_7 + (long)param_3) * 4));\n      }\n      *(float *)(param_8 + (long)param_9 * 4 + lVar6 * 4) = fVar8;\n      lVar6 = lVar6 + 1;\n      param_4 = param_4 + 1;\n    } while (lVar6 != param_5);\n  }\n  return;\n}\n\n",
+  "input_tokens": 7472,
+  "output_tokens": 1350,
+  "latency_s": 37.71,
+  "wall_seconds": 37.714419226000246,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 37.71,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001432",
+  "job_id": "8850ebd491dc07428a796ad4a3c647b659b3f13e4aff9a3306deef760d7cea75",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612387,
+ "source_sha256": "8c2ef95ff1b6d0ebc37a6cca4ee1536384b56a6fa86d5cbe5a495a7399196c78",
+ "output_sha256": "619d310df4d4a3647d763a5d17213117f8f44f03c8e92f12fe9a6f29acb17d65"
+}

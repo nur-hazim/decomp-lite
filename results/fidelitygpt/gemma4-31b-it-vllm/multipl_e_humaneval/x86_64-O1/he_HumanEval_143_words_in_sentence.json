@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_143_words_in_sentence",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 51.06,
+ "input_tokens": 11129,
+ "output_tokens": 2065,
+ "worker_job_id": "b195f0b70eab93b111c9a158b33d3e02a80e31c40d80cad9ade9fa635603b9e9",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_143_words_in_sentence",
+ "input_binary_sha256": "cfa21e7c8903af5137b2aca5bfcccc321895f5c84a46b9b42a4b03802eabf3b1",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void *FUN_00101179(char *input_str)\n{\n  long stack_canary;\n  char buffer[136];\n  void *result_ptr = NULL;\n  int buffer_idx = 0;\n\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\n  \n  if (input_str != NULL) {\n    size_t len = strlen(input_str);\n    size_t current_pos = 0;\n\n    if (len > 0) {\n      while (current_pos < len) {\n        // Skip leading spaces\n        while (current_pos < len && input_str[current_pos] == ' ') {\n          current_pos++;\n        }\n\n        if (current_pos >= len) break;\n\n        size_t word_start = current_pos;\n        while (current_pos < len && input_str[current_pos] != ' ') {\n          current_pos++;\n        }\n\n        size_t word_len = current_pos - word_start;\n\n        if (word_len >= 2) {\n          if (word_len == 2 || (word_len % 2 != 0)) {\n            bool is_prime_or_special = false;\n            if (word_len < 9) {\n              is_prime_or_special = true;\n            } else if (word_len % 3 != 0) {\n              int divisor = 3;\n              while (divisor * divisor <= (int)word_len) {\n                if (word_len % divisor == 0) {\n                  break;\n                }\n                divisor += 2;\n              }\n              if (word_len % divisor != 0 || divisor * divisor > (int)word_len) {\n                is_prime_or_special = true;\n              }\n            }\n\n            if (is_prime_or_special) {\n              if (buffer_idx > 0) {\n                buffer[buffer_idx++] = ' ';\n              }\n              for (size_t i = word_start; i < current_pos; i++) {\n                buffer[buffer_idx++] = input_str[i];\n              }\n            }\n          }\n        }\n        \n        if (current_pos < len && input_str[current_pos] == ' ') {\n          current_pos++;\n        }\n      }\n    }\n    buffer[buffer_idx] = '\\0';\n    size_t final_len = buffer_idx + 1;\n    result_ptr = malloc(final_len);\n    if (result_ptr != NULL) {\n      __memcpy_chk(result_ptr, buffer, final_len, final_len);\n    }\n  }\n\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\n    __stack_chk_fail();\n  }\n  return result_ptr;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_00101179(char *param_1)\\n\\n{\\n  uint uVar1; //I4\\n  size_t sVar2; //I4\\n  char *pcVar3; //I4\\n  void *pvVar4; //I4\\n  int iVar5; //I4\\n  long lVar6; //I4\\n  uint uVar7; //I4\\n  ulong uVar8; //I4\\n  int iVar9; //I4\\n  long lVar10; //I4\\n  int iVar11; //I4\\n  long in_FS_OFFSET;\\n  char local_a8 [136];\\n  long local_20;\\n  \\n  local_20 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  pvVar4 = (void *)0x0;\\n  if (param_1 != (char *)0x0) {\\n    sVar2 = strlen(param_1);\\n    uVar1 = (uint)sVar2;\\n    uVar8 = 0;\\n    iVar11 = 0;\\n    if (0 < (int)uVar1) {\\n      while( true ) { //I3\\n        uVar8 = (ulong)(int)uVar8; //I4\\n        while (param_1[uVar8] == ' ') {\\n          uVar8 = uVar8 + 1;\\n          if ((int)uVar1 <= (int)uVar8) goto LAB_001012b5; //I3\\n        }\\n        iVar5 = (int)uVar8;\\n        if ((int)uVar1 <= iVar5) break;\\n        lVar6 = (long)iVar5;\\n        pcVar3 = param_1 + lVar6; //I1\\n        uVar8 = uVar8 & 0xffffffff; //I4\\n        do {\\n          if (*pcVar3 == ' ') {\\n            uVar7 = (int)uVar8 - iVar5;\\n            if ((int)uVar7 < 2) goto LAB_0010129a; //I3\\n            goto LAB_001011fd; //I3\\n          }\\n          uVar7 = (int)uVar8 + 1;\\n          uVar8 = (ulong)uVar7;\\n          pcVar3 = pcVar3 + 1;\\n        } while (uVar1 != uVar7);\\n        uVar7 = uVar7 - iVar5;\\n        if ((int)uVar7 < 2) break;\\nLAB_001011fd:\\n        if (uVar7 == 2) {\\nLAB_00101262:\\n          if (0 < iVar11) {\\n            local_a8[iVar11] = ' ';\\n            iVar11 = iVar11 + 1;\\n          }\\n          iVar9 = (int)uVar8; //I4\\n          if (iVar5 < iVar9) {\\n            lVar10 = iVar11 - lVar6; //I4\\n            do {\\n              local_a8[lVar6 + lVar10] = param_1[lVar6]; //I1\\n              lVar6 = lVar6 + 1;\\n            } while ((int)lVar6 < iVar9);\\n            iVar11 = iVar11 + (iVar9 - iVar5);\\n          }\\n        }\\n        else if ((uVar7 & 1) != 0) {\\n          if ((int)uVar7 < 9) goto LAB_00101262; //I3\\n          if (uVar7 != ((int)uVar7 / 3) * 3) {\\n            iVar9 = 3;\\n            do {\\n              iVar9 = iVar9 + 2;\\n              if ((int)uVar7 < iVar9 * iVar9) goto LAB_00101262; //I3\\n            } while ((int)uVar7 % iVar9 != 0);\\n          }\\n        }\\nLAB_0010129a:\\n        if (((int)uVar1 <= (int)uVar8) || ((int)uVar1 <= (int)uVar8)) break; //I4\\n      }\\n    }\\nLAB_001012b5:\\n    local_a8[iVar11] = '\\\\0';\\n    sVar2 = (size_t)(iVar11 + 1); //I4\\n    pvVar4 = malloc(sVar2); //I4\\n    if (pvVar4 != (void *)0x0) {\\n      __memcpy_chk(pvVar4,local_a8,sVar2,sVar2);\\n    }\\n  }\\n  if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail();\\n  }\\n  return pvVar4;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid *FUN_00101179(char *input_str)\\n{\\n  long stack_canary;\\n  char buffer[136];\\n  void *result_ptr = NULL;\\n  int buffer_idx = 0;\\n\\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\\n  \\n  if (input_str != NULL) {\\n    size_t len = strlen(input_str);\\n    size_t current_pos = 0;\\n\\n    if (len > 0) {\\n      while (current_pos < len) {\\n        // Skip leading spaces\\n        while (current_pos < len && input_str[current_pos] == ' ') {\\n          current_pos++;\\n        }\\n\\n        if (current_pos >= len) break;\\n\\n        size_t word_start = current_pos;\\n        while (current_pos < len && input_str[current_pos] != ' ') {\\n          current_pos++;\\n        }\\n\\n        size_t word_len = current_pos - word_start;\\n\\n        if (word_len >= 2) {\\n          if (word_len == 2 || (word_len % 2 != 0)) {\\n            bool is_prime_or_special = false;\\n            if (word_len < 9) {\\n              is_prime_or_special = true;\\n            } else if (word_len % 3 != 0) {\\n              int divisor = 3;\\n              while (divisor * divisor <= (int)word_len) {\\n                if (word_len % divisor == 0) {\\n                  break;\\n                }\\n                divisor += 2;\\n              }\\n              if (word_len % divisor != 0 || divisor * divisor > (int)word_len) {\\n                is_prime_or_special = true;\\n              }\\n            }\\n\\n            if (is_prime_or_special) {\\n              if (buffer_idx > 0) {\\n                buffer[buffer_idx++] = ' ';\\n              }\\n              for (size_t i = word_start; i < current_pos; i++) {\\n                buffer[buffer_idx++] = input_str[i];\\n              }\\n            }\\n          }\\n        }\\n        \\n        if (current_pos < len && input_str[current_pos] == ' ') {\\n          current_pos++;\\n        }\\n      }\\n    }\\n    buffer[buffer_idx] = '\\\\0';\\n    size_t final_len = buffer_idx + 1;\\n    result_ptr = malloc(final_len);\\n    if (result_ptr != NULL) {\\n      __memcpy_chk(result_ptr, buffer, final_len, final_len);\\n    }\\n  }\\n\\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\\n    __stack_chk_fail();\\n  }\\n  return result_ptr;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 11129,\n    \"completion_tokens\": 2065,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_00101179(char *param_1)\n\n{\n  uint uVar1;\n  size_t sVar2;\n  char *pcVar3;\n  void *pvVar4;\n  int iVar5;\n  long lVar6;\n  uint uVar7;\n  ulong uVar8;\n  int iVar9;\n  long lVar10;\n  int iVar11;\n  long in_FS_OFFSET;\n  char local_a8 [136];\n  long local_20;\n  \n  local_20 = *(long *)(in_FS_OFFSET + 0x28);\n  pvVar4 = (void *)0x0;\n  if (param_1 != (char *)0x0) {\n    sVar2 = strlen(param_1);\n    uVar1 = (uint)sVar2;\n    uVar8 = 0;\n    iVar11 = 0;\n    if (0 < (int)uVar1) {\n      while( true ) {\n        uVar8 = (ulong)(int)uVar8;\n        while (param_1[uVar8] == ' ') {\n          uVar8 = uVar8 + 1;\n          if ((int)uVar1 <= (int)uVar8) goto LAB_001012b5;\n        }\n        iVar5 = (int)uVar8;\n        if ((int)uVar1 <= iVar5) break;\n        lVar6 = (long)iVar5;\n        pcVar3 = param_1 + lVar6;\n        uVar8 = uVar8 & 0xffffffff;\n        do {\n          if (*pcVar3 == ' ') {\n            uVar7 = (int)uVar8 - iVar5;\n            if ((int)uVar7 < 2) goto LAB_0010129a;\n            goto LAB_001011fd;\n          }\n          uVar7 = (int)uVar8 + 1;\n          uVar8 = (ulong)uVar7;\n          pcVar3 = pcVar3 + 1;\n        } while (uVar1 != uVar7);\n        uVar7 = uVar7 - iVar5;\n        if ((int)uVar7 < 2) break;\nLAB_001011fd:\n        if (uVar7 == 2) {\nLAB_00101262:\n          if (0 < iVar11) {\n            local_a8[iVar11] = ' ';\n            iVar11 = iVar11 + 1;\n          }\n          iVar9 = (int)uVar8;\n          if (iVar5 < iVar9) {\n            lVar10 = iVar11 - lVar6;\n            do {\n              local_a8[lVar6 + lVar10] = param_1[lVar6];\n              lVar6 = lVar6 + 1;\n            } while ((int)lVar6 < iVar9);\n            iVar11 = iVar11 + (iVar9 - iVar5);\n          }\n        }\n        else if ((uVar7 & 1) != 0) {\n          if ((int)uVar7 < 9) goto LAB_00101262;\n          if (uVar7 != ((int)uVar7 / 3) * 3) {\n            iVar9 = 3;\n            do {\n              iVar9 = iVar9 + 2;\n              if ((int)uVar7 < iVar9 * iVar9) goto LAB_00101262;\n            } while ((int)uVar7 % iVar9 != 0);\n          }\n        }\nLAB_0010129a:\n        if (((int)uVar1 <= (int)uVar8) || ((int)uVar1 <= (int)uVar8)) break;\n      }\n    }\nLAB_001012b5:\n    local_a8[iVar11] = '\\0';\n    sVar2 = (size_t)(iVar11 + 1);\n    pvVar4 = malloc(sVar2);\n    if (pvVar4 != (void *)0x0) {\n      __memcpy_chk(pvVar4,local_a8,sVar2,sVar2);\n    }\n  }\n  if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return pvVar4;\n}\n\n",
+  "input_tokens": 11129,
+  "output_tokens": 2065,
+  "latency_s": 51.06,
+  "wall_seconds": 51.05794463399798,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 51.06,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_143_words_in_sentence",
+  "job_id": "b195f0b70eab93b111c9a158b33d3e02a80e31c40d80cad9ade9fa635603b9e9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796083010,
+ "source_sha256": "d930f7832cc6f252d862b7f3ff00077de901d3b957abe573d6cfaad01c000ebe",
+ "output_sha256": "23eb67a154cfa2c2ed342f0dbb390e7af6f2a6fe4edd06ee5c1bde80b96bfbf8"
+}

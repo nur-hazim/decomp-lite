@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_6_parse_nested_parens",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 44.06,
+ "input_tokens": 7570,
+ "output_tokens": 1790,
+ "worker_job_id": "66f928c46cfdd3aa6621ce5bb2634bbfdba03a9cac602d2f8a18b6864d75f940",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+ "input_binary_sha256": "b1df9d41f8d6b68620a2c9ada750cb7ad31a2349b3b6c9e24e9a9622f5d8d51e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    long *data;\n    long count;\n} Result;\n\nResult FUN_00101120(char *str)\n{\n    Result res;\n    char current_char;\n    long word_count;\n    char *ptr;\n    bool in_word;\n    int max_depth;\n    int current_depth;\n    long index;\n\n    res.data = NULL;\n    res.count = 0;\n\n    if ((str != (char *)0x0) && ((current_char = *str, current_char != '\\0'))) {\n        str = str + 1;\n        in_word = false;\n        word_count = 0;\n        ptr = str;\n        \n        do {\n            while (current_char == ' ') {\n                current_char = *ptr;\n                ptr = ptr + 1;\n                in_word = false;\n                if (current_char == '\\0') break;\n            }\n            if (!in_word) {\n                word_count = word_count + 1;\n                in_word = true;\n            }\n            current_char = *ptr;\n            ptr = ptr + 1;\n        } while (current_char != '\\0');\n\n        if ((word_count != 0) && ((res.data = malloc(word_count * sizeof(long)), res.data != (void *)0x0))) { //fixed I1, I4\n            max_depth = 0;\n            current_depth = 0;\n            index = 0;\n            in_word = false;\n\n            do {\n                if (current_char == ' ') {\n                    if (in_word) {\n                        current_char = *str;\n                        str = str + 1;\n                        res.data[index] = (long)max_depth; //fixed I1\n                        index = index + 1;\n                        in_word = false;\n                        if (current_char == '\\0') break;\n                        continue;\n                    }\n                } else {\n                    if (!in_word) {\n                        max_depth = 0;\n                        current_depth = 0;\n                    }\n                    if (current_char == '(') {\n                        current_depth = current_depth + 1;\n                        in_word = true;\n                        if (max_depth < current_depth) {\n                            max_depth = current_depth;\n                        }\n                    } else {\n                        in_word = true;\n                        if (current_char == ')') {\n                            current_depth = current_depth - 1; //fixed I2\n                        }\n                    }\n                }\n                current_char = *str;\n                str = str + 1;\n            } while (current_char != '\\0');\n\n            if (in_word) {\n                res.data[index] = (long)max_depth; //fixed I1\n            }\n            res.count = word_count;\n            return res; //fixed I5\n        }\n    }\n    return res; //fixed I4, I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101120(char *param_1)\\n\\n{\\n  bool bVar1; //I4\\n  char cVar2; //I4\\n  int iVar3; //I4\\n  int iVar4; //I4\\n  char *pcVar5; //I4\\n  char cVar6;\\n  long lVar7;\\n  long lVar8;\\n  undefined1 auVar9 [16]; //I4\\n  undefined1 auVar10 [16]; //I4\\n  \\n  if ((param_1 != (char *)0x0) && (cVar6 = *param_1, cVar6 != '\\\\0')) {\\n    param_1 = param_1 + 1;\\n    bVar1 = false;\\n    lVar8 = 0;\\n    pcVar5 = param_1;\\n    cVar2 = cVar6;\\n    do {\\n      while (cVar2 == ' ') {\\n        cVar2 = *pcVar5;\\n        pcVar5 = pcVar5 + 1;\\n        bVar1 = false;\\n        if (cVar2 == '\\\\0') goto LAB_00101179;\\n      }\\n      if (!bVar1) {\\n        lVar8 = lVar8 + 1;\\n        bVar1 = true;\\n      }\\n      cVar2 = *pcVar5;\\n      pcVar5 = pcVar5 + 1;\\n    } while (cVar2 != '\\\\0');\\nLAB_00101179:\\n    if ((lVar8 != 0) && (auVar9._0_8_ = malloc(lVar8 * 8), auVar9._0_8_ != (void *)0x0)) { //I1\\n      iVar3 = 0;\\n      iVar4 = 0;\\n      lVar7 = 0;\\n      bVar1 = false;\\nLAB_001011dc:\\n      do {\\n        if (cVar6 == ' ') {\\n          if (bVar1) {\\n            cVar6 = *param_1;\\n            param_1 = param_1 + 1;\\n            *(long *)((long)auVar9._0_8_ + lVar7 * 8) = (long)iVar3; //I1\\n            lVar7 = lVar7 + 1;\\n            bVar1 = false;\\nif (cVar6 == '\\\\0') break;\\ngoto LAB_001011dc;\\n}\\n}\\nelse {\\nif (!bVar1) {\\niVar3 = 0;\\niVar4 = 0;\\n}\\nif (cVar6 == '(') {\\niVar4 = iVar4 + 1;\\nbVar1 = true;\\nif (iVar3 < iVar4) {\\niVar3 = iVar4;\\n}\\n}\\nelse {\\nbVar1 = true;\\niVar4 = iVar4 - (uint)(cVar6 == ')'); //I2\\n}\\n}\\ncVar6 = *param_1;\\nparam_1 = param_1 + 1;\\n} while (cVar6 != '\\\\0');\\nif (bVar1) {\\n*(long *)((long)auVar9._0_8_ + lVar7 * 8) = (long)iVar3; //I1\\nauVar9._8_8_ = lVar8;\\nreturn auVar9;\\n}\\ngoto LAB_0010121d;\\n}\\n}\\nauVar9._0_8_ = (void *)0x0;\\nlVar8 = 0;\\nLAB_0010121d:\\nauVar10._8_8_ = lVar8;\\nauVar10._0_8_ = auVar9._0_8_;\\nreturn auVar10;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    long *data;\\n    long count;\\n} Result;\\n\\nResult FUN_00101120(char *str)\\n{\\n    Result res;\\n    char current_char;\\n    long word_count;\\n    char *ptr;\\n    bool in_word;\\n    int max_depth;\\n    int current_depth;\\n    long index;\\n\\n    res.data = NULL;\\n    res.count = 0;\\n\\n    if ((str != (char *)0x0) && ((current_char = *str, current_char != '\\\\0'))) {\\n        str = str + 1;\\n        in_word = false;\\n        word_count = 0;\\n        ptr = str;\\n        \\n        do {\\n            while (current_char == ' ') {\\n                current_char = *ptr;\\n                ptr = ptr + 1;\\n                in_word = false;\\n                if (current_char == '\\\\0') break;\\n            }\\n            if (!in_word) {\\n                word_count = word_count + 1;\\n                in_word = true;\\n            }\\n            current_char = *ptr;\\n            ptr = ptr + 1;\\n        } while (current_char != '\\\\0');\\n\\n        if ((word_count != 0) && ((res.data = malloc(word_count * sizeof(long)), res.data != (void *)0x0))) { //fixed I1, I4\\n            max_depth = 0;\\n            current_depth = 0;\\n            index = 0;\\n            in_word = false;\\n\\n            do {\\n                if (current_char == ' ') {\\n                    if (in_word) {\\n                        current_char = *str;\\n                        str = str + 1;\\n                        res.data[index] = (long)max_depth; //fixed I1\\n                        index = index + 1;\\n                        in_word = false;\\n                        if (current_char == '\\\\0') break;\\n                        continue;\\n                    }\\n                } else {\\n                    if (!in_word) {\\n                        max_depth = 0;\\n                        current_depth = 0;\\n                    }\\n                    if (current_char == '(') {\\n                        current_depth = current_depth + 1;\\n                        in_word = true;\\n                        if (max_depth < current_depth) {\\n                            max_depth = current_depth;\\n                        }\\n                    } else {\\n                        in_word = true;\\n                        if (current_char == ')') {\\n                            current_depth = current_depth - 1; //fixed I2\\n                        }\\n                    }\\n                }\\n                current_char = *str;\\n                str = str + 1;\\n            } while (current_char != '\\\\0');\\n\\n            if (in_word) {\\n                res.data[index] = (long)max_depth; //fixed I1\\n            }\\n            res.count = word_count;\\n            return res; //fixed I5\\n        }\\n    }\\n    return res; //fixed I4, I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7570,\n    \"completion_tokens\": 1790,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101120(char *param_1)\n\n{\n  bool bVar1;\n  char cVar2;\n  int iVar3;\n  int iVar4;\n  char *pcVar5;\n  char cVar6;\n  long lVar7;\n  long lVar8;\n  undefined1 auVar9 [16];\n  undefined1 auVar10 [16];\n  \n  if ((param_1 != (char *)0x0) && (cVar6 = *param_1, cVar6 != '\\0')) {\n    param_1 = param_1 + 1;\n    bVar1 = false;\n    lVar8 = 0;\n    pcVar5 = param_1;\n    cVar2 = cVar6;\n    do {\n      while (cVar2 == ' ') {\n        cVar2 = *pcVar5;\n        pcVar5 = pcVar5 + 1;\n        bVar1 = false;\n        if (cVar2 == '\\0') goto LAB_00101179;\n      }\n      if (!bVar1) {\n        lVar8 = lVar8 + 1;\n        bVar1 = true;\n      }\n      cVar2 = *pcVar5;\n      pcVar5 = pcVar5 + 1;\n    } while (cVar2 != '\\0');\nLAB_00101179:\n    if ((lVar8 != 0) && (auVar9._0_8_ = malloc(lVar8 * 8), auVar9._0_8_ != (void *)0x0)) {\n      iVar3 = 0;\n      iVar4 = 0;\n      lVar7 = 0;\n      bVar1 = false;\nLAB_001011dc:\n      do {\n        if (cVar6 == ' ') {\n          if (bVar1) {\n            cVar6 = *param_1;\n            param_1 = param_1 + 1;\n            *(long *)((long)auVar9._0_8_ + lVar7 * 8) = (long)iVar3;\n            lVar7 = lVar7 + 1;\n            bVar1 = false;\n            if (cVar6 == '\\0') break;\n            goto LAB_001011dc;\n          }\n        }\n        else {\n          if (!bVar1) {\n            iVar3 = 0;\n            iVar4 = 0;\n          }\n          if (cVar6 == '(') {\n            iVar4 = iVar4 + 1;\n            bVar1 = true;\n            if (iVar3 < iVar4) {\n              iVar3 = iVar4;\n            }\n          }\n          else {\n            bVar1 = true;\n            iVar4 = iVar4 - (uint)(cVar6 == ')');\n          }\n        }\n        cVar6 = *param_1;\n        param_1 = param_1 + 1;\n      } while (cVar6 != '\\0');\n      if (bVar1) {\n        *(long *)((long)auVar9._0_8_ + lVar7 * 8) = (long)iVar3;\n        auVar9._8_8_ = lVar8;\n        return auVar9;\n      }\n      goto LAB_0010121d;\n    }\n  }\n  auVar9._0_8_ = (void *)0x0;\n  lVar8 = 0;\nLAB_0010121d:\n  auVar10._8_8_ = lVar8;\n  auVar10._0_8_ = auVar9._0_8_;\n  return auVar10;\n}\n\n",
+  "input_tokens": 7570,
+  "output_tokens": 1790,
+  "latency_s": 44.06,
+  "wall_seconds": 44.06194973998936,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 44.06,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+  "job_id": "66f928c46cfdd3aa6621ce5bb2634bbfdba03a9cac602d2f8a18b6864d75f940",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796094243,
+ "source_sha256": "35e277c348d7413d97a147926ea24426187ad31b2f72ff1de2b1828edf160bf3",
+ "output_sha256": "ea2b024b43619e081b2494ad9b899e2a62d6775e17fc2e808278a9ac31216bee"
+}

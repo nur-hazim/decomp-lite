@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_128_prod_signs",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.6,
+ "input_tokens": 2227,
+ "output_tokens": 767,
+ "worker_job_id": "4666030bf6395b01db5d8bf2012e59ea73ea708bbd4cc80773ba6161dea4073a",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_128_prod_signs",
+ "input_binary_sha256": "f5210f8e457c6d621ed675141d0ad6d7d42daee26b7b9345a1240dcc5d1f34d5",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result {\n    int status;\n    long value;\n    long padding[6];\n};\n\nstruct Result *calculate_sum_abs(struct Result *result, long *data, long length)\n{\n    long sum = 0;\n    long sign = 1;\n    int status;\n\n    if (length == 0) {\n        status = 0;\n        result->value = 0;\n    }\n    else {\n        long *end = data + length;\n        do {\n            long val = *data;\n            long abs_val = (val < 0) ? -val : val;\n            sum += abs_val;\n            \n            if (val < 1 && val > -1) {\n                sign = 0;\n            }\n            data++;\n        } while (data != end);\n        \n        result->value = sign * sum;\n        status = 2;\n    }\n    \n    result->status = status;\n    result->padding[0] = 0;\n    result->padding[1] = 0;\n    result->padding[2] = 0;\n    result->padding[3] = 0;\n    result->padding[4] = 0;\n    result->padding[5] = 0;\n    \n    return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined4 * FUN_001010f9(undefined4 *param_1,long *param_2,long param_3)\\n\\n{\\n  long *plVar1;\\n  long lVar2;\\n  undefined4 uVar3;\\n  long lVar4;\\n  long lVar5;\\n  long lVar6;\\n  \\n  if (param_3 == 0) {\\n    uVar3 = 0;\\n    lVar5 = 0;\\n  }\\n  else {\\n    plVar1 = param_2 + param_3;\\n    lVar5 = 1;\\n    lVar6 = 0;\\n    do {\\n      lVar2 = *param_2;\\n      lVar4 = -lVar2;\\n      if (-lVar2 < 0) {\\n        lVar4 = lVar2;\\n      }\\n      lVar6 = lVar6 + lVar4;\\n      if ((lVar2 < 1) && (lVar5 = -lVar5, -1 < lVar2)) { //I3\\n        lVar5 = 0;\\n      }\\n      param_2 = param_2 + 1;\\n    } while (plVar1 != param_2);\\n    lVar5 = lVar5 * lVar6;\\n    uVar3 = 2;\\n  }\\n  *param_1 = uVar3;\\n  *(long *)(param_1 + 2) = lVar5; //I1\\n  *(undefined8 *)(param_1 + 4) = 0; //I1\\n  *(undefined8 *)(param_1 + 6) = 0; //I1\\n  *(undefined8 *)(param_1 + 8) = 0; //I1\\n  *(undefined8 *)(param_1 + 10) = 0; //I1\\n  *(undefined8 *)(param_1 + 0xc) = 0; //I1\\n  return param_1;\\n}\",\n  \"output\": \"Output:\\n```c\\nstruct Result {\\n    int status;\\n    long value;\\n    long padding[6];\\n};\\n\\nstruct Result *calculate_sum_abs(struct Result *result, long *data, long length)\\n{\\n    long sum = 0;\\n    long sign = 1;\\n    int status;\\n\\n    if (length == 0) {\\n        status = 0;\\n        result->value = 0;\\n    }\\n    else {\\n        long *end = data + length;\\n        do {\\n            long val = *data;\\n            long abs_val = (val < 0) ? -val : val;\\n            sum += abs_val;\\n            \\n            if (val < 1 && val > -1) {\\n                sign = 0;\\n            }\\n            data++;\\n        } while (data != end);\\n        \\n        result->value = sign * sum;\\n        status = 2;\\n    }\\n    \\n    result->status = status;\\n    result->padding[0] = 0;\\n    result->padding[1] = 0;\\n    result->padding[2] = 0;\\n    result->padding[3] = 0;\\n    result->padding[4] = 0;\\n    result->padding[5] = 0;\\n    \\n    return result;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2227,\n    \"completion_tokens\": 767,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined4 * FUN_001010f9(undefined4 *param_1,long *param_2,long param_3)\n\n{\n  long *plVar1;\n  long lVar2;\n  undefined4 uVar3;\n  long lVar4;\n  long lVar5;\n  long lVar6;\n  \n  if (param_3 == 0) {\n    uVar3 = 0;\n    lVar5 = 0;\n  }\n  else {\n    plVar1 = param_2 + param_3;\n    lVar5 = 1;\n    lVar6 = 0;\n    do {\n      lVar2 = *param_2;\n      lVar4 = -lVar2;\n      if (-lVar2 < 0) {\n        lVar4 = lVar2;\n      }\n      lVar6 = lVar6 + lVar4;\n      if ((lVar2 < 1) && (lVar5 = -lVar5, -1 < lVar2)) {\n        lVar5 = 0;\n      }\n      param_2 = param_2 + 1;\n    } while (plVar1 != param_2);\n    lVar5 = lVar5 * lVar6;\n    uVar3 = 2;\n  }\n  *param_1 = uVar3;\n  *(long *)(param_1 + 2) = lVar5;\n  *(undefined8 *)(param_1 + 4) = 0;\n  *(undefined8 *)(param_1 + 6) = 0;\n  *(undefined8 *)(param_1 + 8) = 0;\n  *(undefined8 *)(param_1 + 10) = 0;\n  *(undefined8 *)(param_1 + 0xc) = 0;\n  return param_1;\n}\n\n",
+  "input_tokens": 2227,
+  "output_tokens": 767,
+  "latency_s": 19.6,
+  "wall_seconds": 19.60516092600301,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.6,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_128_prod_signs",
+  "job_id": "4666030bf6395b01db5d8bf2012e59ea73ea708bbd4cc80773ba6161dea4073a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796080879,
+ "source_sha256": "bdabe3d6afb263f0ec15c5a10b77ccca3a0bdfb4642fb9659004cfd6460dc689",
+ "output_sha256": "1f5a913eb8289247b18d102134960549defff54616c5d1eb445f10ec459f2ecd"
+}

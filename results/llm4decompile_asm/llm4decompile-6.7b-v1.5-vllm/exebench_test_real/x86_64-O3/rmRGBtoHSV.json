@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "rmRGBtoHSV",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.8,
+ "input_tokens": 1296,
+ "output_tokens": 631,
+ "worker_job_id": "5d8d290b0ef2f85e00b1292e561e8b6f88a532f82e0ab5af462411f3f8a69103",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001751",
+ "input_binary_sha256": "8ff2089f89e6dc3e5e38d6cf6473df5ba9de46b96088d32d16a10d0c6fd52410",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nget_interpolation_coefficients(float x, float x1, float x2,\n                               float *a, float *b, float *c)\n{\n    double x1d, x2d, xd, x1xd, x2xd, xd1, xd2, x1xd1, x1xd2, x2xd1, x2xd2;\n    double a1, b1, c1, a2, b2, c2, a3, b3, c3;\n\n    xd = x;\n    x1d = x1;\n    x2d = x2;\n\n    if (x > x1 && x > x2) {\n        xd = x2;\n        x1d = x1;\n        x2d = x;\n    } else if (x < x1 && x < x2) {\n        xd = x2;\n        x1d = x;\n        x2d = x1;\n    }\n\n    x1xd = x1d - xd;\n    x2xd = x2d - xd;\n    if (x1xd == 0.0) {\n        *a = 0.0;\n        *b = 0.0;\n        *c = x2d;\n        return;\n    }\n\n    x1xd1 = x1xd / 3.0;\n    x1xd2 = x1xd1;\n    x2xd1 = x2xd / 3.0;\n    x2xd2 = x2xd1;\n\n    if (x1d == xd) {\n        a1 = 0.0;\n        b1 = 0.0;\n        c1 = 3.0;\n    } else {\n        a1 = (x1d - xd) / x1xd;\n        b1 = a1 - 5.0;\n        c1 = 1.0;\n    }\n\n    if (x2d == xd) {\n        a3 = 0.0;\n        b3 = 0.0;\n        c3 = 3.0;\n    } else {\n        a3 = (x2d - xd) / x2xd;\n        b3 = a3 + 5.0;\n        c3 = 1.0;\n    }\n\n    a2 = -(a1 + a3);\n    b2 = (b1 + b3);\n    c2 = -(c1 + c3);\n\n    *a = (float) (a2 / 3.0);\n    *b = (float) (b2 / 3.0);\n    *c = (float) (c2 / 3.0);\n}\n",
+  "raw_text": "void\nget_interpolation_coefficients(float x, float x1, float x2,\n                               float *a, float *b, float *c)\n{\n    double x1d, x2d, xd, x1xd, x2xd, xd1, xd2, x1xd1, x1xd2, x2xd1, x2xd2;\n    double a1, b1, c1, a2, b2, c2, a3, b3, c3;\n\n    xd = x;\n    x1d = x1;\n    x2d = x2;\n\n    if (x > x1 && x > x2) {\n        xd = x2;\n        x1d = x1;\n        x2d = x;\n    } else if (x < x1 && x < x2) {\n        xd = x2;\n        x1d = x;\n        x2d = x1;\n    }\n\n    x1xd = x1d - xd;\n    x2xd = x2d - xd;\n    if (x1xd == 0.0) {\n        *a = 0.0;\n        *b = 0.0;\n        *c = x2d;\n        return;\n    }\n\n    x1xd1 = x1xd / 3.0;\n    x1xd2 = x1xd1;\n    x2xd1 = x2xd / 3.0;\n    x2xd2 = x2xd1;\n\n    if (x1d == xd) {\n        a1 = 0.0;\n        b1 = 0.0;\n        c1 = 3.0;\n    } else {\n        a1 = (x1d - xd) / x1xd;\n        b1 = a1 - 5.0;\n        c1 = 1.0;\n    }\n\n    if (x2d == xd) {\n        a3 = 0.0;\n        b3 = 0.0;\n        c3 = 3.0;\n    } else {\n        a3 = (x2d - xd) / x2xd;\n        b3 = a3 + 5.0;\n        c3 = 1.0;\n    }\n\n    a2 = -(a1 + a3);\n    b2 = (b1 + b3);\n    c2 = -(c1 + c3);\n\n    *a = (float) (a2 / 3.0);\n    *b = (float) (b2 / 3.0);\n    *c = (float) (c2 / 3.0);\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\ncomiss %xmm1,%xmm0\npxor   %xmm7,%xmm7\npxor   %xmm6,%xmm6\nmov    %rdi,%rax\npxor   %xmm5,%xmm5\nmov    %rsi,%rcx\ncvtss2sd %xmm0,%xmm7\ncvtss2sd %xmm1,%xmm6\ncvtss2sd %xmm2,%xmm5\njbe    1140\ncomiss %xmm2,%xmm0\njbe    1200\nmovaps %xmm0,%xmm2\nmovapd %xmm7,%xmm3\nmovapd %xmm6,%xmm4\njmp    1156\nnopl   (%rax)\ncomiss %xmm2,%xmm1\nja     1210\ncomiss %xmm0,%xmm1\nmovapd %xmm5,%xmm3\nmovapd %xmm7,%xmm4\njbe    1137\nminsd  %xmm5,%xmm4\npxor   %xmm0,%xmm0\nucomisd %xmm0,%xmm3\njp     116a\nje     1230\nmovapd %xmm3,%xmm8\npxor   %xmm1,%xmm1\nsubsd  %xmm4,%xmm8\npxor   %xmm4,%xmm4\nmovapd %xmm8,%xmm0\ndivsd  %xmm3,%xmm0\nucomisd %xmm4,%xmm0\ncvtsd2ss %xmm0,%xmm1\njp     1195\npxor   %xmm0,%xmm0\nje     11ef\nmovapd %xmm3,%xmm0\nucomisd %xmm3,%xmm7\nmovapd %xmm3,%xmm4\nsubsd  %xmm6,%xmm0\nsubsd  %xmm5,%xmm4\ndivsd  %xmm8,%xmm0\ndivsd  %xmm8,%xmm4\njp     1248\njne    1248\nsubsd  %xmm0,%xmm4\nmovapd %xmm4,%xmm9\nmovsd  0xe40(%rip),%xmm0\npxor   %xmm3,%xmm3\nmulsd  %xmm9,%xmm0\ncomisd %xmm0,%xmm3\nja     1280\ndivsd  0xe2d(%rip),%xmm0\ncvtsd2ss %xmm0,%xmm0\nmovss  %xmm0,(%rax)\nmovss  %xmm1,(%rcx)\nmovss  %xmm2,(%rdx)\nret\nnopl   0x0(%rax)\nmovapd %xmm5,%xmm3\nmovapd %xmm6,%xmm4\njmp    1156\nnopl   (%rax)\ncomiss %xmm0,%xmm1\nmovaps %xmm1,%xmm2\nmovapd %xmm6,%xmm3\nmovapd %xmm7,%xmm4\nja     1156\nmovapd %xmm5,%xmm4\njmp    115a\nnopl   (%rax)\npxor   %xmm1,%xmm1\nmovaps %xmm1,%xmm0\nmovss  %xmm0,(%rax)\nmovss  %xmm1,(%rcx)\nmovss  %xmm2,(%rdx)\nret\nnopl   0x0(%rax)\nmovapd %xmm3,%xmm10\nucomisd %xmm3,%xmm6\nsubsd  %xmm7,%xmm10\ndivsd  %xmm8,%xmm10\njp     12a8\njne    12a8\naddsd  0xd98(%rip),%xmm10\nmovapd %xmm10,%xmm9\nsubsd  %xmm4,%xmm9\njmp    11c8\nnopw   0x0(%rax,%rax,1)\nmovsd  0xd90(%rip),%xmm3\naddsd  %xmm3,%xmm0\ndivsd  %xmm3,%xmm0\ncvtsd2ss %xmm0,%xmm0\nmovss  %xmm0,(%rax)\nmovss  %xmm1,(%rcx)\nmovss  %xmm2,(%rdx)\nret\nnopl   0x0(%rax)\nucomisd %xmm3,%xmm5\njp     11c8\njne    11c8\naddsd  0xd48(%rip),%xmm0\nsubsd  %xmm10,%xmm0\nmovapd %xmm0,%xmm9\njmp    11c8\n# What is the source code?\n",
+  "input_tokens": 1296,
+  "output_tokens": 631,
+  "latency_s": 5.8,
+  "wall_seconds": 5.79990524599998,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex001751",
+  "job_id": "5d8d290b0ef2f85e00b1292e561e8b6f88a532f82e0ab5af462411f3f8a69103",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795647206,
+ "source_sha256": "06603e1427477429269a21177365a4659c95ff1513a27d34adbd452cdda15810",
+ "output_sha256": "bc2bbab2e59d783c5842f779f249970d7284db3c30a0d822645f1bce0775a4fa"
+}

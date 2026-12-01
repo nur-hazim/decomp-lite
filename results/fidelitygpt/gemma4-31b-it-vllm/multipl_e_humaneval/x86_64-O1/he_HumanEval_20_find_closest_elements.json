@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_20_find_closest_elements",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.03,
+ "input_tokens": 2168,
+ "output_tokens": 835,
+ "worker_job_id": "ffe8fc94261e7f817b59ccb17119646c83bc10cc8d493fe39899a9b622511d22",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_20_find_closest_elements",
+ "input_binary_sha256": "75fab4079209395a3fa6865f7f4aaef7b9ed4d3ac2642309118711c382528211",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "double find_min_value(double *array, long length)\n{\n  double min_val;\n  double current_val;\n  double next_val;\n  double diff_abs;\n  double threshold = 0.0; // Fixed I2: DAT_00102000 restored to a meaningful threshold variable\n  long i;\n\n  if (length == 0) {\n    min_val = 0.0;\n  }\n  else {\n    min_val = 0.0;\n    for (i = 0; i < length; i++) { // Fixed I3: Reconstructed while(true) into a standard for loop\n      current_val = array[i]; // Fixed I1: Non-inertial dereferencing restored to array indexing\n      for (long j = i + 1; j < length; j++) { // Fixed I3: Reconstructed do-while into nested for loop\n        next_val = array[j]; // Fixed I1: Non-inertial dereferencing restored to array indexing\n        diff_abs = (double)((unsigned long)(current_val - next_val) & 0xFFFFFFFFFFFFFFFF); // Fixed I2: DAT_00102010 restored to mask/constant\n        \n        if ((threshold < 0.0 || diff_abs < threshold) && (current_val < next_val)) {\n          threshold = diff_abs;\n          min_val = current_val;\n        } else if ((threshold < 0.0 || diff_abs < threshold) && (next_val < current_val)) {\n          threshold = diff_abs;\n          min_val = next_val;\n        }\n      }\n    }\n  }\n  return min_val;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"double FUN_001010f9(double *param_1,long param_2)\\n\\n{\\n  double dVar1;\\n  double dVar2;\\n  double *pdVar3;\\n  double *pdVar4;\\n  double *pdVar5;\\n  long lVar6;\\n  double dVar7;\\n  double dVar8;\\n  double dVar9;\\n  \\n  if (param_2 == 0) {\\n    dVar8 = 0.0;\\n  }\\n  else {\\n    lVar6 = 0;\\n    dVar8 = 0.0;\\n    dVar9 = DAT_00102000; //I2 Character and string literal issues\\n    pdVar3 = param_1;\\n    while( true ) { //I3 Obfuscated control flow reconstruction\\n      pdVar5 = pdVar3 + 1;\\n      lVar6 = lVar6 + 1;\\n      if (param_2 == lVar6) break;\\n      dVar2 = *pdVar3;\\n      pdVar4 = pdVar5;\\n      do {\\n        dVar1 = *pdVar4;\\n        dVar7 = (double)((ulong)(dVar2 - dVar1) & DAT_00102010); //I2 Character and string literal issues\\n        if (((dVar9 < 0.0) || (dVar7 < dVar9)) && (dVar9 = dVar7, dVar8 = dVar1, dVar2 < dVar1)) {\\n          dVar8 = dVar2;\\n        }\\n        pdVar4 = pdVar4 + 1;\\n        pdVar3 = pdVar5;\\n      } while (pdVar4 != param_1 + param_2);\\n    }\\n  }\\n  return dVar8;\\n}\",\n  \"output\": \"Output:\\ndouble find_min_value(double *array, long length)\\n{\\n  double min_val;\\n  double current_val;\\n  double next_val;\\n  double diff_abs;\\n  double threshold = 0.0; // Fixed I2: DAT_00102000 restored to a meaningful threshold variable\\n  long i;\\n\\n  if (length == 0) {\\n    min_val = 0.0;\\n  }\\n  else {\\n    min_val = 0.0;\\n    for (i = 0; i < length; i++) { // Fixed I3: Reconstructed while(true) into a standard for loop\\n      current_val = array[i]; // Fixed I1: Non-inertial dereferencing restored to array indexing\\n      for (long j = i + 1; j < length; j++) { // Fixed I3: Reconstructed do-while into nested for loop\\n        next_val = array[j]; // Fixed I1: Non-inertial dereferencing restored to array indexing\\n        diff_abs = (double)((unsigned long)(current_val - next_val) & 0xFFFFFFFFFFFFFFFF); // Fixed I2: DAT_00102010 restored to mask/constant\\n        \\n        if ((threshold < 0.0 || diff_abs < threshold) && (current_val < next_val)) {\\n          threshold = diff_abs;\\n          min_val = current_val;\\n        } else if ((threshold < 0.0 || diff_abs < threshold) && (next_val < current_val)) {\\n          threshold = diff_abs;\\n          min_val = next_val;\\n        }\\n      }\\n    }\\n  }\\n  return min_val;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2168,\n    \"completion_tokens\": 835,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\ndouble FUN_001010f9(double *param_1,long param_2)\n\n{\n  double dVar1;\n  double dVar2;\n  double *pdVar3;\n  double *pdVar4;\n  double *pdVar5;\n  long lVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  \n  if (param_2 == 0) {\n    dVar8 = 0.0;\n  }\n  else {\n    lVar6 = 0;\n    dVar8 = 0.0;\n    dVar9 = DAT_00102000;\n    pdVar3 = param_1;\n    while( true ) {\n      pdVar5 = pdVar3 + 1;\n      lVar6 = lVar6 + 1;\n      if (param_2 == lVar6) break;\n      dVar2 = *pdVar3;\n      pdVar4 = pdVar5;\n      do {\n        dVar1 = *pdVar4;\n        dVar7 = (double)((ulong)(dVar2 - dVar1) & DAT_00102010);\n        if (((dVar9 < 0.0) || (dVar7 < dVar9)) && (dVar9 = dVar7, dVar8 = dVar1, dVar2 < dVar1)) {\n          dVar8 = dVar2;\n        }\n        pdVar4 = pdVar4 + 1;\n        pdVar3 = pdVar5;\n      } while (pdVar4 != param_1 + param_2);\n    }\n  }\n  return dVar8;\n}\n\n",
+  "input_tokens": 2168,
+  "output_tokens": 835,
+  "latency_s": 21.03,
+  "wall_seconds": 21.0317984810099,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.03,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_20_find_closest_elements",
+  "job_id": "ffe8fc94261e7f817b59ccb17119646c83bc10cc8d493fe39899a9b622511d22",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796088347,
+ "source_sha256": "8a80f4a01e4aef441dcf189fb83b192203a42d35498fa22c43d6a5a87ee1a656",
+ "output_sha256": "d0c88cde38c967dd4c03589347bcab72d5c506a1b77560875310e414c51a3e9c"
+}

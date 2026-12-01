@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "rgb2hsv",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.2,
+ "input_tokens": 800,
+ "output_tokens": 522,
+ "worker_job_id": "402e742c619faf8432798cb627ec679d7a3c7c8c3a6aa2afd4088f332ecddf36",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001689",
+ "input_binary_sha256": "31d879e493f67f13697d0cd16291319890bb279fc9a76781b280c04ec605c3f7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\ncalculate_rate (int old_rate, int new_rate, int seconds,\n  int *delay, int *rate, int *ticks)\n{\n  int max_rate;\n  int min_rate;\n  int range;\n  int t;\n\n  max_rate = old_rate > seconds ? old_rate : seconds;\n  max_rate = max_rate > new_rate ? max_rate : new_rate;\n  if (max_rate == 0)\n    {\n\n      *ticks = 0;\n      *delay = 0;\n      *rate = 0;\n      return;\n    }\n\n  min_rate = old_rate < seconds ? old_rate : seconds;\n  min_rate = min_rate < new_rate ? min_rate : new_rate;\n\n  range = max_rate - min_rate;\n  if (range == 0)\n    range = max_rate;\n\n  if (max_rate == old_rate)\n    t = (new_rate - seconds) * 600 / range;\n  else if (max_rate == seconds)\n    t = (new_rate - old_rate) * 60 / range;\n  else if (max_rate == new_rate)\n    {\n      if (new_rate > seconds)\n t = (old_rate - seconds) * 60 / range + 240;\n      else\n t = (seconds - old_rate) * 60 / (new_rate - min_rate) + 120;\n    }\n  else\n    {\n      if (new_rate > seconds)\n t = (old_rate - new_rate) * 60 / range + 240;\n      else\n t = (new_rate - old_rate) * 60 / range + 120;\n    }\n\n  *delay = t * 10;\n  while (*delay < 0)\n    *delay += 3600;\n  while (*delay >= 3600)\n    *delay -= 3600;\n\n  *rate = range * 255 / max_rate;\n  *ticks = max_rate;\n}\n",
+  "raw_text": " void\ncalculate_rate (int old_rate, int new_rate, int seconds,\n  int *delay, int *rate, int *ticks)\n{\n  int max_rate;\n  int min_rate;\n  int range;\n  int t;\n\n  max_rate = old_rate > seconds ? old_rate : seconds;\n  max_rate = max_rate > new_rate ? max_rate : new_rate;\n  if (max_rate == 0)\n    {\n\n      *ticks = 0;\n      *delay = 0;\n      *rate = 0;\n      return;\n    }\n\n  min_rate = old_rate < seconds ? old_rate : seconds;\n  min_rate = min_rate < new_rate ? min_rate : new_rate;\n\n  range = max_rate - min_rate;\n  if (range == 0)\n    range = max_rate;\n\n  if (max_rate == old_rate)\n    t = (new_rate - seconds) * 600 / range;\n  else if (max_rate == seconds)\n    t = (new_rate - old_rate) * 60 / range;\n  else if (max_rate == new_rate)\n    {\n      if (new_rate > seconds)\n t = (old_rate - seconds) * 60 / range + 240;\n      else\n t = (seconds - old_rate) * 60 / (new_rate - min_rate) + 120;\n    }\n  else\n    {\n      if (new_rate > seconds)\n t = (old_rate - new_rate) * 60 / range + 240;\n      else\n t = (new_rate - old_rate) * 60 / range + 120;\n    }\n\n  *delay = t * 10;\n  while (*delay < 0)\n    *delay += 3600;\n  while (*delay >= 3600)\n    *delay -= 3600;\n\n  *rate = range * 255 / max_rate;\n  *ticks = max_rate;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_001010f9(int param_1,int param_2,int param_3,int *param_4,int *param_5,int *param_6)\n\n{\n  int iVar1;\n  ulong uVar2;\n  int iVar3;\n  int iVar4;\n  int iVar5;\n  \n  iVar1 = param_3;\n  if (param_3 <= param_1) {\n    iVar1 = param_1;\n  }\n  iVar5 = iVar1;\n  if (iVar1 <= param_2) {\n    iVar5 = param_2;\n  }\n  if (iVar5 == 0) {\n    *param_6 = 0;\n    *param_4 = 0;\n    *param_5 = 0;\n    return;\n  }\n  iVar4 = param_3;\n  if (param_1 <= param_3) {\n    iVar4 = param_1;\n  }\n  if (param_2 < iVar4) {\n    iVar4 = param_2;\n  }\n  uVar2 = 0;\n  iVar3 = iVar5 - iVar4;\n  if (iVar5 == iVar4) goto LAB_001011a9;\n  if (param_2 < param_3) {\nLAB_0010116a:\n    if (iVar5 != param_1) goto LAB_00101180;\n    iVar1 = ((param_2 - param_3) * 0x3c) / iVar3 + 0x168;\n  }\n  else {\n    if (iVar5 == param_1) {\n      uVar2 = (long)((param_2 - param_3) * 600) / (long)iVar3 & 0xffffffff;\n      goto LAB_001011a9;\n    }\n    if (param_2 < param_3) goto LAB_0010116a;\nLAB_00101180:\n    if (param_2 < iVar1) {\n      iVar1 = ((param_1 - param_2) * 0x3c) / iVar3 + 0xf0;\n    }\n    else {\n      iVar1 = ((param_3 - param_1) * 0x3c) / (param_2 - iVar4) + 0x78;\n    }\n  }\n  uVar2 = (ulong)(uint)(iVar1 * 10);\nLAB_001011a9:\n  while( true ) {\n    iVar1 = (int)uVar2;\n    *param_4 = iVar1;\n    if (-1 < iVar1) break;\n    uVar2 = (ulong)(iVar1 + 0xe10);\n  }\n  while (0xe0f < *param_4) {\n    *param_4 = *param_4 + -0xe10;\n  }\n  *param_5 = (iVar3 * 0xff) / iVar5;\n  *param_6 = iVar5;\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 800,
+  "output_tokens": 522,
+  "latency_s": 10.2,
+  "wall_seconds": 10.199412099085748,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex001689",
+  "job_id": "402e742c619faf8432798cb627ec679d7a3c7c8c3a6aa2afd4088f332ecddf36",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795558340,
+ "source_sha256": "8455006b4e4c0d81f061e9799280b91272578b1880c05684dc9a36315e2949a4",
+ "output_sha256": "9a40ea5b8c26125859423bd3f4a783adb91b21f21311b8bf034500b485eaf8a5"
+}

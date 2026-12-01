@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "num2string",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 1.66,
+ "input_tokens": 1195,
+ "output_tokens": 177,
+ "worker_job_id": "6735559e0e432c884b0ea27b90136d4eab9c000a7ecb6f8f8ab402e6d9a814be",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001098",
+ "input_binary_sha256": "174e104f2ca08907c653d823545ca221f5b7dc992abf0cff98309dd5420c4057",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *sub_116e(long num, int precision, int *len, char *buf)\n{\n int sign;\n long n;\n char *p;\n\n sign = num < 0;\n n = sign ? -num : num;\n p = buf + 16;\n *p = '\\0';\n *len = 0;\n do {\n  *--p = (n % 10) + '0';\n  (*len)++;\n  if (*len == precision) {\n   *--p = '.';\n   (*len)++;\n   precision = 0;\n  }\n } while (n /= 10);\n if (sign) {\n  *--p = '-';\n  (*len)++;\n }\n return p;\n}\n",
+  "raw_text": "char *sub_116e(long num, int precision, int *len, char *buf)\n{\n int sign;\n long n;\n char *p;\n\n sign = num < 0;\n n = sign ? -num : num;\n p = buf + 16;\n *p = '\\0';\n *len = 0;\n do {\n  *--p = (n % 10) + '0';\n  (*len)++;\n  if (*len == precision) {\n   *--p = '.';\n   (*len)++;\n   precision = 0;\n  }\n } while (n /= 10);\n if (sign) {\n  *--p = '-';\n  (*len)++;\n }\n return p;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_116e>:\nendbr64\npush   %rbp\nmov    %rsp,%rbp\nmov    %rdi,-0x28(%rbp)\nmov    %esi,-0x2c(%rbp)\nmov    %rdx,-0x38(%rbp)\nmov    %rcx,-0x40(%rbp)\nmov    -0x28(%rbp),%rax\nshr    $0x3f,%rax\nmovzbl %al,%eax\nmov    %eax,-0x14(%rbp)\ncmpl   $0x0,-0x14(%rbp)\nje     11a2\nmov    -0x28(%rbp),%rax\nneg    %rax\njmp    11a6\nmov    -0x28(%rbp),%rax\nmov    %rax,-0x8(%rbp)\nmov    -0x40(%rbp),%rax\nadd    $0x10,%rax\nmov    %rax,-0x10(%rbp)\nmov    -0x10(%rbp),%rax\nmovb   $0x0,(%rax)\nmov    -0x38(%rbp),%rax\nmovl   $0x0,(%rax)\nmov    -0x8(%rbp),%rcx\nmovabs $0x6666666666666667,%rdx\n66 66 66\nmov    %rcx,%rax\nimul   %rdx\nsar    $0x2,%rdx\nmov    %rcx,%rax\nsar    $0x3f,%rax\nsub    %rax,%rdx\nmov    %rdx,%rax\nshl    $0x2,%rax\nadd    %rdx,%rax\nadd    %rax,%rax\nsub    %rax,%rcx\nmov    %rcx,%rdx\nmov    %edx,%eax\nadd    $0x30,%eax\nsubq   $0x1,-0x10(%rbp)\nmov    %eax,%edx\nmov    -0x10(%rbp),%rax\nmov    %dl,(%rax)\nmov    -0x38(%rbp),%rax\nmov    (%rax),%eax\nlea    0x1(%rax),%edx\nmov    -0x38(%rbp),%rax\nmov    %edx,(%rax)\nmov    -0x38(%rbp),%rax\nmov    (%rax),%eax\ncmp    %eax,-0x2c(%rbp)\njne    124a\nsubq   $0x1,-0x10(%rbp)\nmov    -0x10(%rbp),%rax\nmovb   $0x2e,(%rax)\nmov    -0x38(%rbp),%rax\nmov    (%rax),%eax\nlea    0x1(%rax),%edx\nmov    -0x38(%rbp),%rax\nmov    %edx,(%rax)\nmovl   $0x0,-0x2c(%rbp)\nmov    -0x8(%rbp),%rcx\nmovabs $0x6666666666666667,%rdx\n66 66 66\nmov    %rcx,%rax\nimul   %rdx\nmov    %rdx,%rax\nsar    $0x2,%rax\nsar    $0x3f,%rcx\nmov    %rcx,%rdx\nsub    %rdx,%rax\nmov    %rax,-0x8(%rbp)\ncmpq   $0x0,-0x8(%rbp)\njne    11c7\ncmpl   $0x0,-0x2c(%rbp)\njne    11c7\ncmpl   $0x0,-0x14(%rbp)\nje     12a9\nsubq   $0x1,-0x10(%rbp)\nmov    -0x10(%rbp),%rax\nmovb   $0x2d,(%rax)\nmov    -0x38(%rbp),%rax\nmov    (%rax),%eax\nlea    0x1(%rax),%edx\nmov    -0x38(%rbp),%rax\nmov    %edx,(%rax)\nmov    -0x10(%rbp),%rax\npop    %rbp\nret\n# What is the source code?\n",
+  "input_tokens": 1195,
+  "output_tokens": 177,
+  "latency_s": 1.66,
+  "wall_seconds": 1.6598365980025847,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex001098",
+  "job_id": "6735559e0e432c884b0ea27b90136d4eab9c000a7ecb6f8f8ab402e6d9a814be",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795646876,
+ "source_sha256": "4791530944a9afab7d938e20f4e287f61410cb89b16271966566b97f451bb3d3",
+ "output_sha256": "b64157c04df214431cd3a037f621d02c04b0e5a40959ef1810d0f8d24d24e1c3"
+}

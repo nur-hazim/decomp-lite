@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "lib3ds_matrix_neg",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 10.37,
+ "input_tokens": 992,
+ "output_tokens": 451,
+ "worker_job_id": "d4a251159d0ac32e5d5c723b3eae6397663131988e14fe561334c3562618a79c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001930",
+ "input_binary_sha256": "6154abfaeb7996a28de8fff83ea562710c44fa56a31726387d20469155328e4b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void decrypt_data(long data_ptr)\n{\n  // Load XOR key from a global data address\n  uint xor_key = DAT_00102000;\n  // Set starting pointer to the data offset (param_1 + 16 bytes)\n  uint *block_end_ptr = (uint *)(data_ptr + 0x10);\n\n  do {\n    // Point to the start of the current 16-byte block (4 uints)\n    uint *current_element_ptr = block_end_ptr - 4;\n    do {\n      // XOR current element with the key\n      *current_element_ptr ^= xor_key;\n    } while (++current_element_ptr != block_end_ptr); // Process 4 uints per block\n    \n    // Move to the next 16-byte block\n    block_end_ptr += 4;\n  } while (block_end_ptr != (uint *)(data_ptr + 0x50)); // Continue until offset 0x50 is reached\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(long param_1)\\n\\n{\\n  uint uVar1;\\n  uint *puVar2;\\n  uint *puVar3;\\n  \\n  uVar1 = DAT_00102000;\\n  puVar3 = (uint *)(param_1 + 0x10);\\n  do {\\n    puVar2 = puVar3 + -4;\\n    do {\\n      *puVar2 = *puVar2 ^ uVar1;\\n      puVar2 = puVar2 + 1;\\n    } while (puVar2 != puVar3);\\n    puVar3 = puVar3 + 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50));\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(long param_1)\\n\\n{\\n  uint uVar1;\\n  uint *puVar2;\\n  uint *puVar3;\\n  \\n  uVar1 = DAT_00102000;\\n  puVar3 = (uint *)(param_1 + 0x10);\\n  do {\\n    puVar2 = puVar3 + -4;\\n    do {\\n      *puVar2 = *puVar2 ^ uVar1;\\n      puVar2 = puVar2 + 1;\\n    } while (puVar2 != puVar3);\\n    puVar3 = puVar3 + 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50));\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(long param_1)\\n{\\n  uint uVar1 = DAT_00102000;\\n  uint *puVar3 = (uint *)(param_1 + 0x10);\\n\\n  do {\\n    uint *puVar2 = puVar3 - 4;\\n    do {\\n      *puVar2 ^= uVar1;\\n    } while (++puVar2 != puVar3);\\n    puVar3 += 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50));\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(long param_1)\\n{\\n  uint uVar1 = DAT_00102000;\\n  uint *puVar3 = (uint *)(param_1 + 0x10);\\n\\n  do {\\n    uint *puVar2 = puVar3 - 4;\\n    do {\\n      *puVar2 ^= uVar1;\\n    } while (++puVar2 != puVar3);\\n    puVar3 += 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50));\\n}\",\n      \"operator\": \"void FUN_001010f9(long param_1)\\n{\\n  uint uVar1 = DAT_00102000;\\n  uint *puVar3 = (uint *)(param_1 + 0x10);\\n\\n  do {\\n    uint *puVar2 = puVar3 - 4;\\n    do {\\n      *puVar2 ^= uVar1;\\n    } while (++puVar2 != puVar3);\\n    puVar3 += 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50));\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(long param_1)\\n{\\n  uint uVar1 = DAT_00102000;\\n  uint *puVar3 = (uint *)(param_1 + 0x10);\\n\\n  do {\\n    uint *puVar2 = puVar3 - 4;\\n    do {\\n      *puVar2 ^= uVar1;\\n    } while (++puVar2 != puVar3);\\n    puVar3 += 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50));\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(long param_1)\\n{\\n  uint uVar1 = DAT_00102000;\\n  uint *puVar3 = (uint *)(param_1 + 0x10);\\n\\n  do {\\n    uint *puVar2 = puVar3 - 4;\\n    do {\\n      *puVar2 ^= uVar1;\\n    } while (++puVar2 != puVar3);\\n    puVar3 += 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50));\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(long param_1)\\n{\\n  // Load XOR key from a global data address\\n  uint uVar1 = DAT_00102000;\\n  // Set starting pointer to the data offset (param_1 + 16 bytes)\\n  uint *puVar3 = (uint *)(param_1 + 0x10);\\n\\n  do {\\n    // Point to the start of the current 16-byte block (4 uints)\\n    uint *puVar2 = puVar3 - 4;\\n    do {\\n      // XOR current element with the key\\n      *puVar2 ^= uVar1;\\n    } while (++puVar2 != puVar3); // Process 4 uints per block\\n    \\n    // Move to the next 16-byte block\\n    puVar3 += 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50)); // Continue until offset 0x50 is reached\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(long param_1)\\n{\\n  // Load XOR key from a global data address\\n  uint uVar1 = DAT_00102000;\\n  // Set starting pointer to the data offset (param_1 + 16 bytes)\\n  uint *puVar3 = (uint *)(param_1 + 0x10);\\n\\n  do {\\n    // Point to the start of the current 16-byte block (4 uints)\\n    uint *puVar2 = puVar3 - 4;\\n    do {\\n      // XOR current element with the key\\n      *puVar2 ^= uVar1;\\n    } while (++puVar2 != puVar3); // Process 4 uints per block\\n    \\n    // Move to the next 16-byte block\\n    puVar3 += 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50)); // Continue until offset 0x50 is reached\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(long param_1)\\n{\\n  // Load XOR key from a global data address\\n  uint uVar1 = DAT_00102000;\\n  // Set starting pointer to the data offset (param_1 + 16 bytes)\\n  uint *puVar3 = (uint *)(param_1 + 0x10);\\n\\n  do {\\n    // Point to the start of the current 16-byte block (4 uints)\\n    uint *puVar2 = puVar3 - 4;\\n    do {\\n      // XOR current element with the key\\n      *puVar2 ^= uVar1;\\n    } while (++puVar2 != puVar3); // Process 4 uints per block\\n    \\n    // Move to the next 16-byte block\\n    puVar3 += 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50)); // Continue until offset 0x50 is reached\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(long param_1)\\n{\\n  // Load XOR key from a global data address\\n  uint uVar1 = DAT_00102000;\\n  // Set starting pointer to the data offset (param_1 + 16 bytes)\\n  uint *puVar3 = (uint *)(param_1 + 0x10);\\n\\n  do {\\n    // Point to the start of the current 16-byte block (4 uints)\\n    uint *puVar2 = puVar3 - 4;\\n    do {\\n      // XOR current element with the key\\n      *puVar2 ^= uVar1;\\n    } while (++puVar2 != puVar3); // Process 4 uints per block\\n    \\n    // Move to the next 16-byte block\\n    puVar3 += 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50)); // Continue until offset 0x50 is reached\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(long param_1)\\n{\\n  // Load XOR key from a global data address\\n  uint uVar1 = DAT_00102000;\\n  // Set starting pointer to the data offset (param_1 + 16 bytes)\\n  uint *puVar3 = (uint *)(param_1 + 0x10);\\n\\n  do {\\n    // Point to the start of the current 16-byte block (4 uints)\\n    uint *puVar2 = puVar3 - 4;\\n    do {\\n      // XOR current element with the key\\n      *puVar2 ^= uVar1;\\n    } while (++puVar2 != puVar3); // Process 4 uints per block\\n    \\n    // Move to the next 16-byte block\\n    puVar3 += 4;\\n  } while (puVar3 != (uint *)(param_1 + 0x50)); // Continue until offset 0x50 is reached\\n}\\n\",\n      \"advisor\": \"\\nvoid decrypt_data(long data_ptr)\\n{\\n  // Load XOR key from a global data address\\n  uint xor_key = DAT_00102000;\\n  // Set starting pointer to the data offset (param_1 + 16 bytes)\\n  uint *block_end_ptr = (uint *)(data_ptr + 0x10);\\n\\n  do {\\n    // Point to the start of the current 16-byte block (4 uints)\\n    uint *current_element_ptr = block_end_ptr - 4;\\n    do {\\n      // XOR current element with the key\\n      *current_element_ptr ^= xor_key;\\n    } while (++current_element_ptr != block_end_ptr); // Process 4 uints per block\\n    \\n    // Move to the next 16-byte block\\n    block_end_ptr += 4;\\n  } while (block_end_ptr != (uint *)(data_ptr + 0x50)); // Continue until offset 0x50 is reached\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"decrypt_data\\\", \\\"param_1\\\": \\\"data_ptr\\\", \\\"uVar1\\\": \\\"xor_key\\\", \\\"puVar3\\\": \\\"block_end_ptr\\\", \\\"puVar2\\\": \\\"current_element_ptr\\\"}\",\n      \"operator\": \"\\nvoid decrypt_data(long data_ptr)\\n{\\n  // Load XOR key from a global data address\\n  uint xor_key = DAT_00102000;\\n  // Set starting pointer to the data offset (param_1 + 16 bytes)\\n  uint *block_end_ptr = (uint *)(data_ptr + 0x10);\\n\\n  do {\\n    // Point to the start of the current 16-byte block (4 uints)\\n    uint *current_element_ptr = block_end_ptr - 4;\\n    do {\\n      // XOR current element with the key\\n      *current_element_ptr ^= xor_key;\\n    } while (++current_element_ptr != block_end_ptr); // Process 4 uints per block\\n    \\n    // Move to the next 16-byte block\\n    block_end_ptr += 4;\\n  } while (block_end_ptr != (uint *)(data_ptr + 0x50)); // Continue until offset 0x50 is reached\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid decrypt_data(long data_ptr)\\n{\\n  // Load XOR key from a global data address\\n  uint xor_key = DAT_00102000;\\n  // Set starting pointer to the data offset (param_1 + 16 bytes)\\n  uint *block_end_ptr = (uint *)(data_ptr + 0x10);\\n\\n  do {\\n    // Point to the start of the current 16-byte block (4 uints)\\n    uint *current_element_ptr = block_end_ptr - 4;\\n    do {\\n      // XOR current element with the key\\n      *current_element_ptr ^= xor_key;\\n    } while (++current_element_ptr != block_end_ptr); // Process 4 uints per block\\n    \\n    // Move to the next 16-byte block\\n    block_end_ptr += 4;\\n  } while (block_end_ptr != (uint *)(data_ptr + 0x50)); // Continue until offset 0x50 is reached\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid decrypt_data(long data_ptr)\\n{\\n  // Load XOR key from a global data address\\n  uint xor_key = DAT_00102000;\\n  // Set starting pointer to the data offset (param_1 + 16 bytes)\\n  uint *block_end_ptr = (uint *)(data_ptr + 0x10);\\n\\n  do {\\n    // Point to the start of the current 16-byte block (4 uints)\\n    uint *current_element_ptr = block_end_ptr - 4;\\n    do {\\n      // XOR current element with the key\\n      *current_element_ptr ^= xor_key;\\n    } while (++current_element_ptr != block_end_ptr); // Process 4 uints per block\\n    \\n    // Move to the next 16-byte block\\n    block_end_ptr += 4;\\n  } while (block_end_ptr != (uint *)(data_ptr + 0x50)); // Continue until offset 0x50 is reached\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1)\n\n{\n  uint uVar1;\n  uint *puVar2;\n  uint *puVar3;\n  \n  uVar1 = DAT_00102000;\n  puVar3 = (uint *)(param_1 + 0x10);\n  do {\n    puVar2 = puVar3 + -4;\n    do {\n      *puVar2 = *puVar2 ^ uVar1;\n      puVar2 = puVar2 + 1;\n    } while (puVar2 != puVar3);\n    puVar3 = puVar3 + 4;\n  } while (puVar3 != (uint *)(param_1 + 0x50));\n  return;\n}\n\n",
+  "input_tokens": 992,
+  "output_tokens": 451,
+  "latency_s": 10.37,
+  "wall_seconds": 10.369598258001133,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 10.37,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001930",
+  "job_id": "d4a251159d0ac32e5d5c723b3eae6397663131988e14fe561334c3562618a79c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795611447,
+ "source_sha256": "7ec5269d60daefed35f6bb1e314825093f7b595e5e6ad6f7e1ba4215d57e7f3d",
+ "output_sha256": "23359b20c6252232b41663a086dbcd7ec8aa8526db9240e337f3baa68173858b"
+}

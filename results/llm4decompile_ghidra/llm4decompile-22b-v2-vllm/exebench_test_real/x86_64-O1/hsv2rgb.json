@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hsv2rgb",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 9.52,
+ "input_tokens": 683,
+ "output_tokens": 405,
+ "worker_job_id": "7d688e602ced2a04fbb9e0b4b78bf8d63331ea02e3d88f9618a708336367c8d5",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000652",
+ "input_binary_sha256": "dba5fcc7bf26d59e772acddc1c229ca89cf08e8e45c2b94496145b5d28092383",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\ncalculate_triangle_rgb(int phase, int amplitude, int centre,\n         int *r, int *g, int *b)\n{\n    int p, a;\n\n\n    while (phase < 0)\n phase += 3600;\n    while (phase >= 3600)\n phase -= 3600;\n\n    if (amplitude == 0) {\n *r = centre;\n *g = centre;\n *b = centre;\n return;\n    }\n\n    p = phase / 600;\n    phase -= p * 600;\n\n    a = (255 - amplitude) * centre / 255;\n\n    switch (p) {\n      case 0:\n *r = centre;\n *g = (600 - phase) * centre / 600;\n *b = a;\n break;\n      case 1:\n *r = (600 - phase) * centre / 600;\n *g = centre;\n *b = a;\n break;\n      case 2:\n *r = a;\n *g = centre;\n *b = phase * centre / 600;\n break;\n      case 3:\n *r = a;\n *g = (600 - phase) * centre / 600;\n *b = centre;\n break;\n      case 4:\n *r = phase * centre / 600;\n *g = a;\n *b = centre;\n break;\n      case 5:\n *r = centre;\n *g = a;\n *b = (600 - phase) * centre / 600;\n break;\n    }\n}\n",
+  "raw_text": " void\ncalculate_triangle_rgb(int phase, int amplitude, int centre,\n         int *r, int *g, int *b)\n{\n    int p, a;\n\n\n    while (phase < 0)\n phase += 3600;\n    while (phase >= 3600)\n phase -= 3600;\n\n    if (amplitude == 0) {\n *r = centre;\n *g = centre;\n *b = centre;\n return;\n    }\n\n    p = phase / 600;\n    phase -= p * 600;\n\n    a = (255 - amplitude) * centre / 255;\n\n    switch (p) {\n      case 0:\n *r = centre;\n *g = (600 - phase) * centre / 600;\n *b = a;\n break;\n      case 1:\n *r = (600 - phase) * centre / 600;\n *g = centre;\n *b = a;\n break;\n      case 2:\n *r = a;\n *g = centre;\n *b = phase * centre / 600;\n break;\n      case 3:\n *r = a;\n *g = (600 - phase) * centre / 600;\n *b = centre;\n break;\n      case 4:\n *r = phase * centre / 600;\n *g = a;\n *b = centre;\n break;\n      case 5:\n *r = centre;\n *g = a;\n *b = (600 - phase) * centre / 600;\n break;\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_001010f9(int param_1,int param_2,int param_3,int *param_4,int *param_5,int *param_6)\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  int iVar5;\n  \n  if (param_1 < 0) {\n    do {\n      param_1 = param_1 + 0xe10;\n    } while (param_1 < 0);\n  }\n  else {\n    for (; 0xe0f < param_1; param_1 = param_1 + -0xe10) {\n    }\n  }\n  if (param_2 == 0) {\n    *param_4 = param_3;\n    *param_5 = param_3;\n    *param_6 = param_3;\n    return;\n  }\n  iVar1 = param_1 >> 0x1f;\n  iVar5 = param_1 / 600 + iVar1;\n  param_1 = param_1 + (iVar5 - iVar1) * -600;\n  iVar2 = ((0xff - param_2) * param_3) / 0xff;\n  iVar3 = ((0x255a8 - param_1 * param_2) * param_3) / 0x255a8;\n  iVar4 = ((0x255a8 - param_2 * (600 - param_1)) * param_3) / 0x255a8;\n  switch(iVar5 - iVar1) {\n  case 0:\n    *param_4 = param_3;\n    *param_5 = iVar4;\n    *param_6 = iVar2;\n    break;\n  case 1:\n    *param_4 = iVar3;\n    *param_5 = param_3;\n    *param_6 = iVar2;\n    break;\n  case 2:\n    *param_4 = iVar2;\n    *param_5 = param_3;\n    *param_6 = iVar4;\n    break;\n  case 3:\n    *param_4 = iVar2;\n    *param_5 = iVar3;\n    *param_6 = param_3;\n    break;\n  case 4:\n    *param_4 = iVar4;\n    *param_5 = iVar2;\n    *param_6 = param_3;\n    break;\n  case 5:\n    *param_4 = param_3;\n    *param_5 = iVar2;\n    *param_6 = iVar3;\n  }\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 683,
+  "output_tokens": 405,
+  "latency_s": 9.52,
+  "wall_seconds": 9.52354635996744,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex000652",
+  "job_id": "7d688e602ced2a04fbb9e0b4b78bf8d63331ea02e3d88f9618a708336367c8d5",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795555867,
+ "source_sha256": "166a0d25342b79e78b9783545302cc666354adbce59fa0e670dd3962695ca1b2",
+ "output_sha256": "5fde5c0a2a4bcf701cf3d603c83e95210d4f3b075b7b0d60c4d0fdf98aad2c6e"
+}

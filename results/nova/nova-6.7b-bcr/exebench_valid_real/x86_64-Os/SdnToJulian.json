@@ -1,0 +1,63 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "SdnToJulian",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "nova-6.7b-bcr",
+ "pipeline": "nova",
+ "spec": {
+  "method": "nova",
+  "model": "nova-6.7b-bcr",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.36,
+ "input_tokens": 666,
+ "output_tokens": 450,
+ "worker_job_id": "8a0c7769f917b14bd241d5ac59af66828a8203b10ddfd8981780fd6b94b8f67f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000040",
+ "input_binary_sha256": "341d92b7b918c24639a6df35fd08e568884350957a48d2e8269c8149bfdb97ac",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void func0(int64_t usec, int *pwday, int *psec, int *pusec) {\n    int64_t sec, usec_part;\n    int wday;\n\n    if (usec <= 0) {\n        *pwday = 0;\n        *psec = 0;\n        *pusec = 0;\n        return;\n    }\n\n    if (usec > INT64_C(153) * SEC_PER_DAY + INT64_C(1461) / INT64_C(4)) {\n        *pwday = 0;\n        *psec = 0;\n        *pusec = 0;\n        return;\n    }\n\n    sec = (usec + INT64_C(1461)) / INT64_C(4);\n    usec_part = (sec - INT64_C(1461) / INT64_C(4)) * INT64_C(5) / INT64_C(1);\n\n    wday = (usec_part + INT64_C(3)) % INT64_C(7);\n    if (wday < 0)\n        wday += 7;\n\n    if (sec + INT64_C(3) / INT64_C(4) - (sec + INT64_C(99)) / INT64_C(100) >=\n        INT64_C(352)) {\n        sec += INT64_C(4800);\n        usec_part -= INT64_C(4800);\n    }\n\n    *pwday = wday;\n    *psec = usec_part;\n    *pusec = usec - usec_part * INT64_C(1000000);\n}\n",
+  "raw_text": "void func0(int64_t usec, int *pwday, int *psec, int *pusec) {\n    int64_t sec, usec_part;\n    int wday;\n\n    if (usec <= 0) {\n        *pwday = 0;\n        *psec = 0;\n        *pusec = 0;\n        return;\n    }\n\n    if (usec > INT64_C(153) * SEC_PER_DAY + INT64_C(1461) / INT64_C(4)) {\n        *pwday = 0;\n        *psec = 0;\n        *pusec = 0;\n        return;\n    }\n\n    sec = (usec + INT64_C(1461)) / INT64_C(4);\n    usec_part = (sec - INT64_C(1461) / INT64_C(4)) * INT64_C(5) / INT64_C(1);\n\n    wday = (usec_part + INT64_C(3)) % INT64_C(7);\n    if (wday < 0)\n        wday += 7;\n\n    if (sec + INT64_C(3) / INT64_C(4) - (sec + INT64_C(99)) / INT64_C(100) >=\n        INT64_C(352)) {\n        sec += INT64_C(4800);\n        usec_part -= INT64_C(4800);\n    }\n\n    *pwday = wday;\n    *psec = usec_part;\n    *pusec = usec - usec_part * INT64_C(1000000);\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code with OS optimization:\n<func0>:\nendbr64\t<label-1>\nmov rsi , r10\t<label-2>\nmov rdx , r9\t<label-3>\nmov rcx , r8\t<label-4>\ntest rdi , rdi\t<label-5>\njle\t<label-49>\t<label-6>\nmovabs $4611686018427355821 , rdx\t<label-7>\nmov $1 , eax\t<label-8>\nshl $61 , rax\t<label-9>\nadd rdi , rax\t<label-10>\ncmp rax , rdx\t<label-11>\njb\t<label-49>\t<label-12>\nlea 128331 ( , rdi , 4 ) , rax\t<label-13>\nmov $1461 , ecx\t<label-14>\ncqto\t<label-15>\nidiv rcx\t<label-16>\nmov $4294967295 , ecx\t<label-17>\nmov rax , r11\t<label-18>\nmov $2147483648 , eax\t<label-19>\nadd r11 , rax\t<label-20>\ncmp rax , rcx\t<label-21>\njb\t<label-49>\t<label-22>\nsar $2 , rdx\t<label-23>\nmov $153 , ecx\t<label-24>\npush rbx\t<label-25>\nmov $5 , ebx\t<label-26>\nlea 1 ( rdx ) , esi\t<label-27>\nmov r11d , edi\t<label-28>\nlea ( rsi , rsi , 4 ) , esi\t<label-29>\nsub $3 , esi\t<label-30>\nmovslq esi , rax\t<label-31>\ncqto\t<label-32>\nidiv rcx\t<label-33>\nmov rax , rcx\t<label-34>\nmov rdx , rax\t<label-35>\ncqto\t<label-36>\nidiv rbx\t<label-37>\nlea 1 ( rax ) , edx\t<label-38>\nlea 3 ( rcx ) , eax\t<label-39>\ncmp $1529 , esi\t<label-40>\njle\t<label-44>\t<label-41>\nlea 1 ( r11 ) , edi\t<label-42>\nlea -9 ( rcx ) , eax\t<label-43>\nlea -4800 ( rdi ) , ecx\t<label-44>\ntest ecx , ecx\t<label-45>\njg\t<label-56>\t<label-46>\nlea -4801 ( rdi ) , ecx\t<label-47>\njmp\t<label-56>\t<label-48>\nxor ecx , ecx\t<label-49>\nxor eax , eax\t<label-50>\nxor edx , edx\t<label-51>\nmov ecx , ( r10 )\t<label-52>\nmov eax , ( r9 )\t<label-53>\nmov edx , ( r8 )\t<label-54>\nret\t<label-55>\nmov ecx , ( r10 )\t<label-56>\npop rbx\t<label-57>\nmov eax , ( r9 )\t<label-58>\nmov edx , ( r8 )\t<label-59>\nret\t<label-60>\nWhat is the source code?\n",
+  "input_tokens": 666,
+  "output_tokens": 450,
+  "latency_s": 6.36,
+  "wall_seconds": 20.279332219994103,
+  "llm_calls": 1,
+  "sidecars": {
+   ".novameta.json": "{\n  \"num_ctx\": 16384,\n  \"input_tokens\": 666,\n  \"output_tokens\": 450,\n  \"max_new_tokens\": 2048,\n  \"hit_limit\": false\n}\n"
+  },
+  "extra": {},
+  "source_key": "valid_real:ex000040",
+  "job_id": "8a0c7769f917b14bd241d5ac59af66828a8203b10ddfd8981780fd6b94b8f67f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795667232,
+ "source_sha256": "eb6a4c61dcb5900f7c1f55280cf00a70f25060476cc449d236ae2800660ce7f3",
+ "output_sha256": "666d872259d4843f735ea2b51cc80dc5f6294e4cff2c5570b48bd37c393f9f39"
+}

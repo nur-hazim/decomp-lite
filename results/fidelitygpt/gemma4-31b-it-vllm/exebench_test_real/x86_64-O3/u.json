@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "u",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 30.94,
+ "input_tokens": 3920,
+ "output_tokens": 1256,
+ "worker_job_id": "881c0eb1193d43f8fafc20f772e0d1a17285784cceeaf770b2837323332adb48",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000344",
+ "input_binary_sha256": "e26d314a122564a198b451625202af149014d8ceb6628fb447b3e83283276c04",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_step_count(double start, double end, double step, int *count)\n{\n  int current_count;\n  double current_val;\n\n  if (end <= start) {\n    if (start <= end) {\n      return;\n    }\n    current_val = 0.0;\n    if (start <= 0.0) {\n      do {\n        current_val = current_val - step;\n      } while (start <= current_val);\n    }\n    else if (0.0 <= start - step) {\n      do {\n        current_val = current_val + step;\n      } while (current_val <= start - step);\n      if (start == current_val) {\n        current_val = current_val - step;\n      }\n    }\n    if (current_val <= end) {\n      return;\n    }\n    current_count = *count;\n    do {\n      current_val = current_val - step;\n      current_count = current_count + 1;\n    } while (end < current_val);\n    *count = current_count;\n    return;\n  }\n\n  current_val = 0.0;\n  if (start < 0.0) {\n    if (start + step <= 0.0) {\n      do {\n        current_val = current_val - step;\n      } while (start + step <= current_val);\n      if (start == current_val) {\n        current_val = current_val + step;\n        if (end <= current_val) {\n          return;\n        }\n      } else {\n        if (end <= current_val) {\n          return;\n        }\n      }\n    } else {\n      do {\n        current_val = current_val + step;\n      } while (current_val <= start);\n      if (end <= current_val) {\n        return;\n      }\n    }\n  } else {\n    do {\n      current_val = current_val + step;\n    } while (current_val <= start);\n    if (end <= current_val) {\n      return;\n    }\n  }\n\n  current_count = *count;\n  do {\n    current_count = current_count + 1;\n    current_val = current_val + step;\n  } while (current_val < end);\n  *count = current_count;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(double param_1,double param_2,double param_3,int *param_4)\\n\\n{\\n  int iVar1; //I4\\n  double dVar2; //I4\\n  \\n  if (param_2 <= param_1) {\\n    if (param_1 <= param_2) {\\n      return;\\n    }\\n    dVar2 = 0.0;\\n    if (param_1 <= 0.0) {\\n      dVar2 = 0.0;\\n      do {\\n        dVar2 = dVar2 - param_3;\\n      } while (param_1 <= dVar2);\\n    }\\n    else if (0.0 <= param_1 - param_3) {\\n      do {\\n        dVar2 = dVar2 + param_3;\\n      } while (dVar2 <= param_1 - param_3);\\n      if (param_1 == dVar2) {\\n        dVar2 = dVar2 - param_3;\\n      }\\n    }\\n    if (dVar2 <= param_2) {\\n      return;\\n    }\\n    iVar1 = *param_4;\\n    do {\\n      dVar2 = dVar2 - param_3;\\n      iVar1 = iVar1 + 1;\\n    } while (param_2 < dVar2);\\n    *param_4 = iVar1;\\n    return;\\n  }\\n  dVar2 = 0.0;\\n  if (param_1 < 0.0) {\\n    if (param_1 + param_3 <= 0.0) {\\n      do {\\n        dVar2 = dVar2 - param_3;\\n      } while (param_1 + param_3 <= dVar2);\\n      if (param_1 == dVar2) {\\n        dVar2 = dVar2 + param_3;\\n        if (param_2 <= dVar2) {\\n          return;\\n        }\\n        goto LAB_00101130; //I3\\n      }\\n}\\n}\\nelse {\\n  do {\\n    dVar2 = dVar2 + param_3;\\n  } while (dVar2 <= param_1);\\n}\\nif (param_2 <= dVar2) {\\n  return;\\n}\\nLAB_00101130:\\n  iVar1 = *param_4; //I4\\n  do {\\n    iVar1 = iVar1 + 1; //I4\\n    dVar2 = dVar2 + param_3;\\n  } while (dVar2 < param_2);\\n  *param_4 = iVar1; //I4\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\nvoid calculate_step_count(double start, double end, double step, int *count)\\n{\\n  int current_count;\\n  double current_val;\\n\\n  if (end <= start) {\\n    if (start <= end) {\\n      return;\\n    }\\n    current_val = 0.0;\\n    if (start <= 0.0) {\\n      do {\\n        current_val = current_val - step;\\n      } while (start <= current_val);\\n    }\\n    else if (0.0 <= start - step) {\\n      do {\\n        current_val = current_val + step;\\n      } while (current_val <= start - step);\\n      if (start == current_val) {\\n        current_val = current_val - step;\\n      }\\n    }\\n    if (current_val <= end) {\\n      return;\\n    }\\n    current_count = *count;\\n    do {\\n      current_val = current_val - step;\\n      current_count = current_count + 1;\\n    } while (end < current_val);\\n    *count = current_count;\\n    return;\\n  }\\n\\n  current_val = 0.0;\\n  if (start < 0.0) {\\n    if (start + step <= 0.0) {\\n      do {\\n        current_val = current_val - step;\\n      } while (start + step <= current_val);\\n      if (start == current_val) {\\n        current_val = current_val + step;\\n        if (end <= current_val) {\\n          return;\\n        }\\n      } else {\\n        if (end <= current_val) {\\n          return;\\n        }\\n      }\\n    } else {\\n      do {\\n        current_val = current_val + step;\\n      } while (current_val <= start);\\n      if (end <= current_val) {\\n        return;\\n      }\\n    }\\n  } else {\\n    do {\\n      current_val = current_val + step;\\n    } while (current_val <= start);\\n    if (end <= current_val) {\\n      return;\\n    }\\n  }\\n\\n  current_count = *count;\\n  do {\\n    current_count = current_count + 1;\\n    current_val = current_val + step;\\n  } while (current_val < end);\\n  *count = current_count;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 3920,\n    \"completion_tokens\": 1256,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(double param_1,double param_2,double param_3,int *param_4)\n\n{\n  int iVar1;\n  double dVar2;\n  \n  if (param_2 <= param_1) {\n    if (param_1 <= param_2) {\n      return;\n    }\n    dVar2 = 0.0;\n    if (param_1 <= 0.0) {\n      dVar2 = 0.0;\n      do {\n        dVar2 = dVar2 - param_3;\n      } while (param_1 <= dVar2);\n    }\n    else if (0.0 <= param_1 - param_3) {\n      do {\n        dVar2 = dVar2 + param_3;\n      } while (dVar2 <= param_1 - param_3);\n      if (param_1 == dVar2) {\n        dVar2 = dVar2 - param_3;\n      }\n    }\n    if (dVar2 <= param_2) {\n      return;\n    }\n    iVar1 = *param_4;\n    do {\n      dVar2 = dVar2 - param_3;\n      iVar1 = iVar1 + 1;\n    } while (param_2 < dVar2);\n    *param_4 = iVar1;\n    return;\n  }\n  dVar2 = 0.0;\n  if (param_1 < 0.0) {\n    if (param_1 + param_3 <= 0.0) {\n      do {\n        dVar2 = dVar2 - param_3;\n      } while (param_1 + param_3 <= dVar2);\n      if (param_1 == dVar2) {\n        dVar2 = dVar2 + param_3;\n        if (param_2 <= dVar2) {\n          return;\n        }\n        goto LAB_00101130;\n      }\n    }\n  }\n  else {\n    do {\n      dVar2 = dVar2 + param_3;\n    } while (dVar2 <= param_1);\n  }\n  if (param_2 <= dVar2) {\n    return;\n  }\nLAB_00101130:\n  iVar1 = *param_4;\n  do {\n    iVar1 = iVar1 + 1;\n    dVar2 = dVar2 + param_3;\n  } while (dVar2 < param_2);\n  *param_4 = iVar1;\n  return;\n}\n\n",
+  "input_tokens": 3920,
+  "output_tokens": 1256,
+  "latency_s": 30.94,
+  "wall_seconds": 30.93858651499977,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 30.94,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000344",
+  "job_id": "881c0eb1193d43f8fafc20f772e0d1a17285784cceeaf770b2837323332adb48",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795616292,
+ "source_sha256": "e4cefc6934324b0dfddd73311973a12bcb256c088d6594d159e919b586211cc3",
+ "output_sha256": "34c09c29ff4ffbe850a0d5cd2a060dc947b61260f0b0be5a817c642c8ec85374"
+}

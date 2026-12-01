@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "matMultMM",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 18.35,
+ "input_tokens": 1976,
+ "output_tokens": 730,
+ "worker_job_id": "b93fffacffe54c3f92bd7f9efeeb9100317d5b5b7a81f07f74ee6a4143195388",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001768",
+ "input_binary_sha256": "1808302737695a8b7d20d341c5df73909bf7e3d12b59382ab080aff9d75f8f48",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void matrix_multiply_vector(double *input_vector, long matrix_base, long result_base)\n{\n  double *current_vector_ptr;\n  double *current_matrix_row;\n  double *current_matrix_element;\n  long row_idx;\n  int col_offset;\n  double sum;\n  \n  col_offset = 0;\n  do {\n    current_matrix_row = (double *)(matrix_base + 0x80);\n    row_idx = 0;\n    do {\n      current_matrix_element = current_matrix_row - 2; \n      sum = 0.0;\n      current_vector_ptr = input_vector;\n      do {\n        sum = sum + (*current_matrix_element * (*current_vector_ptr));\n        current_matrix_element = current_matrix_element + 4;\n        current_vector_ptr = current_vector_ptr + 1;\n      } while (current_matrix_element != current_matrix_row);\n      \n      ((double *)result_base)[row_idx] = sum;\n      row_idx = row_idx + 1;\n      current_matrix_row = current_matrix_row + 1;\n    } while (row_idx != 4);\n    \n    col_offset = col_offset + 4;\n    result_base = result_base + 0x20;\n    input_vector = input_vector + 4;\n  } while (col_offset != 0x10);\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_0010112e(double *param_1,long param_2,long param_3)\\n\\n{\\n  double *pdVar1;\\n  double *pdVar2;\\n  double *pdVar3;\\n  long lVar4;\\n  int iVar5;\\n  double dVar6;\\n  \\n  iVar5 = 0;\\n  do {\\n    pdVar3 = (double *)(param_2 + 0x80); //I1\\n    lVar4 = 0;\\n    do {\\n      pdVar1 = pdVar3 + -0x10; //I1\\n      dVar6 = 0.0;\\n      pdVar2 = param_1;\\n      do {\\n        dVar6 = dVar6 + *pdVar1 * *pdVar2;\\n        pdVar1 = pdVar1 + 4; //I1\\n        pdVar2 = pdVar2 + 1;\\n      } while (pdVar1 != pdVar3);\\n      *(double *)(param_3 + lVar4 * 8) = dVar6; //I1\\n      lVar4 = lVar4 + 1;\\n      pdVar3 = pdVar3 + 1;\\n    } while (lVar4 != 4);\\n    iVar5 = iVar5 + 4;\\n    param_3 = param_3 + 0x20; //I1\\n    param_1 = param_1 + 4; //I1\\n  } while (iVar5 != 0x10);\\n  return 0;\\n}\",\n  \"output\": \"Output:\\nvoid matrix_multiply_vector(double *input_vector, long matrix_base, long result_base)\\n{\\n  double *current_vector_ptr;\\n  double *current_matrix_row;\\n  double *current_matrix_element;\\n  long row_idx;\\n  int col_offset;\\n  double sum;\\n  \\n  col_offset = 0;\\n  do {\\n    current_matrix_row = (double *)(matrix_base + 0x80);\\n    row_idx = 0;\\n    do {\\n      current_matrix_element = current_matrix_row - 2; \\n      sum = 0.0;\\n      current_vector_ptr = input_vector;\\n      do {\\n        sum = sum + (*current_matrix_element * (*current_vector_ptr));\\n        current_matrix_element = current_matrix_element + 4;\\n        current_vector_ptr = current_vector_ptr + 1;\\n      } while (current_matrix_element != current_matrix_row);\\n      \\n      ((double *)result_base)[row_idx] = sum;\\n      row_idx = row_idx + 1;\\n      current_matrix_row = current_matrix_row + 1;\\n    } while (row_idx != 4);\\n    \\n    col_offset = col_offset + 4;\\n    result_base = result_base + 0x20;\\n    input_vector = input_vector + 4;\\n  } while (col_offset != 0x10);\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1976,\n    \"completion_tokens\": 730,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_0010112e(double *param_1,long param_2,long param_3)\n\n{\n  double *pdVar1;\n  double *pdVar2;\n  double *pdVar3;\n  long lVar4;\n  int iVar5;\n  double dVar6;\n  \n  iVar5 = 0;\n  do {\n    pdVar3 = (double *)(param_2 + 0x80);\n    lVar4 = 0;\n    do {\n      pdVar1 = pdVar3 + -0x10;\n      dVar6 = 0.0;\n      pdVar2 = param_1;\n      do {\n        dVar6 = dVar6 + *pdVar1 * *pdVar2;\n        pdVar1 = pdVar1 + 4;\n        pdVar2 = pdVar2 + 1;\n      } while (pdVar1 != pdVar3);\n      *(double *)(param_3 + lVar4 * 8) = dVar6;\n      lVar4 = lVar4 + 1;\n      pdVar3 = pdVar3 + 1;\n    } while (lVar4 != 4);\n    iVar5 = iVar5 + 4;\n    param_3 = param_3 + 0x20;\n    param_1 = param_1 + 4;\n  } while (iVar5 != 0x10);\n  return 0;\n}\n\n",
+  "input_tokens": 1976,
+  "output_tokens": 730,
+  "latency_s": 18.35,
+  "wall_seconds": 18.347896330000367,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 18.35,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001768",
+  "job_id": "b93fffacffe54c3f92bd7f9efeeb9100317d5b5b7a81f07f74ee6a4143195388",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612219,
+ "source_sha256": "57f9b89dee26e28c2dad29bdf1c9bd968e69534e72bdd54a56d34199b7a081a1",
+ "output_sha256": "cdab62fe9d35c0d8d577df2d88b5fef41a00507f6237aed16178405873afd766"
+}

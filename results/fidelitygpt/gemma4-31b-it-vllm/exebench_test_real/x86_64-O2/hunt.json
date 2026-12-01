@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hunt",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.3,
+ "input_tokens": 6713,
+ "output_tokens": 1231,
+ "worker_job_id": "53549526994aee030726dce143d1bf8657ac980575e03ac031eb4e28c965988f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000694",
+ "input_binary_sha256": "9c92503bfbf74a12c22d1b81b9b14cdbebf0798cfd9184488ba2d148af0dafcf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void binary_search_float(float target, float *array, ulong size, ulong *index)\n{\n  ulong low;\n  ulong high;\n  ulong mid;\n  bool ascending;\n\n  if (size == 0) {\n    *index = 0;\n    return;\n  }\n\n  // Determine if the array is sorted in ascending or descending order\n  // I1: Fixed non-inertial dereferencing to array access\n  ascending = array[0] <= array[size - 1];\n\n  low = 0;\n  high = size;\n\n  while (low < high) {\n    mid = low + (high - low) / 2;\n    \n    // I1: Fixed non-inertial dereferencing\n    // I4: Removed redundant variables and simplified logic\n    bool condition = ascending ? (array[mid] <= target) : (array[mid] >= target);\n\n    if (condition) {\n      *index = mid;\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  \n  // I5: Return structure normalized to standard binary search logic\n  return;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(float param_1,long param_2,ulong param_3,ulong *param_4)\\n\\n{\\n  float *pfVar1; //I4\\n  float fVar2; //I4\\n  bool bVar3; //I4\\n  ulong uVar4;\\n  ulong uVar5; //I4\\n  ulong uVar6; //I4\\n  long lVar7;\\n  \\n  fVar2 = *(float *)(param_2 + param_3 * 4); //I1\\n  uVar4 = *param_4;\\n  uVar6 = uVar4 - 1;\\n  bVar3 = *(float *)(param_2 + 4) <= fVar2 && fVar2 != *(float *)(param_2 + 4); //I1\\n  if (uVar6 < param_3) {\\n    if (bVar3 == *(float *)(param_2 + uVar4 * 4) <= param_1) { //I1\\n      lVar7 = 1;\\n      uVar6 = uVar4 + 1;\\n      if (uVar4 == param_3) {\\n        return; //I5\\n      }\\n      do {\\n        uVar4 = uVar6;\\n        if (bVar3 != *(float *)(param_2 + uVar4 * 4) <= param_1) { //I1\\n          uVar6 = *param_4;\\n          goto LAB_00101147; //I3\\n        }\\n        lVar7 = lVar7 * 2;\\n        *param_4 = uVar4;\\n        uVar6 = uVar4 + lVar7;\\n      } while (uVar4 + lVar7 <= param_3);\\n      uVar6 = uVar4;\\n      uVar4 = param_3 + 1;\\n    }\\n    else {\\n      if (uVar4 == 1) {\\n        *param_4 = 0;\\n        return; //I5\\n      }\\n      fVar2 = *(float *)(param_2 + uVar6 * 4); //I1\\n      *param_4 = uVar6;\\n      if (bVar3 == param_1 < fVar2) {\\n        uVar5 = 1;\\n        do {\\n          uVar4 = uVar6;\\n          if (uVar4 <= uVar5 * 2) {\\n            *param_4 = 0;\\n            uVar6 = 0;\\n            break;\\n          }\\n          uVar6 = uVar4 + uVar5 * -2;\\n          fVar2 = *(float *)(param_2 + uVar6 * 4); //Distortion type I1\\n          *param_4 = uVar6;\\n          uVar5 = uVar5 * 2;\\n        } while (bVar3 == param_1 < fVar2); //Distortion type I4\\n      }\\n    }\\n  }\\n  else {\\n    *param_4 = 0;\\n    uVar6 = 0;\\n    uVar4 = param_3 + 1;\\n  }\\nLAB_00101147:\\n  while (uVar5 = uVar4, uVar5 - uVar6 != 1) {\\n    uVar4 = uVar5 + uVar6 >> 1;\\n    pfVar1 = (float *)(param_2 + uVar4 * 4); //Distortion type I1\\n    if (bVar3 == (*pfVar1 <= param_1 && param_1 != *pfVar1)) { //Distortion type I4\\n      *param_4 = uVar4;\\n      uVar6 = uVar4;\\n      uVar4 = uVar5;\\n    }\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid binary_search_float(float target, float *array, ulong size, ulong *index)\\n{\\n  ulong low;\\n  ulong high;\\n  ulong mid;\\n  bool ascending;\\n\\n  if (size == 0) {\\n    *index = 0;\\n    return;\\n  }\\n\\n  // Determine if the array is sorted in ascending or descending order\\n  // I1: Fixed non-inertial dereferencing to array access\\n  ascending = array[0] <= array[size - 1];\\n\\n  low = 0;\\n  high = size;\\n\\n  while (low < high) {\\n    mid = low + (high - low) / 2;\\n    \\n    // I1: Fixed non-inertial dereferencing\\n    // I4: Removed redundant variables and simplified logic\\n    bool condition = ascending ? (array[mid] <= target) : (array[mid] >= target);\\n\\n    if (condition) {\\n      *index = mid;\\n      low = mid + 1;\\n    } else {\\n      high = mid;\\n    }\\n  }\\n  \\n  // I5: Return structure normalized to standard binary search logic\\n  return;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6713,\n    \"completion_tokens\": 1231,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(float param_1,long param_2,ulong param_3,ulong *param_4)\n\n{\n  float *pfVar1;\n  float fVar2;\n  bool bVar3;\n  ulong uVar4;\n  ulong uVar5;\n  ulong uVar6;\n  long lVar7;\n  \n  fVar2 = *(float *)(param_2 + param_3 * 4);\n  uVar4 = *param_4;\n  uVar6 = uVar4 - 1;\n  bVar3 = *(float *)(param_2 + 4) <= fVar2 && fVar2 != *(float *)(param_2 + 4);\n  if (uVar6 < param_3) {\n    if (bVar3 == *(float *)(param_2 + uVar4 * 4) <= param_1) {\n      lVar7 = 1;\n      uVar6 = uVar4 + 1;\n      if (uVar4 == param_3) {\n        return;\n      }\n      do {\n        uVar4 = uVar6;\n        if (bVar3 != *(float *)(param_2 + uVar4 * 4) <= param_1) {\n          uVar6 = *param_4;\n          goto LAB_00101147;\n        }\n        lVar7 = lVar7 * 2;\n        *param_4 = uVar4;\n        uVar6 = uVar4 + lVar7;\n      } while (uVar4 + lVar7 <= param_3);\n      uVar6 = uVar4;\n      uVar4 = param_3 + 1;\n    }\n    else {\n      if (uVar4 == 1) {\n        *param_4 = 0;\n        return;\n      }\n      fVar2 = *(float *)(param_2 + uVar6 * 4);\n      *param_4 = uVar6;\n      if (bVar3 == param_1 < fVar2) {\n        uVar5 = 1;\n        do {\n          uVar4 = uVar6;\n          if (uVar4 <= uVar5 * 2) {\n            *param_4 = 0;\n            uVar6 = 0;\n            break;\n          }\n          uVar6 = uVar4 + uVar5 * -2;\n          fVar2 = *(float *)(param_2 + uVar6 * 4);\n          *param_4 = uVar6;\n          uVar5 = uVar5 * 2;\n        } while (bVar3 == param_1 < fVar2);\n      }\n    }\n  }\n  else {\n    *param_4 = 0;\n    uVar6 = 0;\n    uVar4 = param_3 + 1;\n  }\nLAB_00101147:\n  while (uVar5 = uVar4, uVar5 - uVar6 != 1) {\n    uVar4 = uVar5 + uVar6 >> 1;\n    pfVar1 = (float *)(param_2 + uVar4 * 4);\n    if (bVar3 == (*pfVar1 <= param_1 && param_1 != *pfVar1)) {\n      *param_4 = uVar4;\n      uVar6 = uVar4;\n      uVar4 = uVar5;\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 6713,
+  "output_tokens": 1231,
+  "latency_s": 34.3,
+  "wall_seconds": 34.29866683,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.3,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000694",
+  "job_id": "53549526994aee030726dce143d1bf8657ac980575e03ac031eb4e28c965988f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795609705,
+ "source_sha256": "f3ddd749383408e5d4970f095ab1a90f125c09dfb3d9067bf765a5119b311950",
+ "output_sha256": "13afc001066dc0b657490b20c4afefa45fcce59cb1853519e5fb5fbe6807b752"
+}

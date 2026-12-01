@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "bn_mul_comba8",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 12.66,
+ "input_tokens": 11308,
+ "output_tokens": 405,
+ "worker_job_id": "de26af18f47440f28cb5198b6f5c98c5fab6699ab7890b1768d88777ba13e94b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001633",
+ "input_binary_sha256": "17b2b33a53576d95c8ea43e57d55db77b1fd660b6a2ea7e278d3abc56e260968",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void sub_10f9(long *a, long *b, long *c) {\n  long i;\n  long t[16];\n  for (i = 0; i < 16; i++) {\n    t[i] = b[0] * c[i];\n  }\n  for (i = 1; i < 16; i++) {\n    long carry = 0;\n    long j;\n    for (j = 0; j < 16; j++) {\n      long x = b[i] * c[j] + carry + t[j];\n      t[j] = x;\n      carry = x >> 32;\n    }\n    t[i] += carry;\n  }\n  for (i = 0; i < 16; i++) {\n    a[i] = t[i];\n  }\n}\n",
+  "raw_text": " void sub_10f9(long *a, long *b, long *c) {\n  long i;\n  long t[16];\n  for (i = 0; i < 16; i++) {\n    t[i] = b[0] * c[i];\n  }\n  for (i = 1; i < 16; i++) {\n    long carry = 0;\n    long j;\n    for (j = 0; j < 16; j++) {\n      long x = b[i] * c[j] + carry + t[j];\n      t[j] = x;\n      carry = x >> 32;\n    }\n    t[i] += carry;\n  }\n  for (i = 0; i < 16; i++) {\n    a[i] = t[i];\n  }\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<bn_mul_comba8>:\\nendbr64\\nsub    $0x58,%rsp\\nmov    %rdi,%r9\\nmov    (%rsi),%r8\\nmov    %rsi,%rdi\\nmov    %fs:0x28,%rax\\nmov    %rax,0x48(%rsp)\\nxor    %eax,%eax\\nlea    0x8(%rsp),%rsi\\nmov    (%rdx,%rax,8),%rcx\\nimul   %r8,%rcx\\nmov    %rcx,(%rsi,%rax,8)\\ninc    %rax\\ncmp    $0x8,%rax\\njne    113f <bn_mul_comba8+0x26>\\nmov    $0x1,%r8d\\nmov    (%rdi,%r8,8),%r10\\nxor    %ecx,%ecx\\nxor    %eax,%eax\\nmov    (%rdx,%rcx,8),%r11\\nimul   %r10,%r11\\nadd    %r11,%rax\\nadd    (%rsi,%rcx,8),%rax\\nmov    %rax,(%rsi,%rcx,8)\\ninc    %rcx\\nsar    $0x20,%rax\\ncmp    $0x8,%rcx\\njne    1162 <bn_mul_comba8+0x49>\\nadd    %rax,(%rsi,%r8,8)\\ninc    %r8\\ncmp    $0x8,%r8\\njne    115a <bn_mul_comba8+0x41>\\nmov    $0x10,%ecx\\nmov    %r9,%rdi\\nrep movsl %ds:(%rsi),%es:(%rdi)\\nmov    0x48(%rsp),%rax\\nsub    %fs:0x28,%rax\\nje     11ae <bn_mul_comba8+0x95>\\ncall   1050 <__stack_chk_fail@plt>\\nadd    $0x58,%rsp\\nret\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void sub_10f9(long *a, long *b, long *c) {\\n  long i;\\n  long t[8];\\n  for (i = 0; i < 8; i++) {\\n    t[i] = b[0] * c[i];\\n  }\\n  for (i = 1; i < 8; i++) {\\n    long carry = 0;\\n    long j;\\n    for (j = 0; j < 8; j++) {\\n      long x = b[i] * c[j] + carry + t[j];\\n      t[j] = x;\\n      carry = x >> 32;\\n    }\\n    t[i] += carry;\\n  }\\n  for (i = 0; i < 8; i++) {\\n    a[i] = t[i];\\n  }\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_10f9>:\\nendbr64\\nmov    %rsi,%r8\\nxor    %r10d,%r10d\\nmov    %rdi,%r9\\nmov    %rdx,%rcx\\npush   %rbx\\nmov    %r10,%r11\\nmov    (%rsi),%rax\\nmov    %r10,%rdi\\nmulq   (%rdx)\\nmov    %r10,%rsi\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    %r11,(%r9)\\nmov    (%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%rsi\\nmulq   0x8(%rcx)\\nmov    %rdi,%r11\\nmov    %r10,%rdi\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    0x8(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   (%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    %r11,0x8(%r9)\\nmov    %r10,%r11\\nmov    0x10(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   (%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x8(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x8(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    (%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x10(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    %rsi,0x10(%r9)\\nmov    %r10,%rsi\\nmov    (%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x18(%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nmov    0x8(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rsi\\nmulq   0x10(%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nmov    0x10(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rsi\\nmulq   0x8(%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nmov    0x18(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rsi\\nmulq   (%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nmov    %rdi,0x18(%r9)\\nmov    %r10,%rdi\\nmov    0x20(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rsi\\nmulq   (%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    0x18(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x8(%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    0x10(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x10(%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    0x8(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x18(%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    (%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x20(%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    %r11,0x20(%r9)\\nmov    %r10,%r11\\nmov    (%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x28(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x8(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x20(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x10(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x18(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x18(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x10(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x20(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x8(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x28(%r8),%rax\\nmov    %rsi,%rbx\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   (%rcx)\\nmov    %r11,%rsi\\nmov    %r10,%r11\\nadd    %rax,%rbx\\nadc    $0x0,%rdx\\nmov    %rbx,0x28(%r9)\\nmov    0x30(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%rsi\\nmulq   (%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nmov    0x28(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%r11\\nmulq   0x8(%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nmov    0x20(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%r11\\nmulq   0x10(%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nmov    0x18(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%r11\\nmulq   0x18(%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nmov    0x10(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%r11\\nmulq   0x20(%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nmov    0x8(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%r11\\nmulq   0x28(%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nmov    (%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%r11\\nmulq   0x30(%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nmov    %rdi,0x30(%r9)\\nmov    %r10,%rdi\\nmov    (%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%r11\\nmulq   0x38(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x8(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rdi\\nmulq   0x30(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x10(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rdi\\nmulq   0x28(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x18(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rdi\\nmulq   0x20(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x20(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rdi\\nmulq   0x18(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x28(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rdi\\nmulq   0x10(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x30(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rdi\\nmulq   0x8(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x38(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rdi\\nmulq   (%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    %rsi,0x38(%r9)\\nmov    0x38(%r8),%rax\\nadd    %rdx,%r11\\nadc    $0x0,%rdi\\nmulq   0x8(%rcx)\\nmov    %r11,%rsi\\nmov    %r10,%r11\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x30(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x10(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x28(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x18(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x20(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x20(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x18(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x28(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x10(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x30(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x8(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x38(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    %rsi,0x40(%r9)\\nmov    0x10(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x38(%rcx)\\nmov    %rdi,%rsi\\nmov    %r11,%rdi\\nmov    %r10,%r11\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x18(%r8),%rax\\nmov    %rsi,%rbx\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x30(%rcx)\\nmov    %rdi,%rsi\\nmov    %r11,%rdi\\nadd    %rax,%rbx\\nadc    $0x0,%rdx\\nmov    0x20(%r8),%rax\\nmov    %rbx,%r11\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x28(%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    0x28(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x20(%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    0x30(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x18(%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    0x38(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x10(%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmov    %r11,0x48(%r9)\\nmov    %r10,%r11\\nmov    0x38(%r8),%rax\\nmulq   0x18(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x30(%r8),%rax\\nmov    %rsi,%rbx\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x20(%rcx)\\nmov    %rdi,%rsi\\nmov    %r11,%rdi\\nadd    %rax,%rbx\\nadc    $0x0,%rdx\\nmov    0x28(%r8),%rax\\nmov    %rbx,%r11\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x28(%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    0x20(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x30(%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    0x18(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x38(%rcx)\\nadd    %rax,%r11\\nadc    $0x0,%rdx\\nmov    %r11,0x50(%r9)\\nmov    %r10,%r11\\nmov    0x20(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x38(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x28(%r8),%rax\\nmov    %rsi,%rbx\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x30(%rcx)\\nadd    %rax,%rbx\\nadc    $0x0,%rdx\\nmov    0x30(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x28(%rcx)\\nadd    %rax,%rbx\\nadc    $0x0,%rdx\\nmov    0x38(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x20(%rcx)\\nmov    %rdi,%rsi\\nmov    %r11,%rdi\\nmov    %r10,%r11\\nadd    %rax,%rbx\\nadc    $0x0,%rdx\\nmov    %rbx,0x58(%r9)\\nmov    0x38(%r8),%rax\\nadd    %rdx,%rsi\\nadc    $0x0,%rdi\\nmulq   0x28(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x30(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x30(%rcx)\\npop    %rbx\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x28(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x38(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    %rsi,0x60(%r9)\\nmov    0x30(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x38(%rcx)\\nmov    %rdi,%rsi\\nmov    %r11,%rdi\\nmov    %r10,%r11\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nmov    0x38(%r8),%rax\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmulq   0x30(%rcx)\\nadd    %rax,%rsi\\nadc    $0x0,%rdx\\nadd    %rdx,%rdi\\nadc    $0x0,%r11\\nmov    %rsi,0x68(%r9)\\nmov    0x38(%r8),%rax\\nmulq   0x38(%rcx)\\nadd    %rax,%rdi\\nadc    $0x0,%rdx\\nadd    %rdx,%r11\\nadc    $0x0,%r10\\nmov    %rdi,0x70(%r9)\\nmov    %r11,0x78(%r9)\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 11308,
+  "output_tokens": 405,
+  "latency_s": 12.66,
+  "wall_seconds": 12.69720362299995,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void sub_10f9(long *a, long *b, long *c) {\n  long i;\n  long t[8];\n  for (i = 0; i < 8; i++) {\n    t[i] = b[0] * c[i];\n  }\n  for (i = 1; i < 8; i++) {\n    long carry = 0;\n    long j;\n    for (j = 0; j < 8; j++) {\n      long x = b[i] * c[j] + carry + t[j];\n      t[j] = x;\n      carry = x >> 32;\n    }\n    t[i] += carry;\n  }\n  for (i = 0; i < 8; i++) {\n    a[i] = t[i];\n  }\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-bt6fs8l0/input.asm\",\n  \"query_asm_chars\": 7890,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/Os/gcc/none/ex001633/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/bn_mul_comba8.asm\",\n  \"example_chars\": 859,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 7946,\n      \"latency_s\": 6.25,\n      \"input_tokens\": 5264,\n      \"output_tokens\": 200\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 9234,\n      \"latency_s\": 6.41,\n      \"input_tokens\": 6044,\n      \"output_tokens\": 205\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-bt6fs8l0/input.asm",
+   "query_asm_chars": 7890,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/Os/gcc/none/ex001633/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/bn_mul_comba8.asm",
+   "example_chars": 859,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 7946,
+     "latency_s": 6.25,
+     "input_tokens": 5264,
+     "output_tokens": 200
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 9234,
+     "latency_s": 6.41,
+     "input_tokens": 6044,
+     "output_tokens": 205
+    }
+   ]
+  },
+  "source_key": "test_real:ex001633",
+  "job_id": "de26af18f47440f28cb5198b6f5c98c5fab6699ab7890b1768d88777ba13e94b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795651830,
+ "source_sha256": "87ef361d26541a1750bde292d49e629fdb3ebd8ee8dd135d66de558baffd7715",
+ "output_sha256": "e6b7d4d21aa624a1522c587c6e05d74f5c99bb2e14799e1b09bf98539ff60487"
+}

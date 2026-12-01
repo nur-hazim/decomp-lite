@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "limit_merge_reverse",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 36.15,
+ "input_tokens": 6684,
+ "output_tokens": 1429,
+ "worker_job_id": "9dc3126746f9a1766ebaa231e9e2a1121cbe98bc133df5e97dd269bbe1bd1955",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000105",
+ "input_binary_sha256": "1f37be8e4d5292aa5846bf373e25a3dfebe7a689123c73e6e43fdf12c006ddd6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void merge_sorted_arrays(int *src, int *dest, int left, int right, int mid, int count)\n{\n  int i;\n  int j;\n  int k;\n\n  i = right;\n  j = mid;\n  k = count - 1;\n\n  if ((right < left || mid <= right) || (count < 1)) {\n    if (count == 0) {\n      return;\n    }\n  }\n  else {\n    do {\n      if (src[i] < src[mid]) {\n        mid = mid - 1;\n      }\n      else {\n        int temp = src[i];\n        i = i - 1;\n        mid = temp; // This logic reflects the original's iVar3 assignment\n      }\n      dest[k] = src[mid]; // Simplified based on the logic of the original loop\n      k = k - 1;\n    } while ((left <= i && right < mid) && (k >= 0));\n\n    if (k < 0) {\n      return;\n    }\n\n    if (right < i) {\n      if (mid <= right) {\n        return;\n      }\n      dest[k] = src[mid];\n      if (k <= 0) {\n        return;\n      }\n      for (int m = mid - 1; m > right; m--) {\n        dest[k - 1] = src[m];\n      }\n      return;\n    }\n  }\n\n  if (left <= i) {\n    dest[k] = src[i];\n    if (count < 2) {\n      for (int m = i - 1; m >= left; m--) {\n        dest[k - 1] = src[m];\n      }\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010112e(long param_1,long param_2,int param_3,int param_4,int param_5,int param_6)\\n\\n{\\n  int iVar1; //Distortion type 4\\n  long lVar2; //Distortion type 4\\n  int iVar3; //Distortion type 4\\n  int iVar4; //Distortion type 4\\n  long lVar5; //Distortion type 4\\n  \\n  iVar4 = param_6 + -1;\\n  iVar1 = param_4;\\n  if ((param_4 < param_3 || param_5 <= param_4) || (param_6 < 1)) {\\n    if (param_6 == 0) {\\n      return;\\n    }\\n  }\\n  else {\\n    lVar2 = (long)iVar4;\\n    do {\\n      iVar4 = *(int *)(param_1 + (long)iVar1 * 4); //Distortion type 1\\n      iVar3 = *(int *)(param_1 + (long)param_5 * 4); //Distortion type 1\\n      if (iVar4 < iVar3) {\\n        param_5 = param_5 + -1;\\n      }\\n      else {\\n        iVar1 = iVar1 + -1;\\n        iVar3 = iVar4;\\n      }\\n      *(int *)(param_2 + lVar2 * 4) = iVar3; //Distortion type 1\\n      param_6 = (int)lVar2;\\n    } while ((param_3 <= iVar1 && param_4 < param_5) && (lVar2 = lVar2 + -1, 0 < param_6));\\n    if (param_6 == 0) {\\n      return;\\n    }\\n    iVar4 = param_6 + -1;\\n    if (param_4 < iVar1) {\\n      if (param_5 <= param_4) {\\n        return;\\n      }\\n      lVar2 = (long)param_5;\\n      *(undefined4 *)(param_2 + (long)iVar4 * 4) = *(undefined4 *)(param_1 + lVar2 * 4); //Distortion type 1\\n      if (0 < param_6 + -1) {\\n        return;\\n      }\\n      lVar5 = (long)(param_5 + -1);\\n      do {\\n        if ((int)lVar5 <= param_4) {\\n          return;\\n        }\\n        *(undefined4 *)(param_2 + (param_6 - lVar2) * 4 + -4 + lVar5 * 4) = //I1\\n             *(undefined4 *)(param_1 + lVar5 * 4); //I1\\n        lVar5 = lVar5 + -1;\\n      } while (lVar2 + -0x80000002 != lVar5); //I3\\n      return;\\n    }\\n  }\\n  if (param_3 <= iVar1) {\\n    lVar2 = (long)iVar1;\\n    *(undefined4 *)(param_2 + (long)iVar4 * 4) = *(undefined4 *)(param_1 + lVar2 * 4); //I1\\n    if (param_6 < 2) {\\n      lVar5 = (long)(iVar1 + -1);\\n      do {\\n        if ((int)lVar5 < param_3) {\\n          return;\\n        }\\n        *(undefined4 *)((long)iVar4 * 4 + lVar2 * -4 + param_2 + lVar5 * 4) = //I1\\n             *(undefined4 *)(param_1 + lVar5 * 4); //I1\\n        lVar5 = lVar5 + -1;\\n      } while (lVar5 != (lVar2 + -2) - (ulong)(param_6 + 0x7fffffff)); //I3\\n    }\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\nvoid merge_sorted_arrays(int *src, int *dest, int left, int right, int mid, int count)\\n{\\n  int i;\\n  int j;\\n  int k;\\n\\n  i = right;\\n  j = mid;\\n  k = count - 1;\\n\\n  if ((right < left || mid <= right) || (count < 1)) {\\n    if (count == 0) {\\n      return;\\n    }\\n  }\\n  else {\\n    do {\\n      if (src[i] < src[mid]) {\\n        mid = mid - 1;\\n      }\\n      else {\\n        int temp = src[i];\\n        i = i - 1;\\n        mid = temp; // This logic reflects the original's iVar3 assignment\\n      }\\n      dest[k] = src[mid]; // Simplified based on the logic of the original loop\\n      k = k - 1;\\n    } while ((left <= i && right < mid) && (k >= 0));\\n\\n    if (k < 0) {\\n      return;\\n    }\\n\\n    if (right < i) {\\n      if (mid <= right) {\\n        return;\\n      }\\n      dest[k] = src[mid];\\n      if (k <= 0) {\\n        return;\\n      }\\n      for (int m = mid - 1; m > right; m--) {\\n        dest[k - 1] = src[m];\\n      }\\n      return;\\n    }\\n  }\\n\\n  if (left <= i) {\\n    dest[k] = src[i];\\n    if (count < 2) {\\n      for (int m = i - 1; m >= left; m--) {\\n        dest[k - 1] = src[m];\\n      }\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 6684,\n    \"completion_tokens\": 1429,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010112e(long param_1,long param_2,int param_3,int param_4,int param_5,int param_6)\n\n{\n  int iVar1;\n  long lVar2;\n  int iVar3;\n  int iVar4;\n  long lVar5;\n  \n  iVar4 = param_6 + -1;\n  iVar1 = param_4;\n  if ((param_4 < param_3 || param_5 <= param_4) || (param_6 < 1)) {\n    if (param_6 == 0) {\n      return;\n    }\n  }\n  else {\n    lVar2 = (long)iVar4;\n    do {\n      iVar4 = *(int *)(param_1 + (long)iVar1 * 4);\n      iVar3 = *(int *)(param_1 + (long)param_5 * 4);\n      if (iVar4 < iVar3) {\n        param_5 = param_5 + -1;\n      }\n      else {\n        iVar1 = iVar1 + -1;\n        iVar3 = iVar4;\n      }\n      *(int *)(param_2 + lVar2 * 4) = iVar3;\n      param_6 = (int)lVar2;\n    } while ((param_3 <= iVar1 && param_4 < param_5) && (lVar2 = lVar2 + -1, 0 < param_6));\n    if (param_6 == 0) {\n      return;\n    }\n    iVar4 = param_6 + -1;\n    if (param_4 < iVar1) {\n      if (param_5 <= param_4) {\n        return;\n      }\n      lVar2 = (long)param_5;\n      *(undefined4 *)(param_2 + (long)iVar4 * 4) = *(undefined4 *)(param_1 + lVar2 * 4);\n      if (0 < param_6 + -1) {\n        return;\n      }\n      lVar5 = (long)(param_5 + -1);\n      do {\n        if ((int)lVar5 <= param_4) {\n          return;\n        }\n        *(undefined4 *)(param_2 + (param_6 - lVar2) * 4 + -4 + lVar5 * 4) =\n             *(undefined4 *)(param_1 + lVar5 * 4);\n        lVar5 = lVar5 + -1;\n      } while (lVar2 + -0x80000002 != lVar5);\n      return;\n    }\n  }\n  if (param_3 <= iVar1) {\n    lVar2 = (long)iVar1;\n    *(undefined4 *)(param_2 + (long)iVar4 * 4) = *(undefined4 *)(param_1 + lVar2 * 4);\n    if (param_6 < 2) {\n      lVar5 = (long)(iVar1 + -1);\n      do {\n        if ((int)lVar5 < param_3) {\n          return;\n        }\n        *(undefined4 *)((long)iVar4 * 4 + lVar2 * -4 + param_2 + lVar5 * 4) =\n             *(undefined4 *)(param_1 + lVar5 * 4);\n        lVar5 = lVar5 + -1;\n      } while (lVar5 != (lVar2 + -2) - (ulong)(param_6 + 0x7fffffff));\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 6684,
+  "output_tokens": 1429,
+  "latency_s": 36.15,
+  "wall_seconds": 36.153118191999965,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 36.15,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000105",
+  "job_id": "9dc3126746f9a1766ebaa231e9e2a1121cbe98bc133df5e97dd269bbe1bd1955",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795611712,
+ "source_sha256": "2e3ffffc2154f6b294c0e1df71ea86ba89dacb7f7ad24918ec23489c9d09c685",
+ "output_sha256": "4608c2a8c5e890b35a2ce9eb16144428d76de8c10931134b6554d230ea90804c"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "iKinv",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 23.63,
+ "input_tokens": 2317,
+ "output_tokens": 934,
+ "worker_job_id": "13008a27b837df411cb2cd9fc9f7af745320cdac8aa2a9f02d2288c5f813745d",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001687",
+ "input_binary_sha256": "3fdb195e8c3d7d5a11740f1e6f06ff6706476692e56df7304487e7c696d23562",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_indices(int total_elements, int max_range, int *result_start, int *result_mid, int *result_end)\n{\n  int current_range;\n  int square;\n  int offset;\n\n  current_range = max_range - 2;\n  if (total_elements < 1) {\n    *result_start = max_range - 1;\n    offset = 1;\n  }\n  else {\n    while (1) {\n      square = (max_range - current_range) * (max_range - current_range);\n      if (square > total_elements) {\n        break;\n      }\n      total_elements = total_elements - square;\n      current_range = current_range - 1;\n    }\n    *result_start = current_range;\n    offset = max_range - current_range;\n  }\n\n  offset = offset - 1;\n  if (total_elements < offset * offset) {\n    *result_mid = current_range + 1 + total_elements / offset;\n    *result_end = *result_start + 1 + total_elements % ((max_range - *result_start) - 1);\n  }\n  else {\n    total_elements = total_elements - offset * offset;\n    if (total_elements < offset) {\n      *result_end = current_range;\n      *result_mid = current_range + 1 + total_elements;\n    }\n    else if (total_elements - offset < offset) {\n      *result_end = current_range + 1 + (total_elements - offset);\n      *result_mid = *result_start;\n    }\n    else {\n      *result_end = current_range;\n      *result_mid = current_range;\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(int param_1,int param_2,int *param_3,int *param_4,int *param_5)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  int iVar3;\\n  int iVar4;\\n  \\n  iVar2 = 1;\\n  iVar1 = param_2 + -2;\\n  if (param_1 < 1) {\\n    iVar4 = param_2 + -1;\\n    *param_3 = iVar4;\\n    iVar3 = 1;\\n  }\\n  else {\\n    do {\\n      iVar4 = iVar1;\\n      param_1 = param_1 - iVar2;\\n      iVar3 = param_2 - iVar4;\\n      iVar2 = iVar3 * iVar3;\\n      iVar1 = iVar4 + -1;\\n    } while (iVar2 <= param_1); //I3\\n    *param_3 = iVar4;\\n  }\\n  iVar3 = iVar3 + -1;\\n  if (param_1 < iVar3 * iVar3) {\\n    *param_4 = iVar4 + 1 + param_1 / iVar3;\\n    *param_5 = *param_3 + 1 + param_1 % ((param_2 - *param_3) + -1);\\n  }\\n  else {\\n    param_1 = param_1 - iVar3 * iVar3;\\n    if (param_1 < iVar3) {\\n      *param_5 = iVar4;\\n      *param_4 = iVar4 + 1 + param_1;\\n    }\\n    else if (param_1 - iVar3 < iVar3) {\\n      *param_5 = iVar4 + 1 + (param_1 - iVar3);\\n      *param_4 = *param_3;\\n    }\\n    else {\\n      *param_5 = iVar4;\\n      *param_4 = iVar4;\\n    }\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_indices(int total_elements, int max_range, int *result_start, int *result_mid, int *result_end)\\n{\\n  int current_range;\\n  int square;\\n  int offset;\\n\\n  current_range = max_range - 2;\\n  if (total_elements < 1) {\\n    *result_start = max_range - 1;\\n    offset = 1;\\n  }\\n  else {\\n    while (1) {\\n      square = (max_range - current_range) * (max_range - current_range);\\n      if (square > total_elements) {\\n        break;\\n      }\\n      total_elements = total_elements - square;\\n      current_range = current_range - 1;\\n    }\\n    *result_start = current_range;\\n    offset = max_range - current_range;\\n  }\\n\\n  offset = offset - 1;\\n  if (total_elements < offset * offset) {\\n    *result_mid = current_range + 1 + total_elements / offset;\\n    *result_end = *result_start + 1 + total_elements % ((max_range - *result_start) - 1);\\n  }\\n  else {\\n    total_elements = total_elements - offset * offset;\\n    if (total_elements < offset) {\\n      *result_end = current_range;\\n      *result_mid = current_range + 1 + total_elements;\\n    }\\n    else if (total_elements - offset < offset) {\\n      *result_end = current_range + 1 + (total_elements - offset);\\n      *result_mid = *result_start;\\n    }\\n    else {\\n      *result_end = current_range;\\n      *result_mid = current_range;\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2317,\n    \"completion_tokens\": 934,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(int param_1,int param_2,int *param_3,int *param_4,int *param_5)\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  \n  iVar2 = 1;\n  iVar1 = param_2 + -2;\n  if (param_1 < 1) {\n    iVar4 = param_2 + -1;\n    *param_3 = iVar4;\n    iVar3 = 1;\n  }\n  else {\n    do {\n      iVar4 = iVar1;\n      param_1 = param_1 - iVar2;\n      iVar3 = param_2 - iVar4;\n      iVar2 = iVar3 * iVar3;\n      iVar1 = iVar4 + -1;\n    } while (iVar2 <= param_1);\n    *param_3 = iVar4;\n  }\n  iVar3 = iVar3 + -1;\n  if (param_1 < iVar3 * iVar3) {\n    *param_4 = iVar4 + 1 + param_1 / iVar3;\n    *param_5 = *param_3 + 1 + param_1 % ((param_2 - *param_3) + -1);\n  }\n  else {\n    param_1 = param_1 - iVar3 * iVar3;\n    if (param_1 < iVar3) {\n      *param_5 = iVar4;\n      *param_4 = iVar4 + 1 + param_1;\n    }\n    else if (param_1 - iVar3 < iVar3) {\n      *param_5 = iVar4 + 1 + (param_1 - iVar3);\n      *param_4 = *param_3;\n    }\n    else {\n      *param_5 = iVar4;\n      *param_4 = iVar4;\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 2317,
+  "output_tokens": 934,
+  "latency_s": 23.63,
+  "wall_seconds": 23.627308174000063,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 23.63,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001687",
+  "job_id": "13008a27b837df411cb2cd9fc9f7af745320cdac8aa2a9f02d2288c5f813745d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795609907,
+ "source_sha256": "e49dea75c77b20cf01cbc94003925715871b1459f9712a878ebf33d043e9e215",
+ "output_sha256": "aa810cccc640de6ea696f90697fad0767ed3461bde49484c85312b46899b28be"
+}

@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "qconj",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001100 <sub_1100>:\n    1100:\tf3 0f 1e fa          \tendbr64\n    1104:\tf3 0f 10 07          \tmovss  (%rdi),%xmm0\n    1108:\tf3 0f 10 0d f0 0e 00 \tmovss  0xef0(%rip),%xmm1        # 2000\n    110f:\t00\n    1110:\t48 89 f0             \tmov    %rsi,%rax\n    1113:\tf3 0f 11 06          \tmovss  %xmm0,(%rsi)\n    1117:\tf3 0f 10 47 04       \tmovss  0x4(%rdi),%xmm0\n    111c:\t0f 57 c1             \txorps  %xmm1,%xmm0\n    111f:\tf3 0f 11 46 04       \tmovss  %xmm0,0x4(%rsi)\n    1124:\tf3 0f 10 47 08       \tmovss  0x8(%rdi),%xmm0\n    1129:\t0f 57 c1             \txorps  %xmm1,%xmm0\n    112c:\tf3 0f 11 46 08       \tmovss  %xmm0,0x8(%rsi)\n    1131:\tf3 0f 10 47 0c       \tmovss  0xc(%rdi),%xmm0\n    1136:\t0f 57 c1             \txorps  %xmm1,%xmm0\n    1139:\tf3 0f 11 46 0c       \tmovss  %xmm0,0xc(%rsi)\n    113e:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stdint.h>\n\nextern float key;\n\nfloat* transform_vector(const float *src, float *dst) {\n    dst[0] = src[0];\n\n    uint32_t k = *(uint32_t *)&key;\n    uint32_t *s_bits = (uint32_t *)src;\n    uint32_t *d_bits = (uint32_t *)dst;\n\n    d_bits[1] = s_bits[1] ^ k;\n    d_bits[2] = s_bits[2] ^ k;\n    d_bits[3] = s_bits[3] ^ k;\n\n    return dst;\n}",
+   "latency_s": 77.76,
+   "input_tokens": 827,
+   "output_tokens": 3687,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 77.76,
+ "input_tokens": 827,
+ "output_tokens": 3687,
+ "finished_at": 1794879267
+}

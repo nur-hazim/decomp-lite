@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mask_set_bit",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 7.86,
+ "input_tokens": 844,
+ "output_tokens": 341,
+ "worker_job_id": "12a9f92c764a95ad1fb973553c1342a39bcd0d6ec961361a6d3fa0598453b3f3",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001786",
+ "input_binary_sha256": "fd0712dbff12d65096f1d77aee3360578836bdaac96067ce76daec007d9dab38",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void set_clear_bit(ulong *target_value, byte bit_position, int set_flag)\n{\n  // Ensure shift value is within the range 0-63 (masking with 0x3f)\n  int shift = bit_position & 0x3f;\n\n  if (set_flag == 0) {\n    // Clear the bit at the specified shift position\n    *target_value &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\n  }\n  else {\n    // Set the bit at the specified shift position\n    *target_value |= 1L << shift;\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_0010112e(ulong *param_1,byte param_2,int param_3)\\n\\n{\\n  ulong uVar1;\\n  \\n  if (param_3 == 0) {\\n    uVar1 = (-2L << (param_2 & 0x3f) | 0xfffffffffffffffeU >> 0x40 - (param_2 & 0x3f)) & *param_1;\\n  }\\n  else {\\n    uVar1 = 1L << (param_2 & 0x3f) | *param_1;\\n  }\\n  *param_1 = uVar1;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_0010112e(ulong *param_1,byte param_2,int param_3)\\n\\n{\\n  ulong uVar1;\\n  \\n  if (param_3 == 0) {\\n    uVar1 = (-2L << (param_2 & 0x3f) | 0xfffffffffffffffeU >> 0x40 - (param_2 & 0x3f)) & *param_1;\\n  }\\n  else {\\n    uVar1 = 1L << (param_2 & 0x3f) | *param_1;\\n  }\\n  *param_1 = uVar1;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_0010112e(ulong *param_1, byte param_2, int param_3)\\n{\\n  int shift = param_2 & 0x3f;\\n  if (param_3 == 0) {\\n    *param_1 &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    *param_1 |= 1L << shift;\\n  }\\n}\",\n      \"advisor_response\": \"void FUN_0010112e(ulong *param_1, byte param_2, int param_3)\\n{\\n  int shift = param_2 & 0x3f;\\n  if (param_3 == 0) {\\n    *param_1 &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    *param_1 |= 1L << shift;\\n  }\\n}\",\n      \"operator\": \"void FUN_0010112e(ulong *param_1, byte param_2, int param_3)\\n{\\n  int shift = param_2 & 0x3f;\\n  if (param_3 == 0) {\\n    *param_1 &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    *param_1 |= 1L << shift;\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_0010112e(ulong *param_1, byte param_2, int param_3)\\n{\\n  int shift = param_2 & 0x3f;\\n  if (param_3 == 0) {\\n    *param_1 &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    *param_1 |= 1L << shift;\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_0010112e(ulong *param_1, byte param_2, int param_3)\\n{\\n  int shift = param_2 & 0x3f;\\n  if (param_3 == 0) {\\n    *param_1 &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    *param_1 |= 1L << shift;\\n  }\\n}\",\n      \"advisor\": \"\\nvoid FUN_0010112e(ulong *param_1, byte param_2, int param_3)\\n{\\n  // Ensure shift value is within the range 0-63 (masking with 0x3f)\\n  int shift = param_2 & 0x3f;\\n\\n  if (param_3 == 0) {\\n    // Clear the bit at the specified shift position\\n    *param_1 &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    // Set the bit at the specified shift position\\n    *param_1 |= 1L << shift;\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_0010112e(ulong *param_1, byte param_2, int param_3)\\n{\\n  // Ensure shift value is within the range 0-63 (masking with 0x3f)\\n  int shift = param_2 & 0x3f;\\n\\n  if (param_3 == 0) {\\n    // Clear the bit at the specified shift position\\n    *param_1 &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    // Set the bit at the specified shift position\\n    *param_1 |= 1L << shift;\\n  }\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_0010112e(ulong *param_1, byte param_2, int param_3)\\n{\\n  // Ensure shift value is within the range 0-63 (masking with 0x3f)\\n  int shift = param_2 & 0x3f;\\n\\n  if (param_3 == 0) {\\n    // Clear the bit at the specified shift position\\n    *param_1 &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    // Set the bit at the specified shift position\\n    *param_1 |= 1L << shift;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_0010112e(ulong *param_1, byte param_2, int param_3)\\n{\\n  // Ensure shift value is within the range 0-63 (masking with 0x3f)\\n  int shift = param_2 & 0x3f;\\n\\n  if (param_3 == 0) {\\n    // Clear the bit at the specified shift position\\n    *param_1 &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    // Set the bit at the specified shift position\\n    *param_1 |= 1L << shift;\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_0010112e(ulong *param_1, byte param_2, int param_3)\\n{\\n  // Ensure shift value is within the range 0-63 (masking with 0x3f)\\n  int shift = param_2 & 0x3f;\\n\\n  if (param_3 == 0) {\\n    // Clear the bit at the specified shift position\\n    *param_1 &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    // Set the bit at the specified shift position\\n    *param_1 |= 1L << shift;\\n  }\\n}\\n\",\n      \"advisor\": \"\\nvoid set_clear_bit(ulong *target_value, byte bit_position, int set_flag)\\n{\\n  // Ensure shift value is within the range 0-63 (masking with 0x3f)\\n  int shift = bit_position & 0x3f;\\n\\n  if (set_flag == 0) {\\n    // Clear the bit at the specified shift position\\n    *target_value &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    // Set the bit at the specified shift position\\n    *target_value |= 1L << shift;\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_0010112e\\\": \\\"set_clear_bit\\\", \\\"param_1\\\": \\\"target_value\\\", \\\"param_2\\\": \\\"bit_position\\\", \\\"param_3\\\": \\\"set_flag\\\"}\",\n      \"operator\": \"\\nvoid set_clear_bit(ulong *target_value, byte bit_position, int set_flag)\\n{\\n  // Ensure shift value is within the range 0-63 (masking with 0x3f)\\n  int shift = bit_position & 0x3f;\\n\\n  if (set_flag == 0) {\\n    // Clear the bit at the specified shift position\\n    *target_value &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    // Set the bit at the specified shift position\\n    *target_value |= 1L << shift;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid set_clear_bit(ulong *target_value, byte bit_position, int set_flag)\\n{\\n  // Ensure shift value is within the range 0-63 (masking with 0x3f)\\n  int shift = bit_position & 0x3f;\\n\\n  if (set_flag == 0) {\\n    // Clear the bit at the specified shift position\\n    *target_value &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    // Set the bit at the specified shift position\\n    *target_value |= 1L << shift;\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid set_clear_bit(ulong *target_value, byte bit_position, int set_flag)\\n{\\n  // Ensure shift value is within the range 0-63 (masking with 0x3f)\\n  int shift = bit_position & 0x3f;\\n\\n  if (set_flag == 0) {\\n    // Clear the bit at the specified shift position\\n    *target_value &= (-2L << shift) | (0xfffffffffffffffeU >> (0x40 - shift));\\n  }\\n  else {\\n    // Set the bit at the specified shift position\\n    *target_value |= 1L << shift;\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_0010112e(ulong *param_1,byte param_2,int param_3)\n\n{\n  ulong uVar1;\n  \n  if (param_3 == 0) {\n    uVar1 = (-2L << (param_2 & 0x3f) | 0xfffffffffffffffeU >> 0x40 - (param_2 & 0x3f)) & *param_1;\n  }\n  else {\n    uVar1 = 1L << (param_2 & 0x3f) | *param_1;\n  }\n  *param_1 = uVar1;\n  return;\n}\n\n",
+  "input_tokens": 844,
+  "output_tokens": 341,
+  "latency_s": 7.86,
+  "wall_seconds": 7.857189934999042,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 7.86,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001786",
+  "job_id": "12a9f92c764a95ad1fb973553c1342a39bcd0d6ec961361a6d3fa0598453b3f3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612128,
+ "source_sha256": "9ab0a2f71726c4739ea86199eb94c4505bbb0e6cbe7dc7f908153756b6686393",
+ "output_sha256": "af890cfa5d5cc285f4282c44bdecbc9dbf631ac59d25446d7cb07b4645ab7892"
+}

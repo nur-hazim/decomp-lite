@@ -1,0 +1,72 @@
+{
+ "repo": "exebench_test_real",
+ "function": "cipher",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "sk2decompile-struct-vllm",
+ "pipeline": "sk2decompile",
+ "spec": {
+  "method": "sk2decompile",
+  "model": "sk2decompile-struct-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 16.86,
+ "input_tokens": 2246,
+ "output_tokens": 1520,
+ "worker_job_id": "833505d99fa40ffe839680cc688bbc31f72142ce5e095151361742f12633f8c9",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001819",
+ "input_binary_sha256": "afad0c2afd87c3b80afb2b8b08aff62a915df331ab24546fbb0220c2f6f7f212",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int _crypt(char *key, int count, int salt) {\n  int len, c, i, j, odd;\n  char tmp;\n  for (len = 0; key[len] != '\\0'; len++)\n    ;\n  len++;\n  if (len > 1025) {\n    len = 1025;\n    key[len] = '\\0';\n  }\n  c = count % 26;\n  c += 26;\n  odd = (count < 0) && (count % 2);\n  for (i = 0; i < len; i++) {\n    if ((key[i] >= 'A') && (key[i] <= 'Z')) {\n      j = key[i] - 'A';\n      j += c;\n      j %= 26;\n      if (odd) {\n        if (j % 2)\n          tmp = 'a';\n        else\n          tmp = 'A';\n      } else {\n        if (j % 2)\n          tmp = 'A';\n        else\n          tmp = 'a';\n      }\n      key[i] = j + tmp;\n    } else if ((key[i] >= 'a') && (key[i] <= 'z')) {\n      j = key[i] - 'a';\n      j += c;\n      j %= 26;\n      if (odd) {\n        if (j % 2)\n          tmp = 'a';\n        else\n          tmp = 'A';\n      } else {\n        if (j % 2)\n          tmp = 'A';\n        else\n          tmp = 'a';\n      }\n      key[i] = j + tmp;\n    } else if ((key[i] >= '0') && (key[i] <= '9')) {\n      j = key[i] - '0';\n      j += salt % 10;\n      j %= 10;\n      key[i] = j + '0';\n    }\n  }\n  c = len % 4;\n  for (i = 0; i < len - c; i += 4) {\n    tmp = key[i];\n    key[i] = key[i + 2];\n    key[i + 2] = tmp;\n    tmp = key[i + 1];\n    key[i + 1] = key[i + 3];\n    key[i + 3] = tmp;\n  }\n  switch (c) {\n    case 0:\n      break;\n    case 1:\n      break;\n    case 2:\n      tmp = key[i];\n      key[i] = key[i + 1];\n      key[i + 1] = tmp;\n      break;\n    case 3:\n      tmp = key[i];\n      key[i] = key[i + 2];\n      key[i + 2] = tmp;\n      break;\n  }\n  return len;\n}\n",
+  "raw_text": "int _crypt(char *key, int count, int salt) {\n  int len, c, i, j, odd;\n  char tmp;\n  for (len = 0; key[len] != '\\0'; len++)\n    ;\n  len++;\n  if (len > 1025) {\n    len = 1025;\n    key[len] = '\\0';\n  }\n  c = count % 26;\n  c += 26;\n  odd = (count < 0) && (count % 2);\n  for (i = 0; i < len; i++) {\n    if ((key[i] >= 'A') && (key[i] <= 'Z')) {\n      j = key[i] - 'A';\n      j += c;\n      j %= 26;\n      if (odd) {\n        if (j % 2)\n          tmp = 'a';\n        else\n          tmp = 'A';\n      } else {\n        if (j % 2)\n          tmp = 'A';\n        else\n          tmp = 'a';\n      }\n      key[i] = j + tmp;\n    } else if ((key[i] >= 'a') && (key[i] <= 'z')) {\n      j = key[i] - 'a';\n      j += c;\n      j %= 26;\n      if (odd) {\n        if (j % 2)\n          tmp = 'a';\n        else\n          tmp = 'A';\n      } else {\n        if (j % 2)\n          tmp = 'A';\n        else\n          tmp = 'a';\n      }\n      key[i] = j + tmp;\n    } else if ((key[i] >= '0') && (key[i] <= '9')) {\n      j = key[i] - '0';\n      j += salt % 10;\n      j %= 10;\n      key[i] = j + '0';\n    }\n  }\n  c = len % 4;\n  for (i = 0; i < len - c; i += 4) {\n    tmp = key[i];\n    key[i] = key[i + 2];\n    key[i + 2] = tmp;\n    tmp = key[i + 1];\n    key[i + 1] = key[i + 3];\n    key[i + 3] = tmp;\n  }\n  switch (c) {\n    case 0:\n      break;\n    case 1:\n      break;\n    case 2:\n      tmp = key[i];\n      key[i] = key[i + 1];\n      key[i + 1] = tmp;\n      break;\n    case 3:\n      tmp = key[i];\n      key[i] = key[i + 2];\n      key[i + 2] = tmp;\n      break;\n  }\n  return len;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the normalized code:\nint func1(char *var1, int var2, int var3) {\n  int var4, var5, var6, var7, var8;\n  char var9;\n  for (var4 = 0; var1[var4] != '\\0'; var4++)\n    ;\n  var4++;\n  if (var4 > 1025) {\n    var4 = 1025;\n    var1[var4] = '\\0';\n  }\n  var5 = var2 % 26;\n  var5 += 26;\n  var8 = (var2 < 0) && (var2 % 2);\n  for (var6 = 0; var6 < var4; var6++) {\n    if ((var1[var6] >= 'A') && (var1[var6] <= 'Z')) {\n      var7 = var1[var6] - 'A';\n      var7 += var5;\n      var7 %= 26;\n      if (var8) {\n        if (var7 % 2)\n          var9 = 'a';\n        else\n          var9 = 'A';\n      } else {\n        if (var7 % 2)\n          var9 = 'A';\n        else\n          var9 = 'a';\n      }\n      var1[var6] = var7 + var9;\n    } else if ((var1[var6] >= 'a') && (var1[var6] <= 'z')) {\n      var7 = var1[var6] - 'a';\n      var7 += var5;\n      var7 %= 26;\n      if (var8) {\n        if (var7 % 2)\n          var9 = 'a';\n        else\n          var9 = 'A';\n      } else {\n        if (var7 % 2)\n          var9 = 'A';\n        else\n          var9 = 'a';\n      }\n      var1[var6] = var7 + var9;\n    } else if ((var1[var6] >= '0') && (var1[var6] <= '9')) {\n      var7 = var1[var6] - '0';\n      var7 += var3 % 10;\n      var7 %= 10;\n      var1[var6] = var7 + '0';\n    }\n  }\n  var5 = var4 % 4;\n  for (var6 = 0; var6 < var4 - var5; var6 += 4) {\n    var9 = var1[var6];\n    var1[var6] = var1[var6 + 2];\n    var1[var6 + 2] = var9;\n    var9 = var1[var6 + 1];\n    var1[var6 + 1] = var1[var6 + 3];\n    var1[var6 + 3] = var9;\n  }\n  switch (var5) {\n    case 0:\n      break;\n    case 1:\n      break;\n    case 2:\n      var9 = var1[var6];\n      var1[var6] = var1[var6 + 1];\n      var1[var6 + 1] = var9;\n      break;\n    case 3:\n      var9 = var1[var6];\n      var1[var6] = var1[var6 + 2];\n      var1[var6 + 2] = var9;\n      break;\n  }\n  return var4;\n}\n# What is the source code?\n",
+  "input_tokens": 2246,
+  "output_tokens": 1520,
+  "latency_s": 16.86,
+  "wall_seconds": 16.867231116997573,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "pseudo_source": "ghidra",
+   "ghidra_normalized": true,
+   "pseudo_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-rautf8kb/pseudoc.c",
+   "struct_ir": "int func1(char *var1, int var2, int var3) {\n  int var4, var5, var6, var7, var8;\n  char var9;\n  for (var4 = 0; var1[var4] != '\\0'; var4++)\n    ;\n  var4++;\n  if (var4 > 1025) {\n    var4 = 1025;\n    var1[var4] = '\\0';\n  }\n  var5 = var2 % 26;\n  var5 += 26;\n  var8 = (var2 < 0) && (var2 % 2);\n  for (var6 = 0; var6 < var4; var6++) {\n    if ((var1[var6] >= 'A') && (var1[var6] <= 'Z')) {\n      var7 = var1[var6] - 'A';\n      var7 += var5;\n      var7 %= 26;\n      if (var8) {\n        if (var7 % 2)\n          var9 = 'a';\n        else\n          var9 = 'A';\n      } else {\n        if (var7 % 2)\n          var9 = 'A';\n        else\n          var9 = 'a';\n      }\n      var1[var6] = var7 + var9;\n    } else if ((var1[var6] >= 'a') && (var1[var6] <= 'z')) {\n      var7 = var1[var6] - 'a';\n      var7 += var5;\n      var7 %= 26;\n      if (var8) {\n        if (var7 % 2)\n          var9 = 'a';\n        else\n          var9 = 'A';\n      } else {\n        if (var7 % 2)\n          var9 = 'A';\n        else\n          var9 = 'a';\n      }\n      var1[var6] = var7 + var9;\n    } else if ((var1[var6] >= '0') && (var1[var6] <= '9')) {\n      var7 = var1[var6] - '0';\n      var7 += var3 % 10;\n      var7 %= 10;\n      var1[var6] = var7 + '0';\n    }\n  }\n  var5 = var4 % 4;\n  for (var6 = 0; var6 < var4 - var5; var6 += 4) {\n    var9 = var1[var6];\n    var1[var6] = var1[var6 + 2];\n    var1[var6 + 2] = var9;\n    var9 = var1[var6 + 1];\n    var1[var6 + 1] = var1[var6 + 3];\n    var1[var6 + 3] = var9;\n  }\n  switch (var5) {\n    case 0:\n      break;\n    case 1:\n      break;\n    case 2:\n      var9 = var1[var6];\n      var1[var6] = var1[var6 + 1];\n      var1[var6 + 1] = var9;\n      break;\n    case 3:\n      var9 = var1[var6];\n      var1[var6] = var1[var6 + 2];\n      var1[var6 + 2] = var9;\n      break;\n  }\n  return var4;\n}",
+   "struct_prompt": "# This is the assembly code:\nint FUN_001010f9(long param_1, unsigned int param_2, int param_3)\n{\n  uint8_t uVar1;\n  bool bVar2;\n  char cVar3;\n  int iVar4;\n  int iVar5;\n  int local_28;\n  int local_20;\n  for (local_28 = 0; *(char *)(param_1 + local_28) != '\\0';\n       local_28 = local_28 + 1) {\n  }\n  local_28 = local_28 + 1;\n  if (1025 < local_28) {\n    local_28 = 1025;\n    *(uint8_t *)(param_1 + 1025) = 0;\n  }\n  iVar5 = (int)param_2 % 26 + 26;\n  if (((int)param_2 < 0) && ((param_2 & 1) != 0)) {\n    bVar2 = true;\n  } else {\n    bVar2 = false;\n  }\n  for (local_20 = 0; local_20 < local_28; local_20 = local_20 + 1) {\n    if ((*(char *)(param_1 + local_20) < 'A') ||\n        ('Z' < *(char *)(param_1 + local_20))) {\n      if ((*(char *)(param_1 + local_20) < 'a') ||\n          ('z' < *(char *)(param_1 + local_20))) {\n        if (('/' < *(char *)(param_1 + local_20)) &&\n            (*(char *)(param_1 + local_20) < ':')) {\n          iVar4 = (int)*(char *)(param_1 + local_20) + param_3 % 10 + -38;\n          *(char *)(param_1 + local_20) =\n              (char)iVar4 + (char)(iVar4 / 10) * -10 + '0';\n        }\n      } else {\n        iVar4 = (iVar5 + *(char *)(param_1 + local_20) + -97) % 26;\n        if (bVar2) {\n          if ((iVar4 - 65U & 1) == 0) {\n            cVar3 = 'A';\n          } else {\n            cVar3 = 'a';\n          }\n        } else if ((iVar4 - 65U & 1) == 0) {\n          cVar3 = 'a';\n        } else {\n          cVar3 = 'A';\n        }\n        *(char *)(param_1 + local_20) = (char)iVar4 + cVar3;\n      }\n    } else {\n      iVar4 = (iVar5 + *(char *)(param_1 + local_20) + -65) % 26;\n      if (bVar2) {\n        if ((iVar4 - 65U & 1) == 0) {\n          cVar3 = 'a';\n        } else {\n          cVar3 = 'A';\n        }\n      } else if ((iVar4 - 65U & 1) == 0) {\n        cVar3 = 'A';\n      } else {\n        cVar3 = 'a';\n      }\n      *(char *)(param_1 + local_20) = (char)iVar4 + cVar3;\n    }\n  }\n  iVar5 = local_28 % 4;\n  for (local_20 = 0; local_20 < local_28 - iVar5; local_20 = local_20 + 4) {\n    uVar1 = *(uint8_t *)(param_1 + local_20);\n    *(uint8_t *)(param_1 + local_20) =\n        *(uint8_t *)(param_1 + (long)local_20 + 2);\n    *(uint8_t *)((long)local_20 + 2 + param_1) = uVar1;\n    uVar1 = *(uint8_t *)(param_1 + (long)local_20 + 1);\n    *(uint8_t *)(param_1 + (long)local_20 + 1) =\n        *(uint8_t *)(param_1 + (long)local_20 + 3);\n    *(uint8_t *)((long)local_20 + 3 + param_1) = uVar1;\n  }\n  if (iVar5 != 0) {\n    if (iVar5 == 3) {\n      uVar1 = *(uint8_t *)(param_1 + local_20);\n      *(uint8_t *)(param_1 + local_20) =\n          *(uint8_t *)(param_1 + (long)local_20 + 2);\n      *(uint8_t *)((long)local_20 + 2 + param_1) = uVar1;\n    } else if (((iVar5 < 4) && (iVar5 != 1)) && (iVar5 == 2)) {\n      uVar1 = *(uint8_t *)(param_1 + local_20);\n      *(uint8_t *)(param_1 + local_20) =\n          *(uint8_t *)(param_1 + (long)local_20 + 1);\n      *(uint8_t *)((long)local_20 + 1 + param_1) = uVar1;\n    }\n  }\n  return local_28;\n}\n# What is the source code?\n",
+   "pseudo_latency_s": 0.01,
+   "struct_latency_s": 10.42,
+   "ident_latency_s": 6.43,
+   "ident_model_key": "sk2decompile-ident-vllm"
+  },
+  "source_key": "test_real:ex001819",
+  "job_id": "833505d99fa40ffe839680cc688bbc31f72142ce5e095151361742f12633f8c9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795634502,
+ "source_sha256": "24cb1e7eeb31dcebf7e9d899e4059e71a232e384d071683c75657515afb93528",
+ "output_sha256": "9909683f9350fabd99216da6b78f87b4a5e24e17c1560e297702506bcc240966"
+}

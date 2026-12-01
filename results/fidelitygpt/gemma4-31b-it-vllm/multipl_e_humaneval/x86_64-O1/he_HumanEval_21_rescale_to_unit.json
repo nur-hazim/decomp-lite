@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_21_rescale_to_unit",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 25.32,
+ "input_tokens": 6125,
+ "output_tokens": 954,
+ "worker_job_id": "ad6d13d7ebe14c7c7c11cec87f6c63bb6847053239de04b8c3ae5e63ea95c2b6",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_21_rescale_to_unit",
+ "input_binary_sha256": "e32541e33534e67f2d9fa9ce079117665ad6db892f58a841c64043ed21cb3e9f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "double* normalize_data(double *data, ulong length)\n{\n  double *normalized_array;\n  double min_val;\n  double max_val;\n  ulong i;\n\n  normalized_array = NULL;\n  if (length != 0) {\n    min_val = data[0];\n    max_val = data[0];\n    if (length > 1) {\n      for (i = 1; i < length; i++) {\n        double current = data[i];\n        if (min_val > current) {\n          min_val = current;\n        }\n        if (max_val < current) {\n          max_val = current;\n        }\n      }\n    }\n    normalized_array = malloc(length * sizeof(double));\n    if (normalized_array == NULL) {\n      return NULL;\n    }\n    else {\n      for (i = 0; i < length; i++) {\n        double value = 0.0;\n        if (max_val - min_val != 0.0) {\n          value = (data[i] - min_val) / (max_val - min_val);\n        }\n        normalized_array[i] = value; //fixed\n      }\n    }\n  }\n  return normalized_array; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101119(double *param_1,ulong param_2)\\n\\n{\\n  void *pvVar1;\\n  double *pdVar2; // I4\\n  ulong uVar3;\\n  double dVar4;\\n  double dVar5; // I4\\n  double dVar6; // I4\\n  undefined1 auVar7 [16]; // I4\\n  double local_28;\\n  \\n  pvVar1 = (void *)0x0;\\n  if (param_2 != 0) {\\n    dVar4 = *param_1;\\n    local_28 = dVar4;\\n    if (1 < param_2) {\\n      pdVar2 = param_1 + 1;\\n      dVar5 = dVar4;\\n      do {\\n        dVar4 = *pdVar2;\\n        dVar6 = dVar4;\\n        if (local_28 <= dVar4) {\\n          dVar6 = local_28;\\n        }\\n        if (dVar4 <= dVar5) {\\n          dVar4 = dVar5;\\n        }\\n        pdVar2 = pdVar2 + 1;\\n        dVar5 = dVar4;\\n        local_28 = dVar6;\\n      } while (pdVar2 != param_1 + param_2);\\n    }\\n    pvVar1 = malloc(param_2 * 8);\\n    if (pvVar1 == (void *)0x0) {\\n      param_2 = 0;\\n    }\\n    else {\\n      uVar3 = 0;\\n      do {\\n        dVar5 = 0.0;\\n        if (dVar4 - local_28 != 0.0) {\\n          dVar5 = (param_1[uVar3] - local_28) / (dVar4 - local_28);\\n        }\\n        *(double *)((long)pvVar1 + uVar3 * 8) = dVar5; // I1\\n        uVar3 = uVar3 + 1;\\n      } while (param_2 != uVar3);\\n    }\\n  }\\n  auVar7._8_8_ = param_2; //I4\\n  auVar7._0_8_ = pvVar1; //I4\\n  return auVar7; //I4\\n}\",\n  \"output\": \"Output:\\n```c\\ndouble* normalize_data(double *data, ulong length)\\n{\\n  double *normalized_array;\\n  double min_val;\\n  double max_val;\\n  ulong i;\\n\\n  normalized_array = NULL;\\n  if (length != 0) {\\n    min_val = data[0];\\n    max_val = data[0];\\n    if (length > 1) {\\n      for (i = 1; i < length; i++) {\\n        double current = data[i];\\n        if (min_val > current) {\\n          min_val = current;\\n        }\\n        if (max_val < current) {\\n          max_val = current;\\n        }\\n      }\\n    }\\n    normalized_array = malloc(length * sizeof(double));\\n    if (normalized_array == NULL) {\\n      return NULL;\\n    }\\n    else {\\n      for (i = 0; i < length; i++) {\\n        double value = 0.0;\\n        if (max_val - min_val != 0.0) {\\n          value = (data[i] - min_val) / (max_val - min_val);\\n        }\\n        normalized_array[i] = value; //fixed\\n      }\\n    }\\n  }\\n  return normalized_array; //fixed\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6125,\n    \"completion_tokens\": 954,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101119(double *param_1,ulong param_2)\n\n{\n  void *pvVar1;\n  double *pdVar2;\n  ulong uVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  undefined1 auVar7 [16];\n  double local_28;\n  \n  pvVar1 = (void *)0x0;\n  if (param_2 != 0) {\n    dVar4 = *param_1;\n    local_28 = dVar4;\n    if (1 < param_2) {\n      pdVar2 = param_1 + 1;\n      dVar5 = dVar4;\n      do {\n        dVar4 = *pdVar2;\n        dVar6 = dVar4;\n        if (local_28 <= dVar4) {\n          dVar6 = local_28;\n        }\n        if (dVar4 <= dVar5) {\n          dVar4 = dVar5;\n        }\n        pdVar2 = pdVar2 + 1;\n        dVar5 = dVar4;\n        local_28 = dVar6;\n      } while (pdVar2 != param_1 + param_2);\n    }\n    pvVar1 = malloc(param_2 * 8);\n    if (pvVar1 == (void *)0x0) {\n      param_2 = 0;\n    }\n    else {\n      uVar3 = 0;\n      do {\n        dVar5 = 0.0;\n        if (dVar4 - local_28 != 0.0) {\n          dVar5 = (param_1[uVar3] - local_28) / (dVar4 - local_28);\n        }\n        *(double *)((long)pvVar1 + uVar3 * 8) = dVar5;\n        uVar3 = uVar3 + 1;\n      } while (param_2 != uVar3);\n    }\n  }\n  auVar7._8_8_ = param_2;\n  auVar7._0_8_ = pvVar1;\n  return auVar7;\n}\n\n",
+  "input_tokens": 6125,
+  "output_tokens": 954,
+  "latency_s": 25.32,
+  "wall_seconds": 25.32331458403496,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 25.32,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_21_rescale_to_unit",
+  "job_id": "ad6d13d7ebe14c7c7c11cec87f6c63bb6847053239de04b8c3ae5e63ea95c2b6",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796088484,
+ "source_sha256": "666d252287715cb374ab09c729680193bc965bcb24e36b2bc4ac40269b2e30bd",
+ "output_sha256": "b5c70aec27e5fa74c8b15fe97b8365b637268af59dc895dc1ec3ac025209b908"
+}

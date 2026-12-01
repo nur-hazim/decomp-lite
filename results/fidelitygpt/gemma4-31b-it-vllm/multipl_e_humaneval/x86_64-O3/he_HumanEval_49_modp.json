@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_49_modp",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 36.26,
+ "input_tokens": 5450,
+ "output_tokens": 1478,
+ "worker_job_id": "f2a71598eaf0e50865d1c0f26d93abddf4733c852495160fc2a8d42da8d452c8",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_49_modp",
+ "input_binary_sha256": "381273d5f9b9c26acd145a1d88ef58a53c2a344dca2f74fd863652210acbbf4c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "unsigned long modular_exponentiation(unsigned long base, unsigned long exponent)\n{\n  unsigned long modulus = exponent; // Fixed I1, I4: Removed auVar1 and redundant assignments\n  unsigned long result;\n  unsigned long current_base;\n  unsigned long temp_base;\n  unsigned long temp_result;\n  unsigned long multiplier;\n\n  // Note: The original logic suggests param_2 is used as the modulus\n  // Based on the provided decompiled code:\n  if ((long)base < 0 || (long)modulus < 2) {\n    return 0;\n  }\n\n  // Fixed I1, I4: Simplified the complex expression (ZEXT816... % auVar1)\n  // The original code effectively calculates 2 % modulus\n  current_base = 2 % modulus;\n\n  if (base == 0) {\n    return 1;\n  }\n\n  result = 1;\n  while (base != 0) { // Fixed I3: Reconstructed do-while to while\n    if ((base & 1) != 0) {\n      // Modular multiplication: result = (result * current_base) % modulus\n      temp_result = 0;\n      temp_base = current_base;\n      multiplier = result % modulus;\n      \n      while (temp_base != 0) {\n        if ((temp_base & 1) != 0) {\n          temp_result = temp_result + multiplier;\n          if (modulus <= temp_result) {\n            temp_result = temp_result - modulus;\n          }\n        }\n        multiplier = multiplier * 2;\n        if (modulus <= multiplier) {\n          multiplier = multiplier - modulus;\n        }\n        temp_base = temp_base >> 1;\n      }\n      result = temp_result;\n    }\n\n    // Modular multiplication: current_base = (current_base * current_base) % modulus\n    unsigned long base_sq_res = 0;\n    unsigned long base_sq_temp = current_base;\n    unsigned long base_sq_mult = current_base % modulus;\n    \n    while (base_sq_temp != 0) {\n      if ((base_sq_temp & 1) != 0) {\n        base_sq_res = base_sq_res + base_sq_mult;\n        if (modulus <= base_sq_res) {\n          base_sq_res = base_sq_res - modulus;\n        }\n      }\n      base_sq_mult = base_sq_mult * 2;\n      if (modulus <= base_sq_mult) {\n        base_sq_mult = base_sq_mult - modulus;\n      }\n      base_sq_temp = base_sq_temp >> 1;\n    }\n    current_base = base_sq_res;\n    base = base >> 1;\n  } // fixed\n\n  return result; // fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"ulong FUN_00101100(ulong param_1,ulong param_2)\\n\\n{\\n  undefined1 auVar1 [16]; //I4\\n  ulong uVar2; //I4\\n  ulong uVar3; //I4\\n  ulong uVar4; //I4\\n  ulong uVar5; //I4\\n  \\n  if (((long)param_1 < 0) || ((long)param_2 < 2)) {\\n    return 0;\\n  }\\n  auVar1._8_8_ = 0; //I1\\n  auVar1._0_8_ = param_2; //I1\\n  uVar2 = SUB168((ZEXT816(0) << 0x40 | ZEXT816(2)) % auVar1,0); //I1\\n  if (param_1 == 0) {\\n    return 1;\\n  }\\n  uVar5 = 1;\\n  do {\\n    uVar4 = uVar2;\\n    if ((param_1 & 1) == 0) {\\n      if (uVar2 != 0) goto LAB_0010114b; //I3\\n    }\\n    else {\\n      uVar3 = uVar5 % param_2;\\n      if (uVar2 == 0) {\\n        uVar5 = 0;\\n      }\\n      else {\\n        uVar5 = 0;\\n        do {\\n          if ((uVar4 & 1) != 0) {\\n            uVar5 = uVar5 + uVar3;\\n            if (param_2 <= uVar5) {\\n              uVar5 = uVar5 - param_2;\\n            }\\n          }\\n          uVar3 = uVar3 * 2;\\n          if (param_2 <= uVar3) {\\n            uVar3 = uVar3 - param_2;\\n          }\\n          uVar4 = uVar4 >> 1;\\n        } while (uVar4 != 0);\\nLAB_0010114b:\\n        uVar3 = uVar2 % param_2;\\n        uVar4 = 0;\\n        do {\\n          if ((uVar2 & 1) != 0) {\\n            uVar4 = uVar4 + uVar3;\\n            if (param_2 <= uVar4) {\\n              uVar4 = uVar4 - param_2;\\n            }\\n          }\\n          uVar3 = uVar3 * 2;\\n          if (param_2 <= uVar3) {\\n            uVar3 = uVar3 - param_2;\\n          }\\n          uVar2 = uVar2 >> 1;\\n        } while (uVar2 != 0);\\n      }\\n    }\\n    uVar2 = uVar4; //I4\\n    param_1 = param_1 >> 1;\\n    if (param_1 == 0) {\\n      return uVar5; //I4\\n    }\\n  } while( true ); //I3\\n}\",\n  \"output\": \"Output:\\n```c\\nunsigned long modular_exponentiation(unsigned long base, unsigned long exponent)\\n{\\n  unsigned long modulus = exponent; // Fixed I1, I4: Removed auVar1 and redundant assignments\\n  unsigned long result;\\n  unsigned long current_base;\\n  unsigned long temp_base;\\n  unsigned long temp_result;\\n  unsigned long multiplier;\\n\\n  // Note: The original logic suggests param_2 is used as the modulus\\n  // Based on the provided decompiled code:\\n  if ((long)base < 0 || (long)modulus < 2) {\\n    return 0;\\n  }\\n\\n  // Fixed I1, I4: Simplified the complex expression (ZEXT816... % auVar1)\\n  // The original code effectively calculates 2 % modulus\\n  current_base = 2 % modulus;\\n\\n  if (base == 0) {\\n    return 1;\\n  }\\n\\n  result = 1;\\n  while (base != 0) { // Fixed I3: Reconstructed do-while to while\\n    if ((base & 1) != 0) {\\n      // Modular multiplication: result = (result * current_base) % modulus\\n      temp_result = 0;\\n      temp_base = current_base;\\n      multiplier = result % modulus;\\n      \\n      while (temp_base != 0) {\\n        if ((temp_base & 1) != 0) {\\n          temp_result = temp_result + multiplier;\\n          if (modulus <= temp_result) {\\n            temp_result = temp_result - modulus;\\n          }\\n        }\\n        multiplier = multiplier * 2;\\n        if (modulus <= multiplier) {\\n          multiplier = multiplier - modulus;\\n        }\\n        temp_base = temp_base >> 1;\\n      }\\n      result = temp_result;\\n    }\\n\\n    // Modular multiplication: current_base = (current_base * current_base) % modulus\\n    unsigned long base_sq_res = 0;\\n    unsigned long base_sq_temp = current_base;\\n    unsigned long base_sq_mult = current_base % modulus;\\n    \\n    while (base_sq_temp != 0) {\\n      if ((base_sq_temp & 1) != 0) {\\n        base_sq_res = base_sq_res + base_sq_mult;\\n        if (modulus <= base_sq_res) {\\n          base_sq_res = base_sq_res - modulus;\\n        }\\n      }\\n      base_sq_mult = base_sq_mult * 2;\\n      if (modulus <= base_sq_mult) {\\n        base_sq_mult = base_sq_mult - modulus;\\n      }\\n      base_sq_temp = base_sq_temp >> 1;\\n    }\\n    current_base = base_sq_res;\\n    base = base >> 1;\\n  } // fixed\\n\\n  return result; // fixed\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 5450,\n    \"completion_tokens\": 1478,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nulong FUN_00101100(ulong param_1,ulong param_2)\n\n{\n  undefined1 auVar1 [16];\n  ulong uVar2;\n  ulong uVar3;\n  ulong uVar4;\n  ulong uVar5;\n  \n  if (((long)param_1 < 0) || ((long)param_2 < 2)) {\n    return 0;\n  }\n  auVar1._8_8_ = 0;\n  auVar1._0_8_ = param_2;\n  uVar2 = SUB168((ZEXT816(0) << 0x40 | ZEXT816(2)) % auVar1,0);\n  if (param_1 == 0) {\n    return 1;\n  }\n  uVar5 = 1;\n  do {\n    uVar4 = uVar2;\n    if ((param_1 & 1) == 0) {\n      if (uVar2 != 0) goto LAB_0010114b;\n    }\n    else {\n      uVar3 = uVar5 % param_2;\n      if (uVar2 == 0) {\n        uVar5 = 0;\n      }\n      else {\n        uVar5 = 0;\n        do {\n          if ((uVar4 & 1) != 0) {\n            uVar5 = uVar5 + uVar3;\n            if (param_2 <= uVar5) {\n              uVar5 = uVar5 - param_2;\n            }\n          }\n          uVar3 = uVar3 * 2;\n          if (param_2 <= uVar3) {\n            uVar3 = uVar3 - param_2;\n          }\n          uVar4 = uVar4 >> 1;\n        } while (uVar4 != 0);\nLAB_0010114b:\n        uVar3 = uVar2 % param_2;\n        uVar4 = 0;\n        do {\n          if ((uVar2 & 1) != 0) {\n            uVar4 = uVar4 + uVar3;\n            if (param_2 <= uVar4) {\n              uVar4 = uVar4 - param_2;\n            }\n          }\n          uVar3 = uVar3 * 2;\n          if (param_2 <= uVar3) {\n            uVar3 = uVar3 - param_2;\n          }\n          uVar2 = uVar2 >> 1;\n        } while (uVar2 != 0);\n      }\n    }\n    uVar2 = uVar4;\n    param_1 = param_1 >> 1;\n    if (param_1 == 0) {\n      return uVar5;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 5450,
+  "output_tokens": 1478,
+  "latency_s": 36.26,
+  "wall_seconds": 36.262574240972754,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 36.26,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_49_modp",
+  "job_id": "f2a71598eaf0e50865d1c0f26d93abddf4733c852495160fc2a8d42da8d452c8",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796091895,
+ "source_sha256": "2c5da7a752aa4d8082fa0c299f98b283c66e22538b29b7fdfd87f1c86cccb1bd",
+ "output_sha256": "d48f953e585915f7cc0f6b15b9a1e027a05af488814e5ea833457a25bb686226"
+}

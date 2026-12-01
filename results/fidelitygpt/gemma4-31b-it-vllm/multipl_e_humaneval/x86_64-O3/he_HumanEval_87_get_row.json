@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_87_get_row",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 60.97,
+ "input_tokens": 19220,
+ "output_tokens": 2435,
+ "worker_job_id": "138b7175adaf4dc7d44121d636296ae2f1fc5e3f291a5decb955e6d586e79df4",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_87_get_row",
+ "input_binary_sha256": "3111b115051b60ed83863f87a886ab4486efb177684f7278d1dc15aa9017827d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *data;\n    long count;\n} ElementList;\n\ntypedef struct {\n    void *ptr;\n    long size;\n} Result;\n\nResult FUN_00101120(ElementList *list, long list_size, long target_val)\n{\n    long total_matches;\n    long i;\n    long j;\n    long match_count;\n    int *current_data;\n    long current_count;\n    void *result_buffer;\n    Result res;\n\n    if (list_size == 0) {\n        res.ptr = NULL;\n        res.size = 0;\n        return res; //fixed I6\n    }\n\n    total_matches = 0;\n    for (i = 0; i < list_size; i++) {\n        current_count = list[i].count; //fixed I1\n        current_data = (int *)list[i].data; //fixed I1\n\n        if (current_count != 0) {\n            match_count = 0;\n            // SIMD-like loop reconstruction\n            for (j = 0; j < (current_count >> 1) * 2; j += 4) {\n                if (current_data[j] == (int)target_val) match_count++;\n                if (current_data[j + 1] == (int)((ulong)target_val >> 32)) match_count++;\n                if (current_data[j + 2] == (int)target_val) match_count++;\n                if (current_data[j + 3] == (int)((ulong)target_val >> 32)) match_count++;\n            } //fixed I1, I4\n\n            // Handle remaining elements\n            long offset = (current_count & ~1); \n            if (current_count & 1) {\n                if (((long *)current_data)[offset / 2] == target_val) {\n                    match_count++;\n                }\n            }\n            // Check for trailing element if count is even but logic requires it\n            if (offset + 1 < current_count) {\n                if (((long *)current_data)[(offset + 1) / 2] == target_val) {\n                    match_count++;\n                }\n            } //fixed I1, I4\n            total_matches += match_count;\n        }\n    }\n\n    result_buffer = NULL;\n    if (total_matches != 0) {\n        result_buffer = malloc(total_matches * 16);\n    }\n\n    long buffer_idx = 0;\n    for (i = 0; i < list_size; i++) {\n        long data_ptr = (long)list[i].data;\n        long count = list[i].count - 1; //fixed I1\n\n        while (count >= 0) { //fixed I3\n            if (*(long *)(data_ptr + count * 8) == target_val) { //fixed I1\n                long *entry = (long *)((long)result_buffer + (buffer_idx * 16)); //fixed I4\n                entry[0] = i;\n                entry[1] = count; //fixed I1\n                buffer_idx++;\n            }\n            count--;\n        } //fixed I3\n    }\n\n    res.ptr = result_buffer; //fixed I1\n    res.size = total_matches; //fixed I1\n    return res;\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101120(long *param_1,long param_2,long param_3)\\n\\n{\\n  ulong uVar1;\\n  int *piVar2;\\n  long lVar3;\\n  undefined1 auVar4 [16];\\n  int *piVar5; //I4\\n  int *piVar6; //I4\\n  int *piVar7; //I4\\n  int *piVar8;\\n  ulong uVar9; //I4\\n  void *pvVar10;\\n  long *plVar11; //I4\\n  long lVar12;\\n  long lVar13; //I4\\n  long lVar14;\\n  bool bVar15; //I4\\n  undefined1 auVar16 [16];\\n  long lVar17; //I4\\n  long lVar18;\\n  int iVar19;\\n  undefined1 auVar20 [16];\\n  \\n  if (param_2 == 0) {\\n    return ZEXT816(0); //I6\\n  }\\n  lVar14 = 0;\\n  plVar11 = param_1;\\n  do {\\n    uVar1 = plVar11[1]; //I1\\n    piVar2 = (int *)*plVar11; //I1\\n    if (uVar1 != 0) {\\n      if (uVar1 - 1 < 2) {\\n        uVar9 = 0;\\n      }\\n      else {\\n        lVar17 = 0;\\n        lVar18 = 0;\\n        piVar8 = piVar2;\\n        do {\\n          iVar19 = *piVar8;\\n          piVar5 = piVar8 + 1;\\n          piVar6 = piVar8 + 2;\\n          piVar7 = piVar8 + 3;\\n          piVar8 = piVar8 + 4;\\n          auVar16._0_4_ = -(uint)(iVar19 == (int)param_3); //I1\\n          iVar19 = (int)((ulong)param_3 >> 0x20);\\n          auVar16._4_4_ = -(uint)(*piVar5 == iVar19); //I1\\nauVar16._8_4_ = -(uint)(*piVar6 == (int)param_3); //I1\\nauVar16._12_4_ = -(uint)(*piVar7 == iVar19); //I1\\nauVar4._4_4_ = auVar16._0_4_;\\nauVar4._0_4_ = auVar16._4_4_;\\nauVar4._8_4_ = auVar16._12_4_;\\nauVar4._12_4_ = auVar16._8_4_;\\nlVar17 = lVar17 - SUB168(auVar16 & auVar4,0);\\nlVar18 = lVar18 - SUB168(auVar16 & auVar4,8);\\n} while (piVar2 + (uVar1 >> 1) * 4 != piVar8);\\nlVar14 = lVar14 + lVar17 + lVar18;\\nif ((uVar1 & 1) == 0) goto LAB_00101200;\\nuVar9 = uVar1 & 0xfffffffffffffffe; //I4\\n}\\nif (*(long *)(piVar2 + uVar9 * 2) == param_3) { //I1\\n  lVar14 = lVar14 + 1;\\n}\\nif ((uVar9 + 1 < uVar1) && (*(long *)(piVar2 + uVar9 * 2 + 2) == param_3)) { //I1\\n  lVar14 = lVar14 + 1;\\n}\\n}\\nLAB_00101200:\\nplVar11 = plVar11 + 2; //I4\\nif (plVar11 == param_1 + param_2 * 2) { //I1\\n  pvVar10 = (void *)0x0;\\n  if (lVar14 != 0) {\\n    pvVar10 = malloc(lVar14 << 4);\\n  }\\n  lVar18 = 0;\\n  lVar17 = 0;\\n  do {\\n    lVar3 = *param_1;\\n    lVar12 = param_1[1] + -1; //I1\\n    lVar13 = lVar17; //I4\\n    if (-1 < lVar12) {\\n      do {\\n        lVar17 = lVar13; //I4\\n        if (*(long *)(lVar3 + lVar12 * 8) == param_3) { //I1\\n          lVar17 = lVar13 + 1;\\n          plVar11 = (long *)(lVar13 * 0x10 + (long)pvVar10); //I4\\n          *plVar11 = lVar18;\\n          plVar11[1] = lVar12; //I1\\n        }\\n        bVar15 = lVar12 != 0; //I4\\n        lVar12 = lVar12 + -1;\\n        lVar13 = lVar17; //I4\\n          } while (bVar15); //I3\\n        }\\n        lVar18 = lVar18 + 1;\\n        param_1 = param_1 + 2; //I1\\n      } while (param_2 != lVar18);\\n      auVar20._8_8_ = lVar14; //I1\\n      auVar20._0_8_ = pvVar10; //I1\\n      return auVar20;\\n    }\\n  } while( true ); //I3\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *data;\\n    long count;\\n} ElementList;\\n\\ntypedef struct {\\n    void *ptr;\\n    long size;\\n} Result;\\n\\nResult FUN_00101120(ElementList *list, long list_size, long target_val)\\n{\\n    long total_matches;\\n    long i;\\n    long j;\\n    long match_count;\\n    int *current_data;\\n    long current_count;\\n    void *result_buffer;\\n    Result res;\\n\\n    if (list_size == 0) {\\n        res.ptr = NULL;\\n        res.size = 0;\\n        return res; //fixed I6\\n    }\\n\\n    total_matches = 0;\\n    for (i = 0; i < list_size; i++) {\\n        current_count = list[i].count; //fixed I1\\n        current_data = (int *)list[i].data; //fixed I1\\n\\n        if (current_count != 0) {\\n            match_count = 0;\\n            // SIMD-like loop reconstruction\\n            for (j = 0; j < (current_count >> 1) * 2; j += 4) {\\n                if (current_data[j] == (int)target_val) match_count++;\\n                if (current_data[j + 1] == (int)((ulong)target_val >> 32)) match_count++;\\n                if (current_data[j + 2] == (int)target_val) match_count++;\\n                if (current_data[j + 3] == (int)((ulong)target_val >> 32)) match_count++;\\n            } //fixed I1, I4\\n\\n            // Handle remaining elements\\n            long offset = (current_count & ~1); \\n            if (current_count & 1) {\\n                if (((long *)current_data)[offset / 2] == target_val) {\\n                    match_count++;\\n                }\\n            }\\n            // Check for trailing element if count is even but logic requires it\\n            if (offset + 1 < current_count) {\\n                if (((long *)current_data)[(offset + 1) / 2] == target_val) {\\n                    match_count++;\\n                }\\n            } //fixed I1, I4\\n            total_matches += match_count;\\n        }\\n    }\\n\\n    result_buffer = NULL;\\n    if (total_matches != 0) {\\n        result_buffer = malloc(total_matches * 16);\\n    }\\n\\n    long buffer_idx = 0;\\n    for (i = 0; i < list_size; i++) {\\n        long data_ptr = (long)list[i].data;\\n        long count = list[i].count - 1; //fixed I1\\n\\n        while (count >= 0) { //fixed I3\\n            if (*(long *)(data_ptr + count * 8) == target_val) { //fixed I1\\n                long *entry = (long *)((long)result_buffer + (buffer_idx * 16)); //fixed I4\\n                entry[0] = i;\\n                entry[1] = count; //fixed I1\\n                buffer_idx++;\\n            }\\n            count--;\\n        } //fixed I3\\n    }\\n\\n    res.ptr = result_buffer; //fixed I1\\n    res.size = total_matches; //fixed I1\\n    return res;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 19220,\n    \"completion_tokens\": 2435,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101120(long *param_1,long param_2,long param_3)\n\n{\n  ulong uVar1;\n  int *piVar2;\n  long lVar3;\n  undefined1 auVar4 [16];\n  int *piVar5;\n  int *piVar6;\n  int *piVar7;\n  int *piVar8;\n  ulong uVar9;\n  void *pvVar10;\n  long *plVar11;\n  long lVar12;\n  long lVar13;\n  long lVar14;\n  bool bVar15;\n  undefined1 auVar16 [16];\n  long lVar17;\n  long lVar18;\n  int iVar19;\n  undefined1 auVar20 [16];\n  \n  if (param_2 == 0) {\n    return ZEXT816(0);\n  }\n  lVar14 = 0;\n  plVar11 = param_1;\n  do {\n    uVar1 = plVar11[1];\n    piVar2 = (int *)*plVar11;\n    if (uVar1 != 0) {\n      if (uVar1 - 1 < 2) {\n        uVar9 = 0;\n      }\n      else {\n        lVar17 = 0;\n        lVar18 = 0;\n        piVar8 = piVar2;\n        do {\n          iVar19 = *piVar8;\n          piVar5 = piVar8 + 1;\n          piVar6 = piVar8 + 2;\n          piVar7 = piVar8 + 3;\n          piVar8 = piVar8 + 4;\n          auVar16._0_4_ = -(uint)(iVar19 == (int)param_3);\n          iVar19 = (int)((ulong)param_3 >> 0x20);\n          auVar16._4_4_ = -(uint)(*piVar5 == iVar19);\n          auVar16._8_4_ = -(uint)(*piVar6 == (int)param_3);\n          auVar16._12_4_ = -(uint)(*piVar7 == iVar19);\n          auVar4._4_4_ = auVar16._0_4_;\n          auVar4._0_4_ = auVar16._4_4_;\n          auVar4._8_4_ = auVar16._12_4_;\n          auVar4._12_4_ = auVar16._8_4_;\n          lVar17 = lVar17 - SUB168(auVar16 & auVar4,0);\n          lVar18 = lVar18 - SUB168(auVar16 & auVar4,8);\n        } while (piVar2 + (uVar1 >> 1) * 4 != piVar8);\n        lVar14 = lVar14 + lVar17 + lVar18;\n        if ((uVar1 & 1) == 0) goto LAB_00101200;\n        uVar9 = uVar1 & 0xfffffffffffffffe;\n      }\n      if (*(long *)(piVar2 + uVar9 * 2) == param_3) {\n        lVar14 = lVar14 + 1;\n      }\n      if ((uVar9 + 1 < uVar1) && (*(long *)(piVar2 + uVar9 * 2 + 2) == param_3)) {\n        lVar14 = lVar14 + 1;\n      }\n    }\nLAB_00101200:\n    plVar11 = plVar11 + 2;\n    if (plVar11 == param_1 + param_2 * 2) {\n      pvVar10 = (void *)0x0;\n      if (lVar14 != 0) {\n        pvVar10 = malloc(lVar14 << 4);\n      }\n      lVar18 = 0;\n      lVar17 = 0;\n      do {\n        lVar3 = *param_1;\n        lVar12 = param_1[1] + -1;\n        lVar13 = lVar17;\n        if (-1 < lVar12) {\n          do {\n            lVar17 = lVar13;\n            if (*(long *)(lVar3 + lVar12 * 8) == param_3) {\n              lVar17 = lVar13 + 1;\n              plVar11 = (long *)(lVar13 * 0x10 + (long)pvVar10);\n              *plVar11 = lVar18;\n              plVar11[1] = lVar12;\n            }\n            bVar15 = lVar12 != 0;\n            lVar12 = lVar12 + -1;\n            lVar13 = lVar17;\n          } while (bVar15);\n        }\n        lVar18 = lVar18 + 1;\n        param_1 = param_1 + 2;\n      } while (param_2 != lVar18);\n      auVar20._8_8_ = lVar14;\n      auVar20._0_8_ = pvVar10;\n      return auVar20;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 19220,
+  "output_tokens": 2435,
+  "latency_s": 60.97,
+  "wall_seconds": 60.97202109603677,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 60.97,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_87_get_row",
+  "job_id": "138b7175adaf4dc7d44121d636296ae2f1fc5e3f291a5decb955e6d586e79df4",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796096323,
+ "source_sha256": "c9c36cb08f3e58109974d38d1fd3f78ea1edd903c55220f7cdaad4ccf3b2c71b",
+ "output_sha256": "b6044ccac63c7fa72539b7ac4fa0bd44a98bc96811bf6dce942c90ca5b5c9c12"
+}

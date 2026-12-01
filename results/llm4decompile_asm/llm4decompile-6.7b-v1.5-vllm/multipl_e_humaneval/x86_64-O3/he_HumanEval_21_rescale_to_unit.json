@@ -1,0 +1,61 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_21_rescale_to_unit",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 1.9,
+ "input_tokens": 1028,
+ "output_tokens": 208,
+ "worker_job_id": "27e3c2a2decfc5f10da434538df7b208c9df7d4248f2706753e151a5ef519612",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_21_rescale_to_unit",
+ "input_binary_sha256": "7d56fe6782737a19d14d0679ee3a9187f9cf37e150afa4bbbd8199bf7b64a891",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "vector sub_1120(vector x) {\n    double min = x.d[0];\n    double max = x.d[0];\n    for (size_t i = 1; i < x.x; i++) {\n        if (x.d[i] < min) {\n            min = x.d[i];\n        }\n        if (x.d[i] > max) {\n            max = x.d[i];\n        }\n    }\n    double range = max - min;\n    vector y = new_vector(x.x, 1);\n    if (range == 0) {\n        return y;\n    }\n    for (size_t i = 0; i < x.x; i++) {\n        y.d[i] = (x.d[i] - min) / range;\n    }\n    return y;\n}\n",
+  "raw_text": "vector sub_1120(vector x) {\n    double min = x.d[0];\n    double max = x.d[0];\n    for (size_t i = 1; i < x.x; i++) {\n        if (x.d[i] < min) {\n            min = x.d[i];\n        }\n        if (x.d[i] > max) {\n            max = x.d[i];\n        }\n    }\n    double range = max - min;\n    vector y = new_vector(x.x, 1);\n    if (range == 0) {\n        return y;\n    }\n    for (size_t i = 0; i < x.x; i++) {\n        y.d[i] = (x.d[i] - min) / range;\n    }\n    return y;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1120>:\nendbr64\npush   %r12\npush   %rbp\npush   %rbx\nsub    $0x10,%rsp\ntest   %rsi,%rsi\nje     1248\nmovsd  (%rdi),%xmm2\nmov    %rdi,%rbp\nmov    %rsi,%rbx\nmov    %rsi,%r12\ncmp    $0x1,%rsi\nje     1258\nlea    0x8(%rdi),%rax\nlea    0x0(,%rsi,8),%rdi\nmovapd %xmm2,%xmm1\nlea    0x0(%rbp,%rdi,1),%rdx\nnopl   0x0(%rax)\nmovsd  (%rax),%xmm0\nadd    $0x8,%rax\nmovapd %xmm0,%xmm5\nmaxsd  %xmm1,%xmm0\nminsd  %xmm2,%xmm5\nmovapd %xmm0,%xmm1\nmovapd %xmm5,%xmm2\ncmp    %rdx,%rax\njne    1168\nsubsd  %xmm2,%xmm1\nmov    $0x1,%esi\nmovsd  %xmm2,0x8(%rsp)\nmovsd  %xmm1,(%rsp)\ncall   1050 <calloc@plt>\ntest   %rax,%rax\nje     1248\nmovsd  (%rsp),%xmm1\npxor   %xmm0,%xmm0\nmovsd  0x8(%rsp),%xmm2\nucomisd %xmm0,%xmm1\njp     11d0\njne    11d0\nadd    $0x10,%rsp\nmov    %r12,%rdx\npop    %rbx\npop    %rbp\npop    %r12\nret\nxchg   %ax,%ax\ncmp    $0x1,%rbx\nje     1266\nmov    %rbx,%rcx\nmovapd %xmm2,%xmm4\nmovapd %xmm1,%xmm3\nxor    %edx,%edx\nshr    $1,%rcx\nunpcklpd %xmm4,%xmm4\nunpcklpd %xmm3,%xmm3\nshl    $0x4,%rcx\ncs nopw 0x0(%rax,%rax,1)\nmovupd 0x0(%rbp,%rdx,1),%xmm0\nsubpd  %xmm4,%xmm0\ndivpd  %xmm3,%xmm0\nmovups %xmm0,(%rax,%rdx,1)\nadd    $0x10,%rdx\ncmp    %rdx,%rcx\njne    1200\ntest   $0x1,%bl\nje     11c2\nand    $0xfffffffffffffffe,%rbx\nmovsd  0x0(%rbp,%rbx,8),%xmm0\nmov    %r12,%rdx\nsubsd  %xmm2,%xmm0\ndivsd  %xmm1,%xmm0\nmovsd  %xmm0,(%rax,%rbx,8)\nadd    $0x10,%rsp\npop    %rbx\npop    %rbp\npop    %r12\nret\nnopl   0x0(%rax,%rax,1)\nxor    %eax,%eax\nxor    %r12d,%r12d\njmp    11c2\nnopw   0x0(%rax,%rax,1)\nmovapd %xmm2,%xmm1\nmov    $0x8,%edi\njmp    1189\nxor    %ebx,%ebx\njmp    1224\n# What is the source code?\n",
+  "input_tokens": 1028,
+  "output_tokens": 208,
+  "latency_s": 1.9,
+  "wall_seconds": 1.9050461529986933,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "humaneval:HumanEval_21_rescale_to_unit",
+  "job_id": "27e3c2a2decfc5f10da434538df7b208c9df7d4248f2706753e151a5ef519612",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796101344,
+ "source_sha256": "666d252287715cb374ab09c729680193bc965bcb24e36b2bc4ac40269b2e30bd",
+ "output_sha256": "07d4a73bb537cd25b192cca37884d14d490fd5871aad7b9b3163cfaf3c22a80b"
+}

@@ -1,0 +1,69 @@
+long long int FUN_001010f9(long long int n)
+{
+ long long int a,b,c,d,e,f,g,h,i,j,k,l,m,o,p,q,r,s,t,u,v,w,x,y,z;
+ a=1;
+ b=0;
+ c=0;
+ d=0;
+ e=0;
+ f=0;
+ g=0;
+ h=0;
+ i=0;
+ j=0;
+ k=0;
+ l=0;
+ m=0;
+ o=0;
+ p=0;
+ q=0;
+ r=0;
+ s=0;
+ t=0;
+ u=0;
+ v=0;
+ w=0;
+ x=0;
+ y=0;
+ z=0;
+ while(c<n){
+  a=b+a;
+  b=a-b;
+  if(a>1){
+   if(a==2){
+    c=c+1;
+   }
+   else if(a==3){
+    c=c+1;
+   }
+   else if(a%2!=0){
+    d=a%3;
+    e=a%5;
+    f=a%7;
+    g=a%11;
+    h=a%13;
+    i=a%17;
+    j=a%19;
+    k=a%23;
+    l=a%29;
+    m=a%31;
+    o=a%37;
+    p=a%41;
+    q=a%43;
+    r=a%47;
+    s=a%53;
+    t=a%59;
+    u=a%61;
+    v=a%67;
+    w=a%71;
+    x=a%73;
+    y=a%79;
+    z=a%83;
+    if(d!=0 && e!=0 && f!=0 && g!=0 && h!=0 && i!=0 && j!=0 && k!=0 && l!=0 && m!=0 && o!=0 && p!=0 && q!=0 && r!=0 && s!=0 && t!=0 && u!=0 && v!=0 && w!=0 && x!=0 && y!=0 && z!=0){
+     c=c+1;
+    }
+   }
+  }
+ }
+ return a;
+}

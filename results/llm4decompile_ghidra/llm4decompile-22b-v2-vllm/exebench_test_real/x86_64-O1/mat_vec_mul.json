@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mat_vec_mul",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.26,
+ "input_tokens": 736,
+ "output_tokens": 302,
+ "worker_job_id": "461dc6da1083b67c32dfc15440a5b2374f97cda046d63de91510bb0f792ec471",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001432",
+ "input_binary_sha256": "ec8d2c0df9dc954c3a350839e98b36dccc12275b51a099695b39aa9b95837459",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nFUN_0010112e(char transA, int m, int n, float *A, int lda, float *B, int ldb, float *C, int ldc)\n{\n    int i, j;\n    float dot;\n\n    if (transA == 'n' || transA == 't') {\n        if (m == lda) {\n            int tmp = m;\n            m = n;\n            n = tmp;\n        }\n\n        if (transA == 'n') {\n            for (i = 0; i < n; i++) {\n                for (j = 0, dot = 0.0; j < m; j++) {\n                    dot += A[i*lda+j] * B[j+ldb];\n                }\n                C[i+ldc] = dot;\n            }\n        } else {\n            for (i = 0; i < n; i++) {\n                for (j = 0, dot = 0.0; j < m; j++) {\n                    dot += A[j*lda+i] * B[j+ldb];\n                }\n                C[i+ldc] = dot;\n            }\n        }\n    }\n}\n",
+  "raw_text": " void\nFUN_0010112e(char transA, int m, int n, float *A, int lda, float *B, int ldb, float *C, int ldc)\n{\n    int i, j;\n    float dot;\n\n    if (transA == 'n' || transA == 't') {\n        if (m == lda) {\n            int tmp = m;\n            m = n;\n            n = tmp;\n        }\n\n        if (transA == 'n') {\n            for (i = 0; i < n; i++) {\n                for (j = 0, dot = 0.0; j < m; j++) {\n                    dot += A[i*lda+j] * B[j+ldb];\n                }\n                C[i+ldc] = dot;\n            }\n        } else {\n            for (i = 0; i < n; i++) {\n                for (j = 0, dot = 0.0; j < m; j++) {\n                    dot += A[j*lda+i] * B[j+ldb];\n                }\n                C[i+ldc] = dot;\n            }\n        }\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_0010112e(char param_1,int param_2,int param_3,float *param_4,int param_5,long param_6,\n                 int param_7,long param_8,int param_9)\n\n{\n  float *pfVar1;\n  float *pfVar2;\n  long lVar3;\n  int iVar4;\n  int iVar5;\n  float fVar6;\n  \n  if ((param_1 == 'n') || (param_1 == 't')) {\n    iVar5 = param_2;\n    if (param_5 == param_2) {\n      iVar5 = param_3;\n      param_3 = param_2;\n    }\n    if (param_1 == 'n') {\n      if (0 < param_3) {\n        pfVar1 = (float *)(param_8 + (long)param_9 * 4);\n        iVar4 = 0;\n        do {\n          fVar6 = 0.0;\n          if (0 < iVar5) {\n            lVar3 = 0;\n            fVar6 = 0.0;\n            do {\n              fVar6 = fVar6 + *(float *)((long)param_4 + lVar3 + (long)iVar4 * 4) *\n                              *(float *)(param_6 + (long)param_7 * 4 + lVar3);\n              lVar3 = lVar3 + 4;\n            } while (lVar3 != (long)iVar5 * 4);\n          }\n          *pfVar1 = fVar6;\n          pfVar1 = pfVar1 + 1;\n          iVar4 = iVar4 + iVar5;\n        } while (pfVar1 != (float *)(param_8 + ((long)param_9 + (long)param_3) * 4));\n      }\n    }\n    else if (0 < param_3) {\n      lVar3 = 0;\n      do {\n        fVar6 = 0.0;\n        pfVar1 = (float *)(param_6 + (long)param_7 * 4);\n        pfVar2 = param_4;\n        if (0 < iVar5) {\n          do {\n            fVar6 = fVar6 + *pfVar2 * *pfVar1;\n            pfVar2 = pfVar2 + iVar5;\n            pfVar1 = pfVar1 + 1;\n          } while (pfVar1 != (float *)(param_6 + ((long)iVar5 + (long)param_7) * 4));\n        }\n        *(float *)(param_8 + (long)param_9 * 4 + lVar3 * 4) = fVar6;\n        lVar3 = lVar3 + 1;\n        param_4 = param_4 + 1;\n      } while (lVar3 != param_3);\n    }\n  }\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 736,
+  "output_tokens": 302,
+  "latency_s": 6.26,
+  "wall_seconds": 6.264525844249874,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001432",
+  "job_id": "461dc6da1083b67c32dfc15440a5b2374f97cda046d63de91510bb0f792ec471",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556202,
+ "source_sha256": "8c2ef95ff1b6d0ebc37a6cca4ee1536384b56a6fa86d5cbe5a495a7399196c78",
+ "output_sha256": "d82b1b6b2737a50cf682b88c566d608ec2728d18d0672f0224240ab141d93fb3"
+}

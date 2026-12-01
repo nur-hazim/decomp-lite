@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utoa",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 50.01,
+ "input_tokens": 7631,
+ "output_tokens": 2055,
+ "worker_job_id": "453e9b7cf7d128ca283825488d4dfce0289be9b21f4e68e568ccadabbfc29ec0",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000562",
+ "input_binary_sha256": "5df93ddf4447df93e4dd9d758295ad72c129be4b13dcf9253e2a56e08139f1f7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "ulong convert_number_to_string(char *dest, uint value, int base)\n{\n  ulong length;\n  char *ptr;\n  char *end_ptr;\n  int size;\n  uint64_t *lookup_table;\n  long stack_canary;\n  char buffer[16];\n  \n  stack_canary = *(long *)(in_FS_OFFSET + 0x28); //fixed\n  \n  // Initialize lookup tables for different bases\n  // _DAT_00102090 and others are likely hex/base-N digit strings\n  uint64_t hex_digits_low = _DAT_00102090; //fixed\n  uint64_t hex_digits_high = _UNK_00102098; //fixed\n  uint64_t base64_low = _DAT_001020a0; //fixed\n  uint64_t base64_high = _UNK_001020a8; //fixed\n\n  switch(base) {\n  case 0x58: // Base 88 or similar\n    size = 16;\n    lookup_table = &base64_low;\n    length = 16;\n    break;\n  case 100: // Base 10\n  case 0x69:\n  case 0x75:\n    ptr = buffer + 15;\n    do {\n      *ptr-- = (char)(value % 10) + '0'; //fixed\n    } while (value >= 10); //fixed\n    value /= 10;\n    goto COPY_TO_DEST;\n  case 0x6f: // Base 15\n    size = 8;\n    length = 8;\n    break;\n  case 0x78: // Base 120 or Hex\n    size = 16;\n    length = 16;\n    lookup_table = &hex_digits_low; //fixed\n    break;\n  default:\n    return 0xffffffff; //fixed\n  }\n\n  ptr = buffer + 15;\n  end_ptr = &buffer[15];\n  \n  if (size == 16) {\n    do {\n      *ptr-- = (char)lookup_table[value & 0xf]; //fixed\n      value >>= 4;\n    } while (value != 0); //fixed\n  } else {\n    do {\n      *ptr-- = (char)(value % length) + '0'; //fixed\n      value /= length;\n    } while (value != 0); //fixed\n  }\n\nCOPY_TO_DEST:\n  if (end_ptr + 1 < buffer + 16) {\n    length = (ulong)(buffer + 16 - (end_ptr + 1)); //fixed\n    memcpy(dest, end_ptr + 1, length); //fixed\n    dest += length; //fixed\n  } else {\n    length = 0; //fixed\n  }\n  *dest = '\\0';\n\n  if (stack_canary == *(long *)(in_FS_OFFSET + 0x28)) { //fixed\n    return length; //fixed\n  }\n  __stack_chk_fail(); //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nulong FUN_001011a0(char *param_1,uint param_2,undefined4 param_3)\\n\\n{\\n  ulong uVar1; //I4\\n  void *pvVar2; //I4\\n  char *pcVar3; //I4\\n  char *pcVar4; //I4\\n  int iVar5; //I4\\n  undefined8 *in_R11; //I4\\n  long in_FS_OFFSET;\\n  bool bVar6; //I4\\n  undefined8 local_d8;\\n  undefined8 uStack_d0;\\n  undefined1 local_c8;\\n  undefined8 local_b8;\\n  undefined8 uStack_b0;\\n  undefined1 local_a8;\\n  char local_1a;\\n  char local_19 [9];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  local_c8 = 0;\\n  local_d8 = _DAT_00102090; //I6\\n  uStack_d0 = _UNK_00102098; //I6\\n  local_a8 = 0;\\n  local_b8 = _DAT_001020a0; //I6\\n  uStack_b0 = _UNK_001020a8; //I6\\n  switch(param_3) {\\n  case 0x58:\\n    uVar1 = 0x10;\\n    in_R11 = &local_b8;\\n    iVar5 = 0x10;\\n    break;\\n  default:\\n    uVar1 = 0xffffffff;\\n    goto LAB_00101205;\\n  case 100:\\n  case 0x69:\\n  case 0x75:\\n    pcVar3 = local_19;\\n    do {\\n      pcVar4 = pcVar3 + -1;\\n      *pcVar3 = (char)param_2 + (char)(param_2 / 10) * -10 + '0'; //I2\\n      bVar6 = 9 < param_2;\\n      pcVar3 = pcVar4;\\n      param_2 = param_2 / 10;\\n} while (bVar6); //I3\\ngoto LAB_00101289;\\ncase 0x6f:\\nuVar1 = 8; //I4\\niVar5 = 8; //I4\\nbreak;\\ncase 0x78:\\nuVar1 = 0x10; //I4\\niVar5 = 0x10; //I4\\nin_R11 = &local_d8; //I4\\n}\\npcVar3 = local_19;\\npcVar4 = &local_1a;\\nif (iVar5 == 0x10) goto LAB_00101273;\\nwhile (*pcVar3 = ((byte)param_2 & 7) + 0x30, pcVar3 = pcVar4, (uint)uVar1 <= param_2) { //I3\\nwhile( true ) {\\nparam_2 = (uint)(param_2 / uVar1);\\npcVar4 = pcVar3 + -1; //I1\\nif (iVar5 != 0x10) break;\\nLAB_00101273:\\n*pcVar3 = *(char *)((long)in_R11 + (ulong)(param_2 & 0xf)); //I1\\npcVar3 = pcVar4;\\nif (param_2 < (uint)uVar1) goto LAB_00101289;\\n}\\n}\\nLAB_00101289:\\nif (pcVar4 + 1 < local_19 + 1) {\\npcVar3 = local_19 + -(long)pcVar4; //I1\\npvVar2 = memcpy(param_1,pcVar4 + 1,(size_t)pcVar3); //I4\\nuVar1 = (ulong)pcVar3 & 0xffffffff; //I4\\nparam_1 = (char *)((long)pvVar2 + (long)pcVar3); //I1\\n}\\nelse {\\nuVar1 = 0; //I4\\n}\\n*param_1 = '\\\\0';\\nLAB_00101205:\\nif (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //I6\\nreturn uVar1; //I5\\n}\\n/* WARNING: Subroutine does not return */\\n__stack_chk_fail(); //I6\",\n  \"output\": \"Output:\\n\\nulong convert_number_to_string(char *dest, uint value, int base)\\n{\\n  ulong length;\\n  char *ptr;\\n  char *end_ptr;\\n  int size;\\n  uint64_t *lookup_table;\\n  long stack_canary;\\n  char buffer[16];\\n  \\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28); //fixed\\n  \\n  // Initialize lookup tables for different bases\\n  // _DAT_00102090 and others are likely hex/base-N digit strings\\n  uint64_t hex_digits_low = _DAT_00102090; //fixed\\n  uint64_t hex_digits_high = _UNK_00102098; //fixed\\n  uint64_t base64_low = _DAT_001020a0; //fixed\\n  uint64_t base64_high = _UNK_001020a8; //fixed\\n\\n  switch(base) {\\n  case 0x58: // Base 88 or similar\\n    size = 16;\\n    lookup_table = &base64_low;\\n    length = 16;\\n    break;\\n  case 100: // Base 10\\n  case 0x69:\\n  case 0x75:\\n    ptr = buffer + 15;\\n    do {\\n      *ptr-- = (char)(value % 10) + '0'; //fixed\\n    } while (value >= 10); //fixed\\n    value /= 10;\\n    goto COPY_TO_DEST;\\n  case 0x6f: // Base 15\\n    size = 8;\\n    length = 8;\\n    break;\\n  case 0x78: // Base 120 or Hex\\n    size = 16;\\n    length = 16;\\n    lookup_table = &hex_digits_low; //fixed\\n    break;\\n  default:\\n    return 0xffffffff; //fixed\\n  }\\n\\n  ptr = buffer + 15;\\n  end_ptr = &buffer[15];\\n  \\n  if (size == 16) {\\n    do {\\n      *ptr-- = (char)lookup_table[value & 0xf]; //fixed\\n      value >>= 4;\\n    } while (value != 0); //fixed\\n  } else {\\n    do {\\n      *ptr-- = (char)(value % length) + '0'; //fixed\\n      value /= length;\\n    } while (value != 0); //fixed\\n  }\\n\\nCOPY_TO_DEST:\\n  if (end_ptr + 1 < buffer + 16) {\\n    length = (ulong)(buffer + 16 - (end_ptr + 1)); //fixed\\n    memcpy(dest, end_ptr + 1, length); //fixed\\n    dest += length; //fixed\\n  } else {\\n    length = 0; //fixed\\n  }\\n  *dest = '\\\\0';\\n\\n  if (stack_canary == *(long *)(in_FS_OFFSET + 0x28)) { //fixed\\n    return length; //fixed\\n  }\\n  __stack_chk_fail(); //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 7631,\n    \"completion_tokens\": 2055,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nulong FUN_001011a0(char *param_1,uint param_2,undefined4 param_3)\n\n{\n  ulong uVar1;\n  void *pvVar2;\n  char *pcVar3;\n  char *pcVar4;\n  int iVar5;\n  undefined8 *in_R11;\n  long in_FS_OFFSET;\n  bool bVar6;\n  undefined8 local_d8;\n  undefined8 uStack_d0;\n  undefined1 local_c8;\n  undefined8 local_b8;\n  undefined8 uStack_b0;\n  undefined1 local_a8;\n  char local_1a;\n  char local_19 [9];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  local_c8 = 0;\n  local_d8 = _DAT_00102090;\n  uStack_d0 = _UNK_00102098;\n  local_a8 = 0;\n  local_b8 = _DAT_001020a0;\n  uStack_b0 = _UNK_001020a8;\n  switch(param_3) {\n  case 0x58:\n    uVar1 = 0x10;\n    in_R11 = &local_b8;\n    iVar5 = 0x10;\n    break;\n  default:\n    uVar1 = 0xffffffff;\n    goto LAB_00101205;\n  case 100:\n  case 0x69:\n  case 0x75:\n    pcVar3 = local_19;\n    do {\n      pcVar4 = pcVar3 + -1;\n      *pcVar3 = (char)param_2 + (char)(param_2 / 10) * -10 + '0';\n      bVar6 = 9 < param_2;\n      pcVar3 = pcVar4;\n      param_2 = param_2 / 10;\n    } while (bVar6);\n    goto LAB_00101289;\n  case 0x6f:\n    uVar1 = 8;\n    iVar5 = 8;\n    break;\n  case 0x78:\n    uVar1 = 0x10;\n    iVar5 = 0x10;\n    in_R11 = &local_d8;\n  }\n  pcVar3 = local_19;\n  pcVar4 = &local_1a;\n  if (iVar5 == 0x10) goto LAB_00101273;\n  while (*pcVar3 = ((byte)param_2 & 7) + 0x30, pcVar3 = pcVar4, (uint)uVar1 <= param_2) {\n    while( true ) {\n      param_2 = (uint)(param_2 / uVar1);\n      pcVar4 = pcVar3 + -1;\n      if (iVar5 != 0x10) break;\nLAB_00101273:\n      *pcVar3 = *(char *)((long)in_R11 + (ulong)(param_2 & 0xf));\n      pcVar3 = pcVar4;\n      if (param_2 < (uint)uVar1) goto LAB_00101289;\n    }\n  }\nLAB_00101289:\n  if (pcVar4 + 1 < local_19 + 1) {\n    pcVar3 = local_19 + -(long)pcVar4;\n    pvVar2 = memcpy(param_1,pcVar4 + 1,(size_t)pcVar3);\n    uVar1 = (ulong)pcVar3 & 0xffffffff;\n    param_1 = (char *)((long)pvVar2 + (long)pcVar3);\n  }\n  else {\n    uVar1 = 0;\n  }\n  *param_1 = '\\0';\nLAB_00101205:\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return uVar1;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 7631,
+  "output_tokens": 2055,
+  "latency_s": 50.01,
+  "wall_seconds": 50.00696721699933,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 50.01,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "valid_real:ex000562",
+  "job_id": "453e9b7cf7d128ca283825488d4dfce0289be9b21f4e68e568ccadabbfc29ec0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795631680,
+ "source_sha256": "f496d586a64ddc563c469330ff95cab5ea7ff7775912df0abba4fb663387e6cd",
+ "output_sha256": "c0f0ad3ae72dc1f35d31ac0c3e7084b4d51be416f580e558986a77a356f00d61"
+}

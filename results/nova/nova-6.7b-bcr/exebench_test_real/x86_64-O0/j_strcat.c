@@ -1,0 +1,10 @@
+char *func0(char *dest, const char *src) {
+    if (src == NULL) {
+        return dest;
+    }
+    while (*src!= '\0') {
+        *dest++ = *src++;
+    }
+    *dest = '\0';
+    return dest;
+}

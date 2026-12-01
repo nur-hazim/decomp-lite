@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "strBracketMatch",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.33,
+ "input_tokens": 929,
+ "output_tokens": 448,
+ "worker_job_id": "2f70cc6a9e3770cfb8a7cc8ea6a633bd18e88e95509f0e1947d08089855d95b1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001397",
+ "input_binary_sha256": "128312b30c2233650dc21fe65adfd3b8b8ed0c29eca3342cb368c25f70b66cbe",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void FUN_00101160(\n  char *lpsz,\n  int *aStart,\n  int *pnStart,\n  int *pnEnd,\n  int nMax\n){\n  int nParen=0;\n  int nStartChar=-1;\n  int nEndChar=-1;\n  int nChar=0;\n  int nFound=0;\n  char cQuote='\\0';\n  while( *lpsz ){\n    if( cQuote ){\n      if( *lpsz==cQuote ){\n        if( *(lpsz-1)!='\\\\' ) cQuote='\\0';\n      }\n    }\n    else switch( *lpsz ){\n      case '(':\n        nParen++;\n        if( nParen==1 ) goto store_start;\n        break;\n      case ')':\n        nParen--;\n        if( nParen==0 ) goto store_end;\n        break;\n      case '\\'':\n      case '\"':\n        cQuote = *lpsz;\n        break;\n      case ',':\n        if( nParen==1 ) goto store_start;\n        break;\n      store_start:\n        if( aStart && (nMax<0 || nFound>=nMax) ) break;\n        aStart[nFound++] = nChar;\n        break;\n      store_end:\n        if( aStart && (nMax<0 || nFound<nMax) ) aStart[nFound++] = nChar;\n        if( pnStart ) *pnStart = nFound-1;\n        if( pnEnd ) *pnEnd = nChar;\n        goto done;\n    }\n    lpsz++;\n    nChar++;\n  }\n  if( pnStart ) *pnStart = -1;\n  if( pnEnd ) *pnEnd = -1;\n  done:\n  ;\n}\n",
+  "raw_text": " void FUN_00101160(\n  char *lpsz,\n  int *aStart,\n  int *pnStart,\n  int *pnEnd,\n  int nMax\n){\n  int nParen=0;\n  int nStartChar=-1;\n  int nEndChar=-1;\n  int nChar=0;\n  int nFound=0;\n  char cQuote='\\0';\n  while( *lpsz ){\n    if( cQuote ){\n      if( *lpsz==cQuote ){\n        if( *(lpsz-1)!='\\\\' ) cQuote='\\0';\n      }\n    }\n    else switch( *lpsz ){\n      case '(':\n        nParen++;\n        if( nParen==1 ) goto store_start;\n        break;\n      case ')':\n        nParen--;\n        if( nParen==0 ) goto store_end;\n        break;\n      case '\\'':\n      case '\"':\n        cQuote = *lpsz;\n        break;\n      case ',':\n        if( nParen==1 ) goto store_start;\n        break;\n      store_start:\n        if( aStart && (nMax<0 || nFound>=nMax) ) break;\n        aStart[nFound++] = nChar;\n        break;\n      store_end:\n        if( aStart && (nMax<0 || nFound<nMax) ) aStart[nFound++] = nChar;\n        if( pnStart ) *pnStart = nFound-1;\n        if( pnEnd ) *pnEnd = nChar;\n        goto done;\n    }\n    lpsz++;\n    nChar++;\n  }\n  if( pnStart ) *pnStart = -1;\n  if( pnEnd ) *pnEnd = -1;\n  done:\n  ;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_00101160(char *param_1,long param_2,int *param_3,int *param_4,int param_5)\n\n{\n  char cVar1;\n  long lVar2;\n  int iVar3;\n  int iVar4;\n  char cVar5;\n  int iVar6;\n  \n  cVar1 = *param_1;\n  if (cVar1 != '\\0') {\n    param_1 = param_1 + -1;\n    iVar3 = 0;\n    cVar5 = '\\0';\n    iVar4 = 0;\n    iVar6 = 0;\n    do {\n      while (cVar5 != '\\0') {\n        if (cVar1 != cVar5) goto switchD_001011af_caseD_23;\n        if (*param_1 != '\\\\') {\n          cVar5 = '\\0';\n        }\n        cVar1 = param_1[2];\n        param_1 = param_1 + 1;\n        iVar4 = iVar4 + 1;\n        if (cVar1 == '\\0') goto LAB_001011d0;\n      }\n      switch(cVar1) {\n      case '\\\"':\n      case '\\'':\n        cVar5 = cVar1;\n        cVar1 = param_1[2];\n        goto joined_r0x0010128f;\n      case '(':\n        iVar6 = iVar6 + 1;\n        if (iVar6 == 1) {\nLAB_0010120e:\n          if ((param_2 == 0) || ((-1 < param_5 && (param_5 <= iVar3)))) break;\n          lVar2 = (long)iVar3;\n          iVar3 = iVar3 + 1;\n          *(int *)(param_2 + lVar2 * 4) = iVar4;\n          cVar1 = param_1[2];\n        }\n        else {\n          cVar1 = param_1[2];\n        }\n        goto joined_r0x0010128f;\n      case ')':\n        iVar6 = iVar6 + -1;\n        if (iVar6 == 0) {\n          if ((param_2 != 0) && ((param_5 < 0 || (iVar3 < param_5)))) {\n            lVar2 = (long)iVar3;\n            iVar3 = iVar3 + 1;\n            *(int *)(param_2 + lVar2 * 4) = iVar4;\n          }\n          if (param_3 != (int *)0x0) {\n            *param_3 = iVar3 + -1;\n          }\n          if (param_4 == (int *)0x0) {\n            return;\n          }\n          *param_4 = iVar4;\n          return;\n        }\n        break;\n      case ',':\n        if (iVar6 == 1) goto LAB_0010120e;\n      }\nswitchD_001011af_caseD_23:\n      cVar1 = param_1[2];\njoined_r0x0010128f:\n      iVar4 = iVar4 + 1;\n      param_1 = param_1 + 1;\n    } while (cVar1 != '\\0');\n  }\nLAB_001011d0:\n  if (param_3 != (int *)0x0) {\n    *param_3 = -1;\n  }\n  if (param_4 != (int *)0x0) {\n    *param_4 = -1;\n  }\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 929,
+  "output_tokens": 448,
+  "latency_s": 8.33,
+  "wall_seconds": 8.333347263280302,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001397",
+  "job_id": "2f70cc6a9e3770cfb8a7cc8ea6a633bd18e88e95509f0e1947d08089855d95b1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556590,
+ "source_sha256": "6c9d315796eee22e41019ec270c875ce73ddf89f536f1bc55fa497742560691c",
+ "output_sha256": "f526630771b5edadaeca5db7c2c886e82990eb79e6d709acdcca85917d932ede"
+}

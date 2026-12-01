@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_88_sort_array",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.06,
+ "input_tokens": 680,
+ "output_tokens": 331,
+ "worker_job_id": "34809a9a95dc4b76b8e6647aee4db9bd29e6431e4632d5ce82a2f896b8e05441",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_88_sort_array",
+ "input_binary_sha256": "abf9e0d8ea44871beb470c65db4066b03208415d7eae02699e1275ff2e3bc5ac",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Array insertion_sort(struct Array arr) {\n    struct Array ret = { .data = NULL, .size = 0 };\n\n    if (arr.size == 0) {\n        return ret;\n    }\n\n    ret.data = malloc(arr.size * sizeof(long));\n    if (ret.data == NULL) {\n        return ret;\n    }\n\n    ret.data = __memcpy_chk(ret.data, arr.data, arr.size * sizeof(long), arr.size * sizeof(long));\n    ret.size = arr.size;\n\n    long key, idx;\n    bool left_even = ((arr.data[0] + arr.data[arr.size - 1]) & 1) == 0;\n    for (size_t i = 1; i < arr.size; i++) {\n        key = ret.data[i];\n\n        idx = i - 1;\n        while (idx >= 0) {\n            if (left_even && ret.data[idx] >= key) {\n                break;\n            } else if (!left_even && ret.data[idx] <= key) {\n                break;\n            }\n\n            ret.data[idx + 1] = ret.data[idx];\n            idx--;\n        }\n\n        ret.data[idx + 1] = key;\n    }\n\n    return ret;\n}\n",
+  "raw_text": " struct Array insertion_sort(struct Array arr) {\n    struct Array ret = { .data = NULL, .size = 0 };\n\n    if (arr.size == 0) {\n        return ret;\n    }\n\n    ret.data = malloc(arr.size * sizeof(long));\n    if (ret.data == NULL) {\n        return ret;\n    }\n\n    ret.data = __memcpy_chk(ret.data, arr.data, arr.size * sizeof(long), arr.size * sizeof(long));\n    ret.size = arr.size;\n\n    long key, idx;\n    bool left_even = ((arr.data[0] + arr.data[arr.size - 1]) & 1) == 0;\n    for (size_t i = 1; i < arr.size; i++) {\n        key = ret.data[i];\n\n        idx = i - 1;\n        while (idx >= 0) {\n            if (left_even && ret.data[idx] >= key) {\n                break;\n            } else if (!left_even && ret.data[idx] <= key) {\n                break;\n            }\n\n            ret.data[idx + 1] = ret.data[idx];\n            idx--;\n        }\n\n        ret.data[idx + 1] = key;\n    }\n\n    return ret;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101139(undefined8 *param_1,long param_2)\n\n{\n  size_t __size;\n  undefined8 uVar1;\n  undefined8 uVar2;\n  long lVar3;\n  long lVar4;\n  void *pvVar5;\n  long lVar6;\n  long lVar7;\n  long lVar8;\n  bool bVar9;\n  undefined1 auVar10 [16];\n  \n  lVar6 = 0;\n  if (param_2 != 0) {\n    __size = param_2 * 8;\n    pvVar5 = malloc(__size);\n    lVar6 = 0;\n    if (pvVar5 != (void *)0x0) {\n      lVar6 = __memcpy_chk(pvVar5,param_1,__size,__size);\n      uVar1 = *param_1;\n      uVar2 = param_1[param_2 + -1];\n      for (lVar8 = 1; lVar8 != param_2; lVar8 = lVar8 + 1) {\n        lVar3 = *(long *)(lVar6 + lVar8 * 8);\n        lVar7 = lVar8 + -1;\n        if (((int)uVar1 + (int)uVar2 & 1U) == 0) {\n          do {\n            lVar4 = *(long *)(lVar6 + lVar7 * 8);\n            if (lVar3 <= lVar4) goto LAB_001011d0;\n            *(long *)(lVar6 + 8 + lVar7 * 8) = lVar4;\n            bVar9 = lVar7 != 0;\n            lVar7 = lVar7 + -1;\n          } while (bVar9);\n        }\n        else {\n          do {\n            lVar4 = *(long *)(lVar6 + lVar7 * 8);\n            if (lVar4 <= lVar3) goto LAB_001011d0;\n            *(long *)(lVar6 + 8 + lVar7 * 8) = lVar4;\n            bVar9 = lVar7 != 0;\n            lVar7 = lVar7 + -1;\n          } while (bVar9);\n        }\n        lVar7 = -1;\nLAB_001011d0:\n        *(long *)(lVar6 + 8 + lVar7 * 8) = lVar3;\n      }\n    }\n  }\n  auVar10._8_8_ = param_2;\n  auVar10._0_8_ = lVar6;\n  return auVar10;\n}\n# What is the source code?\n",
+  "input_tokens": 680,
+  "output_tokens": 331,
+  "latency_s": 6.06,
+  "wall_seconds": 6.063960046041757,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_88_sort_array",
+  "job_id": "34809a9a95dc4b76b8e6647aee4db9bd29e6431e4632d5ce82a2f896b8e05441",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075307,
+ "source_sha256": "bfb87fcc7266ba229e7200d04ce937b5e0f2a9b5cc35787249806ef4e2fa371d",
+ "output_sha256": "c0cf02d687776a56e379926eac18ab9a527c18325a266c10f5f3abfc994f9e6c"
+}

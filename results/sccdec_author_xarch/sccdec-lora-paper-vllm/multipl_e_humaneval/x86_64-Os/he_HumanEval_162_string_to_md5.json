@@ -1,0 +1,110 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_162_string_to_md5",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 36.33,
+ "input_tokens": 2467,
+ "output_tokens": 1362,
+ "worker_job_id": "cc944cb955702c77fd595a140cb5eba6eaa8af977844aa8b18f8f605f9e656f4",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_162_string_to_md5",
+ "input_binary_sha256": "1fd32faee31fa6094deae03b6af3ede718ed2dd018351c85b2d4e790f2ea218f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " struct Assistant sub_11f9(char *s, char *t) {\n    size_t i, j, k, l, m, n;\n    unsigned int a, b, c, d, e, f, g, h, x[16], y[64];\n    char *p, *q;\n    struct Assistant assistant;\n    if (t == NULL || *t == '\\0') {\n        assistant.length = 0;\n        assistant.data = NULL;\n        return assistant;\n    }\n    for (i = 0; i < 64; i++)\n        y[i] = (unsigned int)(1000003 * (fabs(sin(i + 1)) & 0x7fffffff) >> 16);\n    l = strlen(t);\n    n = (l + 8) + (64 - ((l + 8) % 64));\n    p = malloc(n);\n    if (p == NULL) {\n        assistant.length = 0;\n        assistant.data = NULL;\n        return assistant;\n    }\n    __memcpy_chk(p, t, l, n);\n    p[l] = 0x80;\n    for (i = l + 1; i < n; i++)\n        p[i] = 0;\n    *((unsigned long long *)(p + n)) = (l << 3);\n    for (i = 0; i < 8; i++)\n        *((unsigned int *)(p + n + 8 + i)) = (unsigned int)((n >> 8 * i) & 0xff);\n    a = 0x67452301;\n    b = 0xefcdab89;\n    c = 0x98badcfe;\n    d = 0x10325476;\n    e = 0x0c76feb8;\n    f = 0x85111a12;\n    g = 0xbefa4fa4;\n    h = 0x671d596;\n    for (i = 0; i < n; i += 64) {\n        for (j = 0; j < 16; j++)\n            x[j] = (unsigned int)(p[i + j * 4] << 24) | (unsigned int)(p[i + j * 4 + 1] << 16) | (unsigned int)(p[i + j * 4 + 2] << 8) | (unsigned int)(p[i + j * 4 + 3]);\n        for (j = 16; j < 64; j++) {\n            if (j < 40)\n                x[j] = (((x[j - 15] ^ x[j - 2] ^ x[j - 3]) << 1) | ((x[j - 15] ^ x[j - 2] ^ x[j - 3]) >> 31)) ^ (x[j - 7] ^ x[j - 16]);\n            else if (j < 60)\n                x[j] = (((x[j - 15] ^ x[j - 2] ^ x[j - 3]) << 2) | ((x[j - 15] ^ x[j - 2] ^ x[j - 3]) >> 30)) ^ (x[j - 15] ^ x[j - 16]);\n            else\n                x[j] = (((x[j - 15] ^ x[j - 2] ^ x[j - 3]) << 3) | ((x[j - 15] ^ x[j - 2] ^ x[j - 3]) >> 29)) ^ (x[j - 7] ^ x[j - 16]);\n        }\n        for (j = 0; j < 64; j++) {\n            k = (((j < 16) ? (g) : ((j < 32) ? (h) : ((j < 48) ? (f) : (e)))) ^ (j & 1) ^ (j < 20 ? b : a)) + ((j < 20) ? (d) : (j < 40 ? c : b)) + (y[j] + x[j]);\n            k = (k << (((j + 1) % 32) * 2 & 31)) | (k >> (32 - ((j + 1) % 32) * 2 & 31));\n            a = h;\n            h = g;\n            g = f;\n            f = e;\n            e = d + k;\n            d = c;\n            c = b;\n            b = a;\n        }\n    }\n    free(p);\n    q = malloc(33);\n    if (q == NULL) {\n        for (i = 0; i < 4; i++)\n            assistant.data[i] = 0;\n        assistant.length = 0;\n        assistant.data = NULL;\n        assistant.size = 0;\n        return assistant;\n    }\n    for (i = 0; i < 4; i++) {\n        for (j = 0; j < 4; j++) {\n            k = (unsigned int)((x[i * 4 + j] >> 8 * (3 - j)) & 0xff);\n            __sprintf_chk(q + i * 8 + j * 2, 2, 33 - i * 8 - j * 2, \"%02x\", k);\n        }\n    }\n    q[32] = '\\0';\n    assistant.length = 4;\n    assistant.data = q;\n    assistant.size = 32;\n    return assistant;\n}\n",
+  "raw_text": " struct Assistant sub_11f9(char *s, char *t) {\n    size_t i, j, k, l, m, n;\n    unsigned int a, b, c, d, e, f, g, h, x[16], y[64];\n    char *p, *q;\n    struct Assistant assistant;\n    if (t == NULL || *t == '\\0') {\n        assistant.length = 0;\n        assistant.data = NULL;\n        return assistant;\n    }\n    for (i = 0; i < 64; i++)\n        y[i] = (unsigned int)(1000003 * (fabs(sin(i + 1)) & 0x7fffffff) >> 16);\n    l = strlen(t);\n    n = (l + 8) + (64 - ((l + 8) % 64));\n    p = malloc(n);\n    if (p == NULL) {\n        assistant.length = 0;\n        assistant.data = NULL;\n        return assistant;\n    }\n    __memcpy_chk(p, t, l, n);\n    p[l] = 0x80;\n    for (i = l + 1; i < n; i++)\n        p[i] = 0;\n    *((unsigned long long *)(p + n)) = (l << 3);\n    for (i = 0; i < 8; i++)\n        *((unsigned int *)(p + n + 8 + i)) = (unsigned int)((n >> 8 * i) & 0xff);\n    a = 0x67452301;\n    b = 0xefcdab89;\n    c = 0x98badcfe;\n    d = 0x10325476;\n    e = 0x0c76feb8;\n    f = 0x85111a12;\n    g = 0xbefa4fa4;\n    h = 0x671d596;\n    for (i = 0; i < n; i += 64) {\n        for (j = 0; j < 16; j++)\n            x[j] = (unsigned int)(p[i + j * 4] << 24) | (unsigned int)(p[i + j * 4 + 1] << 16) | (unsigned int)(p[i + j * 4 + 2] << 8) | (unsigned int)(p[i + j * 4 + 3]);\n        for (j = 16; j < 64; j++) {\n            if (j < 40)\n                x[j] = (((x[j - 15] ^ x[j - 2] ^ x[j - 3]) << 1) | ((x[j - 15] ^ x[j - 2] ^ x[j - 3]) >> 31)) ^ (x[j - 7] ^ x[j - 16]);\n            else if (j < 60)\n                x[j] = (((x[j - 15] ^ x[j - 2] ^ x[j - 3]) << 2) | ((x[j - 15] ^ x[j - 2] ^ x[j - 3]) >> 30)) ^ (x[j - 15] ^ x[j - 16]);\n            else\n                x[j] = (((x[j - 15] ^ x[j - 2] ^ x[j - 3]) << 3) | ((x[j - 15] ^ x[j - 2] ^ x[j - 3]) >> 29)) ^ (x[j - 7] ^ x[j - 16]);\n        }\n        for (j = 0; j < 64; j++) {\n            k = (((j < 16) ? (g) : ((j < 32) ? (h) : ((j < 48) ? (f) : (e)))) ^ (j & 1) ^ (j < 20 ? b : a)) + ((j < 20) ? (d) : (j < 40 ? c : b)) + (y[j] + x[j]);\n            k = (k << (((j + 1) % 32) * 2 & 31)) | (k >> (32 - ((j + 1) % 32) * 2 & 31));\n            a = h;\n            h = g;\n            g = f;\n            f = e;\n            e = d + k;\n            d = c;\n            c = b;\n            b = a;\n        }\n    }\n    free(p);\n    q = malloc(33);\n    if (q == NULL) {\n        for (i = 0; i < 4; i++)\n            assistant.data[i] = 0;\n        assistant.length = 0;\n        assistant.data = NULL;\n        assistant.size = 0;\n        return assistant;\n    }\n    for (i = 0; i < 4; i++) {\n        for (j = 0; j < 4; j++) {\n            k = (unsigned int)((x[i * 4 + j] >> 8 * (3 - j)) & 0xff);\n            __sprintf_chk(q + i * 8 + j * 2, 2, 33 - i * 8 - j * 2, \"%02x\", k);\n        }\n    }\n    q[32] = '\\0';\n    assistant.length = 4;\n    assistant.data = q;\n    assistant.size = 32;\n    return assistant;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_11f9>:\\nendbr64\\npush   %r15\\npush   %r14\\npush   %r13\\npush   %r12\\npush   %rbp\\npush   %rbx\\nmov    %rdi,%rbx\\nsub    $0x168,%rsp\\nmov    %fs:0x28,%rax\\nmov    %rax,0x158(%rsp)\\nxor    %eax,%eax\\ntest   %rsi,%rsi\\nje     140d\\ncmpb   $0x0,(%rsi)\\nmov    %rsi,%r15\\nmov    $0x1,%ebp\\nje     140d\\ncvtsi2sd %ebp,%xmm0\\ncall   1100 <sin@plt>\\nandps  0xed2(%rip),%xmm0\\nmulsd  0xeda(%rip),%xmm0\\ncvttsd2si %xmm0,%rax\\nmov    %eax,0x54(%rsp,%rbp,4)\\ninc    %rbp\\ncmp    $0x41,%rbp\\njne    123e\\nmov    %r15,%rdi\\ncall   10d0 <strlen@plt>\\nmov    %rax,%r13\\nlea    0x0(,%rax,8),%r14\\nmov    $0x77,%eax\\nsub    %r13,%rax\\nand    $0x3f,%eax\\nlea    0x9(%r13,%rax,1),%r12\\nmov    %r12,%rdi\\ncall   1110 <malloc@plt>\\nmov    %rax,%rbp\\ntest   %rax,%rax\\nje     140d\\nmov    %r12,%rcx\\nmov    %r13,%rdx\\nmov    %r15,%rsi\\nmov    %rax,%rdi\\ncall   10f0 <__memcpy_chk@plt>\\nlea    0x1(%r13),%rdi\\nmov    %r12,%rcx\\nmov    %r12,%rax\\ncmp    %r12,%rdi\\nmovb   $0x80,0x0(%rbp,%r13,1)\\ncmovae %rdi,%rcx\\nsub    %r13,%rax\\nxor    %esi,%esi\\nlea    -0x9(%rax),%rdx\\nsub    %rdi,%rcx\\nadd    %rbp,%rdi\\ncall   1120 <__memset_chk@plt>\\nlea    0x0(%rbp,%r12,1),%rax\\nxor    %ecx,%ecx\\nmov    %r14,%rdx\\ninc    %rax\\nshr    %cl,%rdx\\nadd    $0x8,%ecx\\nmov    %dl,-0x9(%rax)\\ncmp    $0x40,%ecx\\njne    12e2\\nxor    %r10d,%r10d\\nmovl   $0x67452301,0xc(%rsp)\\nmov    $0x10325476,%r13d\\nmov    $0x98badcfe,%r14d\\nmov    $0xefcdab89,%r15d\\nlea    0xd06(%rip),%r11\\nlea    0x0(%rbp,%r10,1),%rdx\\nxor    %ecx,%ecx\\nmovzbl 0x1(%rdx),%eax\\nmovzbl 0x2(%rdx),%esi\\nadd    $0x4,%rdx\\nshl    $0x10,%esi\\nshl    $0x8,%eax\\nor     %esi,%eax\\nmovzbl -0x4(%rdx),%esi\\nor     %esi,%eax\\nmovzbl -0x1(%rdx),%esi\\nshl    $0x18,%esi\\nor     %esi,%eax\\nmov    %eax,0x18(%rsp,%rcx,1)\\nadd    $0x4,%rcx\\ncmp    $0x40,%rcx\\njne    1321\\nmov    0xc(%rsp),%r9d\\nmov    %r13d,%r8d\\nmov    %r14d,%esi\\nmov    %r15d,%edi\\nxor    %edx,%edx\\ncmp    $0xf,%rdx\\nja     1376\\nmov    %esi,%eax\\nmov    %edx,%ecx\\nxor    %r8d,%eax\\nand    %edi,%eax\\nxor    %r8d,%eax\\njmp    13b0\\ncmp    $0x1f,%rdx\\nja     138c\\nmov    %edi,%eax\\nlea    (%rdx,%rdx,4),%ecx\\nxor    %esi,%eax\\ninc    %ecx\\nand    %r8d,%eax\\nxor    %esi,%eax\\njmp    13ad\\ncmp    $0x2f,%rdx\\nja     13a1\\nmov    %edi,%eax\\nlea    (%rdx,%rdx,2),%ecx\\nxor    %esi,%eax\\nadd    $0x5,%ecx\\nxor    %r8d,%eax\\njmp    13ad\\nmov    %r8d,%eax\\nimul   $0x7,%edx,%ecx\\nnot    %eax\\nor     %edi,%eax\\nxor    %esi,%eax\\nand    $0xf,%ecx\\nadd    0x58(%rsp,%rdx,4),%eax\\nadd    0x18(%rsp,%rcx,4),%eax\\nmov    (%r11,%rdx,4),%ecx\\nadd    %r9d,%eax\\ninc    %rdx\\nmov    %r8d,%r9d\\nrol    %cl,%eax\\nadd    %edi,%eax\\ncmp    $0x40,%rdx\\nje     13d8\\nmov    %esi,%r8d\\nmov    %edi,%esi\\nmov    %eax,%edi\\njmp    1362\\nadd    $0x40,%r10\\nadd    %r8d,0xc(%rsp)\\nadd    %eax,%r15d\\nadd    %edi,%r14d\\nadd    %esi,%r13d\\ncmp    %r12,%r10\\njb     131a\\nmov    %rbp,%rdi\\ncall   10c0 <free@plt>\\nmov    $0x21,%edi\\ncall   1110 <malloc@plt>\\nmov    %rax,%rbp\\ntest   %rax,%rax\\njne    141e\\nmov    $0xe,%ecx\\nxor    %eax,%eax\\nmov    %rbx,%rdi\\nrep stos %eax,%es:(%rdi)\\njmp    14a9\\nmov    0xc(%rsp),%eax\\nmov    %r14d,0x20(%rsp)\\nmov    %r13d,0x24(%rsp)\\nmov    %eax,0x18(%rsp)\\nmov    %r15d,0x1c(%rsp)\\nxor    %r15d,%r15d\\nmov    0x18(%rsp,%r15,4),%r14d\\nlea    0x0(,%r15,8),%r12\\nxor    %r13d,%r13d\\nmov    %r13d,%ecx\\nmov    $0x21,%edx\\nmov    %r14d,%r8d\\nmov    $0x2,%esi\\nshr    %cl,%r8d\\ncmp    %rdx,%r12\\nlea    0x0(%rbp,%r12,1),%rdi\\ncmovae %r12,%rdx\\nmovzbl %r8b,%r8d\\nxor    %eax,%eax\\nadd    $0x8,%r13d\\nlea    0xb88(%rip),%rcx\\nsub    %r12,%rdx\\nadd    $0x2,%r12\\ncall   1130 <__sprintf_chk@plt>\\ncmp    $0x20,%r13d\\njne    1448\\ninc    %r15\\ncmp    $0x4,%r15\\njne    1438\\nmovb   $0x0,0x20(%rbp)\\nmovl   $0x4,(%rbx)\\nmov    %rbp,0x18(%rbx)\\nmovq   $0x20,0x20(%rbx)\\nmov    0x158(%rsp),%rax\\nsub    %fs:0x28,%rax\\nje     14c1\\ncall   10e0 <__stack_chk_fail@plt>\\nadd    $0x168,%rsp\\nmov    %rbx,%rax\\npop    %rbx\\npop    %rbp\\npop    %r12\\npop    %r13\\npop    %r14\\npop    %r15\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 2467,
+  "output_tokens": 1362,
+  "latency_s": 36.33,
+  "wall_seconds": 36.34851400303887,
+  "llm_calls": 1,
+  "sidecars": {
+   ".pass1.c": " struct Assistant sub_11f9(char *s, char *t) {\n    size_t i, j, k, l, m, n;\n    unsigned int a, b, c, d, e, f, g, h, x[16], y[64];\n    char *p, *q;\n    struct Assistant assistant;\n    if (t == NULL || *t == '\\0') {\n        assistant.length = 0;\n        assistant.data = NULL;\n        return assistant;\n    }\n    for (i = 0; i < 64; i++)\n        y[i] = (unsigned int)(1000003 * (fabs(sin(i + 1)) & 0x7fffffff) >> 16);\n    l = strlen(t);\n    n = (l + 8) + (64 - ((l + 8) % 64));\n    p = malloc(n);\n    if (p == NULL) {\n        assistant.length = 0;\n        assistant.data = NULL;\n        return assistant;\n    }\n    __memcpy_chk(p, t, l, n);\n    p[l] = 0x80;\n    for (i = l + 1; i < n; i++)\n        p[i] = 0;\n    *((unsigned long long *)(p + n)) = (l << 3);\n    for (i = 0; i < 8; i++)\n        *((unsigned int *)(p + n + 8 + i)) = (unsigned int)((n >> 8 * i) & 0xff);\n    a = 0x67452301;\n    b = 0xefcdab89;\n    c = 0x98badcfe;\n    d = 0x10325476;\n    e = 0x0c76feb8;\n    f = 0x85111a12;\n    g = 0xbefa4fa4;\n    h = 0x671d596;\n    for (i = 0; i < n; i += 64) {\n        for (j = 0; j < 16; j++)\n            x[j] = (unsigned int)(p[i + j * 4] << 24) | (unsigned int)(p[i + j * 4 + 1] << 16) | (unsigned int)(p[i + j * 4 + 2] << 8) | (unsigned int)(p[i + j * 4 + 3]);\n        for (j = 16; j < 64; j++) {\n            if (j < 40)\n                x[j] = (((x[j - 15] ^ x[j - 2] ^ x[j - 3]) << 1) | ((x[j - 15] ^ x[j - 2] ^ x[j - 3]) >> 31)) ^ (x[j - 7] ^ x[j - 16]);\n            else if (j < 60)\n                x[j] = (((x[j - 15] ^ x[j - 2] ^ x[j - 3]) << 2) | ((x[j - 15] ^ x[j - 2] ^ x[j - 3]) >> 30)) ^ (x[j - 15] ^ x[j - 16]);\n            else\n                x[j] = (((x[j - 15] ^ x[j - 2] ^ x[j - 3]) << 3) | ((x[j - 15] ^ x[j - 2] ^ x[j - 3]) >> 29)) ^ (x[j - 7] ^ x[j - 16]);\n        }\n        for (j = 0; j < 64; j++) {\n            k = (((j < 16) ? (g) : ((j < 32) ? (h) : ((j < 48) ? (f) : (e)))) ^ (j & 1) ^ (j < 20 ? b : a)) + ((j < 20) ? (d) : (j < 40 ? c : b)) + (y[j] + x[j]);\n            k = (k << (((j + 1) % 32) * 2 & 31)) | (k >> (32 - ((j + 1) % 32) * 2 & 31));\n            a = h;\n            h = g;\n            g = f;\n            f = e;\n            e = d + k;\n            d = c;\n            c = b;\n            b = a;\n        }\n    }\n    free(p);\n    q = malloc(33);\n    if (q == NULL) {\n        for (i = 0; i < 4; i++)\n            assistant.data[i] = 0;\n        assistant.length = 0;\n        assistant.data = NULL;\n        assistant.size = 0;\n        return assistant;\n    }\n    for (i = 0; i < 4; i++) {\n        for (j = 0; j < 4; j++) {\n            k = (unsigned int)((x[i * 4 + j] >> 8 * (3 - j)) & 0xff);\n            __sprintf_chk(q + i * 8 + j * 2, 2, 33 - i * 8 - j * 2, \"%02x\", k);\n        }\n    }\n    q[32] = '\\0';\n    assistant.length = 4;\n    assistant.data = q;\n    assistant.size = 32;\n    return assistant;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": false,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": \"example_none\",\n  \"skip_detail\": \"gcc produced no shared object for C\\u2081: /home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/scx_ex_x86_64_g6abpsa6/code.c:23:18: error: return type is an incomplete type\\n   23 | struct Assistant he_HumanEval_162_string_to_md5(char *s, char *t) {\\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\n/home/ubuntu/sok_study/data\",\n  \"stripped\": true,\n  \"oracle_suite\": \"humaneval\",\n  \"example_context\": \"original_types_and_helpers\",\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": null,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/cell-9m1y4gbc/input.asm\",\n  \"query_asm_chars\": 3775,\n  \"example_path\": null,\n  \"example_chars\": null,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": null,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 3831,\n      \"latency_s\": 36.33,\n      \"input_tokens\": 2467,\n      \"output_tokens\": 1362\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": false,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": "example_none",
+   "skip_detail": "gcc produced no shared object for C\u2081: /home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/scx_ex_x86_64_g6abpsa6/code.c:23:18: error: return type is an incomplete type\n   23 | struct Assistant he_HumanEval_162_string_to_md5(char *s, char *t) {\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/home/ubuntu/sok_study/data",
+   "stripped": true,
+   "oracle_suite": "humaneval",
+   "example_context": "original_types_and_helpers",
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": null,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/cell-9m1y4gbc/input.asm",
+   "query_asm_chars": 3775,
+   "example_path": null,
+   "example_chars": null,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": null,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 3831,
+     "latency_s": 36.33,
+     "input_tokens": 2467,
+     "output_tokens": 1362
+    }
+   ]
+  },
+  "source_key": "humaneval:HumanEval_162_string_to_md5",
+  "job_id": "cc944cb955702c77fd595a140cb5eba6eaa8af977844aa8b18f8f605f9e656f4",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796104913,
+ "source_sha256": "c6bfdebeb30bc758ded470ba134de14919b0223a6c345f2b2093f37def413f25",
+ "output_sha256": "fc1b1f878cf2d0987a0f1ce1e268a532eb522c9f3be8fa4df236fc7b5aa47ce3"
+}

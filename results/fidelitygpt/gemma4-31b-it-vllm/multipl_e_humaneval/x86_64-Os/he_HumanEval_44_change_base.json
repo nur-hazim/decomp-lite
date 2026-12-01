@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_44_change_base",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 28.98,
+ "input_tokens": 5332,
+ "output_tokens": 1160,
+ "worker_job_id": "cf7e1d5847a55146b2cfee0fb4c9d2327cacd24d4b35caa671821051e8489537",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_44_change_base",
+ "input_binary_sha256": "5acd8c77cf9eebb5bf5d3da8c89df1f5c92212208b639c41de10228bec7a5169",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void convert_number_to_string(long number, long base)\n{\n  char buffer[129];\n  char *result_str;\n  int length = 0;\n  unsigned long abs_number;\n  long stack_canary;\n\n  stack_canary = __stack_chk_guard; //fixed I1\n  if (number == 0) {\n    result_str = malloc(2);\n    if (result_str != NULL) {\n      result_str[0] = '0'; //fixed I2\n      result_str[1] = '\\0';\n    }\n  }\n  else {\n    abs_number = (number < 0) ? -number : number; //fixed I4\n    \n    do {\n      buffer[length] = (char)(abs_number % base) + '0'; //fixed I2\n      abs_number = abs_number / base;\n      length++;\n    } while (abs_number >= base); //fixed I3\n\n    if (number < 0) {\n      buffer[length++] = '-'; //fixed I2\n    }\n    buffer[length] = '\\0'; //fixed I2\n\n    result_str = malloc(length + 1);\n    if (result_str != NULL) {\n      for (int i = 0; i < length; i++) {\n        result_str[i] = buffer[length - 1 - i]; //fixed I1\n      }\n      result_str[length] = '\\0'; //fixed I1\n    }\n  }\n\n  if (stack_canary != __stack_chk_guard) { //fixed I1\n    __stack_chk_fail(); //fixed I6\n  }\n  return; //fixed I5\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101139(ulong param_1,ulong param_2)\\n\\n{\\n  undefined2 *puVar1;\\n  void *pvVar2;\\n  long lVar3;\\n  int iVar4; //I4\\n  ulong uVar5; //I4\\n  long lVar6; //I4\\n  long in_FS_OFFSET;\\n  bool bVar7; //I4\\n  char acStack_a1 [129];\\n  long local_20;\\n  \\n  local_20 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  if (param_1 == 0) {\\n    puVar1 = malloc(2);\\n    if (puVar1 != (undefined2 *)0x0) {\\n      *puVar1 = 0x30; //I2\\n    }\\n  }\\n  else {\\n    uVar5 = -param_1;\\n    if ((long)-param_1 < 0) {\\n      uVar5 = param_1;\\n    }\\n    lVar6 = 0;\\n    do {\\n      lVar3 = lVar6;\\n      acStack_a1[lVar3 + 1] = (char)(uVar5 % param_2) + '0'; //I2\\n      bVar7 = param_2 <= uVar5;\\n      uVar5 = uVar5 / param_2;\\n      lVar6 = lVar3 + 1;\\n    } while (bVar7); //I3\\n    iVar4 = (int)lVar3 + 1;\\n    if ((long)param_1 < 0) {\\n      acStack_a1[(long)iVar4 + 1] = '-'; //I2\\n      iVar4 = (int)lVar3 + 2;\\n    }\\n    lVar6 = (long)iVar4;\\n    acStack_a1[lVar6 + 1] = '\\\\0'; //I2\\n    pvVar2 = malloc((long)(iVar4 + 1));\\n    if (pvVar2 != (void *)0x0) {\\n      for (lVar3 = 0; (int)lVar3 < iVar4; lVar3 = lVar3 + 1) {\\n        *(char *)((long)pvVar2 + lVar3) = acStack_a1[lVar6 - lVar3]; //I1\\n      }\\n      *(undefined1 *)((long)pvVar2 + lVar6) = 0; //I1\\n    }\\n  }\\n  if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail(); //I6\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid convert_number_to_string(long number, long base)\\n{\\n  char buffer[129];\\n  char *result_str;\\n  int length = 0;\\n  unsigned long abs_number;\\n  long stack_canary;\\n\\n  stack_canary = __stack_chk_guard; //fixed I1\\n  if (number == 0) {\\n    result_str = malloc(2);\\n    if (result_str != NULL) {\\n      result_str[0] = '0'; //fixed I2\\n      result_str[1] = '\\\\0';\\n    }\\n  }\\n  else {\\n    abs_number = (number < 0) ? -number : number; //fixed I4\\n    \\n    do {\\n      buffer[length] = (char)(abs_number % base) + '0'; //fixed I2\\n      abs_number = abs_number / base;\\n      length++;\\n    } while (abs_number >= base); //fixed I3\\n\\n    if (number < 0) {\\n      buffer[length++] = '-'; //fixed I2\\n    }\\n    buffer[length] = '\\\\0'; //fixed I2\\n\\n    result_str = malloc(length + 1);\\n    if (result_str != NULL) {\\n      for (int i = 0; i < length; i++) {\\n        result_str[i] = buffer[length - 1 - i]; //fixed I1\\n      }\\n      result_str[length] = '\\\\0'; //fixed I1\\n    }\\n  }\\n\\n  if (stack_canary != __stack_chk_guard) { //fixed I1\\n    __stack_chk_fail(); //fixed I6\\n  }\\n  return; //fixed I5\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5332,\n    \"completion_tokens\": 1160,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101139(ulong param_1,ulong param_2)\n\n{\n  undefined2 *puVar1;\n  void *pvVar2;\n  long lVar3;\n  int iVar4;\n  ulong uVar5;\n  long lVar6;\n  long in_FS_OFFSET;\n  bool bVar7;\n  char acStack_a1 [129];\n  long local_20;\n  \n  local_20 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_1 == 0) {\n    puVar1 = malloc(2);\n    if (puVar1 != (undefined2 *)0x0) {\n      *puVar1 = 0x30;\n    }\n  }\n  else {\n    uVar5 = -param_1;\n    if ((long)-param_1 < 0) {\n      uVar5 = param_1;\n    }\n    lVar6 = 0;\n    do {\n      lVar3 = lVar6;\n      acStack_a1[lVar3 + 1] = (char)(uVar5 % param_2) + '0';\n      bVar7 = param_2 <= uVar5;\n      uVar5 = uVar5 / param_2;\n      lVar6 = lVar3 + 1;\n    } while (bVar7);\n    iVar4 = (int)lVar3 + 1;\n    if ((long)param_1 < 0) {\n      acStack_a1[(long)iVar4 + 1] = '-';\n      iVar4 = (int)lVar3 + 2;\n    }\n    lVar6 = (long)iVar4;\n    acStack_a1[lVar6 + 1] = '\\0';\n    pvVar2 = malloc((long)(iVar4 + 1));\n    if (pvVar2 != (void *)0x0) {\n      for (lVar3 = 0; (int)lVar3 < iVar4; lVar3 = lVar3 + 1) {\n        *(char *)((long)pvVar2 + lVar3) = acStack_a1[lVar6 - lVar3];\n      }\n      *(undefined1 *)((long)pvVar2 + lVar6) = 0;\n    }\n  }\n  if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return;\n}\n\n",
+  "input_tokens": 5332,
+  "output_tokens": 1160,
+  "latency_s": 28.98,
+  "wall_seconds": 28.98488223098684,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 28.98,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_44_change_base",
+  "job_id": "cf7e1d5847a55146b2cfee0fb4c9d2327cacd24d4b35caa671821051e8489537",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796091502,
+ "source_sha256": "cbfbfe68b6d922c5bb034c2671a1ab2e4284e4797ca74cf0767b6f6ca4c991e9",
+ "output_sha256": "4a384e59ca755334a58fe1546136f3a76702b4636884e9e38625c913280b828b"
+}

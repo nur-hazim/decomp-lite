@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "MassRelease",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 24.99,
+ "input_tokens": 2435,
+ "output_tokens": 1014,
+ "worker_job_id": "f58932bcbf0397308f3882a767707e3421fe9b52e0ad8848e6ad2950e4f16b07",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002038",
+ "input_binary_sha256": "3c2a9b88de88636c66d61cd4f9c0efe899c76869b887bac52293771f39a5a056",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void process_values(double *val1, double *val2, double *val3, double *val4)\n{\n  double min_val;\n  double temp_val;\n  \n  if (*val1 <= 0.0) { //fixed I2\n    if (*val1 <= *val2) {\n      min_val = *val1;\n    }\n    else {\n      min_val = *val2;\n    }\n    *val4 = *val4 + min_val;\n    *val1 = *val1 - min_val;\n    *val2 = 0.0;\n  }\n  else {\n    min_val = 1.0 * *val1; //fixed I2\n    temp_val = 0.5 * *val1; //fixed I2\n    if (*val2 < min_val) {\n      if (*val1 <= *val2) {\n        min_val = *val1;\n      }\n      else {\n        min_val = *val2;\n      }\n      *val4 = *val4 + min_val;\n      *val1 = *val1 - min_val;\n    }\n    else {\n      *val4 = *val4 + min_val;\n      *val1 = *val1 - min_val;\n      *val2 = *val2 - min_val;\n      if (0.0 <= *val1) { //fixed I2\n        if (*val1 - 0.0 < temp_val) { //fixed I2\n          temp_val = *val1 - 0.0; //fixed I2\n        }\n      }\n      else {\n        temp_val = 0.0;\n      }\n      *val3 = *val3 + temp_val;\n      *val1 = *val1 - temp_val;\n      process_values(val1, val2, val3, val4);\n    }\n  }\n} //fixed I5\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(double *param_1,double *param_2,double *param_3,double *param_4)\\n\\n{\\n  double dVar1;\\n  double local_28;\\n  \\n  if (*param_1 <= DAT_00102000) { //I2\\n    if (*param_1 <= *param_2) {\\n      dVar1 = *param_1;\\n    }\\n    else {\\n      dVar1 = *param_2;\\n    }\\n    *param_4 = *param_4 + dVar1;\\n    *param_1 = *param_1 - dVar1;\\n    *param_2 = 0.0;\\n  }\\n  else {\\n    dVar1 = DAT_00102008 * *param_1; //I2\\n    local_28 = DAT_00102010 * *param_1; //I2\\n    if (*param_2 < dVar1) {\\n      if (*param_1 <= *param_2) {\\n        dVar1 = *param_1;\\n      }\\n      else {\\n        dVar1 = *param_2;\\n      }\\n      *param_4 = *param_4 + dVar1;\\n      *param_1 = *param_1 - dVar1;\\n    }\\n    else {\\n      *param_4 = *param_4 + dVar1;\\n      *param_1 = *param_1 - dVar1;\\n      *param_2 = *param_2 - dVar1;\\n      if (DAT_00102000 <= *param_1) { //I2\\n        if (*param_1 - DAT_00102000 < local_28) { //I2\\n          local_28 = *param_1 - DAT_00102000; //I2\\n        }\\n      }\\n      else {\\n        local_28 = 0.0;\\n      }\\n      *param_3 = *param_3 + local_28;\\n      *param_1 = *param_1 - local_28;\\n      FUN_001010f9(param_1,param_2,param_3,param_4);\\n    }\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid process_values(double *val1, double *val2, double *val3, double *val4)\\n{\\n  double min_val;\\n  double temp_val;\\n  \\n  if (*val1 <= 0.0) { //fixed I2\\n    if (*val1 <= *val2) {\\n      min_val = *val1;\\n    }\\n    else {\\n      min_val = *val2;\\n    }\\n    *val4 = *val4 + min_val;\\n    *val1 = *val1 - min_val;\\n    *val2 = 0.0;\\n  }\\n  else {\\n    min_val = 1.0 * *val1; //fixed I2\\n    temp_val = 0.5 * *val1; //fixed I2\\n    if (*val2 < min_val) {\\n      if (*val1 <= *val2) {\\n        min_val = *val1;\\n      }\\n      else {\\n        min_val = *val2;\\n      }\\n      *val4 = *val4 + min_val;\\n      *val1 = *val1 - min_val;\\n    }\\n    else {\\n      *val4 = *val4 + min_val;\\n      *val1 = *val1 - min_val;\\n      *val2 = *val2 - min_val;\\n      if (0.0 <= *val1) { //fixed I2\\n        if (*val1 - 0.0 < temp_val) { //fixed I2\\n          temp_val = *val1 - 0.0; //fixed I2\\n        }\\n      }\\n      else {\\n        temp_val = 0.0;\\n      }\\n      *val3 = *val3 + temp_val;\\n      *val1 = *val1 - temp_val;\\n      process_values(val1, val2, val3, val4);\\n    }\\n  }\\n} //fixed I5\",\n  \"usage\": {\n    \"prompt_tokens\": 2435,\n    \"completion_tokens\": 1014,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(double *param_1,double *param_2,double *param_3,double *param_4)\n\n{\n  double dVar1;\n  double local_28;\n  \n  if (*param_1 <= DAT_00102000) {\n    if (*param_1 <= *param_2) {\n      dVar1 = *param_1;\n    }\n    else {\n      dVar1 = *param_2;\n    }\n    *param_4 = *param_4 + dVar1;\n    *param_1 = *param_1 - dVar1;\n    *param_2 = 0.0;\n  }\n  else {\n    dVar1 = DAT_00102008 * *param_1;\n    local_28 = DAT_00102010 * *param_1;\n    if (*param_2 < dVar1) {\n      if (*param_1 <= *param_2) {\n        dVar1 = *param_1;\n      }\n      else {\n        dVar1 = *param_2;\n      }\n      *param_4 = *param_4 + dVar1;\n      *param_1 = *param_1 - dVar1;\n    }\n    else {\n      *param_4 = *param_4 + dVar1;\n      *param_1 = *param_1 - dVar1;\n      *param_2 = *param_2 - dVar1;\n      if (DAT_00102000 <= *param_1) {\n        if (*param_1 - DAT_00102000 < local_28) {\n          local_28 = *param_1 - DAT_00102000;\n        }\n      }\n      else {\n        local_28 = 0.0;\n      }\n      *param_3 = *param_3 + local_28;\n      *param_1 = *param_1 - local_28;\n      FUN_001010f9(param_1,param_2,param_3,param_4);\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 2435,
+  "output_tokens": 1014,
+  "latency_s": 24.99,
+  "wall_seconds": 24.98773547000019,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 24.99,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex002038",
+  "job_id": "f58932bcbf0397308f3882a767707e3421fe9b52e0ad8848e6ad2950e4f16b07",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795617809,
+ "source_sha256": "ac1de96e61defd7b1584503b88a7f6db238e51137bc3133e3e5f2ca8b36e0b65",
+ "output_sha256": "6289f7109564c07a2dc0b54280ef7b8086c2b116c220de98b000edb24b70c637"
+}

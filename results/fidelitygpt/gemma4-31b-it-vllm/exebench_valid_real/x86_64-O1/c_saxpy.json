@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "c_saxpy",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.66,
+ "input_tokens": 2499,
+ "output_tokens": 889,
+ "worker_job_id": "9e9eb155bc630424012721cc163934365aa942c678be09a36bd11cefe32cf7c7",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001241",
+ "input_binary_sha256": "cdae5f2afc85118b875f3221fb26dd98751eb39fc4cd127207b985606aa52469",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void scale_and_add_vectors(double scale, unsigned int length, double *src, double *dst)\n{\n  int i;\n  int remainder;\n\n  if (length > 0 && scale != 0.0) {\n    remainder = length % 4;\n    if (remainder != 0) {\n      for (i = 1; i <= remainder; ++i) {\n        dst[i - 1] = scale * src[i - 1] + dst[i - 1]; //fixed\n      }\n    }\n\n    if (remainder + 1 <= (int)length) {\n      int offset = remainder;\n      for (i = offset; i < (int)length; i += 4) {\n        dst[i] = scale * src[i] + dst[i]; //fixed\n        dst[i + 1] = scale * src[i + 1] + dst[i + 1]; //fixed\n        dst[i + 2] = scale * src[i + 2] + dst[i + 2]; //fixed\n        dst[i + 3] = scale * src[i + 3] + dst[i + 3]; //fixed\n      }\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(double param_1,uint param_2,long param_3,long param_4)\\n\\n{\\n  long lVar1;\\n  double *pdVar2;\\n  double *pdVar3;\\n  int iVar4;\\n  \\n  if ((0 < (int)param_2) && (param_1 != 0.0)) {\\n    iVar4 = (int)param_2 % 4;\\n    if ((param_2 & 3) != 0) {\\n      if (iVar4 < 1) goto LAB_00101175;\\n      lVar1 = 1;\\n      do {\\n        *(double *)(param_4 + -8 + lVar1 * 8) = //Distortion I1\\n             param_1 * *(double *)(param_3 + -8 + lVar1 * 8) + *(double *)(param_4 + -8 + lVar1 * 8) //Distortion I1\\n        ;\\n        lVar1 = lVar1 + 1;\\n      } while ((int)lVar1 <= iVar4);\\n    }\\n    if (iVar4 + 1 <= (int)param_2) {\\nLAB_00101175:\\n      lVar1 = (long)(iVar4 + 2) * 8 + -8;\\n      pdVar2 = (double *)(param_4 + lVar1); //Distortion I1\\n      pdVar3 = (double *)(lVar1 + param_3); //Distortion I1\\n      do {\\n        pdVar2[-1] = param_1 * pdVar3[-1] + pdVar2[-1]; //Distortion I1\\n        *pdVar2 = param_1 * *pdVar3 + *pdVar2;\\n        pdVar2[1] = param_1 * pdVar3[1] + pdVar2[1]; //Distortion I1\\n        pdVar2[2] = param_1 * pdVar3[2] + pdVar2[2]; //Distortion I1\\n        pdVar2 = pdVar2 + 4;\\n        pdVar3 = pdVar3 + 4;\\n      } while (pdVar2 != (double *)\\n                         (param_4 + 0x28 +\\n                         ((ulong)((param_2 - 1) - iVar4 & 0xfffffffc) + (long)iVar4) * 8)); //Distortion I1\\n      return; //Distortion I5\\n    }\\n  }\\n  return; //Distortion I5\\n}\",\n  \"output\": \"Output:\\nvoid scale_and_add_vectors(double scale, unsigned int length, double *src, double *dst)\\n{\\n  int i;\\n  int remainder;\\n\\n  if (length > 0 && scale != 0.0) {\\n    remainder = length % 4;\\n    if (remainder != 0) {\\n      for (i = 1; i <= remainder; ++i) {\\n        dst[i - 1] = scale * src[i - 1] + dst[i - 1]; //fixed\\n      }\\n    }\\n\\n    if (remainder + 1 <= (int)length) {\\n      int offset = remainder;\\n      for (i = offset; i < (int)length; i += 4) {\\n        dst[i] = scale * src[i] + dst[i]; //fixed\\n        dst[i + 1] = scale * src[i + 1] + dst[i + 1]; //fixed\\n        dst[i + 2] = scale * src[i + 2] + dst[i + 2]; //fixed\\n        dst[i + 3] = scale * src[i + 3] + dst[i + 3]; //fixed\\n      }\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2499,\n    \"completion_tokens\": 889,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(double param_1,uint param_2,long param_3,long param_4)\n\n{\n  long lVar1;\n  double *pdVar2;\n  double *pdVar3;\n  int iVar4;\n  \n  if ((0 < (int)param_2) && (param_1 != 0.0)) {\n    iVar4 = (int)param_2 % 4;\n    if ((param_2 & 3) != 0) {\n      if (iVar4 < 1) goto LAB_00101175;\n      lVar1 = 1;\n      do {\n        *(double *)(param_4 + -8 + lVar1 * 8) =\n             param_1 * *(double *)(param_3 + -8 + lVar1 * 8) + *(double *)(param_4 + -8 + lVar1 * 8)\n        ;\n        lVar1 = lVar1 + 1;\n      } while ((int)lVar1 <= iVar4);\n    }\n    if (iVar4 + 1 <= (int)param_2) {\nLAB_00101175:\n      lVar1 = (long)(iVar4 + 2) * 8 + -8;\n      pdVar2 = (double *)(param_4 + lVar1);\n      pdVar3 = (double *)(lVar1 + param_3);\n      do {\n        pdVar2[-1] = param_1 * pdVar3[-1] + pdVar2[-1];\n        *pdVar2 = param_1 * *pdVar3 + *pdVar2;\n        pdVar2[1] = param_1 * pdVar3[1] + pdVar2[1];\n        pdVar2[2] = param_1 * pdVar3[2] + pdVar2[2];\n        pdVar2 = pdVar2 + 4;\n        pdVar3 = pdVar3 + 4;\n      } while (pdVar2 != (double *)\n                         (param_4 + 0x28 +\n                         ((ulong)((param_2 - 1) - iVar4 & 0xfffffffc) + (long)iVar4) * 8));\n      return;\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 2499,
+  "output_tokens": 889,
+  "latency_s": 22.66,
+  "wall_seconds": 22.658093228001235,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.66,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001241",
+  "job_id": "9e9eb155bc630424012721cc163934365aa942c678be09a36bd11cefe32cf7c7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795619963,
+ "source_sha256": "11cc97d5f2a95ba422b694c532ac539d43e0caa2b66f8f98aafe40440c915981",
+ "output_sha256": "e4c1ffa0c11bff7569d0c59c226a356e1c9d94b0b3314270f3a6e4495a35e606"
+}

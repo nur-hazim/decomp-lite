@@ -1,0 +1,72 @@
+{
+ "repo": "exebench_test_real",
+ "function": "cipher",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "sk2decompile-struct-vllm",
+ "pipeline": "sk2decompile",
+ "spec": {
+  "method": "sk2decompile",
+  "model": "sk2decompile-struct-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 14.9,
+ "input_tokens": 1665,
+ "output_tokens": 980,
+ "worker_job_id": "95918fb98c8cebf9e104316ed2e38c1df7df9f31c8ffbbe2dc8633c2b26132c0",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001819",
+ "input_binary_sha256": "4c8ea39da2af6170efc1ed311e150c196c6ef162bca0b500fad6fcf72258dfda",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int _crypt(char *key, int shift, int salt) {\n  int len, neg, i, rem;\n  char c;\n  for (len = 0; key[len]; len++)\n    ;\n  if (len > 1024) {\n    key[1024] = 0;\n    len = 1024;\n  }\n  neg = shift < 0;\n  shift %= 26;\n  salt %= 10;\n  for (i = 0; i < len; i++) {\n    c = key[i];\n    if (c >= 'A' && c <= 'Z') {\n      c = (c - 'A' + shift) % 26;\n      c += neg ? 'A' : 'a';\n    } else if (c >= 'a' && c <= 'z') {\n      c = (c - 'a' + shift) % 26;\n      c += neg ? 'a' : 'A';\n    } else if (c >= '0' && c <= '9') {\n      c = (c - '0' + salt) % 10;\n      c += '0';\n    }\n    key[i] = c;\n  }\n  rem = len % 4;\n  for (i = 0; i < len - rem; i += 4) {\n    c = key[i];\n    key[i] = key[i + 2];\n    key[i + 2] = c;\n    c = key[i + 1];\n    key[i + 1] = key[i + 3];\n    key[i + 3] = c;\n  }\n  if (rem) {\n    i += rem - 1;\n    c = key[i];\n    key[i] = key[i + 1];\n    key[i + 1] = c;\n  }\n  return len;\n}\n",
+  "raw_text": "int _crypt(char *key, int shift, int salt) {\n  int len, neg, i, rem;\n  char c;\n  for (len = 0; key[len]; len++)\n    ;\n  if (len > 1024) {\n    key[1024] = 0;\n    len = 1024;\n  }\n  neg = shift < 0;\n  shift %= 26;\n  salt %= 10;\n  for (i = 0; i < len; i++) {\n    c = key[i];\n    if (c >= 'A' && c <= 'Z') {\n      c = (c - 'A' + shift) % 26;\n      c += neg ? 'A' : 'a';\n    } else if (c >= 'a' && c <= 'z') {\n      c = (c - 'a' + shift) % 26;\n      c += neg ? 'a' : 'A';\n    } else if (c >= '0' && c <= '9') {\n      c = (c - '0' + salt) % 10;\n      c += '0';\n    }\n    key[i] = c;\n  }\n  rem = len % 4;\n  for (i = 0; i < len - rem; i += 4) {\n    c = key[i];\n    key[i] = key[i + 2];\n    key[i + 2] = c;\n    c = key[i + 1];\n    key[i + 1] = key[i + 3];\n    key[i + 3] = c;\n  }\n  if (rem) {\n    i += rem - 1;\n    c = key[i];\n    key[i] = key[i + 1];\n    key[i + 1] = c;\n  }\n  return len;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the normalized code:\nint func1(char *var1, int var2, int var3) {\n  int var4, var5, var6, var7;\n  char var8;\n  for (var4 = 0; var1[var4]; var4++)\n    ;\n  if (var4 > 1024) {\n    var1[1024] = 0;\n    var4 = 1024;\n  }\n  var5 = var2 < 0;\n  var2 %= 26;\n  var3 %= 10;\n  for (var6 = 0; var6 < var4; var6++) {\n    var8 = var1[var6];\n    if (var8 >= 'A' && var8 <= 'Z') {\n      var8 = (var8 - 'A' + var2) % 26;\n      var8 += var5 ? 'A' : 'a';\n    } else if (var8 >= 'a' && var8 <= 'z') {\n      var8 = (var8 - 'a' + var2) % 26;\n      var8 += var5 ? 'a' : 'A';\n    } else if (var8 >= '0' && var8 <= '9') {\n      var8 = (var8 - '0' + var3) % 10;\n      var8 += '0';\n    }\n    var1[var6] = var8;\n  }\n  var7 = var4 % 4;\n  for (var6 = 0; var6 < var4 - var7; var6 += 4) {\n    var8 = var1[var6];\n    var1[var6] = var1[var6 + 2];\n    var1[var6 + 2] = var8;\n    var8 = var1[var6 + 1];\n    var1[var6 + 1] = var1[var6 + 3];\n    var1[var6 + 3] = var8;\n  }\n  if (var7) {\n    var6 += var7 - 1;\n    var8 = var1[var6];\n    var1[var6] = var1[var6 + 1];\n    var1[var6 + 1] = var8;\n  }\n  return var4;\n}\n# What is the source code?\n",
+  "input_tokens": 1665,
+  "output_tokens": 980,
+  "latency_s": 14.9,
+  "wall_seconds": 14.901498963001359,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "pseudo_source": "ghidra",
+   "ghidra_normalized": true,
+   "pseudo_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-dajn7tx_/pseudoc.c",
+   "struct_ir": "int func1(char *var1, int var2, int var3) {\n  int var4, var5, var6, var7;\n  char var8;\n  for (var4 = 0; var1[var4]; var4++)\n    ;\n  if (var4 > 1024) {\n    var1[1024] = 0;\n    var4 = 1024;\n  }\n  var5 = var2 < 0;\n  var2 %= 26;\n  var3 %= 10;\n  for (var6 = 0; var6 < var4; var6++) {\n    var8 = var1[var6];\n    if (var8 >= 'A' && var8 <= 'Z') {\n      var8 = (var8 - 'A' + var2) % 26;\n      var8 += var5 ? 'A' : 'a';\n    } else if (var8 >= 'a' && var8 <= 'z') {\n      var8 = (var8 - 'a' + var2) % 26;\n      var8 += var5 ? 'a' : 'A';\n    } else if (var8 >= '0' && var8 <= '9') {\n      var8 = (var8 - '0' + var3) % 10;\n      var8 += '0';\n    }\n    var1[var6] = var8;\n  }\n  var7 = var4 % 4;\n  for (var6 = 0; var6 < var4 - var7; var6 += 4) {\n    var8 = var1[var6];\n    var1[var6] = var1[var6 + 2];\n    var1[var6 + 2] = var8;\n    var8 = var1[var6 + 1];\n    var1[var6 + 1] = var1[var6 + 3];\n    var1[var6 + 3] = var8;\n  }\n  if (var7) {\n    var6 += var7 - 1;\n    var8 = var1[var6];\n    var1[var6] = var1[var6 + 1];\n    var1[var6 + 1] = var8;\n  }\n  return var4;\n}",
+   "struct_prompt": "# This is the assembly code:\nunsigned int FUN_001010f9(char *param_1, unsigned int param_2, int param_3)\n{\n  unsigned char bVar1;\n  char cVar2;\n  long lVar3;\n  long lVar4;\n  char cVar5;\n  int iVar6;\n  unsigned int uVar7;\n  char *pcVar8;\n  unsigned int uVar9;\n  lVar4 = 0;\n  do {\n    lVar3 = lVar4;\n    lVar4 = lVar3 + 1;\n  } while (param_1[lVar3] != '\\0');\n  if ((int)lVar3 < 1025) {\n    uVar7 = (int)lVar3 + 1;\n  } else {\n    param_1[1025] = '\\0';\n    uVar7 = 1025;\n  }\n  uVar9 = param_2 >> 31 & param_2;\n  pcVar8 = param_1;\n  do {\n    cVar5 = *pcVar8;\n    iVar6 = (int)cVar5;\n    if ((unsigned char)(cVar5 + 191U) < 26) {\n      iVar6 = ((int)param_2 % 26 + -39 + iVar6) % 26;\n      cVar5 = (char)iVar6;\n      bVar1 = -((iVar6 - 65U & 1) == 0);\n      if (uVar9 == 0) {\n      LAB_001011b3:\n        cVar2 = (bVar1 & 224) + 97;\n      } else {\n      LAB_001011bb:\n        cVar2 = (bVar1 & 32) + 65;\n      }\n      cVar5 = cVar5 + cVar2;\n    LAB_001011d7:\n      *pcVar8 = cVar5;\n    } else {\n      if ((unsigned char)(cVar5 + 159U) < 26) {\n        iVar6 = ((int)param_2 % 26 + -71 + iVar6) % 26;\n        cVar5 = (char)iVar6;\n        bVar1 = -((iVar6 - 65U & 1) == 0);\n        if (uVar9 != 0) goto LAB_001011b3;\n        goto LAB_001011bb;\n      }\n      if ((unsigned char)(cVar5 - 48U) < 10) {\n        cVar5 = (char)((param_3 % 10 + -38 + iVar6) % 10) + '0';\n        goto LAB_001011d7;\n      }\n    }\n    pcVar8 = pcVar8 + 1;\n    if (param_1 + (int)uVar7 == pcVar8) {\n      uVar9 = uVar7 & 3;\n      for (lVar4 = 0; iVar6 = (int)lVar4, iVar6 < (int)(uVar7 & 4294967292);\n           lVar4 = lVar4 + 4) {\n        cVar5 = param_1[lVar4 + 2];\n        param_1[lVar4 + 2] = param_1[lVar4];\n        param_1[lVar4] = cVar5;\n        cVar5 = param_1[lVar4 + 3];\n        param_1[lVar4 + 3] = param_1[lVar4 + 1];\n        param_1[lVar4 + 1] = cVar5;\n      }\n      if (uVar9 != 0) {\n        if (uVar9 == 2) {\n          pcVar8 = param_1 + iVar6;\n          lVar4 = (long)iVar6 + 1;\n          cVar5 = *pcVar8;\n        } else {\n          if (uVar9 != 3) {\n            return uVar7;\n          }\n          pcVar8 = param_1 + iVar6;\n          lVar4 = (long)iVar6 + 2;\n          cVar5 = *pcVar8;\n        }\n        *pcVar8 = param_1[lVar4];\n        param_1[lVar4] = cVar5;\n      }\n      return uVar7;\n    }\n  } while (true);\n}\n# What is the source code?\n",
+   "pseudo_latency_s": 0.01,
+   "struct_latency_s": 8.84,
+   "ident_latency_s": 6.05,
+   "ident_model_key": "sk2decompile-ident-vllm"
+  },
+  "source_key": "test_real:ex001819",
+  "job_id": "95918fb98c8cebf9e104316ed2e38c1df7df9f31c8ffbbe2dc8633c2b26132c0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795634516,
+ "source_sha256": "24cb1e7eeb31dcebf7e9d899e4059e71a232e384d071683c75657515afb93528",
+ "output_sha256": "d9eab267dd6122dacfa859762c48f75849bb67c45afd9554fd6728d730217f0a"
+}

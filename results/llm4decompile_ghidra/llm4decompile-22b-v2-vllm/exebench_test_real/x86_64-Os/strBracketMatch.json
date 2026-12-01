@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "strBracketMatch",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.49,
+ "input_tokens": 694,
+ "output_tokens": 406,
+ "worker_job_id": "043976a8eefe7cd09bf6f2ed74aeadfbb8232e91511b963ee7c565116f067566",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001397",
+ "input_binary_sha256": "a0390cd601deff3d3225b79fa1b3ef4e5ad777a3fd0db8a0ec9d9f680e1cef7d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void FUN_0010112c(\n  char *lpsz, int *aCommas, int *pnCommas, int *pnLastComma, int nMaxCommas)\n{\n  int i, j, nParens;\n  char cQuote;\n\n  for (i=j=nParens=0, cQuote='\\0'; lpsz[i]!='\\0'; i++)\n  {\n    if (cQuote)\n    {\n      if (lpsz[i]==cQuote && lpsz[i-1]!='\\\\')\n        cQuote = '\\0';\n      continue;\n    }\n    switch (lpsz[i])\n    {\n      case '(':\n        nParens++;\n      case ',':\n        if (nParens==1 && aCommas && (nMaxCommas<0 || j<nMaxCommas))\n          aCommas[j++] = i;\n        break;\n      case ')':\n        if (--nParens==0)\n        {\n          if (aCommas && (nMaxCommas<0 || j<nMaxCommas))\n            aCommas[j++] = i;\n          if (pnCommas)\n            *pnCommas = j-1;\n          if (pnLastComma)\n            *pnLastComma = i;\n          return;\n        }\n        break;\n      case '\\'':\n      case '\"':\n        cQuote = lpsz[i];\n        break;\n    }\n  }\n  if (pnCommas)\n    *pnCommas = -1;\n  if (pnLastComma)\n    *pnLastComma = -1;\n}\n",
+  "raw_text": " void FUN_0010112c(\n  char *lpsz, int *aCommas, int *pnCommas, int *pnLastComma, int nMaxCommas)\n{\n  int i, j, nParens;\n  char cQuote;\n\n  for (i=j=nParens=0, cQuote='\\0'; lpsz[i]!='\\0'; i++)\n  {\n    if (cQuote)\n    {\n      if (lpsz[i]==cQuote && lpsz[i-1]!='\\\\')\n        cQuote = '\\0';\n      continue;\n    }\n    switch (lpsz[i])\n    {\n      case '(':\n        nParens++;\n      case ',':\n        if (nParens==1 && aCommas && (nMaxCommas<0 || j<nMaxCommas))\n          aCommas[j++] = i;\n        break;\n      case ')':\n        if (--nParens==0)\n        {\n          if (aCommas && (nMaxCommas<0 || j<nMaxCommas))\n            aCommas[j++] = i;\n          if (pnCommas)\n            *pnCommas = j-1;\n          if (pnLastComma)\n            *pnLastComma = i;\n          return;\n        }\n        break;\n      case '\\'':\n      case '\"':\n        cQuote = lpsz[i];\n        break;\n    }\n  }\n  if (pnCommas)\n    *pnCommas = -1;\n  if (pnLastComma)\n    *pnLastComma = -1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_0010112c(long param_1,long param_2,int *param_3,undefined4 *param_4,int param_5)\n\n{\n  char cVar1;\n  int iVar2;\n  int iVar3;\n  long lVar4;\n  long lVar5;\n  char cVar6;\n  undefined4 uVar7;\n  \n  lVar5 = 0;\n  cVar6 = '\\0';\n  iVar2 = 0;\n  iVar3 = 0;\n  do {\n    cVar1 = *(char *)(param_1 + lVar5);\n    if (cVar1 == '\\0') {\n      if (param_3 != (int *)0x0) {\n        *param_3 = -1;\n      }\n      if (param_4 != (undefined4 *)0x0) {\n        *param_4 = 0xffffffff;\n      }\n      return;\n    }\n    if (cVar6 == '\\0') {\n      uVar7 = (undefined4)lVar5;\n      switch(cVar1) {\n      case '\\\"':\n      case '\\'':\n        cVar6 = cVar1;\n        break;\n      case '(':\n        iVar3 = iVar3 + 1;\n      case ',':\n        if (((iVar3 == 1) && (param_2 != 0)) && ((param_5 < 0 || (iVar2 < param_5)))) {\n          lVar4 = (long)iVar2;\n          iVar2 = iVar2 + 1;\n          *(undefined4 *)(param_2 + lVar4 * 4) = uVar7;\n        }\n        break;\n      case ')':\n        iVar3 = iVar3 + -1;\n        if (iVar3 == 0) {\n          if ((param_2 != 0) && ((param_5 < 0 || (iVar2 < param_5)))) {\n            lVar5 = (long)iVar2;\n            iVar2 = iVar2 + 1;\n            *(undefined4 *)(param_2 + lVar5 * 4) = uVar7;\n          }\n          if (param_3 != (int *)0x0) {\n            *param_3 = iVar2 + -1;\n          }\n          if (param_4 == (undefined4 *)0x0) {\n            return;\n          }\n          *param_4 = uVar7;\n          return;\n        }\n      }\n    }\n    else if ((cVar1 == cVar6) && (*(char *)(param_1 + -1 + lVar5) != '\\\\')) {\n      cVar6 = '\\0';\n    }\n    lVar5 = lVar5 + 1;\n  } while( true );\n}\n# What is the source code?\n",
+  "input_tokens": 694,
+  "output_tokens": 406,
+  "latency_s": 7.49,
+  "wall_seconds": 7.485323134344071,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001397",
+  "job_id": "043976a8eefe7cd09bf6f2ed74aeadfbb8232e91511b963ee7c565116f067566",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556595,
+ "source_sha256": "6c9d315796eee22e41019ec270c875ce73ddf89f536f1bc55fa497742560691c",
+ "output_sha256": "d13458acee686b6deace9a47943cc3509d5df039b631ef623c5a2f0d23ce0512"
+}

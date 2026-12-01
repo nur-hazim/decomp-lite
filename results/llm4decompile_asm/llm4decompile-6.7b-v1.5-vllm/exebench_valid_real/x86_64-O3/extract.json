@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "extract",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.54,
+ "input_tokens": 2149,
+ "output_tokens": 520,
+ "worker_job_id": "19faeffa9f889ac679896017b33d7ff3969053eef54f97b2c4f337ea9dcb8074",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001386",
+ "input_binary_sha256": "0a078e2d3bfefac89f7f080ffa3d86fbe084b8aa7074314896b6c6acb738cf10",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nfind_start_end(const unsigned char *data, int size, int width, int height,\n               int nplanes, int *start, int *end)\n{\n    int i, j, k;\n\n    *start = 0;\n    *end = 0;\n\n    for (i = 0; i < width; i++) {\n        if (i + 1 < width && data[i] == 0xCB && data[i + 1] == 0xBE) {\n            i++;\n        } else if (data[i] == 0xCB && data[i + 1] == 0xBE) {\n            break;\n        }\n    }\n    if (i >= width) {\n        *end = size;\n        return;\n    }\n\n    for (j = i + 1; j < width; j++) {\n        if (data[j - 1] == 0xCB && data[j] == 0xBE) {\n            break;\n        }\n    }\n\n    for (k = 0; k < height; k++) {\n        if (k + 1 < height && data[j] == 0xCB && data[j + 1] == 0xBD) {\n            j++;\n        } else if (data[j] == 0xCB && data[j + 1] == 0xBD) {\n            break;\n        }\n    }\n    if (k >= height) {\n        *end = size;\n        return;\n    }\n\n    for (i = j + 1; i < width; i++) {\n        if (data[i - 1] == 0xCB && data[i] == 0xBC) {\n            break;\n        }\n    }\n    if (i >= width) {\n        *end = size;\n        return;\n    }\n\n    for (k = k + 1; k < height; k++) {\n        if (data[i] == 0xCB && data[i + 1] == 0xBC) {\n            break;\n        }\n    }\n    if (k >= height) {\n        *end = size;\n        return;\n    }\n\n    *start = i;\n    *end = width - i;\n}\n",
+  "raw_text": "void\nfind_start_end(const unsigned char *data, int size, int width, int height,\n               int nplanes, int *start, int *end)\n{\n    int i, j, k;\n\n    *start = 0;\n    *end = 0;\n\n    for (i = 0; i < width; i++) {\n        if (i + 1 < width && data[i] == 0xCB && data[i + 1] == 0xBE) {\n            i++;\n        } else if (data[i] == 0xCB && data[i + 1] == 0xBE) {\n            break;\n        }\n    }\n    if (i >= width) {\n        *end = size;\n        return;\n    }\n\n    for (j = i + 1; j < width; j++) {\n        if (data[j - 1] == 0xCB && data[j] == 0xBE) {\n            break;\n        }\n    }\n\n    for (k = 0; k < height; k++) {\n        if (k + 1 < height && data[j] == 0xCB && data[j + 1] == 0xBD) {\n            j++;\n        } else if (data[j] == 0xCB && data[j + 1] == 0xBD) {\n            break;\n        }\n    }\n    if (k >= height) {\n        *end = size;\n        return;\n    }\n\n    for (i = j + 1; i < width; i++) {\n        if (data[i - 1] == 0xCB && data[i] == 0xBC) {\n            break;\n        }\n    }\n    if (i >= width) {\n        *end = size;\n        return;\n    }\n\n    for (k = k + 1; k < height; k++) {\n        if (data[i] == 0xCB && data[i + 1] == 0xBC) {\n            break;\n        }\n    }\n    if (k >= height) {\n        *end = size;\n        return;\n    }\n\n    *start = i;\n    *end = width - i;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\npush   %rbx\nmov    0x10(%rsp),%r11\nmov    %edx,%ebx\nmov    %ecx,%r10d\nmovl   $0x0,(%r9)\nmovl   $0x0,(%r11)\ntest   %edx,%edx\njle    128c\ncmp    $0x1,%edx\nje     134e\nmov    $0x1,%edx\nxor    %eax,%eax\nnopl   (%rax)\ncmp    %eax,%esi\njle    128a\ncltq\njmp    1154\nnopl   0x0(%rax)\nadd    $0x1,%rax\ncmp    %eax,%esi\njle    128a\ncmpb   $0xcb,(%rdi,%rax,1)\njne    1148\ncmpb   $0xbe,0x1(%rdi,%rax,1)\njne    1148\nadd    $0x1,%edx\nadd    $0x2,%eax\ncmp    %edx,%ebx\njne    1138\ncmp    %eax,%esi\njle    12ff\nlea    0x1(%rax),%edx\nmov    %eax,%ecx\nmovslq %edx,%rdx\nadd    %rdi,%rdx\njmp    118b\nadd    $0x1,%ecx\nadd    $0x1,%rdx\ncmp    %ecx,%esi\nje     1196\ncmpb   $0xcb,-0x1(%rdx)\njne    1180\ncmpb   $0xbe,(%rdx)\njne    1180\ntest   %r10d,%r10d\njle    12bd\ncmp    $0x1,%r10d\nje     11ec\nmov    $0x1,%edx\nnopw   0x0(%rax,%rax,1)\ncmp    %eax,%esi\njle    128a\ncltq\njmp    11cc\nnopl   0x0(%rax)\nadd    $0x1,%rax\ncmp    %eax,%esi\njle    128a\ncmpb   $0xcb,(%rdi,%rax,1)\njne    11c0\ncmpb   $0xbd,0x1(%rdi,%rax,1)\njne    11c0\nadd    $0x2,%eax\ncmp    %eax,%ecx\njl     128a\nadd    $0x1,%edx\ncmp    %edx,%r10d\njne    11b0\ncmp    %eax,%ecx\njg     12cf\nmov    %eax,%ebx\ntest   %r8d,%r8d\njle    1320\ncmp    $0x1,%r8d\nje     124a\nmov    $0x1,%r10d\ncmp    %eax,%ecx\njle    1236\nmovslq %eax,%rdx\nlea    0x1(%rdi,%rdx,1),%rdx\njmp    122b\nnopl   0x0(%rax)\nadd    $0x1,%eax\nadd    $0x1,%rdx\ncmp    %eax,%ecx\nje     1236\ncmpb   $0xcb,-0x1(%rdx)\njne    1220\ncmpb   $0xbc,(%rdx)\njne    1220\ncmp    %eax,%esi\njle    128a\nadd    $0x1,%eax\ncmp    %eax,%ebx\njl     128a\nadd    $0x1,%r10d\ncmp    %r10d,%r8d\njne    120b\ncmp    %eax,%ebx\njle    1370\nmovslq %eax,%rdx\nlea    0x1(%rdi,%rdx,1),%rcx\nmov    %eax,%edx\njmp    126f\nxchg   %ax,%ax\nadd    $0x1,%edx\nadd    $0x1,%rcx\ncmp    %edx,%ebx\nje     1370\ncmpb   $0xcb,-0x1(%rcx)\njne    1260\ncmpb   $0xbc,(%rcx)\njne    1260\ncmp    %edx,%ebx\njle    1370\nsub    %eax,%edx\nmov    %eax,(%r9)\nmov    %edx,(%r11)\npop    %rbx\nret\njne    128a\nmov    %ecx,%eax\nor     %r8d,%eax\nje     12b8\nxor    %eax,%eax\ntest   %esi,%esi\njg     1173\ntest   %ecx,%ecx\njle    137a\ncmp    $0x1,%ecx\njne    128a\nxor    %ecx,%ecx\njmp    11f6\nnopl   0x0(%rax,%rax,1)\nmov    %esi,(%r11)\npop    %rbx\nret\ntest   %r10d,%r10d\njne    128a\ntest   %r8d,%r8d\nje     1344\ncmp    %eax,%ecx\njle    139e\nlea    0x1(%rax),%edx\nmov    %eax,%ebx\nmovslq %edx,%rdx\nadd    %rdi,%rdx\njmp    12ef\nnopl   0x0(%rax)\nadd    $0x1,%ebx\nadd    $0x1,%rdx\ncmp    %ebx,%ecx\nje     11f6\ncmpb   $0xcb,-0x1(%rdx)\njne    12e0\ncmpb   $0xbd,(%rdx)\njne    12e0\njmp    11f6\nmov    %eax,%ecx\ntest   %r10d,%r10d\njle    12bd\ncmp    $0x1,%r10d\njne    11a5\nmov    %eax,%ebx\njmp    11f6\nnopw   0x0(%rax,%rax,1)\njne    128a\nmov    %ebx,%edx\nmov    %eax,(%r9)\nsub    %eax,%edx\nmov    %edx,(%r11)\njmp    124a\njne    128a\nxor    %ebx,%ebx\ntest   %r8d,%r8d\njne    1385\nxor    %ecx,%ecx\nsub    %eax,%ecx\nmov    %eax,(%r9)\nmov    %ecx,(%r11)\npop    %rbx\nret\nxor    %eax,%eax\ntest   %esi,%esi\njg     1173\ntest   %ecx,%ecx\njle    1335\nsub    $0x1,%r10d\njne    128a\nxor    %ecx,%ecx\nxor    %ebx,%ebx\njmp    11f6\nnop\nsub    %eax,%ebx\nmov    %eax,(%r9)\nmov    %ebx,(%r11)\npop    %rbx\nret\njne    128a\ntest   %r8d,%r8d\nje     1342\ntest   %r8d,%r8d\njle    128a\nmov    %ebx,%eax\ncmp    $0x1,%r8d\nje     1370\nmov    %r10d,%ecx\njmp    1205\nmov    %eax,%ebx\nmov    %ecx,%r10d\njmp    1385\n# What is the source code?\n",
+  "input_tokens": 2149,
+  "output_tokens": 520,
+  "latency_s": 4.54,
+  "wall_seconds": 4.5362775120011065,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex001386",
+  "job_id": "19faeffa9f889ac679896017b33d7ff3969053eef54f97b2c4f337ea9dcb8074",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795648473,
+ "source_sha256": "549e7650ec94aeec2660f3469661aac34af70cda844c4b83a093d7407418bf29",
+ "output_sha256": "7c14c688a7f66197b3632f98c39e21c9fc29f81a21d85a289896a0004bbdf890"
+}

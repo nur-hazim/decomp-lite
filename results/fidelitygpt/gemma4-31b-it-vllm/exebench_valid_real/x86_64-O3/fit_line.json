@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "fit_line",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 45.78,
+ "input_tokens": 7927,
+ "output_tokens": 1921,
+ "worker_job_id": "8891841ae165c410fb4c4a01efae01e6f7553214bdfb4c13e6b5c27c6712f352",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001817",
+ "input_binary_sha256": "fad5daf0f469ac5ebe0153d3e8c458d58d1059be93a360d6081fbf57560c26e1",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int calculate_linear_regression(double *x, double *y, unsigned int n, double *slope, double *intercept)\n{\n  double sum_x = 0.0;\n  double sum_x2 = 0.0;\n  double sum_y = 0.0;\n  double sum_xy = 0.0;\n  double x_val, y_val;\n  unsigned int i;\n  long offset;\n\n  if (n < 1) {\n    sum_x = 0.0;\n    sum_x2 = 0.0;\n    sum_y = 0.0;\n    sum_xy = 0.0;\n    goto CALC_FINAL;\n  }\n\n  if (n == 1) {\n    sum_x = 0.0;\n    sum_x2 = 0.0;\n    sum_y = 0.0;\n    sum_xy = 0.0;\n    i = 0;\n    goto LOOP_TAIL;\n  } else {\n    sum_x = 0.0;\n    sum_x2 = 0.0;\n    sum_y = 0.0;\n    sum_xy = 0.0;\n    offset = 0;\n    do {\n      x_val = x[offset / 8]; //fixed I1\n      double x_next = x[(offset / 8) + 1]; //fixed I1\n      y_val = y[offset / 8]; //fixed I1\n      double y_next = y[(offset / 8) + 1]; //fixed I1\n\n      sum_x = sum_x + x_val + x_next; //fixed I4\n      sum_x2 = sum_x2 + (x_val * x_val) + (x_next * x_next); //fixed I4\n      sum_y = sum_y + y_val + y_next; //fixed I1, I4\n      sum_xy = sum_xy + (x_val * y_val) + (x_next * y_next); //fixed I1, I4\n      \n      offset = offset + 16;\n    } while (offset != (unsigned long)(n >> 1) << 4);\n\n    if ((n & 1) != 0) {\n      i = n & 0xfffffffe; //fixed I4\n      goto LOOP_TAIL;\n    }\n  }\n\nLOOP_TAIL:\n  x_val = x[i / 8]; //fixed I1\n  sum_x = sum_x + x_val;\n  sum_x2 = sum_x2 + x_val * x_val;\n  y_val = y[i / 8]; //fixed I1\n  sum_y = sum_y + y_val;\n  sum_xy = sum_xy + y_val * x_val; //fixed I4\n\nCALC_FINAL:\n  double denominator = (double)n * sum_x2 - (sum_x * sum_x); //fixed I4\n  if (denominator != 0.0) {\n    *slope = (sum_x2 * sum_y - sum_x * sum_xy) / denominator; //fixed I4\n    *intercept = ((double)n * sum_xy - sum_x * sum_y) / denominator; //fixed I4\n    return 0;\n  }\n  return -1; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_00101100(long param_1,long param_2,uint param_3,double *param_4,double *param_5)\\n\\n{\\n  double *pdVar1; // I4\\n  double *pdVar2; // I4\\n  double *pdVar3; // I4\\n  double dVar4;\\n  uint uVar5;\\n  long lVar6;\\n  double dVar7;\\n  double dVar8;\\n  double dVar9;\\n  double dVar10; // I4\\n  double dVar11; // I4\\n  \\n  if ((int)param_3 < 1) {\\n    dVar11 = 0.0; // I4\\n    dVar10 = 0.0; // I4\\n    dVar7 = 0.0;\\n    dVar8 = dVar7;\\n    dVar9 = dVar10; // I4\\n    goto LAB_001011dc;\\n  }\\n  if (param_3 == 1) {\\n    dVar9 = 0.0;\\n    uVar5 = 0;\\n    dVar8 = 0.0;\\n    dVar7 = 0.0;\\n    dVar10 = dVar8; // I4\\nLAB_001011ac:\\n    dVar11 = *(double *)(param_1 + (long)(int)uVar5 * 8); // I1\\n    dVar7 = dVar7 + dVar11;\\n    dVar9 = dVar9 + dVar11 * dVar11;\\n    dVar4 = *(double *)(param_2 + (long)(int)uVar5 * 8); // I1\\n    dVar8 = dVar8 + dVar4;\\n    dVar10 = dVar10 + dVar4 * dVar11; // I4\\n  }\\n  else {\\n    dVar9 = 0.0;\\n    lVar6 = 0;\\n    dVar8 = 0.0;\\n    dVar7 = 0.0;\\n    dVar10 = dVar8; // I4\\n    do {\\n      dVar11 = *(double *)(param_1 + lVar6); // I1\\n      dVar4 = ((double *)(param_1 + lVar6))[1]; // I1\\n      pdVar1 = (double *)(param_2 + lVar6); // I1, I4\\n      dVar7 = dVar4 + dVar11 + dVar7;\\n      dVar9 = dVar9 + dVar11 * dVar11 + dVar4 * dVar4;\\npdVar2 = (double *)(param_2 + lVar6); //I1\\npdVar3 = (double *)(param_2 + 8 + lVar6); //I1\\nlVar6 = lVar6 + 0x10;\\ndVar8 = *pdVar3 + *pdVar2 + dVar8;\\ndVar10 = dVar4 * pdVar1[1] + dVar11 * *pdVar1 + dVar10; //I1\\n} while (lVar6 != (ulong)(param_3 >> 1) << 4);\\nif ((param_3 & 1) != 0) {\\nuVar5 = param_3 & 0xfffffffe; //I4\\ngoto LAB_001011ac;\\n}\\n}\\ndVar11 = dVar7 * dVar7;\\nLAB_001011dc:\\ndVar11 = (double)(int)param_3 * dVar9 - dVar11;\\nif (dVar11 != 0.0) {\\n*param_4 = (dVar9 * dVar8 - dVar7 * dVar10) / dVar11;\\n*param_5 = ((double)(int)param_3 * dVar10 - dVar7 * dVar8) / dVar11;\\nreturn 0;\\n}\\nreturn 0xffffffff;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nint calculate_linear_regression(double *x, double *y, unsigned int n, double *slope, double *intercept)\\n{\\n  double sum_x = 0.0;\\n  double sum_x2 = 0.0;\\n  double sum_y = 0.0;\\n  double sum_xy = 0.0;\\n  double x_val, y_val;\\n  unsigned int i;\\n  long offset;\\n\\n  if (n < 1) {\\n    sum_x = 0.0;\\n    sum_x2 = 0.0;\\n    sum_y = 0.0;\\n    sum_xy = 0.0;\\n    goto CALC_FINAL;\\n  }\\n\\n  if (n == 1) {\\n    sum_x = 0.0;\\n    sum_x2 = 0.0;\\n    sum_y = 0.0;\\n    sum_xy = 0.0;\\n    i = 0;\\n    goto LOOP_TAIL;\\n  } else {\\n    sum_x = 0.0;\\n    sum_x2 = 0.0;\\n    sum_y = 0.0;\\n    sum_xy = 0.0;\\n    offset = 0;\\n    do {\\n      x_val = x[offset / 8]; //fixed I1\\n      double x_next = x[(offset / 8) + 1]; //fixed I1\\n      y_val = y[offset / 8]; //fixed I1\\n      double y_next = y[(offset / 8) + 1]; //fixed I1\\n\\n      sum_x = sum_x + x_val + x_next; //fixed I4\\n      sum_x2 = sum_x2 + (x_val * x_val) + (x_next * x_next); //fixed I4\\n      sum_y = sum_y + y_val + y_next; //fixed I1, I4\\n      sum_xy = sum_xy + (x_val * y_val) + (x_next * y_next); //fixed I1, I4\\n      \\n      offset = offset + 16;\\n    } while (offset != (unsigned long)(n >> 1) << 4);\\n\\n    if ((n & 1) != 0) {\\n      i = n & 0xfffffffe; //fixed I4\\n      goto LOOP_TAIL;\\n    }\\n  }\\n\\nLOOP_TAIL:\\n  x_val = x[i / 8]; //fixed I1\\n  sum_x = sum_x + x_val;\\n  sum_x2 = sum_x2 + x_val * x_val;\\n  y_val = y[i / 8]; //fixed I1\\n  sum_y = sum_y + y_val;\\n  sum_xy = sum_xy + y_val * x_val; //fixed I4\\n\\nCALC_FINAL:\\n  double denominator = (double)n * sum_x2 - (sum_x * sum_x); //fixed I4\\n  if (denominator != 0.0) {\\n    *slope = (sum_x2 * sum_y - sum_x * sum_xy) / denominator; //fixed I4\\n    *intercept = ((double)n * sum_xy - sum_x * sum_y) / denominator; //fixed I4\\n    return 0;\\n  }\\n  return -1; //fixed I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7927,\n    \"completion_tokens\": 1921,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_00101100(long param_1,long param_2,uint param_3,double *param_4,double *param_5)\n\n{\n  double *pdVar1;\n  double *pdVar2;\n  double *pdVar3;\n  double dVar4;\n  uint uVar5;\n  long lVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  double dVar10;\n  double dVar11;\n  \n  if ((int)param_3 < 1) {\n    dVar11 = 0.0;\n    dVar10 = 0.0;\n    dVar7 = 0.0;\n    dVar8 = dVar7;\n    dVar9 = dVar10;\n    goto LAB_001011dc;\n  }\n  if (param_3 == 1) {\n    dVar9 = 0.0;\n    uVar5 = 0;\n    dVar8 = 0.0;\n    dVar7 = 0.0;\n    dVar10 = dVar8;\nLAB_001011ac:\n    dVar11 = *(double *)(param_1 + (long)(int)uVar5 * 8);\n    dVar7 = dVar7 + dVar11;\n    dVar9 = dVar9 + dVar11 * dVar11;\n    dVar4 = *(double *)(param_2 + (long)(int)uVar5 * 8);\n    dVar8 = dVar8 + dVar4;\n    dVar10 = dVar10 + dVar4 * dVar11;\n  }\n  else {\n    dVar9 = 0.0;\n    lVar6 = 0;\n    dVar8 = 0.0;\n    dVar7 = 0.0;\n    dVar10 = dVar8;\n    do {\n      dVar11 = *(double *)(param_1 + lVar6);\n      dVar4 = ((double *)(param_1 + lVar6))[1];\n      pdVar1 = (double *)(param_2 + lVar6);\n      dVar7 = dVar4 + dVar11 + dVar7;\n      dVar9 = dVar9 + dVar11 * dVar11 + dVar4 * dVar4;\n      pdVar2 = (double *)(param_2 + lVar6);\n      pdVar3 = (double *)(param_2 + 8 + lVar6);\n      lVar6 = lVar6 + 0x10;\n      dVar8 = *pdVar3 + *pdVar2 + dVar8;\n      dVar10 = dVar4 * pdVar1[1] + dVar11 * *pdVar1 + dVar10;\n    } while (lVar6 != (ulong)(param_3 >> 1) << 4);\n    if ((param_3 & 1) != 0) {\n      uVar5 = param_3 & 0xfffffffe;\n      goto LAB_001011ac;\n    }\n  }\n  dVar11 = dVar7 * dVar7;\nLAB_001011dc:\n  dVar11 = (double)(int)param_3 * dVar9 - dVar11;\n  if (dVar11 != 0.0) {\n    *param_4 = (dVar9 * dVar8 - dVar7 * dVar10) / dVar11;\n    *param_5 = ((double)(int)param_3 * dVar10 - dVar7 * dVar8) / dVar11;\n    return 0;\n  }\n  return 0xffffffff;\n}\n\n",
+  "input_tokens": 7927,
+  "output_tokens": 1921,
+  "latency_s": 45.78,
+  "wall_seconds": 45.77915507999933,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 45.78,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001817",
+  "job_id": "8891841ae165c410fb4c4a01efae01e6f7553214bdfb4c13e6b5c27c6712f352",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795622527,
+ "source_sha256": "6bf3e8381960f9a4503fcc7a50741fbd459908225b6995732db39168491628c3",
+ "output_sha256": "1bf7e922342d4ba8e15017d9f9d30efd2ad46fa402db556bd017957e6dc99962"
+}

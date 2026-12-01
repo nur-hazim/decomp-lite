@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_156_int_to_mini_roman",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.55,
+ "input_tokens": 2355,
+ "output_tokens": 815,
+ "worker_job_id": "656b3f07d4b19d6e0e938eb9dde26292e7fd82784e559a1ad1faed9a6c857cf0",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_156_int_to_mini_roman",
+ "input_binary_sha256": "44bbd6e368183544769d4d3b8a6b595670866a752f93d067b108c596c7877c6f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char* get_string_by_value(long value)\n{\n  int i;\n  char buffer[20];\n  char *result;\n  size_t len;\n  \n  int current_index = 0;\n  for (i = 0; i < 13; i++) {\n    int weight = weights[i]; \n    while (weight <= value) {\n      char *str_ptr = string_table[i];\n      int j;\n      for (j = 0; str_ptr[j] != '\\0'; j++) {\n        buffer[current_index + j] = str_ptr[j];\n      }\n      current_index += j;\n      value -= weight;\n    }\n  }\n  \n  buffer[current_index] = '\\0';\n  len = (size_t)(current_index + 1);\n  result = malloc(len);\n  \n  if (result != NULL) {\n    memcpy(result, buffer, len);\n  }\n  \n  return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_00101159(long param_1)\\n\\n{\\n  int iVar1;\\n  undefined *puVar2;\\n  long lVar3;\\n  void *pvVar4;\\n  undefined8 uVar5;\\n  int iVar6;\\n  long lVar7;\\n  size_t __size;\\n  long in_FS_OFFSET; // I4 Redundant code\\n  char local_24 [20];\\n  long local_10;\\n  \\n  lVar7 = 0;\\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); // I1 Non-inertial dereferencing\\n  lVar3 = 0;\\n  do {\\n    iVar1 = (&DAT_00102000)[lVar3]; // I1 Non-inertial dereferencing\\n    for (; iVar6 = (int)lVar7, iVar1 <= param_1; param_1 = param_1 - iVar1) { // I3 Obfuscated control flow reconstruction\\n      puVar2 = (&PTR_DAT_00103da0)[lVar3]; // I1 Non-inertial dereferencing\\n      for (lVar7 = (long)iVar6; puVar2[lVar7 - iVar6] != '\\\\0'; lVar7 = lVar7 + 1) {\\n        local_24[lVar7] = puVar2[lVar7 - iVar6];\\n      }\\n    }\\n    lVar3 = lVar3 + 1;\\n  } while (lVar3 != 0xd); // I2 Character and string literal issues\\n  __size = (size_t)(iVar6 + 1);\\n  local_24[iVar6] = '\\\\0';\\n  pvVar4 = malloc(__size);\\n  uVar5 = 0;\\n  if (pvVar4 != (void *)0x0) {\\n    uVar5 = __memcpy_chk(pvVar4,local_24,__size,__size); // I6 Use of non-typed symbols\\n  }\\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) { // I1 Non-inertial dereferencing\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail(); // I6 Use of non-typed symbols\\n  }\\n  return uVar5;\\n}\",\n  \"output\": \"Output:\\n\\nchar* get_string_by_value(long value)\\n{\\n  int i;\\n  char buffer[20];\\n  char *result;\\n  size_t len;\\n  \\n  int current_index = 0;\\n  for (i = 0; i < 13; i++) {\\n    int weight = weights[i]; \\n    while (weight <= value) {\\n      char *str_ptr = string_table[i];\\n      int j;\\n      for (j = 0; str_ptr[j] != '\\\\0'; j++) {\\n        buffer[current_index + j] = str_ptr[j];\\n      }\\n      current_index += j;\\n      value -= weight;\\n    }\\n  }\\n  \\n  buffer[current_index] = '\\\\0';\\n  len = (size_t)(current_index + 1);\\n  result = malloc(len);\\n  \\n  if (result != NULL) {\\n    memcpy(result, buffer, len);\\n  }\\n  \\n  return result;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2355,\n    \"completion_tokens\": 815,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_00101159(long param_1)\n\n{\n  int iVar1;\n  undefined *puVar2;\n  long lVar3;\n  void *pvVar4;\n  undefined8 uVar5;\n  int iVar6;\n  long lVar7;\n  size_t __size;\n  long in_FS_OFFSET;\n  char local_24 [20];\n  long local_10;\n  \n  lVar7 = 0;\n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  lVar3 = 0;\n  do {\n    iVar1 = (&DAT_00102000)[lVar3];\n    for (; iVar6 = (int)lVar7, iVar1 <= param_1; param_1 = param_1 - iVar1) {\n      puVar2 = (&PTR_DAT_00103da0)[lVar3];\n      for (lVar7 = (long)iVar6; puVar2[lVar7 - iVar6] != '\\0'; lVar7 = lVar7 + 1) {\n        local_24[lVar7] = puVar2[lVar7 - iVar6];\n      }\n    }\n    lVar3 = lVar3 + 1;\n  } while (lVar3 != 0xd);\n  __size = (size_t)(iVar6 + 1);\n  local_24[iVar6] = '\\0';\n  pvVar4 = malloc(__size);\n  uVar5 = 0;\n  if (pvVar4 != (void *)0x0) {\n    uVar5 = __memcpy_chk(pvVar4,local_24,__size,__size);\n  }\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return uVar5;\n}\n\n",
+  "input_tokens": 2355,
+  "output_tokens": 815,
+  "latency_s": 20.55,
+  "wall_seconds": 20.55139031796716,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 20.55,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_156_int_to_mini_roman",
+  "job_id": "656b3f07d4b19d6e0e938eb9dde26292e7fd82784e559a1ad1faed9a6c857cf0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796084727,
+ "source_sha256": "d031cad6cf942c305659549fb589c0f7f83c10cbc8e046ae427cfb13646ed212",
+ "output_sha256": "c425d3aa77e5fbf4da322967eb7c6a9de6626ea0e0b85a17a69649a6fb88853e"
+}

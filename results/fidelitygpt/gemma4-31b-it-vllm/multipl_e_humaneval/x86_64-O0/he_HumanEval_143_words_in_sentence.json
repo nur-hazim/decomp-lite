@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_143_words_in_sentence",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 30.01,
+ "input_tokens": 5376,
+ "output_tokens": 1153,
+ "worker_job_id": "7eeb2e664286a619d478a4423f09e0d2bbf7652400aac4c6050095e80d051b7c",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_143_words_in_sentence",
+ "input_binary_sha256": "288904ed0bd50d8bdc36937953c0edee991d98a97c5b051ef1ba0e59bef5ddfe",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void *remove_redundant_spaces(char *input_str)\n{\n  int write_idx;\n  void *result_str;\n  int read_idx;\n  int word_start;\n  char buffer[136];\n\n  if (input_str == NULL) {\n    return NULL;\n  }\n\n  int len = strlen(input_str);\n  write_idx = 0;\n  read_idx = 0;\n\n  while (read_idx < len) {\n    // Skip leading spaces\n    word_start = read_idx;\n    while (read_idx < len && input_str[read_idx] == ' ') {\n      read_idx++;\n    }\n\n    if (read_idx >= len) break;\n\n    // Find end of word\n    while (read_idx < len && input_str[read_idx] != ' ') {\n      read_idx++;\n    }\n\n    // Check if the word is valid (via FUN_00101179)\n    if (FUN_00101179(read_idx - word_start) != '\\0') {\n      if (write_idx > 0) {\n        buffer[write_idx++] = ' ';\n      }\n      for (int i = word_start; i < read_idx; i++) {\n        buffer[write_idx++] = input_str[i];\n      }\n    }\n  }\n  buffer[write_idx] = '\\0';\n\n  result_str = malloc(write_idx + 1);\n  if (result_str == NULL) {\n    return NULL;\n  }\n\n  memcpy(result_str, buffer, write_idx + 1);\n  return result_str;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_001011e2(char *param_1)\\n\\n{\\n  char cVar1;\\n  int iVar2; //I4\\n  void *__dest;\\n  size_t sVar3; //I4\\n  long in_FS_OFFSET;\\n  int local_b8;\\n  int local_b4;\\n  int local_b0;\\n  char local_98 [136];\\n  long local_10; //I4\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  if (param_1 == (char *)0x0) {\\n    __dest = (void *)0x0;\\n  }\\n  else {\\n    sVar3 = strlen(param_1);\\n    iVar2 = (int)sVar3;\\n    local_b8 = 0;\\n    local_b4 = 0;\\n    while (local_b4 < iVar2) {\\n      for (; (local_b0 = local_b4, local_b4 < iVar2 && (param_1[local_b4] == ' ')); //I3\\n          local_b4 = local_b4 + 1) {\\n      }\\n      if (iVar2 <= local_b4) break;\\n      for (; (local_b4 < iVar2 && (param_1[local_b4] != ' ')); local_b4 = local_b4 + 1) {\\n      }\\n      cVar1 = FUN_00101179(local_b4 - local_b0);\\n      if (cVar1 != '\\\\0') {\\n        if (0 < local_b8) {\\n          local_98[local_b8] = ' ';\\n          local_b8 = local_b8 + 1;\\n        }\\n        for (; local_b0 < local_b4; local_b0 = local_b0 + 1) {\\n          local_98[local_b8] = param_1[local_b0];\\n          local_b8 = local_b8 + 1;\\n        }\\n      }\\n    }\\n    local_98[local_b8] = '\\\\0';\\n    __dest = malloc((long)(local_b8 + 1));\\n    if (__dest == (void *)0x0) {\\n      __dest = (void *)0x0; //I4\\n    }\\n    else {\\n      memcpy(__dest,local_98,(long)(local_b8 + 1));\\n}\\n}\\nif (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n  return __dest;\\n}\\n/* WARNING: Subroutine does not return */\\n__stack_chk_fail(); //I6\",\n  \"output\": \"Output:\\n```c\\nvoid *remove_redundant_spaces(char *input_str)\\n{\\n  int write_idx;\\n  void *result_str;\\n  int read_idx;\\n  int word_start;\\n  char buffer[136];\\n\\n  if (input_str == NULL) {\\n    return NULL;\\n  }\\n\\n  int len = strlen(input_str);\\n  write_idx = 0;\\n  read_idx = 0;\\n\\n  while (read_idx < len) {\\n    // Skip leading spaces\\n    word_start = read_idx;\\n    while (read_idx < len && input_str[read_idx] == ' ') {\\n      read_idx++;\\n    }\\n\\n    if (read_idx >= len) break;\\n\\n    // Find end of word\\n    while (read_idx < len && input_str[read_idx] != ' ') {\\n      read_idx++;\\n    }\\n\\n    // Check if the word is valid (via FUN_00101179)\\n    if (FUN_00101179(read_idx - word_start) != '\\\\0') {\\n      if (write_idx > 0) {\\n        buffer[write_idx++] = ' ';\\n      }\\n      for (int i = word_start; i < read_idx; i++) {\\n        buffer[write_idx++] = input_str[i];\\n      }\\n    }\\n  }\\n  buffer[write_idx] = '\\\\0';\\n\\n  result_str = malloc(write_idx + 1);\\n  if (result_str == NULL) {\\n    return NULL;\\n  }\\n\\n  memcpy(result_str, buffer, write_idx + 1);\\n  return result_str;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 5376,\n    \"completion_tokens\": 1153,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_001011e2(char *param_1)\n\n{\n  char cVar1;\n  int iVar2;\n  void *__dest;\n  size_t sVar3;\n  long in_FS_OFFSET;\n  int local_b8;\n  int local_b4;\n  int local_b0;\n  char local_98 [136];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_1 == (char *)0x0) {\n    __dest = (void *)0x0;\n  }\n  else {\n    sVar3 = strlen(param_1);\n    iVar2 = (int)sVar3;\n    local_b8 = 0;\n    local_b4 = 0;\n    while (local_b4 < iVar2) {\n      for (; (local_b0 = local_b4, local_b4 < iVar2 && (param_1[local_b4] == ' '));\n          local_b4 = local_b4 + 1) {\n      }\n      if (iVar2 <= local_b4) break;\n      for (; (local_b4 < iVar2 && (param_1[local_b4] != ' ')); local_b4 = local_b4 + 1) {\n      }\n      cVar1 = FUN_00101179(local_b4 - local_b0);\n      if (cVar1 != '\\0') {\n        if (0 < local_b8) {\n          local_98[local_b8] = ' ';\n          local_b8 = local_b8 + 1;\n        }\n        for (; local_b0 < local_b4; local_b0 = local_b0 + 1) {\n          local_98[local_b8] = param_1[local_b0];\n          local_b8 = local_b8 + 1;\n        }\n      }\n    }\n    local_98[local_b8] = '\\0';\n    __dest = malloc((long)(local_b8 + 1));\n    if (__dest == (void *)0x0) {\n      __dest = (void *)0x0;\n    }\n    else {\n      memcpy(__dest,local_98,(long)(local_b8 + 1));\n    }\n  }\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return __dest;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 5376,
+  "output_tokens": 1153,
+  "latency_s": 30.01,
+  "wall_seconds": 30.00698189699324,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 30.01,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_143_words_in_sentence",
+  "job_id": "7eeb2e664286a619d478a4423f09e0d2bbf7652400aac4c6050095e80d051b7c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796082972,
+ "source_sha256": "d930f7832cc6f252d862b7f3ff00077de901d3b957abe573d6cfaad01c000ebe",
+ "output_sha256": "8bdd691219515a03beea9a05c22ee343ca1e8d5f044ec1a819f4e8c76d241491"
+}

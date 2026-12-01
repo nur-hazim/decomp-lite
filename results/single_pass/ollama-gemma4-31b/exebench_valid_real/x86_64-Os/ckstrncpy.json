@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "ckstrncpy",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n00000000000010f9 <sub_10f9>:\n    10f9:\tf3 0f 1e fa          \tendbr64\n    10fd:\t85 d2                \ttest   %edx,%edx\n    10ff:\t7e 10                \tjle    1111\n    1101:\t48 85 f6             \ttest   %rsi,%rsi\n    1104:\t74 0b                \tje     1111\n    1106:\t48 85 ff             \ttest   %rdi,%rdi\n    1109:\t74 0e                \tje     1119\n    110b:\t31 c0                \txor    %eax,%eax\n    110d:\tff ca                \tdec    %edx\n    110f:\teb 16                \tjmp    1127\n    1111:\t48 85 ff             \ttest   %rdi,%rdi\n    1114:\t74 03                \tje     1119\n    1116:\tc6 07 00             \tmovb   $0x0,(%rdi)\n    1119:\t31 d2                \txor    %edx,%edx\n    111b:\teb 17                \tjmp    1134\n    111d:\t39 c2                \tcmp    %eax,%edx\n    111f:\t7e 0d                \tjle    112e\n    1121:\t88 0c 07             \tmov    %cl,(%rdi,%rax,1)\n    1124:\t48 ff c0             \tinc    %rax\n    1127:\t8a 0c 06             \tmov    (%rsi,%rax,1),%cl\n    112a:\t84 c9                \ttest   %cl,%cl\n    112c:\t75 ef                \tjne    111d\n    112e:\tc6 04 07 00          \tmovb   $0x0,(%rdi,%rax,1)\n    1132:\t89 c2                \tmov    %eax,%edx\n    1134:\t89 d0                \tmov    %edx,%eax\n    1136:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nint safe_strcpy(char *dest, const char *src, int n) {\n    if (n <= 0 || src == NULL) {\n        if (dest != NULL) {\n            dest[0] = '\\0';\n        }\n        return 0;\n    }\n\n    if (dest == NULL) {\n        return 0;\n    }\n\n    int i = 0;\n    int limit = n - 1;\n\n    while (1) {\n        char c = src[i];\n        if (c == '\\0') {\n            break;\n        }\n        if (limit <= i) {\n            break;\n        }\n        dest[i] = c;\n        i++;\n    }\n\n    dest[i] = '\\0';\n    return i;\n}",
+   "latency_s": 68.03,
+   "input_tokens": 920,
+   "output_tokens": 3198,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 68.03,
+ "input_tokens": 920,
+ "output_tokens": 3198,
+ "finished_at": 1794922479
+}

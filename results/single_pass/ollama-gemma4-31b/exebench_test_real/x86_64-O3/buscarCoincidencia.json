@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "buscarCoincidencia",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001160 <sub_1160>:\n    1160:\tf3 0f 1e fa          \tendbr64\n    1164:\t49 89 d1             \tmov    %rdx,%r9\n    1167:\t48 89 f9             \tmov    %rdi,%rcx\n    116a:\t45 31 c0             \txor    %r8d,%r8d\n    116d:\t31 d2                \txor    %edx,%edx\n    116f:\t90                   \tnop\n    1170:\tb8 01 00 00 00       \tmov    $0x1,%eax\n    1175:\teb 23                \tjmp    119a\n    1177:\t66 0f 1f 84 00 00 00 \tnopw   0x0(%rax,%rax,1)\n    117e:\t00 00\n    1180:\t45 89 01             \tmov    %r8d,(%r9)\n    1183:\t48 8d 78 01          \tlea    0x1(%rax),%rdi\n    1187:\t48 83 f8 0f          \tcmp    $0xf,%rax\n    118b:\t74 26                \tje     11b3\n    118d:\t89 c2                \tmov    %eax,%edx\n    118f:\t48 89 f8             \tmov    %rdi,%rax\n    1192:\t48 3d 01 20 00 00    \tcmp    $0x2001,%rax\n    1198:\t74 1e                \tje     11b8\n    119a:\t0f b6 7c 06 ff       \tmovzbl -0x1(%rsi,%rax,1),%edi\n    119f:\t40 38 7c 08 ff       \tcmp    %dil,-0x1(%rax,%rcx,1)\n    11a4:\t75 12                \tjne    11b8\n    11a6:\t39 c2                \tcmp    %eax,%edx\n    11a8:\t7c d6                \tjl     1180\n    11aa:\t48 83 c0 01          \tadd    $0x1,%rax\n    11ae:\t83 fa 0f             \tcmp    $0xf,%edx\n    11b1:\t75 df                \tjne    1192\n    11b3:\tba 0f 00 00 00       \tmov    $0xf,%edx\n    11b8:\t41 83 c0 01          \tadd    $0x1,%r8d\n    11bc:\t48 83 c1 01          \tadd    $0x1,%rcx\n    11c0:\t41 81 f8 00 20 00 00 \tcmp    $0x2000,%r8d\n    11c7:\t75 a7                \tjne    1170\n    11c9:\t89 d0                \tmov    %edx,%eax\n    11cb:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nint find_longest_match(const unsigned char *buf1, const unsigned char *buf2, int *out_pos) {\n    int max_len = 0;\n    int count = 0;\n\n    while (count < 0x2000) {\n        int offset = 1;\n        while (offset <= 15 && offset <= 0x2000) {\n            if (buf1[offset - 1] == buf2[offset - 1]) {\n                if (max_len < offset) {\n                    *out_pos = count;\n                    max_len = offset;\n                }\n                offset++;\n            } else {\n                break;\n            }\n        }\n        count++;\n        buf1++;\n    }\n\n    return max_len;\n}",
+   "latency_s": 121.17,
+   "input_tokens": 1184,
+   "output_tokens": 5918,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 121.17,
+ "input_tokens": 1184,
+ "output_tokens": 5918,
+ "finished_at": 1794831306
+}

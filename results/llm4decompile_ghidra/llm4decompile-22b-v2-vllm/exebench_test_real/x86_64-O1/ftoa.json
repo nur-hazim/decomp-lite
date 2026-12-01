@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ftoa",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 11.43,
+ "input_tokens": 1000,
+ "output_tokens": 562,
+ "worker_job_id": "56dc68becd049ae3d5996f0df2fd3b657084f9d8ca7d955fd7d5f786378ce75c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001032",
+ "input_binary_sha256": "93a604ffbbfba7ed4fa53112b8ce04e7c41f375cb6515b2cc856e9149ab6bedf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *\ndtoa(double n, char *buf, int ndigits)\n{\n    char *p1, *p2, *p3, *p4;\n    long l, k;\n\n    p1 = buf;\n    if (n < 0.0) {\n *p1++ = '-';\n n = -n;\n    }\n    if (ndigits < 0) {\n ndigits = 6;\n if (n >= 1000000.0)\n     ndigits = 5;\n else if (n >= 100000.0)\n     ndigits = 4;\n else if (n >= 10000.0)\n     ndigits = 3;\n else if (n >= 1000.0)\n     ndigits = 2;\n else if (n >= 100.0)\n     ndigits = 1;\n else\n     ndigits = 0;\n    }\n    if (ndigits > 13)\n ndigits = 13;\n    l = (long) n;\n    n -= (double) l;\n    p2 = p1;\n    if (l == 0)\n *p2++ = '0';\n    else {\n while (l != 0) {\n     k = l % 10;\n     *p2++ = '0' + k;\n     l /= 10;\n }\n p3 = p2;\n p4 = p1;\n while (p4 < --p3) {\n     k = *p3;\n     *p3 = *p4;\n     *p4++ = k;\n }\n    }\n    if (ndigits != 0) {\n *p2++ = '.';\n while (ndigits-- != 0) {\n     n *= 10.0;\n     k = (long) n;\n     *p2++ = '0' + k;\n     n -= (double) k;\n }\n    }\n    *p2 = '\\0';\n    p3 = p2;\n    while (*--p3 == '0')\n *p3 = '\\0';\n    if (*p3 == '.' && *(p3 + 1) == '\\0')\n *(p3 + 1) = '0';\n    return (buf);\n}\n",
+  "raw_text": " char *\ndtoa(double n, char *buf, int ndigits)\n{\n    char *p1, *p2, *p3, *p4;\n    long l, k;\n\n    p1 = buf;\n    if (n < 0.0) {\n *p1++ = '-';\n n = -n;\n    }\n    if (ndigits < 0) {\n ndigits = 6;\n if (n >= 1000000.0)\n     ndigits = 5;\n else if (n >= 100000.0)\n     ndigits = 4;\n else if (n >= 10000.0)\n     ndigits = 3;\n else if (n >= 1000.0)\n     ndigits = 2;\n else if (n >= 100.0)\n     ndigits = 1;\n else\n     ndigits = 0;\n    }\n    if (ndigits > 13)\n ndigits = 13;\n    l = (long) n;\n    n -= (double) l;\n    p2 = p1;\n    if (l == 0)\n *p2++ = '0';\n    else {\n while (l != 0) {\n     k = l % 10;\n     *p2++ = '0' + k;\n     l /= 10;\n }\n p3 = p2;\n p4 = p1;\n while (p4 < --p3) {\n     k = *p3;\n     *p3 = *p4;\n     *p4++ = k;\n }\n    }\n    if (ndigits != 0) {\n *p2++ = '.';\n while (ndigits-- != 0) {\n     n *= 10.0;\n     k = (long) n;\n     *p2++ = '0' + k;\n     n -= (double) k;\n }\n    }\n    *p2 = '\\0';\n    p3 = p2;\n    while (*--p3 == '0')\n *p3 = '\\0';\n    if (*p3 == '.' && *(p3 + 1) == '\\0')\n *(p3 + 1) = '0';\n    return (buf);\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nchar * FUN_0010112e(double param_1,char *param_2,uint param_3)\n\n{\n  char cVar1;\n  long lVar2;\n  double dVar3;\n  char *pcVar4;\n  long lVar5;\n  char *pcVar6;\n  char *pcVar7;\n  char *pcVar8;\n  long lVar9;\n  \n  pcVar4 = param_2;\n  if (param_1 < 0.0) {\n    param_1 = (double)((ulong)param_1 ^ _DAT_00102000);\n    pcVar4 = param_2 + 1;\n    *param_2 = '-';\n  }\n  if ((int)param_3 < 0) {\n    param_3 = 6;\n    if ((((DAT_00102010 <= param_1) && (param_3 = 5, DAT_00102018 <= param_1)) &&\n        (param_3 = 4, DAT_00102020 <= param_1)) &&\n       ((param_3 = 3, DAT_00102028 <= param_1 && (param_3 = 2, DAT_00102030 <= param_1)))) {\n      param_3 = (uint)(param_1 < DAT_00102038);\n    }\n  }\n  else if (0xd < (int)param_3) {\n    param_3 = 0xd;\n  }\n  lVar9 = (long)param_1;\n  lVar5 = lVar9;\n  pcVar6 = pcVar4;\n  if (lVar9 == 0) {\n    pcVar8 = pcVar4 + 1;\n    *pcVar4 = '0';\n  }\n  else {\n    do {\n      pcVar8 = pcVar6 + 1;\n      lVar2 = lVar5 / 10;\n      *pcVar6 = (char)lVar5 + (char)lVar2 * -10 + '0';\n      lVar5 = lVar2;\n      pcVar6 = pcVar8;\n    } while (lVar2 != 0);\n    if (pcVar4 < pcVar8) {\n      do {\n        pcVar6 = pcVar6 + -1;\n        cVar1 = *pcVar6;\n        *pcVar6 = *pcVar4;\n        pcVar7 = pcVar4 + 1;\n        *pcVar4 = cVar1;\n        pcVar4 = pcVar7;\n      } while (pcVar7 < pcVar6);\n    }\n  }\n  if (param_3 != 0) {\n    param_1 = param_1 - (double)lVar9;\n    *pcVar8 = '.';\n    dVar3 = DAT_00102018;\n    pcVar4 = pcVar8 + 1;\n    do {\n      pcVar6 = pcVar4 + 1;\n      cVar1 = (char)(int)(param_1 * dVar3);\n      *pcVar4 = cVar1 + '0';\n      param_1 = param_1 * dVar3 - (double)(int)cVar1;\n      pcVar4 = pcVar6;\n    } while (pcVar6 != pcVar8 + (param_3 + 1));\n    pcVar8 = pcVar8 + 1 + param_3;\n  }\n  *pcVar8 = '\\0';\n  pcVar4 = pcVar8 + -1;\n  cVar1 = pcVar8[-1];\n  while (cVar1 == '0') {\n    *pcVar4 = '\\0';\n    pcVar4 = pcVar4 + -1;\n    cVar1 = *pcVar4;\n  }\n  if ((pcVar4[1] == '\\0') && (cVar1 == '.')) {\n    pcVar4[1] = '0';\n  }\n  return param_2;\n}\n# What is the source code?\n",
+  "input_tokens": 1000,
+  "output_tokens": 562,
+  "latency_s": 11.43,
+  "wall_seconds": 11.430745435878634,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001032",
+  "job_id": "56dc68becd049ae3d5996f0df2fd3b657084f9d8ca7d955fd7d5f786378ce75c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795555623,
+ "source_sha256": "474dc4b00881677545034ae5fb6274f0e7ae972e4f56fbde8e11bd1dc46619fb",
+ "output_sha256": "e3c601d56cd964de8d1b5bfd73f42af8083d4e1ed68173e50d1e991f25887fde"
+}

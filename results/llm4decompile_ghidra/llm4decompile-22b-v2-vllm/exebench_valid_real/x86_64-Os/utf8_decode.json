@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utf8_decode",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 12.04,
+ "input_tokens": 960,
+ "output_tokens": 648,
+ "worker_job_id": "b88cfd0dd711329401ee1dce794ab4fb0b2ddcf320dd96e1846ee265d74ab735",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000577",
+ "input_binary_sha256": "fefd560c7baf5bbb8b9a41b255910d8efd70d9daaa987cfd961358a95f1f1db3",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\nUTF82UNICODE(const char *utf8, int *idx)\n{\n int i = *idx;\n int c = utf8[i];\n int uc = 0;\n\n if (c >= 0 && c <= 0x7f) {\n  uc = c;\n  i++;\n } else if ((c & 0xe0) == 0xc0) {\n  uc = ((c & 0x1f) << 6) | (utf8[i + 1] & 0x3f);\n  i += 2;\n } else if ((c & 0xf0) == 0xe0) {\n  uc = ((c & 0x0f) << 12) | ((utf8[i + 1] & 0x3f) << 6)\n    | (utf8[i + 2] & 0x3f);\n  i += 3;\n } else if ((c & 0xf8) == 0xf0) {\n  uc = ((c & 0x07) << 18) | ((utf8[i + 1] & 0x3f) << 12)\n    | ((utf8[i + 2] & 0x3f) << 6) | (utf8[i + 3] & 0x3f);\n  i += 4;\n } else if ((c & 0xfc) == 0xf8) {\n  uc = ((c & 0x03) << 24) | ((utf8[i + 1] & 0x3f) << 18)\n    | ((utf8[i + 2] & 0x3f) << 12) | ((utf8[i + 3] & 0x3f) << 6)\n    | (utf8[i + 4] & 0x3f);\n  i += 5;\n } else if ((c & 0xfe) == 0xfc) {\n  uc = ((c & 0x01) << 30) | ((utf8[i + 1] & 0x3f) << 24)\n    | ((utf8[i + 2] & 0x3f) << 18) | ((utf8[i + 3] & 0x3f) << 12)\n    | ((utf8[i + 4] & 0x3f) << 6) | (utf8[i + 5] & 0x3f);\n  i += 6;\n } else {\n  uc = 0x3f;\n  i++;\n }\n\n *idx = i;\n\n return uc;\n}\n",
+  "raw_text": " int\nUTF82UNICODE(const char *utf8, int *idx)\n{\n int i = *idx;\n int c = utf8[i];\n int uc = 0;\n\n if (c >= 0 && c <= 0x7f) {\n  uc = c;\n  i++;\n } else if ((c & 0xe0) == 0xc0) {\n  uc = ((c & 0x1f) << 6) | (utf8[i + 1] & 0x3f);\n  i += 2;\n } else if ((c & 0xf0) == 0xe0) {\n  uc = ((c & 0x0f) << 12) | ((utf8[i + 1] & 0x3f) << 6)\n    | (utf8[i + 2] & 0x3f);\n  i += 3;\n } else if ((c & 0xf8) == 0xf0) {\n  uc = ((c & 0x07) << 18) | ((utf8[i + 1] & 0x3f) << 12)\n    | ((utf8[i + 2] & 0x3f) << 6) | (utf8[i + 3] & 0x3f);\n  i += 4;\n } else if ((c & 0xfc) == 0xf8) {\n  uc = ((c & 0x03) << 24) | ((utf8[i + 1] & 0x3f) << 18)\n    | ((utf8[i + 2] & 0x3f) << 12) | ((utf8[i + 3] & 0x3f) << 6)\n    | (utf8[i + 4] & 0x3f);\n  i += 5;\n } else if ((c & 0xfe) == 0xfc) {\n  uc = ((c & 0x01) << 30) | ((utf8[i + 1] & 0x3f) << 24)\n    | ((utf8[i + 2] & 0x3f) << 18) | ((utf8[i + 3] & 0x3f) << 12)\n    | ((utf8[i + 4] & 0x3f) << 6) | (utf8[i + 5] & 0x3f);\n  i += 6;\n } else {\n  uc = 0x3f;\n  i++;\n }\n\n *idx = i;\n\n return uc;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nuint FUN_001010f9(long param_1,int *param_2)\n\n{\n  int iVar1;\n  long lVar2;\n  uint uVar3;\n  \n  iVar1 = *param_2;\n  lVar2 = (long)iVar1;\n  uVar3 = (uint)*(char *)(param_1 + lVar2);\n  if (*(char *)(param_1 + lVar2) < '\\0') {\n    if ((uVar3 & 0xe0) == 0xc0) {\n      iVar1 = iVar1 + 2;\n      uVar3 = *(byte *)(param_1 + 1 + lVar2) & 0x3f | (uVar3 & 0x1f) << 6;\n    }\n    else if ((uVar3 & 0xf0) == 0xe0) {\n      iVar1 = iVar1 + 3;\n      uVar3 = (*(byte *)(param_1 + 2 + lVar2) & 0x3f) + (uVar3 & 0xf) * 0x1000 +\n              ((int)*(char *)(param_1 + 1 + lVar2) & 0x3fU) * 0x40;\n    }\n    else if ((uVar3 & 0xf8) == 0xf0) {\n      iVar1 = iVar1 + 4;\n      uVar3 = ((int)*(char *)(param_1 + 2 + lVar2) & 0x3fU) * 0x40 +\n              (*(byte *)(param_1 + 3 + lVar2) & 0x3f) +\n              ((uVar3 & 7) << 0x12 | ((int)*(char *)(param_1 + 1 + lVar2) & 0x3fU) << 0xc);\n    }\n    else if ((uVar3 & 0xfc) == 0xf8) {\n      iVar1 = iVar1 + 5;\n      uVar3 = (((int)*(char *)(param_1 + 2 + lVar2) & 0x3fU) << 0xc |\n              ((int)*(char *)(param_1 + 3 + lVar2) & 0x3fU) << 6) +\n              ((uVar3 & 3) << 0x18 | ((int)*(char *)(param_1 + 1 + lVar2) & 0x3fU) << 0x12) +\n              (*(byte *)(param_1 + 4 + lVar2) & 0x3f);\n    }\n    else if ((uVar3 & 0xfe) == 0xfc) {\n      iVar1 = iVar1 + 6;\n      uVar3 = ((int)*(char *)(param_1 + 4 + lVar2) & 0x3fU) * 0x40 +\n              (*(byte *)(param_1 + 5 + lVar2) & 0x3f) +\n              ((uVar3 & 1) << 0x1e | ((int)*(char *)(param_1 + 1 + lVar2) & 0x3fU) << 0x18) +\n              (((int)*(char *)(param_1 + 3 + lVar2) & 0x3fU) << 0xc |\n              ((int)*(char *)(param_1 + 2 + lVar2) & 0x3fU) << 0x12);\n    }\n    else {\n      iVar1 = iVar1 + 1;\n      uVar3 = 0x3f;\n    }\n  }\n  else {\n    iVar1 = iVar1 + 1;\n  }\n  *param_2 = iVar1;\n  return uVar3;\n}\n# What is the source code?\n",
+  "input_tokens": 960,
+  "output_tokens": 648,
+  "latency_s": 12.04,
+  "wall_seconds": 12.037134056910872,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000577",
+  "job_id": "b88cfd0dd711329401ee1dce794ab4fb0b2ddcf320dd96e1846ee265d74ab735",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795558768,
+ "source_sha256": "c599e1aa522813506254865a7ea7c8b1d717d6f573c7197684989f350a5f45ee",
+ "output_sha256": "d222b6b308e860eb22d3f35e14fde26c6c725b25de0bbbb87e1a74c35bb957e4"
+}

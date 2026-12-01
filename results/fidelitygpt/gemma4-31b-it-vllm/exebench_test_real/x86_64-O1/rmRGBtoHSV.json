@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "rmRGBtoHSV",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 39.98,
+ "input_tokens": 6600,
+ "output_tokens": 1573,
+ "worker_job_id": "0aef5a19039c88db7db1238b337e0eb6bb01cf83be4982a0b4c098d28499b170",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001751",
+ "input_binary_sha256": "76481ec492d457cc3a7d9c4d27c0fabafc1db12a1e7280131e61534059ce4ac7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_normalized_values(float val1, float val2, float val3, float *out_res1, float *out_res2, float *out_res3)\n{\n  double min_val;\n  double max_val;\n  double range;\n  double ratio;\n  double result_val;\n\n  min_val = (double)val2;\n  max_val = (double)val1;\n\n  if (val2 < val1) {\n    max_val = (double)val1;\n    if (val1 <= val3) {\n      max_val = (double)val3;\n    }\n  }\n  else {\n    max_val = (double)val2;\n    if (val2 <= val3) {\n      max_val = (double)val3;\n    }\n    if (val1 < val2) {\n      min_val = (double)val1;\n    }\n  }\n\n  if ((double)val3 <= min_val) {\n    min_val = (double)val3;\n  }\n\n  if (max_val == 0.0) {\n    ratio = 0.0;\n    result_val = 0.0;\n  }\n  else {\n    range = max_val - min_val;\n    ratio = range / max_val;\n    result_val = 0.0;\n    if (ratio != 0.0) {\n      double term1 = (max_val - (double)val2) / range;\n      double term3 = (max_val - (double)val3) / range;\n      double term2;\n\n      if ((double)val1 == max_val) {\n        term2 = term3 - term1; //fixed\n      }\n      else {\n        term2 = (max_val - (double)val1) / range;\n        if ((double)val2 == max_val) {\n          term2 = (term2 + 0.0) - term3; //fixed\n        }\n        else if ((double)val3 == max_val) {\n          term2 = (term1 + 0.0) - term2; //fixed\n        }\n      }\n      result_val = term2 * 1.0; //fixed\n      if (result_val < 0.0) {\n        result_val = result_val + 1.0; //fixed\n      }\n    }\n  }\n\n  *out_res1 = (float)(result_val / 1.0); //fixed\n  *out_res2 = (float)ratio;\n  *out_res3 = (float)max_val;\n  return;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nvoid FUN_001010f9(float param_1,float param_2,float param_3,float *param_4,float *param_5,\\n                 float *param_6)\\n\\n{\\n  double dVar1; //I4\\n  double dVar2; //I4\\n  double dVar3; //I4\\n  double dVar4; //I4\\n  double dVar5; //I4\\n  double dVar6; //I4\\n  double dVar7; //I4\\n  double in_XMM7_Qa; //I4\\n  double dVar8; //I4\\n  \\n  dVar7 = (double)param_1;\\n  dVar6 = (double)param_2;\\n  dVar5 = (double)param_3;\\n  dVar3 = dVar6;\\n  if (param_2 < param_1) {\\n    dVar4 = dVar7;\\n    if (param_1 <= param_3) {\\n      dVar4 = dVar5;\\n    }\\n  }\\n  else {\\n    dVar4 = dVar6;\\n    if (param_2 <= param_3) {\\n      dVar4 = dVar5;\\n    }\\n    if (param_1 < param_2) {\\n      dVar3 = dVar7;\\n    }\\n  }\\n  if (dVar5 <= dVar3) {\\n    dVar3 = dVar5;\\n  }\\n  if (dVar4 == 0.0) {\\n    dVar2 = 0.0;\\n    dVar1 = 0.0;\\n  }\\n  else {\\n    dVar3 = dVar4 - dVar3;\\n    dVar2 = dVar3 / dVar4;\\n    dVar1 = 0.0;\\n    if (dVar2 != 0.0) {\\n      dVar1 = (dVar4 - dVar6) / dVar3;\\n      dVar8 = (dVar4 - dVar5) / dVar3;\\n  if (dVar7 == dVar4) {\\n    in_XMM7_Qa = dVar8 - dVar1; //Distortion type 4\\n  }\\n  else {\\n    dVar3 = (dVar4 - dVar7) / dVar3;\\n    if (dVar6 == dVar4) {\\n      in_XMM7_Qa = (dVar3 + _DAT_00102000) - dVar8; //Distortion type 4, 6\\n    }\\n    else if (dVar5 == dVar4) {\\n      in_XMM7_Qa = (dVar1 + _DAT_00102008) - dVar3; //Distortion type 4, 6\\n    }\\n  }\\n  dVar1 = in_XMM7_Qa * _DAT_00102010; //Distortion type 4, 6\\n  if (dVar1 < 0.0) {\\n    dVar1 = dVar1 + _DAT_00102018; //Distortion type 6\\n  }\\n}\\n}\\n*param_4 = (float)(dVar1 / _DAT_00102018); //Distortion type 6\\n*param_5 = (float)dVar2;\\n*param_6 = (float)dVar4;\\nreturn;\",\n  \"output\": \"Output:\\n\\nvoid calculate_normalized_values(float val1, float val2, float val3, float *out_res1, float *out_res2, float *out_res3)\\n{\\n  double min_val;\\n  double max_val;\\n  double range;\\n  double ratio;\\n  double result_val;\\n\\n  min_val = (double)val2;\\n  max_val = (double)val1;\\n\\n  if (val2 < val1) {\\n    max_val = (double)val1;\\n    if (val1 <= val3) {\\n      max_val = (double)val3;\\n    }\\n  }\\n  else {\\n    max_val = (double)val2;\\n    if (val2 <= val3) {\\n      max_val = (double)val3;\\n    }\\n    if (val1 < val2) {\\n      min_val = (double)val1;\\n    }\\n  }\\n\\n  if ((double)val3 <= min_val) {\\n    min_val = (double)val3;\\n  }\\n\\n  if (max_val == 0.0) {\\n    ratio = 0.0;\\n    result_val = 0.0;\\n  }\\n  else {\\n    range = max_val - min_val;\\n    ratio = range / max_val;\\n    result_val = 0.0;\\n    if (ratio != 0.0) {\\n      double term1 = (max_val - (double)val2) / range;\\n      double term3 = (max_val - (double)val3) / range;\\n      double term2;\\n\\n      if ((double)val1 == max_val) {\\n        term2 = term3 - term1; //fixed\\n      }\\n      else {\\n        term2 = (max_val - (double)val1) / range;\\n        if ((double)val2 == max_val) {\\n          term2 = (term2 + 0.0) - term3; //fixed\\n        }\\n        else if ((double)val3 == max_val) {\\n          term2 = (term1 + 0.0) - term2; //fixed\\n        }\\n      }\\n      result_val = term2 * 1.0; //fixed\\n      if (result_val < 0.0) {\\n        result_val = result_val + 1.0; //fixed\\n      }\\n    }\\n  }\\n\\n  *out_res1 = (float)(result_val / 1.0); //fixed\\n  *out_res2 = (float)ratio;\\n  *out_res3 = (float)max_val;\\n  return;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 6600,\n    \"completion_tokens\": 1573,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_001010f9(float param_1,float param_2,float param_3,float *param_4,float *param_5,\n                 float *param_6)\n\n{\n  double dVar1;\n  double dVar2;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  double in_XMM7_Qa;\n  double dVar8;\n  \n  dVar7 = (double)param_1;\n  dVar6 = (double)param_2;\n  dVar5 = (double)param_3;\n  dVar3 = dVar6;\n  if (param_2 < param_1) {\n    dVar4 = dVar7;\n    if (param_1 <= param_3) {\n      dVar4 = dVar5;\n    }\n  }\n  else {\n    dVar4 = dVar6;\n    if (param_2 <= param_3) {\n      dVar4 = dVar5;\n    }\n    if (param_1 < param_2) {\n      dVar3 = dVar7;\n    }\n  }\n  if (dVar5 <= dVar3) {\n    dVar3 = dVar5;\n  }\n  if (dVar4 == 0.0) {\n    dVar2 = 0.0;\n    dVar1 = 0.0;\n  }\n  else {\n    dVar3 = dVar4 - dVar3;\n    dVar2 = dVar3 / dVar4;\n    dVar1 = 0.0;\n    if (dVar2 != 0.0) {\n      dVar1 = (dVar4 - dVar6) / dVar3;\n      dVar8 = (dVar4 - dVar5) / dVar3;\n      if (dVar7 == dVar4) {\n        in_XMM7_Qa = dVar8 - dVar1;\n      }\n      else {\n        dVar3 = (dVar4 - dVar7) / dVar3;\n        if (dVar6 == dVar4) {\n          in_XMM7_Qa = (dVar3 + _DAT_00102000) - dVar8;\n        }\n        else if (dVar5 == dVar4) {\n          in_XMM7_Qa = (dVar1 + _DAT_00102008) - dVar3;\n        }\n      }\n      dVar1 = in_XMM7_Qa * _DAT_00102010;\n      if (dVar1 < 0.0) {\n        dVar1 = dVar1 + _DAT_00102018;\n      }\n    }\n  }\n  *param_4 = (float)(dVar1 / _DAT_00102018);\n  *param_5 = (float)dVar2;\n  *param_6 = (float)dVar4;\n  return;\n}\n\n",
+  "input_tokens": 6600,
+  "output_tokens": 1573,
+  "latency_s": 39.98,
+  "wall_seconds": 39.98423982799977,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 39.98,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001751",
+  "job_id": "0aef5a19039c88db7db1238b337e0eb6bb01cf83be4982a0b4c098d28499b170",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795614590,
+ "source_sha256": "06603e1427477429269a21177365a4659c95ff1513a27d34adbd452cdda15810",
+ "output_sha256": "aaee8ad78d14b1effc34dd34dccd14496395bdeb11cf9b283e93cf017a5cb8d3"
+}

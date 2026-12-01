@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sgml__utf8_get_char",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 19.41,
+ "input_tokens": 1238,
+ "output_tokens": 919,
+ "worker_job_id": "a5c82ab4866bce19dc5e8d6f586285e123ebe68a2d1ad6c0601ee47aca6b8066",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000439",
+ "input_binary_sha256": "83a5d3cef1aec656dcb924a5051c6accdc77b0851953f7583b5ee4efb1c7a911",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "const char *\ndecode_utf8(const char *utf8, int *ucp)\n{\n    int c, uc;\n\n    c = *utf8;\n    if ((c & 0xe0) == 0xc0) {\n        if ((utf8[1] & 0xc0) != 0x80)\n            goto invalid_sequence;\n        uc = ((c & 0x1f) << 6) | (utf8[1] & 0x3f);\n        utf8 += 2;\n    } else if ((c & 0xf0) == 0xe0) {\n        if ((utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80)\n            goto invalid_sequence;\n        uc = ((c & 0x0f) << 12) | ((utf8[1] & 0x3f) << 6) | (utf8[2] & 0x3f);\n        utf8 += 3;\n    } else if ((c & 0xf8) == 0xf0) {\n        if ((utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80 ||\n            (utf8[3] & 0xc0) != 0x80)\n            goto invalid_sequence;\n        uc = ((c & 0x07) << 18) | ((utf8[1] & 0x3f) << 12) |\n             ((utf8[2] & 0x3f) << 6) | (utf8[3] & 0x3f);\n        utf8 += 4;\n    } else if ((c & 0xfc) == 0xf8) {\n        if ((utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80 ||\n            (utf8[3] & 0xc0) != 0x80 || (utf8[4] & 0xc0) != 0x80)\n            goto invalid_sequence;\n        uc = ((c & 0x03) << 24) | ((utf8[1] & 0x3f) << 18) |\n             ((utf8[2] & 0x3f) << 12) | ((utf8[3] & 0x3f) << 6) |\n             (utf8[4] & 0x3f);\n        utf8 += 5;\n    } else if ((c & 0xfe) == 0xfc) {\n        if ((utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80 ||\n            (utf8[3] & 0xc0) != 0x80 || (utf8[4] & 0xc0) != 0x80 ||\n            (utf8[5] & 0xc0) != 0x80)\n            goto invalid_sequence;\n        uc = ((c & 0x01) << 30) | ((utf8[1] & 0x3f) << 24) |\n             ((utf8[2] & 0x3f) << 18) | ((utf8[3] & 0x3f) << 12) |\n             ((utf8[4] & 0x3f) << 6) | (utf8[5] & 0x3f);\n        utf8 += 6;\n    } else {\ninvalid_sequence:\n        uc = *utf8++;\n    }\n    *ucp = uc;\n    return utf8;\n}\n",
+  "raw_text": " const char *\ndecode_utf8(const char *utf8, int *ucp)\n{\n    int c, uc;\n\n    c = *utf8;\n    if ((c & 0xe0) == 0xc0) {\n        if ((utf8[1] & 0xc0) != 0x80)\n            goto invalid_sequence;\n        uc = ((c & 0x1f) << 6) | (utf8[1] & 0x3f);\n        utf8 += 2;\n    } else if ((c & 0xf0) == 0xe0) {\n        if ((utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80)\n            goto invalid_sequence;\n        uc = ((c & 0x0f) << 12) | ((utf8[1] & 0x3f) << 6) | (utf8[2] & 0x3f);\n        utf8 += 3;\n    } else if ((c & 0xf8) == 0xf0) {\n        if ((utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80 ||\n            (utf8[3] & 0xc0) != 0x80)\n            goto invalid_sequence;\n        uc = ((c & 0x07) << 18) | ((utf8[1] & 0x3f) << 12) |\n             ((utf8[2] & 0x3f) << 6) | (utf8[3] & 0x3f);\n        utf8 += 4;\n    } else if ((c & 0xfc) == 0xf8) {\n        if ((utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80 ||\n            (utf8[3] & 0xc0) != 0x80 || (utf8[4] & 0xc0) != 0x80)\n            goto invalid_sequence;\n        uc = ((c & 0x03) << 24) | ((utf8[1] & 0x3f) << 18) |\n             ((utf8[2] & 0x3f) << 12) | ((utf8[3] & 0x3f) << 6) |\n             (utf8[4] & 0x3f);\n        utf8 += 5;\n    } else if ((c & 0xfe) == 0xfc) {\n        if ((utf8[1] & 0xc0) != 0x80 || (utf8[2] & 0xc0) != 0x80 ||\n            (utf8[3] & 0xc0) != 0x80 || (utf8[4] & 0xc0) != 0x80 ||\n            (utf8[5] & 0xc0) != 0x80)\n            goto invalid_sequence;\n        uc = ((c & 0x01) << 30) | ((utf8[1] & 0x3f) << 24) |\n             ((utf8[2] & 0x3f) << 18) | ((utf8[3] & 0x3f) << 12) |\n             ((utf8[4] & 0x3f) << 6) | (utf8[5] & 0x3f);\n        utf8 += 6;\n    } else {\ninvalid_sequence:\n        uc = *utf8++;\n    }\n    *ucp = uc;\n    return utf8;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nchar * FUN_001010f9(char *param_1,uint *param_2)\n\n{\n  uint uVar1;\n  \n  uVar1 = (uint)*param_1;\n  if ((uVar1 & 0xe0) == 0xc0) {\n    if (((byte)param_1[1] & 0xc0) == 0x80) {\n      uVar1 = (uVar1 & 0x1f) << 6 | (byte)param_1[1] & 0x3f;\n      param_1 = param_1 + 2;\n      goto LAB_00101156;\n    }\nLAB_00101171:\n    if ((uVar1 & 0xfc) == 0xf8) {\n      if (((((int)param_1[1] & 0xc0U) == 0x80) && (((int)param_1[2] & 0xc0U) == 0x80)) &&\n         ((((int)param_1[3] & 0xc0U) == 0x80 && (((byte)param_1[4] & 0xc0) == 0x80)))) {\n        uVar1 = (uVar1 & 3) << 0x18 | ((int)param_1[1] & 0x3fU) << 0x12 | (byte)param_1[4] & 0x3f |\n                ((int)param_1[2] & 0x3fU) << 0xc | ((int)param_1[3] & 0x3fU) << 6;\n        param_1 = param_1 + 5;\n        goto LAB_00101156;\n      }\n    }\n    else {\nLAB_00101250:\n      if (((((uVar1 & 0xfe) == 0xfc) && (((int)param_1[1] & 0xc0U) == 0x80)) &&\n          (((int)param_1[2] & 0xc0U) == 0x80)) &&\n         (((((int)param_1[3] & 0xc0U) == 0x80 && (((int)param_1[4] & 0xc0U) == 0x80)) &&\n          ((param_1[5] & 0xc0U) == 0x80)))) {\n        uVar1 = ((int)param_1[3] & 0x3fU) << 0xc |\n                (uVar1 & 1) << 0x1e | ((int)param_1[1] & 0x3fU) << 0x18 | (byte)param_1[5] & 0x3f |\n                ((int)param_1[2] & 0x3fU) << 0x12 | ((int)param_1[4] & 0x3fU) << 6;\n        param_1 = param_1 + 4;\n        goto LAB_00101156;\n      }\n    }\n  }\n  else {\n    if ((uVar1 & 0xf0) == 0xe0) {\n      if ((((int)param_1[1] & 0xc0U) == 0x80) && (((byte)param_1[2] & 0xc0) == 0x80)) {\n        uVar1 = (uVar1 & 0xf) << 0xc | ((int)param_1[1] & 0x3fU) << 6 | (byte)param_1[2] & 0x3f;\n        param_1 = param_1 + 3;\n        goto LAB_00101156;\n      }\n      goto LAB_00101250;\n    }\n    if ((uVar1 & 0xf8) != 0xf0) goto LAB_00101171;\n    if (((((int)param_1[1] & 0xc0U) == 0x80) && (((int)param_1[2] & 0xc0U) == 0x80)) &&\n       (((byte)param_1[3] & 0xc0) == 0x80)) {\n      uVar1 = (uVar1 & 7) << 0x12 | ((int)param_1[1] & 0x3fU) << 0xc | (byte)param_1[3] & 0x3f |\n              ((int)param_1[2] & 0x3fU) << 6;\n      param_1 = param_1 + 4;\n      goto LAB_00101156;\n    }\n  }\n  param_1 = param_1 + 1;\nLAB_00101156:\n  *param_2 = uVar1;\n  return param_1;\n}\n# What is the source code?\n",
+  "input_tokens": 1238,
+  "output_tokens": 919,
+  "latency_s": 19.41,
+  "wall_seconds": 19.414817274082452,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000439",
+  "job_id": "a5c82ab4866bce19dc5e8d6f586285e123ebe68a2d1ad6c0601ee47aca6b8066",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795558523,
+ "source_sha256": "fb917a0ace643cfabcdf341abec0d48b21ca6c004a269d3daf79390d96efcbe2",
+ "output_sha256": "fe0bd4ad2f5a29faf9656f9117f9e62347b17e012b82aaf87ab86fbf43b68f28"
+}

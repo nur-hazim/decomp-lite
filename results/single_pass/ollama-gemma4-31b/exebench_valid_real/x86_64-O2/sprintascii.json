@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sprintascii",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001160 <sub_1160>:\n    1160:\tf3 0f 1e fa          \tendbr64\n    1164:\t31 c9                \txor    %ecx,%ecx\n    1166:\t31 c0                \txor    %eax,%eax\n    1168:\t41 b8 61 00 00 00    \tmov    $0x61,%r8d\n    116e:\t41 b9 01 00 00 00    \tmov    $0x1,%r9d\n    1174:\t4c 8d 15 85 0e 00 00 \tlea    0xe85(%rip),%r10        # 2000\n    117b:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)\n    1180:\t44 89 ca             \tmov    %r9d,%edx\n    1183:\td3 e2                \tshl    %cl,%edx\n    1185:\t48 63 d2             \tmovslq %edx,%rdx\n    1188:\t48 85 f2             \ttest   %rsi,%rdx\n    118b:\t74 0a                \tje     1197\n    118d:\t48 63 d0             \tmovslq %eax,%rdx\n    1190:\t83 c0 01             \tadd    $0x1,%eax\n    1193:\t44 88 04 17          \tmov    %r8b,(%rdi,%rdx,1)\n    1197:\t48 83 c1 01          \tadd    $0x1,%rcx\n    119b:\t45 0f b6 04 0a       \tmovzbl (%r10,%rcx,1),%r8d\n    11a0:\t45 84 c0             \ttest   %r8b,%r8b\n    11a3:\t75 db                \tjne    1180\n    11a5:\t85 c0                \ttest   %eax,%eax\n    11a7:\t74 0f                \tje     11b8\n    11a9:\t48 63 d0             \tmovslq %eax,%rdx\n    11ac:\t83 c0 01             \tadd    $0x1,%eax\n    11af:\tc6 04 17 00          \tmovb   $0x0,(%rdi,%rdx,1)\n    11b3:\tc3                   \tret\n    11b4:\t0f 1f 40 00          \tnopl   0x0(%rax)\n    11b8:\tba 01 00 00 00       \tmov    $0x1,%edx\n    11bd:\tc6 07 30             \tmovb   $0x30,(%rdi)\n    11c0:\tb8 02 00 00 00       \tmov    $0x2,%eax\n    11c5:\tc6 04 17 00          \tmovb   $0x0,(%rdi,%rdx,1)\n    11c9:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <string.h>\n\nextern const char source_string[];\n\nvoid filter_string(char *dest, long val) {\n    int i = 0;\n    int j = 0;\n    unsigned char current_char = 'a';\n\n    while (1) {\n        if ((1 << i) != val) {\n            dest[j++] = current_char;\n        }\n        i++;\n        current_char = (unsigned char)source_string[i];\n        if (current_char == '\\0') {\n            break;\n        }\n    }\n\n    if (j == 0) {\n        dest[0] = '0';\n        dest[1] = '\\0';\n    } else {\n        dest[j] = '\\0';\n    }\n}",
+   "latency_s": 163.95,
+   "input_tokens": 1203,
+   "output_tokens": 7743,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 163.95,
+ "input_tokens": 1203,
+ "output_tokens": 7743,
+ "finished_at": 1794969540
+}

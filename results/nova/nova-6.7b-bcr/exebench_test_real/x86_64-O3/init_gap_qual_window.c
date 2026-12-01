@@ -1,0 +1,10 @@
+int func0(int *b, char *a, int n) {
+    int i, j;
+    for (i = 0; i < 4; i++)
+        b[i] = -1;
+    for (i = 0, j = 0; i < n; i++) {
+        if (a[i]!='')
+            b[j++] = a[i];
+    }
+    return n;
+}

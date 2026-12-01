@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_22_filter_integers",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.28,
+ "input_tokens": 2156,
+ "output_tokens": 803,
+ "worker_job_id": "1a6789cc9d29038087af734c1001aa95aa8cceb1fecf19a1d28a1424d0e67180",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_22_filter_integers",
+ "input_binary_sha256": "e005ea2721db1f20691218ee4930e427e1d64212a30e4e7de78e838da07a1d57",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *ptr;\n    long count;\n} Result;\n\nResult FUN_00101120(int *data_array, long element_count)\n{\n    int *current_ptr;\n    int *end_ptr;\n    void *result_buffer;\n    long match_count;\n    long index;\n    Result res;\n\n    if (element_count != 0) {\n        match_count = 0;\n        end_ptr = data_array + element_count * 0xe;\n        current_ptr = data_array;\n        do {\n            if (*current_ptr == 2) {\n                match_count++;\n            }\n            current_ptr = current_ptr + 0xe;\n        } while (current_ptr != end_ptr);\n\n        result_buffer = NULL;\n        if (match_count != 0) {\n            result_buffer = malloc(match_count * 8);\n        }\n\n        index = 0;\n        current_ptr = data_array;\n        do {\n            if (*current_ptr == 2) {\n                ((long *)result_buffer)[index] = *(long *)(current_ptr + 2);\n                index++;\n            }\n            current_ptr = current_ptr + 0xe;\n        } while (current_ptr != end_ptr);\n\n        res.ptr = result_buffer;\n        res.count = match_count;\n        return res;\n    }\n    \n    res.ptr = NULL;\n    res.count = 0;\n    return res;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101120(int *param_1,long param_2)\\n\\n{\\n  int *piVar1;\\n  int iVar2;\\n  int *piVar3;\\n  void *pvVar4;\\n  long lVar5;\\n  long lVar6;\\n  undefined1 auVar7 [16];\\n  \\n  if (param_2 != 0) {\\n    lVar6 = 0;\\n    piVar1 = param_1 + param_2 * 0xe; //I1\\n    piVar3 = param_1;\\n    do {\\n      iVar2 = *piVar3;\\n      piVar3 = piVar3 + 0xe; //I1\\n      lVar6 = lVar6 + (ulong)(iVar2 == 2);\\n    } while (piVar1 != piVar3);\\n    pvVar4 = (void *)0x0;\\n    if (lVar6 != 0) {\\n      pvVar4 = malloc(lVar6 * 8);\\n    }\\n    lVar5 = 0;\\n    do {\\n      if (*param_1 == 2) {\\n        *(undefined8 *)((long)pvVar4 + lVar5 * 8) = *(undefined8 *)(param_1 + 2); //I1\\n        lVar5 = lVar5 + 1;\\n      }\\n      param_1 = param_1 + 0xe; //I1\\n    } while (piVar1 != param_1);\\n    auVar7._8_8_ = lVar6; //I1\\n    auVar7._0_8_ = pvVar4; //I1\\n    return auVar7;\\n  }\\n  return ZEXT816(0) << 0x40; //I5\\n}\",\n  \"output\": \"Output:\\n```c\\ntypedef struct {\\n    void *ptr;\\n    long count;\\n} Result;\\n\\nResult FUN_00101120(int *data_array, long element_count)\\n{\\n    int *current_ptr;\\n    int *end_ptr;\\n    void *result_buffer;\\n    long match_count;\\n    long index;\\n    Result res;\\n\\n    if (element_count != 0) {\\n        match_count = 0;\\n        end_ptr = data_array + element_count * 0xe;\\n        current_ptr = data_array;\\n        do {\\n            if (*current_ptr == 2) {\\n                match_count++;\\n            }\\n            current_ptr = current_ptr + 0xe;\\n        } while (current_ptr != end_ptr);\\n\\n        result_buffer = NULL;\\n        if (match_count != 0) {\\n            result_buffer = malloc(match_count * 8);\\n        }\\n\\n        index = 0;\\n        current_ptr = data_array;\\n        do {\\n            if (*current_ptr == 2) {\\n                ((long *)result_buffer)[index] = *(long *)(current_ptr + 2);\\n                index++;\\n            }\\n            current_ptr = current_ptr + 0xe;\\n        } while (current_ptr != end_ptr);\\n\\n        res.ptr = result_buffer;\\n        res.count = match_count;\\n        return res;\\n    }\\n    \\n    res.ptr = NULL;\\n    res.count = 0;\\n    return res;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2156,\n    \"completion_tokens\": 803,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101120(int *param_1,long param_2)\n\n{\n  int *piVar1;\n  int iVar2;\n  int *piVar3;\n  void *pvVar4;\n  long lVar5;\n  long lVar6;\n  undefined1 auVar7 [16];\n  \n  if (param_2 != 0) {\n    lVar6 = 0;\n    piVar1 = param_1 + param_2 * 0xe;\n    piVar3 = param_1;\n    do {\n      iVar2 = *piVar3;\n      piVar3 = piVar3 + 0xe;\n      lVar6 = lVar6 + (ulong)(iVar2 == 2);\n    } while (piVar1 != piVar3);\n    pvVar4 = (void *)0x0;\n    if (lVar6 != 0) {\n      pvVar4 = malloc(lVar6 * 8);\n    }\n    lVar5 = 0;\n    do {\n      if (*param_1 == 2) {\n        *(undefined8 *)((long)pvVar4 + lVar5 * 8) = *(undefined8 *)(param_1 + 2);\n        lVar5 = lVar5 + 1;\n      }\n      param_1 = param_1 + 0xe;\n    } while (piVar1 != param_1);\n    auVar7._8_8_ = lVar6;\n    auVar7._0_8_ = pvVar4;\n    return auVar7;\n  }\n  return ZEXT816(0) << 0x40;\n}\n\n",
+  "input_tokens": 2156,
+  "output_tokens": 803,
+  "latency_s": 20.28,
+  "wall_seconds": 20.27818663098151,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 20.28,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_22_filter_integers",
+  "job_id": "1a6789cc9d29038087af734c1001aa95aa8cceb1fecf19a1d28a1424d0e67180",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796088602,
+ "source_sha256": "b6d14003c6495da0b212dd5e584772c582872b0ed755543ba5bf366af34eb1c9",
+ "output_sha256": "09e428da749c120f142ee58a7da87bb996b59e378190207100b5669311827547"
+}

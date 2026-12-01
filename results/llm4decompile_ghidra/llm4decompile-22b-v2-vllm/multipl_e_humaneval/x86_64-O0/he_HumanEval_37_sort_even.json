@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_37_sort_even",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 9.25,
+ "input_tokens": 926,
+ "output_tokens": 470,
+ "worker_job_id": "8e096af2a3f99a9f31ff6c18754cb35d1a65fa162c5b7a69ae76de88c7eac7b2",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_37_sort_even",
+ "input_binary_sha256": "527cb6ff6ec241618f4afa4848562394ddf708d02d66d6738dc10880dafa2a6f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct ArrayOddEven\nArrayOddEven(struct Array a)\n{\n    struct ArrayOddEven r;\n    r.size = a.size;\n    r.data = NULL;\n    if (r.size == 0)\n        return r;\n\n    r.data = (long *)malloc(r.size * sizeof(long));\n    long *temp = (long *)malloc(((r.size + 1) / 2) * sizeof(long));\n    if (r.data == NULL || temp == NULL)\n    {\n        if (r.data != NULL)\n            free(r.data);\n        if (temp != NULL)\n            free(temp);\n        r.data = NULL;\n        r.size = 0;\n        return r;\n    }\n\n    long j = 0;\n    for (long i = 0; i < a.size; i++)\n    {\n        if (i % 2 == 0)\n        {\n            temp[j] = a.data[i];\n            j++;\n        }\n    }\n\n    for (long i = 1; i < ((r.size + 1) / 2); i++)\n    {\n        long to_insert = temp[i];\n        int j = i - 1;\n        while (j >= 0 && temp[j] > to_insert)\n        {\n            temp[j + 1] = temp[j];\n            j = j - 1;\n        }\n        temp[j + 1] = to_insert;\n    }\n\n    j = 0;\n    for (long i = 0; i < a.size; i++)\n    {\n        if (i % 2 == 0)\n        {\n            r.data[i] = temp[j];\n            j++;\n        }\n        else\n        {\n            r.data[i] = a.data[i];\n        }\n    }\n\n    free(temp);\n    return r;\n}\n",
+  "raw_text": " struct ArrayOddEven\nArrayOddEven(struct Array a)\n{\n    struct ArrayOddEven r;\n    r.size = a.size;\n    r.data = NULL;\n    if (r.size == 0)\n        return r;\n\n    r.data = (long *)malloc(r.size * sizeof(long));\n    long *temp = (long *)malloc(((r.size + 1) / 2) * sizeof(long));\n    if (r.data == NULL || temp == NULL)\n    {\n        if (r.data != NULL)\n            free(r.data);\n        if (temp != NULL)\n            free(temp);\n        r.data = NULL;\n        r.size = 0;\n        return r;\n    }\n\n    long j = 0;\n    for (long i = 0; i < a.size; i++)\n    {\n        if (i % 2 == 0)\n        {\n            temp[j] = a.data[i];\n            j++;\n        }\n    }\n\n    for (long i = 1; i < ((r.size + 1) / 2); i++)\n    {\n        long to_insert = temp[i];\n        int j = i - 1;\n        while (j >= 0 && temp[j] > to_insert)\n        {\n            temp[j + 1] = temp[j];\n            j = j - 1;\n        }\n        temp[j + 1] = to_insert;\n    }\n\n    j = 0;\n    for (long i = 0; i < a.size; i++)\n    {\n        if (i % 2 == 0)\n        {\n            r.data[i] = temp[j];\n            j++;\n        }\n        else\n        {\n            r.data[i] = a.data[i];\n        }\n    }\n\n    free(temp);\n    return r;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101139(long param_1,ulong param_2)\n\n{\n  long lVar1;\n  void *__ptr;\n  ulong uVar2;\n  void *__ptr_00;\n  undefined1 auVar3 [16];\n  undefined4 local_6c;\n  undefined8 local_68;\n  undefined8 local_60;\n  undefined8 local_58;\n  undefined8 local_50;\n  undefined8 local_48;\n  \n  if (param_2 == 0) {\n    __ptr = (void *)0x0;\n    param_2 = 0;\n  }\n  else {\n    __ptr = malloc(param_2 << 3);\n    uVar2 = param_2 + 1 >> 1;\n    __ptr_00 = malloc(uVar2 << 3);\n    if ((__ptr == (void *)0x0) || (__ptr_00 == (void *)0x0)) {\n      if (__ptr != (void *)0x0) {\n        free(__ptr);\n      }\n      if (__ptr_00 != (void *)0x0) {\n        free(__ptr_00);\n      }\n      __ptr = (void *)0x0;\n      param_2 = 0;\n    }\n    else {\n      local_60 = 0;\n      for (local_68 = 0; local_68 < param_2; local_68 = local_68 + 1) {\n        if ((local_68 & 1) == 0) {\n          *(undefined8 *)(local_60 * 8 + (long)__ptr_00) = *(undefined8 *)(param_1 + local_68 * 8);\n          local_60 = local_60 + 1;\n        }\n      }\n      for (local_58 = 1; local_58 < uVar2; local_58 = local_58 + 1) {\n        lVar1 = *(long *)((long)__ptr_00 + local_58 * 8);\n        local_6c = (int)local_58;\n        while ((local_6c = local_6c + -1, -1 < local_6c &&\n               (lVar1 < *(long *)((long)__ptr_00 + (long)local_6c * 8)))) {\n          *(undefined8 *)((long)__ptr_00 + ((long)local_6c + 1) * 8) =\n               *(undefined8 *)((long)__ptr_00 + (long)local_6c * 8);\n        }\n        *(long *)(((long)local_6c + 1) * 8 + (long)__ptr_00) = lVar1;\n      }\n      local_48 = 0;\n      for (local_50 = 0; local_50 < param_2; local_50 = local_50 + 1) {\n        if ((local_50 & 1) == 0) {\n          *(undefined8 *)((long)__ptr + local_50 * 8) =\n               *(undefined8 *)((long)__ptr_00 + local_48 * 8);\n          local_48 = local_48 + 1;\n        }\n        else {\n          *(undefined8 *)((long)__ptr + local_50 * 8) = *(undefined8 *)(param_1 + local_50 * 8);\n        }\n      }\n      free(__ptr_00);\n    }\n  }\n  auVar3._8_8_ = param_2;\n  auVar3._0_8_ = __ptr;\n  return auVar3;\n}\n# What is the source code?\n",
+  "input_tokens": 926,
+  "output_tokens": 470,
+  "latency_s": 9.25,
+  "wall_seconds": 9.254878954030573,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_37_sort_even",
+  "job_id": "8e096af2a3f99a9f31ff6c18754cb35d1a65fa162c5b7a69ae76de88c7eac7b2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075004,
+ "source_sha256": "b957cf7915dabab1292aab22d4f9875591b4f8e258b0ee80414b2b645f92297d",
+ "output_sha256": "e92cbb110c7f2955d0da191d4ce825a4d42cebd33fcfa9e705957deb1912552a"
+}

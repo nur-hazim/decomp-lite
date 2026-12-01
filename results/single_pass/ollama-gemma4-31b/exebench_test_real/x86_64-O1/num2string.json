@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "num2string",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000112e <sub_112e>:\n    112e:\tf3 0f 1e fa          \tendbr64\n    1132:\t49 89 fa             \tmov    %rdi,%r10\n    1135:\t41 89 f1             \tmov    %esi,%r9d\n    1138:\t49 89 d0             \tmov    %rdx,%r8\n    113b:\t48 89 fe             \tmov    %rdi,%rsi\n    113e:\t48 f7 de             \tneg    %rsi\n    1141:\t48 0f 48 f7          \tcmovs  %rdi,%rsi\n    1145:\t48 8d 79 10          \tlea    0x10(%rcx),%rdi\n    1149:\tc6 41 10 00          \tmovb   $0x0,0x10(%rcx)\n    114d:\tc7 02 00 00 00 00    \tmovl   $0x0,(%rdx)\n    1153:\t48 b9 67 66 66 66 66 \tmovabs $0x6666666666666667,%rcx\n    115a:\t66 66 66\n    115d:\t41 bb 00 00 00 00    \tmov    $0x0,%r11d\n    1163:\t48 89 f0             \tmov    %rsi,%rax\n    1166:\t48 f7 e9             \timul   %rcx\n    1169:\t48 c1 fa 02          \tsar    $0x2,%rdx\n    116d:\t48 89 f0             \tmov    %rsi,%rax\n    1170:\t48 c1 f8 3f          \tsar    $0x3f,%rax\n    1174:\t48 29 c2             \tsub    %rax,%rdx\n    1177:\t48 8d 14 92          \tlea    (%rdx,%rdx,4),%rdx\n    117b:\t48 01 d2             \tadd    %rdx,%rdx\n    117e:\t48 89 f0             \tmov    %rsi,%rax\n    1181:\t48 29 d0             \tsub    %rdx,%rax\n    1184:\t83 c0 30             \tadd    $0x30,%eax\n    1187:\t88 47 ff             \tmov    %al,-0x1(%rdi)\n    118a:\t41 8b 00             \tmov    (%r8),%eax\n    118d:\t83 c0 01             \tadd    $0x1,%eax\n    1190:\t41 89 00             \tmov    %eax,(%r8)\n    1193:\t44 39 c8             \tcmp    %r9d,%eax\n    1196:\t74 2b                \tje     11c3\n    1198:\t48 83 ef 01          \tsub    $0x1,%rdi\n    119c:\t48 89 f0             \tmov    %rsi,%rax\n    119f:\t48 f7 e9             \timul   %rcx\n    11a2:\t48 c1 fa 02          \tsar    $0x2,%rdx\n    11a6:\t48 c1 fe 3f          \tsar    $0x3f,%rsi\n    11aa:\t48 29 f2             \tsub    %rsi,%rdx\n    11ad:\t48 89 d6             \tmov    %rdx,%rsi\n    11b0:\t45 85 c9             \ttest   %r9d,%r9d\n    11b3:\t75 ae                \tjne    1163\n    11b5:\t48 85 d2             \ttest   %rdx,%rdx\n    11b8:\t75 a9                \tjne    1163\n    11ba:\t4d 85 d2             \ttest   %r10,%r10\n    11bd:\t78 15                \tjs     11d4\n    11bf:\t48 89 f8             \tmov    %rdi,%rax\n    11c2:\tc3                   \tret\n    11c3:\tc6 47 fe 2e          \tmovb   $0x2e,-0x2(%rdi)\n    11c7:\t41 83 00 01          \taddl   $0x1,(%r8)\n    11cb:\t48 8d 7f fe          \tlea    -0x2(%rdi),%rdi\n    11cf:\t45 89 d9             \tmov    %r11d,%r9d\n    11d2:\teb c8                \tjmp    119c\n    11d4:\tc6 47 ff 2d          \tmovb   $0x2d,-0x1(%rdi)\n    11d8:\t41 83 00 01          \taddl   $0x1,(%r8)\n    11dc:\t48 8d 7f ff          \tlea    -0x1(%rdi),%rdi\n    11e0:\teb dd                \tjmp    11bf\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nchar* format_number(long long value, int precision, int *counter, char *buffer) {\n    long long abs_val = value;\n    if (value < 0) {\n        abs_val = -value;\n    }\n\n    char *p = &buffer[16];\n    *p = '\\0';\n    *counter = 0;\n\n    int current_count = 0;\n    int remaining_precision = precision;\n\n    while (remaining_precision > 0 || abs_val > 0) {\n        int digit = (int)(abs_val % 10);\n        abs_val /= 10;\n\n        *(--p) = (char)(digit + '0');\n        current_count++;\n        *counter = current_count;\n\n        if (remaining_precision > 0 && current_count == precision) {\n            *(--p) = '.';\n            current_count++;\n            *counter = current_count;\n            remaining_precision = 0;\n        } else {\n            remaining_precision--;\n        }\n    }\n\n    if (value < 0) {\n        *(--p) = '-';\n        current_count++;\n        *counter = current_count;\n    }\n\n    return p;\n}",
+   "latency_s": 186.64,
+   "input_tokens": 1762,
+   "output_tokens": 8846,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 186.64,
+ "input_tokens": 1762,
+ "output_tokens": 8846,
+ "finished_at": 1794875676
+}

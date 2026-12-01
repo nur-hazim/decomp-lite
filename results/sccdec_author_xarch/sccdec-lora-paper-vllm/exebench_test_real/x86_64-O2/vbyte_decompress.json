@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "vbyte_decompress",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 3.04,
+ "input_tokens": 1156,
+ "output_tokens": 299,
+ "worker_job_id": "fda98165de900abb6841a7038934cea221935a3a705f342e58fa907f1054cb23",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000265",
+ "input_binary_sha256": "a344f02857d7891abc7c504c2da39a1977c6f715129fa7c87d12896f6211a1c6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " int\nget_varint(const char *p, const char *pe, unsigned int *val)\n{\n    int shift = 0;\n    *val = 0;\n    while (p < pe) {\n        unsigned char c = *p;\n        if (c < 0x80) {\n            if (p == pe)\n                return 0;\n            *val += (c & 0x7f) << shift;\n            return shift + 1;\n        }\n        *val += (c & 0x7f) << shift;\n        shift += 7;\n        p++;\n    }\n    return 0;\n}\n",
+  "raw_text": " int\nget_varint(const char *p, const char *pe, unsigned int *val)\n{\n    int shift = 0;\n    *val = 0;\n    while (p < pe) {\n        unsigned char c = *p;\n        if (c < 0x80) {\n            if (p == pe)\n                return 0;\n            *val += (c & 0x7f) << shift;\n            return shift + 1;\n        }\n        *val += (c & 0x7f) << shift;\n        shift += 7;\n        p++;\n    }\n    return 0;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<vbyte_decompress>:\\nendbr64\\nmovl   $0x0,(%rdx)\\nxor    %eax,%eax\\nxor    %ecx,%ecx\\ncmp    %rsi,%rdi\\njb     1130 <vbyte_decompress+0x30>\\njmp    1150 <vbyte_decompress+0x50>\\nnopl   (%rax)\\nand    $0x7f,%r8d\\nadd    $0x1,%rdi\\nshl    %cl,%r8d\\nadd    $0x7,%ecx\\nadd    %r8d,%eax\\nmov    %eax,(%rdx)\\ncmp    %rdi,%rsi\\nje     1150 <vbyte_decompress+0x50>\\nmovsbl (%rdi),%r8d\\ntest   %r8b,%r8b\\njs     1118 <vbyte_decompress+0x18>\\nshl    %cl,%r8d\\nadd    %eax,%r8d\\nlea    0x1(%rcx),%eax\\nmov    %r8d,(%rdx)\\nret\\ncs nopw 0x0(%rax,%rax,1)\\nxor    %eax,%eax\\nret\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"int\\nget_varint(const char *p, const char *pe, unsigned int *val)\\n{\\n    int shift = 0;\\n    *val = 0;\\n    while (p < pe) {\\n        unsigned char c = *p;\\n        if (c < 0x80) {\\n            if (p == pe)\\n                return 0;\\n            *val += (c & 0x7f) << shift;\\n            return shift + 1;\\n        }\\n        *val += (c & 0x7f) << shift;\\n        shift += 7;\\n        p++;\\n    }\\n    return 0;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\nmovl   $0x0,(%rdx)\\nxor    %ecx,%ecx\\nxor    %eax,%eax\\ncmp    %rsi,%rdi\\njb     1131\\njmp    113a\\nnopl   (%rax)\\nand    $0x7f,%r8d\\nadd    $0x1,%rdi\\nadd    $0x1,%eax\\nshl    %cl,%r8d\\nadd    $0x7,%ecx\\nadd    %r8d,(%rdx)\\ncmp    %rsi,%rdi\\nje     1156\\nmovzbl (%rdi),%r8d\\ntest   %r8b,%r8b\\njs     1118\\ncmp    %rdi,%rsi\\nje     1156\\nmovzbl (%rdi),%esi\\nlea    0x0(,%rax,8),%ecx\\nsub    %eax,%ecx\\nadd    $0x1,%eax\\nand    $0x7f,%esi\\nshl    %cl,%esi\\nadd    %esi,(%rdx)\\nret\\nxor    %eax,%eax\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 1156,
+  "output_tokens": 299,
+  "latency_s": 3.04,
+  "wall_seconds": 3.065260176001175,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": "\nint\nget_varint(const char *p, const char *pe, unsigned int *val)\n{\n    int shift = 0;\n    *val = 0;\n    while (p < pe) {\n        unsigned char c = *p;\n        if (c < 0x80) {\n            if (p == pe)\n                return 0;\n            *val += (c & 0x7f) << shift;\n            return shift + 1;\n        }\n        *val += (c & 0x7f) << shift;\n        shift += 7;\n        p++;\n    }\n    return 0;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-7ijy2c51/input.asm\",\n  \"query_asm_chars\": 481,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O2/gcc/none/ex000265/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/vbyte_decompress.asm\",\n  \"example_chars\": 536,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 537,\n      \"latency_s\": 1.55,\n      \"input_tokens\": 324,\n      \"output_tokens\": 150\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 1527,\n      \"latency_s\": 1.49,\n      \"input_tokens\": 832,\n      \"output_tokens\": 149\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-7ijy2c51/input.asm",
+   "query_asm_chars": 481,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O2/gcc/none/ex000265/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/vbyte_decompress.asm",
+   "example_chars": 536,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 537,
+     "latency_s": 1.55,
+     "input_tokens": 324,
+     "output_tokens": 150
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 1527,
+     "latency_s": 1.49,
+     "input_tokens": 832,
+     "output_tokens": 149
+    }
+   ]
+  },
+  "source_key": "test_real:ex000265",
+  "job_id": "fda98165de900abb6841a7038934cea221935a3a705f342e58fa907f1054cb23",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795657669,
+ "source_sha256": "c0ac475768a4823935761e1c77307bf7efccdea6d0b1a4ff403165dabc60b3ae",
+ "output_sha256": "a4b99352250d2d29122c7a4a606c1a8b74e724e90de5be936aa96485330b23a3"
+}

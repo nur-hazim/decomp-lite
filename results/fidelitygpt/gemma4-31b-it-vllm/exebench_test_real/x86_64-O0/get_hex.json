@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "get_hex",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.56,
+ "input_tokens": 2324,
+ "output_tokens": 897,
+ "worker_job_id": "c8c077bb43f0556b070dde58957f267263431fa7036d2e900ac8ea32dc74e515",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000796",
+ "input_binary_sha256": "20340d8f077ec942809d382a10627f6f6bc75cd156849869d0a1a5a1705e3be0",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "bool is_hex_string(const char *str, int start_offset, int *value, int *length)\n{\n  int current_pos = start_offset;\n  int len = 0;\n  *value = 0;\n\n  while (1) {\n    char c = str[current_pos]; //fixed I1\n    if (c >= '0' && c <= '9') { //fixed I1\n      *value = (*value << 4) + (c - '0'); //fixed I1, I2\n    }\n    else if (c >= 'A' && c <= 'F') { //fixed I1\n      *value = (*value << 4) + (c - 'A' + 10); //fixed I1, I2\n    }\n    else if (c >= 'a' && c <= 'f') { //fixed I1\n      *value = (*value << 4) + (c - 'a' + 10); //fixed I1, I2\n    }\n    else {\n      *length = current_pos - start_offset; //fixed I4\n      break; //fixed I3\n    }\n\n    if (current_pos - start_offset >= 7) { //fixed I4\n      *length = 8;\n      break; //fixed I3\n    }\n    current_pos++;\n  }\n\n  return (current_pos > start_offset); //fixed I5\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"bool FUN_001010f9(long param_1,int param_2,int *param_3,int *param_4)\\n\\n{\\n  bool bVar1;\\n  int local_10;\\n  \\n  bVar1 = false;\\n  *param_3 = 0;\\n  local_10 = param_2;\\n  while (!bVar1) {\\n    if ((*(char *)(param_1 + local_10) < '0') || ('9' < *(char *)(param_1 + local_10))) { //I1 Non-inertial dereferencing\\n      if ((*(char *)(param_1 + local_10) < 'A') || ('F' < *(char *)(param_1 + local_10))) { //I1 Non-inertial dereferencing\\n        if ((*(char *)(param_1 + local_10) < 'a') || ('f' < *(char *)(param_1 + local_10))) { //I1 Non-inertial dereferencing\\n          bVar1 = true;\\n          *param_4 = local_10 - param_2;\\n        }\\n        else {\\n          *param_3 = *param_3 << 4;\\n          *param_3 = (int)*(char *)(param_1 + local_10) + *param_3 + -0x57; //I1 Non-inertial dereferencing, I2 Character and string literal issues\\n        }\\n      }\\n      else {\\n        *param_3 = *param_3 << 4;\\n        *param_3 = (int)*(char *)(param_1 + local_10) + *param_3 + -0x37; //I1 Non-inertial dereferencing, I2 Character and string literal issues\\n      }\\n    }\\n    else {\\n      *param_3 = *param_3 << 4;\\n      *param_3 = (int)*(char *)(param_1 + local_10) + *param_3 + -0x30; //I1 Non-inertial dereferencing, I2 Character and string literal issues\\n    }\\n    if (param_2 + 7 < local_10) {\\n      bVar1 = true;\\n      *param_4 = 8;\\n    }\\n    local_10 = local_10 + 1;\\n  }\\n  return param_2 + 1 < local_10;\\n}\",\n  \"output\": \"Output:\\nbool is_hex_string(const char *str, int start_offset, int *value, int *length)\\n{\\n  int current_pos = start_offset;\\n  int len = 0;\\n  *value = 0;\\n\\n  while (1) {\\n    char c = str[current_pos]; //fixed I1\\n    if (c >= '0' && c <= '9') { //fixed I1\\n      *value = (*value << 4) + (c - '0'); //fixed I1, I2\\n    }\\n    else if (c >= 'A' && c <= 'F') { //fixed I1\\n      *value = (*value << 4) + (c - 'A' + 10); //fixed I1, I2\\n    }\\n    else if (c >= 'a' && c <= 'f') { //fixed I1\\n      *value = (*value << 4) + (c - 'a' + 10); //fixed I1, I2\\n    }\\n    else {\\n      *length = current_pos - start_offset; //fixed I4\\n      break; //fixed I3\\n    }\\n\\n    if (current_pos - start_offset >= 7) { //fixed I4\\n      *length = 8;\\n      break; //fixed I3\\n    }\\n    current_pos++;\\n  }\\n\\n  return (current_pos > start_offset); //fixed I5\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2324,\n    \"completion_tokens\": 897,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nbool FUN_001010f9(long param_1,int param_2,int *param_3,int *param_4)\n\n{\n  bool bVar1;\n  int local_10;\n  \n  bVar1 = false;\n  *param_3 = 0;\n  local_10 = param_2;\n  while (!bVar1) {\n    if ((*(char *)(param_1 + local_10) < '0') || ('9' < *(char *)(param_1 + local_10))) {\n      if ((*(char *)(param_1 + local_10) < 'A') || ('F' < *(char *)(param_1 + local_10))) {\n        if ((*(char *)(param_1 + local_10) < 'a') || ('f' < *(char *)(param_1 + local_10))) {\n          bVar1 = true;\n          *param_4 = local_10 - param_2;\n        }\n        else {\n          *param_3 = *param_3 << 4;\n          *param_3 = (int)*(char *)(param_1 + local_10) + *param_3 + -0x57;\n        }\n      }\n      else {\n        *param_3 = *param_3 << 4;\n        *param_3 = (int)*(char *)(param_1 + local_10) + *param_3 + -0x37;\n      }\n    }\n    else {\n      *param_3 = *param_3 << 4;\n      *param_3 = (int)*(char *)(param_1 + local_10) + *param_3 + -0x30;\n    }\n    if (param_2 + 7 < local_10) {\n      bVar1 = true;\n      *param_4 = 8;\n    }\n    local_10 = local_10 + 1;\n  }\n  return param_2 + 1 < local_10;\n}\n\n",
+  "input_tokens": 2324,
+  "output_tokens": 897,
+  "latency_s": 21.56,
+  "wall_seconds": 21.559605508111417,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.56,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000796",
+  "job_id": "c8c077bb43f0556b070dde58957f267263431fa7036d2e900ac8ea32dc74e515",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795570129,
+ "source_sha256": "da28ad4ca38cd5124c054f0f1da2c7ea28330dfcd91c72f28a42423c56a49740",
+ "output_sha256": "a4c3d49239c845b8ff1dcba0ba599d761df32e2973df991aa97cdaa1b25bbaa4"
+}

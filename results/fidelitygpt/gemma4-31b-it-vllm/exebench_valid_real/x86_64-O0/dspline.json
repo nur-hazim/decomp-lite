@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "dspline",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 60.56,
+ "input_tokens": 6452,
+ "output_tokens": 2524,
+ "worker_job_id": "a28bd4b4789a8be5f0c9fcb43d5eb4a78787dc5d63bc6ef21fa3d62e91473b14",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001583",
+ "input_binary_sha256": "de7bb4adc131496ecb3c8696b8eb10606baa5d2cdab17d2df6c4f70c045409d5",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint64_t calculate_spline(double start_val, double end_val, double *x_coords, double *y_coords, int n_points, int start_type, int end_type, double *results)\n{\n  uint64_t status;\n  long stack_canary;\n  double temp_slope;\n  double temp_denom;\n  double local_buffer[2001];\n  int i;\n  double start_slope;\n  double end_slope;\n\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28); //fixed I1\n  if (n_points < 2001) {\n    if (start_type == 2) {\n      results[0] = 0.0;\n      local_buffer[0] = start_val;\n    }\n    else {\n      if (start_type != 1) {\n        status = 2;\n        goto ERROR_EXIT; //fixed I3\n      }\n      results[0] = DAT_00102000; //fixed I2\n      local_buffer[0] = ((y_coords[1] - y_coords[0]) / (x_coords[1] - x_coords[0]) - start_val) * (DAT_00102008 / (x_coords[1] - x_coords[0])); //fixed I2\n    }\n\n    for (i = 2; i <= n_points - 1; i++) {\n      temp_slope = (x_coords[i - 1] - x_coords[i - 2]) / (x_coords[i] - x_coords[i - 2]);\n      temp_denom = DAT_00102010 + results[i - 2] * temp_slope; //fixed I1\n      results[i - 1] = (temp_slope - DAT_00102018) / temp_denom; //fixed I1\n      local_buffer[i - 1] = ((DAT_00102020 * ((y_coords[i] - y_coords[i - 1]) / (x_coords[i] - x_coords[i - 1]) - (y_coords[i - 1] - y_coords[i - 2]) / (x_coords[i - 1] - x_coords[i - 2]))) / (x_coords[i] - x_coords[i - 2]) - local_buffer[i - 2] * temp_slope) / temp_denom; //fixed I4\n    }\n\n    if (end_type == 2) {\n      start_slope = 0.0;\n      end_slope = end_val;\n    }\n    else {\n      if (end_type != 1) {\n        status = 3;\n        goto ERROR_EXIT; //fixed I3\n      }\n      start_slope = DAT_00102028; //fixed I2\n      end_slope = (end_val - (y_coords[n_points - 1] - y_coords[n_points - 2]) / (x_coords[n_points - 1] - x_coords[n_points - 2])) * (DAT_00102008 / (x_coords[n_points - 1] - x_coords[n_points - 2])); //fixed I1\n    }\n\n    results[n_points - 1] = (end_slope - local_buffer[n_points - 2] * start_slope) / (DAT_00102018 + results[n_points - 2] * start_slope); //fixed I1\n\n    for (i = n_points - 1; i > 0; i--) { //fixed I3\n      results[i - 1] = local_buffer[n_points - 2] + results[i - 1] * results[i]; //fixed I1\n    }\n    status = 0;\n  }\n  else {\n    status = 1;\n  }\n\nERROR_EXIT:\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) { //fixed I6\n    __stack_chk_fail(); //fixed I6\n  }\n  return status;\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8\\nFUN_00101119(double param_1,double param_2,double *param_3,double *param_4,int param_5,int param_6,\\n            int param_7,undefined8 *param_8)\\n\\n{\\n  undefined8 uVar1; //Distortion type 4\\n  long in_FS_OFFSET;\\n  double dVar2; //Distortion type 4\\n  double dVar3; //Distortion type 4\\n  int local_3ec4;\\n  int local_3ec0;\\n  double local_3eb8; //Distortion type 4\\n  double local_3eb0; //Distortion type 4\\n  double local_3e98 [2001];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //Distortion type 1\\n  if (param_5 < 0x7d1) {\\n    if (param_6 == 2) {\\n      *param_8 = 0;\\n      local_3e98[0] = param_1;\\n    }\\n    else {\\n      if (param_6 != 1) {\\n        uVar1 = 2;\\n        goto LAB_00101819; //Distortion type 3\\n      }\\n      *param_8 = DAT_00102000; //Distortion type 2\\n      local_3e98[0] =\\n           ((param_4[1] - *param_4) / (param_3[1] - *param_3) - param_1) *\\n           (DAT_00102008 / (param_3[1] - *param_3)); //Distortion type 2\\n    }\\n    for (local_3ec4 = 2; local_3ec4 <= param_5 + -1; local_3ec4 = local_3ec4 + 1) {\\n      dVar2 = (param_3[(long)local_3ec4 + -1] - param_3[(long)local_3ec4 + -2]) /\\n              (param_3[local_3ec4] - param_3[(long)local_3ec4 + -2]);\\n      dVar3 = DAT_00102010 + (double)param_8[(long)local_3ec4 + -2] * dVar2; //Distortion type 1\\n      param_8[(long)local_3ec4 + -1] = (dVar2 - DAT_00102018) / dVar3; //Distortion type 1\\n      local_3e98[local_3ec4 + -1] =\\n           ((DAT_00102020 *\\n            ((param_4[local_3ec4] - param_4[(long)local_3ec4 + -1]) /\\n             (param_3[local_3ec4] - param_3[(long)local_3ec4 + -1]) -\\n            (param_4[(long)local_3ec4 + -1] - param_4[(long)local_3ec4 + -2]) /\\n            (param_3[(long)local_3ec4 + -1] - param_3[(long)local_3ec4 + -2]))) /\\n            (param_3[local_3ec4] - param_3[(long)local_3ec4 + -2]) -\\n           local_3e98[local_3ec4 + -2] * dVar2) / dVar3;\\n    }\\n    if (param_7 == 2) {\\n      local_3eb8 = 0.0;\\n      local_3eb0 = param_2;\\n    }\\n    else {\\n      if (param_7 != 1) {\\n        uVar1 = 3;\\n        goto LAB_00101819; //I3\\n      }\\n      local_3eb8 = DAT_00102028; //I2\\n      local_3eb0 = (param_2 -\\n                   (param_4[(long)param_5 + -1] - param_4[(long)param_5 + -2]) /\\n                   (param_3[(long)param_5 + -1] - param_3[(long)param_5 + -2])) *\\n                   (DAT_00102008 / (param_3[(long)param_5 + -1] - param_3[(long)param_5 + -2])); //I1\\n    }\\n    param_8[(long)param_5 + -1] =\\n         (local_3eb0 - local_3e98[param_5 + -2] * local_3eb8) /\\n         (DAT_00102018 + (double)param_8[(long)param_5 + -2] * local_3eb8); //I1\\n    while (local_3ec0 = param_5 + -1, 0 < local_3ec0) { //I3\\n      param_8[(long)local_3ec0 + -1] =\\n           local_3e98[param_5 + -2] +\\n           (double)param_8[(long)local_3ec0 + -1] * (double)param_8[local_3ec0]; //I1\\n      param_5 = local_3ec0;\\n    }\\n    uVar1 = 0;\\n  }\\n  else {\\n    uVar1 = 1;\\n  }\\nLAB_00101819:\\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) { //I6\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail(); //I6\\n  }\\n  return uVar1;\",\n  \"output\": \"Output:\\n\\n```c\\nuint64_t calculate_spline(double start_val, double end_val, double *x_coords, double *y_coords, int n_points, int start_type, int end_type, double *results)\\n{\\n  uint64_t status;\\n  long stack_canary;\\n  double temp_slope;\\n  double temp_denom;\\n  double local_buffer[2001];\\n  int i;\\n  double start_slope;\\n  double end_slope;\\n\\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28); //fixed I1\\n  if (n_points < 2001) {\\n    if (start_type == 2) {\\n      results[0] = 0.0;\\n      local_buffer[0] = start_val;\\n    }\\n    else {\\n      if (start_type != 1) {\\n        status = 2;\\n        goto ERROR_EXIT; //fixed I3\\n      }\\n      results[0] = DAT_00102000; //fixed I2\\n      local_buffer[0] = ((y_coords[1] - y_coords[0]) / (x_coords[1] - x_coords[0]) - start_val) * (DAT_00102008 / (x_coords[1] - x_coords[0])); //fixed I2\\n    }\\n\\n    for (i = 2; i <= n_points - 1; i++) {\\n      temp_slope = (x_coords[i - 1] - x_coords[i - 2]) / (x_coords[i] - x_coords[i - 2]);\\n      temp_denom = DAT_00102010 + results[i - 2] * temp_slope; //fixed I1\\n      results[i - 1] = (temp_slope - DAT_00102018) / temp_denom; //fixed I1\\n      local_buffer[i - 1] = ((DAT_00102020 * ((y_coords[i] - y_coords[i - 1]) / (x_coords[i] - x_coords[i - 1]) - (y_coords[i - 1] - y_coords[i - 2]) / (x_coords[i - 1] - x_coords[i - 2]))) / (x_coords[i] - x_coords[i - 2]) - local_buffer[i - 2] * temp_slope) / temp_denom; //fixed I4\\n    }\\n\\n    if (end_type == 2) {\\n      start_slope = 0.0;\\n      end_slope = end_val;\\n    }\\n    else {\\n      if (end_type != 1) {\\n        status = 3;\\n        goto ERROR_EXIT; //fixed I3\\n      }\\n      start_slope = DAT_00102028; //fixed I2\\n      end_slope = (end_val - (y_coords[n_points - 1] - y_coords[n_points - 2]) / (x_coords[n_points - 1] - x_coords[n_points - 2])) * (DAT_00102008 / (x_coords[n_points - 1] - x_coords[n_points - 2])); //fixed I1\\n    }\\n\\n    results[n_points - 1] = (end_slope - local_buffer[n_points - 2] * start_slope) / (DAT_00102018 + results[n_points - 2] * start_slope); //fixed I1\\n\\n    for (i = n_points - 1; i > 0; i--) { //fixed I3\\n      results[i - 1] = local_buffer[n_points - 2] + results[i - 1] * results[i]; //fixed I1\\n    }\\n    status = 0;\\n  }\\n  else {\\n    status = 1;\\n  }\\n\\nERROR_EXIT:\\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) { //fixed I6\\n    __stack_chk_fail(); //fixed I6\\n  }\\n  return status;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6452,\n    \"completion_tokens\": 2524,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8\nFUN_00101119(double param_1,double param_2,double *param_3,double *param_4,int param_5,int param_6,\n            int param_7,undefined8 *param_8)\n\n{\n  undefined8 uVar1;\n  long in_FS_OFFSET;\n  double dVar2;\n  double dVar3;\n  int local_3ec4;\n  int local_3ec0;\n  double local_3eb8;\n  double local_3eb0;\n  double local_3e98 [2001];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_5 < 0x7d1) {\n    if (param_6 == 2) {\n      *param_8 = 0;\n      local_3e98[0] = param_1;\n    }\n    else {\n      if (param_6 != 1) {\n        uVar1 = 2;\n        goto LAB_00101819;\n      }\n      *param_8 = DAT_00102000;\n      local_3e98[0] =\n           ((param_4[1] - *param_4) / (param_3[1] - *param_3) - param_1) *\n           (DAT_00102008 / (param_3[1] - *param_3));\n    }\n    for (local_3ec4 = 2; local_3ec4 <= param_5 + -1; local_3ec4 = local_3ec4 + 1) {\n      dVar2 = (param_3[(long)local_3ec4 + -1] - param_3[(long)local_3ec4 + -2]) /\n              (param_3[local_3ec4] - param_3[(long)local_3ec4 + -2]);\n      dVar3 = DAT_00102010 + (double)param_8[(long)local_3ec4 + -2] * dVar2;\n      param_8[(long)local_3ec4 + -1] = (dVar2 - DAT_00102018) / dVar3;\n      local_3e98[local_3ec4 + -1] =\n           ((DAT_00102020 *\n            ((param_4[local_3ec4] - param_4[(long)local_3ec4 + -1]) /\n             (param_3[local_3ec4] - param_3[(long)local_3ec4 + -1]) -\n            (param_4[(long)local_3ec4 + -1] - param_4[(long)local_3ec4 + -2]) /\n            (param_3[(long)local_3ec4 + -1] - param_3[(long)local_3ec4 + -2]))) /\n            (param_3[local_3ec4] - param_3[(long)local_3ec4 + -2]) -\n           local_3e98[local_3ec4 + -2] * dVar2) / dVar3;\n    }\n    if (param_7 == 2) {\n      local_3eb8 = 0.0;\n      local_3eb0 = param_2;\n    }\n    else {\n      if (param_7 != 1) {\n        uVar1 = 3;\n        goto LAB_00101819;\n      }\n      local_3eb8 = DAT_00102028;\n      local_3eb0 = (param_2 -\n                   (param_4[(long)param_5 + -1] - param_4[(long)param_5 + -2]) /\n                   (param_3[(long)param_5 + -1] - param_3[(long)param_5 + -2])) *\n                   (DAT_00102008 / (param_3[(long)param_5 + -1] - param_3[(long)param_5 + -2]));\n    }\n    param_8[(long)param_5 + -1] =\n         (local_3eb0 - local_3e98[param_5 + -2] * local_3eb8) /\n         (DAT_00102018 + (double)param_8[(long)param_5 + -2] * local_3eb8);\n    while (local_3ec0 = param_5 + -1, 0 < local_3ec0) {\n      param_8[(long)local_3ec0 + -1] =\n           local_3e98[param_5 + -2] +\n           (double)param_8[(long)local_3ec0 + -1] * (double)param_8[local_3ec0];\n      param_5 = local_3ec0;\n    }\n    uVar1 = 0;\n  }\n  else {\n    uVar1 = 1;\n  }\nLAB_00101819:\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return uVar1;\n}\n\n",
+  "input_tokens": 6452,
+  "output_tokens": 2524,
+  "latency_s": 60.56,
+  "wall_seconds": 60.558828954999626,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 60.56,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001583",
+  "job_id": "a28bd4b4789a8be5f0c9fcb43d5eb4a78787dc5d63bc6ef21fa3d62e91473b14",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795621360,
+ "source_sha256": "105021e667ab925334c647f47bbd3a5481b00b21d28d9a8ef2d3aa411262393a",
+ "output_sha256": "bf08b8b05fc5928a53d5cd385acc7864fc4b69cffe4a7aba9cd9e2d863698056"
+}

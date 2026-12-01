@@ -1,0 +1,54 @@
+00000000000010f9 <sub_10f9>:
+    10f9:	f3 0f 1e fa          	endbr64
+    10fd:	55                   	push   %rbp
+    10fe:	53                   	push   %rbx
+    10ff:	49 89 f9             	mov    %rdi,%r9
+    1102:	49 89 f2             	mov    %rsi,%r10
+    1105:	49 89 d3             	mov    %rdx,%r11
+    1108:	48 89 cb             	mov    %rcx,%rbx
+    110b:	49 c7 00 00 00 00 00 	movq   $0x0,(%r8)
+    1112:	8b 29                	mov    (%rcx),%ebp
+    1114:	bf 00 00 00 00       	mov    $0x0,%edi
+    1119:	85 ed                	test   %ebp,%ebp
+    111b:	7f 6d                	jg     118a
+    111d:	66 0f ef c9          	pxor   %xmm1,%xmm1
+    1121:	f2 41 0f 2a 0a       	cvtsi2sdl (%r10),%xmm1
+    1126:	f2 41 0f 10 00       	movsd  (%r8),%xmm0
+    112b:	f2 0f 5e c1          	divsd  %xmm1,%xmm0
+    112f:	f2 41 0f 11 00       	movsd  %xmm0,(%r8)
+    1134:	5b                   	pop    %rbx
+    1135:	5d                   	pop    %rbp
+    1136:	c3                   	ret
+    1137:	66 0f 2f c1          	comisd %xmm1,%xmm0
+    113b:	40 0f 97 c6          	seta   %sil
+    113f:	40 0f b6 f6          	movzbl %sil,%esi
+    1143:	01 f2                	add    %esi,%edx
+    1145:	48 83 c0 08          	add    $0x8,%rax
+    1149:	48 39 c8             	cmp    %rcx,%rax
+    114c:	74 14                	je     1162
+    114e:	f2 0f 10 00          	movsd  (%rax),%xmm0
+    1152:	66 0f 2f c8          	comisd %xmm0,%xmm1
+    1156:	76 df                	jbe    1137
+    1158:	83 ea 01             	sub    $0x1,%edx
+    115b:	eb e8                	jmp    1145
+    115d:	ba 00 00 00 00       	mov    $0x0,%edx
+    1162:	66 0f ef c0          	pxor   %xmm0,%xmm0
+    1166:	f2 0f 2a c2          	cvtsi2sd %edx,%xmm0
+    116a:	66 0f ef c9          	pxor   %xmm1,%xmm1
+    116e:	f2 0f 2a cd          	cvtsi2sd %ebp,%xmm1
+    1172:	f2 0f 5e c1          	divsd  %xmm1,%xmm0
+    1176:	f2 41 0f 58 00       	addsd  (%r8),%xmm0
+    117b:	f2 41 0f 11 00       	movsd  %xmm0,(%r8)
+    1180:	8b 2b                	mov    (%rbx),%ebp
+    1182:	48 83 c7 01          	add    $0x1,%rdi
+    1186:	39 fd                	cmp    %edi,%ebp
+    1188:	7e 93                	jle    111d
+    118a:	41 8b 12             	mov    (%r10),%edx
+    118d:	85 d2                	test   %edx,%edx
+    118f:	7e cc                	jle    115d
+    1191:	f2 41 0f 10 0c fb    	movsd  (%r11,%rdi,8),%xmm1
+    1197:	4c 89 c8             	mov    %r9,%rax
+    119a:	48 63 d2             	movslq %edx,%rdx
+    119d:	49 8d 0c d1          	lea    (%r9,%rdx,8),%rcx
+    11a1:	ba 00 00 00 00       	mov    $0x0,%edx
+    11a6:	eb a6                	jmp    114e

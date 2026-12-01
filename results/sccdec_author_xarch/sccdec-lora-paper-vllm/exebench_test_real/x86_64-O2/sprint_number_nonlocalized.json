@@ -1,0 +1,108 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sprint_number_nonlocalized",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.9,
+ "input_tokens": 1105,
+ "output_tokens": 472,
+ "worker_job_id": "bb8aa88b1a8e5a3a739f524d169154564f37f82c6890d36dd92172d982c49841",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000223",
+ "input_binary_sha256": "3a7dc9a47cfad62e699aa118cb1d744ea6f314b5f52500df0804c2069ec8c727",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " int dbl2str(double d, char *s) {\n    int i, j, k, m, n, neg;\n    int64_t u, v;\n    double f;\n    neg = 0;\n    if (d < 0) {\n        neg = 1;\n        d = -d;\n    }\n    u = (int64_t)d;\n    f = d - u;\n    i = 0;\n    if (neg) {\n        s[i++] = '-';\n    }\n    if (u < 0) {\n        u = -u;\n    }\n    v = 10000000000;\n    m = 9;\n    n = 0;\n    while (m > 0) {\n        j = u / v;\n        if (j != 0 || n != 0) {\n            s[i++] = '0' + j;\n            n = 1;\n        }\n        u -= j * v;\n        v /= 10;\n        m--;\n    }\n    if (n == 0) {\n        s[i++] = '0';\n    }\n    s[i++] = '.';\n    k = (int)(f * 10000000000);\n    if (k < 0) {\n        k = -k;\n    }\n    if (k != 0) {\n        m = 0;\n        while (m < 9) {\n            s[i++] = '0' + k / 1000000000;\n            k %= 1000000000;\n            m++;\n        }\n    } else {\n        s[i++] = '0';\n    }\n    s[i] = '\\0';\n    m = i - 1;\n    while (m > 0 && s[m] == '0') {\n        m--;\n    }\n    return m + 1;\n}\n",
+  "raw_text": " int dbl2str(double d, char *s) {\n    int i, j, k, m, n, neg;\n    int64_t u, v;\n    double f;\n    neg = 0;\n    if (d < 0) {\n        neg = 1;\n        d = -d;\n    }\n    u = (int64_t)d;\n    f = d - u;\n    i = 0;\n    if (neg) {\n        s[i++] = '-';\n    }\n    if (u < 0) {\n        u = -u;\n    }\n    v = 10000000000;\n    m = 9;\n    n = 0;\n    while (m > 0) {\n        j = u / v;\n        if (j != 0 || n != 0) {\n            s[i++] = '0' + j;\n            n = 1;\n        }\n        u -= j * v;\n        v /= 10;\n        m--;\n    }\n    if (n == 0) {\n        s[i++] = '0';\n    }\n    s[i++] = '.';\n    k = (int)(f * 10000000000);\n    if (k < 0) {\n        k = -k;\n    }\n    if (k != 0) {\n        m = 0;\n        while (m < 9) {\n            s[i++] = '0' + k / 1000000000;\n            k %= 1000000000;\n            m++;\n        }\n    } else {\n        s[i++] = '0';\n    }\n    s[i] = '\\0';\n    m = i - 1;\n    while (m > 0 && s[m] == '0') {\n        m--;\n    }\n    return m + 1;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\ncvttsd2si %xmm0,%edx\\npxor   %xmm2,%xmm2\\nmovapd %xmm0,%xmm1\\nxor    %r8d,%r8d\\nmov    %rdi,%rsi\\ncvtsi2sd %edx,%xmm2\\nsubsd  %xmm2,%xmm1\\npxor   %xmm2,%xmm2\\ncomisd %xmm0,%xmm2\\njbe    1138\\nmov    %edx,%eax\\nmovb   $0x2d,(%rdi)\\nmov    $0x1,%r8d\\nneg    %eax\\ncmovns %eax,%edx\\nmov    $0xa,%r9d\\nmov    $0x3b9aca00,%ecx\\nxor    %edi,%edi\\nnopl   (%rax)\\nmov    %edx,%eax\\ncltd\\nidiv   %ecx\\nor     %eax,%edi\\nje     1163\\nmovslq %r8d,%rdi\\nadd    $0x30,%eax\\nadd    $0x1,%r8d\\nmov    %al,(%rsi,%rdi,1)\\nmov    $0x1,%edi\\nmovslq %ecx,%rax\\nsar    $0x1f,%ecx\\nimul   $0x66666667,%rax,%rax\\nsar    $0x22,%rax\\nsub    %ecx,%eax\\nmov    %eax,%ecx\\nsub    $0x1,%r9d\\njne    1148\\ntest   %edi,%edi\\njne    118d\\nmovslq %r8d,%rax\\nadd    $0x1,%r8d\\nmovb   $0x30,(%rsi,%rax,1)\\nmulsd  0xe6b(%rip),%xmm1\\nmovslq %r8d,%rax\\nlea    (%rsi,%rax,1),%rcx\\ncvttsd2si %xmm1,%edx\\ntest   %edx,%edx\\njs     1240\\nje     1230\\nlea    0x1(%r8),%edi\\nmovb   $0x2e,(%rcx)\\nlea    0xa(%rsi,%rax,1),%r10\\nmov    $0x5f5e100,%ecx\\nmovslq %edi,%rdi\\nadd    %rsi,%rdi\\nnopl   (%rax)\\nmov    %edx,%eax\\nadd    $0x1,%rdi\\ncltd\\nidiv   %ecx\\nadd    $0x30,%eax\\nmov    %al,-0x1(%rdi)\\nmovslq %ecx,%rax\\nsar    $0x1f,%ecx\\nimul   $0x66666667,%rax,%rax\\nsar    $0x22,%rax\\nsub    %ecx,%eax\\nmov    %eax,%ecx\\ncmp    %rdi,%r10\\njne    11c8\\nlea    0x9(%r8),%edx\\nadd    $0xa,%r8d\\nmovslq %r8d,%r8\\nmovb   $0x0,(%rsi,%r8,1)\\ntest   %edx,%edx\\njle    1224\\nmovslq %edx,%rax\\nadd    %rsi,%rax\\njmp    121c\\nnopl   (%rax)\\nmovb   $0x0,(%rax)\\nsub    $0x1,%rax\\nsub    $0x1,%edx\\nje     1224\\ncmpb   $0x30,(%rax)\\nje     1210\\nadd    $0x1,%edx\\nmov    %edx,%eax\\nret\\nnopw   0x0(%rax,%rax,1)\\nmov    %r8d,%edx\\nmovb   $0x0,(%rcx)\\nmov    %edx,%eax\\nret\\nnopl   0x0(%rax)\\nneg    %edx\\njmp    11ae\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 1105,
+  "output_tokens": 472,
+  "latency_s": 4.9,
+  "wall_seconds": 4.917592532998242,
+  "llm_calls": 1,
+  "sidecars": {
+   ".pass1.c": " int dbl2str(double d, char *s) {\n    int i, j, k, m, n, neg;\n    int64_t u, v;\n    double f;\n    neg = 0;\n    if (d < 0) {\n        neg = 1;\n        d = -d;\n    }\n    u = (int64_t)d;\n    f = d - u;\n    i = 0;\n    if (neg) {\n        s[i++] = '-';\n    }\n    if (u < 0) {\n        u = -u;\n    }\n    v = 10000000000;\n    m = 9;\n    n = 0;\n    while (m > 0) {\n        j = u / v;\n        if (j != 0 || n != 0) {\n            s[i++] = '0' + j;\n            n = 1;\n        }\n        u -= j * v;\n        v /= 10;\n        m--;\n    }\n    if (n == 0) {\n        s[i++] = '0';\n    }\n    s[i++] = '.';\n    k = (int)(f * 10000000000);\n    if (k < 0) {\n        k = -k;\n    }\n    if (k != 0) {\n        m = 0;\n        while (m < 9) {\n            s[i++] = '0' + k / 1000000000;\n            k %= 1000000000;\n            m++;\n        }\n    } else {\n        s[i++] = '0';\n    }\n    s[i] = '\\0';\n    m = i - 1;\n    while (m > 0 && s[m] == '0') {\n        m--;\n    }\n    return m + 1;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": false,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": \"example_none\",\n  \"skip_detail\": \"gcc produced no shared object for C\\u2081: /home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_2dffw1wt/code.c: In function \\u2018sprint_number_nonlocalized\\u2019:\\n/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_2dffw1wt/code.c:4:5: error: unknown type name \\u2018int64_t\\u2019\\n    4 |     int64_t u, v;\\n      |     ^\",\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": null,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-fpzgg_c4/input.asm\",\n  \"query_asm_chars\": 1668,\n  \"example_path\": null,\n  \"example_chars\": null,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": null,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1724,\n      \"latency_s\": 4.9,\n      \"input_tokens\": 1105,\n      \"output_tokens\": 472\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": false,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": "example_none",
+   "skip_detail": "gcc produced no shared object for C\u2081: /home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_2dffw1wt/code.c: In function \u2018sprint_number_nonlocalized\u2019:\n/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_2dffw1wt/code.c:4:5: error: unknown type name \u2018int64_t\u2019\n    4 |     int64_t u, v;\n      |     ^",
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": null,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-fpzgg_c4/input.asm",
+   "query_asm_chars": 1668,
+   "example_path": null,
+   "example_chars": null,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": null,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1724,
+     "latency_s": 4.9,
+     "input_tokens": 1105,
+     "output_tokens": 472
+    }
+   ]
+  },
+  "source_key": "test_real:ex000223",
+  "job_id": "bb8aa88b1a8e5a3a739f524d169154564f37f82c6890d36dd92172d982c49841",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795657164,
+ "source_sha256": "ae041d43ea485c6bba1a74dfa25dc235bfbf2a75cef32189966cccdc52322830",
+ "output_sha256": "69d7d25e6b963d4dc5d0ad883e3c9b526b78cd7cc0b74704c4f118edb404dc00"
+}

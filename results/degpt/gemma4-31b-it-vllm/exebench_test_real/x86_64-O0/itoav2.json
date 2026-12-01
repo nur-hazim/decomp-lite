@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "itoav2",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 10.94,
+ "input_tokens": 1182,
+ "output_tokens": 480,
+ "worker_job_id": "a952ff1798efd421bfe3a826662cbb7b984c2410ae98eca7c3bd4ee30877b777",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001720",
+ "input_binary_sha256": "fa334bc621766bd04d58f96b17d0b72da81dec02cb4fae345abaeb318cec5afd",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void int_to_string_reverse(int value, char *buffer)\n{\n  char *current_ptr = buffer;\n  // Get absolute value of param_1\n  int abs_value = value < 0 ? -value : value;\n  char *temp_ptr;\n\n  // Convert integer to string in reverse order\n  do {\n    temp_ptr = current_ptr;\n    // Extract last digit and convert to ASCII character\n    *current_ptr++ = (char)(abs_value % 10) + '0';\n    abs_value /= 10;\n  } while (abs_value > 0);\n\n  // Append negative sign if original number was negative\n  if (value < 0) {\n    *current_ptr++ = '-';\n  }\n  // Null-terminate the resulting string\n  *current_ptr = '\\0';\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(int param_1,char *param_2)\\n\\n{\\n  char *pcVar1;\\n  char *local_28;\\n  int local_1c;\\n  \\n  pcVar1 = param_2;\\n  local_1c = param_1;\\n  if (param_1 < 0) {\\n    local_1c = -param_1;\\n    pcVar1 = param_2;\\n  }\\n  do {\\n    local_28 = pcVar1;\\n    pcVar1 = local_28 + 1;\\n    *local_28 = (char)local_1c + (char)(local_1c / 10) * -10 + '0';\\n    local_1c = local_1c / 10;\\n  } while (0 < local_1c);\\n  if (param_1 < 0) {\\n    *pcVar1 = '-';\\n    pcVar1 = local_28 + 2;\\n  }\\n  local_28 = pcVar1;\\n  *local_28 = '\\\\0';\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(int param_1,char *param_2)\\n\\n{\\n  char *pcVar1;\\n  char *local_28;\\n  int local_1c;\\n  \\n  pcVar1 = param_2;\\n  local_1c = param_1;\\n  if (param_1 < 0) {\\n    local_1c = -param_1;\\n    pcVar1 = param_2;\\n  }\\n  do {\\n    local_28 = pcVar1;\\n    pcVar1 = local_28 + 1;\\n    *local_28 = (char)local_1c + (char)(local_1c / 10) * -10 + '0';\\n    local_1c = local_1c / 10;\\n  } while (0 < local_1c);\\n  if (param_1 < 0) {\\n    *pcVar1 = '-';\\n    pcVar1 = local_28 + 2;\\n  }\\n  local_28 = pcVar1;\\n  *local_28 = '\\\\0';\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(int param_1, char *param_2)\\n{\\n  char *pcVar1 = param_2;\\n  int local_1c = param_1 < 0 ? -param_1 : param_1;\\n  char *local_28;\\n\\n  do {\\n    local_28 = pcVar1;\\n    *pcVar1++ = (char)(local_1c % 10) + '0';\\n    local_1c /= 10;\\n  } while (local_1c > 0);\\n\\n  if (param_1 < 0) {\\n    *pcVar1++ = '-';\\n  }\\n  *pcVar1 = '\\\\0';\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(int param_1, char *param_2)\\n{\\n  char *pcVar1 = param_2;\\n  int local_1c = param_1 < 0 ? -param_1 : param_1;\\n  char *local_28;\\n\\n  do {\\n    local_28 = pcVar1;\\n    *pcVar1++ = (char)(local_1c % 10) + '0';\\n    local_1c /= 10;\\n  } while (local_1c > 0);\\n\\n  if (param_1 < 0) {\\n    *pcVar1++ = '-';\\n  }\\n  *pcVar1 = '\\\\0';\\n}\",\n      \"operator\": \"void FUN_001010f9(int param_1, char *param_2)\\n{\\n  char *pcVar1 = param_2;\\n  int local_1c = param_1 < 0 ? -param_1 : param_1;\\n  char *local_28;\\n\\n  do {\\n    local_28 = pcVar1;\\n    *pcVar1++ = (char)(local_1c % 10) + '0';\\n    local_1c /= 10;\\n  } while (local_1c > 0);\\n\\n  if (param_1 < 0) {\\n    *pcVar1++ = '-';\\n  }\\n  *pcVar1 = '\\\\0';\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(int param_1, char *param_2)\\n{\\n  char *pcVar1 = param_2;\\n  int local_1c = param_1 < 0 ? -param_1 : param_1;\\n  char *local_28;\\n\\n  do {\\n    local_28 = pcVar1;\\n    *pcVar1++ = (char)(local_1c % 10) + '0';\\n    local_1c /= 10;\\n  } while (local_1c > 0);\\n\\n  if (param_1 < 0) {\\n    *pcVar1++ = '-';\\n  }\\n  *pcVar1 = '\\\\0';\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(int param_1, char *param_2)\\n{\\n  char *pcVar1 = param_2;\\n  int local_1c = param_1 < 0 ? -param_1 : param_1;\\n  char *local_28;\\n\\n  do {\\n    local_28 = pcVar1;\\n    *pcVar1++ = (char)(local_1c % 10) + '0';\\n    local_1c /= 10;\\n  } while (local_1c > 0);\\n\\n  if (param_1 < 0) {\\n    *pcVar1++ = '-';\\n  }\\n  *pcVar1 = '\\\\0';\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(int param_1, char *param_2)\\n{\\n  char *pcVar1 = param_2;\\n  // Get absolute value of param_1\\n  int local_1c = param_1 < 0 ? -param_1 : param_1;\\n  char *local_28;\\n\\n  // Convert integer to string in reverse order\\n  do {\\n    local_28 = pcVar1;\\n    // Extract last digit and convert to ASCII character\\n    *pcVar1++ = (char)(local_1c % 10) + '0';\\n    local_1c /= 10;\\n  } while (local_1c > 0);\\n\\n  // Append negative sign if original number was negative\\n  if (param_1 < 0) {\\n    *pcVar1++ = '-';\\n  }\\n  // Null-terminate the resulting string\\n  *pcVar1 = '\\\\0';\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(int param_1, char *param_2)\\n{\\n  char *pcVar1 = param_2;\\n  // Get absolute value of param_1\\n  int local_1c = param_1 < 0 ? -param_1 : param_1;\\n  char *local_28;\\n\\n  // Convert integer to string in reverse order\\n  do {\\n    local_28 = pcVar1;\\n    // Extract last digit and convert to ASCII character\\n    *pcVar1++ = (char)(local_1c % 10) + '0';\\n    local_1c /= 10;\\n  } while (local_1c > 0);\\n\\n  // Append negative sign if original number was negative\\n  if (param_1 < 0) {\\n    *pcVar1++ = '-';\\n  }\\n  // Null-terminate the resulting string\\n  *pcVar1 = '\\\\0';\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(int param_1, char *param_2)\\n{\\n  char *pcVar1 = param_2;\\n  // Get absolute value of param_1\\n  int local_1c = param_1 < 0 ? -param_1 : param_1;\\n  char *local_28;\\n\\n  // Convert integer to string in reverse order\\n  do {\\n    local_28 = pcVar1;\\n    // Extract last digit and convert to ASCII character\\n    *pcVar1++ = (char)(local_1c % 10) + '0';\\n    local_1c /= 10;\\n  } while (local_1c > 0);\\n\\n  // Append negative sign if original number was negative\\n  if (param_1 < 0) {\\n    *pcVar1++ = '-';\\n  }\\n  // Null-terminate the resulting string\\n  *pcVar1 = '\\\\0';\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(int param_1, char *param_2)\\n{\\n  char *pcVar1 = param_2;\\n  // Get absolute value of param_1\\n  int local_1c = param_1 < 0 ? -param_1 : param_1;\\n  char *local_28;\\n\\n  // Convert integer to string in reverse order\\n  do {\\n    local_28 = pcVar1;\\n    // Extract last digit and convert to ASCII character\\n    *pcVar1++ = (char)(local_1c % 10) + '0';\\n    local_1c /= 10;\\n  } while (local_1c > 0);\\n\\n  // Append negative sign if original number was negative\\n  if (param_1 < 0) {\\n    *pcVar1++ = '-';\\n  }\\n  // Null-terminate the resulting string\\n  *pcVar1 = '\\\\0';\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(int param_1, char *param_2)\\n{\\n  char *pcVar1 = param_2;\\n  // Get absolute value of param_1\\n  int local_1c = param_1 < 0 ? -param_1 : param_1;\\n  char *local_28;\\n\\n  // Convert integer to string in reverse order\\n  do {\\n    local_28 = pcVar1;\\n    // Extract last digit and convert to ASCII character\\n    *pcVar1++ = (char)(local_1c % 10) + '0';\\n    local_1c /= 10;\\n  } while (local_1c > 0);\\n\\n  // Append negative sign if original number was negative\\n  if (param_1 < 0) {\\n    *pcVar1++ = '-';\\n  }\\n  // Null-terminate the resulting string\\n  *pcVar1 = '\\\\0';\\n}\\n\",\n      \"advisor\": \"\\nvoid int_to_string_reverse(int value, char *buffer)\\n{\\n  char *current_ptr = buffer;\\n  // Get absolute value of param_1\\n  int abs_value = value < 0 ? -value : value;\\n  char *temp_ptr;\\n\\n  // Convert integer to string in reverse order\\n  do {\\n    temp_ptr = current_ptr;\\n    // Extract last digit and convert to ASCII character\\n    *current_ptr++ = (char)(abs_value % 10) + '0';\\n    abs_value /= 10;\\n  } while (abs_value > 0);\\n\\n  // Append negative sign if original number was negative\\n  if (value < 0) {\\n    *current_ptr++ = '-';\\n  }\\n  // Null-terminate the resulting string\\n  *current_ptr = '\\\\0';\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"int_to_string_reverse\\\", \\\"param_1\\\": \\\"value\\\", \\\"param_2\\\": \\\"buffer\\\", \\\"pcVar1\\\": \\\"current_ptr\\\", \\\"local_1c\\\": \\\"abs_value\\\", \\\"local_28\\\": \\\"temp_ptr\\\"}\",\n      \"operator\": \"\\nvoid int_to_string_reverse(int value, char *buffer)\\n{\\n  char *current_ptr = buffer;\\n  // Get absolute value of param_1\\n  int abs_value = value < 0 ? -value : value;\\n  char *temp_ptr;\\n\\n  // Convert integer to string in reverse order\\n  do {\\n    temp_ptr = current_ptr;\\n    // Extract last digit and convert to ASCII character\\n    *current_ptr++ = (char)(abs_value % 10) + '0';\\n    abs_value /= 10;\\n  } while (abs_value > 0);\\n\\n  // Append negative sign if original number was negative\\n  if (value < 0) {\\n    *current_ptr++ = '-';\\n  }\\n  // Null-terminate the resulting string\\n  *current_ptr = '\\\\0';\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid int_to_string_reverse(int value, char *buffer)\\n{\\n  char *current_ptr = buffer;\\n  // Get absolute value of param_1\\n  int abs_value = value < 0 ? -value : value;\\n  char *temp_ptr;\\n\\n  // Convert integer to string in reverse order\\n  do {\\n    temp_ptr = current_ptr;\\n    // Extract last digit and convert to ASCII character\\n    *current_ptr++ = (char)(abs_value % 10) + '0';\\n    abs_value /= 10;\\n  } while (abs_value > 0);\\n\\n  // Append negative sign if original number was negative\\n  if (value < 0) {\\n    *current_ptr++ = '-';\\n  }\\n  // Null-terminate the resulting string\\n  *current_ptr = '\\\\0';\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid int_to_string_reverse(int value, char *buffer)\\n{\\n  char *current_ptr = buffer;\\n  // Get absolute value of param_1\\n  int abs_value = value < 0 ? -value : value;\\n  char *temp_ptr;\\n\\n  // Convert integer to string in reverse order\\n  do {\\n    temp_ptr = current_ptr;\\n    // Extract last digit and convert to ASCII character\\n    *current_ptr++ = (char)(abs_value % 10) + '0';\\n    abs_value /= 10;\\n  } while (abs_value > 0);\\n\\n  // Append negative sign if original number was negative\\n  if (value < 0) {\\n    *current_ptr++ = '-';\\n  }\\n  // Null-terminate the resulting string\\n  *current_ptr = '\\\\0';\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(int param_1,char *param_2)\n\n{\n  char *pcVar1;\n  char *local_28;\n  int local_1c;\n  \n  pcVar1 = param_2;\n  local_1c = param_1;\n  if (param_1 < 0) {\n    local_1c = -param_1;\n    pcVar1 = param_2;\n  }\n  do {\n    local_28 = pcVar1;\n    pcVar1 = local_28 + 1;\n    *local_28 = (char)local_1c + (char)(local_1c / 10) * -10 + '0';\n    local_1c = local_1c / 10;\n  } while (0 < local_1c);\n  if (param_1 < 0) {\n    *pcVar1 = '-';\n    pcVar1 = local_28 + 2;\n  }\n  local_28 = pcVar1;\n  *local_28 = '\\0';\n  return;\n}\n\n",
+  "input_tokens": 1182,
+  "output_tokens": 480,
+  "latency_s": 10.94,
+  "wall_seconds": 10.93855642699964,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 10.94,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001720",
+  "job_id": "a952ff1798efd421bfe3a826662cbb7b984c2410ae98eca7c3bd4ee30877b777",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795611380,
+ "source_sha256": "4f0ed315648b44d96e367fd6a4a8c4c53ac932658de82213fb90c180a3b53b6c",
+ "output_sha256": "0da3d7978c66965c59acef4947deac34724e4713186770f10dd010755c0e1410"
+}

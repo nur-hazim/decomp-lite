@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_40_triples_sum_to_zero",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.9,
+ "input_tokens": 1134,
+ "output_tokens": 368,
+ "worker_job_id": "65c24bf1581e8c8099369fb8f8f0601dce4d613f8fa2df64e854324bbff2c753",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_40_triples_sum_to_zero",
+ "input_binary_sha256": "aa468ae8707b3b49b3272d7b41bd378908439940a7dc128ea90f6365c69cc2b6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "bool\nFUN_00101160 (long long * arr, size_t n)\n{\n  if (n < 3)\n    return false;\n\n  long long * copy = malloc (n * sizeof (long long));\n  if (copy == NULL)\n    return false;\n\n  copy = __memcpy_chk (copy, arr, n * sizeof (long long), n * sizeof (long long));\n\n  for (size_t i = 0; i < n; i++)\n    {\n      size_t min = i;\n      for (size_t j = i + 1; j < n; j++)\n        if (copy[j] < copy[min])\n          min = j;\n\n      long long tmp = copy[i];\n      copy[i] = copy[min];\n      copy[min] = tmp;\n    }\n\n  bool res = false;\n  for (size_t i = 0; i < n - 2; i++)\n    {\n      size_t l = i + 1;\n      size_t r = n - 1;\n\n      while (l < r)\n        {\n          long long sum = copy[i] + copy[l] + copy[r];\n          if (sum == 0)\n            {\n              res = true;\n              break;\n            }\n          else if (sum < 0)\n            l++;\n          else\n            r--;\n        }\n\n      if (res)\n        break;\n    }\n\n  free (copy);\n  return res;\n}\n",
+  "raw_text": " bool\nFUN_00101160 (long long * arr, size_t n)\n{\n  if (n < 3)\n    return false;\n\n  long long * copy = malloc (n * sizeof (long long));\n  if (copy == NULL)\n    return false;\n\n  copy = __memcpy_chk (copy, arr, n * sizeof (long long), n * sizeof (long long));\n\n  for (size_t i = 0; i < n; i++)\n    {\n      size_t min = i;\n      for (size_t j = i + 1; j < n; j++)\n        if (copy[j] < copy[min])\n          min = j;\n\n      long long tmp = copy[i];\n      copy[i] = copy[min];\n      copy[min] = tmp;\n    }\n\n  bool res = false;\n  for (size_t i = 0; i < n - 2; i++)\n    {\n      size_t l = i + 1;\n      size_t r = n - 1;\n\n      while (l < r)\n        {\n          long long sum = copy[i] + copy[l] + copy[r];\n          if (sum == 0)\n            {\n              res = true;\n              break;\n            }\n          else if (sum < 0)\n            l++;\n          else\n            r--;\n        }\n\n      if (res)\n        break;\n    }\n\n  free (copy);\n  return res;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined8 FUN_00101160(undefined8 param_1,ulong param_2)\n\n{\n  ulong uVar1;\n  size_t __size;\n  long *plVar2;\n  void *pvVar3;\n  long *__ptr;\n  long *plVar4;\n  long lVar5;\n  ulong uVar6;\n  ulong uVar7;\n  undefined8 uVar8;\n  long *plVar9;\n  long lVar10;\n  long *plVar11;\n  long lVar12;\n  ulong uVar13;\n  ulong uVar14;\n  \n  if (2 < param_2) {\n    __size = param_2 * 8;\n    pvVar3 = malloc(__size);\n    if (pvVar3 != (void *)0x0) {\n      __ptr = (long *)__memcpy_chk(pvVar3,param_1,__size,__size);\n      uVar1 = param_2 - 1;\n      plVar9 = __ptr;\n      uVar13 = 0;\n      do {\n        while( true ) {\n          uVar14 = uVar13 + 1;\n          lVar12 = *plVar9;\n          if (param_2 <= uVar14) break;\n          plVar2 = plVar9 + 1;\n          uVar7 = uVar14;\n          lVar10 = lVar12;\n          do {\n            while (uVar6 = uVar7, plVar4 = plVar2, lVar5 = *plVar4, lVar5 < lVar10) {\n              plVar2 = plVar4 + 1;\n              uVar7 = uVar6 + 1;\n              lVar10 = lVar5;\n              plVar11 = plVar4;\n              uVar13 = uVar6;\n              if (param_2 == uVar6 + 1) goto LAB_0010121f;\n            }\n            plVar11 = __ptr + uVar13;\n            plVar2 = plVar4 + 1;\n            uVar7 = uVar6 + 1;\n          } while (param_2 != uVar6 + 1);\nLAB_0010121f:\n          *plVar11 = lVar12;\n          *plVar9 = lVar10;\n          plVar9 = plVar9 + 1;\n          uVar13 = uVar14;\n          if (uVar14 == uVar1) goto LAB_0010122e;\n        }\n        *plVar9 = lVar12;\n        *plVar9 = lVar12;\n        plVar9 = plVar9 + 1;\n        uVar13 = uVar14;\n      } while (uVar14 != uVar1);\nLAB_0010122e:\n      uVar13 = 0;\n      do {\n        uVar14 = uVar13 + 1;\n        if (uVar14 < uVar1) {\n          lVar12 = __ptr[uVar14];\n          lVar10 = __ptr[uVar1];\n          uVar6 = uVar14;\n          uVar7 = uVar1;\n          while( true ) {\n            lVar5 = __ptr[uVar13] + lVar12 + lVar10;\n            while( true ) {\n              if (lVar5 == 0) {\n                uVar8 = 1;\n                goto LAB_0010127a;\n              }\n              if (lVar5 < 0) break;\n              uVar7 = uVar7 - 1;\n              if (uVar7 <= uVar6) goto LAB_001012a0;\n              lVar10 = __ptr[uVar7];\n              lVar5 = __ptr[uVar13] + lVar12 + lVar10;\n            }\n            uVar6 = uVar6 + 1;\n            if (uVar7 <= uVar6) break;\n            lVar12 = __ptr[uVar6];\n          }\n        }\nLAB_001012a0:\n        uVar13 = uVar14;\n      } while (uVar14 != param_2 - 2);\n      uVar8 = 0;\nLAB_0010127a:\n      free(__ptr);\n      return uVar8;\n    }\n  }\n  return 0;\n}\n# What is the source code?\n",
+  "input_tokens": 1134,
+  "output_tokens": 368,
+  "latency_s": 6.9,
+  "wall_seconds": 6.8996308100176975,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_40_triples_sum_to_zero",
+  "job_id": "65c24bf1581e8c8099369fb8f8f0601dce4d613f8fa2df64e854324bbff2c753",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075044,
+ "source_sha256": "7145a45a10b06d18de838a83db74dcc6973d20ac5bf6426d94c006a7a8b434f4",
+ "output_sha256": "c657b66855acdd48e71172959281777af501aa53ab39be0f96ba463c52a9880b"
+}

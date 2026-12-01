@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "AddBigNbr",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 7.73,
+ "input_tokens": 820,
+ "output_tokens": 350,
+ "worker_job_id": "8e80d6721f284b0a474b314029986edfffe139daba629dcabc9f15c639b49411",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000375",
+ "input_binary_sha256": "272729b4a50d8d9b8f0f169cb83153ce55cd7ab11c36a8118de433bb8c91050e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void add_large_integers(int *operand1, int *operand2, uint *result)\n{\n  // Calculate the sum of the lower 32-bit words\n  int lower_sum = *operand1 + *operand2;\n  \n  // Store the lower 31 bits of the sum into the first element of param_3\n  *result = lower_sum & 0x7fffffff;\n  \n  // Calculate the upper 32-bit word, accounting for the sign bit carry from the lower sum\n  result[1] = (operand2[1] + (operand1[1] - (lower_sum >> 0x1f))) & 0x7fffffff;\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_0010116e(int *param_1,int *param_2,uint *param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  \\n  iVar1 = *param_1;\\n  iVar2 = *param_2;\\n  *param_3 = iVar2 + iVar1 & 0x7fffffff;\\n  param_3[1] = param_2[1] + (param_1[1] - (iVar2 + iVar1 >> 0x1f)) & 0x7fffffff;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_0010116e(int *param_1,int *param_2,uint *param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  \\n  iVar1 = *param_1;\\n  iVar2 = *param_2;\\n  *param_3 = iVar2 + iVar1 & 0x7fffffff;\\n  param_3[1] = param_2[1] + (param_1[1] - (iVar2 + iVar1 >> 0x1f)) & 0x7fffffff;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int sum = *param_1 + *param_2;\\n  *param_3 = sum & 0x7fffffff;\\n  param_3[1] = (param_2[1] + (param_1[1] - (sum >> 0x1f))) & 0x7fffffff;\\n}\",\n      \"advisor_response\": \"void FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int sum = *param_1 + *param_2;\\n  *param_3 = sum & 0x7fffffff;\\n  param_3[1] = (param_2[1] + (param_1[1] - (sum >> 0x1f))) & 0x7fffffff;\\n}\",\n      \"operator\": \"void FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int sum = *param_1 + *param_2;\\n  *param_3 = sum & 0x7fffffff;\\n  param_3[1] = (param_2[1] + (param_1[1] - (sum >> 0x1f))) & 0x7fffffff;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int sum = *param_1 + *param_2;\\n  *param_3 = sum & 0x7fffffff;\\n  param_3[1] = (param_2[1] + (param_1[1] - (sum >> 0x1f))) & 0x7fffffff;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int sum = *param_1 + *param_2;\\n  *param_3 = sum & 0x7fffffff;\\n  param_3[1] = (param_2[1] + (param_1[1] - (sum >> 0x1f))) & 0x7fffffff;\\n}\",\n      \"advisor\": \"\\nvoid FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the sum of the lower 32-bit words\\n  int sum = *param_1 + *param_2;\\n  \\n  // Store the lower 31 bits of the sum into the first element of param_3\\n  *param_3 = sum & 0x7fffffff;\\n  \\n  // Calculate the upper 32-bit word, accounting for the sign bit carry from the lower sum\\n  param_3[1] = (param_2[1] + (param_1[1] - (sum >> 0x1f))) & 0x7fffffff;\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the sum of the lower 32-bit words\\n  int sum = *param_1 + *param_2;\\n  \\n  // Store the lower 31 bits of the sum into the first element of param_3\\n  *param_3 = sum & 0x7fffffff;\\n  \\n  // Calculate the upper 32-bit word, accounting for the sign bit carry from the lower sum\\n  param_3[1] = (param_2[1] + (param_1[1] - (sum >> 0x1f))) & 0x7fffffff;\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the sum of the lower 32-bit words\\n  int sum = *param_1 + *param_2;\\n  \\n  // Store the lower 31 bits of the sum into the first element of param_3\\n  *param_3 = sum & 0x7fffffff;\\n  \\n  // Calculate the upper 32-bit word, accounting for the sign bit carry from the lower sum\\n  param_3[1] = (param_2[1] + (param_1[1] - (sum >> 0x1f))) & 0x7fffffff;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the sum of the lower 32-bit words\\n  int sum = *param_1 + *param_2;\\n  \\n  // Store the lower 31 bits of the sum into the first element of param_3\\n  *param_3 = sum & 0x7fffffff;\\n  \\n  // Calculate the upper 32-bit word, accounting for the sign bit carry from the lower sum\\n  param_3[1] = (param_2[1] + (param_1[1] - (sum >> 0x1f))) & 0x7fffffff;\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_0010116e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the sum of the lower 32-bit words\\n  int sum = *param_1 + *param_2;\\n  \\n  // Store the lower 31 bits of the sum into the first element of param_3\\n  *param_3 = sum & 0x7fffffff;\\n  \\n  // Calculate the upper 32-bit word, accounting for the sign bit carry from the lower sum\\n  param_3[1] = (param_2[1] + (param_1[1] - (sum >> 0x1f))) & 0x7fffffff;\\n}\\n\",\n      \"advisor\": \"\\nvoid add_large_integers(int *operand1, int *operand2, uint *result)\\n{\\n  // Calculate the sum of the lower 32-bit words\\n  int lower_sum = *operand1 + *operand2;\\n  \\n  // Store the lower 31 bits of the sum into the first element of param_3\\n  *result = lower_sum & 0x7fffffff;\\n  \\n  // Calculate the upper 32-bit word, accounting for the sign bit carry from the lower sum\\n  result[1] = (operand2[1] + (operand1[1] - (lower_sum >> 0x1f))) & 0x7fffffff;\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_0010116e\\\": \\\"add_large_integers\\\", \\\"param_1\\\": \\\"operand1\\\", \\\"param_2\\\": \\\"operand2\\\", \\\"param_3\\\": \\\"result\\\", \\\"sum\\\": \\\"lower_sum\\\"}\",\n      \"operator\": \"\\nvoid add_large_integers(int *operand1, int *operand2, uint *result)\\n{\\n  // Calculate the sum of the lower 32-bit words\\n  int lower_sum = *operand1 + *operand2;\\n  \\n  // Store the lower 31 bits of the sum into the first element of param_3\\n  *result = lower_sum & 0x7fffffff;\\n  \\n  // Calculate the upper 32-bit word, accounting for the sign bit carry from the lower sum\\n  result[1] = (operand2[1] + (operand1[1] - (lower_sum >> 0x1f))) & 0x7fffffff;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid add_large_integers(int *operand1, int *operand2, uint *result)\\n{\\n  // Calculate the sum of the lower 32-bit words\\n  int lower_sum = *operand1 + *operand2;\\n  \\n  // Store the lower 31 bits of the sum into the first element of param_3\\n  *result = lower_sum & 0x7fffffff;\\n  \\n  // Calculate the upper 32-bit word, accounting for the sign bit carry from the lower sum\\n  result[1] = (operand2[1] + (operand1[1] - (lower_sum >> 0x1f))) & 0x7fffffff;\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid add_large_integers(int *operand1, int *operand2, uint *result)\\n{\\n  // Calculate the sum of the lower 32-bit words\\n  int lower_sum = *operand1 + *operand2;\\n  \\n  // Store the lower 31 bits of the sum into the first element of param_3\\n  *result = lower_sum & 0x7fffffff;\\n  \\n  // Calculate the upper 32-bit word, accounting for the sign bit carry from the lower sum\\n  result[1] = (operand2[1] + (operand1[1] - (lower_sum >> 0x1f))) & 0x7fffffff;\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_0010116e(int *param_1,int *param_2,uint *param_3)\n\n{\n  int iVar1;\n  int iVar2;\n  \n  iVar1 = *param_1;\n  iVar2 = *param_2;\n  *param_3 = iVar2 + iVar1 & 0x7fffffff;\n  param_3[1] = param_2[1] + (param_1[1] - (iVar2 + iVar1 >> 0x1f)) & 0x7fffffff;\n  return;\n}\n\n",
+  "input_tokens": 820,
+  "output_tokens": 350,
+  "latency_s": 7.73,
+  "wall_seconds": 7.733305970206857,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 7.73,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex000375",
+  "job_id": "8e80d6721f284b0a474b314029986edfffe139daba629dcabc9f15c639b49411",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795559170,
+ "source_sha256": "f00c659266e0cb05483739dbef589d4ca1b1540e0d6f75050d0941ad573519d3",
+ "output_sha256": "b5c98b8b7683531a93b39a62bed58cfd2c4d33bb204d62d768c5cda977f912f5"
+}

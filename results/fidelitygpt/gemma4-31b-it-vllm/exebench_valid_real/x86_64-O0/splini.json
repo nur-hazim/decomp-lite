@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "splini",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 29.69,
+ "input_tokens": 2757,
+ "output_tokens": 1254,
+ "worker_job_id": "a91dada63f3a98fec29bc618f7662d3585d496383ed8ae40dc04febc4197d82c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000036",
+ "input_binary_sha256": "6980a626f7d76fffd92a12843c146626d2127fdfa6b27157deccf54ef26c11d2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_integral(double target_val, double *array_x, double *array_y, double *array_z, int size, double *result)\n{\n  double integral_sum;\n  double diff_x;\n  double weight_low;\n  double weight_high;\n  int prev_idx;\n  int curr_idx;\n  double current_target;\n\n  integral_sum = 0.0;\n  prev_idx = 0;\n  for (curr_idx = 1; (array_x[prev_idx] < target_val && curr_idx < size); curr_idx++) {\n    current_target = target_val;\n    if ((curr_idx < size - 1) && (array_x[curr_idx] <= target_val)) {\n      current_target = array_x[curr_idx];\n    }\n    diff_x = array_x[curr_idx] - array_x[prev_idx];\n    weight_high = (array_x[curr_idx] - current_target) / diff_x;\n    weight_low = (current_target - array_x[prev_idx]) / diff_x;\n    \n    weight_high = weight_high * weight_high;\n    weight_low = weight_low * weight_low;\n\n    integral_sum = integral_sum + (diff_x * (\n                  (array_z[curr_idx] * ((weight_low * weight_low) / 2.0 - weight_low / 1.0) + \n                   (array_z[prev_idx] * (weight_high * weight_high / 2.0 + weight_high / 1.0))) * diff_x * diff_x / 6.0 + \n                  (array_y[prev_idx] * (1.0 - weight_high)) / 1.0 + \n                  (array_y[curr_idx] * weight_low) / 1.0)); //fixed\n    prev_idx = prev_idx + 1;\n  }\n  *result = integral_sum;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010116e(double param_1,long param_2,long param_3,long param_4,int param_5,double *param_6)\\n\\n{\\n  double dVar1;\\n  double dVar2;\\n  double dVar3;\\n  int local_48;\\n  int local_44;\\n  double local_40;\\n  double local_38;\\n  \\n  local_40 = 0.0;\\n  local_48 = 0;\\n  for (local_44 = 1; (*(double *)(param_2 + (long)local_48 * 8) < param_1 && (local_44 < param_5)); //I1\\n      local_44 = local_44 + 1) {\\n    local_38 = param_1;\\n    if ((local_44 < param_5 + -1) && (*(double *)(param_2 + (long)local_44 * 8) <= param_1)) { //I1\\n      local_38 = *(double *)(param_2 + (long)local_44 * 8); //I1\\n    }\\n    dVar1 = *(double *)(param_2 + (long)local_44 * 8) - *(double *)(param_2 + (long)local_48 * 8); //I1\\n    dVar2 = (*(double *)(param_2 + (long)local_44 * 8) - local_38) / dVar1; //I1\\n    dVar3 = (local_38 - *(double *)(param_2 + (long)local_48 * 8)) / dVar1; //I1\\n    dVar2 = dVar2 * dVar2;\\n    dVar3 = dVar3 * dVar3;\\n    local_40 = (((*(double *)(param_4 + (long)local_44 * 8) * //I1\\n                  ((dVar3 * dVar3) / DAT_00102020 - dVar3 / DAT_00102008) + //I2\\n                 ((double)((ulong)(DAT_00102000 + dVar2 * dVar2) ^ DAT_00102010) / DAT_00102020 + //I2\\n                 dVar2 / DAT_00102008) * *(double *)(param_4 + (long)local_48 * 8)) * dVar1 * dVar1) //I1\\n                / DAT_00102028 + //I2\\n               (*(double *)(param_3 + (long)local_48 * 8) * (DAT_00102000 - dVar2)) / DAT_00102008 + //I1, I2\\n               (*(double *)(param_3 + (long)local_44 * 8) * dVar3) / DAT_00102008) * dVar1 + //I1, I2\\n               local_40;\\n    local_48 = local_48 + 1;\\n  }\\n  *param_6 = local_40;\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid calculate_integral(double target_val, double *array_x, double *array_y, double *array_z, int size, double *result)\\n{\\n  double integral_sum;\\n  double diff_x;\\n  double weight_low;\\n  double weight_high;\\n  int prev_idx;\\n  int curr_idx;\\n  double current_target;\\n\\n  integral_sum = 0.0;\\n  prev_idx = 0;\\n  for (curr_idx = 1; (array_x[prev_idx] < target_val && curr_idx < size); curr_idx++) {\\n    current_target = target_val;\\n    if ((curr_idx < size - 1) && (array_x[curr_idx] <= target_val)) {\\n      current_target = array_x[curr_idx];\\n    }\\n    diff_x = array_x[curr_idx] - array_x[prev_idx];\\n    weight_high = (array_x[curr_idx] - current_target) / diff_x;\\n    weight_low = (current_target - array_x[prev_idx]) / diff_x;\\n    \\n    weight_high = weight_high * weight_high;\\n    weight_low = weight_low * weight_low;\\n\\n    integral_sum = integral_sum + (diff_x * (\\n                  (array_z[curr_idx] * ((weight_low * weight_low) / 2.0 - weight_low / 1.0) + \\n                   (array_z[prev_idx] * (weight_high * weight_high / 2.0 + weight_high / 1.0))) * diff_x * diff_x / 6.0 + \\n                  (array_y[prev_idx] * (1.0 - weight_high)) / 1.0 + \\n                  (array_y[curr_idx] * weight_low) / 1.0)); //fixed\\n    prev_idx = prev_idx + 1;\\n  }\\n  *result = integral_sum;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2757,\n    \"completion_tokens\": 1254,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010116e(double param_1,long param_2,long param_3,long param_4,int param_5,double *param_6)\n\n{\n  double dVar1;\n  double dVar2;\n  double dVar3;\n  int local_48;\n  int local_44;\n  double local_40;\n  double local_38;\n  \n  local_40 = 0.0;\n  local_48 = 0;\n  for (local_44 = 1; (*(double *)(param_2 + (long)local_48 * 8) < param_1 && (local_44 < param_5));\n      local_44 = local_44 + 1) {\n    local_38 = param_1;\n    if ((local_44 < param_5 + -1) && (*(double *)(param_2 + (long)local_44 * 8) <= param_1)) {\n      local_38 = *(double *)(param_2 + (long)local_44 * 8);\n    }\n    dVar1 = *(double *)(param_2 + (long)local_44 * 8) - *(double *)(param_2 + (long)local_48 * 8);\n    dVar2 = (*(double *)(param_2 + (long)local_44 * 8) - local_38) / dVar1;\n    dVar3 = (local_38 - *(double *)(param_2 + (long)local_48 * 8)) / dVar1;\n    dVar2 = dVar2 * dVar2;\n    dVar3 = dVar3 * dVar3;\n    local_40 = (((*(double *)(param_4 + (long)local_44 * 8) *\n                  ((dVar3 * dVar3) / DAT_00102020 - dVar3 / DAT_00102008) +\n                 ((double)((ulong)(DAT_00102000 + dVar2 * dVar2) ^ DAT_00102010) / DAT_00102020 +\n                 dVar2 / DAT_00102008) * *(double *)(param_4 + (long)local_48 * 8)) * dVar1 * dVar1)\n                / DAT_00102028 +\n               (*(double *)(param_3 + (long)local_48 * 8) * (DAT_00102000 - dVar2)) / DAT_00102008 +\n               (*(double *)(param_3 + (long)local_44 * 8) * dVar3) / DAT_00102008) * dVar1 +\n               local_40;\n    local_48 = local_48 + 1;\n  }\n  *param_6 = local_40;\n  return;\n}\n\n",
+  "input_tokens": 2757,
+  "output_tokens": 1254,
+  "latency_s": 29.69,
+  "wall_seconds": 29.694483426999795,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 29.69,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000036",
+  "job_id": "a91dada63f3a98fec29bc618f7662d3585d496383ed8ae40dc04febc4197d82c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795629774,
+ "source_sha256": "03c143589933972482f3f5bc33d5a3fe8d61df0c9342545bf5e81b46a62c6fd7",
+ "output_sha256": "123ee7e2733b3bfca37309f69916e3b8dced391fb9c3243c440af4563a8ccdd4"
+}

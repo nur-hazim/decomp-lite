@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "smooth_gaps",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 33.81,
+ "input_tokens": 3035,
+ "output_tokens": 1455,
+ "worker_job_id": "7552c79272eb272ca0aab794bc04345880904a9b388a8e4455d0e2e51c632f62",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001334",
+ "input_binary_sha256": "b327c7be03d4594df9368373e6ad57bd157f35447c3451a18255fdaef113f416",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void process_signal_smoothing(float weight, long data_ptr, int length, uint window_size)\n{\n  int actual_window;\n  int i;\n  int j;\n  float sum_x;\n  float sum_y;\n  float sum_z;\n\n  actual_window = window_size;\n  if ((window_size & 1) == 0) {\n    actual_window = window_size - 1;\n  }\n\n  for (i = actual_window / 2; i < length - actual_window / 2; i++) {\n    sum_x = 0.0f;\n    sum_y = 0.0f;\n    sum_z = 0.0f;\n\n    for (j = -(actual_window / 2); j < actual_window / 2; j++) {\n      sum_x += data_ptr[((j + i) * 64 + 27)].x * weight; //fixed\n      sum_y += data_ptr[((j + i) * 64 + 28)].y * weight; //fixed\n      sum_z += data_ptr[((j + i) * 64 + 29)].z * weight; //fixed\n    }\n\n    data_ptr[(i * 64 + 27)].x = (float)((double)(sum_x / (float)actual_window) + \n                                (double)data_ptr[(i * 64 + 27)].x * (1.0 - (double)weight)); //fixed\n    data_ptr[(i * 64 + 28)].y = (float)((double)(sum_y / (float)actual_window) + \n                                (double)data_ptr[(i * 64 + 28)].y * (1.0 - (double)weight)); //fixed\n    data_ptr[(i * 64 + 29)].z = (float)((double)(sum_z / (float)actual_window) + \n                                (double)data_ptr[(i * 64 + 29)].z * (1.0 - (double)weight)); //fixed\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(float param_1,long param_2,int param_3,uint param_4)\\n\\n{\\n  undefined4 local_38; // I4 Redundant code\\n  undefined4 local_1c; // I4 Redundant code\\n  undefined4 local_18; // I4 Redundant code\\n  undefined4 local_14; // I4 Redundant code\\n  undefined4 local_10; // I4 Redundant code\\n  undefined4 local_c; // I4 Redundant code\\n  \\n  local_38 = param_4;\\n  if ((param_4 & 1) == 0) {\\n    local_38 = param_4 - 1;\\n  }\\n  for (local_10 = (int)local_38 / 2; local_10 < param_3 - (int)local_38 / 2; local_10 = local_10 + 1\\n      ) {\\n    local_1c = 0.0;\\n    local_18 = 0.0;\\n    local_14 = 0.0;\\n    for (local_c = -((int)local_38 / 2); local_c < (int)local_38 / 2; local_c = local_c + 1) {\\n      local_1c = *(float *)(param_2 + (long)((local_c + local_10) * 0x40 + 0x1b) * 4) * param_1 + // I1 Non-inertial dereferencing\\n                 local_1c;\\n      local_18 = *(float *)(param_2 + (long)((local_c + local_10) * 0x40 + 0x1c) * 4) * param_1 + // I1 Non-inertial dereferencing\\n                 local_18;\\n      local_14 = *(float *)(param_2 + (long)((local_c + local_10) * 0x40 + 0x1d) * 4) * param_1 + // I1 Non-inertial dereferencing\\n                 local_14;\\n    }\\n    *(float *)(param_2 + (long)(local_10 * 0x40 + 0x1b) * 4) = // I1 Non-inertial dereferencing\\n         (float)((double)(local_1c / (float)(int)local_38) +\\n                (double)*(float *)(param_2 + (long)(local_10 * 0x40 + 0x1b) * 4) * // I1 Non-inertial dereferencing\\n                (DAT_00102000 - (double)param_1)); // I6 Use of non-typed symbols\\n    *(float *)(param_2 + (long)(local_10 * 0x40 + 0x1c) * 4) = // I1 Non-inertial dereferencing\\n         (float)((double)(local_18 / (float)(int)local_38) +\\n                (double)*(float *)(param_2 + (long)(local_10 * 0x40 + 0x1c) * 4) * // I1 Non-inertial dereferencing\\n                (DAT_00102000 - (double)param_1)); // I6 Use of non-typed symbols\\n    *(float *)(param_2 + (long)(local_10 * 0x40 + 0x1d) * 4) = // I1 Non-inertial dereferencing\\n         (float)((double)(local_14 / (float)(int)local_38) +\\n                (double)*(float *)(param_2 + (long)(local_10 * 0x40 + 0x1d) * 4) * // I1 Non-inertial dereferencing\\n                (DAT_00102000 - (double)param_1)); // I6 Use of non-typed symbols\\n  }\\n  return; // I5 Return exceptions\\n}\",\n  \"output\": \"Output:\\n\\nvoid process_signal_smoothing(float weight, long data_ptr, int length, uint window_size)\\n{\\n  int actual_window;\\n  int i;\\n  int j;\\n  float sum_x;\\n  float sum_y;\\n  float sum_z;\\n\\n  actual_window = window_size;\\n  if ((window_size & 1) == 0) {\\n    actual_window = window_size - 1;\\n  }\\n\\n  for (i = actual_window / 2; i < length - actual_window / 2; i++) {\\n    sum_x = 0.0f;\\n    sum_y = 0.0f;\\n    sum_z = 0.0f;\\n\\n    for (j = -(actual_window / 2); j < actual_window / 2; j++) {\\n      sum_x += data_ptr[((j + i) * 64 + 27)].x * weight; //fixed\\n      sum_y += data_ptr[((j + i) * 64 + 28)].y * weight; //fixed\\n      sum_z += data_ptr[((j + i) * 64 + 29)].z * weight; //fixed\\n    }\\n\\n    data_ptr[(i * 64 + 27)].x = (float)((double)(sum_x / (float)actual_window) + \\n                                (double)data_ptr[(i * 64 + 27)].x * (1.0 - (double)weight)); //fixed\\n    data_ptr[(i * 64 + 28)].y = (float)((double)(sum_y / (float)actual_window) + \\n                                (double)data_ptr[(i * 64 + 28)].y * (1.0 - (double)weight)); //fixed\\n    data_ptr[(i * 64 + 29)].z = (float)((double)(sum_z / (float)actual_window) + \\n                                (double)data_ptr[(i * 64 + 29)].z * (1.0 - (double)weight)); //fixed\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 3035,\n    \"completion_tokens\": 1455,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(float param_1,long param_2,int param_3,uint param_4)\n\n{\n  undefined4 local_38;\n  undefined4 local_1c;\n  undefined4 local_18;\n  undefined4 local_14;\n  undefined4 local_10;\n  undefined4 local_c;\n  \n  local_38 = param_4;\n  if ((param_4 & 1) == 0) {\n    local_38 = param_4 - 1;\n  }\n  for (local_10 = (int)local_38 / 2; local_10 < param_3 - (int)local_38 / 2; local_10 = local_10 + 1\n      ) {\n    local_1c = 0.0;\n    local_18 = 0.0;\n    local_14 = 0.0;\n    for (local_c = -((int)local_38 / 2); local_c < (int)local_38 / 2; local_c = local_c + 1) {\n      local_1c = *(float *)(param_2 + (long)((local_c + local_10) * 0x40 + 0x1b) * 4) * param_1 +\n                 local_1c;\n      local_18 = *(float *)(param_2 + (long)((local_c + local_10) * 0x40 + 0x1c) * 4) * param_1 +\n                 local_18;\n      local_14 = *(float *)(param_2 + (long)((local_c + local_10) * 0x40 + 0x1d) * 4) * param_1 +\n                 local_14;\n    }\n    *(float *)(param_2 + (long)(local_10 * 0x40 + 0x1b) * 4) =\n         (float)((double)(local_1c / (float)(int)local_38) +\n                (double)*(float *)(param_2 + (long)(local_10 * 0x40 + 0x1b) * 4) *\n                (DAT_00102000 - (double)param_1));\n    *(float *)(param_2 + (long)(local_10 * 0x40 + 0x1c) * 4) =\n         (float)((double)(local_18 / (float)(int)local_38) +\n                (double)*(float *)(param_2 + (long)(local_10 * 0x40 + 0x1c) * 4) *\n                (DAT_00102000 - (double)param_1));\n    *(float *)(param_2 + (long)(local_10 * 0x40 + 0x1d) * 4) =\n         (float)((double)(local_14 / (float)(int)local_38) +\n                (double)*(float *)(param_2 + (long)(local_10 * 0x40 + 0x1d) * 4) *\n                (DAT_00102000 - (double)param_1));\n  }\n  return;\n}\n\n",
+  "input_tokens": 3035,
+  "output_tokens": 1455,
+  "latency_s": 33.81,
+  "wall_seconds": 33.81164366200028,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 33.81,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001334",
+  "job_id": "7552c79272eb272ca0aab794bc04345880904a9b388a8e4455d0e2e51c632f62",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795629509,
+ "source_sha256": "b99fb5f068c23bb531602b04cf0ccfc78f1ff894633ca9e426296a1bb3d0216b",
+ "output_sha256": "ca1ba07cb9f33844631ac8c757895e512c144380f89f0bedf51d9bd0f8d7e8e9"
+}

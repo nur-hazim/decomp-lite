@@ -1,0 +1,52 @@
+
+void FUN_00101100(int *param_1,undefined1 (*param_2) [16])
+
+{
+  int iVar1;
+  int iVar2;
+  int iVar3;
+  bool bVar4;
+  
+  iVar1 = *param_1;
+  iVar2 = param_1[1];
+  if (iVar1 < iVar2) {
+    *param_2 = (undefined1  [16])0x0;
+    *(undefined4 *)(*param_2 + 4) = 1;
+    iVar3 = param_1[2];
+    bVar4 = iVar2 == iVar3;
+    if (iVar3 <= iVar2) goto LAB_0010115d;
+  }
+  else {
+    if (iVar1 == iVar2) {
+      *(undefined4 *)(*param_2 + 4) = 1;
+    }
+    iVar3 = param_1[2];
+    bVar4 = iVar1 == iVar3;
+    iVar2 = iVar1;
+    if (iVar3 <= iVar1) {
+LAB_0010115d:
+      if (bVar4) {
+        *(undefined4 *)(*param_2 + 8) = 1;
+      }
+      bVar4 = param_1[3] == iVar2;
+      if (param_1[3] <= iVar2) goto LAB_0010116d;
+      goto LAB_00101132;
+    }
+  }
+  *param_2 = (undefined1  [16])0x0;
+  *(undefined4 *)(*param_2 + 8) = 1;
+  bVar4 = param_1[3] == iVar3;
+  if (param_1[3] <= iVar3) {
+LAB_0010116d:
+    if (bVar4) {
+      *(undefined4 *)(*param_2 + 0xc) = 1;
+      return;
+    }
+    return;
+  }
+LAB_00101132:
+  *param_2 = (undefined1  [16])0x0;
+  *(undefined4 *)(*param_2 + 0xc) = 1;
+  return;
+}
+

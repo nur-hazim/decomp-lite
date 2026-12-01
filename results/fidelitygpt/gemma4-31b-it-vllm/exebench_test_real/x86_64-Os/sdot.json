@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sdot",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 50.06,
+ "input_tokens": 7700,
+ "output_tokens": 2017,
+ "worker_job_id": "e18c0663e0ced2665081e0cb8b66287ebf7487df48a84f65dd2bcf2a4ae1f486",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001697",
+ "input_binary_sha256": "e632a6606dd033cf003cd2bf4b3b5629d56dcd61b34c2137b071d16242062c42",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float calculate_dot_product(long length, float *vec1, int stride1, float *vec2, int stride2)\n{\n  float result;\n  long i;\n  int remainder;\n\n  result = 0.0;\n  if (length < 1) {\n    return 0.0;\n  }\n\n  if (stride1 == 1 && stride2 == 1) {\n    remainder = length % 5;\n    if (remainder != 0) {\n      result = 0.0;\n      for (i = 0; i < remainder; ++i) {\n        result += vec1[i] * vec2[i]; //fixed I1, I4\n      }\n      if (length < 5) {\n        return result;\n      }\n    }\n    \n    for (i = remainder; i < length; i += 5) {\n      result += vec1[i] * vec2[i] + //fixed I1\n                vec1[i + 1] * vec2[i + 1] + //fixed I1\n                vec1[i + 2] * vec2[i + 2] + //fixed I1\n                vec1[i + 3] * vec2[i + 3] + //fixed I1\n                vec1[i + 4] * vec2[i + 4]; //fixed I1\n    }\n    return result; //fixed I4\n  }\n\n  long offset1 = 1;\n  if (stride1 < 0) {\n    offset1 = (1 - length) * stride1 + 1;\n  }\n  long offset2 = 1;\n  if (stride2 < 0) {\n    offset2 = (1 - length) * stride2 + 1;\n  }\n\n  float *ptr1 = vec1 + offset1; //fixed I1\n  float *ptr2 = vec2 + offset2; //fixed I1\n  result = 0.0; //fixed I4\n\n  for (i = 0; i < length; ++i) { //fixed I3\n    result += *ptr1 * *ptr2; //fixed I4\n    ptr1 += stride1; //fixed I1\n    ptr2 += stride2; //fixed I1\n  }\n\n  return result; //fixed I4\n}\n",
+  "raw_text": "{\n  \"detected\": \"```c\\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nfloat FUN_001010f9(long param_1,long param_2,long param_3,long param_4,long param_5)\\n\\n{\\n  float *pfVar1; //I4\\n  float *pfVar2; //I4\\n  long lVar3; //I4\\n  long lVar4; //I4\\n  bool bVar5; //I4\\n  bool bVar6; //I4\\n  long lVar7;\\n  float fVar8; //I4\\n  \\n  DAT_00104028 = 0.0;\\n  if (param_1 < 1) {\\n    return 0.0;\\n  }\\n  bVar5 = param_3 == 1 && param_5 == 1; //I4\\n  if (param_3 == 1 && param_5 == 1) {\\n    _DAT_00104010 = param_1 % 5;\\n    if (_DAT_00104010 != 0) {\\n      lVar7 = 0;\\n      DAT_00104028 = 0.0;\\n      do {\\n        lVar3 = lVar7 * 4; //I4\\n        lVar4 = lVar7 * 4; //I4\\n        lVar7 = lVar7 + 1;\\n        DAT_00104028 = DAT_00104028 + *(float *)(param_2 + lVar3) * *(float *)(param_4 + lVar4); //I1\\n      } while (_DAT_00104010 != lVar7);\\n      if (param_1 < 5) {\\n        return DAT_00104028;\\n      }\\n    }\\n    fVar8 = DAT_00104028; //I4\\n    bVar6 = false; //I4\\n    for (lVar7 = _DAT_00104010 + 1; lVar7 <= param_1; lVar7 = lVar7 + 5) {\\n      fVar8 = fVar8 + *(float *)(param_2 + -4 + lVar7 * 4) * *(float *)(param_4 + -4 + lVar7 * 4) + //I1\\n                      *(float *)(param_2 + lVar7 * 4) * *(float *)(param_4 + lVar7 * 4) + //I1\\n                      *(float *)(param_2 + 4 + lVar7 * 4) * *(float *)(param_4 + 4 + lVar7 * 4) + //I1\\n                      *(float *)(param_2 + 8 + lVar7 * 4) * *(float *)(param_4 + 8 + lVar7 * 4) + //I1\\n                      *(float *)(param_2 + 0xc + lVar7 * 4) * *(float *)(param_4 + 0xc + lVar7 * 4); //I1\\n      bVar6 = bVar5; //I4\\n    }\\n    _DAT_00104010 = _DAT_00104010 + 1;\\n    if (bVar6) { //I4\\n      _DAT_00104010 = lVar7;\\n      DAT_00104028 = fVar8; //I4\\n    }\\n```\\n    return DAT_00104028; //Distortion I4\\n  }\\n  DAT_00104018 = 1;\\n  if (param_3 < 0) {\\n    DAT_00104018 = (1 - param_1) * param_3 + 1;\\n  }\\n  DAT_00104020 = 1;\\n  if (param_5 < 0) {\\n    DAT_00104020 = (1 - param_1) * param_5 + 1;\\n  }\\n  lVar7 = 0;\\n  fVar8 = 0.0; //Distortion I4\\n  _DAT_00104010 = 1;\\n  param_2 = param_2 + DAT_00104018 * 4;\\n  param_4 = param_4 + DAT_00104020 * 4;\\n  while (lVar7 = lVar7 + 1, lVar7 <= param_1) { //Distortion I3\\n    pfVar1 = (float *)(param_2 + -4); //Distortion I1\\n    pfVar2 = (float *)(param_4 + -4); //Distortion I1\\n    param_2 = param_2 + param_3 * 4;\\n    param_4 = param_4 + param_5 * 4;\\n    bVar5 = true; //Distortion I4\\n    fVar8 = fVar8 + *pfVar1 * *pfVar2; //Distortion I4\\n  }\\n  if (bVar5) { //Distortion I4\\n    _DAT_00104010 = param_1 + 1;\\n    DAT_00104018 = param_3 * param_1 + DAT_00104018;\\n    DAT_00104020 = param_5 * param_1 + DAT_00104020;\\n    DAT_00104028 = fVar8; //Distortion I4\\n  }\\n  return DAT_00104028; //Distortion I4\",\n  \"output\": \"Output:\\n\\n```c\\nfloat calculate_dot_product(long length, float *vec1, int stride1, float *vec2, int stride2)\\n{\\n  float result;\\n  long i;\\n  int remainder;\\n\\n  result = 0.0;\\n  if (length < 1) {\\n    return 0.0;\\n  }\\n\\n  if (stride1 == 1 && stride2 == 1) {\\n    remainder = length % 5;\\n    if (remainder != 0) {\\n      result = 0.0;\\n      for (i = 0; i < remainder; ++i) {\\n        result += vec1[i] * vec2[i]; //fixed I1, I4\\n      }\\n      if (length < 5) {\\n        return result;\\n      }\\n    }\\n    \\n    for (i = remainder; i < length; i += 5) {\\n      result += vec1[i] * vec2[i] + //fixed I1\\n                vec1[i + 1] * vec2[i + 1] + //fixed I1\\n                vec1[i + 2] * vec2[i + 2] + //fixed I1\\n                vec1[i + 3] * vec2[i + 3] + //fixed I1\\n                vec1[i + 4] * vec2[i + 4]; //fixed I1\\n    }\\n    return result; //fixed I4\\n  }\\n\\n  long offset1 = 1;\\n  if (stride1 < 0) {\\n    offset1 = (1 - length) * stride1 + 1;\\n  }\\n  long offset2 = 1;\\n  if (stride2 < 0) {\\n    offset2 = (1 - length) * stride2 + 1;\\n  }\\n\\n  float *ptr1 = vec1 + offset1; //fixed I1\\n  float *ptr2 = vec2 + offset2; //fixed I1\\n  result = 0.0; //fixed I4\\n\\n  for (i = 0; i < length; ++i) { //fixed I3\\n    result += *ptr1 * *ptr2; //fixed I4\\n    ptr1 += stride1; //fixed I1\\n    ptr2 += stride2; //fixed I1\\n  }\\n\\n  return result; //fixed I4\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7700,\n    \"completion_tokens\": 2017,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nfloat FUN_001010f9(long param_1,long param_2,long param_3,long param_4,long param_5)\n\n{\n  float *pfVar1;\n  float *pfVar2;\n  long lVar3;\n  long lVar4;\n  bool bVar5;\n  bool bVar6;\n  long lVar7;\n  float fVar8;\n  \n  DAT_00104028 = 0.0;\n  if (param_1 < 1) {\n    return 0.0;\n  }\n  bVar5 = param_3 == 1 && param_5 == 1;\n  if (param_3 == 1 && param_5 == 1) {\n    _DAT_00104010 = param_1 % 5;\n    if (_DAT_00104010 != 0) {\n      lVar7 = 0;\n      DAT_00104028 = 0.0;\n      do {\n        lVar3 = lVar7 * 4;\n        lVar4 = lVar7 * 4;\n        lVar7 = lVar7 + 1;\n        DAT_00104028 = DAT_00104028 + *(float *)(param_2 + lVar3) * *(float *)(param_4 + lVar4);\n      } while (_DAT_00104010 != lVar7);\n      if (param_1 < 5) {\n        return DAT_00104028;\n      }\n    }\n    fVar8 = DAT_00104028;\n    bVar6 = false;\n    for (lVar7 = _DAT_00104010 + 1; lVar7 <= param_1; lVar7 = lVar7 + 5) {\n      fVar8 = fVar8 + *(float *)(param_2 + -4 + lVar7 * 4) * *(float *)(param_4 + -4 + lVar7 * 4) +\n                      *(float *)(param_2 + lVar7 * 4) * *(float *)(param_4 + lVar7 * 4) +\n                      *(float *)(param_2 + 4 + lVar7 * 4) * *(float *)(param_4 + 4 + lVar7 * 4) +\n                      *(float *)(param_2 + 8 + lVar7 * 4) * *(float *)(param_4 + 8 + lVar7 * 4) +\n                      *(float *)(param_2 + 0xc + lVar7 * 4) * *(float *)(param_4 + 0xc + lVar7 * 4);\n      bVar6 = bVar5;\n    }\n    _DAT_00104010 = _DAT_00104010 + 1;\n    if (bVar6) {\n      _DAT_00104010 = lVar7;\n      DAT_00104028 = fVar8;\n    }\n    return DAT_00104028;\n  }\n  DAT_00104018 = 1;\n  if (param_3 < 0) {\n    DAT_00104018 = (1 - param_1) * param_3 + 1;\n  }\n  DAT_00104020 = 1;\n  if (param_5 < 0) {\n    DAT_00104020 = (1 - param_1) * param_5 + 1;\n  }\n  lVar7 = 0;\n  fVar8 = 0.0;\n  _DAT_00104010 = 1;\n  param_2 = param_2 + DAT_00104018 * 4;\n  param_4 = param_4 + DAT_00104020 * 4;\n  while (lVar7 = lVar7 + 1, lVar7 <= param_1) {\n    pfVar1 = (float *)(param_2 + -4);\n    pfVar2 = (float *)(param_4 + -4);\n    param_2 = param_2 + param_3 * 4;\n    param_4 = param_4 + param_5 * 4;\n    bVar5 = true;\n    fVar8 = fVar8 + *pfVar1 * *pfVar2;\n  }\n  if (bVar5) {\n    _DAT_00104010 = param_1 + 1;\n    DAT_00104018 = param_3 * param_1 + DAT_00104018;\n    DAT_00104020 = param_5 * param_1 + DAT_00104020;\n    DAT_00104028 = fVar8;\n  }\n  return DAT_00104028;\n}\n\n",
+  "input_tokens": 7700,
+  "output_tokens": 2017,
+  "latency_s": 50.06,
+  "wall_seconds": 50.061411702999976,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 50.06,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001697",
+  "job_id": "e18c0663e0ced2665081e0cb8b66287ebf7487df48a84f65dd2bcf2a4ae1f486",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795615001,
+ "source_sha256": "ded70bf3fa206a3a3331d2da0ab1806859440ee6b891662074cc345597a98cd9",
+ "output_sha256": "298c133e48a6e1d82f13e70f0177b9ea4b19a8b254133a32afee8bece4ace8f5"
+}

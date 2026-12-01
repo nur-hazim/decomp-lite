@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "itostr",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n00000000000010f9 <sub_10f9>:\n    10f9:\tf3 0f 1e fa          \tendbr64\n    10fd:\t48 89 f9             \tmov    %rdi,%rcx\n    1100:\t45 31 c0             \txor    %r8d,%r8d\n    1103:\t89 d7                \tmov    %edx,%edi\n    1105:\t85 f6                \ttest   %esi,%esi\n    1107:\t7e 63                \tjle    116c\n    1109:\t85 d2                \ttest   %edx,%edx\n    110b:\t79 12                \tjns    111f\n    110d:\tc6 01 2d             \tmovb   $0x2d,(%rcx)\n    1110:\t41 b8 01 00 00 00    \tmov    $0x1,%r8d\n    1116:\tff ce                \tdec    %esi\n    1118:\t74 52                \tje     116c\n    111a:\t48 ff c1             \tinc    %rcx\n    111d:\tf7 df                \tneg    %edi\n    111f:\t44 01 c6             \tadd    %r8d,%esi\n    1122:\t49 89 c9             \tmov    %rcx,%r9\n    1125:\t41 ba 0a 00 00 00    \tmov    $0xa,%r10d\n    112b:\t89 f8                \tmov    %edi,%eax\n    112d:\t41 ff c0             \tinc    %r8d\n    1130:\t99                   \tcltd\n    1131:\t41 f7 fa             \tidiv   %r10d\n    1134:\t83 c2 30             \tadd    $0x30,%edx\n    1137:\t41 88 11             \tmov    %dl,(%r9)\n    113a:\t4c 89 ca             \tmov    %r9,%rdx\n    113d:\t4d 8d 49 01          \tlea    0x1(%r9),%r9\n    1141:\t41 39 f0             \tcmp    %esi,%r8d\n    1144:\t74 26                \tje     116c\n    1146:\t83 ff 09             \tcmp    $0x9,%edi\n    1149:\t7e 04                \tjle    114f\n    114b:\t89 c7                \tmov    %eax,%edi\n    114d:\teb dc                \tjmp    112b\n    114f:\t41 c6 01 00          \tmovb   $0x0,(%r9)\n    1153:\t48 39 d1             \tcmp    %rdx,%rcx\n    1156:\t73 14                \tjae    116c\n    1158:\t8a 01                \tmov    (%rcx),%al\n    115a:\t40 8a 32             \tmov    (%rdx),%sil\n    115d:\t48 ff c1             \tinc    %rcx\n    1160:\t48 ff ca             \tdec    %rdx\n    1163:\t40 88 71 ff          \tmov    %sil,-0x1(%rcx)\n    1167:\t88 42 01             \tmov    %al,0x1(%rdx)\n    116a:\teb e7                \tjmp    1153\n    116c:\t44 89 c0             \tmov    %r8d,%eax\n    116f:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nint itoa(char *buf, int max_len, int val) {\n    int count = 0;\n    int i = 0;\n    char *start_of_digits = buf;\n    unsigned int uval;\n\n    if (max_len <= 0) {\n        return 0;\n    }\n\n    if (val < 0) {\n        buf[count++] = '-';\n        if (count >= max_len) {\n            return count;\n        }\n        uval = (unsigned int)-val;\n        start_of_digits = buf + 1;\n    } else {\n        uval = (unsigned int)val;\n    }\n\n    char *ptr = start_of_digits;\n    int temp_val = (int)uval;\n    while (count < max_len) {\n        int digit = temp_val % 10;\n        *ptr++ = (char)(digit + '0');\n        count++;\n        temp_val /= 10;\n        if (temp_val == 0) {\n            break;\n        }\n    }\n\n    *ptr = '\\0';\n\n    char *end_of_digits = ptr - 1;\n    char *left = start_of_digits;\n    char *right = end_of_digits;\n\n    while (left < right) {\n        char tmp = *left;\n        *left = *right;\n        *right = tmp;\n        left++;\n        right--;\n    }\n\n    return count;\n}",
+   "latency_s": 134.35,
+   "input_tokens": 1348,
+   "output_tokens": 6394,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 134.35,
+ "input_tokens": 1348,
+ "output_tokens": 6394,
+ "finished_at": 1794943732
+}

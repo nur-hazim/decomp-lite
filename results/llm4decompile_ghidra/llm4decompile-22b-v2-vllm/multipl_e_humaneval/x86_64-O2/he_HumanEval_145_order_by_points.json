@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_145_order_by_points",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.68,
+ "input_tokens": 1042,
+ "output_tokens": 362,
+ "worker_job_id": "4e0bb8860230f25cbdce6dbf2af0112d284c5ad0598c75919ed094d10ebf07b0",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_145_order_by_points",
+ "input_binary_sha256": "e23fc252ecbfb7b6b4feefecb4034ad242550134a5e1cdafe12ac39a5fc40933",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result find_max_sum(long *array, size_t size)\n{\n    struct Result result = {0, 0};\n    if (size == 0)\n        return result;\n\n    struct MaxSum *sums = malloc(size * sizeof(struct MaxSum));\n    if (sums == NULL)\n        return result;\n\n    for (size_t i = 0; i < size; i++) {\n        long value = array[i];\n        long abs_value = value < 0 ? -value : value;\n        long sum = 0;\n        int sign = value < 0 ? -1 : 1;\n\n        while (abs_value > 0) {\n            sum += abs_value % 10;\n            abs_value /= 10;\n        }\n\n        sums[i].index = i;\n        sums[i].value = value;\n        sums[i].sum = sign * sum;\n        sums[i].sign = sign;\n    }\n\n    qsort(sums, size, sizeof(struct MaxSum), compare_sums);\n\n    result.size = size;\n    result.array = malloc(size * sizeof(long));\n    if (result.array == NULL) {\n        free(sums);\n        return result;\n    }\n\n    for (size_t i = 0; i < size; i++)\n        result.array[i] = sums[i].value;\n\n    free(sums);\n    return result;\n}\n",
+  "raw_text": " struct Result find_max_sum(long *array, size_t size)\n{\n    struct Result result = {0, 0};\n    if (size == 0)\n        return result;\n\n    struct MaxSum *sums = malloc(size * sizeof(struct MaxSum));\n    if (sums == NULL)\n        return result;\n\n    for (size_t i = 0; i < size; i++) {\n        long value = array[i];\n        long abs_value = value < 0 ? -value : value;\n        long sum = 0;\n        int sign = value < 0 ? -1 : 1;\n\n        while (abs_value > 0) {\n            sum += abs_value % 10;\n            abs_value /= 10;\n        }\n\n        sums[i].index = i;\n        sums[i].value = value;\n        sums[i].sum = sign * sum;\n        sums[i].sign = sign;\n    }\n\n    qsort(sums, size, sizeof(struct MaxSum), compare_sums);\n\n    result.size = size;\n    result.array = malloc(size * sizeof(long));\n    if (result.array == NULL) {\n        free(sums);\n        return result;\n    }\n\n    for (size_t i = 0; i < size; i++)\n        result.array[i] = sums[i].value;\n\n    free(sums);\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_001011a0(long param_1,size_t param_2)\n\n{\n  ulong uVar1;\n  bool bVar2;\n  undefined4 uVar3;\n  ulong *__base;\n  ulong *puVar4;\n  ulong uVar5;\n  ulong *puVar6;\n  ulong uVar7;\n  ulong *puVar8;\n  ulong uVar9;\n  ulong uVar10;\n  undefined1 auVar11 [16];\n  \n  if (param_2 != 0) {\n    __base = malloc(param_2 * 0x20);\n    if (__base != (ulong *)0x0) {\n      uVar10 = 0;\n      puVar4 = __base;\n      do {\n        uVar1 = *(ulong *)(param_1 + uVar10 * 8);\n        if ((long)uVar1 < 0) {\n          uVar9 = -uVar1;\n          uVar5 = uVar9;\n          uVar7 = uVar9;\n          if (8 < uVar9 && uVar1 != 0xfffffffffffffff7) {\n            do {\n              uVar7 = uVar5 / 10;\n              bVar2 = 99 < uVar5;\n              uVar5 = uVar7;\n            } while (bVar2);\n            uVar5 = 0;\n            do {\n              uVar5 = uVar5 + uVar9 % 10;\n              bVar2 = 9 < uVar9;\n              uVar9 = uVar9 / 10;\n            } while (bVar2);\n          }\n          uVar3 = 0xffffffff;\n          uVar5 = uVar5 + uVar7 * -2;\n        }\n        else {\n          uVar5 = uVar1;\n          uVar7 = uVar1;\n          if (uVar1 < 10) {\n            uVar5 = 0;\n            if (uVar1 != 0) goto LAB_00101248;\n          }\n          else {\n            do {\n              bVar2 = 99 < uVar5;\n              uVar5 = uVar5 / 10;\n            } while (bVar2);\n            uVar5 = 0;\nLAB_00101248:\n            do {\n              uVar5 = uVar5 + uVar7 % 10;\n              bVar2 = 9 < uVar7;\n              uVar7 = uVar7 / 10;\n            } while (bVar2);\n          }\n          uVar3 = 1;\n        }\n        puVar4[3] = uVar10;\n        uVar10 = uVar10 + 1;\n        *(undefined4 *)(puVar4 + 2) = uVar3;\n        *puVar4 = uVar1;\n        puVar4[1] = uVar5;\n        puVar4 = puVar4 + 4;\n      } while (param_2 != uVar10);\n      qsort(__base,param_2,0x20,FUN_00101160);\n      puVar4 = malloc(param_2 * 8);\n      if (puVar4 != (ulong *)0x0) {\n        puVar6 = puVar4;\n        puVar8 = __base;\n        do {\n          uVar10 = *puVar8;\n          puVar8 = puVar8 + 4;\n          *puVar6 = uVar10;\n          puVar6 = puVar6 + 1;\n        } while (__base + param_2 * 4 != puVar8);\n        free(__base);\n        goto LAB_001011bc;\n      }\n      free(__base);\n    }\n  }\n  puVar4 = (ulong *)0x0;\n  param_2 = 0;\nLAB_001011bc:\n  auVar11._8_8_ = param_2;\n  auVar11._0_8_ = puVar4;\n  return auVar11;\n}\n# What is the source code?\n",
+  "input_tokens": 1042,
+  "output_tokens": 362,
+  "latency_s": 6.68,
+  "wall_seconds": 6.675660665961914,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_145_order_by_points",
+  "job_id": "4e0bb8860230f25cbdce6dbf2af0112d284c5ad0598c75919ed094d10ebf07b0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074621,
+ "source_sha256": "7825b096ae926b9a44d96508e1159b973235046ee40e40cdf40654c52af321e5",
+ "output_sha256": "6354e36f225953c79b57a6f754a3d6a1a1de93b3aaf6e2789e7cd67230c05ed8"
+}

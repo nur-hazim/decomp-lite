@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_161_solve",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 33.77,
+ "input_tokens": 4948,
+ "output_tokens": 1246,
+ "worker_job_id": "b5fc2e0566dea3f42e5e046b65b25fd13cee725e6028e48ab984bd877a4f534b",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_161_solve",
+ "input_binary_sha256": "ca51f20dcaa584c39810cb04386a0a81419f6094d02ae118cde4eafcf776c877",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *transform_string(char *input)\n{\n  size_t len;\n  char *result;\n  size_t i;\n\n  if (input == NULL) {\n    return NULL;\n  }\n\n  len = strlen(input);\n  if (len == 0) {\n    result = malloc(1);\n    if (result == NULL) {\n      return NULL;\n    }\n  }\n  else {\n    char *ptr = input;\n    bool needs_case_conversion = false;\n\n    do {\n      if ((unsigned char)(*ptr & 0xdf) + 0xbf < 0x1a) {\n        needs_case_conversion = true;\n        break;\n      }\n      ptr++;\n    } while (ptr != input + len);\n\n    if (needs_case_conversion) {\n      result = malloc(len + 1);\n      if (result == NULL) {\n        return NULL;\n      }\n      for (i = 0; i < len; i++) {\n        unsigned char c = (unsigned char)input[i];\n        if ((unsigned char)(c + 0x9f) < 0x1a) {\n          result[i] = c - 0x20;\n        }\n        else if ((unsigned char)(c + 0xbf) < 0x1a) {\n          result[i] = c + 0x20;\n        }\n        else {\n          result[i] = c;\n        }\n      }\n    }\n    else {\n      result = malloc(len + 1);\n      if (result == NULL) {\n        return NULL;\n      }\n      for (i = 0; i < len; i++) {\n        result[i] = input[len - 1 - i];\n      }\n    }\n  }\n\n  result[len] = '\\0';\n  return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"byte * FUN_00101140(byte *param_1)\\n\\n{\\n  size_t sVar1;\\n  byte *pbVar2;\\n  size_t sVar3;\\n  byte *pbVar4; //Distortion type I4\\n  byte bVar5; //Distortion type I4\\n  byte *pbVar6; //Distortion type I4\\n  bool bVar7; //Distortion type I4\\n  \\n  if (param_1 == (byte *)0x0) {\\n    return (byte *)0x0;\\n  }\\n  sVar1 = strlen((char *)param_1);\\n  if (sVar1 == 0) {\\n    pbVar2 = malloc(1);\\n    if (pbVar2 == (byte *)0x0) {\\n      return (byte *)0x0;\\n    }\\n  }\\n  else {\\n    pbVar2 = param_1;\\n    do {\\n      if ((byte)((*pbVar2 & 0xdf) + 0xbf) < 0x1a) {\\n        pbVar2 = malloc(sVar1 + 1);\\n        if (pbVar2 == (byte *)0x0) {\\n          return (byte *)0x0;\\n        }\\n        sVar3 = 0;\\n        do {\\n          bVar5 = param_1[sVar3];\\n          if ((byte)(bVar5 + 0x9f) < 0x1a) {\\n            pbVar2[sVar3] = bVar5 - 0x20;\\n          }\\n          else {\\n            if ((byte)(bVar5 + 0xbf) < 0x1a) {\\n              bVar5 = bVar5 + 0x20;\\n            }\\n            pbVar2[sVar3] = bVar5;\\n          }\\n          sVar3 = sVar3 + 1;\\n        } while (sVar3 != sVar1);\\n        goto LAB_001011d5; //Distortion type I3\\n      }\\n      pbVar2 = pbVar2 + 1;\\n    } while (pbVar2 != param_1 + sVar1);\\n    pbVar2 = malloc(sVar1 + 1);\\n    pbVar6 = param_1 + (sVar1 - 1);  \\n}\\n    pbVar4 = pbVar2; //I4\\n    if (pbVar2 == (byte *)0x0) {\\n      return (byte *)0x0;\\n    }\\n    do {\\n      *pbVar4 = *pbVar6;\\n      bVar7 = param_1 != pbVar6; //I4\\n      pbVar4 = pbVar4 + 1; //I4\\n      pbVar6 = pbVar6 + -1; //I4\\n    } while (bVar7);\\n  }\\nLAB_001011d5:\\n  pbVar2[sVar1] = 0;\\n  return pbVar2;\\n}\",\n  \"output\": \"Output:\\n```c\\nchar *transform_string(char *input)\\n{\\n  size_t len;\\n  char *result;\\n  size_t i;\\n\\n  if (input == NULL) {\\n    return NULL;\\n  }\\n\\n  len = strlen(input);\\n  if (len == 0) {\\n    result = malloc(1);\\n    if (result == NULL) {\\n      return NULL;\\n    }\\n  }\\n  else {\\n    char *ptr = input;\\n    bool needs_case_conversion = false;\\n\\n    do {\\n      if ((unsigned char)(*ptr & 0xdf) + 0xbf < 0x1a) {\\n        needs_case_conversion = true;\\n        break;\\n      }\\n      ptr++;\\n    } while (ptr != input + len);\\n\\n    if (needs_case_conversion) {\\n      result = malloc(len + 1);\\n      if (result == NULL) {\\n        return NULL;\\n      }\\n      for (i = 0; i < len; i++) {\\n        unsigned char c = (unsigned char)input[i];\\n        if ((unsigned char)(c + 0x9f) < 0x1a) {\\n          result[i] = c - 0x20;\\n        }\\n        else if ((unsigned char)(c + 0xbf) < 0x1a) {\\n          result[i] = c + 0x20;\\n        }\\n        else {\\n          result[i] = c;\\n        }\\n      }\\n    }\\n    else {\\n      result = malloc(len + 1);\\n      if (result == NULL) {\\n        return NULL;\\n      }\\n      for (i = 0; i < len; i++) {\\n        result[i] = input[len - 1 - i];\\n      }\\n    }\\n  }\\n\\n  result[len] = '\\\\0';\\n  return result;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 4948,\n    \"completion_tokens\": 1246,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nbyte * FUN_00101140(byte *param_1)\n\n{\n  size_t sVar1;\n  byte *pbVar2;\n  size_t sVar3;\n  byte *pbVar4;\n  byte bVar5;\n  byte *pbVar6;\n  bool bVar7;\n  \n  if (param_1 == (byte *)0x0) {\n    return (byte *)0x0;\n  }\n  sVar1 = strlen((char *)param_1);\n  if (sVar1 == 0) {\n    pbVar2 = malloc(1);\n    if (pbVar2 == (byte *)0x0) {\n      return (byte *)0x0;\n    }\n  }\n  else {\n    pbVar2 = param_1;\n    do {\n      if ((byte)((*pbVar2 & 0xdf) + 0xbf) < 0x1a) {\n        pbVar2 = malloc(sVar1 + 1);\n        if (pbVar2 == (byte *)0x0) {\n          return (byte *)0x0;\n        }\n        sVar3 = 0;\n        do {\n          bVar5 = param_1[sVar3];\n          if ((byte)(bVar5 + 0x9f) < 0x1a) {\n            pbVar2[sVar3] = bVar5 - 0x20;\n          }\n          else {\n            if ((byte)(bVar5 + 0xbf) < 0x1a) {\n              bVar5 = bVar5 + 0x20;\n            }\n            pbVar2[sVar3] = bVar5;\n          }\n          sVar3 = sVar3 + 1;\n        } while (sVar3 != sVar1);\n        goto LAB_001011d5;\n      }\n      pbVar2 = pbVar2 + 1;\n    } while (pbVar2 != param_1 + sVar1);\n    pbVar2 = malloc(sVar1 + 1);\n    pbVar6 = param_1 + (sVar1 - 1);\n    pbVar4 = pbVar2;\n    if (pbVar2 == (byte *)0x0) {\n      return (byte *)0x0;\n    }\n    do {\n      *pbVar4 = *pbVar6;\n      bVar7 = param_1 != pbVar6;\n      pbVar4 = pbVar4 + 1;\n      pbVar6 = pbVar6 + -1;\n    } while (bVar7);\n  }\nLAB_001011d5:\n  pbVar2[sVar1] = 0;\n  return pbVar2;\n}\n\n",
+  "input_tokens": 4948,
+  "output_tokens": 1246,
+  "latency_s": 33.77,
+  "wall_seconds": 33.76686521002557,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 33.77,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_161_solve",
+  "job_id": "b5fc2e0566dea3f42e5e046b65b25fd13cee725e6028e48ab984bd877a4f534b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796085665,
+ "source_sha256": "999077976e6451e93ac6145c0020bdac29960a7b555d6ece1b4f2821a2b02608",
+ "output_sha256": "6d720a306044aaf244288f9a6bc1e51e296e62a2663362c722e75037663a544e"
+}

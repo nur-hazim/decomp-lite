@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "pwm",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 41.99,
+ "input_tokens": 5973,
+ "output_tokens": 1705,
+ "worker_job_id": "fec08490f34ba982381c2e9539ca33562ae298f467a1b5e156d9ecc0b7e9ec2f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001824",
+ "input_binary_sha256": "884f00d8c4ac400b78c4aa782945ae78466ceeaecf779c438717b33bb2951218",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_statistics(double offset, double scale, double *data, uint count, double *results, int mode)\n{\n  ulong i;\n  double sum;\n  double sum_linear;\n  double sum_quadratic;\n  double val;\n  double weight;\n\n  if ((offset == 0.0) && (scale == 0.0)) {\n    if (count < 1) {\n      sum_quadratic = 0.0;\n      sum = 0.0;\n      sum_linear = 0.0;\n    }\n    else {\n      sum_quadratic = 0.0;\n      sum = 0.0;\n      sum_linear = 0.0;\n      for (i = 0; i < count; ++i) {\n        val = data[i];\n        sum = sum + val;\n        if (mode == 0) {\n          double term = val * (double)((count - 1) - i);\n          sum_linear = sum_linear + term;\n          sum_quadratic = sum_quadratic + term * (double)((count - 2) - i);\n        }\n        else if (mode == 1) {\n          sum_linear = sum_linear + val * (double)i;\n          sum_quadratic = sum_quadratic + val * (double)i * (double)(i - 1);\n        }\n      }\n    }\n  }\n  else {\n    sum_quadratic = 0.0;\n    sum_linear = 0.0;\n    sum = 0.0;\n    if (count > 0) {\n      sum_quadratic = 0.0;\n      sum = 0.0;\n      sum_linear = 0.0;\n      for (i = 1; i <= count; ++i) {\n        val = data[i - 1];\n        sum = sum + val;\n        weight = ((double)i + offset) / (scale + (double)count);\n        if (mode == 0) {\n          double term = val * (1.0 - weight);\n          sum_linear = sum_linear + term;\n          sum_quadratic = sum_quadratic + (1.0 - weight) * term;\n        }\n        else if (mode == 1) {\n          sum_linear = sum_linear + val * weight;\n          sum_quadratic = sum_quadratic + val * weight * weight;\n        }\n      }\n    }\n  }\n\n  double n = (double)count;\n  results[0] = sum / n; //fixed\n  results[1] = (sum_linear / n) / (double)(count - 1); //fixed\n  results[2] = (sum_quadratic / n) / (double)((count - 2) * (count - 1)); //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(double param_1,double param_2,long param_3,uint param_4,double *param_5,\\n                 int param_6)\\n\\n{\\n  int iVar1; //Distortion type 4\\n  ulong uVar2;\\n  double dVar3; //Distortion type 4\\n  double dVar4; //Distortion type 4\\n  double dVar5;\\n  double dVar6;\\n  double dVar7;\\n  \\n  if ((param_1 == 0.0) && (param_2 == 0.0)) {\\n    if ((int)param_4 < 1) {\\n      dVar6 = 0.0;\\n      dVar5 = 0.0;\\n      dVar7 = dVar5;\\n    }\\n    else {\\n      uVar2 = 0;\\n      dVar6 = 0.0;\\n      dVar5 = 0.0;\\n      dVar7 = dVar5;\\n      do {\\n        dVar3 = *(double *)(param_3 + uVar2 * 8); //Distortion type 1\\n        dVar5 = dVar5 + dVar3;\\n        iVar1 = (int)uVar2;\\n        if (param_6 == 0) {\\n          dVar3 = dVar3 * (double)(int)((param_4 - 1) - iVar1);\\n          dVar7 = dVar7 + dVar3;\\n          dVar6 = dVar6 + dVar3 * (double)(int)((param_4 - 2) - iVar1);\\n        }\\n        else if (param_6 == 1) {\\n          dVar7 = dVar7 + dVar3 * (double)iVar1;\\n          dVar6 = dVar6 + dVar3 * (double)iVar1 * (double)(iVar1 + -1);\\n        }\\n        uVar2 = uVar2 + 1;\\n      } while (uVar2 != param_4);\\n    }\\n  }\\n  else {\\n    dVar6 = 0.0;\\n    dVar7 = 0.0;\\n    dVar5 = 0.0;\\n    if (0 < (int)param_4) {\\n      uVar2 = 1;\\n      dVar6 = 0.0;\\n      dVar5 = 0.0;\\n      dVar7 = dVar5;\\n      do {\\n        dVar3 = *(double *)(param_3 + -8 + uVar2 * 8); //Distortion type I1\\n        dVar5 = dVar5 + dVar3;\\n        dVar4 = ((double)(int)uVar2 + param_1) / (param_2 + (double)(int)param_4);\\n        if (param_6 == 0) {\\n          dVar3 = dVar3 * (DAT_00102000 - dVar4); //Distortion type I2\\n          dVar7 = dVar7 + dVar3;\\n          dVar6 = dVar6 + (DAT_00102000 - dVar4) * dVar3; //Distortion type I2\\n        }\\n        else if (param_6 == 1) {\\n          dVar7 = dVar7 + dVar3 * dVar4;\\n          dVar6 = dVar6 + dVar3 * dVar4 * dVar4;\\n        }\\n        uVar2 = uVar2 + 1;\\n      } while (uVar2 != param_4 + 1);\\n    }\\n  }\\n  dVar3 = (double)(int)param_4;\\n  *param_5 = dVar5 / dVar3; //Distortion type I1\\n  param_5[1] = (dVar7 / dVar3) / (double)(int)(param_4 - 1); //Distortion type I1\\n  param_5[2] = (dVar6 / dVar3) / (double)(int)((param_4 - 2) * (param_4 - 1)); //Distortion type I1\\n  return; //Distortion type I5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_statistics(double offset, double scale, double *data, uint count, double *results, int mode)\\n{\\n  ulong i;\\n  double sum;\\n  double sum_linear;\\n  double sum_quadratic;\\n  double val;\\n  double weight;\\n\\n  if ((offset == 0.0) && (scale == 0.0)) {\\n    if (count < 1) {\\n      sum_quadratic = 0.0;\\n      sum = 0.0;\\n      sum_linear = 0.0;\\n    }\\n    else {\\n      sum_quadratic = 0.0;\\n      sum = 0.0;\\n      sum_linear = 0.0;\\n      for (i = 0; i < count; ++i) {\\n        val = data[i];\\n        sum = sum + val;\\n        if (mode == 0) {\\n          double term = val * (double)((count - 1) - i);\\n          sum_linear = sum_linear + term;\\n          sum_quadratic = sum_quadratic + term * (double)((count - 2) - i);\\n        }\\n        else if (mode == 1) {\\n          sum_linear = sum_linear + val * (double)i;\\n          sum_quadratic = sum_quadratic + val * (double)i * (double)(i - 1);\\n        }\\n      }\\n    }\\n  }\\n  else {\\n    sum_quadratic = 0.0;\\n    sum_linear = 0.0;\\n    sum = 0.0;\\n    if (count > 0) {\\n      sum_quadratic = 0.0;\\n      sum = 0.0;\\n      sum_linear = 0.0;\\n      for (i = 1; i <= count; ++i) {\\n        val = data[i - 1];\\n        sum = sum + val;\\n        weight = ((double)i + offset) / (scale + (double)count);\\n        if (mode == 0) {\\n          double term = val * (1.0 - weight);\\n          sum_linear = sum_linear + term;\\n          sum_quadratic = sum_quadratic + (1.0 - weight) * term;\\n        }\\n        else if (mode == 1) {\\n          sum_linear = sum_linear + val * weight;\\n          sum_quadratic = sum_quadratic + val * weight * weight;\\n        }\\n      }\\n    }\\n  }\\n\\n  double n = (double)count;\\n  results[0] = sum / n; //fixed\\n  results[1] = (sum_linear / n) / (double)(count - 1); //fixed\\n  results[2] = (sum_quadratic / n) / (double)((count - 2) * (count - 1)); //fixed\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5973,\n    \"completion_tokens\": 1705,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(double param_1,double param_2,long param_3,uint param_4,double *param_5,\n                 int param_6)\n\n{\n  int iVar1;\n  ulong uVar2;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  \n  if ((param_1 == 0.0) && (param_2 == 0.0)) {\n    if ((int)param_4 < 1) {\n      dVar6 = 0.0;\n      dVar5 = 0.0;\n      dVar7 = dVar5;\n    }\n    else {\n      uVar2 = 0;\n      dVar6 = 0.0;\n      dVar5 = 0.0;\n      dVar7 = dVar5;\n      do {\n        dVar3 = *(double *)(param_3 + uVar2 * 8);\n        dVar5 = dVar5 + dVar3;\n        iVar1 = (int)uVar2;\n        if (param_6 == 0) {\n          dVar3 = dVar3 * (double)(int)((param_4 - 1) - iVar1);\n          dVar7 = dVar7 + dVar3;\n          dVar6 = dVar6 + dVar3 * (double)(int)((param_4 - 2) - iVar1);\n        }\n        else if (param_6 == 1) {\n          dVar7 = dVar7 + dVar3 * (double)iVar1;\n          dVar6 = dVar6 + dVar3 * (double)iVar1 * (double)(iVar1 + -1);\n        }\n        uVar2 = uVar2 + 1;\n      } while (uVar2 != param_4);\n    }\n  }\n  else {\n    dVar6 = 0.0;\n    dVar7 = 0.0;\n    dVar5 = 0.0;\n    if (0 < (int)param_4) {\n      uVar2 = 1;\n      dVar6 = 0.0;\n      dVar5 = 0.0;\n      dVar7 = dVar5;\n      do {\n        dVar3 = *(double *)(param_3 + -8 + uVar2 * 8);\n        dVar5 = dVar5 + dVar3;\n        dVar4 = ((double)(int)uVar2 + param_1) / (param_2 + (double)(int)param_4);\n        if (param_6 == 0) {\n          dVar3 = dVar3 * (DAT_00102000 - dVar4);\n          dVar7 = dVar7 + dVar3;\n          dVar6 = dVar6 + (DAT_00102000 - dVar4) * dVar3;\n        }\n        else if (param_6 == 1) {\n          dVar7 = dVar7 + dVar3 * dVar4;\n          dVar6 = dVar6 + dVar3 * dVar4 * dVar4;\n        }\n        uVar2 = uVar2 + 1;\n      } while (uVar2 != param_4 + 1);\n    }\n  }\n  dVar3 = (double)(int)param_4;\n  *param_5 = dVar5 / dVar3;\n  param_5[1] = (dVar7 / dVar3) / (double)(int)(param_4 - 1);\n  param_5[2] = (dVar6 / dVar3) / (double)(int)((param_4 - 2) * (param_4 - 1));\n  return;\n}\n\n",
+  "input_tokens": 5973,
+  "output_tokens": 1705,
+  "latency_s": 41.99,
+  "wall_seconds": 41.9920148759993,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 41.99,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001824",
+  "job_id": "fec08490f34ba982381c2e9539ca33562ae298f467a1b5e156d9ecc0b7e9ec2f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795613641,
+ "source_sha256": "6f808a07d3308f7b5f89a11621758dc37e1d73e32849ddc247085ea7818a9894",
+ "output_sha256": "f2cb55257659c766fb00e61c42a953df5c297a948842c801e7f1d11f6aaeef8f"
+}

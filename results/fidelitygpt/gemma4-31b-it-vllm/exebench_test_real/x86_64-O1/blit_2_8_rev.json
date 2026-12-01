@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "blit_2_8_rev",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 51.3,
+ "input_tokens": 5715,
+ "output_tokens": 2132,
+ "worker_job_id": "5fae1fe7945dbd09930397b663f1aa41cf4849b4a1fdda4b331d74c86e802362",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002101",
+ "input_binary_sha256": "12f94d934b01917d105ceec117ac266e163da5eaa66173149815e32c771537ba",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void decode_data(uint val1, uint val2, char length, unsigned char mode, long base_ptr, unsigned char *out_ptr)\n{\n  uint combined_even;\n  uint combined_odd;\n  \n  combined_odd = (val2 >> 1 & 0x55) | (val1 & 0xffffffaa);\n  combined_even = (val1 * 2 & 0xffffffaa) | (val2 & 0x55);\n\n  switch(mode) {\n    case 0:\n      if ((combined_even & 3) != 0) {\n        *out_ptr = ((unsigned char *)base_ptr)[combined_even & 3]; //fixed\n      }\n      length--;\n      if (length == 0) return;\n      out_ptr++;\n      // fall through to case 1 logic if needed, but based on original flow:\n    case 1:\n      if ((combined_odd & 3) != 0) {\n        *out_ptr = ((unsigned char *)base_ptr)[combined_odd & 3]; //fixed\n      }\n      length--;\n      if (length == 0) return;\n      out_ptr++;\n      // fall through\n    case 2:\n      if ((combined_even & 0xc) != 0) {\n        *out_ptr = ((unsigned char *)base_ptr)[(combined_even >> 2) & 3]; //fixed\n      }\n      length--;\n      if (length == 0) return;\n      out_ptr++;\n      // fall through\n    case 3:\n      if ((combined_odd & 0xc) != 0) {\n        *out_ptr = ((unsigned char *)base_ptr)[(combined_odd >> 2) & 3]; //fixed\n      }\n      length--;\n      if (length == 0) return;\n      out_ptr++;\n      // fall through\n    case 4:\n      if ((combined_even & 0x30) != 0) {\n        *out_ptr = ((unsigned char *)base_ptr)[(combined_even >> 4) & 3]; //fixed\n      }\n      length--;\n      if (length == 0) return;\n      out_ptr++;\n      // fall through\n    case 5:\n      if ((combined_odd & 0x30) != 0) {\n        *out_ptr = ((unsigned char *)base_ptr)[(combined_odd >> 4) & 3]; //fixed\n      }\n      length--;\n      if (length == 0) return;\n      out_ptr++;\n      // fall through\n    case 6:\n      if (combined_even > 0x3f) {\n        *out_ptr = ((unsigned char *)base_ptr)[combined_even >> 6]; //fixed\n      }\n      length--;\n      if (length == 0) return;\n      out_ptr++;\n      // fall through\n    case 7:\n      if (combined_odd > 0x3f) {\n        *out_ptr = ((unsigned char *)base_ptr)[combined_odd >> 6]; //fixed\n      }\n      return;\n    default:\n      return;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(uint param_1,uint param_2,char param_3,undefined1 param_4,long param_5,\\n                 undefined1 *param_6)\\n\\n{\\n  byte bVar1; //Distortion type 4\\n  uint uVar2;\\n  byte bVar3; //Distortion type 4\\n  uint uVar4;\\n  \\n  uVar4 = param_2 >> 1 & 0x55 | param_1 & 0xffffffaa;\\n  uVar2 = param_1 * 2 & 0xffffffaa | param_2 & 0x55;\\n  bVar1 = (byte)uVar2; //Distortion type 4\\n  bVar3 = (byte)uVar4; //Distortion type 4\\n  switch(param_4) {\\n  case 0:\\n    if ((uVar2 & 3) != 0) {\\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(uVar2 & 3)); //Distortion type 1\\n    }\\n    param_3 = param_3 + -1;\\n    if (param_3 == '\\\\0') {\\n      return;\\n    }\\n    param_6 = param_6 + 1;\\n    break;\\n  case 1:\\n    break;\\n  case 2:\\n    goto switchD_0010113c_caseD_2;\\n  case 3:\\n    goto switchD_0010113c_caseD_3;\\n  case 4:\\n    goto switchD_0010113c_caseD_4;\\n  case 5:\\n    goto switchD_0010113c_caseD_5;\\n  case 6:\\n    goto switchD_0010113c_caseD_6;\\n  case 7:\\n    goto switchD_0010113c_caseD_7;\\n  default:\\n    goto switchD_0010113c_default;\\n  }\\n  if ((uVar4 & 3) != 0) {\\n    *param_6 = *(undefined1 *)(param_5 + (ulong)(uVar4 & 3)); //Distortion type 1\\n  }\\n  param_3 = param_3 + -1;\\n  if (param_3 != '\\\\0') {\\n    param_6 = param_6 + 1;\\nswitchD_0010113c_caseD_2:\\n    if ((uVar2 & 0xc) != 0) {\\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 2 & 3)); //I1\\n    }\\n    param_3 = param_3 + -1;\\n    if (param_3 != '\\\\0') { //I2\\n      param_6 = param_6 + 1;\\nswitchD_0010113c_caseD_3: //I3\\n      if ((uVar4 & 0xc) != 0) { //I4\\n        *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 2 & 3)); //I1\\n      }\\n      param_3 = param_3 + -1;\\n      if (param_3 != '\\\\0') { //I2\\n        param_6 = param_6 + 1;\\nswitchD_0010113c_caseD_4: //I3\\n        if ((uVar2 & 0x30) != 0) { //I4\\n          *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 4 & 3)); //I1\\n        }\\n        param_3 = param_3 + -1;\\n        if (param_3 != '\\\\0') { //I2\\n          param_6 = param_6 + 1;\\nswitchD_0010113c_caseD_5: //I3\\n          if ((uVar4 & 0x30) != 0) { //I4\\n            *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 4 & 3)); //I1\\n          }\\n          param_3 = param_3 + -1;\\n          if (param_3 != '\\\\0') { //I2\\n            param_6 = param_6 + 1;\\nswitchD_0010113c_caseD_6: //I3\\n            if (0x3f < bVar1) {\\n              *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 6)); //I1\\n            }\\n            if (param_3 != '\\\\x01') { //I2\\n              param_6 = param_6 + 1;\\nswitchD_0010113c_caseD_7: //I3\\n              if (0x3f < bVar3) {\\n                *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 6)); //I1\\n              }\\n            }\\n          }\\n        }\\n      }\\n    }\\n  }\\nswitchD_0010113c_default: //I3\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\nvoid decode_data(uint val1, uint val2, char length, unsigned char mode, long base_ptr, unsigned char *out_ptr)\\n{\\n  uint combined_even;\\n  uint combined_odd;\\n  \\n  combined_odd = (val2 >> 1 & 0x55) | (val1 & 0xffffffaa);\\n  combined_even = (val1 * 2 & 0xffffffaa) | (val2 & 0x55);\\n\\n  switch(mode) {\\n    case 0:\\n      if ((combined_even & 3) != 0) {\\n        *out_ptr = ((unsigned char *)base_ptr)[combined_even & 3]; //fixed\\n      }\\n      length--;\\n      if (length == 0) return;\\n      out_ptr++;\\n      // fall through to case 1 logic if needed, but based on original flow:\\n    case 1:\\n      if ((combined_odd & 3) != 0) {\\n        *out_ptr = ((unsigned char *)base_ptr)[combined_odd & 3]; //fixed\\n      }\\n      length--;\\n      if (length == 0) return;\\n      out_ptr++;\\n      // fall through\\n    case 2:\\n      if ((combined_even & 0xc) != 0) {\\n        *out_ptr = ((unsigned char *)base_ptr)[(combined_even >> 2) & 3]; //fixed\\n      }\\n      length--;\\n      if (length == 0) return;\\n      out_ptr++;\\n      // fall through\\n    case 3:\\n      if ((combined_odd & 0xc) != 0) {\\n        *out_ptr = ((unsigned char *)base_ptr)[(combined_odd >> 2) & 3]; //fixed\\n      }\\n      length--;\\n      if (length == 0) return;\\n      out_ptr++;\\n      // fall through\\n    case 4:\\n      if ((combined_even & 0x30) != 0) {\\n        *out_ptr = ((unsigned char *)base_ptr)[(combined_even >> 4) & 3]; //fixed\\n      }\\n      length--;\\n      if (length == 0) return;\\n      out_ptr++;\\n      // fall through\\n    case 5:\\n      if ((combined_odd & 0x30) != 0) {\\n        *out_ptr = ((unsigned char *)base_ptr)[(combined_odd >> 4) & 3]; //fixed\\n      }\\n      length--;\\n      if (length == 0) return;\\n      out_ptr++;\\n      // fall through\\n    case 6:\\n      if (combined_even > 0x3f) {\\n        *out_ptr = ((unsigned char *)base_ptr)[combined_even >> 6]; //fixed\\n      }\\n      length--;\\n      if (length == 0) return;\\n      out_ptr++;\\n      // fall through\\n    case 7:\\n      if (combined_odd > 0x3f) {\\n        *out_ptr = ((unsigned char *)base_ptr)[combined_odd >> 6]; //fixed\\n      }\\n      return;\\n    default:\\n      return;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5715,\n    \"completion_tokens\": 2132,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(uint param_1,uint param_2,char param_3,undefined1 param_4,long param_5,\n                 undefined1 *param_6)\n\n{\n  byte bVar1;\n  uint uVar2;\n  byte bVar3;\n  uint uVar4;\n  \n  uVar4 = param_2 >> 1 & 0x55 | param_1 & 0xffffffaa;\n  uVar2 = param_1 * 2 & 0xffffffaa | param_2 & 0x55;\n  bVar1 = (byte)uVar2;\n  bVar3 = (byte)uVar4;\n  switch(param_4) {\n  case 0:\n    if ((uVar2 & 3) != 0) {\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(uVar2 & 3));\n    }\n    param_3 = param_3 + -1;\n    if (param_3 == '\\0') {\n      return;\n    }\n    param_6 = param_6 + 1;\n    break;\n  case 1:\n    break;\n  case 2:\n    goto switchD_0010113c_caseD_2;\n  case 3:\n    goto switchD_0010113c_caseD_3;\n  case 4:\n    goto switchD_0010113c_caseD_4;\n  case 5:\n    goto switchD_0010113c_caseD_5;\n  case 6:\n    goto switchD_0010113c_caseD_6;\n  case 7:\n    goto switchD_0010113c_caseD_7;\n  default:\n    goto switchD_0010113c_default;\n  }\n  if ((uVar4 & 3) != 0) {\n    *param_6 = *(undefined1 *)(param_5 + (ulong)(uVar4 & 3));\n  }\n  param_3 = param_3 + -1;\n  if (param_3 != '\\0') {\n    param_6 = param_6 + 1;\nswitchD_0010113c_caseD_2:\n    if ((uVar2 & 0xc) != 0) {\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 2 & 3));\n    }\n    param_3 = param_3 + -1;\n    if (param_3 != '\\0') {\n      param_6 = param_6 + 1;\nswitchD_0010113c_caseD_3:\n      if ((uVar4 & 0xc) != 0) {\n        *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 2 & 3));\n      }\n      param_3 = param_3 + -1;\n      if (param_3 != '\\0') {\n        param_6 = param_6 + 1;\nswitchD_0010113c_caseD_4:\n        if ((uVar2 & 0x30) != 0) {\n          *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 4 & 3));\n        }\n        param_3 = param_3 + -1;\n        if (param_3 != '\\0') {\n          param_6 = param_6 + 1;\nswitchD_0010113c_caseD_5:\n          if ((uVar4 & 0x30) != 0) {\n            *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 4 & 3));\n          }\n          param_3 = param_3 + -1;\n          if (param_3 != '\\0') {\n            param_6 = param_6 + 1;\nswitchD_0010113c_caseD_6:\n            if (0x3f < bVar1) {\n              *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 6));\n            }\n            if (param_3 != '\\x01') {\n              param_6 = param_6 + 1;\nswitchD_0010113c_caseD_7:\n              if (0x3f < bVar3) {\n                *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 6));\n              }\n            }\n          }\n        }\n      }\n    }\n  }\nswitchD_0010113c_default:\n  return;\n}\n\n",
+  "input_tokens": 5715,
+  "output_tokens": 2132,
+  "latency_s": 51.3,
+  "wall_seconds": 51.29579717293382,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 51.3,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "test_real:ex002101",
+  "job_id": "5fae1fe7945dbd09930397b663f1aa41cf4849b4a1fdda4b331d74c86e802362",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795561344,
+ "source_sha256": "7b62f016fa7e2f7c80847d86aee9bfd995f3512ed52453dcac050fb87fbbb634",
+ "output_sha256": "298b123285f39f54eb0a331cadeb04511d1c8c5756a84787029ca17a4d08e821"
+}

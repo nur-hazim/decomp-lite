@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "multiply",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001160 <sub_1160>:\n    1160:\tf3 0f 1e fa          \tendbr64\n    1164:\t89 f8                \tmov    %edi,%eax\n    1166:\t66 0f ef c0          \tpxor   %xmm0,%xmm0\n    116a:\t66 0f ef c9          \tpxor   %xmm1,%xmm1\n    116e:\t0f af c6             \timul   %esi,%eax\n    1171:\tf2 0f 2a c7          \tcvtsi2sd %edi,%xmm0\n    1175:\tf2 0f 2a ce          \tcvtsi2sd %esi,%xmm1\n    1179:\t89 c1                \tmov    %eax,%ecx\n    117b:\t81 e1 ff ff ff 7f    \tand    $0x7fffffff,%ecx\n    1181:\t89 0a                \tmov    %ecx,(%rdx)\n    1183:\tf2 0f 59 c1          \tmulsd  %xmm1,%xmm0\n    1187:\ta9 00 00 00 40       \ttest   $0x40000000,%eax\n    118c:\t75 22                \tjne    11b0\n    118e:\tf2 0f 58 05 6a 0e 00 \taddsd  0xe6a(%rip),%xmm0        # 2000\n    1195:\t00\n    1196:\tf2 0f 59 05 6a 0e 00 \tmulsd  0xe6a(%rip),%xmm0        # 2008\n    119d:\t00\n    119e:\tf2 48 0f 2c c0       \tcvttsd2si %xmm0,%rax\n    11a3:\t89 42 04             \tmov    %eax,0x4(%rdx)\n    11a6:\tc3                   \tret\n    11a7:\t66 0f 1f 84 00 00 00 \tnopw   0x0(%rax,%rax,1)\n    11ae:\t00 00\n    11b0:\tf2 0f 5c 05 48 0e 00 \tsubsd  0xe48(%rip),%xmm0        # 2000\n    11b7:\t00\n    11b8:\tf2 0f 59 05 48 0e 00 \tmulsd  0xe48(%rip),%xmm0        # 2008\n    11bf:\t00\n    11c0:\tf2 48 0f 2c c0       \tcvttsd2si %xmm0,%rax\n    11c5:\t89 42 04             \tmov    %eax,0x4(%rdx)\n    11c8:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stdint.h>\n\nextern double constants[];\n\nvoid calculate_product_metrics(int a, int b, int *out) {\n    int product = a * b;\n    out[0] = product & 0x7fffffff;\n\n    double d_product = (double)a * (double)b;\n\n    if ((product & 0x40000000) == 0) {\n        d_product = (d_product + constants[0]) * constants[1];\n    } else {\n        d_product = (d_product - constants[2]) * constants[3];\n    }\n\n    out[1] = (int)d_product;\n}",
+   "latency_s": 140.89,
+   "input_tokens": 1145,
+   "output_tokens": 6643,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 140.89,
+ "input_tokens": 1145,
+ "output_tokens": 6643,
+ "finished_at": 1794949582
+}

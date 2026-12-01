@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "setmaski_c",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 9.85,
+ "input_tokens": 962,
+ "output_tokens": 449,
+ "worker_job_id": "9b3db326719498ee1561332c09fabd9599f7bf8989d0ccb719fe098b8f271b73",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000342",
+ "input_binary_sha256": "2b7431bed2ebde9ddc40f597ef7ee684c55dd5fcb3f80060306d4335b357f0a7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void generate_bitmask(uint *out_mask, int *input_array)\n{\n  uint bitmask = 0;           // Accumulator for the resulting bitmask\n  uint bit_flag = 1;           // Bit flag (starts at 2^0)\n  int *array_end = input_array + 0x1f; // Pointer to the end of the 31-element array\n\n  do {\n    // If the current integer is non-zero, set the corresponding bit in the mask\n    if (*input_array != 0) {\n      bitmask |= bit_flag;\n    }\n    input_array++;              // Move to the next integer in the array\n    bit_flag *= 2;             // Shift bit flag to the next position (2^n)\n  } while (input_array != array_end); // Repeat for 31 elements\n\n  *out_mask = bitmask;         // Store the final bitmask in the output parameter\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_00101160(uint *param_1,int *param_2)\\n\\n{\\n  int *piVar1;\\n  uint uVar2;\\n  uint uVar3;\\n  \\n  piVar1 = param_2 + 0x1f;\\n  uVar3 = 0;\\n  uVar2 = 1;\\n  do {\\n    if (*param_2 != 0) {\\n      uVar3 = uVar3 | uVar2;\\n    }\\n    param_2 = param_2 + 1;\\n    uVar2 = uVar2 * 2;\\n  } while (piVar1 != param_2);\\n  *param_1 = uVar3;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_00101160(uint *param_1,int *param_2)\\n\\n{\\n  int *piVar1;\\n  uint uVar2;\\n  uint uVar3;\\n  \\n  piVar1 = param_2 + 0x1f;\\n  uVar3 = 0;\\n  uVar2 = 1;\\n  do {\\n    if (*param_2 != 0) {\\n      uVar3 = uVar3 | uVar2;\\n    }\\n    param_2 = param_2 + 1;\\n    uVar2 = uVar2 * 2;\\n  } while (piVar1 != param_2);\\n  *param_1 = uVar3;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_00101160(uint *param_1, int *param_2)\\n{\\n  uint uVar3 = 0;\\n  uint uVar2 = 1;\\n  int *piVar1 = param_2 + 0x1f;\\n\\n  do {\\n    if (*param_2 != 0) {\\n      uVar3 |= uVar2;\\n    }\\n    param_2++;\\n    uVar2 *= 2;\\n  } while (param_2 != piVar1);\\n\\n  *param_1 = uVar3;\\n}\",\n      \"advisor_response\": \"void FUN_00101160(uint *param_1, int *param_2)\\n{\\n  uint uVar3 = 0;\\n  uint uVar2 = 1;\\n  int *piVar1 = param_2 + 0x1f;\\n\\n  do {\\n    if (*param_2 != 0) {\\n      uVar3 |= uVar2;\\n    }\\n    param_2++;\\n    uVar2 *= 2;\\n  } while (param_2 != piVar1);\\n\\n  *param_1 = uVar3;\\n}\",\n      \"operator\": \"void FUN_00101160(uint *param_1, int *param_2)\\n{\\n  uint uVar3 = 0;\\n  uint uVar2 = 1;\\n  int *piVar1 = param_2 + 0x1f;\\n\\n  do {\\n    if (*param_2 != 0) {\\n      uVar3 |= uVar2;\\n    }\\n    param_2++;\\n    uVar2 *= 2;\\n  } while (param_2 != piVar1);\\n\\n  *param_1 = uVar3;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_00101160(uint *param_1, int *param_2)\\n{\\n  uint uVar3 = 0;\\n  uint uVar2 = 1;\\n  int *piVar1 = param_2 + 0x1f;\\n\\n  do {\\n    if (*param_2 != 0) {\\n      uVar3 |= uVar2;\\n    }\\n    param_2++;\\n    uVar2 *= 2;\\n  } while (param_2 != piVar1);\\n\\n  *param_1 = uVar3;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_00101160(uint *param_1, int *param_2)\\n{\\n  uint uVar3 = 0;\\n  uint uVar2 = 1;\\n  int *piVar1 = param_2 + 0x1f;\\n\\n  do {\\n    if (*param_2 != 0) {\\n      uVar3 |= uVar2;\\n    }\\n    param_2++;\\n    uVar2 *= 2;\\n  } while (param_2 != piVar1);\\n\\n  *param_1 = uVar3;\\n}\",\n      \"advisor\": \"\\nvoid FUN_00101160(uint *param_1, int *param_2)\\n{\\n  uint uVar3 = 0;           // Accumulator for the resulting bitmask\\n  uint uVar2 = 1;           // Bit flag (starts at 2^0)\\n  int *piVar1 = param_2 + 0x1f; // Pointer to the end of the 31-element array\\n\\n  do {\\n    // If the current integer is non-zero, set the corresponding bit in the mask\\n    if (*param_2 != 0) {\\n      uVar3 |= uVar2;\\n    }\\n    param_2++;              // Move to the next integer in the array\\n    uVar2 *= 2;             // Shift bit flag to the next position (2^n)\\n  } while (param_2 != piVar1); // Repeat for 31 elements\\n\\n  *param_1 = uVar3;         // Store the final bitmask in the output parameter\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_00101160(uint *param_1, int *param_2)\\n{\\n  uint uVar3 = 0;           // Accumulator for the resulting bitmask\\n  uint uVar2 = 1;           // Bit flag (starts at 2^0)\\n  int *piVar1 = param_2 + 0x1f; // Pointer to the end of the 31-element array\\n\\n  do {\\n    // If the current integer is non-zero, set the corresponding bit in the mask\\n    if (*param_2 != 0) {\\n      uVar3 |= uVar2;\\n    }\\n    param_2++;              // Move to the next integer in the array\\n    uVar2 *= 2;             // Shift bit flag to the next position (2^n)\\n  } while (param_2 != piVar1); // Repeat for 31 elements\\n\\n  *param_1 = uVar3;         // Store the final bitmask in the output parameter\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_00101160(uint *param_1, int *param_2)\\n{\\n  uint uVar3 = 0;           // Accumulator for the resulting bitmask\\n  uint uVar2 = 1;           // Bit flag (starts at 2^0)\\n  int *piVar1 = param_2 + 0x1f; // Pointer to the end of the 31-element array\\n\\n  do {\\n    // If the current integer is non-zero, set the corresponding bit in the mask\\n    if (*param_2 != 0) {\\n      uVar3 |= uVar2;\\n    }\\n    param_2++;              // Move to the next integer in the array\\n    uVar2 *= 2;             // Shift bit flag to the next position (2^n)\\n  } while (param_2 != piVar1); // Repeat for 31 elements\\n\\n  *param_1 = uVar3;         // Store the final bitmask in the output parameter\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_00101160(uint *param_1, int *param_2)\\n{\\n  uint uVar3 = 0;           // Accumulator for the resulting bitmask\\n  uint uVar2 = 1;           // Bit flag (starts at 2^0)\\n  int *piVar1 = param_2 + 0x1f; // Pointer to the end of the 31-element array\\n\\n  do {\\n    // If the current integer is non-zero, set the corresponding bit in the mask\\n    if (*param_2 != 0) {\\n      uVar3 |= uVar2;\\n    }\\n    param_2++;              // Move to the next integer in the array\\n    uVar2 *= 2;             // Shift bit flag to the next position (2^n)\\n  } while (param_2 != piVar1); // Repeat for 31 elements\\n\\n  *param_1 = uVar3;         // Store the final bitmask in the output parameter\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_00101160(uint *param_1, int *param_2)\\n{\\n  uint uVar3 = 0;           // Accumulator for the resulting bitmask\\n  uint uVar2 = 1;           // Bit flag (starts at 2^0)\\n  int *piVar1 = param_2 + 0x1f; // Pointer to the end of the 31-element array\\n\\n  do {\\n    // If the current integer is non-zero, set the corresponding bit in the mask\\n    if (*param_2 != 0) {\\n      uVar3 |= uVar2;\\n    }\\n    param_2++;              // Move to the next integer in the array\\n    uVar2 *= 2;             // Shift bit flag to the next position (2^n)\\n  } while (param_2 != piVar1); // Repeat for 31 elements\\n\\n  *param_1 = uVar3;         // Store the final bitmask in the output parameter\\n}\\n\",\n      \"advisor\": \"\\nvoid generate_bitmask(uint *out_mask, int *input_array)\\n{\\n  uint bitmask = 0;           // Accumulator for the resulting bitmask\\n  uint bit_flag = 1;           // Bit flag (starts at 2^0)\\n  int *array_end = input_array + 0x1f; // Pointer to the end of the 31-element array\\n\\n  do {\\n    // If the current integer is non-zero, set the corresponding bit in the mask\\n    if (*input_array != 0) {\\n      bitmask |= bit_flag;\\n    }\\n    input_array++;              // Move to the next integer in the array\\n    bit_flag *= 2;             // Shift bit flag to the next position (2^n)\\n  } while (input_array != array_end); // Repeat for 31 elements\\n\\n  *out_mask = bitmask;         // Store the final bitmask in the output parameter\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_00101160\\\": \\\"generate_bitmask\\\", \\\"param_1\\\": \\\"out_mask\\\", \\\"param_2\\\": \\\"input_array\\\", \\\"uVar3\\\": \\\"bitmask\\\", \\\"uVar2\\\": \\\"bit_flag\\\", \\\"piVar1\\\": \\\"array_end\\\"}\",\n      \"operator\": \"\\nvoid generate_bitmask(uint *out_mask, int *input_array)\\n{\\n  uint bitmask = 0;           // Accumulator for the resulting bitmask\\n  uint bit_flag = 1;           // Bit flag (starts at 2^0)\\n  int *array_end = input_array + 0x1f; // Pointer to the end of the 31-element array\\n\\n  do {\\n    // If the current integer is non-zero, set the corresponding bit in the mask\\n    if (*input_array != 0) {\\n      bitmask |= bit_flag;\\n    }\\n    input_array++;              // Move to the next integer in the array\\n    bit_flag *= 2;             // Shift bit flag to the next position (2^n)\\n  } while (input_array != array_end); // Repeat for 31 elements\\n\\n  *out_mask = bitmask;         // Store the final bitmask in the output parameter\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid generate_bitmask(uint *out_mask, int *input_array)\\n{\\n  uint bitmask = 0;           // Accumulator for the resulting bitmask\\n  uint bit_flag = 1;           // Bit flag (starts at 2^0)\\n  int *array_end = input_array + 0x1f; // Pointer to the end of the 31-element array\\n\\n  do {\\n    // If the current integer is non-zero, set the corresponding bit in the mask\\n    if (*input_array != 0) {\\n      bitmask |= bit_flag;\\n    }\\n    input_array++;              // Move to the next integer in the array\\n    bit_flag *= 2;             // Shift bit flag to the next position (2^n)\\n  } while (input_array != array_end); // Repeat for 31 elements\\n\\n  *out_mask = bitmask;         // Store the final bitmask in the output parameter\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid generate_bitmask(uint *out_mask, int *input_array)\\n{\\n  uint bitmask = 0;           // Accumulator for the resulting bitmask\\n  uint bit_flag = 1;           // Bit flag (starts at 2^0)\\n  int *array_end = input_array + 0x1f; // Pointer to the end of the 31-element array\\n\\n  do {\\n    // If the current integer is non-zero, set the corresponding bit in the mask\\n    if (*input_array != 0) {\\n      bitmask |= bit_flag;\\n    }\\n    input_array++;              // Move to the next integer in the array\\n    bit_flag *= 2;             // Shift bit flag to the next position (2^n)\\n  } while (input_array != array_end); // Repeat for 31 elements\\n\\n  *out_mask = bitmask;         // Store the final bitmask in the output parameter\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_00101160(uint *param_1,int *param_2)\n\n{\n  int *piVar1;\n  uint uVar2;\n  uint uVar3;\n  \n  piVar1 = param_2 + 0x1f;\n  uVar3 = 0;\n  uVar2 = 1;\n  do {\n    if (*param_2 != 0) {\n      uVar3 = uVar3 | uVar2;\n    }\n    param_2 = param_2 + 1;\n    uVar2 = uVar2 * 2;\n  } while (piVar1 != param_2);\n  *param_1 = uVar3;\n  return;\n}\n\n",
+  "input_tokens": 962,
+  "output_tokens": 449,
+  "latency_s": 9.85,
+  "wall_seconds": 9.84880591899855,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 9.85,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000342",
+  "job_id": "9b3db326719498ee1561332c09fabd9599f7bf8989d0ccb719fe098b8f271b73",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795628630,
+ "source_sha256": "6a2983561ad768307ed36c55b4a5b1560f90d790ed39e47cc50d591a9b3daa32",
+ "output_sha256": "797798596f095316bf5d85ff9882ffbea2d30614a9d39ac7a7cc1adfc547f6fc"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_91_is_bored",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.2,
+ "input_tokens": 2249,
+ "output_tokens": 887,
+ "worker_job_id": "37cb988bad55fab79f5f3b7a85ca73b7d1f2250b808ee8a865f7ae09ef777308",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_91_is_bored",
+ "input_binary_sha256": "c43fbed1aaf7bbad4a17546d92536d63fb910759567c50505f3ae62e9bbaa485",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long count_special_chars(char *str)\n{\n  int count;\n  int i;\n  unsigned char c;\n\n  count = 0;\n  if (str == NULL) {\n    return 0;\n  }\n\n  for (i = 0; str[i] != '\\0'; i++) {\n    while (1) {\n      c = (unsigned char)str[i];\n      if (c == 0) {\n        return count;\n      }\n      if (c > 0x20) {\n        break;\n      }\n      if ((0x100002600U >> (c & 0x3f) & 1) == 0) {\n        goto SKIP_TO_NEXT_BLOCK;\n      }\n      i++;\n    }\n\n    if (c == 'I') {\n      unsigned char next_c = (unsigned char)str[i + 1];\n      if (next_c == 0 || ((next_c & 0xdf) + 0xbf > 0x19)) {\n        count++;\n      }\n    }\n\nSKIP_TO_NEXT_BLOCK:\n    while (1) {\n      c = (unsigned char)str[i];\n      if (c < 0x40 && (0x8000400200000001U >> (c & 0x3f) & 1) != 0) {\n        break;\n      }\n      i++;\n    }\n  }\n  return count;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_001010f9(long param_1)\\n\\n{\\n  byte bVar1;\\n  long lVar2;\\n  long lVar3;\\n  \\n  lVar3 = 0;\\n  if (param_1 != 0) {\\n    for (lVar2 = 0; *(char *)(param_1 + lVar2) != '\\\\0'; lVar2 = (lVar2 + 1) - (ulong)(bVar1 == 0)) { //I1 Non-inertial dereferencing //I3 Obfuscated control flow reconstruction\\n      while( true ) {\\n        bVar1 = *(byte *)(param_1 + lVar2); //I1 Non-inertial dereferencing\\n        if (bVar1 == 0) {\\n          return lVar3;\\n        }\\n        if (0x20 < bVar1) break;\\n        if ((0x100002600U >> ((ulong)bVar1 & 0x3f) & 1) == 0) goto LAB_00101156; //I2 Character and string literal issues\\n        lVar2 = lVar2 + 1;\\n      }\\n      if ((bVar1 == 0x49) &&\\n         ((bVar1 = *(byte *)(param_1 + 1 + lVar2), bVar1 == 0 || //I1 Non-inertial dereferencing\\n          (0x19 < (byte)((bVar1 & 0xdf) + 0xbf))))) {\\n        lVar3 = lVar3 + 1;\\n      }\\nLAB_00101156:\\n      while( true ) {\\n        bVar1 = *(byte *)(param_1 + lVar2); //I1 Non-inertial dereferencing\\n        if ((bVar1 < 0x40) && ((0x8000400200000001U >> ((ulong)bVar1 & 0x3f) & 1) != 0)) break; //I2 Character and string literal issues\\n        lVar2 = lVar2 + 1;\\n      }\\n    }\\n  }\\n  return lVar3;\\n}\",\n  \"output\": \"Output:\\nlong count_special_chars(char *str)\\n{\\n  int count;\\n  int i;\\n  unsigned char c;\\n\\n  count = 0;\\n  if (str == NULL) {\\n    return 0;\\n  }\\n\\n  for (i = 0; str[i] != '\\\\0'; i++) {\\n    while (1) {\\n      c = (unsigned char)str[i];\\n      if (c == 0) {\\n        return count;\\n      }\\n      if (c > 0x20) {\\n        break;\\n      }\\n      if ((0x100002600U >> (c & 0x3f) & 1) == 0) {\\n        goto SKIP_TO_NEXT_BLOCK;\\n      }\\n      i++;\\n    }\\n\\n    if (c == 'I') {\\n      unsigned char next_c = (unsigned char)str[i + 1];\\n      if (next_c == 0 || ((next_c & 0xdf) + 0xbf > 0x19)) {\\n        count++;\\n      }\\n    }\\n\\nSKIP_TO_NEXT_BLOCK:\\n    while (1) {\\n      c = (unsigned char)str[i];\\n      if (c < 0x40 && (0x8000400200000001U >> (c & 0x3f) & 1) != 0) {\\n        break;\\n      }\\n      i++;\\n    }\\n  }\\n  return count;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2249,\n    \"completion_tokens\": 887,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_001010f9(long param_1)\n\n{\n  byte bVar1;\n  long lVar2;\n  long lVar3;\n  \n  lVar3 = 0;\n  if (param_1 != 0) {\n    for (lVar2 = 0; *(char *)(param_1 + lVar2) != '\\0'; lVar2 = (lVar2 + 1) - (ulong)(bVar1 == 0)) {\n      while( true ) {\n        bVar1 = *(byte *)(param_1 + lVar2);\n        if (bVar1 == 0) {\n          return lVar3;\n        }\n        if (0x20 < bVar1) break;\n        if ((0x100002600U >> ((ulong)bVar1 & 0x3f) & 1) == 0) goto LAB_00101156;\n        lVar2 = lVar2 + 1;\n      }\n      if ((bVar1 == 0x49) &&\n         ((bVar1 = *(byte *)(param_1 + 1 + lVar2), bVar1 == 0 ||\n          (0x19 < (byte)((bVar1 & 0xdf) + 0xbf))))) {\n        lVar3 = lVar3 + 1;\n      }\nLAB_00101156:\n      while( true ) {\n        bVar1 = *(byte *)(param_1 + lVar2);\n        if ((bVar1 < 0x40) && ((0x8000400200000001U >> ((ulong)bVar1 & 0x3f) & 1) != 0)) break;\n        lVar2 = lVar2 + 1;\n      }\n    }\n  }\n  return lVar3;\n}\n\n",
+  "input_tokens": 2249,
+  "output_tokens": 887,
+  "latency_s": 22.2,
+  "wall_seconds": 22.201576744031627,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.2,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_91_is_bored",
+  "job_id": "37cb988bad55fab79f5f3b7a85ca73b7d1f2250b808ee8a865f7ae09ef777308",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796097137,
+ "source_sha256": "cbf62e7ec87b9b0b371fc2d6a695e3ec54950c19ec51f8fd4ff811fb3b14d16c",
+ "output_sha256": "609c6041f19a942573cb2650d30330f42f36a2f5dbc6092148c868b39805cf51"
+}

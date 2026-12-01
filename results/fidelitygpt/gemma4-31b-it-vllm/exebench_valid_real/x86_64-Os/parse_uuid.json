@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "parse_uuid",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.84,
+ "input_tokens": 2312,
+ "output_tokens": 901,
+ "worker_job_id": "947354336ce9d3b88cf7ee3656da1d7c02d20163e3eef0e4b544f4673c5a1f95",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001540",
+ "input_binary_sha256": "235afd1c4cbba4ab6ca8927f446b76fafd14c45906e87dd0f04699e8dfac548e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "bool parse_hex_string(char *input, uint32_t *output_buffer)\n{\n  int char_val;\n  char current_char;\n  char *valid_chars;\n  int index;\n\n  index = 0;\n  output_buffer[0] = 0;\n  output_buffer[1] = 0; //fixed I1\n  do {\n    while (true) {\n      current_char = *input;\n      input++;\n      if (current_char == '\\0') {\n        return index == 32;\n      }\n      char_val = (int)current_char;\n      if (current_char >= '0' && current_char <= '9') {\n        char_val = char_val - '0'; //fixed I2\n        break;\n      }\n      if (current_char >= 'a' && current_char <= 'f') { //fixed I3\n        char_val = char_val - 'a' + 10; //fixed I2\n        break;\n      }\n      if (current_char >= 'A' && current_char <= 'F') { //fixed I3\n        char_val = char_val - 'A' + 10; //fixed I2\n        break;\n      }\n      valid_chars = strchr(\":. -\", current_char);\n      if (valid_chars == NULL) {\n        return false;\n      }\n    }\n    if (index < 32) {\n      output_buffer[index / 8] = output_buffer[index / 8] * 16 + char_val; //fixed I1\n    }\n    index++;\n  } while (true);\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"bool FUN_00101119(char *param_1,undefined8 *param_2)\\n\\n{\\n  int *piVar1;\\n  char cVar2;\\n  char *pcVar3;\\n  int iVar4;\\n  int iVar5;\\n  \\n  iVar5 = 0;\\n  *param_2 = 0;\\n  param_2[1] = 0; //I1\\n  do {\\n    while( true ) {\\n      cVar2 = *param_1;\\n      param_1 = param_1 + 1;\\n      if (cVar2 == '\\\\0') {\\n        return iVar5 == 0x20;\\n      }\\n      iVar4 = (int)cVar2;\\n      if (9 < (byte)(cVar2 - 0x30U)) break;\\n      iVar4 = iVar4 + -0x30; //I2\\nLAB_00101186:\\n      if (iVar5 < 0x20) {\\n        piVar1 = (int *)((long)param_2 + (long)(iVar5 / 8) * 4); //I1\\n        *piVar1 = *piVar1 * 0x10 + iVar4;\\n      }\\n      iVar5 = iVar5 + 1;\\n    }\\n    if ((byte)(cVar2 + 0x9fU) < 6) { //I3\\n      iVar4 = iVar4 + -0x57; //I2\\n      goto LAB_00101186; //I3\\n    }\\n    if ((byte)(cVar2 + 0xbfU) < 6) { //I3\\n      iVar4 = iVar4 + -0x37; //I2\\n      goto LAB_00101186; //I3\\n    }\\n    pcVar3 = strchr(\\\":. -\\\",iVar4);\\n    if (pcVar3 == (char *)0x0) {\\n      return false;\\n    }\\n  } while( true );\\n}\",\n  \"output\": \"Output:\\n```c\\nbool parse_hex_string(char *input, uint32_t *output_buffer)\\n{\\n  int char_val;\\n  char current_char;\\n  char *valid_chars;\\n  int index;\\n\\n  index = 0;\\n  output_buffer[0] = 0;\\n  output_buffer[1] = 0; //fixed I1\\n  do {\\n    while (true) {\\n      current_char = *input;\\n      input++;\\n      if (current_char == '\\\\0') {\\n        return index == 32;\\n      }\\n      char_val = (int)current_char;\\n      if (current_char >= '0' && current_char <= '9') {\\n        char_val = char_val - '0'; //fixed I2\\n        break;\\n      }\\n      if (current_char >= 'a' && current_char <= 'f') { //fixed I3\\n        char_val = char_val - 'a' + 10; //fixed I2\\n        break;\\n      }\\n      if (current_char >= 'A' && current_char <= 'F') { //fixed I3\\n        char_val = char_val - 'A' + 10; //fixed I2\\n        break;\\n      }\\n      valid_chars = strchr(\\\":. -\\\", current_char);\\n      if (valid_chars == NULL) {\\n        return false;\\n      }\\n    }\\n    if (index < 32) {\\n      output_buffer[index / 8] = output_buffer[index / 8] * 16 + char_val; //fixed I1\\n    }\\n    index++;\\n  } while (true);\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2312,\n    \"completion_tokens\": 901,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nbool FUN_00101119(char *param_1,undefined8 *param_2)\n\n{\n  int *piVar1;\n  char cVar2;\n  char *pcVar3;\n  int iVar4;\n  int iVar5;\n  \n  iVar5 = 0;\n  *param_2 = 0;\n  param_2[1] = 0;\n  do {\n    while( true ) {\n      cVar2 = *param_1;\n      param_1 = param_1 + 1;\n      if (cVar2 == '\\0') {\n        return iVar5 == 0x20;\n      }\n      iVar4 = (int)cVar2;\n      if (9 < (byte)(cVar2 - 0x30U)) break;\n      iVar4 = iVar4 + -0x30;\nLAB_00101186:\n      if (iVar5 < 0x20) {\n        piVar1 = (int *)((long)param_2 + (long)(iVar5 / 8) * 4);\n        *piVar1 = *piVar1 * 0x10 + iVar4;\n      }\n      iVar5 = iVar5 + 1;\n    }\n    if ((byte)(cVar2 + 0x9fU) < 6) {\n      iVar4 = iVar4 + -0x57;\n      goto LAB_00101186;\n    }\n    if ((byte)(cVar2 + 0xbfU) < 6) {\n      iVar4 = iVar4 + -0x37;\n      goto LAB_00101186;\n    }\n    pcVar3 = strchr(\":. -\",iVar4);\n    if (pcVar3 == (char *)0x0) {\n      return false;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 2312,
+  "output_tokens": 901,
+  "latency_s": 21.84,
+  "wall_seconds": 21.835532894001517,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.84,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001540",
+  "job_id": "947354336ce9d3b88cf7ee3656da1d7c02d20163e3eef0e4b544f4673c5a1f95",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795627392,
+ "source_sha256": "dae594d8df43a6b31b84442a4c71b79bf77fedff4a23cbfb61d26771aeeb1c2a",
+ "output_sha256": "af079c8c2f60831eda781bbdd5f4c52b1c199f7db0aaf24373d00d2e9d531792"
+}

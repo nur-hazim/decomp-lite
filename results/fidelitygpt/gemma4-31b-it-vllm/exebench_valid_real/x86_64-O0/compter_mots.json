@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "compter_mots",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 23.77,
+ "input_tokens": 2376,
+ "output_tokens": 968,
+ "worker_job_id": "cc8118b943cb26b7bb0ef5281c0737bb2c422d84f04b6417b031d59aece85708",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002010",
+ "input_binary_sha256": "a194b7a756ff43417593c83db9ce5a10910c003d8513d8258b77b8ac94c1d345",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int count_words_and_max_length(char *str, unsigned long *max_len)\n{\n  bool in_quotes;\n  char *ptr;\n  size_t len;\n  int word_count;\n  char *end;\n  unsigned long current_word_len;\n  unsigned long longest_word_len;\n  \n  len = strlen(str);\n  end = str + len - 1;\n  word_count = 0;\n  in_quotes = false;\n  current_word_len = 0;\n  longest_word_len = 0;\n\n  while (end >= str && *end == ' ') { //fixed I3\n    *end = '\\0';\n    end--;\n  }\n\n  ptr = str;\n  while (*ptr == ' ') { //fixed I3\n    ptr++;\n  }\n\n  if (*ptr != '\\0') {\n    word_count = 1;\n  }\n\n  for (; *ptr != '\\0'; ptr++) {\n    if ((*ptr == '\\\"') || (*ptr == '\\'')) {\n      in_quotes = !in_quotes;\n    }\n    else if ((*ptr != ' ') || (in_quotes)) {\n      current_word_len++;\n    }\n    else {\n      if (longest_word_len < current_word_len) {\n        longest_word_len = current_word_len;\n      }\n      current_word_len = 0;\n      word_count++;\n      while (*ptr == ' ') { //fixed I3\n        ptr++;\n      }\n      ptr--;\n    }\n  }\n\n  if (longest_word_len < current_word_len) {\n    longest_word_len = current_word_len;\n  }\n\n  *max_len = longest_word_len;\n  return word_count;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_0010118e(char *param_1,ulong *param_2)\\n\\n{\\n  bool bVar1;\\n  char *pcVar2;\\n  size_t sVar3;\\n  int local_28;\\n  char *local_20;\\n  ulong local_18;\\n  ulong local_10;\\n  \\n  sVar3 = strlen(param_1);\\n  local_20 = param_1 + sVar3;\\n  local_28 = 0;\\n  bVar1 = false;\\n  local_18 = 0;\\n  local_10 = 0;\\n  while (local_20 = local_20 + -1, pcVar2 = param_1, *local_20 == ' ') { //I3\\n    *local_20 = '\\\\0';\\n  }\\n  while (local_20 = pcVar2, *local_20 == ' ') { //I3\\n    pcVar2 = local_20 + 1;\\n  }\\n  if (*local_20 != '\\\\0') {\\n    local_28 = 1;\\n  }\\n  for (; *local_20 != '\\\\0'; local_20 = local_20 + 1) {\\n    if ((*local_20 == '\\\\\\\"') || (*local_20 == '\\\\'')) {\\n      bVar1 = !bVar1;\\n    }\\n    else if ((*local_20 != ' ') || (bVar1)) {\\n      local_18 = local_18 + 1;\\n    }\\n    else {\\n      if (local_10 < local_18) {\\n        local_10 = local_18;\\n      }\\n      local_18 = 0;\\n      local_28 = local_28 + 1;\\n      for (; *local_20 == ' '; local_20 = local_20 + 1) {\\n      }\\n      local_20 = local_20 + -1;\\n    }\\n  }\\n  if (local_10 < local_18) {\\n    local_10 = local_18;\\n  }\\n  *param_2 = local_10;\\n  return local_28;\\n}\",\n  \"output\": \"Output:\\nint count_words_and_max_length(char *str, unsigned long *max_len)\\n{\\n  bool in_quotes;\\n  char *ptr;\\n  size_t len;\\n  int word_count;\\n  char *end;\\n  unsigned long current_word_len;\\n  unsigned long longest_word_len;\\n  \\n  len = strlen(str);\\n  end = str + len - 1;\\n  word_count = 0;\\n  in_quotes = false;\\n  current_word_len = 0;\\n  longest_word_len = 0;\\n\\n  while (end >= str && *end == ' ') { //fixed I3\\n    *end = '\\\\0';\\n    end--;\\n  }\\n\\n  ptr = str;\\n  while (*ptr == ' ') { //fixed I3\\n    ptr++;\\n  }\\n\\n  if (*ptr != '\\\\0') {\\n    word_count = 1;\\n  }\\n\\n  for (; *ptr != '\\\\0'; ptr++) {\\n    if ((*ptr == '\\\\\\\"') || (*ptr == '\\\\'')) {\\n      in_quotes = !in_quotes;\\n    }\\n    else if ((*ptr != ' ') || (in_quotes)) {\\n      current_word_len++;\\n    }\\n    else {\\n      if (longest_word_len < current_word_len) {\\n        longest_word_len = current_word_len;\\n      }\\n      current_word_len = 0;\\n      word_count++;\\n      while (*ptr == ' ') { //fixed I3\\n        ptr++;\\n      }\\n      ptr--;\\n    }\\n  }\\n\\n  if (longest_word_len < current_word_len) {\\n    longest_word_len = current_word_len;\\n  }\\n\\n  *max_len = longest_word_len;\\n  return word_count;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2376,\n    \"completion_tokens\": 968,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_0010118e(char *param_1,ulong *param_2)\n\n{\n  bool bVar1;\n  char *pcVar2;\n  size_t sVar3;\n  int local_28;\n  char *local_20;\n  ulong local_18;\n  ulong local_10;\n  \n  sVar3 = strlen(param_1);\n  local_20 = param_1 + sVar3;\n  local_28 = 0;\n  bVar1 = false;\n  local_18 = 0;\n  local_10 = 0;\n  while (local_20 = local_20 + -1, pcVar2 = param_1, *local_20 == ' ') {\n    *local_20 = '\\0';\n  }\n  while (local_20 = pcVar2, *local_20 == ' ') {\n    pcVar2 = local_20 + 1;\n  }\n  if (*local_20 != '\\0') {\n    local_28 = 1;\n  }\n  for (; *local_20 != '\\0'; local_20 = local_20 + 1) {\n    if ((*local_20 == '\\\"') || (*local_20 == '\\'')) {\n      bVar1 = !bVar1;\n    }\n    else if ((*local_20 != ' ') || (bVar1)) {\n      local_18 = local_18 + 1;\n    }\n    else {\n      if (local_10 < local_18) {\n        local_10 = local_18;\n      }\n      local_18 = 0;\n      local_28 = local_28 + 1;\n      for (; *local_20 == ' '; local_20 = local_20 + 1) {\n      }\n      local_20 = local_20 + -1;\n    }\n  }\n  if (local_10 < local_18) {\n    local_10 = local_18;\n  }\n  *param_2 = local_10;\n  return local_28;\n}\n\n",
+  "input_tokens": 2376,
+  "output_tokens": 968,
+  "latency_s": 23.77,
+  "wall_seconds": 23.771012623001297,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 23.77,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex002010",
+  "job_id": "cc8118b943cb26b7bb0ef5281c0737bb2c422d84f04b6417b031d59aece85708",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795620569,
+ "source_sha256": "f73b36384e529dfe4f53846fe4c5a8192fa4aa21fc473a008a8d5ac9a6a2df1d",
+ "output_sha256": "0328344202c6f5abccb3dd5ad9da3a388787fd5263637657d4cab76dea598191"
+}

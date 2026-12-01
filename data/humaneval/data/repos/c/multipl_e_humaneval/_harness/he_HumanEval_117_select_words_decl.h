@@ -1,0 +1,41 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <assert.h>
+
+/* he_value tags: 0=None, 1=bool, 2=int, 3=float, 4=UTF-8 string,
+   5=list, 6=tuple, 7=dict (parallel keys/items). */
+typedef struct he_value he_value;
+struct he_value {
+    int tag; int64_t integer; double real; char *string;
+    size_t length; he_value *items; he_value *keys;
+};
+
+typedef struct { char * *data; size_t length; } he_list_1ea63e70ae;
+
+// C11 interface: int64_t integers; UTF-8 NUL-terminated strings.
+// Containers carry lengths. Input storage is borrowed; do not free it.
+// Return storage must survive the call (heap/static); never return stack pointers.
+// Do not provide main() or tests. Implement the function and any helpers in C.
+// Given a string s and a natural number n, you have been tasked to implement 
+// a function that returns an array of all words from string s that contain exactly 
+// n consonants, in order these words appear in the string s.
+// If the string s is empty then the function should return an empty array.
+// Note: you may assume the input string contains only letters and spaces.
+// Examples:
+// >>> select_words("Mary had a little lamb", 4)
+// ["little"]
+// >>> select_words("Mary had a little lamb", 3)
+// ["Mary", "lamb"]
+// >>> select_words("simple white space", 2)
+// []
+// >>> select_words("Hello world", 4)
+// ["world"]
+// >>> select_words("Uncle sam", 3)
+// ["Uncle"]
+// he_arg_0: Python parameter s (str)
+// he_arg_1: Python parameter n (int)
+he_list_1ea63e70ae he_HumanEval_117_select_words(char * he_arg_0, int64_t he_arg_1);

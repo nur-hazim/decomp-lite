@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "HSLtoRGB",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 46.79,
+ "input_tokens": 5880,
+ "output_tokens": 1923,
+ "worker_job_id": "7fa58d4f4ae8ffb254e6d3cbefafb9ade963b1262dde67f750414a36bf349805",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002012",
+ "input_binary_sha256": "7e1d5358a85f3634d2ec0bd6c7be19cae2f745451be13eb9cc5aedafa174f4b7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_values(float input_val, float factor, float threshold, float *out_1, float *out_2, float *out_3)\n{\n  float result_val;\n  float temp_val;\n  float results[3];\n  \n  if (factor == 0.0f) {\n    if (out_1 != NULL) {\n      *out_1 = threshold;\n    }\n    if (out_2 != NULL) {\n      *out_2 = threshold;\n    }\n    if (out_3 != NULL) {\n      *out_3 = threshold;\n    }\n  }\n  else {\n    if (CONST_THRESHOLD_MIN <= threshold) {\n      temp_val = (threshold + factor) - threshold * factor;\n    }\n    else {\n      temp_val = (float)((CONST_OFFSET_A + (double)factor) * (double)threshold);\n    }\n    result_val = (threshold + threshold) - temp_val;\n    \n    results[0] = (float)(CONST_OFFSET_B + (double)input_val);\n    results[1] = input_val;\n    results[2] = (float)((double)input_val - CONST_OFFSET_B);\n    \n    for (int i = 0; i < 3; i++) {\n      if (results[i] < 0.0f) {\n        results[i] = CONST_MODULO_VAL + results[i];\n      }\n      if (CONST_MODULO_VAL < results[i]) {\n        results[i] = results[i] - CONST_MODULO_VAL;\n      }\n      \n      if (CONST_OFFSET_A <= (double)results[i] * CONST_SCALE_FACTOR) {\n        if (CONST_OFFSET_A <= (double)results[i] + (double)results[i]) {\n          if (CONST_THRESHOLD_MAX <= (double)results[i] * CONST_SCALE_B) {\n            results[i] = result_val;\n          }\n          else {\n            results[i] = (float)(CONST_SCALE_FACTOR * (double)(temp_val - result_val) * (CONST_OFFSET_C - (double)results[i]) + (double)result_val);\n          }\n        }\n        else {\n          results[i] = temp_val;\n        }\n      }\n      else {\n        results[i] = (float)((double)results[i] * (double)(temp_val - result_val) * CONST_SCALE_FACTOR + (double)result_val);\n      }\n    }\n    \n    if (out_1 != NULL) {\n      *out_1 = results[0];\n    }\n    if (out_2 != NULL) {\n      *out_2 = results[1];\n    }\n    if (out_3 != NULL) {\n      *out_3 = results[2];\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101119(float param_1,float param_2,float param_3,float *param_4,float *param_5,\\n                 float *param_6)\\n\\n{\\n  float fVar1;\\n  long in_FS_OFFSET;\\n  float local_28;\\n  int local_24;\\n  float local_1c [3];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1 //I4\\n  if (param_2 == 0.0) {\\n    if (param_4 != (float *)0x0) {\\n      *param_4 = param_3;\\n    }\\n    if (param_5 != (float *)0x0) {\\n      *param_5 = param_3;\\n    }\\n    if (param_6 != (float *)0x0) {\\n      *param_6 = param_3;\\n    }\\n  }\\n  else {\\n    if (DAT_00102000 <= param_3) { //I2\\n      local_28 = (param_3 + param_2) - param_3 * param_2;\\n    }\\n    else {\\n      local_28 = (float)((DAT_00102008 + (double)param_2) * (double)param_3); //I2\\n    }\\n    fVar1 = (param_3 + param_3) - local_28;\\n    local_1c[0] = (float)(DAT_00102010 + (double)param_1); //I2\\n    local_1c[1] = param_1;\\n    local_1c[2] = (float)((double)param_1 - DAT_00102010); //I2\\n    for (local_24 = 0; local_24 < 3; local_24 = local_24 + 1) {\\n      if (local_1c[local_24] < 0.0) {\\n        local_1c[local_24] = DAT_00102018 + local_1c[local_24]; //I2\\n      }\\n      if (DAT_00102018 < local_1c[local_24]) { //I2\\n        local_1c[local_24] = local_1c[local_24] - DAT_00102018; //I2\\n      }\\n      if (DAT_00102008 <= (double)local_1c[local_24] * DAT_00102020) { //I2\\n        if (DAT_00102008 <= (double)local_1c[local_24] + (double)local_1c[local_24]) { //I2\\n          if (DAT_00102030 <= (double)local_1c[local_24] * DAT_00102028) { //I2\\n            local_1c[local_24] = fVar1;\\n          }\\n          else {\\n            local_1c[local_24] =\\n                 (float)(DAT_00102020 *  //I2\\n                         (double)(local_28 - fVar1) * (DAT_00102038 - (double)local_1c[local_24]) + //I1, I2\\n                        (double)fVar1);\\n          }\\n        }\\n        else {\\n          local_1c[local_24] = local_28; //I1\\n        }\\n      }\\n      else {\\n        local_1c[local_24] = //I1\\n             (float)((double)local_1c[local_24] * (double)(local_28 - fVar1) * DAT_00102020 + //I1, I2\\n                    (double)fVar1);\\n      }\\n    }\\n    if (param_4 != (float *)0x0) {\\n      *param_4 = local_1c[0]; //I1\\n    }\\n    if (param_5 != (float *)0x0) {\\n      *param_5 = local_1c[1]; //I1\\n    }\\n    if (param_6 != (float *)0x0) {\\n      *param_6 = local_1c[2]; //I1\\n    }\\n  }\\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //I6\\n    return;\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail(); //I6\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid calculate_values(float input_val, float factor, float threshold, float *out_1, float *out_2, float *out_3)\\n{\\n  float result_val;\\n  float temp_val;\\n  float results[3];\\n  \\n  if (factor == 0.0f) {\\n    if (out_1 != NULL) {\\n      *out_1 = threshold;\\n    }\\n    if (out_2 != NULL) {\\n      *out_2 = threshold;\\n    }\\n    if (out_3 != NULL) {\\n      *out_3 = threshold;\\n    }\\n  }\\n  else {\\n    if (CONST_THRESHOLD_MIN <= threshold) {\\n      temp_val = (threshold + factor) - threshold * factor;\\n    }\\n    else {\\n      temp_val = (float)((CONST_OFFSET_A + (double)factor) * (double)threshold);\\n    }\\n    result_val = (threshold + threshold) - temp_val;\\n    \\n    results[0] = (float)(CONST_OFFSET_B + (double)input_val);\\n    results[1] = input_val;\\n    results[2] = (float)((double)input_val - CONST_OFFSET_B);\\n    \\n    for (int i = 0; i < 3; i++) {\\n      if (results[i] < 0.0f) {\\n        results[i] = CONST_MODULO_VAL + results[i];\\n      }\\n      if (CONST_MODULO_VAL < results[i]) {\\n        results[i] = results[i] - CONST_MODULO_VAL;\\n      }\\n      \\n      if (CONST_OFFSET_A <= (double)results[i] * CONST_SCALE_FACTOR) {\\n        if (CONST_OFFSET_A <= (double)results[i] + (double)results[i]) {\\n          if (CONST_THRESHOLD_MAX <= (double)results[i] * CONST_SCALE_B) {\\n            results[i] = result_val;\\n          }\\n          else {\\n            results[i] = (float)(CONST_SCALE_FACTOR * (double)(temp_val - result_val) * (CONST_OFFSET_C - (double)results[i]) + (double)result_val);\\n          }\\n        }\\n        else {\\n          results[i] = temp_val;\\n        }\\n      }\\n      else {\\n        results[i] = (float)((double)results[i] * (double)(temp_val - result_val) * CONST_SCALE_FACTOR + (double)result_val);\\n      }\\n    }\\n    \\n    if (out_1 != NULL) {\\n      *out_1 = results[0];\\n    }\\n    if (out_2 != NULL) {\\n      *out_2 = results[1];\\n    }\\n    if (out_3 != NULL) {\\n      *out_3 = results[2];\\n    }\\n  }\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 5880,\n    \"completion_tokens\": 1923,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101119(float param_1,float param_2,float param_3,float *param_4,float *param_5,\n                 float *param_6)\n\n{\n  float fVar1;\n  long in_FS_OFFSET;\n  float local_28;\n  int local_24;\n  float local_1c [3];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_2 == 0.0) {\n    if (param_4 != (float *)0x0) {\n      *param_4 = param_3;\n    }\n    if (param_5 != (float *)0x0) {\n      *param_5 = param_3;\n    }\n    if (param_6 != (float *)0x0) {\n      *param_6 = param_3;\n    }\n  }\n  else {\n    if (DAT_00102000 <= param_3) {\n      local_28 = (param_3 + param_2) - param_3 * param_2;\n    }\n    else {\n      local_28 = (float)((DAT_00102008 + (double)param_2) * (double)param_3);\n    }\n    fVar1 = (param_3 + param_3) - local_28;\n    local_1c[0] = (float)(DAT_00102010 + (double)param_1);\n    local_1c[1] = param_1;\n    local_1c[2] = (float)((double)param_1 - DAT_00102010);\n    for (local_24 = 0; local_24 < 3; local_24 = local_24 + 1) {\n      if (local_1c[local_24] < 0.0) {\n        local_1c[local_24] = DAT_00102018 + local_1c[local_24];\n      }\n      if (DAT_00102018 < local_1c[local_24]) {\n        local_1c[local_24] = local_1c[local_24] - DAT_00102018;\n      }\n      if (DAT_00102008 <= (double)local_1c[local_24] * DAT_00102020) {\n        if (DAT_00102008 <= (double)local_1c[local_24] + (double)local_1c[local_24]) {\n          if (DAT_00102030 <= (double)local_1c[local_24] * DAT_00102028) {\n            local_1c[local_24] = fVar1;\n          }\n          else {\n            local_1c[local_24] =\n                 (float)(DAT_00102020 *\n                         (double)(local_28 - fVar1) * (DAT_00102038 - (double)local_1c[local_24]) +\n                        (double)fVar1);\n          }\n        }\n        else {\n          local_1c[local_24] = local_28;\n        }\n      }\n      else {\n        local_1c[local_24] =\n             (float)((double)local_1c[local_24] * (double)(local_28 - fVar1) * DAT_00102020 +\n                    (double)fVar1);\n      }\n    }\n    if (param_4 != (float *)0x0) {\n      *param_4 = local_1c[0];\n    }\n    if (param_5 != (float *)0x0) {\n      *param_5 = local_1c[1];\n    }\n    if (param_6 != (float *)0x0) {\n      *param_6 = local_1c[2];\n    }\n  }\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 5880,
+  "output_tokens": 1923,
+  "latency_s": 46.79,
+  "wall_seconds": 46.794677627738565,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 46.79,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex002012",
+  "job_id": "7fa58d4f4ae8ffb254e6d3cbefafb9ade963b1262dde67f750414a36bf349805",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795560073,
+ "source_sha256": "34ed32e5edb2f99e1c97ea9f6216d55bd25af292fd7be334722cd0bc64d939e8",
+ "output_sha256": "44c52ec7000ba29df704ce7b08a149e559be4ff0136ecda6a4415ef7cb4c6dab"
+}

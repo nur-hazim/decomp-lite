@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mystpncpy",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 8.06,
+ "input_tokens": 949,
+ "output_tokens": 349,
+ "worker_job_id": "dfe4ff8ee50a350a4670432e99c2805814f0cefb6b8692ead8aa985104212f8b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000677",
+ "input_binary_sha256": "82c09dbb0fb586d24c0816360593a38e13c95b85195f782c258cd86fb62fc685",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "/**\n * Copies a string from param_2 to param_1 with a maximum length of param_3.\n * \n * @param param_1 Destination buffer\n * @param param_2 Source string\n * @param param_3 Maximum number of characters to copy\n */\nvoid strncpy_custom(char *dest, char *src, int max_len)\n{\n  int index = 0;\n  // Copy characters until the limit is reached or the source string ends\n  while (index < max_len && *src != '\\0') {\n    dest[index] = *src++; // Copy current character and advance source pointer\n    index++;\n  }\n  // Ensure the destination string is null-terminated\n  dest[index] = '\\0';\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_00101160(char *param_1,char *param_2,int param_3)\\n\\n{\\n  char cVar1;\\n  char *pcVar2;\\n  char *pcVar3;\\n  \\n  pcVar2 = param_1;\\n  if (0 < param_3) {\\n    pcVar3 = param_1;\\n    do {\\n      cVar1 = *param_2;\\n      pcVar2 = pcVar3;\\n      if (cVar1 == '\\\\0') break;\\n      pcVar2 = pcVar3 + 1;\\n      param_2 = param_2 + 1;\\n      *pcVar3 = cVar1;\\n      pcVar3 = pcVar2;\\n    } while (param_1 + param_3 != pcVar2);\\n  }\\n  *pcVar2 = '\\\\0';\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_00101160(char *param_1,char *param_2,int param_3)\\n\\n{\\n  char cVar1;\\n  char *pcVar2;\\n  char *pcVar3;\\n  \\n  pcVar2 = param_1;\\n  if (0 < param_3) {\\n    pcVar3 = param_1;\\n    do {\\n      cVar1 = *param_2;\\n      pcVar2 = pcVar3;\\n      if (cVar1 == '\\\\0') break;\\n      pcVar2 = pcVar3 + 1;\\n      param_2 = param_2 + 1;\\n      *pcVar3 = cVar1;\\n      pcVar3 = pcVar2;\\n    } while (param_1 + param_3 != pcVar2);\\n  }\\n  *pcVar2 = '\\\\0';\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_00101160(char *param_1, char *param_2, int param_3)\\n{\\n  int i = 0;\\n  while (i < param_3 && *param_2 != '\\\\0') {\\n    param_1[i] = *param_2++;\\n    i++;\\n  }\\n  param_1[i] = '\\\\0';\\n}\",\n      \"advisor_response\": \"void FUN_00101160(char *param_1, char *param_2, int param_3)\\n{\\n  int i = 0;\\n  while (i < param_3 && *param_2 != '\\\\0') {\\n    param_1[i] = *param_2++;\\n    i++;\\n  }\\n  param_1[i] = '\\\\0';\\n}\",\n      \"operator\": \"void FUN_00101160(char *param_1, char *param_2, int param_3)\\n{\\n  int i = 0;\\n  while (i < param_3 && *param_2 != '\\\\0') {\\n    param_1[i] = *param_2++;\\n    i++;\\n  }\\n  param_1[i] = '\\\\0';\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_00101160(char *param_1, char *param_2, int param_3)\\n{\\n  int i = 0;\\n  while (i < param_3 && *param_2 != '\\\\0') {\\n    param_1[i] = *param_2++;\\n    i++;\\n  }\\n  param_1[i] = '\\\\0';\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_00101160(char *param_1, char *param_2, int param_3)\\n{\\n  int i = 0;\\n  while (i < param_3 && *param_2 != '\\\\0') {\\n    param_1[i] = *param_2++;\\n    i++;\\n  }\\n  param_1[i] = '\\\\0';\\n}\",\n      \"advisor\": \"\\n/**\\n * Copies a string from param_2 to param_1 with a maximum length of param_3.\\n * \\n * @param param_1 Destination buffer\\n * @param param_2 Source string\\n * @param param_3 Maximum number of characters to copy\\n */\\nvoid FUN_00101160(char *param_1, char *param_2, int param_3)\\n{\\n  int i = 0;\\n  // Copy characters until the limit is reached or the source string ends\\n  while (i < param_3 && *param_2 != '\\\\0') {\\n    param_1[i] = *param_2++; // Copy current character and advance source pointer\\n    i++;\\n  }\\n  // Ensure the destination string is null-terminated\\n  param_1[i] = '\\\\0';\\n}\\n\",\n      \"advisor_response\": \"\\n/**\\n * Copies a string from param_2 to param_1 with a maximum length of param_3.\\n * \\n * @param param_1 Destination buffer\\n * @param param_2 Source string\\n * @param param_3 Maximum number of characters to copy\\n */\\nvoid FUN_00101160(char *param_1, char *param_2, int param_3)\\n{\\n  int i = 0;\\n  // Copy characters until the limit is reached or the source string ends\\n  while (i < param_3 && *param_2 != '\\\\0') {\\n    param_1[i] = *param_2++; // Copy current character and advance source pointer\\n    i++;\\n  }\\n  // Ensure the destination string is null-terminated\\n  param_1[i] = '\\\\0';\\n}\\n\",\n      \"operator\": \"\\n/**\\n * Copies a string from param_2 to param_1 with a maximum length of param_3.\\n * \\n * @param param_1 Destination buffer\\n * @param param_2 Source string\\n * @param param_3 Maximum number of characters to copy\\n */\\nvoid FUN_00101160(char *param_1, char *param_2, int param_3)\\n{\\n  int i = 0;\\n  // Copy characters until the limit is reached or the source string ends\\n  while (i < param_3 && *param_2 != '\\\\0') {\\n    param_1[i] = *param_2++; // Copy current character and advance source pointer\\n    i++;\\n  }\\n  // Ensure the destination string is null-terminated\\n  param_1[i] = '\\\\0';\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\n/**\\n * Copies a string from param_2 to param_1 with a maximum length of param_3.\\n * \\n * @param param_1 Destination buffer\\n * @param param_2 Source string\\n * @param param_3 Maximum number of characters to copy\\n */\\nvoid FUN_00101160(char *param_1, char *param_2, int param_3)\\n{\\n  int i = 0;\\n  // Copy characters until the limit is reached or the source string ends\\n  while (i < param_3 && *param_2 != '\\\\0') {\\n    param_1[i] = *param_2++; // Copy current character and advance source pointer\\n    i++;\\n  }\\n  // Ensure the destination string is null-terminated\\n  param_1[i] = '\\\\0';\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\n/**\\n * Copies a string from param_2 to param_1 with a maximum length of param_3.\\n * \\n * @param param_1 Destination buffer\\n * @param param_2 Source string\\n * @param param_3 Maximum number of characters to copy\\n */\\nvoid FUN_00101160(char *param_1, char *param_2, int param_3)\\n{\\n  int i = 0;\\n  // Copy characters until the limit is reached or the source string ends\\n  while (i < param_3 && *param_2 != '\\\\0') {\\n    param_1[i] = *param_2++; // Copy current character and advance source pointer\\n    i++;\\n  }\\n  // Ensure the destination string is null-terminated\\n  param_1[i] = '\\\\0';\\n}\\n\",\n      \"advisor\": \"\\n/**\\n * Copies a string from param_2 to param_1 with a maximum length of param_3.\\n * \\n * @param param_1 Destination buffer\\n * @param param_2 Source string\\n * @param param_3 Maximum number of characters to copy\\n */\\nvoid strncpy_custom(char *dest, char *src, int max_len)\\n{\\n  int index = 0;\\n  // Copy characters until the limit is reached or the source string ends\\n  while (index < max_len && *src != '\\\\0') {\\n    dest[index] = *src++; // Copy current character and advance source pointer\\n    index++;\\n  }\\n  // Ensure the destination string is null-terminated\\n  dest[index] = '\\\\0';\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_00101160\\\": \\\"strncpy_custom\\\", \\\"param_1\\\": \\\"dest\\\", \\\"param_2\\\": \\\"src\\\", \\\"param_3\\\": \\\"max_len\\\", \\\"i\\\": \\\"index\\\"}\",\n      \"operator\": \"\\n/**\\n * Copies a string from param_2 to param_1 with a maximum length of param_3.\\n * \\n * @param param_1 Destination buffer\\n * @param param_2 Source string\\n * @param param_3 Maximum number of characters to copy\\n */\\nvoid strncpy_custom(char *dest, char *src, int max_len)\\n{\\n  int index = 0;\\n  // Copy characters until the limit is reached or the source string ends\\n  while (index < max_len && *src != '\\\\0') {\\n    dest[index] = *src++; // Copy current character and advance source pointer\\n    index++;\\n  }\\n  // Ensure the destination string is null-terminated\\n  dest[index] = '\\\\0';\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\n/**\\n * Copies a string from param_2 to param_1 with a maximum length of param_3.\\n * \\n * @param param_1 Destination buffer\\n * @param param_2 Source string\\n * @param param_3 Maximum number of characters to copy\\n */\\nvoid strncpy_custom(char *dest, char *src, int max_len)\\n{\\n  int index = 0;\\n  // Copy characters until the limit is reached or the source string ends\\n  while (index < max_len && *src != '\\\\0') {\\n    dest[index] = *src++; // Copy current character and advance source pointer\\n    index++;\\n  }\\n  // Ensure the destination string is null-terminated\\n  dest[index] = '\\\\0';\\n}\\n\"\n    }\n  },\n  \"output\": \"\\n/**\\n * Copies a string from param_2 to param_1 with a maximum length of param_3.\\n * \\n * @param param_1 Destination buffer\\n * @param param_2 Source string\\n * @param param_3 Maximum number of characters to copy\\n */\\nvoid strncpy_custom(char *dest, char *src, int max_len)\\n{\\n  int index = 0;\\n  // Copy characters until the limit is reached or the source string ends\\n  while (index < max_len && *src != '\\\\0') {\\n    dest[index] = *src++; // Copy current character and advance source pointer\\n    index++;\\n  }\\n  // Ensure the destination string is null-terminated\\n  dest[index] = '\\\\0';\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_00101160(char *param_1,char *param_2,int param_3)\n\n{\n  char cVar1;\n  char *pcVar2;\n  char *pcVar3;\n  \n  pcVar2 = param_1;\n  if (0 < param_3) {\n    pcVar3 = param_1;\n    do {\n      cVar1 = *param_2;\n      pcVar2 = pcVar3;\n      if (cVar1 == '\\0') break;\n      pcVar2 = pcVar3 + 1;\n      param_2 = param_2 + 1;\n      *pcVar3 = cVar1;\n      pcVar3 = pcVar2;\n    } while (param_1 + param_3 != pcVar2);\n  }\n  *pcVar2 = '\\0';\n  return;\n}\n\n",
+  "input_tokens": 949,
+  "output_tokens": 349,
+  "latency_s": 8.06,
+  "wall_seconds": 8.062149049999789,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 8.06,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex000677",
+  "job_id": "dfe4ff8ee50a350a4670432e99c2805814f0cefb6b8692ead8aa985104212f8b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795613149,
+ "source_sha256": "dd1172e8066f2be77afd76a6df8734f0d8860c8ceeb8f0b1252dfc11e3d6eb77",
+ "output_sha256": "85c66b01d7f5b327cd7e608842e745d03a500ac594fe74e14ea13c2f733dbc34"
+}

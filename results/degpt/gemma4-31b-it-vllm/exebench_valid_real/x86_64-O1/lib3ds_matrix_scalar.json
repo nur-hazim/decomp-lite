@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "lib3ds_matrix_scalar",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 9.59,
+ "input_tokens": 929,
+ "output_tokens": 432,
+ "worker_job_id": "510dcd1949c23afba81182b8ba31915685ce587509c32c936f013504bd02d7fc",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000249",
+ "input_binary_sha256": "aed3af5dfb150feac0dceca2b02fb33f47cc2f00c7f8adeeb5b468190f380cbf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void scale_array_blocks(float scalar, long base_address)\n{\n  // Calculate the starting address of the float array (offset 0x10 from base)\n  float *current_block_end = (float *)(base_address + 0x10);\n  // Calculate the end boundary of the float array (offset 0x50 from base)\n  float *array_end = (float *)(base_address + 0x50);\n\n  // Iterate through the array in blocks of 4 elements\n  while (current_block_end < array_end) {\n    // Multiply the previous 4 elements by the scalar param_1\n    for (float *element_ptr = current_block_end - 4; element_ptr < current_block_end; element_ptr++) {\n      *element_ptr *= scalar;\n    }\n    // Advance the pointer by 4 elements\n    current_block_end += 4;\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(float param_1,long param_2)\\n\\n{\\n  float *pfVar1;\\n  float *pfVar2;\\n  \\n  pfVar2 = (float *)(param_2 + 0x10);\\n  do {\\n    pfVar1 = pfVar2 + -4;\\n    do {\\n      *pfVar1 = param_1 * *pfVar1;\\n      pfVar1 = pfVar1 + 1;\\n    } while (pfVar1 != pfVar2);\\n    pfVar2 = pfVar2 + 4;\\n  } while (pfVar2 != (float *)(param_2 + 0x50));\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(float param_1,long param_2)\\n\\n{\\n  float *pfVar1;\\n  float *pfVar2;\\n  \\n  pfVar2 = (float *)(param_2 + 0x10);\\n  do {\\n    pfVar1 = pfVar2 + -4;\\n    do {\\n      *pfVar1 = param_1 * *pfVar1;\\n      pfVar1 = pfVar1 + 1;\\n    } while (pfVar1 != pfVar2);\\n    pfVar2 = pfVar2 + 4;\\n  } while (pfVar2 != (float *)(param_2 + 0x50));\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(float param_1, long param_2)\\n{\\n  float *pfVar2 = (float *)(param_2 + 0x10);\\n  float *end = (float *)(param_2 + 0x50);\\n\\n  while (pfVar2 < end) {\\n    for (float *pfVar1 = pfVar2 - 4; pfVar1 < pfVar2; pfVar1++) {\\n      *pfVar1 *= param_1;\\n    }\\n    pfVar2 += 4;\\n  }\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(float param_1, long param_2)\\n{\\n  float *pfVar2 = (float *)(param_2 + 0x10);\\n  float *end = (float *)(param_2 + 0x50);\\n\\n  while (pfVar2 < end) {\\n    for (float *pfVar1 = pfVar2 - 4; pfVar1 < pfVar2; pfVar1++) {\\n      *pfVar1 *= param_1;\\n    }\\n    pfVar2 += 4;\\n  }\\n}\",\n      \"operator\": \"void FUN_001010f9(float param_1, long param_2)\\n{\\n  float *pfVar2 = (float *)(param_2 + 0x10);\\n  float *end = (float *)(param_2 + 0x50);\\n\\n  while (pfVar2 < end) {\\n    for (float *pfVar1 = pfVar2 - 4; pfVar1 < pfVar2; pfVar1++) {\\n      *pfVar1 *= param_1;\\n    }\\n    pfVar2 += 4;\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(float param_1, long param_2)\\n{\\n  float *pfVar2 = (float *)(param_2 + 0x10);\\n  float *end = (float *)(param_2 + 0x50);\\n\\n  while (pfVar2 < end) {\\n    for (float *pfVar1 = pfVar2 - 4; pfVar1 < pfVar2; pfVar1++) {\\n      *pfVar1 *= param_1;\\n    }\\n    pfVar2 += 4;\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(float param_1, long param_2)\\n{\\n  float *pfVar2 = (float *)(param_2 + 0x10);\\n  float *end = (float *)(param_2 + 0x50);\\n\\n  while (pfVar2 < end) {\\n    for (float *pfVar1 = pfVar2 - 4; pfVar1 < pfVar2; pfVar1++) {\\n      *pfVar1 *= param_1;\\n    }\\n    pfVar2 += 4;\\n  }\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(float param_1, long param_2)\\n{\\n  // Calculate the starting address of the float array (offset 0x10 from base)\\n  float *pfVar2 = (float *)(param_2 + 0x10);\\n  // Calculate the end boundary of the float array (offset 0x50 from base)\\n  float *end = (float *)(param_2 + 0x50);\\n\\n  // Iterate through the array in blocks of 4 elements\\n  while (pfVar2 < end) {\\n    // Multiply the previous 4 elements by the scalar param_1\\n    for (float *pfVar1 = pfVar2 - 4; pfVar1 < pfVar2; pfVar1++) {\\n      *pfVar1 *= param_1;\\n    }\\n    // Advance the pointer by 4 elements\\n    pfVar2 += 4;\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(float param_1, long param_2)\\n{\\n  // Calculate the starting address of the float array (offset 0x10 from base)\\n  float *pfVar2 = (float *)(param_2 + 0x10);\\n  // Calculate the end boundary of the float array (offset 0x50 from base)\\n  float *end = (float *)(param_2 + 0x50);\\n\\n  // Iterate through the array in blocks of 4 elements\\n  while (pfVar2 < end) {\\n    // Multiply the previous 4 elements by the scalar param_1\\n    for (float *pfVar1 = pfVar2 - 4; pfVar1 < pfVar2; pfVar1++) {\\n      *pfVar1 *= param_1;\\n    }\\n    // Advance the pointer by 4 elements\\n    pfVar2 += 4;\\n  }\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(float param_1, long param_2)\\n{\\n  // Calculate the starting address of the float array (offset 0x10 from base)\\n  float *pfVar2 = (float *)(param_2 + 0x10);\\n  // Calculate the end boundary of the float array (offset 0x50 from base)\\n  float *end = (float *)(param_2 + 0x50);\\n\\n  // Iterate through the array in blocks of 4 elements\\n  while (pfVar2 < end) {\\n    // Multiply the previous 4 elements by the scalar param_1\\n    for (float *pfVar1 = pfVar2 - 4; pfVar1 < pfVar2; pfVar1++) {\\n      *pfVar1 *= param_1;\\n    }\\n    // Advance the pointer by 4 elements\\n    pfVar2 += 4;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(float param_1, long param_2)\\n{\\n  // Calculate the starting address of the float array (offset 0x10 from base)\\n  float *pfVar2 = (float *)(param_2 + 0x10);\\n  // Calculate the end boundary of the float array (offset 0x50 from base)\\n  float *end = (float *)(param_2 + 0x50);\\n\\n  // Iterate through the array in blocks of 4 elements\\n  while (pfVar2 < end) {\\n    // Multiply the previous 4 elements by the scalar param_1\\n    for (float *pfVar1 = pfVar2 - 4; pfVar1 < pfVar2; pfVar1++) {\\n      *pfVar1 *= param_1;\\n    }\\n    // Advance the pointer by 4 elements\\n    pfVar2 += 4;\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(float param_1, long param_2)\\n{\\n  // Calculate the starting address of the float array (offset 0x10 from base)\\n  float *pfVar2 = (float *)(param_2 + 0x10);\\n  // Calculate the end boundary of the float array (offset 0x50 from base)\\n  float *end = (float *)(param_2 + 0x50);\\n\\n  // Iterate through the array in blocks of 4 elements\\n  while (pfVar2 < end) {\\n    // Multiply the previous 4 elements by the scalar param_1\\n    for (float *pfVar1 = pfVar2 - 4; pfVar1 < pfVar2; pfVar1++) {\\n      *pfVar1 *= param_1;\\n    }\\n    // Advance the pointer by 4 elements\\n    pfVar2 += 4;\\n  }\\n}\\n\",\n      \"advisor\": \"\\nvoid scale_array_blocks(float scalar, long base_address)\\n{\\n  // Calculate the starting address of the float array (offset 0x10 from base)\\n  float *current_block_end = (float *)(base_address + 0x10);\\n  // Calculate the end boundary of the float array (offset 0x50 from base)\\n  float *array_end = (float *)(base_address + 0x50);\\n\\n  // Iterate through the array in blocks of 4 elements\\n  while (current_block_end < array_end) {\\n    // Multiply the previous 4 elements by the scalar param_1\\n    for (float *element_ptr = current_block_end - 4; element_ptr < current_block_end; element_ptr++) {\\n      *element_ptr *= scalar;\\n    }\\n    // Advance the pointer by 4 elements\\n    current_block_end += 4;\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"scale_array_blocks\\\", \\\"param_1\\\": \\\"scalar\\\", \\\"param_2\\\": \\\"base_address\\\", \\\"pfVar2\\\": \\\"current_block_end\\\", \\\"end\\\": \\\"array_end\\\", \\\"pfVar1\\\": \\\"element_ptr\\\"}\",\n      \"operator\": \"\\nvoid scale_array_blocks(float scalar, long base_address)\\n{\\n  // Calculate the starting address of the float array (offset 0x10 from base)\\n  float *current_block_end = (float *)(base_address + 0x10);\\n  // Calculate the end boundary of the float array (offset 0x50 from base)\\n  float *array_end = (float *)(base_address + 0x50);\\n\\n  // Iterate through the array in blocks of 4 elements\\n  while (current_block_end < array_end) {\\n    // Multiply the previous 4 elements by the scalar param_1\\n    for (float *element_ptr = current_block_end - 4; element_ptr < current_block_end; element_ptr++) {\\n      *element_ptr *= scalar;\\n    }\\n    // Advance the pointer by 4 elements\\n    current_block_end += 4;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid scale_array_blocks(float scalar, long base_address)\\n{\\n  // Calculate the starting address of the float array (offset 0x10 from base)\\n  float *current_block_end = (float *)(base_address + 0x10);\\n  // Calculate the end boundary of the float array (offset 0x50 from base)\\n  float *array_end = (float *)(base_address + 0x50);\\n\\n  // Iterate through the array in blocks of 4 elements\\n  while (current_block_end < array_end) {\\n    // Multiply the previous 4 elements by the scalar param_1\\n    for (float *element_ptr = current_block_end - 4; element_ptr < current_block_end; element_ptr++) {\\n      *element_ptr *= scalar;\\n    }\\n    // Advance the pointer by 4 elements\\n    current_block_end += 4;\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid scale_array_blocks(float scalar, long base_address)\\n{\\n  // Calculate the starting address of the float array (offset 0x10 from base)\\n  float *current_block_end = (float *)(base_address + 0x10);\\n  // Calculate the end boundary of the float array (offset 0x50 from base)\\n  float *array_end = (float *)(base_address + 0x50);\\n\\n  // Iterate through the array in blocks of 4 elements\\n  while (current_block_end < array_end) {\\n    // Multiply the previous 4 elements by the scalar param_1\\n    for (float *element_ptr = current_block_end - 4; element_ptr < current_block_end; element_ptr++) {\\n      *element_ptr *= scalar;\\n    }\\n    // Advance the pointer by 4 elements\\n    current_block_end += 4;\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(float param_1,long param_2)\n\n{\n  float *pfVar1;\n  float *pfVar2;\n  \n  pfVar2 = (float *)(param_2 + 0x10);\n  do {\n    pfVar1 = pfVar2 + -4;\n    do {\n      *pfVar1 = param_1 * *pfVar1;\n      pfVar1 = pfVar1 + 1;\n    } while (pfVar1 != pfVar2);\n    pfVar2 = pfVar2 + 4;\n  } while (pfVar2 != (float *)(param_2 + 0x50));\n  return;\n}\n\n",
+  "input_tokens": 929,
+  "output_tokens": 432,
+  "latency_s": 9.59,
+  "wall_seconds": 9.590345166998304,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 9.59,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000249",
+  "job_id": "510dcd1949c23afba81182b8ba31915685ce587509c32c936f013504bd02d7fc",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795625808,
+ "source_sha256": "3f8204db02a3bfacab382c327994b37417102d5647f00c729eedd6289dcb3113",
+ "output_sha256": "6d709c018ddf149890fb4babf7e8430ffbda38b8810f4aa603af5fef7c3853ed"
+}

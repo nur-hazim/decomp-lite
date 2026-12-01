@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_70_strange_sort_list",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 45.83,
+ "input_tokens": 14849,
+ "output_tokens": 1786,
+ "worker_job_id": "593695b336fbe4689bfe20b57090cdb7bbada9b2725e8b9c0d9d140491bbcc9a",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_70_strange_sort_list",
+ "input_binary_sha256": "21cd76e6a26f0bf9243676a5cdd7524df6a1aae8711936842d570adc24ac7488",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *ptr;\n    size_t size;\n} Result;\n\nResult FUN_00101160(void *input_data, size_t count)\n{\n    Result res = {NULL, 0};\n    long *temp_array;\n    void *sorted_array;\n    size_t i, j;\n    long min_val, current_val;\n\n    if (count != 0) {\n        size_t total_size = count * sizeof(long);\n        temp_array = malloc(total_size);\n        if (temp_array != NULL) {\n            memcpy(temp_array, input_data, total_size); //fixed I6\n\n            if (count > 1) {\n                for (i = 0; i < count - 1; i++) {\n                    long key = temp_array[i];\n                    size_t min_idx = i;\n                    for (j = i + 1; j < count; j++) {\n                        if (temp_array[j] < key) {\n                            key = temp_array[j];\n                            min_idx = j;\n                        }\n                    }\n                    temp_array[min_idx] = temp_array[i];\n                    temp_array[i] = key;\n                } //fixed I3, I4\n            }\n            \n            sorted_array = malloc(total_size); //fixed I4\n            if (sorted_array != NULL) {\n                size_t left = 0;\n                size_t right = count - 1;\n                for (i = 0; i < count; i++) {\n                    if (i & 1) {\n                        ((long *)sorted_array)[i] = temp_array[right--]; //fixed I1\n                    } else {\n                        ((long *)sorted_array)[i] = temp_array[left++]; //fixed I1\n                    }\n                }\n                res.ptr = sorted_array;\n                res.size = count;\n            }\n            free(temp_array);\n        }\n    }\n    return res; //fixed I4, I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101160(undefined8 param_1,ulong param_2)\\n\\n{\\n  size_t __size;\\n  long lVar1; //Distortion type 4\\n  long lVar2;\\n  long *plVar3;\\n  ulong uVar4; //Distortion type 4\\n  long *__ptr;\\n  long *plVar5;\\n  void *pvVar6;\\n  ulong uVar7; //Distortion type 4\\n  ulong uVar8;\\n  long lVar9; //Distortion type 4\\n  long *plVar10; //Distortion type 4\\n  ulong uVar11; //Distortion type 4\\n  long *plVar12;\\n  ulong uVar13; //Distortion type 4\\n  undefined1 auVar14 [16]; //Distortion type 4\\n  \\n  if (param_2 != 0) {\\n    __size = param_2 * 8;\\n    __ptr = malloc(__size);\\n    if (__ptr != (long *)0x0) {\\n      __memcpy_chk(__ptr,param_1,__size,__size); //Distortion type 6\\n      uVar13 = param_2 - 1;\\n      if (uVar13 == 0) {\\n        pvVar6 = malloc(8);\\n      }\\n      else {\\n        uVar8 = 0;\\n        plVar12 = __ptr;\\n        do {\\n          while( true ) {\\n            uVar11 = uVar8 + 1;\\n            lVar1 = *plVar12;\\n            if (param_2 <= uVar11) break;\\n            plVar3 = plVar12 + 1;\\n            uVar4 = uVar11;\\n            lVar9 = lVar1;\\n            do {\\n              while (uVar7 = uVar4, plVar5 = plVar3, lVar2 = *plVar5, lVar2 < lVar9) {\\n                plVar3 = plVar5 + 1;\\n                uVar4 = uVar7 + 1;\\n                lVar9 = lVar2;\\n                plVar10 = plVar5;\\n                uVar8 = uVar7;\\n                if (param_2 == uVar7 + 1) goto LAB_00101230; //Distortion type 3\\n              }\\nplVar10 = __ptr + uVar8;\\nplVar3 = plVar5 + 1; //I4\\nuVar4 = uVar7 + 1; //I4\\n} while (param_2 != uVar7 + 1);\\nLAB_00101230:\\n*plVar10 = lVar1;\\n*plVar12 = lVar9;\\nuVar8 = uVar11;\\nplVar12 = plVar12 + 1;\\nif (uVar11 == uVar13) goto LAB_0010123e;\\n}\\n*plVar12 = lVar1;\\n*plVar12 = lVar1; //I4\\nuVar8 = uVar11;\\nplVar12 = plVar12 + 1;\\n} while (uVar11 != uVar13);\\nLAB_0010123e:\\npvVar6 = malloc(__size);\\n}\\nif (pvVar6 != (void *)0x0) {\\nuVar8 = 0;\\nlVar1 = 0;\\ndo {\\nwhile ((uVar8 & 1) != 0) {\\nplVar12 = __ptr + uVar13;\\nuVar13 = uVar13 - 1;\\n*(long *)((long)pvVar6 + uVar8 * 8) = *plVar12; //I1\\nuVar8 = uVar8 + 1;\\nif (param_2 == uVar8) goto LAB_001012a0;\\n}\\n*(long *)((long)pvVar6 + uVar8 * 8) = __ptr[lVar1]; //I1\\nuVar8 = uVar8 + 1;\\nlVar1 = lVar1 + 1;\\n} while (param_2 != uVar8);\\nLAB_001012a0:\\nfree(__ptr);\\ngoto LAB_0010117b;\\n}\\nfree(__ptr);\\n}\\n}\\npvVar6 = (void *)0x0;\\nparam_2 = 0;\\nLAB_0010117b:\\nauVar14._8_8_ = param_2; //I4\\n  auVar14._0_8_ = pvVar6; //I4\\n  return auVar14; //I4\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *ptr;\\n    size_t size;\\n} Result;\\n\\nResult FUN_00101160(void *input_data, size_t count)\\n{\\n    Result res = {NULL, 0};\\n    long *temp_array;\\n    void *sorted_array;\\n    size_t i, j;\\n    long min_val, current_val;\\n\\n    if (count != 0) {\\n        size_t total_size = count * sizeof(long);\\n        temp_array = malloc(total_size);\\n        if (temp_array != NULL) {\\n            memcpy(temp_array, input_data, total_size); //fixed I6\\n\\n            if (count > 1) {\\n                for (i = 0; i < count - 1; i++) {\\n                    long key = temp_array[i];\\n                    size_t min_idx = i;\\n                    for (j = i + 1; j < count; j++) {\\n                        if (temp_array[j] < key) {\\n                            key = temp_array[j];\\n                            min_idx = j;\\n                        }\\n                    }\\n                    temp_array[min_idx] = temp_array[i];\\n                    temp_array[i] = key;\\n                } //fixed I3, I4\\n            }\\n            \\n            sorted_array = malloc(total_size); //fixed I4\\n            if (sorted_array != NULL) {\\n                size_t left = 0;\\n                size_t right = count - 1;\\n                for (i = 0; i < count; i++) {\\n                    if (i & 1) {\\n                        ((long *)sorted_array)[i] = temp_array[right--]; //fixed I1\\n                    } else {\\n                        ((long *)sorted_array)[i] = temp_array[left++]; //fixed I1\\n                    }\\n                }\\n                res.ptr = sorted_array;\\n                res.size = count;\\n            }\\n            free(temp_array);\\n        }\\n    }\\n    return res; //fixed I4, I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 14849,\n    \"completion_tokens\": 1786,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101160(undefined8 param_1,ulong param_2)\n\n{\n  size_t __size;\n  long lVar1;\n  long lVar2;\n  long *plVar3;\n  ulong uVar4;\n  long *__ptr;\n  long *plVar5;\n  void *pvVar6;\n  ulong uVar7;\n  ulong uVar8;\n  long lVar9;\n  long *plVar10;\n  ulong uVar11;\n  long *plVar12;\n  ulong uVar13;\n  undefined1 auVar14 [16];\n  \n  if (param_2 != 0) {\n    __size = param_2 * 8;\n    __ptr = malloc(__size);\n    if (__ptr != (long *)0x0) {\n      __memcpy_chk(__ptr,param_1,__size,__size);\n      uVar13 = param_2 - 1;\n      if (uVar13 == 0) {\n        pvVar6 = malloc(8);\n      }\n      else {\n        uVar8 = 0;\n        plVar12 = __ptr;\n        do {\n          while( true ) {\n            uVar11 = uVar8 + 1;\n            lVar1 = *plVar12;\n            if (param_2 <= uVar11) break;\n            plVar3 = plVar12 + 1;\n            uVar4 = uVar11;\n            lVar9 = lVar1;\n            do {\n              while (uVar7 = uVar4, plVar5 = plVar3, lVar2 = *plVar5, lVar2 < lVar9) {\n                plVar3 = plVar5 + 1;\n                uVar4 = uVar7 + 1;\n                lVar9 = lVar2;\n                plVar10 = plVar5;\n                uVar8 = uVar7;\n                if (param_2 == uVar7 + 1) goto LAB_00101230;\n              }\n              plVar10 = __ptr + uVar8;\n              plVar3 = plVar5 + 1;\n              uVar4 = uVar7 + 1;\n            } while (param_2 != uVar7 + 1);\nLAB_00101230:\n            *plVar10 = lVar1;\n            *plVar12 = lVar9;\n            uVar8 = uVar11;\n            plVar12 = plVar12 + 1;\n            if (uVar11 == uVar13) goto LAB_0010123e;\n          }\n          *plVar12 = lVar1;\n          *plVar12 = lVar1;\n          uVar8 = uVar11;\n          plVar12 = plVar12 + 1;\n        } while (uVar11 != uVar13);\nLAB_0010123e:\n        pvVar6 = malloc(__size);\n      }\n      if (pvVar6 != (void *)0x0) {\n        uVar8 = 0;\n        lVar1 = 0;\n        do {\n          while ((uVar8 & 1) != 0) {\n            plVar12 = __ptr + uVar13;\n            uVar13 = uVar13 - 1;\n            *(long *)((long)pvVar6 + uVar8 * 8) = *plVar12;\n            uVar8 = uVar8 + 1;\n            if (param_2 == uVar8) goto LAB_001012a0;\n          }\n          *(long *)((long)pvVar6 + uVar8 * 8) = __ptr[lVar1];\n          uVar8 = uVar8 + 1;\n          lVar1 = lVar1 + 1;\n        } while (param_2 != uVar8);\nLAB_001012a0:\n        free(__ptr);\n        goto LAB_0010117b;\n      }\n      free(__ptr);\n    }\n  }\n  pvVar6 = (void *)0x0;\n  param_2 = 0;\nLAB_0010117b:\n  auVar14._8_8_ = param_2;\n  auVar14._0_8_ = pvVar6;\n  return auVar14;\n}\n\n",
+  "input_tokens": 14849,
+  "output_tokens": 1786,
+  "latency_s": 45.83,
+  "wall_seconds": 45.82844491896685,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 45.83,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_70_strange_sort_list",
+  "job_id": "593695b336fbe4689bfe20b57090cdb7bbada9b2725e8b9c0d9d140491bbcc9a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796094450,
+ "source_sha256": "ebdd07f30720748613a618c66a8088cf51e46372d1ca2b5767f489269a4a0f05",
+ "output_sha256": "623207efb711c5e1625e846a1074c52be8a46fcebfb009704dfdb3a95bbdeeff"
+}

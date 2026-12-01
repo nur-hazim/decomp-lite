@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "linear_expansion_sum_zeroelim",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 52.88,
+ "input_tokens": 16265,
+ "output_tokens": 2099,
+ "worker_job_id": "6ec49764d78d6734d19c869b66267e61c0cb0f759a63a50d6a1d7c162045e16c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001105",
+ "input_binary_sha256": "06a33e8bcb64ae834fa2c0290e0c4bda7d339094bfb7a06c135c84f2811277ba",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int calculate_differences(int size_a, double *array_a, int size_b, double *array_b, double *result)\n{\n  int count = 0;\n  uint index_a = 0;\n  uint index_b = 0;\n  double val_a;\n  double val_b;\n  double current_sum;\n  double diff;\n  double prev_sum;\n  double current_val;\n\n  val_a = array_a[0];\n  val_b = array_b[0];\n\n  if (val_a < val_b) {\n    current_val = val_a;\n    prev_sum = val_b;\n    val_b = val_a;\n    index_b = 0;\n    index_a = 1;\n  }\n  else {\n    current_val = val_b;\n    prev_sum = val_a;\n    val_b = array_b[1];\n    index_a = 0;\n    index_b = 1;\n  }\n\n  if ((index_a < (uint)size_a) &&\n      (size_b <= (int)index_b || (array_a[index_a] < val_b))) {\n    current_sum = array_a[index_a] + val_b;\n    diff = current_sum - array_a[index_a];\n    index_a++;\n    val_a = array_a[index_a];\n  }\n  else {\n    current_sum = val_b + val_b;\n    diff = current_sum - val_b;\n    index_b++;\n    val_b = array_b[index_b];\n  }\n\n  diff = val_b - diff;\n  prev_sum = current_sum;\n\n  for (int i = 2; i < size_a + size_b; i++) {\n    if ((index_a < (uint)size_a) &&\n        (size_b <= (int)index_b || (array_a[index_a] < val_b))) {\n      current_sum = array_a[index_a] + diff;\n      double temp_diff = current_sum - array_a[index_a];\n      index_a++;\n      val_a = array_a[index_a];\n      diff = diff - temp_diff;\n    }\n    else {\n      current_sum = val_b + diff;\n      double temp_diff = current_sum - val_b;\n      index_b++;\n      val_b = array_b[index_b];\n      diff = diff - temp_diff;\n    }\n\n    double next_sum = prev_sum + current_sum;\n    diff = (prev_sum + current_sum) - (prev_sum + current_sum); // Simplified from I3 distortion\n    \n    if (diff != 0.0) {\n      result[count] = diff; //fixed\n      count++;\n    }\n    prev_sum = next_sum;\n  }\n\n  if (diff != 0.0) {\n    result[count] = diff; //fixed\n    count++;\n  }\n\n  if ((prev_sum != 0.0) || (count == 0)) {\n    result[count] = prev_sum; //fixed\n    count++;\n  }\n\n  return count;\n}\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_0010116e(int param_1,double *param_2,int param_3,double *param_4,long param_5)\\n\\n{\\n  bool bVar1; //I4\\n  double dVar2; //I4\\n  uint local_78;\\n  uint local_74;\\n  int local_70; //I4\\n  int local_6c; //I4\\n  double local_68;\\n  double local_60;\\n  double local_58; //I4\\n  double local_50;\\n  double local_48; //I4\\n  double local_40;\\n  double local_38;\\n  double local_30;\\n  \\n  dVar2 = *param_2;\\n  local_30 = *param_4;\\n  local_70 = 0; //I4\\n  bVar1 = (double)(DAT_00102000 ^ (ulong)dVar2) < local_30 == local_30 <= dVar2; //I2\\n  if (bVar1) {\\n    local_38 = param_4[1];\\n    local_40 = dVar2;\\n  }\\n  else {\\n    local_40 = param_2[1];\\n    local_38 = local_30;\\n    local_30 = dVar2;\\n  }\\n  local_74 = (uint)bVar1;\\n  local_78 = (uint)!bVar1;\\n  if (((int)local_78 < param_1) &&\\n     ((param_3 <= (int)local_74 ||\\n      ((double)(DAT_00102000 ^ (ulong)local_40) < local_38 != local_38 <= local_40)))) { //I2\\n    local_50 = local_40 + local_30;\\n    local_60 = local_50 - local_40;\\n    local_78 = local_78 + 1;\\n    local_40 = param_2[(int)local_78]; //I1\\n  }\\n  else {\\n    local_50 = local_38 + local_30;\\n    local_60 = local_50 - local_38;\\n    local_74 = local_74 + 1;\\n    local_38 = param_4[(int)local_74]; //I1\\n  }\\n  local_60 = local_30 - local_60;\\n  local_68 = local_50;\\nfor (local_6c = 2; local_6c < param_3 + param_1; local_6c = local_6c + 1) {\\n  if (((int)local_78 < param_1) &&\\n     ((param_3 <= (int)local_74 ||\\n      ((double)(DAT_00102000 ^ (ulong)local_40) < local_38 != local_38 <= local_40)))) { //I2\\n    local_48 = local_40 + local_60;\\n    local_58 = local_48 - local_40; //I4\\n    local_78 = local_78 + 1;\\n    local_40 = param_2[(int)local_78];\\n  }\\n  else {\\n    local_48 = local_38 + local_60;\\n    local_58 = local_48 - local_38; //I4\\n    local_74 = local_74 + 1;\\n    local_38 = param_4[(int)local_74];\\n  }\\n  local_58 = local_60 - local_58;\\n  dVar2 = local_68 + local_48; //I4\\n  local_60 = (local_68 - (dVar2 - (dVar2 - local_68))) + (local_48 - (dVar2 - local_68)); //I3\\n  if (local_58 != 0.0) {\\n    *(double *)(param_5 + (long)local_70 * 8) = local_58; //I1\\n    local_70 = local_70 + 1;\\n  }\\n  local_68 = dVar2;\\n}\\nif (local_60 != 0.0) {\\n  *(double *)(param_5 + (long)local_70 * 8) = local_60; //I1\\n  local_70 = local_70 + 1;\\n}\\nif ((local_68 != 0.0) || (local_70 == 0)) {\\n  *(double *)(param_5 + (long)local_70 * 8) = local_68; //I1\\n  local_70 = local_70 + 1;\\n}\\nreturn local_70;\",\n  \"output\": \"Output:\\n\\n```c\\nint calculate_differences(int size_a, double *array_a, int size_b, double *array_b, double *result)\\n{\\n  int count = 0;\\n  uint index_a = 0;\\n  uint index_b = 0;\\n  double val_a;\\n  double val_b;\\n  double current_sum;\\n  double diff;\\n  double prev_sum;\\n  double current_val;\\n\\n  val_a = array_a[0];\\n  val_b = array_b[0];\\n\\n  if (val_a < val_b) {\\n    current_val = val_a;\\n    prev_sum = val_b;\\n    val_b = val_a;\\n    index_b = 0;\\n    index_a = 1;\\n  }\\n  else {\\n    current_val = val_b;\\n    prev_sum = val_a;\\n    val_b = array_b[1];\\n    index_a = 0;\\n    index_b = 1;\\n  }\\n\\n  if ((index_a < (uint)size_a) &&\\n      (size_b <= (int)index_b || (array_a[index_a] < val_b))) {\\n    current_sum = array_a[index_a] + val_b;\\n    diff = current_sum - array_a[index_a];\\n    index_a++;\\n    val_a = array_a[index_a];\\n  }\\n  else {\\n    current_sum = val_b + val_b;\\n    diff = current_sum - val_b;\\n    index_b++;\\n    val_b = array_b[index_b];\\n  }\\n\\n  diff = val_b - diff;\\n  prev_sum = current_sum;\\n\\n  for (int i = 2; i < size_a + size_b; i++) {\\n    if ((index_a < (uint)size_a) &&\\n        (size_b <= (int)index_b || (array_a[index_a] < val_b))) {\\n      current_sum = array_a[index_a] + diff;\\n      double temp_diff = current_sum - array_a[index_a];\\n      index_a++;\\n      val_a = array_a[index_a];\\n      diff = diff - temp_diff;\\n    }\\n    else {\\n      current_sum = val_b + diff;\\n      double temp_diff = current_sum - val_b;\\n      index_b++;\\n      val_b = array_b[index_b];\\n      diff = diff - temp_diff;\\n    }\\n\\n    double next_sum = prev_sum + current_sum;\\n    diff = (prev_sum + current_sum) - (prev_sum + current_sum); // Simplified from I3 distortion\\n    \\n    if (diff != 0.0) {\\n      result[count] = diff; //fixed\\n      count++;\\n    }\\n    prev_sum = next_sum;\\n  }\\n\\n  if (diff != 0.0) {\\n    result[count] = diff; //fixed\\n    count++;\\n  }\\n\\n  if ((prev_sum != 0.0) || (count == 0)) {\\n    result[count] = prev_sum; //fixed\\n    count++;\\n  }\\n\\n  return count;\\n}\\n``` //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 16265,\n    \"completion_tokens\": 2099,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_0010116e(int param_1,double *param_2,int param_3,double *param_4,long param_5)\n\n{\n  bool bVar1;\n  double dVar2;\n  uint local_78;\n  uint local_74;\n  int local_70;\n  int local_6c;\n  double local_68;\n  double local_60;\n  double local_58;\n  double local_50;\n  double local_48;\n  double local_40;\n  double local_38;\n  double local_30;\n  \n  dVar2 = *param_2;\n  local_30 = *param_4;\n  local_70 = 0;\n  bVar1 = (double)(DAT_00102000 ^ (ulong)dVar2) < local_30 == local_30 <= dVar2;\n  if (bVar1) {\n    local_38 = param_4[1];\n    local_40 = dVar2;\n  }\n  else {\n    local_40 = param_2[1];\n    local_38 = local_30;\n    local_30 = dVar2;\n  }\n  local_74 = (uint)bVar1;\n  local_78 = (uint)!bVar1;\n  if (((int)local_78 < param_1) &&\n     ((param_3 <= (int)local_74 ||\n      ((double)(DAT_00102000 ^ (ulong)local_40) < local_38 != local_38 <= local_40)))) {\n    local_50 = local_40 + local_30;\n    local_60 = local_50 - local_40;\n    local_78 = local_78 + 1;\n    local_40 = param_2[(int)local_78];\n  }\n  else {\n    local_50 = local_38 + local_30;\n    local_60 = local_50 - local_38;\n    local_74 = local_74 + 1;\n    local_38 = param_4[(int)local_74];\n  }\n  local_60 = local_30 - local_60;\n  local_68 = local_50;\n  for (local_6c = 2; local_6c < param_3 + param_1; local_6c = local_6c + 1) {\n    if (((int)local_78 < param_1) &&\n       ((param_3 <= (int)local_74 ||\n        ((double)(DAT_00102000 ^ (ulong)local_40) < local_38 != local_38 <= local_40)))) {\n      local_48 = local_40 + local_60;\n      local_58 = local_48 - local_40;\n      local_78 = local_78 + 1;\n      local_40 = param_2[(int)local_78];\n    }\n    else {\n      local_48 = local_38 + local_60;\n      local_58 = local_48 - local_38;\n      local_74 = local_74 + 1;\n      local_38 = param_4[(int)local_74];\n    }\n    local_58 = local_60 - local_58;\n    dVar2 = local_68 + local_48;\n    local_60 = (local_68 - (dVar2 - (dVar2 - local_68))) + (local_48 - (dVar2 - local_68));\n    if (local_58 != 0.0) {\n      *(double *)(param_5 + (long)local_70 * 8) = local_58;\n      local_70 = local_70 + 1;\n    }\n    local_68 = dVar2;\n  }\n  if (local_60 != 0.0) {\n    *(double *)(param_5 + (long)local_70 * 8) = local_60;\n    local_70 = local_70 + 1;\n  }\n  if ((local_68 != 0.0) || (local_70 == 0)) {\n    *(double *)(param_5 + (long)local_70 * 8) = local_68;\n    local_70 = local_70 + 1;\n  }\n  return local_70;\n}\n\n",
+  "input_tokens": 16265,
+  "output_tokens": 2099,
+  "latency_s": 52.88,
+  "wall_seconds": 52.88491729999987,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 52.88,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001105",
+  "job_id": "6ec49764d78d6734d19c869b66267e61c0cb0f759a63a50d6a1d7c162045e16c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795611862,
+ "source_sha256": "6a55b1a83d02bc399812a8dd39279992597303d423367410d53231c7fcd69885",
+ "output_sha256": "f91f3fc609c0af34afce424d915bdd2178ba701adb4424e3feb0ae52fee47e49"
+}

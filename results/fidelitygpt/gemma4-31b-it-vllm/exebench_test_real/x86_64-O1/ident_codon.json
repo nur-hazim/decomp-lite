@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ident_codon",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.09,
+ "input_tokens": 2109,
+ "output_tokens": 770,
+ "worker_job_id": "a7a30f328fafca89b8af599ff8138fe73e6e56811d7177f1fdc93591a2fe5fde",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001876",
+ "input_binary_sha256": "7662e716e5232cc1609fab154c0ec117dfce56f0f1acf370a24025d21b3ac768",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int process_dna_sequence(char *sequence)\n{\n  char current_char;\n  int i;\n\n  for (i = 0; i < 3; i++) {\n    current_char = sequence[i];\n    if (current_char == '\\0') {\n      return 0;\n    }\n\n    if ((unsigned char)current_char + 0xbfU < 0x35) {\n      switch (current_char) {\n        case 'A':\n        case 'a':\n          current_char = 3;\n          break;\n        case 'C':\n        case 'c':\n          current_char = 2;\n          break;\n        case 'G':\n        case 'g':\n          current_char = 4;\n          break;\n        case 'T':\n        case 'U':\n        case 't':\n        case 'u':\n          current_char = 1;\n          break;\n        default:\n          current_char = 0;\n          break;\n      }\n    }\n    else {\n      current_char = 0;\n    }\n    sequence[i] = current_char;\n  }\n\n  if ((int)sequence[0] * (int)sequence[1] * (int)sequence[2] == 0) {\n    return 0;\n  }\n\n  return (sequence[0] - 1) * 16 + (sequence[1] - 4) + sequence[2] * 4;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_0010112e(char *param_1)\\n\\n{\\n  char cVar1; //I4\\n  char *pcVar2;\\n  \\n  pcVar2 = param_1;\\n  do {\\n    cVar1 = *pcVar2;\\n    if (cVar1 == '\\\\0') {\\n      return 0;\\n    }\\n    if ((byte)(cVar1 + 0xbfU) < 0x35) { //I6\\n      switch(cVar1) {\\n      case 'A':\\n      case 'a':\\n        cVar1 = '\\\\x03'; //I2\\n        break;\\n      default:\\n        cVar1 = '\\\\0';\\n        break;\\n      case 'C':\\n      case 'c':\\n        cVar1 = '\\\\x02'; //I2\\n        break;\\n      case 'G':\\n      case 'g':\\n        cVar1 = '\\\\x04'; //I2\\n        break;\\n      case 'T':\\n      case 'U':\\n      case 't':\\n      case 'u':\\n        cVar1 = '\\\\x01'; //I2\\n      }\\n    }\\n    else {\\n      cVar1 = '\\\\0';\\n    }\\n    *pcVar2 = cVar1;\\n    pcVar2 = pcVar2 + 1;\\n  } while (pcVar2 != param_1 + 3);\\n  if ((int)*param_1 * (int)param_1[1] * (int)param_1[2] == 0) {\\n    return 0;\\n  }\\n  return (*param_1 + -1) * 0x10 + (int)param_1[1] + -4 + param_1[2] * 4;\\n}\",\n  \"output\": \"Output:\\nint process_dna_sequence(char *sequence)\\n{\\n  char current_char;\\n  int i;\\n\\n  for (i = 0; i < 3; i++) {\\n    current_char = sequence[i];\\n    if (current_char == '\\\\0') {\\n      return 0;\\n    }\\n\\n    if ((unsigned char)current_char + 0xbfU < 0x35) {\\n      switch (current_char) {\\n        case 'A':\\n        case 'a':\\n          current_char = 3;\\n          break;\\n        case 'C':\\n        case 'c':\\n          current_char = 2;\\n          break;\\n        case 'G':\\n        case 'g':\\n          current_char = 4;\\n          break;\\n        case 'T':\\n        case 'U':\\n        case 't':\\n        case 'u':\\n          current_char = 1;\\n          break;\\n        default:\\n          current_char = 0;\\n          break;\\n      }\\n    }\\n    else {\\n      current_char = 0;\\n    }\\n    sequence[i] = current_char;\\n  }\\n\\n  if ((int)sequence[0] * (int)sequence[1] * (int)sequence[2] == 0) {\\n    return 0;\\n  }\\n\\n  return (sequence[0] - 1) * 16 + (sequence[1] - 4) + sequence[2] * 4;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2109,\n    \"completion_tokens\": 770,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_0010112e(char *param_1)\n\n{\n  char cVar1;\n  char *pcVar2;\n  \n  pcVar2 = param_1;\n  do {\n    cVar1 = *pcVar2;\n    if (cVar1 == '\\0') {\n      return 0;\n    }\n    if ((byte)(cVar1 + 0xbfU) < 0x35) {\n      switch(cVar1) {\n      case 'A':\n      case 'a':\n        cVar1 = '\\x03';\n        break;\n      default:\n        cVar1 = '\\0';\n        break;\n      case 'C':\n      case 'c':\n        cVar1 = '\\x02';\n        break;\n      case 'G':\n      case 'g':\n        cVar1 = '\\x04';\n        break;\n      case 'T':\n      case 'U':\n      case 't':\n      case 'u':\n        cVar1 = '\\x01';\n      }\n    }\n    else {\n      cVar1 = '\\0';\n    }\n    *pcVar2 = cVar1;\n    pcVar2 = pcVar2 + 1;\n  } while (pcVar2 != param_1 + 3);\n  if ((int)*param_1 * (int)param_1[1] * (int)param_1[2] == 0) {\n    return 0;\n  }\n  return (*param_1 + -1) * 0x10 + (int)param_1[1] + -4 + param_1[2] * 4;\n}\n\n",
+  "input_tokens": 2109,
+  "output_tokens": 770,
+  "latency_s": 20.09,
+  "wall_seconds": 20.09058791699954,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 20.09,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001876",
+  "job_id": "a7a30f328fafca89b8af599ff8138fe73e6e56811d7177f1fdc93591a2fe5fde",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795610041,
+ "source_sha256": "a20cb20fa530a3b76fff3397a535d54e7d236a0762072a3219dea55bcb5ac13a",
+ "output_sha256": "435a3ca82e3fd18e1e3d1f594945ff98e2d34c3d52417160597e8c11adaa8abf"
+}

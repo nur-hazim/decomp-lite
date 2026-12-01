@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ftoa",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 48.52,
+ "input_tokens": 10127,
+ "output_tokens": 1986,
+ "worker_job_id": "1b1819b0f077ef053bc31ee76a9ed2d9a6eb3f1f465085b971a31f3efe9678fd",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001032",
+ "input_binary_sha256": "93a604ffbbfba7ed4fa53112b8ce04e7c41f375cb6515b2cc856e9149ab6bedf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *ft_printf_float(double value, char *buffer, uint precision)\n{\n  char temp;\n  long integer_part;\n  double fractional_part;\n  char *current_ptr;\n  long remaining_int;\n  char *digit_ptr;\n  char *start_ptr;\n  char *end_ptr;\n  long temp_long;\n\n  start_ptr = buffer;\n  if (value < 0.0) {\n    value = -value; //fixed I2\n    start_ptr = buffer + 1;\n    *buffer = '-';\n  }\n\n  if ((int)precision < 0) {\n    precision = 6;\n    if (value < 10.0) { //fixed I2\n      precision = 5;\n      if (value < 100.0) { //fixed I2\n        precision = 4;\n        if (value < 1000.0) { //fixed I2\n          precision = 3;\n          if (value < 10000.0) { //fixed I2\n            precision = 2;\n          }\n        }\n      }\n    }\n    if (value < 100000.0) { //fixed I2\n      precision = (uint)(value < 1000000.0); //fixed I2\n    }\n  }\n  else if (0xd < (int)precision) {\n    precision = 0xd;\n  }\n\n  temp_long = (long)value;\n  integer_part = temp_long;\n  digit_ptr = start_ptr;\n\n  if (temp_long == 0) {\n    end_ptr = start_ptr + 1;\n    *start_ptr = '0';\n  }\n  else {\n    do {\n      end_ptr = digit_ptr + 1;\n      remaining_int = integer_part / 10;\n      *digit_ptr = (char)(integer_part % 10) + '0';\n      integer_part = remaining_int;\n      digit_ptr = end_ptr;\n    } while (remaining_int != 0);\n\n    if (start_ptr < end_ptr) {\n      while (start_ptr < digit_ptr) {\n        temp = *digit_ptr;\n        *digit_ptr = *start_ptr;\n        *start_ptr = temp;\n        start_ptr++;\n        digit_ptr--;\n      }\n    }\n  }\n\n  if (precision != 0) {\n    fractional_part = value - (double)temp_long; //fixed I4\n    *end_ptr = '.';\n    double multiplier = 10.0; //fixed I2\n    current_ptr = end_ptr + 1;\n    for (uint i = 0; i < precision; i++) { //fixed I3\n      temp = (char)(int)(fractional_part * multiplier);\n      *current_ptr = temp + '0';\n      fractional_part = (fractional_part * multiplier) - (double)(int)temp;\n      current_ptr++;\n    }\n    end_ptr = current_ptr;\n  }\n\n  *end_ptr = '\\0';\n  current_ptr = end_ptr - 1;\n  temp = *current_ptr; //fixed I1\n  while (current_ptr > start_ptr && temp == '0') {\n    *current_ptr = '\\0';\n    current_ptr--;\n    temp = *current_ptr;\n  }\n\n  if (*(current_ptr + 1) == '\\0' && temp == '.') { //fixed I1\n    *(current_ptr + 1) = '0'; //fixed I1\n  }\n\n  return buffer;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"char * FUN_0010112e(double param_1,char *param_2,uint param_3)\\n\\n{\\n  char cVar1; // I4\\n  long lVar2;\\n  double dVar3; // I4\\n  char *pcVar4;\\n  long lVar5;\\n  char *pcVar6;\\n  char *pcVar7; // I4\\n  char *pcVar8;\\n  long lVar9;\\n  \\n  pcVar4 = param_2;\\n  if (param_1 < 0.0) {\\n    param_1 = (double)((ulong)param_1 ^ _DAT_00102000); // I2\\n    pcVar4 = param_2 + 1;\\n    *param_2 = '-';\\n  }\\n  if ((int)param_3 < 0) {\\n    param_3 = 6;\\n    if ((((DAT_00102010 <= param_1) && (param_3 = 5, DAT_00102018 <= param_1)) && // I2\\n        (param_3 = 4, DAT_00102020 <= param_1)) && // I2\\n       ((param_3 = 3, DAT_00102028 <= param_1 && (param_3 = 2, DAT_00102030 <= param_1)))) { // I2\\n      param_3 = (uint)(param_1 < DAT_00102038); // I2\\n    }\\n  }\\n  else if (0xd < (int)param_3) {\\n    param_3 = 0xd;\\n  }\\n  lVar9 = (long)param_1;\\n  lVar5 = lVar9;\\n  pcVar6 = pcVar4;\\n  if (lVar9 == 0) {\\n    pcVar8 = pcVar4 + 1;\\n    *pcVar4 = '0';\\n  }\\n  else {\\n    do {\\n      pcVar8 = pcVar6 + 1;\\n      lVar2 = lVar5 / 10;\\n      *pcVar6 = (char)lVar5 + (char)lVar2 * -10 + '0';\\n      lVar5 = lVar2;\\n      pcVar6 = pcVar8;\\n    } while (lVar2 != 0);\\n    if (pcVar4 < pcVar8) {\\n      do {\\n        pcVar6 = pcVar6 + -1;\\n        cVar1 = *pcVar6;\\n        *pcVar6 = *pcVar4;\\n        pcVar7 = pcVar4 + 1; //I4\\n        *pcVar4 = cVar1;\\n        pcVar4 = pcVar7;\\n      } while (pcVar7 < pcVar6);\\n    }\\n  }\\n  if (param_3 != 0) {\\n    param_1 = param_1 - (double)lVar9; //I4\\n    *pcVar8 = '.';\\n    dVar3 = DAT_00102018; //I2\\n    pcVar4 = pcVar8 + 1;\\n    do {\\n      pcVar6 = pcVar4 + 1; //I4\\n      cVar1 = (char)(int)(param_1 * dVar3);\\n      *pcVar4 = cVar1 + '0';\\n      param_1 = param_1 * dVar3 - (double)(int)cVar1;\\n      pcVar4 = pcVar6;\\n    } while (pcVar6 != pcVar8 + (param_3 + 1));\\n    pcVar8 = pcVar8 + 1 + param_3;\\n  }\\n  *pcVar8 = '\\\\0';\\n  pcVar4 = pcVar8 + -1;\\n  cVar1 = pcVar8[-1]; //I1\\n  while (cVar1 == '0') {\\n    *pcVar4 = '\\\\0';\\n    pcVar4 = pcVar4 + -1;\\n    cVar1 = *pcVar4;\\n  }\\n  if ((pcVar4[1] == '\\\\0') && (cVar1 == '.')) { //I1\\n    pcVar4[1] = '0'; //I1\\n  }\\n  return param_2;\",\n  \"output\": \"Output:\\n\\nchar *ft_printf_float(double value, char *buffer, uint precision)\\n{\\n  char temp;\\n  long integer_part;\\n  double fractional_part;\\n  char *current_ptr;\\n  long remaining_int;\\n  char *digit_ptr;\\n  char *start_ptr;\\n  char *end_ptr;\\n  long temp_long;\\n\\n  start_ptr = buffer;\\n  if (value < 0.0) {\\n    value = -value; //fixed I2\\n    start_ptr = buffer + 1;\\n    *buffer = '-';\\n  }\\n\\n  if ((int)precision < 0) {\\n    precision = 6;\\n    if (value < 10.0) { //fixed I2\\n      precision = 5;\\n      if (value < 100.0) { //fixed I2\\n        precision = 4;\\n        if (value < 1000.0) { //fixed I2\\n          precision = 3;\\n          if (value < 10000.0) { //fixed I2\\n            precision = 2;\\n          }\\n        }\\n      }\\n    }\\n    if (value < 100000.0) { //fixed I2\\n      precision = (uint)(value < 1000000.0); //fixed I2\\n    }\\n  }\\n  else if (0xd < (int)precision) {\\n    precision = 0xd;\\n  }\\n\\n  temp_long = (long)value;\\n  integer_part = temp_long;\\n  digit_ptr = start_ptr;\\n\\n  if (temp_long == 0) {\\n    end_ptr = start_ptr + 1;\\n    *start_ptr = '0';\\n  }\\n  else {\\n    do {\\n      end_ptr = digit_ptr + 1;\\n      remaining_int = integer_part / 10;\\n      *digit_ptr = (char)(integer_part % 10) + '0';\\n      integer_part = remaining_int;\\n      digit_ptr = end_ptr;\\n    } while (remaining_int != 0);\\n\\n    if (start_ptr < end_ptr) {\\n      while (start_ptr < digit_ptr) {\\n        temp = *digit_ptr;\\n        *digit_ptr = *start_ptr;\\n        *start_ptr = temp;\\n        start_ptr++;\\n        digit_ptr--;\\n      }\\n    }\\n  }\\n\\n  if (precision != 0) {\\n    fractional_part = value - (double)temp_long; //fixed I4\\n    *end_ptr = '.';\\n    double multiplier = 10.0; //fixed I2\\n    current_ptr = end_ptr + 1;\\n    for (uint i = 0; i < precision; i++) { //fixed I3\\n      temp = (char)(int)(fractional_part * multiplier);\\n      *current_ptr = temp + '0';\\n      fractional_part = (fractional_part * multiplier) - (double)(int)temp;\\n      current_ptr++;\\n    }\\n    end_ptr = current_ptr;\\n  }\\n\\n  *end_ptr = '\\\\0';\\n  current_ptr = end_ptr - 1;\\n  temp = *current_ptr; //fixed I1\\n  while (current_ptr > start_ptr && temp == '0') {\\n    *current_ptr = '\\\\0';\\n    current_ptr--;\\n    temp = *current_ptr;\\n  }\\n\\n  if (*(current_ptr + 1) == '\\\\0' && temp == '.') { //fixed I1\\n    *(current_ptr + 1) = '0'; //fixed I1\\n  }\\n\\n  return buffer;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 10127,\n    \"completion_tokens\": 1986,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nchar * FUN_0010112e(double param_1,char *param_2,uint param_3)\n\n{\n  char cVar1;\n  long lVar2;\n  double dVar3;\n  char *pcVar4;\n  long lVar5;\n  char *pcVar6;\n  char *pcVar7;\n  char *pcVar8;\n  long lVar9;\n  \n  pcVar4 = param_2;\n  if (param_1 < 0.0) {\n    param_1 = (double)((ulong)param_1 ^ _DAT_00102000);\n    pcVar4 = param_2 + 1;\n    *param_2 = '-';\n  }\n  if ((int)param_3 < 0) {\n    param_3 = 6;\n    if ((((DAT_00102010 <= param_1) && (param_3 = 5, DAT_00102018 <= param_1)) &&\n        (param_3 = 4, DAT_00102020 <= param_1)) &&\n       ((param_3 = 3, DAT_00102028 <= param_1 && (param_3 = 2, DAT_00102030 <= param_1)))) {\n      param_3 = (uint)(param_1 < DAT_00102038);\n    }\n  }\n  else if (0xd < (int)param_3) {\n    param_3 = 0xd;\n  }\n  lVar9 = (long)param_1;\n  lVar5 = lVar9;\n  pcVar6 = pcVar4;\n  if (lVar9 == 0) {\n    pcVar8 = pcVar4 + 1;\n    *pcVar4 = '0';\n  }\n  else {\n    do {\n      pcVar8 = pcVar6 + 1;\n      lVar2 = lVar5 / 10;\n      *pcVar6 = (char)lVar5 + (char)lVar2 * -10 + '0';\n      lVar5 = lVar2;\n      pcVar6 = pcVar8;\n    } while (lVar2 != 0);\n    if (pcVar4 < pcVar8) {\n      do {\n        pcVar6 = pcVar6 + -1;\n        cVar1 = *pcVar6;\n        *pcVar6 = *pcVar4;\n        pcVar7 = pcVar4 + 1;\n        *pcVar4 = cVar1;\n        pcVar4 = pcVar7;\n      } while (pcVar7 < pcVar6);\n    }\n  }\n  if (param_3 != 0) {\n    param_1 = param_1 - (double)lVar9;\n    *pcVar8 = '.';\n    dVar3 = DAT_00102018;\n    pcVar4 = pcVar8 + 1;\n    do {\n      pcVar6 = pcVar4 + 1;\n      cVar1 = (char)(int)(param_1 * dVar3);\n      *pcVar4 = cVar1 + '0';\n      param_1 = param_1 * dVar3 - (double)(int)cVar1;\n      pcVar4 = pcVar6;\n    } while (pcVar6 != pcVar8 + (param_3 + 1));\n    pcVar8 = pcVar8 + 1 + param_3;\n  }\n  *pcVar8 = '\\0';\n  pcVar4 = pcVar8 + -1;\n  cVar1 = pcVar8[-1];\n  while (cVar1 == '0') {\n    *pcVar4 = '\\0';\n    pcVar4 = pcVar4 + -1;\n    cVar1 = *pcVar4;\n  }\n  if ((pcVar4[1] == '\\0') && (cVar1 == '.')) {\n    pcVar4[1] = '0';\n  }\n  return param_2;\n}\n\n",
+  "input_tokens": 10127,
+  "output_tokens": 1986,
+  "latency_s": 48.52,
+  "wall_seconds": 48.522417719010264,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 48.52,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001032",
+  "job_id": "1b1819b0f077ef053bc31ee76a9ed2d9a6eb3f1f465085b971a31f3efe9678fd",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795569751,
+ "source_sha256": "474dc4b00881677545034ae5fb6274f0e7ae972e4f56fbde8e11bd1dc46619fb",
+ "output_sha256": "1e66bbbb6fdaa8ed45284c1a1a9b8103e49a3b2a4359a249fed61870c9fe9459"
+}

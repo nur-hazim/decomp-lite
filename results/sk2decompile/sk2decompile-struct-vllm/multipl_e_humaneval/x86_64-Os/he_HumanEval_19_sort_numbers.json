@@ -1,0 +1,72 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_19_sort_numbers",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "sk2decompile-struct-vllm",
+ "pipeline": "sk2decompile",
+ "spec": {
+  "method": "sk2decompile",
+  "model": "sk2decompile-struct-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.65,
+ "input_tokens": 2516,
+ "output_tokens": 1698,
+ "worker_job_id": "6d2167cd8194f19c6e30e7af0f25cdc159ad4db8210a906477c0896050097630",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_19_sort_numbers",
+ "input_binary_sha256": "3a225ee80eddbd64083f407660ca07b7b7cc44d4296dc507bb6b8ffb96c8e9c2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *_sort_articles(const char *str) {\n  char *ret;\n  if (str == NULL || str[0] == '\\0') {\n    ret = (char *)malloc(1);\n    if (ret != NULL) ret[0] = '\\0';\n    return ret;\n  }\n  const char *articles[] = {\"a\", \"the\", \"an\", \"and\", \"but\",\n                            \"or\", \"for\", \"nor\", \"on\",  \"at\"};\n  char *str_copy;\n  char **words;\n  int *articles_index;\n  int num_words, i, j, len;\n  str_copy = (char *)malloc(strlen(str) + 1);\n  if (str_copy == NULL) return NULL;\n  strcpy(str_copy, str);\n  words = (char **)malloc(strlen(str) * sizeof(char *));\n  if (words == NULL) {\n    free(str_copy);\n    return NULL;\n  }\n  num_words = 0;\n  char *token = strtok(str_copy, \" \");\n  while (token != NULL) {\n    words[num_words] = token;\n    num_words++;\n    token = strtok(NULL, \" \");\n  }\n  if (num_words == 0) {\n    free(str_copy);\n    free(words);\n    ret = (char *)malloc(1);\n    if (ret != NULL) ret[0] = '\\0';\n    return ret;\n  }\n  articles_index = (int *)malloc(num_words * sizeof(int));\n  if (articles_index == NULL) {\n    free(str_copy);\n    free(words);\n    return NULL;\n  }\n  for (i = 0; i < num_words; i++) {\n    articles_index[i] = -1;\n    for (j = 0; j < 10; j++) {\n      if (strcmp(words[i], articles[j]) == 0) {\n        articles_index[i] = j;\n        break;\n      }\n    }\n  }\n  for (i = 0; i < num_words - 1; i++) {\n    for (j = i + 1; j < num_words; j++) {\n      if (articles_index[i] > articles_index[j]) {\n        len = articles_index[i];\n        articles_index[i] = articles_index[j];\n        articles_index[j] = len;\n      }\n    }\n  }\n  len = 0;\n  for (i = 0; i < num_words; i++) {\n    len += strlen(articles[articles_index[i]]);\n    if (i < num_words - 1) len++;\n  }\n  ret = (char *)malloc(len + 1);\n  if (ret == NULL) {\n    free(str_copy);\n    free(words);\n    return NULL;\n  }\n  ret[0] = '\\0';\n  for (i = 0; i < num_words; i++) {\n    strcat(ret, articles[articles_index[i]]);\n    if (i < num_words - 1) strcat(ret, \" \");\n  }\n  free(str_copy);\n  free(words);\n  free(articles_index);\n  return ret;\n}\n",
+  "raw_text": "char *_sort_articles(const char *str) {\n  char *ret;\n  if (str == NULL || str[0] == '\\0') {\n    ret = (char *)malloc(1);\n    if (ret != NULL) ret[0] = '\\0';\n    return ret;\n  }\n  const char *articles[] = {\"a\", \"the\", \"an\", \"and\", \"but\",\n                            \"or\", \"for\", \"nor\", \"on\",  \"at\"};\n  char *str_copy;\n  char **words;\n  int *articles_index;\n  int num_words, i, j, len;\n  str_copy = (char *)malloc(strlen(str) + 1);\n  if (str_copy == NULL) return NULL;\n  strcpy(str_copy, str);\n  words = (char **)malloc(strlen(str) * sizeof(char *));\n  if (words == NULL) {\n    free(str_copy);\n    return NULL;\n  }\n  num_words = 0;\n  char *token = strtok(str_copy, \" \");\n  while (token != NULL) {\n    words[num_words] = token;\n    num_words++;\n    token = strtok(NULL, \" \");\n  }\n  if (num_words == 0) {\n    free(str_copy);\n    free(words);\n    ret = (char *)malloc(1);\n    if (ret != NULL) ret[0] = '\\0';\n    return ret;\n  }\n  articles_index = (int *)malloc(num_words * sizeof(int));\n  if (articles_index == NULL) {\n    free(str_copy);\n    free(words);\n    return NULL;\n  }\n  for (i = 0; i < num_words; i++) {\n    articles_index[i] = -1;\n    for (j = 0; j < 10; j++) {\n      if (strcmp(words[i], articles[j]) == 0) {\n        articles_index[i] = j;\n        break;\n      }\n    }\n  }\n  for (i = 0; i < num_words - 1; i++) {\n    for (j = i + 1; j < num_words; j++) {\n      if (articles_index[i] > articles_index[j]) {\n        len = articles_index[i];\n        articles_index[i] = articles_index[j];\n        articles_index[j] = len;\n      }\n    }\n  }\n  len = 0;\n  for (i = 0; i < num_words; i++) {\n    len += strlen(articles[articles_index[i]]);\n    if (i < num_words - 1) len++;\n  }\n  ret = (char *)malloc(len + 1);\n  if (ret == NULL) {\n    free(str_copy);\n    free(words);\n    return NULL;\n  }\n  ret[0] = '\\0';\n  for (i = 0; i < num_words; i++) {\n    strcat(ret, articles[articles_index[i]]);\n    if (i < num_words - 1) strcat(ret, \" \");\n  }\n  free(str_copy);\n  free(words);\n  free(articles_index);\n  return ret;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the normalized code:\nchar *func1(const char *var1) {\n  char *var2;\n  if (var1 == NULL || var1[0] == '\\0') {\n    var2 = (char *)malloc(1);\n    if (var2 != NULL) var2[0] = '\\0';\n    return var2;\n  }\n  const char *var3[] = {\"a\", \"the\", \"an\", \"and\", \"but\",\n                        \"or\", \"for\", \"nor\", \"on\",  \"at\"};\n  char *var4;\n  char **var5;\n  int *var6;\n  int var7, var8, var9, var10;\n  var4 = (char *)malloc(strlen(var1) + 1);\n  if (var4 == NULL) return NULL;\n  strcpy(var4, var1);\n  var5 = (char **)malloc(strlen(var1) * sizeof(char *));\n  if (var5 == NULL) {\n    free(var4);\n    return NULL;\n  }\n  var7 = 0;\n  char *var11 = strtok(var4, \" \");\n  while (var11 != NULL) {\n    var5[var7] = var11;\n    var7++;\n    var11 = strtok(NULL, \" \");\n  }\n  if (var7 == 0) {\n    free(var4);\n    free(var5);\n    var2 = (char *)malloc(1);\n    if (var2 != NULL) var2[0] = '\\0';\n    return var2;\n  }\n  var6 = (int *)malloc(var7 * sizeof(int));\n  if (var6 == NULL) {\n    free(var4);\n    free(var5);\n    return NULL;\n  }\n  for (var8 = 0; var8 < var7; var8++) {\n    var6[var8] = -1;\n    for (var9 = 0; var9 < 10; var9++) {\n      if (strcmp(var5[var8], var3[var9]) == 0) {\n        var6[var8] = var9;\n        break;\n      }\n    }\n  }\n  for (var8 = 0; var8 < var7 - 1; var8++) {\n    for (var9 = var8 + 1; var9 < var7; var9++) {\n      if (var6[var8] > var6[var9]) {\n        var10 = var6[var8];\n        var6[var8] = var6[var9];\n        var6[var9] = var10;\n      }\n    }\n  }\n  var10 = 0;\n  for (var8 = 0; var8 < var7; var8++) {\n    var10 += strlen(var3[var6[var8]]);\n    if (var8 < var7 - 1) var10++;\n  }\n  var2 = (char *)malloc(var10 + 1);\n  if (var2 == NULL) {\n    free(var4);\n    free(var5);\n    return NULL;\n  }\n  var2[0] = '\\0';\n  for (var8 = 0; var8 < var7; var8++) {\n    strcat(var2, var3[var6[var8]]);\n    if (var8 < var7 - 1) strcat(var2, \" \");\n  }\n  free(var4);\n  free(var5);\n  free(var6);\n  return var2;\n}\n# What is the source code?\n",
+  "input_tokens": 2516,
+  "output_tokens": 1698,
+  "latency_s": 20.65,
+  "wall_seconds": 20.653597166005056,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "pseudo_source": "ghidra",
+   "ghidra_normalized": true,
+   "pseudo_path": "/home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/cell-k5q93we_/pseudoc.c",
+   "struct_ir": "char *func1(const char *var1) {\n  char *var2;\n  if (var1 == NULL || var1[0] == '\\0') {\n    var2 = (char *)malloc(1);\n    if (var2 != NULL) var2[0] = '\\0';\n    return var2;\n  }\n  const char *var3[] = {\"a\", \"the\", \"an\", \"and\", \"but\",\n                        \"or\", \"for\", \"nor\", \"on\",  \"at\"};\n  char *var4;\n  char **var5;\n  int *var6;\n  int var7, var8, var9, var10;\n  var4 = (char *)malloc(strlen(var1) + 1);\n  if (var4 == NULL) return NULL;\n  strcpy(var4, var1);\n  var5 = (char **)malloc(strlen(var1) * sizeof(char *));\n  if (var5 == NULL) {\n    free(var4);\n    return NULL;\n  }\n  var7 = 0;\n  char *var11 = strtok(var4, \" \");\n  while (var11 != NULL) {\n    var5[var7] = var11;\n    var7++;\n    var11 = strtok(NULL, \" \");\n  }\n  if (var7 == 0) {\n    free(var4);\n    free(var5);\n    var2 = (char *)malloc(1);\n    if (var2 != NULL) var2[0] = '\\0';\n    return var2;\n  }\n  var6 = (int *)malloc(var7 * sizeof(int));\n  if (var6 == NULL) {\n    free(var4);\n    free(var5);\n    return NULL;\n  }\n  for (var8 = 0; var8 < var7; var8++) {\n    var6[var8] = -1;\n    for (var9 = 0; var9 < 10; var9++) {\n      if (strcmp(var5[var8], var3[var9]) == 0) {\n        var6[var8] = var9;\n        break;\n      }\n    }\n  }\n  for (var8 = 0; var8 < var7 - 1; var8++) {\n    for (var9 = var8 + 1; var9 < var7; var9++) {\n      if (var6[var8] > var6[var9]) {\n        var10 = var6[var8];\n        var6[var8] = var6[var9];\n        var6[var9] = var10;\n      }\n    }\n  }\n  var10 = 0;\n  for (var8 = 0; var8 < var7; var8++) {\n    var10 += strlen(var3[var6[var8]]);\n    if (var8 < var7 - 1) var10++;\n  }\n  var2 = (char *)malloc(var10 + 1);\n  if (var2 == NULL) {\n    free(var4);\n    free(var5);\n    return NULL;\n  }\n  var2[0] = '\\0';\n  for (var8 = 0; var8 < var7; var8++) {\n    strcat(var2, var3[var6[var8]]);\n    if (var8 < var7 - 1) strcat(var2, \" \");\n  }\n  free(var4);\n  free(var5);\n  free(var6);\n  return var2;\n}",
+   "struct_prompt": "# This is the assembly code:\nuint8_t *FUN_001011f9(char *param_1)\n{\n  char *pcVar1;\n  int iVar2;\n  char *__s1;\n  int iVar3;\n  size_t sVar4;\n  char *__s;\n  char *__ptr;\n  char *pcVar5;\n  uint8_t *puVar6;\n  long lVar7;\n  int iVar8;\n  uint32_t *puVar9;\n  uint64_t *puVar10;\n  long lVar11;\n  long in_FS_OFFSET;\n  uint64_t local_90[10];\n  long local_40;\n  local_40 = *(long *)(in_FS_OFFSET + 40);\n  if ((param_1 == (char *)0) || (*param_1 == '\\0')) {\n  LAB_001012e7:\n    puVar6 = malloc(1);\n    if (puVar6 != (uint8_t *)0) {\n      *puVar6 = 0;\n    }\n  } else {\n    puVar9 = &DAT_00104060;\n    puVar10 = local_90;\n    for (lVar7 = 20; lVar7 != 0; lVar7 = lVar7 + -1) {\n      *(uint32_t *)puVar10 = *puVar9;\n      puVar9 = puVar9 + 1;\n      puVar10 = (uint64_t *)((long)puVar10 + 4);\n    }\n    sVar4 = strlen(param_1);\n    __s = malloc(sVar4 + 1);\n    if (__s != (char *)0) {\n      __strcpy_chk(__s, param_1, sVar4 + 1);\n      sVar4 = strlen(param_1);\n      __ptr = malloc(sVar4 * 8);\n      if (__ptr != (char *)0) {\n        lVar7 = 0;\n        pcVar5 = strtok(__s, \" \");\n        while (pcVar5 != (char *)0) {\n          *(char **)(__ptr + lVar7 * 8) = pcVar5;\n          lVar7 = lVar7 + 1;\n          pcVar5 = strtok((char *)0, \" \");\n        }\n        iVar8 = (int)lVar7;\n        if (iVar8 == 0) {\n          free(__s);\n          free(__ptr);\n          goto LAB_001012e7;\n        }\n        lVar7 = 0;\n        pcVar5 = malloc((long)iVar8 << 2);\n        if (pcVar5 == (char *)0) {\n          free(__s);\n          __s = __ptr;\n        } else {\n          do {\n            __s1 = *(char **)(__ptr + lVar7 * 8);\n            pcVar1 = pcVar5 + lVar7 * 4;\n            pcVar1[0] = -1;\n            pcVar1[1] = -1;\n            pcVar1[2] = -1;\n            pcVar1[3] = -1;\n            lVar11 = 0;\n            do {\n              iVar3 = strcmp(__s1, (char *)local_90[lVar11]);\n              if (iVar3 == 0) {\n                *(int *)(pcVar5 + lVar7 * 4) = (int)lVar11;\n                break;\n              }\n              lVar11 = lVar11 + 1;\n            } while (lVar11 != 10);\n            lVar7 = lVar7 + 1;\n          } while ((int)lVar7 < iVar8);\n          iVar3 = iVar8 + -1;\n          for (lVar7 = 1; lVar11 = lVar7, (int)lVar7 + -1 < iVar3;\n               lVar7 = lVar7 + 1) {\n            for (; (int)lVar11 < iVar8; lVar11 = lVar11 + 1) {\n              iVar2 = *(int *)(pcVar5 + lVar7 * 4 + -4);\n              if (*(int *)(pcVar5 + lVar11 * 4) < iVar2) {\n                *(int *)(pcVar5 + lVar7 * 4 + -4) =\n                    *(int *)(pcVar5 + lVar11 * 4);\n                *(int *)(pcVar5 + lVar11 * 4) = iVar2;\n              }\n            }\n          }\n          lVar7 = 0;\n          lVar11 = 0;\n          do {\n            sVar4 = strlen((char *)local_90[*(int *)(pcVar5 + lVar7 * 4)]);\n            lVar11 = lVar11 + sVar4;\n            if ((int)lVar7 < iVar3) {\n              lVar11 = lVar11 + 1;\n            }\n            lVar7 = lVar7 + 1;\n          } while ((int)lVar7 < iVar8);\n          sVar4 = lVar11 + 1;\n          puVar6 = malloc(sVar4);\n          if (puVar6 != (uint8_t *)0) {\n            *puVar6 = 0;\n            lVar7 = 0;\n            do {\n              __strcat_chk(puVar6, local_90[*(int *)(pcVar5 + lVar7 * 4)],\n                           sVar4);\n              if ((int)lVar7 < iVar3) {\n                __strcat_chk(puVar6, &DAT_00102000, sVar4);\n              }\n              lVar7 = lVar7 + 1;\n            } while ((int)lVar7 < iVar8);\n            free(__s);\n            free(__ptr);\n            free(pcVar5);\n            goto LAB_0010144a;\n          }\n          free(__s);\n          free(__ptr);\n          __s = pcVar5;\n        }\n      }\n      free(__s);\n    }\n    puVar6 = (uint8_t *)0;\n  }\nLAB_0010144a:\n  if (local_40 == *(long *)(in_FS_OFFSET + 40)) {\n    return puVar6;\n  }\n  __stack_chk_fail();\n}\n# What is the source code?\n",
+   "pseudo_latency_s": 0.01,
+   "struct_latency_s": 10.45,
+   "ident_latency_s": 10.19,
+   "ident_model_key": "sk2decompile-ident-vllm"
+  },
+  "source_key": "humaneval:HumanEval_19_sort_numbers",
+  "job_id": "6d2167cd8194f19c6e30e7af0f25cdc159ad4db8210a906477c0896050097630",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796099106,
+ "source_sha256": "24b79652da8b343ce3527af806459bd6d4804bd506c48314f8470982f6e96fa4",
+ "output_sha256": "f0523e6cec745de94db0298099b3e8c304d888a6b47d2ff776f31d2a6a740f61"
+}

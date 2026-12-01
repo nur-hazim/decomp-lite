@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "lib3ds_matrix_neg",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 8.83,
+ "input_tokens": 951,
+ "output_tokens": 386,
+ "worker_job_id": "533b1799710ce6b975deecc75f7d80d794674cc10ca3f55782c9df007786a272",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001930",
+ "input_binary_sha256": "6489aa33eed9678b8c214074410e592f432be8c9f1d7fb950ac4af959851eafe",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void decrypt_buffer(long buffer_ptr)\n{\n  // Load the XOR key from a global memory address\n  uint xor_key = DAT_00102000;\n  // Calculate the end boundary of the data buffer (64 bytes from start)\n  long buffer_end = buffer_ptr + 0x40;\n\n  do {\n    // XOR four consecutive 4-byte words (16 bytes total) with the key\n    for (int i = 0; i < 4; i++) {\n      *(uint *)(buffer_ptr + i * 4) ^= xor_key;\n    }\n    // Advance the pointer by 16 bytes for the next block\n    buffer_ptr += 0x10;\n  } while (buffer_ptr != buffer_end); // Continue until the end of the 64-byte range is reached\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(long param_1)\\n\\n{\\n  long lVar1;\\n  uint uVar2;\\n  long lVar3;\\n  \\n  uVar2 = DAT_00102000;\\n  lVar1 = param_1 + 0x40;\\n  do {\\n    lVar3 = 0;\\n    do {\\n      *(uint *)(param_1 + lVar3 * 4) = *(uint *)(param_1 + lVar3 * 4) ^ uVar2;\\n      lVar3 = lVar3 + 1;\\n    } while (lVar3 != 4);\\n    param_1 = param_1 + 0x10;\\n  } while (param_1 != lVar1);\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(long param_1)\\n\\n{\\n  long lVar1;\\n  uint uVar2;\\n  long lVar3;\\n  \\n  uVar2 = DAT_00102000;\\n  lVar1 = param_1 + 0x40;\\n  do {\\n    lVar3 = 0;\\n    do {\\n      *(uint *)(param_1 + lVar3 * 4) = *(uint *)(param_1 + lVar3 * 4) ^ uVar2;\\n      lVar3 = lVar3 + 1;\\n    } while (lVar3 != 4);\\n    param_1 = param_1 + 0x10;\\n  } while (param_1 != lVar1);\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(long param_1)\\n{\\n  uint uVar2 = DAT_00102000;\\n  long end = param_1 + 0x40;\\n\\n  do {\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(param_1 + i * 4) ^= uVar2;\\n    }\\n    param_1 += 0x10;\\n  } while (param_1 != end);\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(long param_1)\\n{\\n  uint uVar2 = DAT_00102000;\\n  long end = param_1 + 0x40;\\n\\n  do {\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(param_1 + i * 4) ^= uVar2;\\n    }\\n    param_1 += 0x10;\\n  } while (param_1 != end);\\n}\",\n      \"operator\": \"void FUN_001010f9(long param_1)\\n{\\n  uint uVar2 = DAT_00102000;\\n  long end = param_1 + 0x40;\\n\\n  do {\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(param_1 + i * 4) ^= uVar2;\\n    }\\n    param_1 += 0x10;\\n  } while (param_1 != end);\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(long param_1)\\n{\\n  uint uVar2 = DAT_00102000;\\n  long end = param_1 + 0x40;\\n\\n  do {\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(param_1 + i * 4) ^= uVar2;\\n    }\\n    param_1 += 0x10;\\n  } while (param_1 != end);\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(long param_1)\\n{\\n  uint uVar2 = DAT_00102000;\\n  long end = param_1 + 0x40;\\n\\n  do {\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(param_1 + i * 4) ^= uVar2;\\n    }\\n    param_1 += 0x10;\\n  } while (param_1 != end);\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(long param_1)\\n{\\n  // Load the XOR key from a global memory address\\n  uint uVar2 = DAT_00102000;\\n  // Calculate the end boundary of the data buffer (64 bytes from start)\\n  long end = param_1 + 0x40;\\n\\n  do {\\n    // XOR four consecutive 4-byte words (16 bytes total) with the key\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(param_1 + i * 4) ^= uVar2;\\n    }\\n    // Advance the pointer by 16 bytes for the next block\\n    param_1 += 0x10;\\n  } while (param_1 != end); // Continue until the end of the 64-byte range is reached\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(long param_1)\\n{\\n  // Load the XOR key from a global memory address\\n  uint uVar2 = DAT_00102000;\\n  // Calculate the end boundary of the data buffer (64 bytes from start)\\n  long end = param_1 + 0x40;\\n\\n  do {\\n    // XOR four consecutive 4-byte words (16 bytes total) with the key\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(param_1 + i * 4) ^= uVar2;\\n    }\\n    // Advance the pointer by 16 bytes for the next block\\n    param_1 += 0x10;\\n  } while (param_1 != end); // Continue until the end of the 64-byte range is reached\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(long param_1)\\n{\\n  // Load the XOR key from a global memory address\\n  uint uVar2 = DAT_00102000;\\n  // Calculate the end boundary of the data buffer (64 bytes from start)\\n  long end = param_1 + 0x40;\\n\\n  do {\\n    // XOR four consecutive 4-byte words (16 bytes total) with the key\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(param_1 + i * 4) ^= uVar2;\\n    }\\n    // Advance the pointer by 16 bytes for the next block\\n    param_1 += 0x10;\\n  } while (param_1 != end); // Continue until the end of the 64-byte range is reached\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(long param_1)\\n{\\n  // Load the XOR key from a global memory address\\n  uint uVar2 = DAT_00102000;\\n  // Calculate the end boundary of the data buffer (64 bytes from start)\\n  long end = param_1 + 0x40;\\n\\n  do {\\n    // XOR four consecutive 4-byte words (16 bytes total) with the key\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(param_1 + i * 4) ^= uVar2;\\n    }\\n    // Advance the pointer by 16 bytes for the next block\\n    param_1 += 0x10;\\n  } while (param_1 != end); // Continue until the end of the 64-byte range is reached\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(long param_1)\\n{\\n  // Load the XOR key from a global memory address\\n  uint uVar2 = DAT_00102000;\\n  // Calculate the end boundary of the data buffer (64 bytes from start)\\n  long end = param_1 + 0x40;\\n\\n  do {\\n    // XOR four consecutive 4-byte words (16 bytes total) with the key\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(param_1 + i * 4) ^= uVar2;\\n    }\\n    // Advance the pointer by 16 bytes for the next block\\n    param_1 += 0x10;\\n  } while (param_1 != end); // Continue until the end of the 64-byte range is reached\\n}\\n\",\n      \"advisor\": \"\\nvoid decrypt_buffer(long buffer_ptr)\\n{\\n  // Load the XOR key from a global memory address\\n  uint xor_key = DAT_00102000;\\n  // Calculate the end boundary of the data buffer (64 bytes from start)\\n  long buffer_end = buffer_ptr + 0x40;\\n\\n  do {\\n    // XOR four consecutive 4-byte words (16 bytes total) with the key\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(buffer_ptr + i * 4) ^= xor_key;\\n    }\\n    // Advance the pointer by 16 bytes for the next block\\n    buffer_ptr += 0x10;\\n  } while (buffer_ptr != buffer_end); // Continue until the end of the 64-byte range is reached\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"decrypt_buffer\\\", \\\"param_1\\\": \\\"buffer_ptr\\\", \\\"uVar2\\\": \\\"xor_key\\\", \\\"end\\\": \\\"buffer_end\\\"}\",\n      \"operator\": \"\\nvoid decrypt_buffer(long buffer_ptr)\\n{\\n  // Load the XOR key from a global memory address\\n  uint xor_key = DAT_00102000;\\n  // Calculate the end boundary of the data buffer (64 bytes from start)\\n  long buffer_end = buffer_ptr + 0x40;\\n\\n  do {\\n    // XOR four consecutive 4-byte words (16 bytes total) with the key\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(buffer_ptr + i * 4) ^= xor_key;\\n    }\\n    // Advance the pointer by 16 bytes for the next block\\n    buffer_ptr += 0x10;\\n  } while (buffer_ptr != buffer_end); // Continue until the end of the 64-byte range is reached\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid decrypt_buffer(long buffer_ptr)\\n{\\n  // Load the XOR key from a global memory address\\n  uint xor_key = DAT_00102000;\\n  // Calculate the end boundary of the data buffer (64 bytes from start)\\n  long buffer_end = buffer_ptr + 0x40;\\n\\n  do {\\n    // XOR four consecutive 4-byte words (16 bytes total) with the key\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(buffer_ptr + i * 4) ^= xor_key;\\n    }\\n    // Advance the pointer by 16 bytes for the next block\\n    buffer_ptr += 0x10;\\n  } while (buffer_ptr != buffer_end); // Continue until the end of the 64-byte range is reached\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid decrypt_buffer(long buffer_ptr)\\n{\\n  // Load the XOR key from a global memory address\\n  uint xor_key = DAT_00102000;\\n  // Calculate the end boundary of the data buffer (64 bytes from start)\\n  long buffer_end = buffer_ptr + 0x40;\\n\\n  do {\\n    // XOR four consecutive 4-byte words (16 bytes total) with the key\\n    for (int i = 0; i < 4; i++) {\\n      *(uint *)(buffer_ptr + i * 4) ^= xor_key;\\n    }\\n    // Advance the pointer by 16 bytes for the next block\\n    buffer_ptr += 0x10;\\n  } while (buffer_ptr != buffer_end); // Continue until the end of the 64-byte range is reached\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1)\n\n{\n  long lVar1;\n  uint uVar2;\n  long lVar3;\n  \n  uVar2 = DAT_00102000;\n  lVar1 = param_1 + 0x40;\n  do {\n    lVar3 = 0;\n    do {\n      *(uint *)(param_1 + lVar3 * 4) = *(uint *)(param_1 + lVar3 * 4) ^ uVar2;\n      lVar3 = lVar3 + 1;\n    } while (lVar3 != 4);\n    param_1 = param_1 + 0x10;\n  } while (param_1 != lVar1);\n  return;\n}\n\n",
+  "input_tokens": 951,
+  "output_tokens": 386,
+  "latency_s": 8.83,
+  "wall_seconds": 8.831117777001054,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 8.83,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001930",
+  "job_id": "533b1799710ce6b975deecc75f7d80d794674cc10ca3f55782c9df007786a272",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795611477,
+ "source_sha256": "7ec5269d60daefed35f6bb1e314825093f7b595e5e6ad6f7e1ba4215d57e7f3d",
+ "output_sha256": "bb933f6af8363498ddabee7dfd606428378754141cce4a0aa5188c31d42e3203"
+}

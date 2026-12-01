@@ -1,0 +1,7 @@
+void sub_112e(char *a1, char *a2)
+{
+ int i;
+ for (i = 0; a2[i]; i++)
+  a1[i] = a2[i];
+ a1[i] = 0;
+}

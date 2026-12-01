@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "parPrefixSumBlelloch",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000112c <sub_112c>:\n    112c:\tf3 0f 1e fa          \tendbr64\n    1130:\t4c 63 ce             \tmovslq %esi,%r9\n    1133:\t41 b8 01 00 00 00    \tmov    $0x1,%r8d\n    1139:\t48 63 f2             \tmovslq %edx,%rsi\n    113c:\t31 c9                \txor    %ecx,%ecx\n    113e:\t45 39 c8             \tcmp    %r9d,%r8d\n    1141:\t7d 2a                \tjge    116d\n    1143:\t89 f0                \tmov    %esi,%eax\n    1145:\t47 8d 14 00          \tlea    (%r8,%r8,1),%r10d\n    1149:\t99                   \tcltd\n    114a:\t41 f7 fa             \tidiv   %r10d\n    114d:\t85 d2                \ttest   %edx,%edx\n    114f:\t75 15                \tjne    1166\n    1151:\t42 8d 04 16          \tlea    (%rsi,%r10,1),%eax\n    1155:\t41 01 f0             \tadd    %esi,%r8d\n    1158:\t48 98                \tcltq\n    115a:\t4d 63 c0             \tmovslq %r8d,%r8\n    115d:\t42 8b 54 87 fc       \tmov    -0x4(%rdi,%r8,4),%edx\n    1162:\t01 54 87 fc          \tadd    %edx,-0x4(%rdi,%rax,4)\n    1166:\tff c1                \tinc    %ecx\n    1168:\t45 89 d0             \tmov    %r10d,%r8d\n    116b:\teb d1                \tjmp    113e\n    116d:\t85 f6                \ttest   %esi,%esi\n    116f:\t75 07                \tjne    1178\n    1171:\t31 c0                \txor    %eax,%eax\n    1173:\t42 89 44 8f fc       \tmov    %eax,-0x4(%rdi,%r9,4)\n    1178:\tff c9                \tdec    %ecx\n    117a:\tb8 01 00 00 00       \tmov    $0x1,%eax\n    117f:\td3 e0                \tshl    %cl,%eax\n    1181:\t89 c1                \tmov    %eax,%ecx\n    1183:\t85 c9                \ttest   %ecx,%ecx\n    1185:\t7e 34                \tjle    11bb\n    1187:\t89 f0                \tmov    %esi,%eax\n    1189:\t44 8d 04 09          \tlea    (%rcx,%rcx,1),%r8d\n    118d:\t99                   \tcltd\n    118e:\t41 f7 f8             \tidiv   %r8d\n    1191:\t85 d2                \ttest   %edx,%edx\n    1193:\t75 22                \tjne    11b7\n    1195:\t8d 04 31             \tlea    (%rcx,%rsi,1),%eax\n    1198:\t41 01 f0             \tadd    %esi,%r8d\n    119b:\t48 98                \tcltq\n    119d:\t4d 63 c0             \tmovslq %r8d,%r8\n    11a0:\t4c 8d 4c 87 fc       \tlea    -0x4(%rdi,%rax,4),%r9\n    11a5:\t4a 8d 54 87 fc       \tlea    -0x4(%rdi,%r8,4),%rdx\n    11aa:\t45 8b 11             \tmov    (%r9),%r10d\n    11ad:\t8b 02                \tmov    (%rdx),%eax\n    11af:\t41 89 01             \tmov    %eax,(%r9)\n    11b2:\t44 01 d0             \tadd    %r10d,%eax\n    11b5:\t89 02                \tmov    %eax,(%rdx)\n    11b7:\td1 f9                \tsar    $1,%ecx\n    11b9:\teb c8                \tjmp    1183\n    11bb:\t8b 04 b7             \tmov    (%rdi,%rsi,4),%eax\n    11be:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stdint.h>\n\nint process_array(int *arr, int n, int val) {\n    int count = 0;\n    for (int i = 1; i < n; ) {\n        int divisor = 2 * i;\n        if (val % divisor == 0) {\n            arr[val + divisor - 1] += arr[i + val - 1];\n        }\n        count++;\n        i = divisor;\n    }\n\n    if (val == 0) {\n        arr[n - 1] = 0;\n    }\n\n    int c = 1 << (count - 1);\n    while (c > 0) {\n        int divisor = 2 * c;\n        if (val % divisor == 0) {\n            int temp = arr[c + val - 1];\n            arr[c + val - 1] = arr[divisor + val - 1];\n            arr[divisor + val - 1] = arr[divisor + val - 1] + temp;\n        }\n        c >>= 1;\n    }\n\n    return arr[val];\n}",
+   "latency_s": 126.67,
+   "input_tokens": 1666,
+   "output_tokens": 6013,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 126.67,
+ "input_tokens": 1666,
+ "output_tokens": 6013,
+ "finished_at": 1794876987
+}

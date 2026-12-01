@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_37_sort_even",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.96,
+ "input_tokens": 969,
+ "output_tokens": 410,
+ "worker_job_id": "4ee83d5782609336239f9abf58c570b7d3626570fd37b83958eadf94cc1e79a2",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_37_sort_even",
+ "input_binary_sha256": "bd0ed367f115e22957e51f410fe0ec4f7282b30d412b4bf62de65e731aa8bd80",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct ArrayOddEven\nodd_even_sort(long *A, size_t size)\n{\n    struct ArrayOddEven res = {.array = NULL, .size = 0};\n    if (size == 0)\n        return res;\n\n    long *B = malloc(size * sizeof(long));\n    long *C = malloc(((size + 1) / 2) * sizeof(long));\n    if (B == NULL || C == NULL)\n        goto cleanup;\n\n    size_t k = 0;\n    for (int i = 0; i < size; i++)\n        if (i % 2 == 0)\n            C[k++] = A[i];\n\n    for (int i = 0; i < ((size + 1) / 2) - 1; i++)\n    {\n        int j = i;\n        while (j >= 0 && C[j] > C[j + 1])\n        {\n            C[j + 1] = C[j];\n            j--;\n        }\n        C[j + 1] = C[i];\n    }\n\n    size_t even = 0, odd = 0;\n    for (int i = 0; i < size; i++)\n    {\n        if (i % 2 == 0)\n            B[i] = C[even++];\n        else\n            B[i] = A[odd++];\n    }\n\n    res.array = B;\n    res.size = size;\n    free(C);\n    return res;\n\ncleanup:\n    if (B != NULL)\n        free(B);\n    if (C != NULL)\n        free(C);\n    return res;\n}\n",
+  "raw_text": " struct ArrayOddEven\nodd_even_sort(long *A, size_t size)\n{\n    struct ArrayOddEven res = {.array = NULL, .size = 0};\n    if (size == 0)\n        return res;\n\n    long *B = malloc(size * sizeof(long));\n    long *C = malloc(((size + 1) / 2) * sizeof(long));\n    if (B == NULL || C == NULL)\n        goto cleanup;\n\n    size_t k = 0;\n    for (int i = 0; i < size; i++)\n        if (i % 2 == 0)\n            C[k++] = A[i];\n\n    for (int i = 0; i < ((size + 1) / 2) - 1; i++)\n    {\n        int j = i;\n        while (j >= 0 && C[j] > C[j + 1])\n        {\n            C[j + 1] = C[j];\n            j--;\n        }\n        C[j + 1] = C[i];\n    }\n\n    size_t even = 0, odd = 0;\n    for (int i = 0; i < size; i++)\n    {\n        if (i % 2 == 0)\n            B[i] = C[even++];\n        else\n            B[i] = A[odd++];\n    }\n\n    res.array = B;\n    res.size = size;\n    free(C);\n    return res;\n\ncleanup:\n    if (B != NULL)\n        free(B);\n    if (C != NULL)\n        free(C);\n    return res;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101139(long param_1,ulong param_2)\n\n{\n  void *__ptr;\n  ulong uVar1;\n  long *plVar2;\n  long lVar3;\n  undefined8 uVar4;\n  int iVar5;\n  ulong uVar6;\n  void *__ptr_00;\n  ulong uVar7;\n  undefined1 auVar8 [16];\n  \n  __ptr_00 = (void *)0x0;\n  if (param_2 != 0) {\n    __ptr_00 = malloc(param_2 * 8);\n    uVar7 = param_2 + 1 >> 1;\n    __ptr = malloc(uVar7 * 8);\n    if ((__ptr_00 == (void *)0x0) || (__ptr == (void *)0x0)) {\n      if (__ptr_00 != (void *)0x0) {\n        free(__ptr_00);\n      }\n      if (__ptr != (void *)0x0) {\n        free(__ptr);\n      }\n      __ptr_00 = (void *)0x0;\n      param_2 = 0;\n    }\n    else {\n      lVar3 = 0;\n      uVar1 = 0;\n      do {\n        if ((uVar1 & 1) == 0) {\n          *(undefined8 *)((long)__ptr + lVar3 * 8) = *(undefined8 *)(param_1 + uVar1 * 8);\n          lVar3 = lVar3 + 1;\n        }\n        uVar1 = uVar1 + 1;\n      } while (param_2 != uVar1);\n      if (3 < param_2 + 1) {\n        uVar1 = 0;\n        do {\n          lVar3 = *(long *)((long)__ptr + uVar1 * 8 + 8);\n          iVar5 = (int)uVar1;\n          uVar6 = uVar1 & 0xffffffff;\n          if (-1 < iVar5) {\n            plVar2 = (long *)((long)__ptr + (long)iVar5 * 8);\n            do {\n              iVar5 = (int)uVar6;\n              if (*plVar2 <= lVar3) goto LAB_00101207;\n              plVar2[1] = *plVar2;\n              uVar6 = (ulong)(iVar5 - 1U);\n              plVar2 = plVar2 + -1;\n            } while (iVar5 - 1U != 0xffffffff);\n            iVar5 = -1;\n          }\nLAB_00101207:\n          *(long *)((long)__ptr + (long)(iVar5 + 1) * 8) = lVar3;\n          uVar6 = uVar1 + 2;\n          uVar1 = uVar1 + 1;\n        } while (uVar6 < uVar7);\n      }\n      lVar3 = 0;\n      uVar7 = 0;\n      do {\n        if ((uVar7 & 1) == 0) {\n          uVar4 = *(undefined8 *)((long)__ptr + lVar3 * 8);\n          lVar3 = lVar3 + 1;\n        }\n        else {\n          uVar4 = *(undefined8 *)(param_1 + uVar7 * 8);\n        }\n        *(undefined8 *)((long)__ptr_00 + uVar7 * 8) = uVar4;\n        uVar7 = uVar7 + 1;\n      } while (param_2 != uVar7);\n      free(__ptr);\n    }\n  }\n  auVar8._8_8_ = param_2;\n  auVar8._0_8_ = __ptr_00;\n  return auVar8;\n}\n# What is the source code?\n",
+  "input_tokens": 969,
+  "output_tokens": 410,
+  "latency_s": 7.96,
+  "wall_seconds": 7.956748746975791,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_37_sort_even",
+  "job_id": "4ee83d5782609336239f9abf58c570b7d3626570fd37b83958eadf94cc1e79a2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075004,
+ "source_sha256": "b957cf7915dabab1292aab22d4f9875591b4f8e258b0ee80414b2b645f92297d",
+ "output_sha256": "0b5dace2103a74d35126aa81eba64740c4defe542ca7c51720fc32b672361bca"
+}

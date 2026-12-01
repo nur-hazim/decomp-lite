@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hunt",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.94,
+ "input_tokens": 5306,
+ "output_tokens": 1361,
+ "worker_job_id": "f733a4c6a7cce99a11144817b421fc2cb9e85451f6fd1ecc68bb4f21a0bb5c67",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000694",
+ "input_binary_sha256": "5f01cf28a6c0331605180d6b64199dde8fc25669efa8c5b7cec8e4766aa18f3c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_element_index(float target, float *array, ulong size, ulong *result_index)\n{\n  bool is_less;\n  ulong low;\n  ulong high;\n  ulong step;\n\n  is_less = array[0] < array[size]; //fixed I1\n  if ((*result_index == 0) || (size < *result_index)) {\n    *result_index = 0;\n    high = size + 1; //fixed I4\n  }\n  else {\n    step = 1;\n    if (is_less == (array[*result_index] <= target)) { //fixed I1\n      if (size == *result_index) {\n        return;\n      }\n      low = *result_index + 1;\n      do {\n        high = low; //fixed I4\n        if (is_less != (array[low] <= target)) goto LAB_00101328; //fixed I1\n        *result_index = low;\n        step = step * 2;\n        low = step + *result_index;\n      } while (low <= size);\n      high = size + 1; //fixed I4\n    }\n    else {\n      if (*result_index == 1) {\n        *result_index = 0;\n        return;\n      }\n      low = *result_index;\n      *result_index = low - 1;\n      while (is_less == (target < array[*result_index])) { //fixed I1, I4\n        low = *result_index;\n        if (low <= step * 2) {\n          *result_index = 0;\n          break;\n        }\n        *result_index = low + step * -2;\n        step = step * 2;\n      }\n      high = low; //fixed I4\n    }\n  }\n\nLAB_00101328:\n  while (high - *result_index != 1) { //fixed I4\n    low = (high + *result_index) >> 1; //fixed I4\n    if (is_less == (array[low] < target)) { //fixed I1\n      *result_index = low;\n      high = low; //fixed I4\n    } else {\n      high = low; //fixed I4\n    }\n  }\n  return; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(float param_1,long param_2,ulong param_3,ulong *param_4)\\n\\n{\\n  bool bVar1; //I4\\n  ulong uVar2; //I4\\n  ulong local_20; //I4\\n  ulong local_18; //I4\\n  \\n  bVar1 = *(float *)(param_2 + 4) < *(float *)(param_2 + param_3 * 4); //I1\\n  if ((*param_4 == 0) || (param_3 < *param_4)) {\\n    *param_4 = 0;\\n    uVar2 = param_3 + 1; //I4\\n  }\\n  else {\\n    local_18 = 1;\\n    if (bVar1 == *(float *)(param_2 + *param_4 * 4) <= param_1) { //I1\\n      if (param_3 == *param_4) {\\n        return;\\n      }\\n      local_20 = *param_4 + 1;\\n      do {\\n        uVar2 = local_20; //I4\\n        if (bVar1 != *(float *)(param_2 + local_20 * 4) <= param_1) goto LAB_00101328; //I1\\n        *param_4 = local_20;\\n        local_18 = local_18 * 2;\\n        local_20 = local_18 + *param_4;\\n      } while (local_20 <= param_3);\\n      uVar2 = param_3 + 1; //I4\\n    }\\n    else {\\n      if (*param_4 == 1) {\\n        *param_4 = 0;\\n        return;\\n      }\\n      local_20 = *param_4;\\n      *param_4 = local_20 - 1;\\n      while (uVar2 = local_20, bVar1 == param_1 < *(float *)(param_2 + *param_4 * 4)) { //I1, I4\\n        local_20 = *param_4;\\n        if (local_20 <= local_18 * 2) {\\n          *param_4 = 0;\\n          uVar2 = local_20; //I4\\n          break;\\n        }\\n        *param_4 = local_20 + local_18 * -2;\\n        local_18 = local_18 * 2;\\n      }\\n    }\\n  }\\nLAB_00101328:  \\n}\\n  while (local_20 = uVar2, local_20 - *param_4 != 1) { //I4\\n    uVar2 = local_20 + *param_4 >> 1; //I4\\n    if (bVar1 == *(float *)(param_2 + uVar2 * 4) < param_1) { //I1\\n      *param_4 = uVar2;\\n      uVar2 = local_20; //I4\\n    }\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid find_element_index(float target, float *array, ulong size, ulong *result_index)\\n{\\n  bool is_less;\\n  ulong low;\\n  ulong high;\\n  ulong step;\\n\\n  is_less = array[0] < array[size]; //fixed I1\\n  if ((*result_index == 0) || (size < *result_index)) {\\n    *result_index = 0;\\n    high = size + 1; //fixed I4\\n  }\\n  else {\\n    step = 1;\\n    if (is_less == (array[*result_index] <= target)) { //fixed I1\\n      if (size == *result_index) {\\n        return;\\n      }\\n      low = *result_index + 1;\\n      do {\\n        high = low; //fixed I4\\n        if (is_less != (array[low] <= target)) goto LAB_00101328; //fixed I1\\n        *result_index = low;\\n        step = step * 2;\\n        low = step + *result_index;\\n      } while (low <= size);\\n      high = size + 1; //fixed I4\\n    }\\n    else {\\n      if (*result_index == 1) {\\n        *result_index = 0;\\n        return;\\n      }\\n      low = *result_index;\\n      *result_index = low - 1;\\n      while (is_less == (target < array[*result_index])) { //fixed I1, I4\\n        low = *result_index;\\n        if (low <= step * 2) {\\n          *result_index = 0;\\n          break;\\n        }\\n        *result_index = low + step * -2;\\n        step = step * 2;\\n      }\\n      high = low; //fixed I4\\n    }\\n  }\\n\\nLAB_00101328:\\n  while (high - *result_index != 1) { //fixed I4\\n    low = (high + *result_index) >> 1; //fixed I4\\n    if (is_less == (array[low] < target)) { //fixed I1\\n      *result_index = low;\\n      high = low; //fixed I4\\n    } else {\\n      high = low; //fixed I4\\n    }\\n  }\\n  return; //fixed I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 5306,\n    \"completion_tokens\": 1361,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(float param_1,long param_2,ulong param_3,ulong *param_4)\n\n{\n  bool bVar1;\n  ulong uVar2;\n  ulong local_20;\n  ulong local_18;\n  \n  bVar1 = *(float *)(param_2 + 4) < *(float *)(param_2 + param_3 * 4);\n  if ((*param_4 == 0) || (param_3 < *param_4)) {\n    *param_4 = 0;\n    uVar2 = param_3 + 1;\n  }\n  else {\n    local_18 = 1;\n    if (bVar1 == *(float *)(param_2 + *param_4 * 4) <= param_1) {\n      if (param_3 == *param_4) {\n        return;\n      }\n      local_20 = *param_4 + 1;\n      do {\n        uVar2 = local_20;\n        if (bVar1 != *(float *)(param_2 + local_20 * 4) <= param_1) goto LAB_00101328;\n        *param_4 = local_20;\n        local_18 = local_18 * 2;\n        local_20 = local_18 + *param_4;\n      } while (local_20 <= param_3);\n      uVar2 = param_3 + 1;\n    }\n    else {\n      if (*param_4 == 1) {\n        *param_4 = 0;\n        return;\n      }\n      local_20 = *param_4;\n      *param_4 = local_20 - 1;\n      while (uVar2 = local_20, bVar1 == param_1 < *(float *)(param_2 + *param_4 * 4)) {\n        local_20 = *param_4;\n        if (local_20 <= local_18 * 2) {\n          *param_4 = 0;\n          uVar2 = local_20;\n          break;\n        }\n        *param_4 = local_20 + local_18 * -2;\n        local_18 = local_18 * 2;\n      }\n    }\n  }\nLAB_00101328:\n  while (local_20 = uVar2, local_20 - *param_4 != 1) {\n    uVar2 = local_20 + *param_4 >> 1;\n    if (bVar1 == *(float *)(param_2 + uVar2 * 4) < param_1) {\n      *param_4 = uVar2;\n      uVar2 = local_20;\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 5306,
+  "output_tokens": 1361,
+  "latency_s": 34.94,
+  "wall_seconds": 34.93571334799981,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.94,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000694",
+  "job_id": "f733a4c6a7cce99a11144817b421fc2cb9e85451f6fd1ecc68bb4f21a0bb5c67",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795609616,
+ "source_sha256": "f3ddd749383408e5d4970f095ab1a90f125c09dfb3d9067bf765a5119b311950",
+ "output_sha256": "7c4711a17c859612f3877b8955dccf297b650c919050914b97fdfd003bff3747"
+}

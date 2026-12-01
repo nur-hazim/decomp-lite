@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "diff_stat_reg1_reg2",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 31.56,
+ "input_tokens": 2794,
+ "output_tokens": 1330,
+ "worker_job_id": "e61e22906c2e7223b44131fdc13e0b6f15b1f75eeeb98069bfc8a1d6bab04ac9",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002042",
+ "input_binary_sha256": "d9c5f3053b67023f4298acc2f7467d657248ccbcf81584cb913a63e12973c844",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float calculate_weighted_variance(float slope_x, float intercept_x, float slope_y, float intercept_y, float weight_factor,\n                                 int *mask_array, float *value_array, int width, int height)\n{\n  float result_variance;\n  float sum_sq_diff;\n  float count;\n  int x_idx;\n  int y_idx;\n  int current_x;\n  int current_y;\n  long offset;\n\n  result_variance = DEFAULT_VARIANCE; //fixed I2\n  if (width > 100) {\n    offset = (long)(width - 50) * 4 + 200;\n    count = 0.0f;\n    sum_sq_diff = 0.0f;\n    x_idx = 50;\n    do {\n      current_x = (int)((float)x_idx * slope_x + intercept_x + OFFSET_VAL); //fixed I2\n      current_y = (int)((float)x_idx * slope_y + intercept_y + OFFSET_VAL); //fixed I2\n      if (height > 100) {\n        y_idx = current_y + 50;\n        int pixel_idx = current_x + x_idx + y_idx * width;\n        current_x = current_x + x_idx;\n        long current_offset = offset;\n        do {\n          if ((mask_array[current_offset / 4] == 1 && current_x >= 0 && current_x < width) &&\n              (y_idx >= 0 && y_idx < height && mask_array[pixel_idx] == 2)) { //fixed I1\n            float diff = weight_factor * value_array[pixel_idx] - value_array[current_offset / 4]; //fixed I1\n            sum_sq_diff += diff * diff;\n            count += INCREMENT_VAL; //fixed I2\n          }\n          pixel_idx += width;\n          y_idx++;\n          current_offset += (long)width * 4;\n        } while (y_idx != current_y + height - 50);\n      }\n      x_idx++;\n      offset += 4;\n    } while (x_idx != width - 50);\n    if (count > 0.0f) {\n      result_variance = sum_sq_diff / count;\n    }\n  }\n  return result_variance;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"float FUN_0010112e(float param_1,float param_2,float param_3,float param_4,float param_5,\\n                  long param_6,long param_7,int param_8,int param_9)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  long lVar3;\\n  long lVar4;\\n  int iVar5;\\n  int iVar6;\\n  int iVar7;\\n  float fVar8;\\n  float fVar9;\\n  float fVar10;\\n  float fVar11;\\n  \\n  fVar9 = DAT_00102000; //I2\\n  if (100 < param_8) {\\n    lVar4 = (long)(param_8 * 0x32) * 4 + 200;\\n    fVar11 = 0.0;\\n    fVar8 = 0.0;\\n    iVar7 = 0x32;\\n    do {\\n      iVar6 = (int)((double)((float)iVar7 * param_1 + param_2) + DAT_00102008); //I2\\n      iVar5 = (int)((double)((float)iVar7 * param_3 + param_4) + DAT_00102008); //I2\\n      if (100 < param_9) {\\n        iVar1 = iVar5 + 0x32;\\n        iVar2 = iVar6 + iVar7 + iVar1 * param_8;\\n        iVar6 = iVar6 + iVar7;\\n        lVar3 = lVar4;\\n        do {\\n          if ((((*(int *)(param_6 + lVar3) == 1) && (-1 < iVar6)) && (iVar6 < param_8)) &&\\n             (((-1 < iVar1 && (iVar1 < param_9)) && (*(int *)(param_6 + (long)iVar2 * 4) == 2)))) { //I1\\n            fVar10 = param_5 * *(float *)(param_7 + (long)iVar2 * 4) - *(float *)(param_7 + lVar3); //I1\\n            fVar8 = fVar8 + fVar10 * fVar10;\\n            fVar11 = fVar11 + DAT_00102004; //I2\\n          }\\n          iVar2 = iVar2 + param_8;\\n          iVar1 = iVar1 + 1;\\n          lVar3 = lVar3 + (long)param_8 * 4;\\n        } while (iVar1 != iVar5 + param_9 + -0x32);\\n      }\\n      iVar7 = iVar7 + 1;\\n      lVar4 = lVar4 + 4;\\n    } while (iVar7 != param_8 + -0x32);\\n    if (0.0 < fVar11) {\\n      fVar9 = fVar8 / fVar11;\\n    }\\n  }\\n  return fVar9;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nfloat calculate_weighted_variance(float slope_x, float intercept_x, float slope_y, float intercept_y, float weight_factor,\\n                                 int *mask_array, float *value_array, int width, int height)\\n{\\n  float result_variance;\\n  float sum_sq_diff;\\n  float count;\\n  int x_idx;\\n  int y_idx;\\n  int current_x;\\n  int current_y;\\n  long offset;\\n\\n  result_variance = DEFAULT_VARIANCE; //fixed I2\\n  if (width > 100) {\\n    offset = (long)(width - 50) * 4 + 200;\\n    count = 0.0f;\\n    sum_sq_diff = 0.0f;\\n    x_idx = 50;\\n    do {\\n      current_x = (int)((float)x_idx * slope_x + intercept_x + OFFSET_VAL); //fixed I2\\n      current_y = (int)((float)x_idx * slope_y + intercept_y + OFFSET_VAL); //fixed I2\\n      if (height > 100) {\\n        y_idx = current_y + 50;\\n        int pixel_idx = current_x + x_idx + y_idx * width;\\n        current_x = current_x + x_idx;\\n        long current_offset = offset;\\n        do {\\n          if ((mask_array[current_offset / 4] == 1 && current_x >= 0 && current_x < width) &&\\n              (y_idx >= 0 && y_idx < height && mask_array[pixel_idx] == 2)) { //fixed I1\\n            float diff = weight_factor * value_array[pixel_idx] - value_array[current_offset / 4]; //fixed I1\\n            sum_sq_diff += diff * diff;\\n            count += INCREMENT_VAL; //fixed I2\\n          }\\n          pixel_idx += width;\\n          y_idx++;\\n          current_offset += (long)width * 4;\\n        } while (y_idx != current_y + height - 50);\\n      }\\n      x_idx++;\\n      offset += 4;\\n    } while (x_idx != width - 50);\\n    if (count > 0.0f) {\\n      result_variance = sum_sq_diff / count;\\n    }\\n  }\\n  return result_variance;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2794,\n    \"completion_tokens\": 1330,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nfloat FUN_0010112e(float param_1,float param_2,float param_3,float param_4,float param_5,\n                  long param_6,long param_7,int param_8,int param_9)\n\n{\n  int iVar1;\n  int iVar2;\n  long lVar3;\n  long lVar4;\n  int iVar5;\n  int iVar6;\n  int iVar7;\n  float fVar8;\n  float fVar9;\n  float fVar10;\n  float fVar11;\n  \n  fVar9 = DAT_00102000;\n  if (100 < param_8) {\n    lVar4 = (long)(param_8 * 0x32) * 4 + 200;\n    fVar11 = 0.0;\n    fVar8 = 0.0;\n    iVar7 = 0x32;\n    do {\n      iVar6 = (int)((double)((float)iVar7 * param_1 + param_2) + DAT_00102008);\n      iVar5 = (int)((double)((float)iVar7 * param_3 + param_4) + DAT_00102008);\n      if (100 < param_9) {\n        iVar1 = iVar5 + 0x32;\n        iVar2 = iVar6 + iVar7 + iVar1 * param_8;\n        iVar6 = iVar6 + iVar7;\n        lVar3 = lVar4;\n        do {\n          if ((((*(int *)(param_6 + lVar3) == 1) && (-1 < iVar6)) && (iVar6 < param_8)) &&\n             (((-1 < iVar1 && (iVar1 < param_9)) && (*(int *)(param_6 + (long)iVar2 * 4) == 2)))) {\n            fVar10 = param_5 * *(float *)(param_7 + (long)iVar2 * 4) - *(float *)(param_7 + lVar3);\n            fVar8 = fVar8 + fVar10 * fVar10;\n            fVar11 = fVar11 + DAT_00102004;\n          }\n          iVar2 = iVar2 + param_8;\n          iVar1 = iVar1 + 1;\n          lVar3 = lVar3 + (long)param_8 * 4;\n        } while (iVar1 != iVar5 + param_9 + -0x32);\n      }\n      iVar7 = iVar7 + 1;\n      lVar4 = lVar4 + 4;\n    } while (iVar7 != param_8 + -0x32);\n    if (0.0 < fVar11) {\n      fVar9 = fVar8 / fVar11;\n    }\n  }\n  return fVar9;\n}\n\n",
+  "input_tokens": 2794,
+  "output_tokens": 1330,
+  "latency_s": 31.56,
+  "wall_seconds": 31.55643204273656,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.56,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex002042",
+  "job_id": "e61e22906c2e7223b44131fdc13e0b6f15b1f75eeeb98069bfc8a1d6bab04ac9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795568533,
+ "source_sha256": "2301b87f9bd1670b524691ab8c3109311c033ba0e3eba31118ade41a9041a73d",
+ "output_sha256": "744be4f5d7d13457a230757d9f1674d9471288aab2d211d287784116b1bcc1bb"
+}

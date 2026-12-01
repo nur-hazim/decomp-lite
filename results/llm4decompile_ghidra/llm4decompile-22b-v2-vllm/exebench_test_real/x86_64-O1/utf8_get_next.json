@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "utf8_get_next",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 12.58,
+ "input_tokens": 1287,
+ "output_tokens": 669,
+ "worker_job_id": "c1ed6f4abc52d2f549007016fbe8ae7bf39905cb158adc1fab5a890a214a9e02",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000540",
+ "input_binary_sha256": "9d856a9b8ca43de11f04021d98fba3e8fa75e815c6ab32eef806250c44021276",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\nutf8_to_uc(const char *src, uint32_t *dst)\n{\n  unsigned char ch;\n  int len;\n\n  ch = (unsigned char)src[0];\n  if (ch >= 0x80) {\n    if (ch < 0xc2) {\n      if (dst)\n *dst = 0xffffffff;\n      return 1;\n    }\n    if (ch < 0xe0) {\n      if ((unsigned char)(src[1] + 0x80) >= 0x40) {\n if (dst)\n   *dst = 0xffffffff;\n return 1;\n      }\n      if (dst)\n *dst = ((ch & 0x1f) << 6) | (src[1] & 0x3f);\n      return 2;\n    }\n    if (ch < 0xf0) {\n      if ((unsigned char)(src[1] + 0x80) >= 0x40\n   || (unsigned char)(src[2] + 0x80) >= 0x40) {\n if (dst)\n   *dst = 0xffffffff;\n return 1;\n      }\n      if (dst)\n *dst = ((ch & 0x0f) << 12)\n        | ((src[1] & 0x3f) << 6)\n        | (src[2] & 0x3f);\n      return 3;\n    }\n    if (ch < 0xf5) {\n      if ((ch == 0xf0 && (unsigned char)(src[1] + 0x80) >= 0x90)\n   || (ch == 0xf4 && (unsigned char)(src[1] + 0x80) >= 0x90)\n   || (unsigned char)(src[1] + 0x80) >= 0x40\n   || (unsigned char)(src[2] + 0x80) >= 0x40\n   || (unsigned char)(src[3] + 0x80) >= 0x40) {\n if (dst)\n   *dst = 0xffffffff;\n return 1;\n      }\n      if (dst)\n *dst = ((ch & 0x07) << 18)\n        | ((src[1] & 0x3f) << 12)\n        | ((src[2] & 0x3f) << 6)\n        | (src[3] & 0x3f);\n      return 4;\n    }\n    if (dst)\n      *dst = 0xffffffff;\n    return 1;\n  }\n  if (dst)\n    *dst = ch;\n  return 1;\n}\n",
+  "raw_text": " int\nutf8_to_uc(const char *src, uint32_t *dst)\n{\n  unsigned char ch;\n  int len;\n\n  ch = (unsigned char)src[0];\n  if (ch >= 0x80) {\n    if (ch < 0xc2) {\n      if (dst)\n *dst = 0xffffffff;\n      return 1;\n    }\n    if (ch < 0xe0) {\n      if ((unsigned char)(src[1] + 0x80) >= 0x40) {\n if (dst)\n   *dst = 0xffffffff;\n return 1;\n      }\n      if (dst)\n *dst = ((ch & 0x1f) << 6) | (src[1] & 0x3f);\n      return 2;\n    }\n    if (ch < 0xf0) {\n      if ((unsigned char)(src[1] + 0x80) >= 0x40\n   || (unsigned char)(src[2] + 0x80) >= 0x40) {\n if (dst)\n   *dst = 0xffffffff;\n return 1;\n      }\n      if (dst)\n *dst = ((ch & 0x0f) << 12)\n        | ((src[1] & 0x3f) << 6)\n        | (src[2] & 0x3f);\n      return 3;\n    }\n    if (ch < 0xf5) {\n      if ((ch == 0xf0 && (unsigned char)(src[1] + 0x80) >= 0x90)\n   || (ch == 0xf4 && (unsigned char)(src[1] + 0x80) >= 0x90)\n   || (unsigned char)(src[1] + 0x80) >= 0x40\n   || (unsigned char)(src[2] + 0x80) >= 0x40\n   || (unsigned char)(src[3] + 0x80) >= 0x40) {\n if (dst)\n   *dst = 0xffffffff;\n return 1;\n      }\n      if (dst)\n *dst = ((ch & 0x07) << 18)\n        | ((src[1] & 0x3f) << 12)\n        | ((src[2] & 0x3f) << 6)\n        | (src[3] & 0x3f);\n      return 4;\n    }\n    if (dst)\n      *dst = 0xffffffff;\n    return 1;\n  }\n  if (dst)\n    *dst = ch;\n  return 1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined8 FUN_0010112e(byte *param_1,uint *param_2)\n\n{\n  byte bVar1;\n  uint uVar2;\n  uint uVar3;\n  \n  bVar1 = *param_1;\n  if (-1 < (char)bVar1) {\n    if (param_2 == (uint *)0x0) {\n      return 1;\n    }\n    *param_2 = (uint)bVar1;\n    return 1;\n  }\n  if (bVar1 < 0xc2) {\n    if (param_2 == (uint *)0x0) {\n      return 1;\n    }\n    *param_2 = -(uint)bVar1;\n    return 1;\n  }\n  if (bVar1 < 0xe0) {\n    if ((byte)(param_1[1] + 0x80) < 0x40) {\n      if (param_2 == (uint *)0x0) {\n        return 2;\n      }\n      *param_2 = (bVar1 & 0x1f) << 6 | param_1[1] & 0x3f;\n      return 2;\n    }\n    if (param_2 == (uint *)0x0) {\n      return 1;\n    }\n    *param_2 = -(uint)bVar1;\n    return 1;\n  }\n  if (0xef < bVar1) {\n    if (0xf4 < bVar1) {\n      if (param_2 == (uint *)0x0) {\n        return 1;\n      }\n      *param_2 = -(uint)bVar1;\n      return 1;\n    }\n    uVar2 = (uint)param_1[1];\n    if (bVar1 == 0xf0) {\n      uVar3 = 0xbf;\n      if (uVar2 < 0x90) goto LAB_00101337;\n    }\n    else {\n      if (param_1[1] < 0x80) goto LAB_00101337;\n      uVar3 = 0xbf;\n      if (bVar1 == 0xf4) {\n        uVar3 = 0x8f;\n      }\n    }\n    if (uVar2 <= uVar3) {\n      if (0x3f < (byte)(param_1[2] + 0x80)) {\n        if (param_2 == (uint *)0x0) {\n          return 1;\n        }\n        *param_2 = -(uint)bVar1;\n        return 1;\n      }\n      if (0x3f < (byte)(param_1[3] + 0x80)) {\n        if (param_2 == (uint *)0x0) {\n          return 1;\n        }\n        *param_2 = -(uint)bVar1;\n        return 1;\n      }\n      if (param_2 == (uint *)0x0) {\n        return 4;\n      }\n      *param_2 = (bVar1 & 7) << 0x12 | (uVar2 & 0x3f) << 0xc | param_1[3] & 0x3f |\n                 (param_1[2] & 0x3f) << 6;\n      return 4;\n    }\nLAB_00101337:\n    if (param_2 == (uint *)0x0) {\n      return 1;\n    }\n    *param_2 = -(uint)bVar1;\n    return 1;\n  }\n  uVar2 = (uint)param_1[1];\n  if (bVar1 == 0xe0) {\n    uVar3 = 0xbf;\n    if (uVar2 < 0xa0) goto LAB_0010130c;\n  }\n  else {\n    if (param_1[1] < 0x80) goto LAB_0010130c;\n    uVar3 = 0xbf;\n    if (bVar1 == 0xed) {\n      uVar3 = 0x9f;\n    }\n  }\n  if (uVar2 <= uVar3) {\n    if ((byte)(param_1[2] + 0x80) < 0x40) {\n      if (param_2 == (uint *)0x0) {\n        return 3;\n      }\n      *param_2 = (bVar1 & 0xf) << 0xc | (uVar2 & 0x3f) << 6 | param_1[2] & 0x3f;\n      return 3;\n    }\n    if (param_2 == (uint *)0x0) {\n      return 1;\n    }\n    *param_2 = -(uint)bVar1;\n    return 1;\n  }\nLAB_0010130c:\n  if (param_2 != (uint *)0x0) {\n    *param_2 = -(uint)bVar1;\n  }\n  return 1;\n}\n# What is the source code?\n",
+  "input_tokens": 1287,
+  "output_tokens": 669,
+  "latency_s": 12.58,
+  "wall_seconds": 12.578179794829339,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex000540",
+  "job_id": "c1ed6f4abc52d2f549007016fbe8ae7bf39905cb158adc1fab5a890a214a9e02",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556737,
+ "source_sha256": "64dc2c7f6e5fcf8ce5acc52da48efb220f68a7e68a905b94a41352309acd52a6",
+ "output_sha256": "4ff0d962c7a9672623a156dc370490f7aa7b720a5336c8848c98db3c13102c43"
+}

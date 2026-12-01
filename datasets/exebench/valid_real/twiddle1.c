@@ -1,0 +1,8 @@
+#include <stdio.h>
+
+# 1 
+int twiddle1(int *xp, int *yp) {
+    *xp += *yp;
+    *xp += *yp;
+    return *xp;
+}

@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "librock_fillTemplateTokenize",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.54,
+ "input_tokens": 547,
+ "output_tokens": 290,
+ "worker_job_id": "27220835d82b5b95c076808bbe7bffd60fe53c4b87af5e18c6acff9eef58b68a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001938",
+ "input_binary_sha256": "0b51d13f73574e6745a3a02ab9d4ccc606efdee3eabfd7c3849df8b5307c6e34",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *\nparse_mailbox_specials(char *mbox_specials, int offset, int *length)\n{\n    char *mbox = mbox_specials + offset;\n    char *next = memchr(mbox, '@', *length);\n    char *end;\n\n\n    if (next == NULL)\n return \"0-body\";\n\n\n    if (next > mbox) {\n *length = next - mbox;\n return \"0-body\";\n    }\n\n\n    if (*length > 1 && mbox[1] == '/' && mbox[2] == '/') {\n end = memchr(mbox, '\\n', *length);\n if (end != NULL) {\n     if (mbox == mbox_specials || *(mbox - 1) == '\\n')\n  *length = end - mbox + 1;\n     else\n  *length = end - mbox;\n }\n return \"1-comment\";\n    }\n\n\n    next = memchr(mbox + 1, '@', *length - 1);\n    if (next == NULL)\n return \"2-Error-non-closing\";\n\n\n    *length = next - mbox + 1;\n    return \"3-parameter\";\n}\n",
+  "raw_text": " char *\nparse_mailbox_specials(char *mbox_specials, int offset, int *length)\n{\n    char *mbox = mbox_specials + offset;\n    char *next = memchr(mbox, '@', *length);\n    char *end;\n\n\n    if (next == NULL)\n return \"0-body\";\n\n\n    if (next > mbox) {\n *length = next - mbox;\n return \"0-body\";\n    }\n\n\n    if (*length > 1 && mbox[1] == '/' && mbox[2] == '/') {\n end = memchr(mbox, '\\n', *length);\n if (end != NULL) {\n     if (mbox == mbox_specials || *(mbox - 1) == '\\n')\n  *length = end - mbox + 1;\n     else\n  *length = end - mbox;\n }\n return \"1-comment\";\n    }\n\n\n    next = memchr(mbox + 1, '@', *length - 1);\n    if (next == NULL)\n return \"2-Error-non-closing\";\n\n\n    *length = next - mbox + 1;\n    return \"3-parameter\";\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nchar * FUN_0010118e(void *param_1,int param_2,int *param_3)\n\n{\n  int iVar1;\n  void *pvVar2;\n  void *pvVar3;\n  char *pcVar4;\n  \n  pvVar2 = (void *)((long)param_1 + (long)param_2);\n  pvVar3 = memchr(pvVar2,0x40,(long)*param_3);\n  if (pvVar3 == (void *)0x0) {\n    pcVar4 = \"0-body\";\n  }\n  else {\n    iVar1 = (int)pvVar2;\n    if (pvVar2 < pvVar3) {\n      *param_3 = (int)pvVar3 - iVar1;\n      pcVar4 = \"0-body\";\n    }\n    else if (((*param_3 < 2) || (*(char *)((long)pvVar2 + 1) != '/')) ||\n            (*(char *)((long)pvVar2 + 2) != '/')) {\n      pvVar2 = memchr((void *)((long)pvVar2 + 1),0x40,(long)(*param_3 + -1));\n      if (pvVar2 == (void *)0x0) {\n        pcVar4 = \"2-Error-non-closing\";\n      }\n      else {\n        *param_3 = ((int)pvVar2 + 1) - iVar1;\n        pcVar4 = \"3-parameter\";\n      }\n    }\n    else {\n      pvVar3 = memchr(pvVar2,10,(long)*param_3);\n      if (pvVar3 != (void *)0x0) {\n        if ((pvVar2 == param_1) || (*(char *)((long)pvVar2 + -1) == '\\n')) {\n          *param_3 = ((int)pvVar3 - iVar1) + 1;\n        }\n        else {\n          *param_3 = (int)pvVar3 - iVar1;\n        }\n      }\n      pcVar4 = \"1-comment\";\n    }\n  }\n  return pcVar4;\n}\n# What is the source code?\n",
+  "input_tokens": 547,
+  "output_tokens": 290,
+  "latency_s": 5.54,
+  "wall_seconds": 5.54168735165149,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001938",
+  "job_id": "27220835d82b5b95c076808bbe7bffd60fe53c4b87af5e18c6acff9eef58b68a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556134,
+ "source_sha256": "61c6c65b591f0eb3fb090f85521430734ae47375936a4ca0ceb5b7d35ed0f9d4",
+ "output_sha256": "7d2157b5214fe513e56c41541fc1405bd2366e949ced0103ba9f0ffb3430a3ae"
+}

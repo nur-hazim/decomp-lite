@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "intersect_triangle1",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 9.81,
+ "input_tokens": 6226,
+ "output_tokens": 907,
+ "worker_job_id": "623ecd567ee68c40693e8287be741bc8cd961273129d9b01fc4400c484fb9e94",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001161",
+ "input_binary_sha256": "60e906158d24ed3bb76053bbb85f92cf6b77d23207a382e920b28ff175afef24",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " int\nintersect_ray_plane(double *orig, double *dir, double *v0, double *v1, double *v2,\n        double *t, double *u, double *v, double *w, double *d)\n{\n    double a, b, c, dd, nd, nv, D;\n    double tmp0[3], tmp1[3], tmp2[3];\n\n    subVectors(v1, v0, tmp0);\n    subVectors(v2, v0, tmp1);\n    crossVectors(dir, tmp1, tmp2);\n    dd = dotVectors(tmp0, tmp2);\n    if (dd > -0.0000001 && dd < 0.0000001)\n        return 0;\n    nv = -dotVectors(v0, tmp0);\n    nd = 1.0 / dd;\n    a = orig[0] - v0[0];\n    b = orig[1] - v0[1];\n    c = orig[2] - v0[2];\n    D = nv * nd;\n    *u = (b * tmp1[2] - c * tmp1[1]) * nd;\n    *v = (c * tmp1[0] - a * tmp1[2]) * nd;\n    *w = (a * tmp1[1] - b * tmp1[0]) * nd;\n    *d = D;\n    if (D < 0.0) {\n        if (D < -0.0000001)\n            return 0;\n        *u = -*u;\n        *v = -*v;\n        *w = -*w;\n        *d = -*d;\n    }\n    if (*u < 0.0 || *v < 0.0 || *w < 0.0 || *u + *v + *w > 1.0)\n        return 0;\n    *t = -(a * tmp0[0] + b * tmp0[1] + c * tmp0[2]) * nd;\n    if (*t < 0.0)\n        return 0;\n    return 1;\n}\n",
+  "raw_text": " int\nintersect_ray_plane(double *orig, double *dir, double *v0, double *v1, double *v2,\n        double *t, double *u, double *v, double *w, double *d)\n{\n    double a, b, c, dd, nd, nv, D;\n    double tmp0[3], tmp1[3], tmp2[3];\n\n    subVectors(v1, v0, tmp0);\n    subVectors(v2, v0, tmp1);\n    crossVectors(dir, tmp1, tmp2);\n    dd = dotVectors(tmp0, tmp2);\n    if (dd > -0.0000001 && dd < 0.0000001)\n        return 0;\n    nv = -dotVectors(v0, tmp0);\n    nd = 1.0 / dd;\n    a = orig[0] - v0[0];\n    b = orig[1] - v0[1];\n    c = orig[2] - v0[2];\n    D = nv * nd;\n    *u = (b * tmp1[2] - c * tmp1[1]) * nd;\n    *v = (c * tmp1[0] - a * tmp1[2]) * nd;\n    *w = (a * tmp1[1] - b * tmp1[0]) * nd;\n    *d = D;\n    if (D < 0.0) {\n        if (D < -0.0000001)\n            return 0;\n        *u = -*u;\n        *v = -*v;\n        *w = -*w;\n        *d = -*d;\n    }\n    if (*u < 0.0 || *v < 0.0 || *w < 0.0 || *u + *v + *w > 1.0)\n        return 0;\n    *t = -(a * tmp0[0] + b * tmp0[1] + c * tmp0[2]) * nd;\n    if (*t < 0.0)\n        return 0;\n    return 1;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<intersect_triangle1>:\\nendbr64\\npush   %r15\\npush   %r14\\nmov    %rdi,%r14\\nmov    %rcx,%rdi\\npush   %r13\\nmov    %r8,%r13\\npush   %r12\\nmov    %rsi,%r12\\npush   %rbp\\npush   %rbx\\nmov    %rdx,%rbx\\nmov    %rbx,%rsi\\nsub    $0xa8,%rsp\\nmov    %r9,0x10(%rsp)\\nlea    0x40(%rsp),%rbp\\nlea    0x60(%rsp),%r15\\nmov    0xe0(%rsp),%rax\\nmov    %rbp,%rdx\\nmov    %rax,0x18(%rsp)\\nmov    0xe8(%rsp),%rax\\nmov    %rax,0x20(%rsp)\\nmov    0xf0(%rsp),%rax\\nmov    %rax,0x28(%rsp)\\nmov    %fs:0x28,%rax\\nmov    %rax,0x98(%rsp)\\nxor    %eax,%eax\\ncall   10b0 <subVectors@plt>\\nmov    %r13,%rdi\\nmov    %r15,%rdx\\nmov    %rbx,%rsi\\nxor    %eax,%eax\\nlea    0x80(%rsp),%r13\\ncall   10b0 <subVectors@plt>\\nmov    %r15,%rsi\\nmov    %r12,%rdi\\nxor    %eax,%eax\\nmov    %r13,%rdx\\ncall   10a0 <crossVectors@plt>\\nxor    %eax,%eax\\nmov    %r13,%rsi\\nmov    %rbp,%rdi\\ncall   1080 <dotVectors@plt>\\ntest   %eax,%eax\\nje     128a <intersect_triangle1+0x10a>\\npxor   %xmm0,%xmm0\\nmov    %rbp,%rdx\\nmov    %rbx,%rsi\\nmov    %r14,%rdi\\ncvtsi2sd %eax,%xmm0\\nmovsd  0xdb6(%rip),%xmm4\\nxor    %eax,%eax\\ndivsd  %xmm0,%xmm4\\nmovsd  %xmm4,0x8(%rsp)\\ncall   10b0 <subVectors@plt>\\nxor    %eax,%eax\\nmov    %r13,%rsi\\nmov    %rbp,%rdi\\ncall   1080 <dotVectors@plt>\\npxor   %xmm0,%xmm0\\npxor   %xmm1,%xmm1\\ncvtsi2sd %eax,%xmm0\\nmulsd  0x8(%rsp),%xmm0\\ncomisd %xmm0,%xmm1\\nja     128a <intersect_triangle1+0x10a>\\ncomisd 0xd78(%rip),%xmm0\\njbe    12b8 <intersect_triangle1+0x138>\\nxor    %eax,%eax\\nmov    0x98(%rsp),%rdx\\nsub    %fs:0x28,%rdx\\njne    137e <intersect_triangle1+0x1fe>\\nadd    $0xa8,%rsp\\npop    %rbx\\npop    %rbp\\npop    %r12\\npop    %r13\\npop    %r14\\npop    %r15\\nret\\nnopl   (%rax)\\nmov    %r13,%rdx\\nmov    %r15,%rsi\\nmov    %rbp,%rdi\\nxor    %eax,%eax\\nmovsd  %xmm0,0x30(%rsp)\\ncall   10a0 <crossVectors@plt>\\nxor    %eax,%eax\\nmov    %r13,%rsi\\nmov    %r12,%rdi\\ncall   1080 <dotVectors@plt>\\npxor   %xmm2,%xmm2\\npxor   %xmm1,%xmm1\\ncvtsi2sd %eax,%xmm2\\nmulsd  0x8(%rsp),%xmm2\\ncomisd %xmm2,%xmm1\\nja     128a <intersect_triangle1+0x10a>\\nmovsd  0x30(%rsp),%xmm0\\nmovapd %xmm0,%xmm1\\naddsd  %xmm2,%xmm1\\ncomisd 0xcf7(%rip),%xmm1\\nja     128a <intersect_triangle1+0x10a>\\nmov    %r15,%rsi\\nmov    %rbp,%rdi\\nxor    %eax,%eax\\nmovsd  %xmm2,0x38(%rsp)\\ncall   1080 <dotVectors@plt>\\npxor   %xmm3,%xmm3\\nmovsd  0xcd2(%rip),%xmm1\\nmovsd  0x30(%rsp),%xmm0\\ncvtsi2sd %eax,%xmm3\\nmulsd  0x8(%rsp),%xmm3\\nmov    0x10(%rsp),%rax\\nmovsd  0x38(%rsp),%xmm2\\nsubsd  %xmm3,%xmm1\\nmovsd  %xmm3,(%rax)\\nmov    0x18(%rsp),%rax\\nmovsd  %xmm0,(%rax)\\nmov    0x20(%rsp),%rax\\nsubsd  %xmm0,%xmm1\\nmovsd  %xmm2,(%rax)\\nmov    0x28(%rsp),%rax\\nsubsd  %xmm2,%xmm1\\nmovsd  %xmm1,(%rax)\\nmov    $0x1,%eax\\njmp    128c <intersect_triangle1+0x10c>\\ncall   1090 <__stack_chk_fail@plt>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"int\\nintersect_ray_triangle(double *orig, double *dir, double *v0, double *v1, double *v2,\\n        double *t, double *u, double *v, double *w)\\n{\\n    double a, f, uu, vv, d;\\n    double tmp0[3], tmp1[3], tmp2[3];\\n\\n    subVectors(v1, v0, tmp0);\\n    subVectors(v2, v0, tmp1);\\n    crossVectors(dir, tmp1, tmp2);\\n    d = dotVectors(tmp0, tmp2);\\n\\n    if (d > -0.0000001 && d < 0.0000001)\\n        return 0;\\n    f = 1.0 / d;\\n    subVectors(orig, v0, tmp0);\\n    uu = f * dotVectors(tmp0, tmp2);\\n    if (uu < 0.0 || uu > 1.0)\\n        return 0;\\n    crossVectors(tmp0, tmp1, tmp2);\\n    vv = f * dotVectors(dir, tmp2);\\n    if (vv < 0.0 || uu + vv > 1.0)\\n        return 0;\\n    a = f * dotVectors(tmp0, tmp1);\\n    *t = a;\\n    *u = uu;\\n    *v = vv;\\n    *w = 1.0 - a - uu - vv;\\n    return 1;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\nmovsd  0x8(%rdx),%xmm5\\nmovsd  0x10(%rdx),%xmm13\\nmov    %rsi,%rax\\nmovsd  0x8(%r8),%xmm7\\nmovsd  0x10(%r8),%xmm6\\nmovsd  0x8(%rax),%xmm3\\nmovsd  0x10(%rax),%xmm2\\nsubsd  %xmm5,%xmm7\\nsubsd  %xmm13,%xmm6\\nmovsd  (%rdx),%xmm11\\nmovsd  (%r8),%xmm4\\nmovsd  (%rcx),%xmm9\\nmovsd  0x8(%rcx),%xmm10\\nsubsd  %xmm11,%xmm4\\nmovsd  0x10(%rcx),%xmm8\\nmov    0x8(%rsp),%rsi\\nmovapd %xmm6,%xmm0\\nmovapd %xmm7,%xmm1\\nmovapd %xmm6,%xmm12\\nmulsd  %xmm2,%xmm1\\nsubsd  %xmm11,%xmm9\\nsubsd  %xmm5,%xmm10\\nmulsd  %xmm3,%xmm0\\nsubsd  %xmm13,%xmm8\\nmulsd  %xmm4,%xmm2\\nmulsd  %xmm4,%xmm3\\nsubsd  %xmm1,%xmm0\\nmovsd  (%rax),%xmm1\\nmulsd  %xmm1,%xmm12\\nmulsd  %xmm7,%xmm1\\nsubsd  %xmm12,%xmm2\\nmovapd %xmm10,%xmm12\\nsubsd  %xmm3,%xmm1\\nmovapd %xmm9,%xmm3\\nmulsd  %xmm0,%xmm3\\nmulsd  %xmm2,%xmm12\\naddsd  %xmm12,%xmm3\\nmovapd %xmm8,%xmm12\\nmulsd  %xmm1,%xmm12\\naddsd  %xmm12,%xmm3\\ncomisd 0xe35(%rip),%xmm3\\njbe    12f0\\nmovsd  (%rdi),%xmm12\\nsubsd  %xmm11,%xmm12\\nmovsd  0x8(%rdi),%xmm11\\nsubsd  %xmm5,%xmm11\\nmovsd  0x10(%rdi),%xmm5\\nmulsd  %xmm12,%xmm0\\nsubsd  %xmm13,%xmm5\\nmulsd  %xmm11,%xmm2\\nmulsd  %xmm5,%xmm1\\naddsd  %xmm2,%xmm0\\npxor   %xmm2,%xmm2\\naddsd  %xmm1,%xmm0\\ncomisd %xmm0,%xmm2\\nmovsd  %xmm0,(%rsi)\\nja     1343\\ncomisd %xmm3,%xmm0\\nja     1343\\nmovapd %xmm8,%xmm0\\nmovapd %xmm10,%xmm1\\nmulsd  %xmm5,%xmm1\\nmulsd  %xmm12,%xmm8\\nmulsd  %xmm11,%xmm0\\nmulsd  %xmm9,%xmm5\\nmulsd  %xmm10,%xmm12\\nmulsd  %xmm9,%xmm11\\nsubsd  %xmm1,%xmm0\\nmovsd  (%rax),%xmm1\\nsubsd  %xmm8,%xmm5\\nmovsd  0x8(%rax),%xmm8\\nmulsd  %xmm0,%xmm1\\nsubsd  %xmm11,%xmm12\\nmulsd  %xmm5,%xmm8\\naddsd  %xmm8,%xmm1\\nmovsd  0x10(%rax),%xmm8\\nmov    0x10(%rsp),%rax\\nmulsd  %xmm12,%xmm8\\naddsd  %xmm8,%xmm1\\ncomisd %xmm1,%xmm2\\nmovsd  %xmm1,(%rax)\\nja     1343\\naddsd  (%rsi),%xmm1\\ncomisd %xmm3,%xmm1\\nja     1343\\nmovsd  0xd68(%rip),%xmm1\\nmulsd  %xmm0,%xmm4\\nmov    0x10(%rsp),%rax\\nmulsd  %xmm5,%xmm7\\ndivsd  %xmm3,%xmm1\\nmulsd  %xmm12,%xmm6\\naddsd  %xmm7,%xmm4\\naddsd  %xmm6,%xmm4\\nmulsd  %xmm1,%xmm4\\nmovsd  %xmm4,(%r9)\\nmovsd  (%rsi),%xmm0\\nmulsd  %xmm1,%xmm0\\nmovsd  %xmm0,(%rsi)\\nmulsd  (%rax),%xmm1\\nmovsd  %xmm1,(%rax)\\nmov    $0x1,%eax\\nret\\nnopl   0x0(%rax)\\nmovsd  0xd0f(%rip),%xmm12\\ncomisd %xmm3,%xmm12\\njbe    1343\\nmovsd  (%rdi),%xmm12\\nsubsd  %xmm11,%xmm12\\nmovsd  0x8(%rdi),%xmm11\\nsubsd  %xmm5,%xmm11\\nmovsd  0x10(%rdi),%xmm5\\nmulsd  %xmm12,%xmm0\\nsubsd  %xmm13,%xmm5\\nmulsd  %xmm11,%xmm2\\nmulsd  %xmm5,%xmm1\\naddsd  %xmm2,%xmm0\\naddsd  %xmm1,%xmm0\\npxor   %xmm1,%xmm1\\ncomisd %xmm1,%xmm0\\nmovsd  %xmm0,(%rsi)\\njbe    1350\\nxor    %eax,%eax\\nret\\ncs nopw 0x0(%rax,%rax,1)\\ncomisd %xmm0,%xmm3\\nja     1343\\nmovapd %xmm8,%xmm0\\nmovapd %xmm10,%xmm2\\nmulsd  %xmm5,%xmm2\\nmulsd  %xmm12,%xmm8\\nmulsd  %xmm9,%xmm5\\nmulsd  %xmm11,%xmm0\\nmulsd  %xmm10,%xmm12\\nmulsd  %xmm11,%xmm9\\nsubsd  %xmm8,%xmm5\\nmovsd  0x8(%rax),%xmm8\\nsubsd  %xmm2,%xmm0\\nmovsd  (%rax),%xmm2\\nmulsd  %xmm5,%xmm8\\nsubsd  %xmm9,%xmm12\\nmulsd  %xmm0,%xmm2\\naddsd  %xmm8,%xmm2\\nmovsd  0x10(%rax),%xmm8\\nmov    0x10(%rsp),%rax\\nmulsd  %xmm12,%xmm8\\naddsd  %xmm8,%xmm2\\ncomisd %xmm1,%xmm2\\nmovsd  %xmm2,(%rax)\\nja     1343\\naddsd  (%rsi),%xmm2\\ncomisd %xmm2,%xmm3\\njbe    12a0\\njmp    1343\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 6226,
+  "output_tokens": 907,
+  "latency_s": 9.81,
+  "wall_seconds": 9.84533927099983,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " int\nintersect_ray_triangle(double *orig, double *dir, double *v0, double *v1, double *v2,\n        double *t, double *u, double *v, double *w)\n{\n    double a, f, uu, vv, d;\n    double tmp0[3], tmp1[3], tmp2[3];\n\n    subVectors(v1, v0, tmp0);\n    subVectors(v2, v0, tmp1);\n    crossVectors(dir, tmp1, tmp2);\n    d = dotVectors(tmp0, tmp2);\n\n    if (d > -0.0000001 && d < 0.0000001)\n        return 0;\n    f = 1.0 / d;\n    subVectors(orig, v0, tmp0);\n    uu = f * dotVectors(tmp0, tmp2);\n    if (uu < 0.0 || uu > 1.0)\n        return 0;\n    crossVectors(tmp0, tmp1, tmp2);\n    vv = f * dotVectors(dir, tmp2);\n    if (vv < 0.0 || uu + vv > 1.0)\n        return 0;\n    a = f * dotVectors(tmp0, tmp1);\n    *t = a;\n    *u = uu;\n    *v = vv;\n    *w = 1.0 - a - uu - vv;\n    return 1;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-6sbg0mw3/input.asm\",\n  \"query_asm_chars\": 2979,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O3/gcc/none/ex001161/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/intersect_triangle1.asm\",\n  \"example_chars\": 2617,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 3035,\n      \"latency_s\": 3.91,\n      \"input_tokens\": 2098,\n      \"output_tokens\": 375\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 6482,\n      \"latency_s\": 5.9,\n      \"input_tokens\": 4128,\n      \"output_tokens\": 532\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-6sbg0mw3/input.asm",
+   "query_asm_chars": 2979,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O3/gcc/none/ex001161/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/intersect_triangle1.asm",
+   "example_chars": 2617,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 3035,
+     "latency_s": 3.91,
+     "input_tokens": 2098,
+     "output_tokens": 375
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 6482,
+     "latency_s": 5.9,
+     "input_tokens": 4128,
+     "output_tokens": 532
+    }
+   ]
+  },
+  "source_key": "valid_real:ex001161",
+  "job_id": "623ecd567ee68c40693e8287be741bc8cd961273129d9b01fc4400c484fb9e94",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795660782,
+ "source_sha256": "78f8cbaa045578f010a476bc42fff74775362d6e08cebc2f323df575d21377ca",
+ "output_sha256": "c4181fec2a90f307f5d12754f4402651ea591182a202d21937f8b5b83aca0a60"
+}

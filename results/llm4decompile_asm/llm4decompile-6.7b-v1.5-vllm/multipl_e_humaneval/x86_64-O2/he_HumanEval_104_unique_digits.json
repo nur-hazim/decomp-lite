@@ -1,0 +1,61 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_104_unique_digits",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 3.21,
+ "input_tokens": 1233,
+ "output_tokens": 409,
+ "worker_job_id": "637ee41b4569dd7c9a008d5d0874e704ee87da5e7013860de7963aad84fb0196",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_104_unique_digits",
+ "input_binary_sha256": "ad8b6b87099a0430a88bbcb9c3e30ce4e150d06cfd99bf8f100f5ed0581e56ec",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct sub_1160_t sub_1160(size_t *arr, size_t n) {\n    struct sub_1160_t ret = {0};\n    if (n == 0) {\n        return ret;\n    }\n    ret.arr = malloc(n * sizeof(size_t));\n    if (ret.arr == NULL) {\n        return ret;\n    }\n    size_t i = 0;\n    for (size_t j = 0; j < n; j++) {\n        if (arr[j] == 0) {\n            continue;\n        }\n        size_t tmp = arr[j];\n        while (tmp > 0 && (tmp & 1) != 0) {\n            tmp /= 10;\n        }\n        if (tmp == 0) {\n            ret.arr[i] = arr[j];\n            i++;\n        }\n    }\n    if (i > 1) {\n        for (size_t j = 1; j < i; j++) {\n            size_t tmp = ret.arr[j];\n            size_t k = j - 1;\n            while (k >= 0 && ret.arr[k] > tmp) {\n                ret.arr[k + 1] = ret.arr[k];\n                k--;\n            }\n            ret.arr[k + 1] = tmp;\n        }\n    }\n    ret.n = i;\n    if (i > 0) {\n        ret.arr = realloc(ret.arr, i * sizeof(size_t));\n        if (ret.arr == NULL) {\n            free(ret.arr);\n            return ret;\n        }\n    }\n    return ret;\n}\n",
+  "raw_text": "struct sub_1160_t sub_1160(size_t *arr, size_t n) {\n    struct sub_1160_t ret = {0};\n    if (n == 0) {\n        return ret;\n    }\n    ret.arr = malloc(n * sizeof(size_t));\n    if (ret.arr == NULL) {\n        return ret;\n    }\n    size_t i = 0;\n    for (size_t j = 0; j < n; j++) {\n        if (arr[j] == 0) {\n            continue;\n        }\n        size_t tmp = arr[j];\n        while (tmp > 0 && (tmp & 1) != 0) {\n            tmp /= 10;\n        }\n        if (tmp == 0) {\n            ret.arr[i] = arr[j];\n            i++;\n        }\n    }\n    if (i > 1) {\n        for (size_t j = 1; j < i; j++) {\n            size_t tmp = ret.arr[j];\n            size_t k = j - 1;\n            while (k >= 0 && ret.arr[k] > tmp) {\n                ret.arr[k + 1] = ret.arr[k];\n                k--;\n            }\n            ret.arr[k + 1] = tmp;\n        }\n    }\n    ret.n = i;\n    if (i > 0) {\n        ret.arr = realloc(ret.arr, i * sizeof(size_t));\n        if (ret.arr == NULL) {\n            free(ret.arr);\n            return ret;\n        }\n    }\n    return ret;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1160>:\nendbr64\npush   %r13\npush   %r12\npush   %rbp\npush   %rbx\nsub    $0x8,%rsp\ntest   %rsi,%rsi\njne    1190\nxor    %r12d,%r12d\nxor    %ebx,%ebx\nadd    $0x8,%rsp\nmov    %r12,%rax\nmov    %rbx,%rdx\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\nret\nnopl   0x0(%rax)\nlea    0x0(,%rsi,8),%r12\nmov    %rdi,%rbx\nmov    %r12,%rdi\ncall   1090 <malloc@plt>\nmov    %rax,%rbp\ntest   %rax,%rax\nje     1173\nmov    %rbx,%rdi\nlea    (%rbx,%r12,1),%rsi\nxor    %ebx,%ebx\nmovabs $0xcccccccccccccccd,%r9\ncc cc cc\njmp    11c9\nadd    $0x8,%rdi\ncmp    %rsi,%rdi\nje     1210\nmov    (%rdi),%r8\ntest   %r8,%r8\nje     11c0\njle    11f8\ntest   $0x1,%r8b\nje     11c0\nmov    %r8,%rdx\njmp    11e5\nxchg   %ax,%ax\ntest   $0x1,%dl\nje     11c0\nmov    %rdx,%rax\nmov    %rdx,%rcx\nmul    %r9\nshr    $0x3,%rdx\ncmp    $0x9,%rcx\njg     11e0\nadd    $0x8,%rdi\nmov    %r8,0x0(%rbp,%rbx,8)\nadd    $0x1,%rbx\ncmp    %rsi,%rdi\njne    11c9\nnopw   0x0(%rax,%rax,1)\ncmp    $0x1,%rbx\njbe    12b9\nlea    0x0(,%rbx,8),%r13\nlea    0x8(%rbp),%r8\nxor    %r9d,%r9d\nlea    0x0(%rbp,%r13,1),%r10\nxchg   %ax,%ax\nmov    (%r8),%rdi\nmov    %r9,%rdx\nmov    %r8,%rax\njmp    1251\nnopl   0x0(%rax,%rax,1)\nsub    $0x1,%rdx\nmov    %rcx,(%rax)\nlea    -0x8(%rsi),%rax\ncmp    $0xffffffffffffffff,%rdx\nje     12a0\nmov    -0x8(%rax),%rcx\nmov    %rax,%rsi\ncmp    %rdi,%rcx\njg     1240\nadd    $0x8,%r8\nmov    %rdi,(%rsi)\nadd    $0x1,%r9\ncmp    %r8,%r10\njne    1230\nmov    %r13,%rdi\ncall   1090 <malloc@plt>\nmov    %rax,%r12\ntest   %rax,%rax\nje     12c3\nmov    %r13,%rcx\nmov    %r13,%rdx\nmov    %rbp,%rsi\nmov    %rax,%rdi\ncall   1080 <__memcpy_chk@plt>\nmov    %rbp,%rdi\ncall   1070 <free@plt>\njmp    1178\nnopl   0x0(%rax,%rax,1)\nmov    %rbp,%rsi\nadd    $0x8,%r8\nadd    $0x1,%r9\nmov    %rdi,(%rsi)\ncmp    %r8,%r10\njne    1230\njmp    126d\ntest   %rbx,%rbx\njne    12d0\nxor    %r12d,%r12d\njmp    128e\nmov    %rbp,%rdi\ncall   1070 <free@plt>\njmp    1173\nlea    0x0(,%rbx,8),%r13\njmp    126d\n# What is the source code?\n",
+  "input_tokens": 1233,
+  "output_tokens": 409,
+  "latency_s": 3.21,
+  "wall_seconds": 3.2070018019876443,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "humaneval:HumanEval_104_unique_digits",
+  "job_id": "637ee41b4569dd7c9a008d5d0874e704ee87da5e7013860de7963aad84fb0196",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796099803,
+ "source_sha256": "2dca3f4331fa3d9f2b45f81978f0de82cd7b8005abffec8ac5823e760fd7674f",
+ "output_sha256": "43ad2857f080f672cb18e07c688048806a1cf0adb2bdaca0ab9a604f3b0c4f12"
+}

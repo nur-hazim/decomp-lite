@@ -1,0 +1,72 @@
+{
+ "repo": "exebench_test_real",
+ "function": "linear_expansion_sum_zeroelim",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "sk2decompile-struct-vllm",
+ "pipeline": "sk2decompile",
+ "spec": {
+  "method": "sk2decompile",
+  "model": "sk2decompile-struct-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 17.81,
+ "input_tokens": 1912,
+ "output_tokens": 1333,
+ "worker_job_id": "fc1895e052b261f512b95b0696d9b59311b39df67ea32d5962fe2da0a856b022",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001105",
+ "input_binary_sha256": "06a33e8bcb64ae834fa2c0290e0c4bda7d339094bfb7a06c135c84f2811277ba",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int _kahan_sum(int n1, double *a, int n2, double *b, double *c) {\n  double a0 = a[0];\n  double b0 = b[0];\n  int nc = 0;\n  int i, j;\n  int ia, ib;\n  double s1, s2;\n  double ai, bi;\n  double c0, c1;\n  double e;\n  ia = 0;\n  ib = 1;\n  if (a0 < b0) {\n    ai = b[0];\n    bi = a0;\n    j = 1;\n    i = 0;\n  } else {\n    bi = b[0];\n    ai = a0;\n    j = 0;\n    i = 1;\n  }\n  if (ib >= n1 || (ia >= n2 && bi <= ai)) {\n    s1 = bi + ai;\n    s2 = s1 - bi;\n    ia++;\n    bi = a[ia];\n  } else {\n    s1 = bi + ai;\n    s2 = s1 - ai;\n    ib++;\n    ai = a[ib];\n  }\n  s2 = ai - s2;\n  c0 = s1;\n  for (int k = 2; k < n1 + n2; k++) {\n    if (ib >= n1 || (ia >= n2 && bi <= ai)) {\n      c1 = bi + s2;\n      e = c1 - bi;\n      ia++;\n      bi = a[ia];\n    } else {\n      c1 = bi + s2;\n      e = c1 - ai;\n      ib++;\n      ai = b[ib];\n    }\n    e = ai - e;\n    c0 = c0 + c1;\n    double t = c0 - c1;\n    c0 = c0 - t;\n    c0 = c0 + c1;\n    if (e != 0) {\n      c[nc] = e;\n      nc++;\n    }\n    c0 = c0;\n  }\n  if (s2 != 0) {\n    c[nc] = s2;\n    nc++;\n  }\n  if (c0 != 0 || nc == 0) {\n    c[nc] = c0;\n    nc++;\n  }\n  return nc;\n}\n",
+  "raw_text": "int _kahan_sum(int n1, double *a, int n2, double *b, double *c) {\n  double a0 = a[0];\n  double b0 = b[0];\n  int nc = 0;\n  int i, j;\n  int ia, ib;\n  double s1, s2;\n  double ai, bi;\n  double c0, c1;\n  double e;\n  ia = 0;\n  ib = 1;\n  if (a0 < b0) {\n    ai = b[0];\n    bi = a0;\n    j = 1;\n    i = 0;\n  } else {\n    bi = b[0];\n    ai = a0;\n    j = 0;\n    i = 1;\n  }\n  if (ib >= n1 || (ia >= n2 && bi <= ai)) {\n    s1 = bi + ai;\n    s2 = s1 - bi;\n    ia++;\n    bi = a[ia];\n  } else {\n    s1 = bi + ai;\n    s2 = s1 - ai;\n    ib++;\n    ai = a[ib];\n  }\n  s2 = ai - s2;\n  c0 = s1;\n  for (int k = 2; k < n1 + n2; k++) {\n    if (ib >= n1 || (ia >= n2 && bi <= ai)) {\n      c1 = bi + s2;\n      e = c1 - bi;\n      ia++;\n      bi = a[ia];\n    } else {\n      c1 = bi + s2;\n      e = c1 - ai;\n      ib++;\n      ai = b[ib];\n    }\n    e = ai - e;\n    c0 = c0 + c1;\n    double t = c0 - c1;\n    c0 = c0 - t;\n    c0 = c0 + c1;\n    if (e != 0) {\n      c[nc] = e;\n      nc++;\n    }\n    c0 = c0;\n  }\n  if (s2 != 0) {\n    c[nc] = s2;\n    nc++;\n  }\n  if (c0 != 0 || nc == 0) {\n    c[nc] = c0;\n    nc++;\n  }\n  return nc;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the normalized code:\nint func1(int var1, double *var2, int var3, double *var4, double *var5) {\n  double var6 = var2[0];\n  double var7 = var4[0];\n  int var8 = 0;\n  int var9, var10;\n  int var11, var12;\n  double var13, var14;\n  double var15, var16;\n  double var17, var18;\n  double var19;\n  var11 = 0;\n  var12 = 1;\n  if (var6 < var7) {\n    var15 = var4[0];\n    var16 = var6;\n    var10 = 1;\n    var9 = 0;\n  } else {\n    var16 = var4[0];\n    var15 = var6;\n    var10 = 0;\n    var9 = 1;\n  }\n  if (var12 >= var1 || (var11 >= var3 && var16 <= var15)) {\n    var13 = var16 + var15;\n    var14 = var13 - var16;\n    var11++;\n    var16 = var4[var11];\n  } else {\n    var13 = var16 + var15;\n    var14 = var13 - var15;\n    var12++;\n    var15 = var2[var12];\n  }\n  var14 = var15 - var14;\n  var17 = var13;\n  for (int var20 = 2; var20 < var1 + var3; var20++) {\n    if (var12 >= var1 || (var11 >= var3 && var16 <= var15)) {\n      var18 = var16 + var14;\n      var19 = var18 - var16;\n      var11++;\n      var16 = var2[var11];\n    } else {\n      var18 = var16 + var14;\n      var19 = var18 - var15;\n      var12++;\n      var15 = var4[var12];\n    }\n    var19 = var14 - var19;\n    var17 = var17 + var18;\n    double var21 = var17 - var18;\n    var17 = var17 - var21;\n    var17 = var17 + var18;\n    if (var19 != 0) {\n      var5[var8] = var19;\n      var8++;\n    }\n    var17 = var17;\n  }\n  if (var14 != 0) {\n    var5[var8] = var14;\n    var8++;\n  }\n  if (var17 != 0 || var8 == 0) {\n    var5[var8] = var17;\n    var8++;\n  }\n  return var8;\n}\n# What is the source code?\n",
+  "input_tokens": 1912,
+  "output_tokens": 1333,
+  "latency_s": 17.81,
+  "wall_seconds": 17.81570027500129,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "pseudo_source": "ghidra",
+   "ghidra_normalized": true,
+   "pseudo_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-mdof3iip/pseudoc.c",
+   "struct_ir": "int func1(int var1, double *var2, int var3, double *var4, double *var5) {\n  double var6 = var2[0];\n  double var7 = var4[0];\n  int var8 = 0;\n  int var9, var10;\n  int var11, var12;\n  double var13, var14;\n  double var15, var16;\n  double var17, var18;\n  double var19;\n  var11 = 0;\n  var12 = 1;\n  if (var6 < var7) {\n    var15 = var4[0];\n    var16 = var6;\n    var10 = 1;\n    var9 = 0;\n  } else {\n    var16 = var4[0];\n    var15 = var6;\n    var10 = 0;\n    var9 = 1;\n  }\n  if (var12 >= var1 || (var11 >= var3 && var16 <= var15)) {\n    var13 = var16 + var15;\n    var14 = var13 - var16;\n    var11++;\n    var16 = var4[var11];\n  } else {\n    var13 = var16 + var15;\n    var14 = var13 - var15;\n    var12++;\n    var15 = var2[var12];\n  }\n  var14 = var15 - var14;\n  var17 = var13;\n  for (int var20 = 2; var20 < var1 + var3; var20++) {\n    if (var12 >= var1 || (var11 >= var3 && var16 <= var15)) {\n      var18 = var16 + var14;\n      var19 = var18 - var16;\n      var11++;\n      var16 = var2[var11];\n    } else {\n      var18 = var16 + var14;\n      var19 = var18 - var15;\n      var12++;\n      var15 = var4[var12];\n    }\n    var19 = var14 - var19;\n    var17 = var17 + var18;\n    double var21 = var17 - var18;\n    var17 = var17 - var21;\n    var17 = var17 + var18;\n    if (var19 != 0) {\n      var5[var8] = var19;\n      var8++;\n    }\n    var17 = var17;\n  }\n  if (var14 != 0) {\n    var5[var8] = var14;\n    var8++;\n  }\n  if (var17 != 0 || var8 == 0) {\n    var5[var8] = var17;\n    var8++;\n  }\n  return var8;\n}",
+   "struct_prompt": "# This is the assembly code:\nint FUN_0010116e(int param_1, double *param_2, int param_3, double *param_4,\n                 long param_5)\n{\n  bool bVar1;\n  double dVar2;\n  unsigned int local_78;\n  unsigned int local_74;\n  int local_70;\n  int local_6c;\n  double local_68;\n  double local_60;\n  double local_58;\n  double local_50;\n  double local_48;\n  double local_40;\n  double local_38;\n  double local_30;\n  dVar2 = *param_2;\n  local_30 = *param_4;\n  local_70 = 0;\n  bVar1 = (double)(DAT_00102000 ^ (unsigned long)dVar2) < local_30 ==\n          local_30 <= dVar2;\n  if (bVar1) {\n    local_38 = param_4[1];\n    local_40 = dVar2;\n  } else {\n    local_40 = param_2[1];\n    local_38 = local_30;\n    local_30 = dVar2;\n  }\n  local_74 = (unsigned int)bVar1;\n  local_78 = (unsigned int)!bVar1;\n  if (((int)local_78 < param_1) &&\n      ((param_3 <= (int)local_74 ||\n        ((double)(DAT_00102000 ^ (unsigned long)local_40) < local_38 !=\n         local_38 <= local_40)))) {\n    local_50 = local_40 + local_30;\n    local_60 = local_50 - local_40;\n    local_78 = local_78 + 1;\n    local_40 = param_2[(int)local_78];\n  } else {\n    local_50 = local_38 + local_30;\n    local_60 = local_50 - local_38;\n    local_74 = local_74 + 1;\n    local_38 = param_4[(int)local_74];\n  }\n  local_60 = local_30 - local_60;\n  local_68 = local_50;\n  for (local_6c = 2; local_6c < param_3 + param_1; local_6c = local_6c + 1) {\n    if (((int)local_78 < param_1) &&\n        ((param_3 <= (int)local_74 ||\n          ((double)(DAT_00102000 ^ (unsigned long)local_40) < local_38 !=\n           local_38 <= local_40)))) {\n      local_48 = local_40 + local_60;\n      local_58 = local_48 - local_40;\n      local_78 = local_78 + 1;\n      local_40 = param_2[(int)local_78];\n    } else {\n      local_48 = local_38 + local_60;\n      local_58 = local_48 - local_38;\n      local_74 = local_74 + 1;\n      local_38 = param_4[(int)local_74];\n    }\n    local_58 = local_60 - local_58;\n    dVar2 = local_68 + local_48;\n    local_60 = (local_68 - (dVar2 - (dVar2 - local_68))) +\n               (local_48 - (dVar2 - local_68));\n    if (local_58 != 0.0) {\n      *(double *)(param_5 + (long)local_70 * 8) = local_58;\n      local_70 = local_70 + 1;\n    }\n    local_68 = dVar2;\n  }\n  if (local_60 != 0.0) {\n    *(double *)(param_5 + (long)local_70 * 8) = local_60;\n    local_70 = local_70 + 1;\n  }\n  if ((local_68 != 0.0) || (local_70 == 0)) {\n    *(double *)(param_5 + (long)local_70 * 8) = local_68;\n    local_70 = local_70 + 1;\n  }\n  return local_70;\n}\n# What is the source code?\n",
+   "pseudo_latency_s": 0.01,
+   "struct_latency_s": 8.85,
+   "ident_latency_s": 8.95,
+   "ident_model_key": "sk2decompile-ident-vllm"
+  },
+  "source_key": "test_real:ex001105",
+  "job_id": "fc1895e052b261f512b95b0696d9b59311b39df67ea32d5962fe2da0a856b022",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795637730,
+ "source_sha256": "6a55b1a83d02bc399812a8dd39279992597303d423367410d53231c7fcd69885",
+ "output_sha256": "bfe03414909346fa2ae9d41f4326fe466b28187fa22aa6ba39ab681b18a46906"
+}

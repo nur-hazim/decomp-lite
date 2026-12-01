@@ -1,0 +1,72 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_6_parse_nested_parens",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "sk2decompile-struct-vllm",
+ "pipeline": "sk2decompile",
+ "spec": {
+  "method": "sk2decompile",
+  "model": "sk2decompile-struct-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 14.37,
+ "input_tokens": 1285,
+ "output_tokens": 1173,
+ "worker_job_id": "07e673b578e198421568a5984d63af7f60fef2ea913c62009ec1af06eaf51029",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+ "input_binary_sha256": "12b9c65c0d94cfa92538a3285fe6ecc7670f56aab036010326be36f591ef43a2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "DepthArray _calc_depth_array(const char *str) {\n  DepthArray depth_array;\n  int in_word;\n  int i;\n  int depth_index;\n  int max_depth;\n  int depth;\n  char c;\n  if (str == NULL) {\n    depth_array.depth_count = 0;\n    depth_array.depths = NULL;\n    return depth_array;\n  }\n  in_word = 0;\n  i = 0;\n  while (str[i] != '\\0') {\n    c = str[i];\n    if (c == ' ') {\n      in_word = 0;\n    } else {\n      if (!in_word) {\n        in_word = 1;\n        i++;\n      }\n    }\n  }\n  if (i == 0) {\n    depth_array.depth_count = 0;\n    depth_array.depths = NULL;\n    return depth_array;\n  }\n  depth_array.depths = malloc(i * sizeof(int));\n  if (depth_array.depths == NULL) {\n    depth_array.depth_count = 0;\n    depth_array.depths = NULL;\n    return depth_array;\n  }\n  depth_index = 0;\n  max_depth = 0;\n  depth = 0;\n  in_word = 0;\n  i = 0;\n  while (str[i] != '\\0') {\n    c = str[i];\n    if (c == ' ') {\n      if (in_word) {\n        depth_array.depths[depth_index] = max_depth;\n        depth_index++;\n        in_word = 0;\n      }\n    } else {\n      if (!in_word) {\n        max_depth = 0;\n        depth = 0;\n      }\n      if (c == '(') {\n        depth++;\n        in_word = 1;\n        if (max_depth < depth) {\n          max_depth = depth;\n        }\n      } else if (c == ')') {\n        depth--;\n        in_word = 1;\n      } else {\n        in_word = 1;\n      }\n    }\n    i++;\n  }\n  if (in_word) {\n    depth_array.depths[depth_index] = max_depth;\n  }\n  depth_array.depth_count = depth_index + 1;\n  return depth_array;\n}\n",
+  "raw_text": "DepthArray _calc_depth_array(const char *str) {\n  DepthArray depth_array;\n  int in_word;\n  int i;\n  int depth_index;\n  int max_depth;\n  int depth;\n  char c;\n  if (str == NULL) {\n    depth_array.depth_count = 0;\n    depth_array.depths = NULL;\n    return depth_array;\n  }\n  in_word = 0;\n  i = 0;\n  while (str[i] != '\\0') {\n    c = str[i];\n    if (c == ' ') {\n      in_word = 0;\n    } else {\n      if (!in_word) {\n        in_word = 1;\n        i++;\n      }\n    }\n  }\n  if (i == 0) {\n    depth_array.depth_count = 0;\n    depth_array.depths = NULL;\n    return depth_array;\n  }\n  depth_array.depths = malloc(i * sizeof(int));\n  if (depth_array.depths == NULL) {\n    depth_array.depth_count = 0;\n    depth_array.depths = NULL;\n    return depth_array;\n  }\n  depth_index = 0;\n  max_depth = 0;\n  depth = 0;\n  in_word = 0;\n  i = 0;\n  while (str[i] != '\\0') {\n    c = str[i];\n    if (c == ' ') {\n      if (in_word) {\n        depth_array.depths[depth_index] = max_depth;\n        depth_index++;\n        in_word = 0;\n      }\n    } else {\n      if (!in_word) {\n        max_depth = 0;\n        depth = 0;\n      }\n      if (c == '(') {\n        depth++;\n        in_word = 1;\n        if (max_depth < depth) {\n          max_depth = depth;\n        }\n      } else if (c == ')') {\n        depth--;\n        in_word = 1;\n      } else {\n        in_word = 1;\n      }\n    }\n    i++;\n  }\n  if (in_word) {\n    depth_array.depths[depth_index] = max_depth;\n  }\n  depth_array.depth_count = depth_index + 1;\n  return depth_array;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the normalized code:\ntype1 func1(const char *var1) {\n  type1 var2;\n  int var3;\n  int var4;\n  int var5;\n  int var6;\n  int var7;\n  char var8;\n  if (var1 == NULL) {\n    var2.field1 = 0;\n    var2.field2 = NULL;\n    return var2;\n  }\n  var3 = 0;\n  var4 = 0;\n  while (var1[var4] != '\\0') {\n    var8 = var1[var4];\n    if (var8 == ' ') {\n      var3 = 0;\n    } else {\n      if (!var3) {\n        var3 = 1;\n        var4++;\n      }\n    }\n  }\n  if (var4 == 0) {\n    var2.field1 = 0;\n    var2.field2 = NULL;\n    return var2;\n  }\n  var2.field2 = malloc(var4 * sizeof(int));\n  if (var2.field2 == NULL) {\n    var2.field1 = 0;\n    var2.field2 = NULL;\n    return var2;\n  }\n  var5 = 0;\n  var6 = 0;\n  var7 = 0;\n  var3 = 0;\n  var4 = 0;\n  while (var1[var4] != '\\0') {\n    var8 = var1[var4];\n    if (var8 == ' ') {\n      if (var3) {\n        var2.field2[var5] = var6;\n        var5++;\n        var3 = 0;\n      }\n    } else {\n      if (!var3) {\n        var6 = 0;\n        var7 = 0;\n      }\n      if (var8 == '(') {\n        var7++;\n        var3 = 1;\n        if (var6 < var7) {\n          var6 = var7;\n        }\n      } else if (var8 == ')') {\n        var7--;\n        var3 = 1;\n      } else {\n        var3 = 1;\n      }\n    }\n    var4++;\n  }\n  if (var3) {\n    var2.field2[var5] = var6;\n  }\n  var2.field1 = var5 + 1;\n  return var2;\n}\n# What is the source code?\n",
+  "input_tokens": 1285,
+  "output_tokens": 1173,
+  "latency_s": 14.37,
+  "wall_seconds": 14.369609167973977,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "pseudo_source": "ghidra",
+   "ghidra_normalized": true,
+   "pseudo_path": "/home/ubuntu/sok_study/data/decomplite_humaneval/suite/scratch/cell-8e7ts3n6/pseudoc.c",
+   "struct_ir": "type1 func1(const char *var1) {\n  type1 var2;\n  int var3;\n  int var4;\n  int var5;\n  int var6;\n  int var7;\n  char var8;\n  if (var1 == NULL) {\n    var2.field1 = 0;\n    var2.field2 = NULL;\n    return var2;\n  }\n  var3 = 0;\n  var4 = 0;\n  while (var1[var4] != '\\0') {\n    var8 = var1[var4];\n    if (var8 == ' ') {\n      var3 = 0;\n    } else {\n      if (!var3) {\n        var3 = 1;\n        var4++;\n      }\n    }\n  }\n  if (var4 == 0) {\n    var2.field1 = 0;\n    var2.field2 = NULL;\n    return var2;\n  }\n  var2.field2 = malloc(var4 * sizeof(int));\n  if (var2.field2 == NULL) {\n    var2.field1 = 0;\n    var2.field2 = NULL;\n    return var2;\n  }\n  var5 = 0;\n  var6 = 0;\n  var7 = 0;\n  var3 = 0;\n  var4 = 0;\n  while (var1[var4] != '\\0') {\n    var8 = var1[var4];\n    if (var8 == ' ') {\n      if (var3) {\n        var2.field2[var5] = var6;\n        var5++;\n        var3 = 0;\n      }\n    } else {\n      if (!var3) {\n        var6 = 0;\n        var7 = 0;\n      }\n      if (var8 == '(') {\n        var7++;\n        var3 = 1;\n        if (var6 < var7) {\n          var6 = var7;\n        }\n      } else if (var8 == ')') {\n        var7--;\n        var3 = 1;\n      } else {\n        var3 = 1;\n      }\n    }\n    var4++;\n  }\n  if (var3) {\n    var2.field2[var5] = var6;\n  }\n  var2.field1 = var5 + 1;\n  return var2;\n}",
+   "struct_prompt": "# This is the assembly code:\nuint8_t[16] FUN_00101119(char *param_1)\n{\n  char cVar1;\n  bool bVar2;\n  char *pcVar3;\n  void *pvVar4;\n  int iVar5;\n  int iVar6;\n  long lVar7;\n  long lVar8;\n  uint8_t auVar9[16];\n  if (param_1 != (char *)0) {\n    bVar2 = false;\n    lVar7 = 0;\n    for (pcVar3 = param_1; *pcVar3 != '\\0'; pcVar3 = pcVar3 + 1) {\n      if (*pcVar3 == ' ') {\n        bVar2 = false;\n      } else if (!bVar2) {\n        lVar7 = lVar7 + 1;\n        bVar2 = true;\n      }\n    }\n    if ((lVar7 != 0) && (pvVar4 = malloc(lVar7 * 8), pvVar4 != (void *)0)) {\n      iVar6 = 0;\n      iVar5 = 0;\n      lVar8 = 0;\n      bVar2 = false;\n      for (; cVar1 = *param_1, cVar1 != '\\0'; param_1 = param_1 + 1) {\n        if (cVar1 == ' ') {\n          if (bVar2) {\n            *(long *)((long)pvVar4 + lVar8 * 8) = (long)iVar6;\n            lVar8 = lVar8 + 1;\n            bVar2 = false;\n          }\n        } else {\n          if (!bVar2) {\n            iVar6 = 0;\n            iVar5 = 0;\n          }\n          if (cVar1 == '(') {\n            iVar5 = iVar5 + 1;\n            bVar2 = true;\n            if (iVar6 < iVar5) {\n              iVar6 = iVar5;\n            }\n          } else {\n            bVar2 = true;\n            if (cVar1 == ')') {\n              iVar5 = iVar5 + -1;\n            }\n          }\n        }\n      }\n      if (bVar2) {\n        *(long *)((long)pvVar4 + lVar8 * 8) = (long)iVar6;\n      }\n      goto LAB_001011ce;\n    }\n  }\n  pvVar4 = (void *)0;\n  lVar7 = 0;\nLAB_001011ce:\n  auVar9._8_8_ = lVar7;\n  auVar9._0_8_ = pvVar4;\n  return auVar9;\n}\n# What is the source code?\n",
+   "pseudo_latency_s": 0.01,
+   "struct_latency_s": 7.08,
+   "ident_latency_s": 7.28,
+   "ident_model_key": "sk2decompile-ident-vllm"
+  },
+  "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+  "job_id": "07e673b578e198421568a5984d63af7f60fef2ea913c62009ec1af06eaf51029",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796099474,
+ "source_sha256": "35e277c348d7413d97a147926ea24426187ad31b2f72ff1de2b1828edf160bf3",
+ "output_sha256": "8a950409a67ad0415249a5b365e48516ae31c452b5a26a741d40e5329334f24b"
+}

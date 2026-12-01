@@ -1,0 +1,63 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "dspline",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "nova-6.7b-bcr",
+ "pipeline": "nova",
+ "spec": {
+  "method": "nova",
+  "model": "nova-6.7b-bcr",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.38,
+ "input_tokens": 1907,
+ "output_tokens": 405,
+ "worker_job_id": "e8e075d7f47c72b800c5dd981ac2b32a8c3eec621a24ccd118c1434f58a7cdb3",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001583",
+ "input_binary_sha256": "07bfe1a4994f73635610ead505fd50b82bd7fb8e9245bb0ea738f0b3bb211099",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int func0(double *y, double *y1, double *y2, int n, int m, double h,\n              double *b) {\n    int i, j;\n    double *dy, *dy1, *dy2;\n    dy = (double *)malloc(n * sizeof(double));\n    dy1 = (double *)malloc(n * sizeof(double));\n    dy2 = (double *)malloc(n * sizeof(double));\n    for (i = 1; i <= m; i++) {\n        for (j = 1; j <= n - 1; j++) {\n            dy[j] = (y1[j] - y1[j - 1]) / (y[j + 1] - y[j]);\n            dy1[j] = dy[j] - (dy[j] - dy[j - 1]) / (1.0 - dy[j] * dy[j - 1]);\n            dy2[j] = dy1[j] - dy[j - 1] * (1.0 - dy[j] * dy[j - 1]) /\n                     (1.0 - 2.0 * dy[j] * dy[j - 1]);\n        }\n        if (m == 2) {\n            b[n - 1] = dy2[n - 1];\n        }\n        if (m == 1) {\n            b[n - 1] = dy1[n - 1];\n        }\n        for (j = n - 1; j >= 1; j--) {\n            b[j] = dy2[j] * b[j + 1] + dy1[j];\n        }\n    }\n    return 0;\n}\n",
+  "raw_text": "int func0(double *y, double *y1, double *y2, int n, int m, double h,\n              double *b) {\n    int i, j;\n    double *dy, *dy1, *dy2;\n    dy = (double *)malloc(n * sizeof(double));\n    dy1 = (double *)malloc(n * sizeof(double));\n    dy2 = (double *)malloc(n * sizeof(double));\n    for (i = 1; i <= m; i++) {\n        for (j = 1; j <= n - 1; j++) {\n            dy[j] = (y1[j] - y1[j - 1]) / (y[j + 1] - y[j]);\n            dy1[j] = dy[j] - (dy[j] - dy[j - 1]) / (1.0 - dy[j] * dy[j - 1]);\n            dy2[j] = dy1[j] - dy[j - 1] * (1.0 - dy[j] * dy[j - 1]) /\n                     (1.0 - 2.0 * dy[j] * dy[j - 1]);\n        }\n        if (m == 2) {\n            b[n - 1] = dy2[n - 1];\n        }\n        if (m == 1) {\n            b[n - 1] = dy1[n - 1];\n        }\n        for (j = n - 1; j >= 1; j--) {\n            b[j] = dy2[j] * b[j + 1] + dy1[j];\n        }\n    }\n    return 0;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code with O1 optimization:\n<func0>:\nendbr64\t<label-1>\npush rbx\t<label-2>\nsub $4096 , rsp\t<label-3>\norq $0 , ( rsp )\t<label-4>\nsub $4096 , rsp\t<label-5>\norq $0 , ( rsp )\t<label-6>\nsub $4096 , rsp\t<label-7>\norq $0 , ( rsp )\t<label-8>\nsub $3728 , rsp\t<label-9>\nmov fs:40 , rax\t<label-10>\nmov rax , 16008 ( rsp )\t<label-11>\nxor eax , eax\t<label-12>\nmov $1 , eax\t<label-13>\ncmp $2000 , edx\t<label-14>\njg\t<label-121>\t<label-15>\nmov rsi , r10\t<label-16>\nmov edx , esi\t<label-17>\ncmp $2 , ecx\t<label-18>\nje\t<label-127>\t<label-19>\nmov $2 , eax\t<label-20>\ncmp $1 , ecx\t<label-21>\njne\t<label-121>\t<label-22>\nmov 3704 ( rip ) , rax\t<label-23>\nmov rax , ( r9 )\t<label-24>\nmovsd 8 ( rdi ) , xmm3\t<label-25>\nsubsd ( rdi ) , xmm3\t<label-26>\nmovsd 8 ( r10 ) , xmm2\t<label-27>\nsubsd ( r10 ) , xmm2\t<label-28>\ndivsd xmm3 , xmm2\t<label-29>\nsubsd xmm0 , xmm2\t<label-30>\nmovsd 3673 ( rip ) , xmm0\t<label-31>\ndivsd xmm3 , xmm0\t<label-32>\nmulsd xmm2 , xmm0\t<label-33>\nlea -8 ( r9 ) , rbx\t<label-34>\nmovsd xmm0 , ( rsp )\t<label-35>\ncmp $2 , esi\t<label-36>\njle\t<label-129>\t<label-37>\nmov rdi , rdx\t<label-38>\nlea -2 ( rsi ) , r11d\t<label-39>\nmov $0 , eax\t<label-40>\nmovsd 3635 ( rip ) , xmm7\t<label-41>\nmovsd 3635 ( rip ) , xmm6\t<label-42>\nmov rsp , rcx\t<label-43>\nmovsd 3632 ( rip ) , xmm5\t<label-44>\nmovsd ( rdx ) , xmm3\t<label-45>\nmovsd 8 ( rdx ) , xmm2\t<label-46>\nsubsd xmm3 , xmm2\t<label-47>\nmovsd 16 ( rdx ) , xmm0\t<label-48>\nsubsd xmm3 , xmm0\t<label-49>\ndivsd xmm0 , xmm2\t<label-50>\nmovapd xmm2 , xmm4\t<label-51>\nmulsd ( r9 , rax , 8 ) , xmm4\t<label-52>\naddsd xmm7 , xmm4\t<label-53>\nmovapd xmm2 , xmm0\t<label-54>\nsubsd xmm6 , xmm0\t<label-55>\ndivsd xmm4 , xmm0\t<label-56>\nmovsd xmm0 , 8 ( r9 , rax , 8 )\t<label-57>\nmovsd 8 ( r10 , rax , 8 ) , xmm3\t<label-58>\nmovsd 16 ( rdx ) , xmm8\t<label-59>\nmovsd 8 ( rdx ) , xmm10\t<label-60>\nmovsd ( rdx ) , xmm9\t<label-61>\nmovsd 16 ( r10 , rax , 8 ) , xmm0\t<label-62>\nsubsd xmm3 , xmm0\t<label-63>\nmovapd xmm8 , xmm11\t<label-64>\nsubsd xmm10 , xmm11\t<label-65>\ndivsd xmm11 , xmm0\t<label-66>\nsubsd ( r10 , rax , 8 ) , xmm3\t<label-67>\nsubsd xmm9 , xmm10\t<label-68>\ndivsd xmm10 , xmm3\t<label-69>\nsubsd xmm3 , xmm0\t<label-70>\nmulsd xmm5 , xmm0\t<label-71>\nsubsd xmm9 , xmm8\t<label-72>\ndivsd xmm8 , xmm0\t<label-73>\nmulsd ( rcx , rax , 8 ) , xmm2\t<label-74>\nsubsd xmm2 , xmm0\t<label-75>\ndivsd xmm4 , xmm0\t<label-76>\nmovsd xmm0 , 8 ( rcx , rax , 8 )\t<label-77>\nadd $1 , rax\t<label-78>\nadd $8 , rdx\t<label-79>\ncmp r11 , rax\t<label-80>\njne\t<label-45>\t<label-81>\ncmp $2 , r8d\t<label-82>\nje\t<label-135>\t<label-83>\nmov $3 , eax\t<label-84>\ncmp $1 , r8d\t<label-85>\njne\t<label-121>\t<label-86>\nmovslq esi , rax\t<label-87>\nmovsd -8 ( rdi , rax , 8 ) , xmm2\t<label-88>\nsubsd -16 ( rdi , rax , 8 ) , xmm2\t<label-89>\nmovsd -8 ( r10 , rax , 8 ) , xmm0\t<label-90>\nsubsd -16 ( r10 , rax , 8 ) , xmm0\t<label-91>\ndivsd xmm2 , xmm0\t<label-92>\nsubsd xmm0 , xmm1\t<label-93>\nmovsd 3359 ( rip ) , xmm0\t<label-94>\ndivsd xmm2 , xmm0\t<label-95>\nmulsd xmm0 , xmm1\t<label-96>\nmovsd 3327 ( rip ) , xmm0\t<label-97>\nmovslq esi , rdx\t<label-98>\nlea -2 ( rsi ) , eax\t<label-99>\ncltq\t<label-100>\nmovapd xmm0 , xmm2\t<label-101>\nmulsd ( rsp , rax , 8 ) , xmm2\t<label-102>\nsubsd xmm2 , xmm1\t<label-103>\nmulsd -8 ( rbx , rdx , 8 ) , xmm0\t<label-104>\naddsd 3324 ( rip ) , xmm0\t<label-105>\ndivsd xmm0 , xmm1\t<label-106>\nmovsd xmm1 , ( rbx , rdx , 8 )\t<label-107>\nsub $1 , esi\t<label-108>\ntest esi , esi\t<label-109>\njle\t<label-133>\t<label-110>\nmovslq esi , rsi\t<label-111>\nmov rsp , rax\t<label-112>\nmovsd -8 ( r9 , rsi , 8 ) , xmm0\t<label-113>\nmulsd ( r9 , rsi , 8 ) , xmm0\t<label-114>\naddsd -8 ( rax , rsi , 8 ) , xmm0\t<label-115>\nmovsd xmm0 , -8 ( r9 , rsi , 8 )\t<label-116>\nsub $1 , rsi\t<label-117>\ntest esi , esi\t<label-118>\njg\t<label-113>\t<label-119>\nmov $0 , eax\t<label-120>\nmov 16008 ( rsp ) , rdx\t<label-121>\nsub fs:40 , rdx\t<label-122>\njne\t<label-148>\t<label-123>\nadd $16016 , rsp\t<label-124>\npop rbx\t<label-125>\nret\t<label-126>\nmovq $0 , ( r9 )\t<label-127>\njmp\t<label-34>\t<label-128>\ncmp $2 , r8d\t<label-129>\njne\t<label-84>\t<label-130>\npxor xmm0 , xmm0\t<label-131>\njmp\t<label-98>\t<label-132>\nmov $0 , eax\t<label-133>\njmp\t<label-121>\t<label-134>\nmovslq esi , rdx\t<label-135>\nlea -2 ( rsi ) , eax\t<label-136>\ncltq\t<label-137>\npxor xmm0 , xmm0\t<label-138>\nmovapd xmm0 , xmm2\t<label-139>\nmulsd ( rsp , rax , 8 ) , xmm2\t<label-140>\nsubsd xmm2 , xmm1\t<label-141>\nmulsd -8 ( rbx , rdx , 8 ) , xmm0\t<label-142>\naddsd 3158 ( rip ) , xmm0\t<label-143>\ndivsd xmm0 , xmm1\t<label-144>\nmovsd xmm1 , ( rbx , rdx , 8 )\t<label-145>\nsub $1 , esi\t<label-146>\njmp\t<label-111>\t<label-147>\ncall\t<unk>\t<label-148>\nWhat is the source code?\n",
+  "input_tokens": 1907,
+  "output_tokens": 405,
+  "latency_s": 7.38,
+  "wall_seconds": 11.297860881000815,
+  "llm_calls": 1,
+  "sidecars": {
+   ".novameta.json": "{\n  \"num_ctx\": 16384,\n  \"input_tokens\": 1907,\n  \"output_tokens\": 405,\n  \"max_new_tokens\": 2048,\n  \"hit_limit\": false\n}\n"
+  },
+  "extra": {},
+  "source_key": "valid_real:ex001583",
+  "job_id": "e8e075d7f47c72b800c5dd981ac2b32a8c3eec621a24ccd118c1434f58a7cdb3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795667900,
+ "source_sha256": "105021e667ab925334c647f47bbd3a5481b00b21d28d9a8ef2d3aa411262393a",
+ "output_sha256": "36151d9fde96d0dda3a226b0ac477f3ec8883c346bf5582acb30db550fa8398e"
+}

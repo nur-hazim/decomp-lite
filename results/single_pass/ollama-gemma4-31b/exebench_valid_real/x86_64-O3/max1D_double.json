@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "max1D_double",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001160 <sub_1160>:\n    1160:\tf3 0f 1e fa          \tendbr64\n    1164:\t66 0f 28 05 94 0e 00 \tmovapd 0xe94(%rip),%xmm0        # 2000\n    116b:\t00\n    116c:\t0f 11 02             \tmovups %xmm0,(%rdx)\n    116f:\t85 f6                \ttest   %esi,%esi\n    1171:\t7e 34                \tjle    11a7\n    1173:\tf2 0f 10 0d 8d 0e 00 \tmovsd  0xe8d(%rip),%xmm1        # 2008\n    117a:\t00\n    117b:\t48 63 f6             \tmovslq %esi,%rsi\n    117e:\t31 c0                \txor    %eax,%eax\n    1180:\tf2 0f 10 04 c7       \tmovsd  (%rdi,%rax,8),%xmm0\n    1185:\t66 0f 2f c1          \tcomisd %xmm1,%xmm0\n    1189:\t76 13                \tjbe    119e\n    118b:\t66 0f ef c9          \tpxor   %xmm1,%xmm1\n    118f:\tf2 0f 2a c8          \tcvtsi2sd %eax,%xmm1\n    1193:\t66 0f 14 c8          \tunpcklpd %xmm0,%xmm1\n    1197:\t0f 11 0a             \tmovups %xmm1,(%rdx)\n    119a:\t66 0f 28 c8          \tmovapd %xmm0,%xmm1\n    119e:\t48 83 c0 01          \tadd    $0x1,%rax\n    11a2:\t48 39 f0             \tcmp    %rsi,%rax\n    11a5:\t75 d9                \tjne    1180\n    11a7:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\ntypedef struct {\n    double index;\n    double value;\n} Result;\n\nextern Result g_default_result;\nextern double g_threshold;\n\nvoid find_last_above_threshold(const double *data, int size, Result *out) {\n    *out = g_default_result;\n    if (size <= 0) {\n        return;\n    }\n\n    for (int i = 0; i < size; ++i) {\n        if (data[i] > g_threshold) {\n            out->index = (double)i;\n            out->value = data[i];\n        }\n    }\n}",
+   "latency_s": 58.38,
+   "input_tokens": 923,
+   "output_tokens": 2736,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 58.38,
+ "input_tokens": 923,
+ "output_tokens": 2736,
+ "finished_at": 1794946784
+}

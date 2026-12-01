@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "mamlt2",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 15.04,
+ "input_tokens": 1914,
+ "output_tokens": 560,
+ "worker_job_id": "c6f89236eed23890fedb0056072e3eebaf1f2de856ca31716f2bf879c9898706",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000453",
+ "input_binary_sha256": "60187ec70475262a206378590fef5d6fafacd3198d171da96b606647a58abdf1",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void matrix_multiply_vector(double *input_vec, double *matrix, double *output_vec)\n{\n  int offset;\n  double temp;\n\n  offset = 32;\n  do {\n    temp = matrix[4] * input_vec[offset / 8]; //fixed\n    output_vec[offset / 8] = temp; //fixed\n    output_vec[offset / 8] = matrix[7] * input_vec[(offset + 8) / 8] + temp; //fixed\n    temp = input_vec[offset / 8] * matrix[5]; //fixed\n    output_vec[(offset + 8) / 8] = temp; //fixed\n    output_vec[(offset + 8) / 8] = input_vec[(offset + 8) / 8] * matrix[8] + temp; //fixed\n    offset = offset + 24;\n  } while (offset != 80);\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(long param_1,long param_2,long param_3)\\n\\n{\\n  long lVar1;\\n  double dVar2;\\n  \\n  lVar1 = 0x20;\\n  do {\\n    dVar2 = *(double *)(param_2 + 0x20) * *(double *)(param_1 + lVar1) + 0.0; //I1\\n    *(double *)(param_3 + lVar1) = dVar2; //I1\\n    *(double *)(param_3 + lVar1) =\\n         *(double *)(param_2 + 0x38) * *(double *)(param_1 + 8 + lVar1) + dVar2; //I1\\n    dVar2 = *(double *)(param_1 + lVar1) * *(double *)(param_2 + 0x28) + 0.0; //I1\\n    *(double *)(param_3 + 8 + lVar1) = dVar2; //I1\\n    *(double *)(param_3 + 8 + lVar1) =\\n         *(double *)(param_1 + 8 + lVar1) * *(double *)(param_2 + 0x40) + dVar2; //I1\\n    lVar1 = lVar1 + 0x18;\\n  } while (lVar1 != 0x50);\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid matrix_multiply_vector(double *input_vec, double *matrix, double *output_vec)\\n{\\n  int offset;\\n  double temp;\\n\\n  offset = 32;\\n  do {\\n    temp = matrix[4] * input_vec[offset / 8]; //fixed\\n    output_vec[offset / 8] = temp; //fixed\\n    output_vec[offset / 8] = matrix[7] * input_vec[(offset + 8) / 8] + temp; //fixed\\n    temp = input_vec[offset / 8] * matrix[5]; //fixed\\n    output_vec[(offset + 8) / 8] = temp; //fixed\\n    output_vec[(offset + 8) / 8] = input_vec[(offset + 8) / 8] * matrix[8] + temp; //fixed\\n    offset = offset + 24;\\n  } while (offset != 80);\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1914,\n    \"completion_tokens\": 560,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1,long param_2,long param_3)\n\n{\n  long lVar1;\n  double dVar2;\n  \n  lVar1 = 0x20;\n  do {\n    dVar2 = *(double *)(param_2 + 0x20) * *(double *)(param_1 + lVar1) + 0.0;\n    *(double *)(param_3 + lVar1) = dVar2;\n    *(double *)(param_3 + lVar1) =\n         *(double *)(param_2 + 0x38) * *(double *)(param_1 + 8 + lVar1) + dVar2;\n    dVar2 = *(double *)(param_1 + lVar1) * *(double *)(param_2 + 0x28) + 0.0;\n    *(double *)(param_3 + 8 + lVar1) = dVar2;\n    *(double *)(param_3 + 8 + lVar1) =\n         *(double *)(param_1 + 8 + lVar1) * *(double *)(param_2 + 0x40) + dVar2;\n    lVar1 = lVar1 + 0x18;\n  } while (lVar1 != 0x50);\n  return;\n}\n\n",
+  "input_tokens": 1914,
+  "output_tokens": 560,
+  "latency_s": 15.04,
+  "wall_seconds": 15.040047102000244,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 15.04,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000453",
+  "job_id": "c6f89236eed23890fedb0056072e3eebaf1f2de856ca31716f2bf879c9898706",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795626094,
+ "source_sha256": "cb733850c36d79e2bfb01b5336cdd8e7d268a7cf6b97eacbe5d93c69ce6fc02b",
+ "output_sha256": "637195adaa6bdd613d07b00bb379448595bfe0a07a98fbf387a0e33d2f01fc1e"
+}

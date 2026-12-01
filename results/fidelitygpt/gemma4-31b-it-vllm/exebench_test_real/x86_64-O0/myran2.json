@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "myran2",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 31.19,
+ "input_tokens": 2754,
+ "output_tokens": 1311,
+ "worker_job_id": "37865fa5aec9f5d8723dc9b5810b21999498655a4ad88b7b907766cff0aa359f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000352",
+ "input_binary_sha256": "e4947d88620bfbecc4fbd6ef0ab0e169ebe116ef81a89cd1764984b60c21728c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void update_state(long *seed)\n{\n  int i;\n  \n  if (*seed < 1) {\n    if (*seed < 0) {\n      global_state_val = *seed; //fixed\n    }\n    else {\n      *seed = 1;\n    }\n    for (i = 39; i >= 0; i--) {\n      *seed = (*seed / 53636) * -2147483645 + *seed * 40046; //fixed\n      if (*seed < 0) {\n        *seed = *seed + 2147483645; //fixed\n      }\n      if (i < 32) {\n        state_table[i] = *seed; //fixed\n      }\n    }\n    current_state_ref = state_table[0]; //fixed\n  }\n  *seed = (*seed / 53636) * -2147483645 + *seed * 40046; //fixed\n  if (*seed < 0) {\n    *seed = *seed + 2147483645; //fixed\n  }\n  global_state_val = global_state_val * 40724 + (global_state_val / 52774) * -2147483657; //fixed\n  if (global_state_val < 0) {\n    global_state_val = global_state_val + 2147483657; //fixed\n  }\n  i = (int)(current_state_ref / 1073741822); //fixed\n  current_state_ref = state_table[i] - global_state_val; //fixed\n  state_table[i] = *seed; //fixed\n  if (current_state_ref < 1) {\n    current_state_ref = current_state_ref + 2147483642; //fixed\n  }\n  return; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nvoid FUN_0010116e(long *param_1)\\n\\n{\\n  int iVar1;\\n  int local_18;\\n  \\n  if (*param_1 < 1) {\\n    if (*param_1 < 0) {\\n      DAT_00104008 = *param_1; //I6 Use of non-typed symbols\\n    }\\n    else {\\n      *param_1 = 1;\\n    }\\n    for (local_18 = 0x27; -1 < local_18; local_18 = local_18 + -1) {\\n      *param_1 = (*param_1 / 0xd1a4) * -0x7fffffab + *param_1 * 0x9c4e; //I2 Character and string literal issues\\n      if (*param_1 < 0) {\\n        *param_1 = *param_1 + 0x7fffffab; //I2 Character and string literal issues\\n      }\\n      if (local_18 < 0x20) {\\n        (&DAT_00104040)[local_18] = *param_1; //I1 Non-inertial dereferencing\\n      }\\n    }\\n    DAT_00104140 = DAT_00104040; //I6 Use of non-typed symbols\\n  }\\n  *param_1 = (*param_1 / 0xd1a4) * -0x7fffffab + *param_1 * 0x9c4e; //I2 Character and string literal issues\\n  if (*param_1 < 0) {\\n    *param_1 = *param_1 + 0x7fffffab; //I2 Character and string literal issues\\n  }\\n  DAT_00104008 = DAT_00104008 * 0x9ef4 + (DAT_00104008 / 0xce26) * -0x7fffff07; //I6 Use of non-typed symbols / I2 Character and string literal issues\\n  if (DAT_00104008 < 0) {\\n    DAT_00104008 = DAT_00104008 + 0x7fffff07; //I6 Use of non-typed symbols / I2 Character and string literal issues\\n  }\\n  iVar1 = (int)(DAT_00104140 / 0x3fffffe); //I6 Use of non-typed symbols / I2 Character and string literal issues\\n  DAT_00104140 = (&DAT_00104040)[iVar1] - DAT_00104008; //I1 Non-inertial dereferencing / I6 Use of non-typed symbols\\n  (&DAT_00104040)[iVar1] = *param_1; //I1 Non-inertial dereferencing\\n  if (DAT_00104140 < 1) {\\n    DAT_00104140 = DAT_00104140 + 0x7fffffaa; //I6 Use of non-typed symbols / I2 Character and string literal issues\\n  }\\n  return; //I5 Return exceptions\\n}\",\n  \"output\": \"Output:\\n\\nvoid update_state(long *seed)\\n{\\n  int i;\\n  \\n  if (*seed < 1) {\\n    if (*seed < 0) {\\n      global_state_val = *seed; //fixed\\n    }\\n    else {\\n      *seed = 1;\\n    }\\n    for (i = 39; i >= 0; i--) {\\n      *seed = (*seed / 53636) * -2147483645 + *seed * 40046; //fixed\\n      if (*seed < 0) {\\n        *seed = *seed + 2147483645; //fixed\\n      }\\n      if (i < 32) {\\n        state_table[i] = *seed; //fixed\\n      }\\n    }\\n    current_state_ref = state_table[0]; //fixed\\n  }\\n  *seed = (*seed / 53636) * -2147483645 + *seed * 40046; //fixed\\n  if (*seed < 0) {\\n    *seed = *seed + 2147483645; //fixed\\n  }\\n  global_state_val = global_state_val * 40724 + (global_state_val / 52774) * -2147483657; //fixed\\n  if (global_state_val < 0) {\\n    global_state_val = global_state_val + 2147483657; //fixed\\n  }\\n  i = (int)(current_state_ref / 1073741822); //fixed\\n  current_state_ref = state_table[i] - global_state_val; //fixed\\n  state_table[i] = *seed; //fixed\\n  if (current_state_ref < 1) {\\n    current_state_ref = current_state_ref + 2147483642; //fixed\\n  }\\n  return; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2754,\n    \"completion_tokens\": 1311,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_0010116e(long *param_1)\n\n{\n  int iVar1;\n  int local_18;\n  \n  if (*param_1 < 1) {\n    if (*param_1 < 0) {\n      DAT_00104008 = *param_1;\n    }\n    else {\n      *param_1 = 1;\n    }\n    for (local_18 = 0x27; -1 < local_18; local_18 = local_18 + -1) {\n      *param_1 = (*param_1 / 0xd1a4) * -0x7fffffab + *param_1 * 0x9c4e;\n      if (*param_1 < 0) {\n        *param_1 = *param_1 + 0x7fffffab;\n      }\n      if (local_18 < 0x20) {\n        (&DAT_00104040)[local_18] = *param_1;\n      }\n    }\n    DAT_00104140 = DAT_00104040;\n  }\n  *param_1 = (*param_1 / 0xd1a4) * -0x7fffffab + *param_1 * 0x9c4e;\n  if (*param_1 < 0) {\n    *param_1 = *param_1 + 0x7fffffab;\n  }\n  DAT_00104008 = DAT_00104008 * 0x9ef4 + (DAT_00104008 / 0xce26) * -0x7fffff07;\n  if (DAT_00104008 < 0) {\n    DAT_00104008 = DAT_00104008 + 0x7fffff07;\n  }\n  iVar1 = (int)(DAT_00104140 / 0x3fffffe);\n  DAT_00104140 = (&DAT_00104040)[iVar1] - DAT_00104008;\n  (&DAT_00104040)[iVar1] = *param_1;\n  if (DAT_00104140 < 1) {\n    DAT_00104140 = DAT_00104140 + 0x7fffffaa;\n  }\n  return;\n}\n\n",
+  "input_tokens": 2754,
+  "output_tokens": 1311,
+  "latency_s": 31.19,
+  "wall_seconds": 31.189910750999843,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.19,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000352",
+  "job_id": "37865fa5aec9f5d8723dc9b5810b21999498655a4ad88b7b907766cff0aa359f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795612984,
+ "source_sha256": "4afa8f39886e00307fca2c6da1014dc32302e6883de990218bd58e0a66a51258",
+ "output_sha256": "940d64d6ce067ab7e1399e804598bfeeadd09843c18a898338ae3d9ed17c6be0"
+}

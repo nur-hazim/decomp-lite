@@ -1,0 +1,17 @@
+
+void FUN_001010f9(int *param_1,int param_2,int *param_3)
+
+{
+  int *piVar1;
+  
+  *param_1 = 0;
+  if (0 < param_2) {
+    piVar1 = param_3 + param_2;
+    do {
+      *param_1 = *param_1 + *param_3;
+      param_3 = param_3 + 1;
+    } while (param_3 != piVar1);
+  }
+  return;
+}
+

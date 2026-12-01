@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_163_generate_integers",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 29.88,
+ "input_tokens": 6305,
+ "output_tokens": 1145,
+ "worker_job_id": "e9b6b1265a727f00e1b00d9541aadc57ce53cf529283b461af6c4eee564a0645",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_163_generate_integers",
+ "input_binary_sha256": "41b13234360b792903766ac941eb07487f6f02851f03e9350fce85a135be23db",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *ptr;\n    long size;\n} Result;\n\nResult FUN_00101139(long min_val, long max_val)\n{\n    long values[5] = {0, 2, 4, 6, 8};\n    long count = 0;\n    long lower = (min_val < max_val) ? min_val : max_val;\n    long upper = (min_val > max_val) ? min_val : max_val;\n    Result res;\n\n    for (int i = 0; i < 5; i++) {\n        if (values[i] <= upper) {\n            count = (count + 1) - (values[i] < lower);\n        }\n    }\n\n    res.ptr = NULL;\n    res.size = 0;\n\n    if (count != 0) {\n        void *buffer = malloc(count * 8);\n        if (buffer != NULL) {\n            long index = 0;\n            for (int i = 0; i < 5; i++) {\n                if (values[i] <= upper && values[i] >= lower) {\n                    ((long *)buffer)[index] = values[i];\n                    index++;\n                }\n            }\n            res.ptr = buffer;\n            res.size = count;\n        }\n    }\n\n    return res;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101139(long param_1,long param_2)\\n\\n{\\n  long lVar1;\\n  long *plVar2; //I4\\n  void *pvVar3; //I4\\n  long lVar4;\\n  long *plVar5; //I4\\n  long lVar6;\\n  long lVar7;\\n  long in_FS_OFFSET;\\n  undefined1 auVar8 [16]; //I4\\n  long local_58 [6];\\n  \\n  plVar2 = local_58;\\n  plVar5 = local_58;\\n  local_58[5] = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  lVar7 = param_1;\\n  if (param_2 <= param_1) {\\n    lVar7 = param_2;\\n  }\\n  if (param_1 <= param_2) {\\n    param_1 = param_2;\\n  }\\n  local_58[0] = 0;\\n  local_58[1] = 2;\\n  local_58[2] = 4;\\n  local_58[3] = 6;\\n  local_58[4] = 8;\\n  lVar6 = 0;\\n  do {\\n    if (*plVar2 <= param_1) {\\n      lVar6 = (lVar6 + 1) - (ulong)(*plVar2 < lVar7);\\n    }\\n    plVar2 = plVar2 + 1;\\n  } while (plVar2 != local_58 + 5);\\n  pvVar3 = (void *)0x0;\\n  if (lVar6 != 0) {\\n    pvVar3 = malloc(lVar6 * 8);\\n    if (pvVar3 == (void *)0x0) {\\n      lVar6 = 0;\\n    }\\n    else {\\n      lVar4 = 0;\\n      do {\\n        lVar1 = *plVar5;\\n        if ((lVar1 <= param_1) && (lVar7 <= lVar1)) {\\n          *(long *)((long)pvVar3 + lVar4 * 8) = lVar1; //I1\\n          lVar4 = lVar4 + 1;\\n        }\\n        plVar5 = plVar5 + 1;\\n      } while (plVar5 != local_58 + 5); //I1\\n    }\\n  }\\n  if (local_58[5] == *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n    auVar8._8_8_ = lVar6; //I4\\n    auVar8._0_8_ = pvVar3; //I4\\n    return auVar8;\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail(); //I6\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *ptr;\\n    long size;\\n} Result;\\n\\nResult FUN_00101139(long min_val, long max_val)\\n{\\n    long values[5] = {0, 2, 4, 6, 8};\\n    long count = 0;\\n    long lower = (min_val < max_val) ? min_val : max_val;\\n    long upper = (min_val > max_val) ? min_val : max_val;\\n    Result res;\\n\\n    for (int i = 0; i < 5; i++) {\\n        if (values[i] <= upper) {\\n            count = (count + 1) - (values[i] < lower);\\n        }\\n    }\\n\\n    res.ptr = NULL;\\n    res.size = 0;\\n\\n    if (count != 0) {\\n        void *buffer = malloc(count * 8);\\n        if (buffer != NULL) {\\n            long index = 0;\\n            for (int i = 0; i < 5; i++) {\\n                if (values[i] <= upper && values[i] >= lower) {\\n                    ((long *)buffer)[index] = values[i];\\n                    index++;\\n                }\\n            }\\n            res.ptr = buffer;\\n            res.size = count;\\n        }\\n    }\\n\\n    return res;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6305,\n    \"completion_tokens\": 1145,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101139(long param_1,long param_2)\n\n{\n  long lVar1;\n  long *plVar2;\n  void *pvVar3;\n  long lVar4;\n  long *plVar5;\n  long lVar6;\n  long lVar7;\n  long in_FS_OFFSET;\n  undefined1 auVar8 [16];\n  long local_58 [6];\n  \n  plVar2 = local_58;\n  plVar5 = local_58;\n  local_58[5] = *(long *)(in_FS_OFFSET + 0x28);\n  lVar7 = param_1;\n  if (param_2 <= param_1) {\n    lVar7 = param_2;\n  }\n  if (param_1 <= param_2) {\n    param_1 = param_2;\n  }\n  local_58[0] = 0;\n  local_58[1] = 2;\n  local_58[2] = 4;\n  local_58[3] = 6;\n  local_58[4] = 8;\n  lVar6 = 0;\n  do {\n    if (*plVar2 <= param_1) {\n      lVar6 = (lVar6 + 1) - (ulong)(*plVar2 < lVar7);\n    }\n    plVar2 = plVar2 + 1;\n  } while (plVar2 != local_58 + 5);\n  pvVar3 = (void *)0x0;\n  if (lVar6 != 0) {\n    pvVar3 = malloc(lVar6 * 8);\n    if (pvVar3 == (void *)0x0) {\n      lVar6 = 0;\n    }\n    else {\n      lVar4 = 0;\n      do {\n        lVar1 = *plVar5;\n        if ((lVar1 <= param_1) && (lVar7 <= lVar1)) {\n          *(long *)((long)pvVar3 + lVar4 * 8) = lVar1;\n          lVar4 = lVar4 + 1;\n        }\n        plVar5 = plVar5 + 1;\n      } while (plVar5 != local_58 + 5);\n    }\n  }\n  if (local_58[5] == *(long *)(in_FS_OFFSET + 0x28)) {\n    auVar8._8_8_ = lVar6;\n    auVar8._0_8_ = pvVar3;\n    return auVar8;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 6305,
+  "output_tokens": 1145,
+  "latency_s": 29.88,
+  "wall_seconds": 29.878845648956485,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 29.88,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_163_generate_integers",
+  "job_id": "e9b6b1265a727f00e1b00d9541aadc57ce53cf529283b461af6c4eee564a0645",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796087051,
+ "source_sha256": "ef414220396ed98809c9f1efa53a4f6c09aa93c3be23a2877570b7cb729659e6",
+ "output_sha256": "b08541981099707fbb179bac51ab7e8f5cf598ffdb4d13cd47581d1460e6dc96"
+}

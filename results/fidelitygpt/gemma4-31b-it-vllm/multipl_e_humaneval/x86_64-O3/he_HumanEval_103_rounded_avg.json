@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_103_rounded_avg",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 52.6,
+ "input_tokens": 7230,
+ "output_tokens": 2183,
+ "worker_job_id": "36f79be3c9e1089c2e9366c7e3f4bc54e580123647033194bcda3fa498f6133f",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_103_rounded_avg",
+ "input_binary_sha256": "ede94483eac16559df6d4b39d78facb8f1f6d8346258c3a9efe713b91fb72d16",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "undefined4 *\nFUN_00101140(undefined4 *result_struct, long min_val, long max_val, undefined8 param_4, undefined2 *param_5)\n{\n  ulong mid_val;\n  char buffer[136];\n  long stack_canary;\n  char *ptr_buffer;\n  char *ptr_dest;\n  int digit_count;\n  long length;\n  char *final_string;\n\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\n  \n  if (max_val < min_val) {\n    result_struct->status = 4;\n    goto SET_STRUCT_DEFAULTS;\n  }\n\n  mid_val = (min_val + max_val) / 2;\n  if ((min_val + max_val & 1U) == 0) {\n    if (mid_val != 0) goto CONVERT_TO_BINARY;\n    \n    buffer[0] = '0';\n    length = 0;\n    final_string = malloc(4);\n    digit_count = 1;\n    * (unsigned short *)final_string = 0x6230; \n    goto COPY_BUFFER;\n  } else {\n    if ((mid_val & 1) != 0) {\n      mid_val = mid_val + 1;\n    }\n    if (mid_val == 0) {\n      buffer[0] = '0';\n      length = 0;\n      final_string = malloc(4);\n      digit_count = 1;\n      * (unsigned short *)final_string = 0x6230;\n      goto COPY_BUFFER;\n    }\nCONVERT_TO_BINARY:\n    digit_count = 0;\n    if (-1 < (long)mid_val) {\n      ptr_buffer = buffer;\n      do {\n        *ptr_buffer = ((byte)mid_val & 1) + 0x30;\n        mid_val = (long)mid_val >> 1;\n        ptr_buffer++;\n        digit_count++;\n      } while (mid_val != 0);\n      \n      final_string = malloc(digit_count + 4);\n      length = digit_count + 3;\n      * (unsigned short *)final_string = 0x6230;\n      goto COPY_BUFFER;\n    }\n    final_string = malloc(3);\n    length = 2;\n    * (unsigned short *)final_string = 0x6230;\n  }\n\nCOPY_BUFFER:\n    ptr_buffer = buffer + length; // This logic reflects the original loop's behavior\n    ptr_dest = final_string + 2;\n    do {\n      *ptr_dest = *ptr_buffer;\n      ptr_dest++;\n      ptr_buffer--;\n    } while (ptr_dest != (char *)((long)final_string + digit_count + 2));\n\n  final_string[length] = 0;\n  result_struct->status = 2;\n\nSET_STRUCT_DEFAULTS:\n  result_struct->field_2 = 0xffffffffffffffff;\n  result_struct->field_4 = 0;\n  result_struct->ptr_data = final_string;\n  result_struct->field_8 = 0;\n  result_struct->field_10 = 0;\n  result_struct->field_12 = 0;\n\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\n    __stack_chk_fail();\n  }\n  return result_struct;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined4 *\\nFUN_00101140(undefined4 *param_1,long param_2,long param_3,undefined8 param_4,undefined2 *param_5)\\n\\n{\\n  char cVar1; //I4\\n  undefined4 uVar2; //I4\\n  ulong uVar3;\\n  char *pcVar4; //I4\\n  char *pcVar5; //I4\\n  char *pcVar6; //I4\\n  long lVar7; //I4\\n  int iVar8; //I4\\n  int iVar9; //I4\\n  long lVar10; //I4\\n  long in_FS_OFFSET;\\n  char local_b8 [136];\\n  long local_30;\\n  \\n  pcVar6 = local_b8;\\n  local_30 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  uVar2 = 2; //I4\\n  if (param_3 < param_2) goto LAB_001011ed; //I3\\n  uVar3 = (param_2 + param_3) / 2;\\n  if ((param_2 + param_3 & 1U) == 0) {\\n    if (uVar3 != 0) goto LAB_00101248; //I3\\nLAB_00101193:\\n    local_b8[0] = '0';\\n    lVar10 = 0;\\n    param_5 = malloc(4); //I6\\n    lVar7 = 3; //I4\\n    iVar9 = 1;\\n    *param_5 = 0x6230; //I2\\nLAB_001011bd:\\n    pcVar6 = local_b8 + lVar10; //I1\\n    pcVar4 = (char *)(param_5 + 1); //I1\\n    do {\\n      cVar1 = *pcVar6;\\n      pcVar5 = pcVar4 + 1;\\n      pcVar6 = pcVar6 + -1;\\n      *pcVar4 = cVar1;\\n      pcVar4 = pcVar5;\\n    } while (pcVar5 != (char *)((long)param_5 + (long)iVar9 + 2)); //I1\\n  }\\n  else {\\n    if ((uVar3 & 1) != 0) {\\n      uVar3 = uVar3 + 1;\\n    }\\n    if (uVar3 == 0) goto LAB_00101193; //I3\\nLAB_00101248:  \\n}\\n    iVar9 = 0; //Distortion type I4\\n    if (-1 < (long)uVar3) {\\n      do {\\n        iVar8 = iVar9; //Distortion type I4\\n        lVar10 = (long)iVar8; //Distortion type I4\\n        iVar9 = iVar8 + 1; //Distortion type I4\\n        *pcVar6 = ((byte)uVar3 & 1) + 0x30; //Distortion type I1\\n        uVar3 = (long)uVar3 >> 1;\\n        pcVar6 = pcVar6 + 1; //Distortion type I1\\n      } while (uVar3 != 0);\\n      param_5 = malloc((long)(iVar8 + 4)); //Distortion type I4\\n      lVar7 = (long)(iVar8 + 3); //Distortion type I4\\n      *param_5 = 0x6230;\\n      goto LAB_001011bd;\\n    }\\n    param_5 = malloc(3);\\n    lVar7 = 2; //Distortion type I4\\n    *param_5 = 0x6230;\\n  }\\n  *(undefined1 *)((long)param_5 + lVar7) = 0; //Distortion type I1\\n  uVar2 = 4; //Distortion type I4\\nLAB_001011ed:\\n  *param_1 = uVar2; //Distortion type I4\\n  *(undefined8 *)(param_1 + 2) = 0xffffffffffffffff; //Distortion type I1\\n  *(undefined8 *)(param_1 + 4) = 0; //Distortion type I1\\n  *(undefined2 **)(param_1 + 6) = param_5; //Distortion type I1\\n  *(undefined8 *)(param_1 + 8) = 0; //Distortion type I1\\n  *(undefined8 *)(param_1 + 10) = 0; //Distortion type I1\\n  *(undefined8 *)(param_1 + 0xc) = 0; //Distortion type I1\\n  if (local_30 != *(long *)(in_FS_OFFSET + 0x28)) { //Distortion type I3\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail();\\n  }\\n  return param_1;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nundefined4 *\\nFUN_00101140(undefined4 *result_struct, long min_val, long max_val, undefined8 param_4, undefined2 *param_5)\\n{\\n  ulong mid_val;\\n  char buffer[136];\\n  long stack_canary;\\n  char *ptr_buffer;\\n  char *ptr_dest;\\n  int digit_count;\\n  long length;\\n  char *final_string;\\n\\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\\n  \\n  if (max_val < min_val) {\\n    result_struct->status = 4;\\n    goto SET_STRUCT_DEFAULTS;\\n  }\\n\\n  mid_val = (min_val + max_val) / 2;\\n  if ((min_val + max_val & 1U) == 0) {\\n    if (mid_val != 0) goto CONVERT_TO_BINARY;\\n    \\n    buffer[0] = '0';\\n    length = 0;\\n    final_string = malloc(4);\\n    digit_count = 1;\\n    * (unsigned short *)final_string = 0x6230; \\n    goto COPY_BUFFER;\\n  } else {\\n    if ((mid_val & 1) != 0) {\\n      mid_val = mid_val + 1;\\n    }\\n    if (mid_val == 0) {\\n      buffer[0] = '0';\\n      length = 0;\\n      final_string = malloc(4);\\n      digit_count = 1;\\n      * (unsigned short *)final_string = 0x6230;\\n      goto COPY_BUFFER;\\n    }\\nCONVERT_TO_BINARY:\\n    digit_count = 0;\\n    if (-1 < (long)mid_val) {\\n      ptr_buffer = buffer;\\n      do {\\n        *ptr_buffer = ((byte)mid_val & 1) + 0x30;\\n        mid_val = (long)mid_val >> 1;\\n        ptr_buffer++;\\n        digit_count++;\\n      } while (mid_val != 0);\\n      \\n      final_string = malloc(digit_count + 4);\\n      length = digit_count + 3;\\n      * (unsigned short *)final_string = 0x6230;\\n      goto COPY_BUFFER;\\n    }\\n    final_string = malloc(3);\\n    length = 2;\\n    * (unsigned short *)final_string = 0x6230;\\n  }\\n\\nCOPY_BUFFER:\\n    ptr_buffer = buffer + length; // This logic reflects the original loop's behavior\\n    ptr_dest = final_string + 2;\\n    do {\\n      *ptr_dest = *ptr_buffer;\\n      ptr_dest++;\\n      ptr_buffer--;\\n    } while (ptr_dest != (char *)((long)final_string + digit_count + 2));\\n\\n  final_string[length] = 0;\\n  result_struct->status = 2;\\n\\nSET_STRUCT_DEFAULTS:\\n  result_struct->field_2 = 0xffffffffffffffff;\\n  result_struct->field_4 = 0;\\n  result_struct->ptr_data = final_string;\\n  result_struct->field_8 = 0;\\n  result_struct->field_10 = 0;\\n  result_struct->field_12 = 0;\\n\\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\\n    __stack_chk_fail();\\n  }\\n  return result_struct;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7230,\n    \"completion_tokens\": 2183,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined4 *\nFUN_00101140(undefined4 *param_1,long param_2,long param_3,undefined8 param_4,undefined2 *param_5)\n\n{\n  char cVar1;\n  undefined4 uVar2;\n  ulong uVar3;\n  char *pcVar4;\n  char *pcVar5;\n  char *pcVar6;\n  long lVar7;\n  int iVar8;\n  int iVar9;\n  long lVar10;\n  long in_FS_OFFSET;\n  char local_b8 [136];\n  long local_30;\n  \n  pcVar6 = local_b8;\n  local_30 = *(long *)(in_FS_OFFSET + 0x28);\n  uVar2 = 2;\n  if (param_3 < param_2) goto LAB_001011ed;\n  uVar3 = (param_2 + param_3) / 2;\n  if ((param_2 + param_3 & 1U) == 0) {\n    if (uVar3 != 0) goto LAB_00101248;\nLAB_00101193:\n    local_b8[0] = '0';\n    lVar10 = 0;\n    param_5 = malloc(4);\n    lVar7 = 3;\n    iVar9 = 1;\n    *param_5 = 0x6230;\nLAB_001011bd:\n    pcVar6 = local_b8 + lVar10;\n    pcVar4 = (char *)(param_5 + 1);\n    do {\n      cVar1 = *pcVar6;\n      pcVar5 = pcVar4 + 1;\n      pcVar6 = pcVar6 + -1;\n      *pcVar4 = cVar1;\n      pcVar4 = pcVar5;\n    } while (pcVar5 != (char *)((long)param_5 + (long)iVar9 + 2));\n  }\n  else {\n    if ((uVar3 & 1) != 0) {\n      uVar3 = uVar3 + 1;\n    }\n    if (uVar3 == 0) goto LAB_00101193;\nLAB_00101248:\n    iVar9 = 0;\n    if (-1 < (long)uVar3) {\n      do {\n        iVar8 = iVar9;\n        lVar10 = (long)iVar8;\n        iVar9 = iVar8 + 1;\n        *pcVar6 = ((byte)uVar3 & 1) + 0x30;\n        uVar3 = (long)uVar3 >> 1;\n        pcVar6 = pcVar6 + 1;\n      } while (uVar3 != 0);\n      param_5 = malloc((long)(iVar8 + 4));\n      lVar7 = (long)(iVar8 + 3);\n      *param_5 = 0x6230;\n      goto LAB_001011bd;\n    }\n    param_5 = malloc(3);\n    lVar7 = 2;\n    *param_5 = 0x6230;\n  }\n  *(undefined1 *)((long)param_5 + lVar7) = 0;\n  uVar2 = 4;\nLAB_001011ed:\n  *param_1 = uVar2;\n  *(undefined8 *)(param_1 + 2) = 0xffffffffffffffff;\n  *(undefined8 *)(param_1 + 4) = 0;\n  *(undefined2 **)(param_1 + 6) = param_5;\n  *(undefined8 *)(param_1 + 8) = 0;\n  *(undefined8 *)(param_1 + 10) = 0;\n  *(undefined8 *)(param_1 + 0xc) = 0;\n  if (local_30 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return param_1;\n}\n\n",
+  "input_tokens": 7230,
+  "output_tokens": 2183,
+  "latency_s": 52.6,
+  "wall_seconds": 52.60129029303789,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 52.6,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_103_rounded_avg",
+  "job_id": "36f79be3c9e1089c2e9366c7e3f4bc54e580123647033194bcda3fa498f6133f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796076201,
+ "source_sha256": "3a776460c1f67ed59bdf0e04e98677fda8fb7ed66746918a2e5d374edfadf62f",
+ "output_sha256": "735415349e12b1c501dabe3ed1ac995c31973f191c1b68d9c8c9fe94c744017f"
+}

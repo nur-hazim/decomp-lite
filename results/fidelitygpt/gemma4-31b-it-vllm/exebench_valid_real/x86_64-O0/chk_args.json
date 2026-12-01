@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "chk_args",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 30.71,
+ "input_tokens": 2514,
+ "output_tokens": 1193,
+ "worker_job_id": "fbe003f86582a9f9a4bfc9d28746c734a132f9aea012ff729970d331d1f8dd69",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001907",
+ "input_binary_sha256": "e9aeefd59ec90c71bbad8b9b9a51a9f75debfd6bfd90651ccdb59d3ef3cb1097",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint64_t check_bounds_and_dimensions(uint64_t addr1, int width, int height, uint32_t addr2, int x_offset, int y_offset, int sub_width,\n                                    int sub_height, uint64_t addr3, int total_width, int total_height, uint32_t addr4, int x_margin,\n                                    int y_margin, int inner_width, int inner_height, uint32_t *width_status, uint32_t *height_status)\n{\n  if (((addr1 & 3) == 0 && (addr2 & 3) == 0 && (addr3 & 3) == 0 && (addr4 & 3) == 0) &&\n      (width > 0 && height > 0 && total_width > 0 && total_height > 0 && x_offset >= 0) &&\n      (y_offset >= 0 && sub_width > 0 && sub_height > 0 && x_margin >= 0 && y_margin >= 0) &&\n      (inner_width > 0 && inner_height > 0) &&\n      (sub_width + x_offset <= width) &&\n      (sub_height + y_offset <= height) &&\n      (inner_width + x_margin <= total_width) &&\n      (inner_height + y_margin <= total_height)) {\n\n    if (sub_width == inner_width) {\n      *width_status = 1;\n    } else if (sub_width == inner_width * 2) {\n      *width_status = 2;\n    } else if (inner_width == sub_width * 2) {\n      *width_status = 0;\n    } else {\n      return 0; //fixed I3\n    }\n\n    if (sub_height == inner_height) {\n      *height_status = 1;\n    } else if (sub_height == inner_height * 2) {\n      *height_status = 2;\n    } else if (inner_height == sub_height * 2) {\n      *height_status = 0;\n    } else {\n      return 0; //fixed I3\n    }\n\n    return 1; //fixed I4\n  }\n\n  return 0; //fixed I4\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8\\nFUN_001010f9(ulong param_1,int param_2,int param_3,uint param_4,int param_5,int param_6,int param_7,\\n            int param_8,ulong param_9,int param_10,int param_11,uint param_12,int param_13,\\n            int param_14,int param_15,int param_16,undefined4 *param_17,undefined4 *param_18)\\n\\n{\\n  undefined8 uVar1; //I4\\n  \\n  if ((((((((param_1 & 3) == 0) && ((param_4 & 3) == 0)) && ((param_9 & 3) == 0)) &&\\n        (((param_12 & 3) == 0 && (0 < param_2)))) &&\\n       (((0 < param_3 && ((0 < param_10 && (0 < param_11)))) && (-1 < param_5)))) &&\\n      ((((-1 < param_6 && (0 < param_7)) && (0 < param_8)) &&\\n       (((-1 < param_13 && (-1 < param_14)) &&\\n        ((0 < param_15 && ((0 < param_16 && (param_7 + param_5 <= param_2)))))))))) &&\\n     ((param_8 + param_6 <= param_3 &&\\n      ((param_15 + param_13 <= param_10 && (param_16 + param_14 <= param_11)))))) {\\n    if (param_7 == param_15) {\\n      *param_17 = 1;\\n    }\\n    else if (param_7 == param_15 * 2) {\\n      *param_17 = 2;\\n    }\\n    else {\\n      if (param_15 != param_7 * 2) goto LAB_00101296; //I3\\n      *param_17 = 0;\\n    }\\n    if (param_8 == param_16) {\\n      *param_18 = 1;\\n    }\\n    else if (param_8 == param_16 * 2) {\\n      *param_18 = 2;\\n    }\\n    else {\\n      if (param_15 != param_7 * 2) goto LAB_00101296; //I3\\n      *param_18 = 0;\\n    }\\n    uVar1 = 1;\\n  }\\n  else {\\nLAB_00101296:\\n    uVar1 = 0;\\n  }\\n  return uVar1;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nuint64_t check_bounds_and_dimensions(uint64_t addr1, int width, int height, uint32_t addr2, int x_offset, int y_offset, int sub_width,\\n                                    int sub_height, uint64_t addr3, int total_width, int total_height, uint32_t addr4, int x_margin,\\n                                    int y_margin, int inner_width, int inner_height, uint32_t *width_status, uint32_t *height_status)\\n{\\n  if (((addr1 & 3) == 0 && (addr2 & 3) == 0 && (addr3 & 3) == 0 && (addr4 & 3) == 0) &&\\n      (width > 0 && height > 0 && total_width > 0 && total_height > 0 && x_offset >= 0) &&\\n      (y_offset >= 0 && sub_width > 0 && sub_height > 0 && x_margin >= 0 && y_margin >= 0) &&\\n      (inner_width > 0 && inner_height > 0) &&\\n      (sub_width + x_offset <= width) &&\\n      (sub_height + y_offset <= height) &&\\n      (inner_width + x_margin <= total_width) &&\\n      (inner_height + y_margin <= total_height)) {\\n\\n    if (sub_width == inner_width) {\\n      *width_status = 1;\\n    } else if (sub_width == inner_width * 2) {\\n      *width_status = 2;\\n    } else if (inner_width == sub_width * 2) {\\n      *width_status = 0;\\n    } else {\\n      return 0; //fixed I3\\n    }\\n\\n    if (sub_height == inner_height) {\\n      *height_status = 1;\\n    } else if (sub_height == inner_height * 2) {\\n      *height_status = 2;\\n    } else if (inner_height == sub_height * 2) {\\n      *height_status = 0;\\n    } else {\\n      return 0; //fixed I3\\n    }\\n\\n    return 1; //fixed I4\\n  }\\n\\n  return 0; //fixed I4\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2514,\n    \"completion_tokens\": 1193,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8\nFUN_001010f9(ulong param_1,int param_2,int param_3,uint param_4,int param_5,int param_6,int param_7,\n            int param_8,ulong param_9,int param_10,int param_11,uint param_12,int param_13,\n            int param_14,int param_15,int param_16,undefined4 *param_17,undefined4 *param_18)\n\n{\n  undefined8 uVar1;\n  \n  if ((((((((param_1 & 3) == 0) && ((param_4 & 3) == 0)) && ((param_9 & 3) == 0)) &&\n        (((param_12 & 3) == 0 && (0 < param_2)))) &&\n       (((0 < param_3 && ((0 < param_10 && (0 < param_11)))) && (-1 < param_5)))) &&\n      ((((-1 < param_6 && (0 < param_7)) && (0 < param_8)) &&\n       (((-1 < param_13 && (-1 < param_14)) &&\n        ((0 < param_15 && ((0 < param_16 && (param_7 + param_5 <= param_2)))))))))) &&\n     ((param_8 + param_6 <= param_3 &&\n      ((param_15 + param_13 <= param_10 && (param_16 + param_14 <= param_11)))))) {\n    if (param_7 == param_15) {\n      *param_17 = 1;\n    }\n    else if (param_7 == param_15 * 2) {\n      *param_17 = 2;\n    }\n    else {\n      if (param_15 != param_7 * 2) goto LAB_00101296;\n      *param_17 = 0;\n    }\n    if (param_8 == param_16) {\n      *param_18 = 1;\n    }\n    else if (param_8 == param_16 * 2) {\n      *param_18 = 2;\n    }\n    else {\n      if (param_15 != param_7 * 2) goto LAB_00101296;\n      *param_18 = 0;\n    }\n    uVar1 = 1;\n  }\n  else {\nLAB_00101296:\n    uVar1 = 0;\n  }\n  return uVar1;\n}\n\n",
+  "input_tokens": 2514,
+  "output_tokens": 1193,
+  "latency_s": 30.71,
+  "wall_seconds": 30.707509891999507,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 30.71,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001907",
+  "job_id": "fbe003f86582a9f9a4bfc9d28746c734a132f9aea012ff729970d331d1f8dd69",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795620299,
+ "source_sha256": "c3c390ab9b247523252b43e72ef8872c7cae345816fceefbb6377732a96167f1",
+ "output_sha256": "3bffd9a8a8d0187be04afc99fd407f7b16eeb5c2211ea699d1f8fc6d8c3b5cd4"
+}

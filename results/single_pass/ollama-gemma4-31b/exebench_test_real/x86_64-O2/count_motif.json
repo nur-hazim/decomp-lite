@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "count_motif",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001160 <sub_1160>:\n    1160:\tf3 0f 1e fa          \tendbr64\n    1164:\t48 63 c2             \tmovslq %edx,%rax\n    1167:\t41 89 f2             \tmov    %esi,%r10d\n    116a:\t8b 14 87             \tmov    (%rdi,%rax,4),%edx\n    116d:\t48 89 c6             \tmov    %rax,%rsi\n    1170:\t44 39 c2             \tcmp    %r8d,%edx\n    1173:\t7d 4b                \tjge    11c0\n    1175:\t8d 40 01             \tlea    0x1(%rax),%eax\n    1178:\t45 31 db             \txor    %r11d,%r11d\n    117b:\t48 98                \tcltq\n    117d:\t39 d1                \tcmp    %edx,%ecx\n    117f:\t7e 30                \tjle    11b1\n    1181:\t0f 1f 80 00 00 00 00 \tnopl   0x0(%rax)\n    1188:\t83 c6 01             \tadd    $0x1,%esi\n    118b:\t41 39 c2             \tcmp    %eax,%r10d\n    118e:\t7d 10                \tjge    11a0\n    1190:\t45 89 19             \tmov    %r11d,(%r9)\n    1193:\t41 89 71 04          \tmov    %esi,0x4(%r9)\n    1197:\tc3                   \tret\n    1198:\t0f 1f 84 00 00 00 00 \tnopl   0x0(%rax,%rax,1)\n    119f:\t00\n    11a0:\t48 83 c0 01          \tadd    $0x1,%rax\n    11a4:\t8b 54 87 fc          \tmov    -0x4(%rdi,%rax,4),%edx\n    11a8:\t41 39 d0             \tcmp    %edx,%r8d\n    11ab:\t7e e3                \tjle    1190\n    11ad:\t39 d1                \tcmp    %edx,%ecx\n    11af:\t7f d7                \tjg     1188\n    11b1:\t41 83 c3 01          \tadd    $0x1,%r11d\n    11b5:\teb d4                \tjmp    118b\n    11b7:\t66 0f 1f 84 00 00 00 \tnopw   0x0(%rax,%rax,1)\n    11be:\t00 00\n    11c0:\t45 31 db             \txor    %r11d,%r11d\n    11c3:\t41 89 71 04          \tmov    %esi,0x4(%r9)\n    11c7:\t45 89 19             \tmov    %r11d,(%r9)\n    11ca:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stdint.h>\n\ntypedef struct {\n    int count_in_range;\n    int total_above_max;\n} RangeResult;\n\nvoid calculate_range_stats(const int *data, int limit, int start_index, int max_val, int min_val, RangeResult *result) {\n    int val = data[start_index];\n\n    if (val >= min_val) {\n        result->count_in_range = 0;\n        result->total_above_max = start_index;\n        return;\n    }\n\n    int count_in_range = 0;\n    int total_above_max = start_index;\n    int current_idx = start_index + 1;\n\n    while (1) {\n        if (val > max_val) {\n            total_above_max++;\n        } else {\n            count_in_range++;\n        }\n\n        if (current_idx > limit) {\n            break;\n        }\n\n        val = data[current_idx];\n        current_idx++;\n\n        if (val <= min_val) {\n            break;\n        }\n    }\n\n    result->count_in_range = count_in_range;\n    result->total_above_max = total_above_max;\n}",
+   "latency_s": 177.62,
+   "input_tokens": 1229,
+   "output_tokens": 8598,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 177.62,
+ "input_tokens": 1229,
+ "output_tokens": 8598,
+ "finished_at": 1794835546
+}

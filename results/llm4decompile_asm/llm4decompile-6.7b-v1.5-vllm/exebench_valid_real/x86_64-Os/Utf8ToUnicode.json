@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "Utf8ToUnicode",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.5,
+ "input_tokens": 1072,
+ "output_tokens": 632,
+ "worker_job_id": "63c27583ca535ba7b01c3cd427b7adf792d9b9fd7538b3c9811a76b1ef9baab2",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000567",
+ "input_binary_sha256": "0c590368cddb0db245f45f8defbca89c4f963f215f4f56ec6247970ab9b904de",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int sub_10f9(char *src, int *dst, int *len, size_t srclen) {\n int ret = 0;\n\n if ((src[0] & 0xf8) == 0xf0) {\n  if (srclen < 4) {\n   ret = 2;\n  } else if ((src[1] & 0xc0) != 0x80 || (src[2] & 0xc0) != 0x80 || (src[3] & 0xc0) != 0x80) {\n   ret = 2;\n  } else {\n   *len = 4;\n   *dst = (*dst | (src[0] & 0x07)) << 6;\n   *dst = (*dst | (src[1] & 0x3f)) << 6;\n   *dst = (*dst | (src[2] & 0x3f)) << 6;\n   *dst = (*dst | (src[3] & 0x3f));\n   ret = 0;\n  }\n } else if ((src[0] & 0xf0) == 0xe0) {\n  if (srclen < 3) {\n   ret = 2;\n  } else if ((src[1] & 0xc0) != 0x80 || (src[2] & 0xc0) != 0x80) {\n   ret = 2;\n  } else {\n   *len = 3;\n   *dst = (*dst | (src[0] & 0x0f)) << 6;\n   *dst = (*dst | (src[1] & 0x3f)) << 6;\n   *dst = (*dst | (src[2] & 0x3f));\n   ret = 0;\n  }\n } else if ((src[0] & 0xe0) == 0xc0) {\n  if (srclen < 2) {\n   ret = 2;\n  } else if ((src[1] & 0xc0) != 0x80) {\n   ret = 2;\n  } else {\n   *len = 2;\n   *dst = (*dst | (src[0] & 0x1f)) << 6;\n   *dst = (*dst | (src[1] & 0x3f));\n   ret = 0;\n  }\n } else if (src[0] & 0x80) {\n  ret = 2;\n } else {\n  *len = 1;\n  *dst = src[0];\n  ret = 0;\n }\n\n return ret;\n}\n",
+  "raw_text": "int sub_10f9(char *src, int *dst, int *len, size_t srclen) {\n int ret = 0;\n\n if ((src[0] & 0xf8) == 0xf0) {\n  if (srclen < 4) {\n   ret = 2;\n  } else if ((src[1] & 0xc0) != 0x80 || (src[2] & 0xc0) != 0x80 || (src[3] & 0xc0) != 0x80) {\n   ret = 2;\n  } else {\n   *len = 4;\n   *dst = (*dst | (src[0] & 0x07)) << 6;\n   *dst = (*dst | (src[1] & 0x3f)) << 6;\n   *dst = (*dst | (src[2] & 0x3f)) << 6;\n   *dst = (*dst | (src[3] & 0x3f));\n   ret = 0;\n  }\n } else if ((src[0] & 0xf0) == 0xe0) {\n  if (srclen < 3) {\n   ret = 2;\n  } else if ((src[1] & 0xc0) != 0x80 || (src[2] & 0xc0) != 0x80) {\n   ret = 2;\n  } else {\n   *len = 3;\n   *dst = (*dst | (src[0] & 0x0f)) << 6;\n   *dst = (*dst | (src[1] & 0x3f)) << 6;\n   *dst = (*dst | (src[2] & 0x3f));\n   ret = 0;\n  }\n } else if ((src[0] & 0xe0) == 0xc0) {\n  if (srclen < 2) {\n   ret = 2;\n  } else if ((src[1] & 0xc0) != 0x80) {\n   ret = 2;\n  } else {\n   *len = 2;\n   *dst = (*dst | (src[0] & 0x1f)) << 6;\n   *dst = (*dst | (src[1] & 0x3f));\n   ret = 0;\n  }\n } else if (src[0] & 0x80) {\n  ret = 2;\n } else {\n  *len = 1;\n  *dst = src[0];\n  ret = 0;\n }\n\n return ret;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_10f9>:\nendbr64\nmovsbl (%rdi),%r9d\nmov    %rdx,%r8\nmov    %r9d,%edx\nmov    %r9d,%eax\nand    $0xf8,%edx\ncmp    $0xf0,%edx\njne    11a0\nmov    $0x2,%edx\ncmp    $0x3,%rcx\njbe    1275\nmovsbl 0x1(%rdi),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1275\nmovsbl 0x2(%rdi),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1275\nmovsbl 0x3(%rdi),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1275\nmovl   $0x4,(%r8)\nand    $0x7,%eax\nor     (%rsi),%eax\nshl    $0x6,%eax\nmov    %eax,(%rsi)\nmov    0x1(%rdi),%dl\nand    $0x3f,%edx\nor     %eax,%edx\nshl    $0x6,%edx\nmov    %edx,(%rsi)\nmov    0x2(%rdi),%al\nand    $0x3f,%eax\nor     %edx,%eax\nshl    $0x6,%eax\nmov    %eax,(%rsi)\nmov    0x3(%rdi),%dl\njmp    1254\nmov    %r9d,%edx\nand    $0xf0,%edx\ncmp    $0xe0,%edx\njne    1212\nmov    $0x2,%edx\ncmp    $0x2,%rcx\njbe    1275\nmovsbl 0x1(%rdi),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1275\nmovsbl 0x2(%rdi),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1275\nmov    %r9d,%edx\nmovl   $0x3,(%r8)\nand    $0xf,%edx\nor     (%rsi),%edx\nshl    $0x6,%edx\nmov    %edx,(%rsi)\nmov    0x1(%rdi),%al\nand    $0x3f,%eax\nor     %edx,%eax\nshl    $0x6,%eax\nmov    %eax,(%rsi)\nmov    0x2(%rdi),%dl\njmp    1254\nmov    %r9d,%edx\nand    $0xe0,%edx\ncmp    $0xc0,%edx\njne    125f\nmov    $0x2,%edx\ncmp    $0x1,%rcx\njbe    1275\nmovsbl 0x1(%rdi),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1275\nmovl   $0x2,(%r8)\nand    $0x1f,%eax\nor     (%rsi),%eax\nshl    $0x6,%eax\nmov    %eax,(%rsi)\nmov    0x1(%rdi),%dl\nand    $0x3f,%edx\nor     %edx,%eax\nmov    %eax,(%rsi)\nxor    %edx,%edx\njmp    1275\nmov    $0x1,%edx\ntest   %r9b,%r9b\njs     1275\nmovl   $0x1,(%r8)\nmov    %r9d,(%rsi)\njmp    125b\nmov    %edx,%eax\nret\n# What is the source code?\n",
+  "input_tokens": 1072,
+  "output_tokens": 632,
+  "latency_s": 5.5,
+  "wall_seconds": 5.503497716999846,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex000567",
+  "job_id": "63c27583ca535ba7b01c3cd427b7adf792d9b9fd7538b3c9811a76b1ef9baab2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795647861,
+ "source_sha256": "6704e03455b2947eae24f177f8f65836d84dc2abbd1f94e104b218dac5f9404e",
+ "output_sha256": "0de3ec95d2c49a51073e8a1d677f6cb4f01d5fe8f3ec7adc75be53aea4f6cf28"
+}

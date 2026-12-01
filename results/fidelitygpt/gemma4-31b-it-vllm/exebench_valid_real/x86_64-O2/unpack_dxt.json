@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "unpack_dxt",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 42.91,
+ "input_tokens": 4537,
+ "output_tokens": 1805,
+ "worker_job_id": "dfd6a0fba3ebda15a7656621bfc89bd52ed6a0fdb6e00b7eacb09af971dba046",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002000",
+ "input_binary_sha256": "c702c88dfd38abc3fd8f20c08dcdadbe1daa0b18db79cb3dd2ddb63c917a3dcc",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_coordinates(byte mode, uint x_coord, uint y_coord, unsigned char *out_buffer)\n{\n  int x_low, x_mid, x_high;\n  int y_low, y_mid, y_high;\n\n  x_low = (x_coord & 0x1f) * 8;\n  x_high = (uint)((x_coord >> 11) & 0x7ff) * 8; // Simplified from uVar1\n  x_mid = (x_coord >> 3) & 0xfc;\n\n  y_low = (y_coord & 0x1f) * 8;\n  y_high = (uint)((y_coord >> 11) & 0x7ff) * 8; // Simplified from uVar5\n  y_mid = (y_coord >> 3) & 0xfc;\n\n  if (mode == 2) {\n    if (y_coord < x_coord) {\n      out_buffer[0] = (char)((y_low + (x_coord & 0x1f) * 16) / 3); //fixed\n      out_buffer[1] = (char)((y_mid + x_mid * 2) / 3); //fixed\n      out_buffer[2] = (char)((y_high + ((x_coord >> 11) & 0x7ff) * 16) / 3); //fixed\n      return;\n    }\n    out_buffer[2] = (char)((x_high + y_high) >> 1); //fixed\n    out_buffer[0] = (char)((x_low + y_low) >> 1); //fixed\n    out_buffer[1] = (char)((x_mid + y_mid) >> 1); //fixed\n    return;\n  }\n\n  if (mode < 3) {\n    if (mode == 0) {\n      out_buffer[2] = (char)x_high; //fixed\n      out_buffer[0] = (char)x_low; //fixed\n      out_buffer[1] = (char)x_mid; //fixed\n      return;\n    }\n    out_buffer[0] = (char)y_low; //fixed\n    out_buffer[1] = (char)y_mid; //fixed\n    out_buffer[2] = (char)y_high; //fixed\n  }\n  else if (mode == 3) {\n    if (y_coord < x_coord) {\n      out_buffer[0] = (char)((x_low + (y_coord & 0x1f) * 16) / 3); //fixed\n      out_buffer[1] = (char)((x_mid + y_mid * 2) / 3); //fixed\n      out_buffer[2] = (char)((x_high + ((y_coord >> 11) & 0x7ff) * 16) / 3); //fixed\n      return;\n    }\n    out_buffer[0] = 0; //fixed\n    out_buffer[1] = 0; //fixed\n    return;\n  }\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(byte param_1,uint param_2,uint param_3,undefined2 *param_4)\\n\\n{\\n  ushort uVar1; //I4\\n  int iVar2;\\n  int iVar3;\\n  int iVar4;\\n  ushort uVar5;\\n  int iVar6;\\n  ushort uVar7;\\n  ushort uVar9;\\n  uint uVar8; //I4\\n  uint uVar10; //I4\\n  \\n  uVar1 = (ushort)param_2;\\n  uVar5 = (ushort)param_3;\\n  iVar3 = (param_2 & 0x1f) * 8;\\n  iVar2 = (uint)(uVar1 >> 0xb) * 8;\\n  uVar9 = uVar1 >> 3 & 0xfc;\\n  uVar10 = (uint)uVar9; //I4\\n  uVar7 = uVar5 >> 3 & 0xfc;\\n  uVar8 = (uint)uVar7; //I4\\n  iVar6 = (uint)(uVar5 >> 0xb) * 8;\\n  iVar4 = (param_3 & 0x1f) * 8;\\n  if (param_1 == 2) {\\n    if (uVar5 < uVar1) {\\n      *(char *)param_4 = (char)((ulong)(iVar4 + (param_2 & 0x1f) * 0x10) / 3); //I1\\n      *(char *)((long)param_4 + 1) = (char)((ulong)(uVar8 + uVar10 * 2) / 3); //I1\\n      *(char *)(param_4 + 1) = (char)((ulong)(iVar6 + (uint)(uVar1 >> 0xb) * 0x10) / 3); //I1\\n      return;\\n    }\\n    *(char *)(param_4 + 1) = (char)(iVar2 + iVar6 >> 1); //I1\\n    *(char *)param_4 = (char)(iVar3 + iVar4 >> 1); //I1\\n    *(char *)((long)param_4 + 1) = (char)((int)(uVar10 + uVar8) >> 1); //I1\\n    return;\\n  }\\n  if (param_1 < 3) {\\n    if (param_1 == 0) {\\n      *(char *)(param_4 + 1) = (char)iVar2; //I1\\n      *(char *)param_4 = (char)iVar3; //I1\\n      *(char *)((long)param_4 + 1) = (char)uVar9; //I1\\n      return;\\n    }\\n    *(char *)param_4 = (char)iVar4; //I1\\n    *(char *)((long)param_4 + 1) = (char)uVar7; //I1\\n    *(char *)(param_4 + 1) = (char)iVar6; //I1\\n  }\\n  else if (param_1 == 3) {\\n    if (uVar5 < uVar1) {\\n      *(char *)param_4 = (char)((iVar3 + (param_3 & 0x1f) * 0x10) / 3); //I1\\n      *(char *)((long)param_4 + 1) = (char)((ulong)(uVar10 + uVar8 * 2) / 3); //I1\\n      *(char *)(param_4 + 1) = (char)((iVar2 + (uint)(uVar5 >> 0xb) * 0x10) / 3); //I1\\n      return;\\n    }\\n    *(undefined1 *)(param_4 + 1) = 0; //I1\\n    *param_4 = 0; //I1\\n    return;\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid calculate_coordinates(byte mode, uint x_coord, uint y_coord, unsigned char *out_buffer)\\n{\\n  int x_low, x_mid, x_high;\\n  int y_low, y_mid, y_high;\\n\\n  x_low = (x_coord & 0x1f) * 8;\\n  x_high = (uint)((x_coord >> 11) & 0x7ff) * 8; // Simplified from uVar1\\n  x_mid = (x_coord >> 3) & 0xfc;\\n\\n  y_low = (y_coord & 0x1f) * 8;\\n  y_high = (uint)((y_coord >> 11) & 0x7ff) * 8; // Simplified from uVar5\\n  y_mid = (y_coord >> 3) & 0xfc;\\n\\n  if (mode == 2) {\\n    if (y_coord < x_coord) {\\n      out_buffer[0] = (char)((y_low + (x_coord & 0x1f) * 16) / 3); //fixed\\n      out_buffer[1] = (char)((y_mid + x_mid * 2) / 3); //fixed\\n      out_buffer[2] = (char)((y_high + ((x_coord >> 11) & 0x7ff) * 16) / 3); //fixed\\n      return;\\n    }\\n    out_buffer[2] = (char)((x_high + y_high) >> 1); //fixed\\n    out_buffer[0] = (char)((x_low + y_low) >> 1); //fixed\\n    out_buffer[1] = (char)((x_mid + y_mid) >> 1); //fixed\\n    return;\\n  }\\n\\n  if (mode < 3) {\\n    if (mode == 0) {\\n      out_buffer[2] = (char)x_high; //fixed\\n      out_buffer[0] = (char)x_low; //fixed\\n      out_buffer[1] = (char)x_mid; //fixed\\n      return;\\n    }\\n    out_buffer[0] = (char)y_low; //fixed\\n    out_buffer[1] = (char)y_mid; //fixed\\n    out_buffer[2] = (char)y_high; //fixed\\n  }\\n  else if (mode == 3) {\\n    if (y_coord < x_coord) {\\n      out_buffer[0] = (char)((x_low + (y_coord & 0x1f) * 16) / 3); //fixed\\n      out_buffer[1] = (char)((x_mid + y_mid * 2) / 3); //fixed\\n      out_buffer[2] = (char)((x_high + ((y_coord >> 11) & 0x7ff) * 16) / 3); //fixed\\n      return;\\n    }\\n    out_buffer[0] = 0; //fixed\\n    out_buffer[1] = 0; //fixed\\n    return;\\n  }\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 4537,\n    \"completion_tokens\": 1805,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(byte param_1,uint param_2,uint param_3,undefined2 *param_4)\n\n{\n  ushort uVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  ushort uVar5;\n  int iVar6;\n  ushort uVar7;\n  ushort uVar9;\n  uint uVar8;\n  uint uVar10;\n  \n  uVar1 = (ushort)param_2;\n  uVar5 = (ushort)param_3;\n  iVar3 = (param_2 & 0x1f) * 8;\n  iVar2 = (uint)(uVar1 >> 0xb) * 8;\n  uVar9 = uVar1 >> 3 & 0xfc;\n  uVar10 = (uint)uVar9;\n  uVar7 = uVar5 >> 3 & 0xfc;\n  uVar8 = (uint)uVar7;\n  iVar6 = (uint)(uVar5 >> 0xb) * 8;\n  iVar4 = (param_3 & 0x1f) * 8;\n  if (param_1 == 2) {\n    if (uVar5 < uVar1) {\n      *(char *)param_4 = (char)((ulong)(iVar4 + (param_2 & 0x1f) * 0x10) / 3);\n      *(char *)((long)param_4 + 1) = (char)((ulong)(uVar8 + uVar10 * 2) / 3);\n      *(char *)(param_4 + 1) = (char)((ulong)(iVar6 + (uint)(uVar1 >> 0xb) * 0x10) / 3);\n      return;\n    }\n    *(char *)(param_4 + 1) = (char)(iVar2 + iVar6 >> 1);\n    *(char *)param_4 = (char)(iVar3 + iVar4 >> 1);\n    *(char *)((long)param_4 + 1) = (char)((int)(uVar10 + uVar8) >> 1);\n    return;\n  }\n  if (param_1 < 3) {\n    if (param_1 == 0) {\n      *(char *)(param_4 + 1) = (char)iVar2;\n      *(char *)param_4 = (char)iVar3;\n      *(char *)((long)param_4 + 1) = (char)uVar9;\n      return;\n    }\n    *(char *)param_4 = (char)iVar4;\n    *(char *)((long)param_4 + 1) = (char)uVar7;\n    *(char *)(param_4 + 1) = (char)iVar6;\n  }\n  else if (param_1 == 3) {\n    if (uVar5 < uVar1) {\n      *(char *)param_4 = (char)((iVar3 + (param_3 & 0x1f) * 0x10) / 3);\n      *(char *)((long)param_4 + 1) = (char)((ulong)(uVar10 + uVar8 * 2) / 3);\n      *(char *)(param_4 + 1) = (char)((iVar2 + (uint)(uVar5 >> 0xb) * 0x10) / 3);\n      return;\n    }\n    *(undefined1 *)(param_4 + 1) = 0;\n    *param_4 = 0;\n    return;\n  }\n  return;\n}\n\n",
+  "input_tokens": 4537,
+  "output_tokens": 1805,
+  "latency_s": 42.91,
+  "wall_seconds": 42.909459333000996,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 42.91,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex002000",
+  "job_id": "dfd6a0fba3ebda15a7656621bfc89bd52ed6a0fdb6e00b7eacb09af971dba046",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630989,
+ "source_sha256": "fd86010f3ad50c00bcdf41eab4f14da5e6f4b2a49d1db180ae85660c61143d77",
+ "output_sha256": "623168eebbdee84433b0a6c68bc70b4fa8fd295906a90d7382fa5c2e6b0ba4d3"
+}

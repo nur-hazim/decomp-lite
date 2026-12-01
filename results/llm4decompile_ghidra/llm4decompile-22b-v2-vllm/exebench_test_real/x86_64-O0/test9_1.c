@@ -1,0 +1,7 @@
+void
+FUN_001010f9(struct FUN_001010e8 *FUN_001010e8, int FUN_001010f2)
+{
+	LOCK(&FUN_001010e8->mtx);
+	FUN_001010e8->count += FUN_001010f2;
+	UNLOCK(&FUN_001010e8->mtx);
+}

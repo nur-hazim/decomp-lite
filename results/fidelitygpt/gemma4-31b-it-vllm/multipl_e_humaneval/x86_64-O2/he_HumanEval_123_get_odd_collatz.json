@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_123_get_odd_collatz",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 35.41,
+ "input_tokens": 8563,
+ "output_tokens": 1406,
+ "worker_job_id": "ce0e720950c165eea29b6690177b8491c7ba97098590366f2cecc4a1ac98d015",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_123_get_odd_collatz",
+ "input_binary_sha256": "d671681f9383ff298abc989c5e87834d5bdf42c6fbfbda85ae89cdaab2e3b44a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    long *data;\n    long size;\n} Sequence;\n\nSequence FUN_00101140(ulong n)\n{\n    Sequence result;\n    long *sequence = malloc(0x80);\n    long count = 0;\n    long capacity = 0x10;\n\n    if (n == 1) {\n        sequence[0] = 1;\n        result.data = sequence;\n        result.size = 1;\n        return result;\n    }\n\n    while (n != 1) {\n        while ((n & 1) != 0) {\n            if (count == capacity) {\n                capacity *= 2;\n                sequence = realloc(sequence, capacity * 8);\n            }\n            sequence[count++] = n;\n            n = n * 3 + 1;\n        }\n        n /= 2;\n    }\n\n    if (count == capacity) {\n        sequence = realloc(sequence, (count + 1) * 8);\n    }\n    sequence[count++] = 1;\n\n    for (long i = 1; i < count; i++) {\n        long current_val = sequence[i];\n        long j = i - 1;\n        while (j >= 0 && sequence[j] > current_val) {\n            sequence[j + 1] = sequence[j];\n            j--;\n        }\n        sequence[j + 1] = current_val;\n    }\n\n    result.data = sequence;\n    result.size = count;\n    return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101140(ulong param_1)\\n\\n{\\n  ulong uVar1; //Distortion type 4\\n  long *plVar2; //Distortion type 4\\n  long lVar3; //Distortion type 4\\n  long lVar4;\\n  long lVar5;\\n  long lVar6; //Distortion type 4\\n  long *plVar7; //Distortion type 4\\n  undefined1 auVar8 [16]; //Distortion type 4\\n  undefined1 auVar9 [16];\\n  \\n  auVar9._0_8_ = malloc(0x80); //Distortion type 1\\n  if (param_1 == 1) {\\n    *auVar9._0_8_ = 1; //Distortion type 1\\n    auVar9._8_8_ = 1; //Distortion type 1\\n    return auVar9;\\n  }\\n  lVar4 = 0;\\n  lVar5 = 0x10;\\n  do {\\n    for (; lVar6 = lVar5, (param_1 & 1) != 0; param_1 = (long)param_1 / 2) { //Distortion type 3\\n      do {\\n        lVar5 = lVar6;\\n        if (lVar6 == lVar4) {\\n          lVar5 = lVar6 * 2;\\n          auVar9._0_8_ = realloc(auVar9._0_8_,lVar6 << 4); //Distortion type 1\\n        }\\n        auVar9._0_8_[lVar4] = param_1; //Distortion type 1\\n        param_1 = param_1 * 3 + 1;\\n        lVar4 = lVar4 + 1;\\n        lVar6 = lVar5;\\n      } while ((param_1 & 1) != 0);\\n    }\\n    param_1 = (long)param_1 / 2;\\n  } while (param_1 != 1);\\n  uVar1 = lVar4 + 1;\\n  if (lVar4 == lVar5) {\\n    auVar9._0_8_ = realloc(auVar9._0_8_,uVar1 * 8); //Distortion type 1\\n  }\\n  auVar9._0_8_[lVar4] = 1; //Distortion type 1\\n  if (1 < uVar1) {\\n    plVar7 = auVar9._0_8_ + 1; //Distortion type 1\\n    lVar5 = 0;\\n    do {\\n      lVar6 = *plVar7; //Distortion type 1\\n      plVar2 = plVar7; //Distortion type 4\\n      lVar3 = lVar5; //Distortion type 4\\n  do {\\n    if (plVar2[-1] <= lVar6) { //Distortion type I1\\n      *plVar2 = lVar6;\\n      goto joined_r0x001011f3;\\n    }\\n    lVar3 = lVar3 + -1; //Distortion type I4\\n    *plVar2 = plVar2[-1]; //Distortion type I1\\n    plVar2 = plVar2 + -1; //Distortion type I1\\n  } while (lVar3 != -1);\\n  *auVar9._0_8_ = lVar6; //Distortion type I1\\njoined_r0x001011f3:\\n  lVar5 = lVar5 + 1;\\n  plVar7 = plVar7 + 1; //Distortion type I1\\n} while (plVar7 != auVar9._0_8_ + lVar4 + 1); //Distortion type I1\\nauVar8._8_8_ = uVar1; //Distortion type I1\\nauVar8._0_8_ = auVar9._0_8_; //Distortion type I1\\nreturn auVar8;\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    long *data;\\n    long size;\\n} Sequence;\\n\\nSequence FUN_00101140(ulong n)\\n{\\n    Sequence result;\\n    long *sequence = malloc(0x80);\\n    long count = 0;\\n    long capacity = 0x10;\\n\\n    if (n == 1) {\\n        sequence[0] = 1;\\n        result.data = sequence;\\n        result.size = 1;\\n        return result;\\n    }\\n\\n    while (n != 1) {\\n        while ((n & 1) != 0) {\\n            if (count == capacity) {\\n                capacity *= 2;\\n                sequence = realloc(sequence, capacity * 8);\\n            }\\n            sequence[count++] = n;\\n            n = n * 3 + 1;\\n        }\\n        n /= 2;\\n    }\\n\\n    if (count == capacity) {\\n        sequence = realloc(sequence, (count + 1) * 8);\\n    }\\n    sequence[count++] = 1;\\n\\n    for (long i = 1; i < count; i++) {\\n        long current_val = sequence[i];\\n        long j = i - 1;\\n        while (j >= 0 && sequence[j] > current_val) {\\n            sequence[j + 1] = sequence[j];\\n            j--;\\n        }\\n        sequence[j + 1] = current_val;\\n    }\\n\\n    result.data = sequence;\\n    result.size = count;\\n    return result;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 8563,\n    \"completion_tokens\": 1406,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101140(ulong param_1)\n\n{\n  ulong uVar1;\n  long *plVar2;\n  long lVar3;\n  long lVar4;\n  long lVar5;\n  long lVar6;\n  long *plVar7;\n  undefined1 auVar8 [16];\n  undefined1 auVar9 [16];\n  \n  auVar9._0_8_ = malloc(0x80);\n  if (param_1 == 1) {\n    *auVar9._0_8_ = 1;\n    auVar9._8_8_ = 1;\n    return auVar9;\n  }\n  lVar4 = 0;\n  lVar5 = 0x10;\n  do {\n    for (; lVar6 = lVar5, (param_1 & 1) != 0; param_1 = (long)param_1 / 2) {\n      do {\n        lVar5 = lVar6;\n        if (lVar6 == lVar4) {\n          lVar5 = lVar6 * 2;\n          auVar9._0_8_ = realloc(auVar9._0_8_,lVar6 << 4);\n        }\n        auVar9._0_8_[lVar4] = param_1;\n        param_1 = param_1 * 3 + 1;\n        lVar4 = lVar4 + 1;\n        lVar6 = lVar5;\n      } while ((param_1 & 1) != 0);\n    }\n    param_1 = (long)param_1 / 2;\n  } while (param_1 != 1);\n  uVar1 = lVar4 + 1;\n  if (lVar4 == lVar5) {\n    auVar9._0_8_ = realloc(auVar9._0_8_,uVar1 * 8);\n  }\n  auVar9._0_8_[lVar4] = 1;\n  if (1 < uVar1) {\n    plVar7 = auVar9._0_8_ + 1;\n    lVar5 = 0;\n    do {\n      lVar6 = *plVar7;\n      plVar2 = plVar7;\n      lVar3 = lVar5;\n      do {\n        if (plVar2[-1] <= lVar6) {\n          *plVar2 = lVar6;\n          goto joined_r0x001011f3;\n        }\n        lVar3 = lVar3 + -1;\n        *plVar2 = plVar2[-1];\n        plVar2 = plVar2 + -1;\n      } while (lVar3 != -1);\n      *auVar9._0_8_ = lVar6;\njoined_r0x001011f3:\n      lVar5 = lVar5 + 1;\n      plVar7 = plVar7 + 1;\n    } while (plVar7 != auVar9._0_8_ + lVar4 + 1);\n  }\n  auVar8._8_8_ = uVar1;\n  auVar8._0_8_ = auVar9._0_8_;\n  return auVar8;\n}\n\n",
+  "input_tokens": 8563,
+  "output_tokens": 1406,
+  "latency_s": 35.41,
+  "wall_seconds": 35.405694144021254,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 35.41,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_123_get_odd_collatz",
+  "job_id": "ce0e720950c165eea29b6690177b8491c7ba97098590366f2cecc4a1ac98d015",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796079809,
+ "source_sha256": "97b934f4ec58a95c2cc3c0dfd6060902393a3c618c501d9216ce6df763441f2a",
+ "output_sha256": "ce8a8cd312fa733e2200484ff474fdb39dc12b497c32c5c1d3b310be6d84cb42"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_93_encode",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 29.53,
+ "input_tokens": 4557,
+ "output_tokens": 1131,
+ "worker_job_id": "c721c91f915dd32f575c4b4d59e0b2a92bfe0959bb31d8e31a6230c18b97f490",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_93_encode",
+ "input_binary_sha256": "0acb1febeb1c6cf691df7e4932c5881ffb830b49b2a88b91f8737af49966521a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *encrypt_string(char *input)\n{\n  char *output;\n  size_t length;\n  size_t i;\n  char current_char;\n  char processed_char;\n  bool is_vowel;\n\n  if (input == NULL) {\n    return NULL;\n  }\n\n  length = strlen(input);\n  output = malloc(length + 1);\n  if (output == NULL) {\n    return NULL;\n  }\n\n  for (i = 0; i < length; i++) {\n    current_char = input[i];\n    if (((current_char < 'a') || ('z' < current_char)) && ((current_char < 'A') || ('Z' < current_char))) {\n      output[i] = current_char; //fixed I1\n    }\n    else {\n      is_vowel = false;\n      processed_char = current_char;\n      if (current_char > '@' && current_char < '[') {\n        processed_char = current_char + 32; //fixed I2\n      }\n      if ((processed_char == 'a') || (processed_char == 'e') || (processed_char == 'i') ||\n          (processed_char == 'o') || (processed_char == 'u')) {\n        is_vowel = true;\n      }\n      if ((current_char < 'a') || ('z' < current_char)) {\n        current_char = current_char + 32; //fixed I2\n      }\n      else {\n        current_char = current_char - 32; //fixed I2\n      }\n      if (is_vowel) {\n        output[i] = current_char + 2; //fixed I1, I2\n      }\n      else {\n        output[i] = current_char; //fixed I1\n      }\n    }\n  }\n  output[length] = '\\0'; //fixed I1\n  return output;\n}\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_00101139(char *param_1)\\n\\n{\\n  bool bVar1; //I4\\n  char cVar2; //I4\\n  char cVar3; //I4\\n  void *pvVar4;\\n  size_t sVar5;\\n  ulong local_20;\\n  \\n  if (param_1 == (char *)0x0) {\\n    pvVar4 = (void *)0x0;\\n  }\\n  else {\\n    sVar5 = strlen(param_1);\\n    pvVar4 = malloc(sVar5 + 1);\\n    if (pvVar4 == (void *)0x0) {\\n      pvVar4 = (void *)0x0;\\n    }\\n    else {\\n      for (local_20 = 0; local_20 < sVar5; local_20 = local_20 + 1) {\\n        cVar3 = param_1[local_20];\\n        if (((cVar3 < 'a') || ('z' < cVar3)) && ((cVar3 < 'A' || ('Z' < cVar3)))) {\\n          *(char *)((long)pvVar4 + local_20) = cVar3; //I1\\n        }\\n        else {\\n          bVar1 = false;\\n          cVar2 = cVar3;\\n          if (('@' < cVar3) && (cVar3 < '[')) {\\n            cVar2 = cVar3 + ' '; //I2\\n          }\\n          if ((((cVar2 == 'a') || (cVar2 == 'e')) || (cVar2 == 'i')) ||\\n             ((cVar2 == 'o' || (cVar2 == 'u')))) {\\n            bVar1 = true;\\n          }\\n          if ((cVar3 < 'a') || ('z' < cVar3)) {\\n            cVar3 = cVar3 + ' '; //I2\\n          }\\n          else {\\n            cVar3 = cVar3 + -0x20; //I2\\n          }\\n          if (bVar1) {\\n            *(char *)(local_20 + (long)pvVar4) = cVar3 + '\\\\x02'; //I1\\n          }\\n          else {\\n            *(char *)((long)pvVar4 + local_20) = cVar3; //I1\\n          }\\n        }\\n      }\\n      *(undefined1 *)(sVar5 + (long)pvVar4) = 0; //I1\\n    }\\n  }\\n  return pvVar4;\\n}\",\n  \"output\": \"Output:\\n```c\\nchar *encrypt_string(char *input)\\n{\\n  char *output;\\n  size_t length;\\n  size_t i;\\n  char current_char;\\n  char processed_char;\\n  bool is_vowel;\\n\\n  if (input == NULL) {\\n    return NULL;\\n  }\\n\\n  length = strlen(input);\\n  output = malloc(length + 1);\\n  if (output == NULL) {\\n    return NULL;\\n  }\\n\\n  for (i = 0; i < length; i++) {\\n    current_char = input[i];\\n    if (((current_char < 'a') || ('z' < current_char)) && ((current_char < 'A') || ('Z' < current_char))) {\\n      output[i] = current_char; //fixed I1\\n    }\\n    else {\\n      is_vowel = false;\\n      processed_char = current_char;\\n      if (current_char > '@' && current_char < '[') {\\n        processed_char = current_char + 32; //fixed I2\\n      }\\n      if ((processed_char == 'a') || (processed_char == 'e') || (processed_char == 'i') ||\\n          (processed_char == 'o') || (processed_char == 'u')) {\\n        is_vowel = true;\\n      }\\n      if ((current_char < 'a') || ('z' < current_char)) {\\n        current_char = current_char + 32; //fixed I2\\n      }\\n      else {\\n        current_char = current_char - 32; //fixed I2\\n      }\\n      if (is_vowel) {\\n        output[i] = current_char + 2; //fixed I1, I2\\n      }\\n      else {\\n        output[i] = current_char; //fixed I1\\n      }\\n    }\\n  }\\n  output[length] = '\\\\0'; //fixed I1\\n  return output;\\n}\\n``` //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 4557,\n    \"completion_tokens\": 1131,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_00101139(char *param_1)\n\n{\n  bool bVar1;\n  char cVar2;\n  char cVar3;\n  void *pvVar4;\n  size_t sVar5;\n  ulong local_20;\n  \n  if (param_1 == (char *)0x0) {\n    pvVar4 = (void *)0x0;\n  }\n  else {\n    sVar5 = strlen(param_1);\n    pvVar4 = malloc(sVar5 + 1);\n    if (pvVar4 == (void *)0x0) {\n      pvVar4 = (void *)0x0;\n    }\n    else {\n      for (local_20 = 0; local_20 < sVar5; local_20 = local_20 + 1) {\n        cVar3 = param_1[local_20];\n        if (((cVar3 < 'a') || ('z' < cVar3)) && ((cVar3 < 'A' || ('Z' < cVar3)))) {\n          *(char *)((long)pvVar4 + local_20) = cVar3;\n        }\n        else {\n          bVar1 = false;\n          cVar2 = cVar3;\n          if (('@' < cVar3) && (cVar3 < '[')) {\n            cVar2 = cVar3 + ' ';\n          }\n          if ((((cVar2 == 'a') || (cVar2 == 'e')) || (cVar2 == 'i')) ||\n             ((cVar2 == 'o' || (cVar2 == 'u')))) {\n            bVar1 = true;\n          }\n          if ((cVar3 < 'a') || ('z' < cVar3)) {\n            cVar3 = cVar3 + ' ';\n          }\n          else {\n            cVar3 = cVar3 + -0x20;\n          }\n          if (bVar1) {\n            *(char *)(local_20 + (long)pvVar4) = cVar3 + '\\x02';\n          }\n          else {\n            *(char *)((long)pvVar4 + local_20) = cVar3;\n          }\n        }\n      }\n      *(undefined1 *)(sVar5 + (long)pvVar4) = 0;\n    }\n  }\n  return pvVar4;\n}\n\n",
+  "input_tokens": 4557,
+  "output_tokens": 1131,
+  "latency_s": 29.53,
+  "wall_seconds": 29.53186834004009,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 29.53,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_93_encode",
+  "job_id": "c721c91f915dd32f575c4b4d59e0b2a92bfe0959bb31d8e31a6230c18b97f490",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796097264,
+ "source_sha256": "aa4ed1cd139712d41b7ea99614ddade557df9cdaa1ac074af3b99cf5f4ab22d4",
+ "output_sha256": "8ffec06f2b10c52e94b8e4ffeaf977b8bf81b92a8ebd15d646af6f063f42e654"
+}

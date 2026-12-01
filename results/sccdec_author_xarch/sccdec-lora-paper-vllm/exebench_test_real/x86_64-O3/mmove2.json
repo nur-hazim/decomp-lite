@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mmove2",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 8.129999999999999,
+ "input_tokens": 4176,
+ "output_tokens": 845,
+ "worker_job_id": "9fbf96b034089c3bd15f7cead1fb730bc305191877d1bdf6acac42186e101293",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002050",
+ "input_binary_sha256": "dc88fd97fef87d73efd84e824ac5b23f228a3d6ccb7e5d303259ddc0267c3a43",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void\nmove_to_point(int *x, int *y, int x1, int y1, int x2, int y2)\n{\n  int dx, dy, d;\n\n  dx = (x1 > *x) ? x1 - *x : *x - x1;\n  dy = (y1 > *y) ? y1 - *y : *y - y1;\n  d = (dx > dy) ? dx : dy;\n  d++;\n\n  if (x1 > x2)\n    dx = x1 - x2;\n  else\n    dx = x2 - x1;\n  if (y1 > y2)\n    dy = y1 - y2;\n  else\n    dy = y2 - y1;\n\n  if (dx == 0 && dy == 0)\n    return;\n\n  if (dx >= dy)\n    {\n      if (dx > dy)\n        *y = y2 + (dy * d + (dx - 1) / 2) / dx;\n      else\n        *y = y2 - (dy * d + (dx - 1) / 2) / dx;\n    }\n  else\n    {\n      if (dy > dx)\n        *x = x2 + (dx * d + (dy - 1) / 2) / dy;\n      else\n        *x = x2 - (dx * d + (dy - 1) / 2) / dy;\n    }\n  *x += (x1 > x2) ? -d : d;\n  *y += (y1 > y2) ? -d : d;\n}\n",
+  "raw_text": " void\nmove_to_point(int *x, int *y, int x1, int y1, int x2, int y2)\n{\n  int dx, dy, d;\n\n  dx = (x1 > *x) ? x1 - *x : *x - x1;\n  dy = (y1 > *y) ? y1 - *y : *y - y1;\n  d = (dx > dy) ? dx : dy;\n  d++;\n\n  if (x1 > x2)\n    dx = x1 - x2;\n  else\n    dx = x2 - x1;\n  if (y1 > y2)\n    dy = y1 - y2;\n  else\n    dy = y2 - y1;\n\n  if (dx == 0 && dy == 0)\n    return;\n\n  if (dx >= dy)\n    {\n      if (dx > dy)\n        *y = y2 + (dy * d + (dx - 1) / 2) / dx;\n      else\n        *y = y2 - (dy * d + (dx - 1) / 2) / dx;\n    }\n  else\n    {\n      if (dy > dx)\n        *x = x2 + (dx * d + (dy - 1) / 2) / dy;\n      else\n        *x = x2 - (dx * d + (dy - 1) / 2) / dy;\n    }\n  *x += (x1 > x2) ? -d : d;\n  *y += (y1 > y2) ? -d : d;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<mmove2>:\\nendbr64\\nmov    %rsi,%r10\\nmov    %edx,%esi\\nmov    %ecx,%edx\\nmov    (%rdi),%ecx\\nmov    %esi,%r11d\\npush   %rbp\\nmov    %ecx,%eax\\nsub    %ecx,%r11d\\npush   %rbx\\nmov    %edx,%ebx\\nsub    %esi,%eax\\ncmp    %esi,%ecx\\ncmovl  %r11d,%eax\\nmov    (%r10),%r11d\\nmov    %r11d,%ecx\\nsub    %r11d,%ebx\\nsub    %edx,%ecx\\ncmp    %edx,%r11d\\ncmovl  %ebx,%ecx\\ncmp    %ecx,%eax\\ncmovl  %ecx,%eax\\nlea    0x1(%rax),%ebp\\ncmp    %r8d,%esi\\njle    1190 <mmove2+0x90>\\nsub    %r8d,%esi\\nmov    %esi,%r11d\\ncmp    %r9d,%edx\\njle    11e8 <mmove2+0xe8>\\nmov    %edx,%ebx\\nsub    %r9d,%ebx\\ncmp    %esi,%ebx\\njg     1220 <mmove2+0x120>\\nmov    %eax,%esi\\nnot    %esi\\nnot    %eax\\ncmp    %r9d,%edx\\ncmovle %ebp,%eax\\nmov    %eax,%ecx\\nimul   %ebx,%ebp\\nlea    -0x1(%r11),%edx\\ncmp    %r11d,%ebx\\njge    1200 <mmove2+0x100>\\nsar    $1,%edx\\nlea    (%rdx,%rbp,1),%eax\\ncltd\\nidiv   %r11d\\nadd    %r9d,%eax\\nmov    %eax,(%r10)\\nmov    (%rdi),%eax\\njmp    11d7 <mmove2+0xd7>\\nnopl   0x0(%rax)\\nmov    %r8d,%r11d\\nsub    %esi,%r11d\\ncmp    %r9d,%edx\\njg     11b0 <mmove2+0xb0>\\nmov    %r9d,%ebx\\nsub    %edx,%ebx\\nmov    %ebx,%esi\\nor     %r11d,%esi\\njne    1230 <mmove2+0x130>\\npop    %rbx\\npop    %rbp\\nret\\nxchg   %ax,%ax\\nmov    %edx,%ebx\\nmov    %ebp,%esi\\nsub    %r9d,%ebx\\ncmp    %r11d,%ebx\\njle    115f <mmove2+0x5f>\\nnot    %eax\\ncmp    %r9d,%edx\\ncmovle %ebp,%eax\\nmov    %eax,%ecx\\nimul   %r11d,%ebp\\nlea    -0x1(%rbx),%eax\\nsar    $1,%eax\\nadd    %ebp,%eax\\ncltd\\nidiv   %ebx\\nadd    %r8d,%eax\\nadd    %esi,%eax\\npop    %rbx\\npop    %rbp\\nmov    %eax,(%rdi)\\nadd    %ecx,(%r10)\\nret\\nnopl   0x0(%rax)\\nmov    %r9d,%ebx\\nsub    %edx,%ebx\\ncmp    %esi,%ebx\\njle    115b <mmove2+0x5b>\\nnot    %eax\\nmov    %ebp,%ecx\\nmov    %eax,%esi\\njmp    11c6 <mmove2+0xc6>\\nnopl   (%rax)\\nmov    %edx,%eax\\nshr    $0x1f,%eax\\nadd    %edx,%eax\\nsar    $1,%eax\\nadd    %ebp,%eax\\ncltd\\nidiv   %r11d\\nsub    %eax,%r9d\\nmov    %r9d,(%r10)\\nmov    (%rdi),%eax\\njmp    11d7 <mmove2+0xd7>\\nnopl   0x0(%rax)\\nmov    %eax,%esi\\nnot    %esi\\njmp    11bc <mmove2+0xbc>\\ncs nopw 0x0(%rax,%rax,1)\\nmov    %ebp,%esi\\nmov    %ebp,%ecx\\ncmp    %r11d,%ebx\\njle    1169 <mmove2+0x69>\\njmp    11bc <mmove2+0xbc>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void\\nmove_to_point(int *x, int *y, int x1, int y1, int x2, int y2)\\n{\\n  int dx, dy, d;\\n  int x_inc, y_inc;\\n\\n  dx = (x1 > *x) ? x1 - *x : *x - x1;\\n  dy = (y1 > *y) ? y1 - *y : *y - y1;\\n  d = (dx > dy) ? dx : dy;\\n  d++;\\n\\n  if (x1 > x2)\\n    dx = x1 - x2;\\n  else\\n    dx = x2 - x1;\\n  if (y1 > y2)\\n    dy = y1 - y2;\\n  else\\n    dy = y2 - y1;\\n\\n  if (dx == 0 && dy == 0)\\n    return;\\n\\n  if (dx >= dy)\\n    {\\n      x_inc = (x1 > x2) ? -1 : 1;\\n      y_inc = (y1 > y2) ? -1 : 1;\\n      if (dx > dy)\\n        *y = y2 + (dy * d + (dx - 1) / 2) / dx;\\n      else\\n        *y = y2 - (dy * d + (dx - 1) / 2) / dx;\\n    }\\n  else\\n    {\\n      x_inc = (x1 > x2) ? -1 : 1;\\n      y_inc = (y1 > y2) ? -1 : 1;\\n      if (dy > dx)\\n        *x = x2 + (dx * d + (dy - 1) / 2) / dy;\\n      else\\n        *x = x2 - (dx * d + (dy - 1) / 2) / dy;\\n    }\\n  *x += x_inc * d;\\n  *y += y_inc * d;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\nmov    %rdi,%r10\\nmov    %rsi,%r11\\nmov    %edx,%esi\\nmov    %ecx,%edi\\nmov    (%r10),%edx\\nmov    %esi,%ecx\\npush   %rbp\\npush   %rbx\\nmov    %edi,%ebx\\nmov    %edx,%eax\\nsub    %edx,%ecx\\nsub    %esi,%eax\\ncmp    %esi,%edx\\ncmovl  %ecx,%eax\\nmov    (%r11),%ecx\\nmov    %ecx,%edx\\nsub    %ecx,%ebx\\nsub    %edi,%edx\\ncmp    %edi,%ecx\\ncmovl  %ebx,%edx\\ncmp    %edx,%eax\\ncmovl  %edx,%eax\\nlea    0x1(%rax),%ecx\\ncmp    %r8d,%esi\\njle    1180\\nmov    %esi,%ebx\\nsub    %r8d,%ebx\\ncmp    %r9d,%edi\\njle    11a0\\nmov    %edi,%ebp\\nsub    %r9d,%ebp\\ncmp    %ebx,%ebp\\njl     11c0\\nimul   %ecx,%ebx\\nlea    -0x1(%rbp),%eax\\nsar    $1,%eax\\nadd    %ebx,%eax\\ncltd\\nidiv   %ebp\\ncmp    %r8d,%esi\\njg     11fd\\nadd    %eax,%esi\\nmov    %edi,%eax\\nmov    %esi,(%r10)\\npop    %rbx\\nsub    %ecx,%eax\\nadd    %edi,%ecx\\ncmp    %r9d,%edi\\npop    %rbp\\ncmovg  %eax,%ecx\\nmov    %ecx,(%r11)\\nret\\nnopl   (%rax)\\nmov    %r8d,%ebx\\nsub    %esi,%ebx\\ncmp    %r9d,%edi\\njg     1147\\nmov    %r9d,%ebp\\nmov    %ebx,%eax\\nsub    %edi,%ebp\\nor     %ebp,%eax\\njne    1208\\npop    %rbx\\npop    %rbp\\nret\\nnopl   0x0(%rax,%rax,1)\\nmov    %r9d,%ebp\\nsub    %edi,%ebp\\ncmp    %ebp,%ebx\\njle    11f0\\nimul   %ecx,%ebp\\nlea    -0x1(%rbx),%eax\\nsar    $1,%eax\\nadd    %ebp,%eax\\ncltd\\nidiv   %ebx\\nlea    (%rdi,%rax,1),%edx\\njmp    11d1\\nnopl   0x0(%rax,%rax,1)\\nimul   %ecx,%ebp\\nlea    -0x1(%rbx),%eax\\nsar    $1,%eax\\nadd    %ebp,%eax\\ncltd\\nidiv   %ebx\\nsub    %eax,%edi\\nmov    %edi,%edx\\nmov    %esi,%eax\\nmov    %edx,(%r11)\\npop    %rbx\\nsub    %ecx,%eax\\nadd    %esi,%ecx\\ncmp    %r8d,%esi\\npop    %rbp\\ncmovg  %eax,%ecx\\nmov    %ecx,(%r10)\\nret\\ncs nopw 0x0(%rax,%rax,1)\\nimul   %ecx,%ebx\\nlea    -0x1(%rbp),%eax\\nsar    $1,%eax\\nadd    %ebx,%eax\\ncltd\\nidiv   %ebp\\nsub    %eax,%esi\\njmp    1168\\nnopl   0x0(%rax)\\ncmp    %ebp,%ebx\\njg     11a9\\nimul   %ecx,%ebx\\nlea    -0x1(%rbp),%edx\\nmov    %edx,%eax\\nshr    $0x1f,%eax\\nadd    %edx,%eax\\nsar    $1,%eax\\nadd    %ebx,%eax\\ncltd\\nidiv   %ebp\\njmp    1166\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 4176,
+  "output_tokens": 845,
+  "latency_s": 8.129999999999999,
+  "wall_seconds": 8.164910700004839,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void\nmove_to_point(int *x, int *y, int x1, int y1, int x2, int y2)\n{\n  int dx, dy, d;\n  int x_inc, y_inc;\n\n  dx = (x1 > *x) ? x1 - *x : *x - x1;\n  dy = (y1 > *y) ? y1 - *y : *y - y1;\n  d = (dx > dy) ? dx : dy;\n  d++;\n\n  if (x1 > x2)\n    dx = x1 - x2;\n  else\n    dx = x2 - x1;\n  if (y1 > y2)\n    dy = y1 - y2;\n  else\n    dy = y2 - y1;\n\n  if (dx == 0 && dy == 0)\n    return;\n\n  if (dx >= dy)\n    {\n      x_inc = (x1 > x2) ? -1 : 1;\n      y_inc = (y1 > y2) ? -1 : 1;\n      if (dx > dy)\n        *y = y2 + (dy * d + (dx - 1) / 2) / dx;\n      else\n        *y = y2 - (dy * d + (dx - 1) / 2) / dx;\n    }\n  else\n    {\n      x_inc = (x1 > x2) ? -1 : 1;\n      y_inc = (y1 > y2) ? -1 : 1;\n      if (dy > dx)\n        *x = x2 + (dx * d + (dy - 1) / 2) / dy;\n      else\n        *x = x2 - (dx * d + (dy - 1) / 2) / dy;\n    }\n  *x += x_inc * d;\n  *y += y_inc * d;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-6_yvi7nd/input.asm\",\n  \"query_asm_chars\": 1877,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O3/gcc/none/ex002050/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/mmove2.asm\",\n  \"example_chars\": 2060,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1933,\n      \"latency_s\": 4.34,\n      \"input_tokens\": 1194,\n      \"output_tokens\": 461\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 4897,\n      \"latency_s\": 3.79,\n      \"input_tokens\": 2982,\n      \"output_tokens\": 384\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-6_yvi7nd/input.asm",
+   "query_asm_chars": 1877,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O3/gcc/none/ex002050/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/mmove2.asm",
+   "example_chars": 2060,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1933,
+     "latency_s": 4.34,
+     "input_tokens": 1194,
+     "output_tokens": 461
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 4897,
+     "latency_s": 3.79,
+     "input_tokens": 2982,
+     "output_tokens": 384
+    }
+   ]
+  },
+  "source_key": "test_real:ex002050",
+  "job_id": "9fbf96b034089c3bd15f7cead1fb730bc305191877d1bdf6acac42186e101293",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795656023,
+ "source_sha256": "9104c22fdbc96eb6f6d69b6c948290ee61856917acd53a473bbcc5304e8b1c49",
+ "output_sha256": "4608e37071732c15872ca4a2feb565b218a7aa3dd17845a8d7dcf3bcfcab58d0"
+}

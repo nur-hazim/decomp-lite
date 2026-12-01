@@ -1,0 +1,67 @@
+{
+ "repo": "exebench_test_real",
+ "function": "parPrefixSumBlelloch",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 23.14,
+ "input_tokens": 2517,
+ "output_tokens": 955,
+ "worker_job_id": "271b580dfb26b18525e0f8453f243b166dd0c98dd3a06adacef739b32d502cc8",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001934",
+ "input_binary_sha256": "006a82e6347636efc6021e42ded7aa07d69cdb3c67713bd6a7770d92b5004c8d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int get_element(int *array, int size, int index)\n\n{\n  int i;\n  int step;\n  int temp;\n\n  if (size < 2) {\n    if (index == 0) {\n      array[size] = 0; //fixed\n    }\n  }\n  else {\n    step = 1;\n    i = 0;\n    do {\n      int current_step = step;\n      step = step * 2;\n      if (index % step == 0) {\n        array[index + step] = array[index + step] + array[step + index]; //fixed\n      }\n      i = i + 1;\n    } while (step < size);\n\n    if (index == 0) {\n      array[size] = 0; //fixed\n    }\n\n    step = 1 << (i & 0x1f);\n    if (0 < step) {\n      do {\n        if (index % (step * 2) == 0) {\n          temp = array[step * 2 + index]; //fixed\n          array[step * 2 + index] = array[step + index] + array[step * 2 + index]; //fixed\n          array[step + index] = temp; //fixed\n        }\n        step = step >> 1;\n      } while (step != 0);\n    }\n  }\n  return array[index]; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined4 FUN_00101160(long param_1,int param_2,int param_3)\\n\\n{\\n  int *piVar1;\\n  int *piVar2;\\n  int iVar3;\\n  int iVar4;\\n  byte bVar5;\\n  byte bVar6;\\n  int iVar7;\\n  \\n  if (param_2 < 2) {\\n    if (param_3 == 0) {\\n      *(undefined4 *)(param_1 + -4 + (long)param_2 * 4) = 0; //Distortion I1\\n    }\\n  }\\n  else {\\n    iVar7 = 1;\\n    bVar5 = 0;\\n    do {\\n      bVar6 = bVar5;\\n      iVar3 = iVar7 * 2;\\n      if (param_3 % iVar3 == 0) {\\n        piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar3) * 4); //Distortion I1\\n        *piVar1 = *piVar1 + *(int *)(param_1 + -4 + (long)(iVar7 + param_3) * 4); //Distortion I1\\n      }\\n      iVar7 = iVar3;\\n      bVar5 = bVar6 + 1;\\n    } while (iVar3 < param_2);\\n    if (param_3 == 0) {\\n      *(undefined4 *)(param_1 + -4 + (long)param_2 * 4) = 0; //Distortion I1\\n    }\\n    iVar7 = 1 << (bVar6 & 0x1f);\\n    if (0 < iVar7) {\\n      do {\\n        if (param_3 % (iVar7 * 2) == 0) {\\n          piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar7) * 4); //Distortion I1\\n          piVar2 = (int *)(param_1 + -4 + (long)(iVar7 * 2 + param_3) * 4); //Distortion I1\\n          iVar3 = *piVar1;\\n          iVar4 = *piVar2;\\n          *piVar1 = iVar4;\\n          *piVar2 = iVar4 + iVar3;\\n        }\\n        iVar7 = iVar7 >> 1;\\n      } while (iVar7 != 0);\\n    }\\n  }\\n  return *(undefined4 *)(param_1 + (long)param_3 * 4); //Distortion I1\\n}\",\n  \"output\": \"Output:\\nint get_element(int *array, int size, int index)\\n\\n{\\n  int i;\\n  int step;\\n  int temp;\\n\\n  if (size < 2) {\\n    if (index == 0) {\\n      array[size] = 0; //fixed\\n    }\\n  }\\n  else {\\n    step = 1;\\n    i = 0;\\n    do {\\n      int current_step = step;\\n      step = step * 2;\\n      if (index % step == 0) {\\n        array[index + step] = array[index + step] + array[step + index]; //fixed\\n      }\\n      i = i + 1;\\n    } while (step < size);\\n\\n    if (index == 0) {\\n      array[size] = 0; //fixed\\n    }\\n\\n    step = 1 << (i & 0x1f);\\n    if (0 < step) {\\n      do {\\n        if (index % (step * 2) == 0) {\\n          temp = array[step * 2 + index]; //fixed\\n          array[step * 2 + index] = array[step + index] + array[step * 2 + index]; //fixed\\n          array[step + index] = temp; //fixed\\n        }\\n        step = step >> 1;\\n      } while (step != 0);\\n    }\\n  }\\n  return array[index]; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2517,\n    \"completion_tokens\": 955,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined4 FUN_00101160(long param_1,int param_2,int param_3)\n\n{\n  int *piVar1;\n  int *piVar2;\n  int iVar3;\n  int iVar4;\n  byte bVar5;\n  byte bVar6;\n  int iVar7;\n  \n  if (param_2 < 2) {\n    if (param_3 == 0) {\n      *(undefined4 *)(param_1 + -4 + (long)param_2 * 4) = 0;\n    }\n  }\n  else {\n    iVar7 = 1;\n    bVar5 = 0;\n    do {\n      bVar6 = bVar5;\n      iVar3 = iVar7 * 2;\n      if (param_3 % iVar3 == 0) {\n        piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar3) * 4);\n        *piVar1 = *piVar1 + *(int *)(param_1 + -4 + (long)(iVar7 + param_3) * 4);\n      }\n      iVar7 = iVar3;\n      bVar5 = bVar6 + 1;\n    } while (iVar3 < param_2);\n    if (param_3 == 0) {\n      *(undefined4 *)(param_1 + -4 + (long)param_2 * 4) = 0;\n    }\n    iVar7 = 1 << (bVar6 & 0x1f);\n    if (0 < iVar7) {\n      do {\n        if (param_3 % (iVar7 * 2) == 0) {\n          piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar7) * 4);\n          piVar2 = (int *)(param_1 + -4 + (long)(iVar7 * 2 + param_3) * 4);\n          iVar3 = *piVar1;\n          iVar4 = *piVar2;\n          *piVar1 = iVar4;\n          *piVar2 = iVar4 + iVar3;\n        }\n        iVar7 = iVar7 >> 1;\n      } while (iVar7 != 0);\n    }\n  }\n  return *(undefined4 *)(param_1 + (long)param_3 * 4);\n}\n\n",
+  "input_tokens": 2517,
+  "output_tokens": 955,
+  "latency_s": 23.14,
+  "wall_seconds": 23.136793024001236,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 23.14,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001934",
+  "job_id": "271b580dfb26b18525e0f8453f243b166dd0c98dd3a06adacef739b32d502cc8",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include",
+  "-lgomp"
+ ],
+ "status": "ok",
+ "finished_at": 1795613390,
+ "source_sha256": "dc8983ff9008bc7bb36df14b9c75662e4a916922193268776886071c8f865b3e",
+ "output_sha256": "7d82e1caac23c23ad9dbc2adbb9eccba5d1d3d48dfa5da952adbe073d11a6e79"
+}

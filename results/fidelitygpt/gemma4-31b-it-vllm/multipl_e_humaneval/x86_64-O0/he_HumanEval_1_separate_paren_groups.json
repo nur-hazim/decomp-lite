@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_1_separate_paren_groups",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 35.11,
+ "input_tokens": 6756,
+ "output_tokens": 1363,
+ "worker_job_id": "b31668cd7fd895b95abe119a157da0d5ec0eb16cf2d91092e620237e5b2a21ff",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+ "input_binary_sha256": "fca7850b07de1dda454b719a53c6c8662ed603ea815b941005186741336ede4f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char** split_tokens(char *input)\n{\n  size_t len;\n  char *temp_buf;\n  char **token_list;\n  char *current_token;\n  int paren_depth;\n  long token_idx;\n  long list_count;\n\n  token_list = NULL;\n  list_count = 0;\n  paren_depth = 0;\n  token_idx = 0;\n  len = strlen(input);\n  temp_buf = malloc(len + 1);\n  if (temp_buf == NULL) {\n    token_list = NULL;\n    list_count = 0;\n  }\n  else {\n    for (long i = 0; i < len; i++) {\n      if (input[i] != ' ') {\n        temp_buf[token_idx] = input[i]; //fixed I1\n        token_idx++;\n        if (input[i] == '(') {\n          paren_depth++;\n        }\n        else if (input[i] == ')') {\n          paren_depth--;\n        }\n        if ((paren_depth == 0) && (token_idx != 0)) {\n          temp_buf[token_idx] = 0; //fixed I1\n          current_token = malloc(token_idx + 1);\n          if (current_token != NULL) {\n            memcpy(current_token, temp_buf, token_idx + 1);\n            void *pvVar3 = realloc(token_list, (list_count + 1) * sizeof(char *));\n            if (pvVar3 == NULL) {\n              free(current_token);\n            }\n            else {\n              token_list[list_count] = current_token; //fixed I1\n              list_count++;\n              token_list = pvVar3;\n            }\n          }\n          token_idx = 0; //fixed I4\n        }\n      }\n    }\n    free(temp_buf);\n  }\n  \n  // The original function returned a structure/array containing the pointer and count.\n  // To maintain the original logic while fixing I1 and I5, we return the list.\n  // Note: In a real scenario, a struct would be defined to hold both token_list and list_count.\n  return token_list; //fixed I1, I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101199(char *param_1)\\n\\n{\\n  long lVar1;\\n  size_t sVar2;\\n  void *__src;\\n  void *__dest;\\n  void *pvVar3;\\n  undefined1 auVar4 [16]; //Distortion type 4\\n  int local_4c;\\n  long local_48;\\n  ulong local_40;\\n  void *local_18; //Distortion type 4\\n  long local_10;\\n  \\n  local_18 = (void *)0x0;\\n  local_10 = 0;\\n  local_4c = 0;\\n  local_48 = 0;\\n  sVar2 = strlen(param_1);\\n  __src = malloc(sVar2 + 1);\\n  if (__src == (void *)0x0) {\\n    local_18 = (void *)0x0;\\n    local_10 = 0;\\n  }\\n  else {\\n    for (local_40 = 0; local_40 < sVar2; local_40 = local_40 + 1) {\\n      lVar1 = local_48;\\n      if (param_1[local_40] != ' ') {\\n        lVar1 = local_48 + 1;\\n        *(char *)((long)__src + local_48) = param_1[local_40]; //Distortion type 1\\n        if (param_1[local_40] == '(') {\\n          local_4c = local_4c + 1;\\n        }\\n        else if (param_1[local_40] == ')') {\\n          local_4c = local_4c + -1;\\n        }\\n        if ((local_4c == 0) && (lVar1 != 0)) {\\n          *(undefined1 *)(lVar1 + (long)__src) = 0; //Distortion type 1\\n          __dest = malloc(local_48 + 2);\\n          if (__dest != (void *)0x0) {\\n            memcpy(__dest,__src,local_48 + 2);\\n            pvVar3 = realloc(local_18,(local_10 + 1) * 8);\\n            if (pvVar3 == (void *)0x0) {\\n              free(__dest);\\n            }\\n            else {\\n              *(void **)(local_10 * 8 + (long)pvVar3) = __dest; //Distortion type 1\\n              local_10 = local_10 + 1;\\n              local_18 = pvVar3;\\n            }\\n          }\\n          local_48 = 0;\\n          lVar1 = local_48; //I4\\n        }\\n      }\\n      local_48 = lVar1; //I4\\n    }\\n    free(__src);\\n  }\\n  auVar4._8_8_ = local_10; //I1\\n  auVar4._0_8_ = local_18; //I1\\n  return auVar4;\\n}\",\n  \"output\": \"Output:\\n\\nchar** split_tokens(char *input)\\n{\\n  size_t len;\\n  char *temp_buf;\\n  char **token_list;\\n  char *current_token;\\n  int paren_depth;\\n  long token_idx;\\n  long list_count;\\n\\n  token_list = NULL;\\n  list_count = 0;\\n  paren_depth = 0;\\n  token_idx = 0;\\n  len = strlen(input);\\n  temp_buf = malloc(len + 1);\\n  if (temp_buf == NULL) {\\n    token_list = NULL;\\n    list_count = 0;\\n  }\\n  else {\\n    for (long i = 0; i < len; i++) {\\n      if (input[i] != ' ') {\\n        temp_buf[token_idx] = input[i]; //fixed I1\\n        token_idx++;\\n        if (input[i] == '(') {\\n          paren_depth++;\\n        }\\n        else if (input[i] == ')') {\\n          paren_depth--;\\n        }\\n        if ((paren_depth == 0) && (token_idx != 0)) {\\n          temp_buf[token_idx] = 0; //fixed I1\\n          current_token = malloc(token_idx + 1);\\n          if (current_token != NULL) {\\n            memcpy(current_token, temp_buf, token_idx + 1);\\n            void *pvVar3 = realloc(token_list, (list_count + 1) * sizeof(char *));\\n            if (pvVar3 == NULL) {\\n              free(current_token);\\n            }\\n            else {\\n              token_list[list_count] = current_token; //fixed I1\\n              list_count++;\\n              token_list = pvVar3;\\n            }\\n          }\\n          token_idx = 0; //fixed I4\\n        }\\n      }\\n    }\\n    free(temp_buf);\\n  }\\n  \\n  // The original function returned a structure/array containing the pointer and count.\\n  // To maintain the original logic while fixing I1 and I5, we return the list.\\n  // Note: In a real scenario, a struct would be defined to hold both token_list and list_count.\\n  return token_list; //fixed I1, I5\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 6756,\n    \"completion_tokens\": 1363,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101199(char *param_1)\n\n{\n  long lVar1;\n  size_t sVar2;\n  void *__src;\n  void *__dest;\n  void *pvVar3;\n  undefined1 auVar4 [16];\n  int local_4c;\n  long local_48;\n  ulong local_40;\n  void *local_18;\n  long local_10;\n  \n  local_18 = (void *)0x0;\n  local_10 = 0;\n  local_4c = 0;\n  local_48 = 0;\n  sVar2 = strlen(param_1);\n  __src = malloc(sVar2 + 1);\n  if (__src == (void *)0x0) {\n    local_18 = (void *)0x0;\n    local_10 = 0;\n  }\n  else {\n    for (local_40 = 0; local_40 < sVar2; local_40 = local_40 + 1) {\n      lVar1 = local_48;\n      if (param_1[local_40] != ' ') {\n        lVar1 = local_48 + 1;\n        *(char *)((long)__src + local_48) = param_1[local_40];\n        if (param_1[local_40] == '(') {\n          local_4c = local_4c + 1;\n        }\n        else if (param_1[local_40] == ')') {\n          local_4c = local_4c + -1;\n        }\n        if ((local_4c == 0) && (lVar1 != 0)) {\n          *(undefined1 *)(lVar1 + (long)__src) = 0;\n          __dest = malloc(local_48 + 2);\n          if (__dest != (void *)0x0) {\n            memcpy(__dest,__src,local_48 + 2);\n            pvVar3 = realloc(local_18,(local_10 + 1) * 8);\n            if (pvVar3 == (void *)0x0) {\n              free(__dest);\n            }\n            else {\n              *(void **)(local_10 * 8 + (long)pvVar3) = __dest;\n              local_10 = local_10 + 1;\n              local_18 = pvVar3;\n            }\n          }\n          local_48 = 0;\n          lVar1 = local_48;\n        }\n      }\n      local_48 = lVar1;\n    }\n    free(__src);\n  }\n  auVar4._8_8_ = local_10;\n  auVar4._0_8_ = local_18;\n  return auVar4;\n}\n\n",
+  "input_tokens": 6756,
+  "output_tokens": 1363,
+  "latency_s": 35.11,
+  "wall_seconds": 35.10827886196785,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 35.11,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_1_separate_paren_groups",
+  "job_id": "b31668cd7fd895b95abe119a157da0d5ec0eb16cf2d91092e620237e5b2a21ff",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796088091,
+ "source_sha256": "5e1475c2837f2ad67fb9d4b45756ac99190794ea3c3cf6f1a6c01f561ef5a5f2",
+ "output_sha256": "4f3491003a004b2fc9529712a061be1cfc7f867026201e84cbd75376b2728b59"
+}

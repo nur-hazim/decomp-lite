@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "DFT32",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 29.58,
+ "input_tokens": 1506,
+ "output_tokens": 1473,
+ "worker_job_id": "1d68a577f29a37d5fc1cf92420834de8eeec4bbce876d7f389aa10c52242541d",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000855",
+ "input_binary_sha256": "0282d890aa7a8e41a957c631f624b33e1e1eda8a15d8bb70d1155bfd23763ed9",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nFFT_F32 (float *dat, float *w)\n{\n  int i, j, k, l;\n  float e, o, a, b;\n\n  for (i = 0; i < 8; i++)\n    {\n      for (j = 0; j < 4; j++)\n {\n   k = i * 4 + j;\n   l = k + 8;\n   e = dat[k] + dat[l];\n   o = dat[k] - dat[l];\n   a = dat[k + 16] + dat[l + 16];\n   b = dat[k + 16] - dat[l + 16];\n   dat[k] = e + a;\n   dat[k + 16] = e - a;\n   dat[l] = o + b;\n   dat[l + 16] = o - b;\n }\n    }\n\n  for (i = 0; i < 8; i++)\n    {\n      for (j = 0; j < 2; j++)\n {\n   k = i * 2 + j;\n   l = k + 16;\n   e = dat[k] + dat[l];\n   o = dat[k] - dat[l];\n   a = dat[k + 8] + dat[l + 8];\n   b = (dat[k + 8] - dat[l + 8]) * 1.4142135623730950488016887242097;\n   dat[k] = e + a;\n   dat[k + 8] = e - a;\n   dat[l] = o + b;\n   dat[l + 8] = o - b;\n }\n    }\n\n  for (i = 0; i < 8; i++)\n    {\n      for (j = 0; j < 2; j++)\n {\n   k = i * 2 + j;\n   l = k + 32;\n   e = dat[k] + dat[l];\n   o = dat[k] - dat[l];\n   dat[k] = e + dat[k + 16];\n   dat[l] = e - dat[k + 16];\n   dat[k + 16] = o + dat[l + 16];\n   dat[l + 16] = o - dat[l + 16];\n }\n\n      for (j = 2; j < 8; j++)\n {\n   k = i * 8 + j;\n   l = k + 8;\n   e = dat[k] * w[j - 2] + dat[l] * w[j + 6];\n   o = dat[k] * w[j + 6] - dat[l] * w[j - 2];\n   a = dat[k - 16] * w[j - 2 + 8] + dat[l - 16] * w[j + 6 + 8];\n   b = dat[k - 16] * w[j + 6 + 8] - dat[l - 16] * w[j - 2 + 8];\n   dat[k] = dat[k - 16] + e;\n   dat[l] = dat[l - 16] + o;\n   dat[k - 16] = dat[k - 16] - e;\n   dat[l - 16] = dat[l - 16] - o;\n   dat[k + 16] = dat[k + 16] + b;\n   dat[l + 16] = dat[l + 16] + a;\n   dat[k + 16] = dat[k + 16] - b;\n   dat[l + 16] = dat[l + 16] - a;\n }\n    }\n\n  for (i = 0; i < 2; i++)\n    {\n      for (j = 0; j < 2; j++)\n {\n   k = i * 2 + j;\n   l = k + 4;\n   e = dat[k] + dat[l];\n   o = dat[k] - dat[l];\n   dat[k] = e + dat[k + 8];\n   dat[l] = e - dat[k + 8];\n   dat[k + 8] = o + dat[l + 8];\n   dat[l + 8] = o - dat[l + 8];\n }\n\n      for (j = 2; j < 4; j++)\n {\n   k = i * 8 + j;\n   l = k + 8;\n   e = dat[k] * w[j - 2] + dat[l] * w[j + 6];\n   o = dat[k] * w[j + 6] - dat[l] * w[j - 2];\n   a = dat[k - 16] * w[j - 2 + 8] + dat[l - 16] * w[j + 6 + 8];\n   b = dat[k - 16] * w[j + 6 + 8] - dat[l - 16] * w[j - 2 + 8];\n   dat[k] = dat[k - 16] + e;\n   dat[l] = dat[l - 16] + o;\n   dat[k - 16] = dat[k - 16] - e;\n   dat[l - 16] = dat[l - 16] - o;\n   dat[k + 16] = dat[k + 16] + b;\n   dat[l + 16] = dat[l + 16] + a;\n   dat[k + 16] = dat[k + 16] - b;\n   dat[l + 16] = dat[l + 16] - a;\n }\n    }\n}\n",
+  "raw_text": " void\nFFT_F32 (float *dat, float *w)\n{\n  int i, j, k, l;\n  float e, o, a, b;\n\n  for (i = 0; i < 8; i++)\n    {\n      for (j = 0; j < 4; j++)\n {\n   k = i * 4 + j;\n   l = k + 8;\n   e = dat[k] + dat[l];\n   o = dat[k] - dat[l];\n   a = dat[k + 16] + dat[l + 16];\n   b = dat[k + 16] - dat[l + 16];\n   dat[k] = e + a;\n   dat[k + 16] = e - a;\n   dat[l] = o + b;\n   dat[l + 16] = o - b;\n }\n    }\n\n  for (i = 0; i < 8; i++)\n    {\n      for (j = 0; j < 2; j++)\n {\n   k = i * 2 + j;\n   l = k + 16;\n   e = dat[k] + dat[l];\n   o = dat[k] - dat[l];\n   a = dat[k + 8] + dat[l + 8];\n   b = (dat[k + 8] - dat[l + 8]) * 1.4142135623730950488016887242097;\n   dat[k] = e + a;\n   dat[k + 8] = e - a;\n   dat[l] = o + b;\n   dat[l + 8] = o - b;\n }\n    }\n\n  for (i = 0; i < 8; i++)\n    {\n      for (j = 0; j < 2; j++)\n {\n   k = i * 2 + j;\n   l = k + 32;\n   e = dat[k] + dat[l];\n   o = dat[k] - dat[l];\n   dat[k] = e + dat[k + 16];\n   dat[l] = e - dat[k + 16];\n   dat[k + 16] = o + dat[l + 16];\n   dat[l + 16] = o - dat[l + 16];\n }\n\n      for (j = 2; j < 8; j++)\n {\n   k = i * 8 + j;\n   l = k + 8;\n   e = dat[k] * w[j - 2] + dat[l] * w[j + 6];\n   o = dat[k] * w[j + 6] - dat[l] * w[j - 2];\n   a = dat[k - 16] * w[j - 2 + 8] + dat[l - 16] * w[j + 6 + 8];\n   b = dat[k - 16] * w[j + 6 + 8] - dat[l - 16] * w[j - 2 + 8];\n   dat[k] = dat[k - 16] + e;\n   dat[l] = dat[l - 16] + o;\n   dat[k - 16] = dat[k - 16] - e;\n   dat[l - 16] = dat[l - 16] - o;\n   dat[k + 16] = dat[k + 16] + b;\n   dat[l + 16] = dat[l + 16] + a;\n   dat[k + 16] = dat[k + 16] - b;\n   dat[l + 16] = dat[l + 16] - a;\n }\n    }\n\n  for (i = 0; i < 2; i++)\n    {\n      for (j = 0; j < 2; j++)\n {\n   k = i * 2 + j;\n   l = k + 4;\n   e = dat[k] + dat[l];\n   o = dat[k] - dat[l];\n   dat[k] = e + dat[k + 8];\n   dat[l] = e - dat[k + 8];\n   dat[k + 8] = o + dat[l + 8];\n   dat[l + 8] = o - dat[l + 8];\n }\n\n      for (j = 2; j < 4; j++)\n {\n   k = i * 8 + j;\n   l = k + 8;\n   e = dat[k] * w[j - 2] + dat[l] * w[j + 6];\n   o = dat[k] * w[j + 6] - dat[l] * w[j - 2];\n   a = dat[k - 16] * w[j - 2 + 8] + dat[l - 16] * w[j + 6 + 8];\n   b = dat[k - 16] * w[j + 6 + 8] - dat[l - 16] * w[j - 2 + 8];\n   dat[k] = dat[k - 16] + e;\n   dat[l] = dat[l - 16] + o;\n   dat[k - 16] = dat[k - 16] - e;\n   dat[l - 16] = dat[l - 16] - o;\n   dat[k + 16] = dat[k + 16] + b;\n   dat[l + 16] = dat[l + 16] + a;\n   dat[k + 16] = dat[k + 16] - b;\n   dat[l + 16] = dat[l + 16] - a;\n }\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_001010f9(float *param_1,long param_2)\n\n{\n  float *pfVar1;\n  float *pfVar2;\n  float *pfVar3;\n  float *pfVar4;\n  int iVar5;\n  float fVar6;\n  float fVar7;\n  float fVar8;\n  float fVar9;\n  \n  pfVar2 = param_1;\n  do {\n    fVar8 = *pfVar2 + pfVar2[1];\n    fVar6 = *pfVar2 - pfVar2[1];\n    fVar9 = pfVar2[2] + pfVar2[3];\n    fVar7 = pfVar2[2] - pfVar2[3];\n    *pfVar2 = fVar8 + fVar9;\n    pfVar2[2] = fVar8 - fVar9;\n    pfVar2[1] = fVar6 + fVar7;\n    pfVar2[3] = fVar6 - fVar7;\n    fVar6 = DAT_00102000;\n    pfVar2 = pfVar2 + 4;\n    pfVar1 = param_1;\n  } while (pfVar2 != param_1 + 0x20);\n  do {\n    fVar7 = *pfVar1;\n    *pfVar1 = fVar7 + pfVar1[4];\n    pfVar1[4] = fVar7 - pfVar1[4];\n    fVar7 = pfVar1[2];\n    pfVar1[2] = fVar7 + pfVar1[6];\n    pfVar1[6] = fVar7 - pfVar1[6];\n    fVar7 = pfVar1[1];\n    fVar9 = (pfVar1[5] + pfVar1[7]) * fVar6;\n    fVar8 = (pfVar1[5] - pfVar1[7]) * fVar6;\n    pfVar1[1] = fVar7 + fVar9;\n    pfVar1[5] = fVar7 - fVar9;\n    fVar7 = pfVar1[3];\n    pfVar1[3] = fVar8 + fVar7;\n    pfVar1[7] = fVar7 - fVar8;\n    pfVar1 = pfVar1 + 8;\n  } while (pfVar1 != param_1 + 0x20);\n  iVar5 = 0;\n  pfVar2 = param_1;\n  do {\n    fVar6 = *pfVar2;\n    *pfVar2 = fVar6 + pfVar2[8];\n    pfVar2[8] = fVar6 - pfVar2[8];\n    fVar6 = pfVar2[4];\n    pfVar2[4] = fVar6 + pfVar2[0xc];\n    pfVar2[0xc] = fVar6 - pfVar2[0xc];\n    pfVar1 = (float *)(param_2 + 0x28);\n    pfVar3 = pfVar2;\n    pfVar4 = pfVar2;\n    do {\n      fVar6 = pfVar3[1];\n      fVar7 = pfVar4[7];\n      fVar9 = pfVar3[9] * *pfVar1 + pfVar4[0xf] * pfVar1[-8];\n      fVar8 = pfVar3[9] * pfVar1[-8] - pfVar4[0xf] * *pfVar1;\n      pfVar3[1] = fVar6 + fVar9;\n      pfVar3[9] = fVar6 - fVar9;\n      pfVar4[7] = fVar7 + fVar8;\n      pfVar4[0xf] = fVar7 - fVar8;\n      pfVar3 = pfVar3 + 1;\n      pfVar4 = pfVar4 + -1;\n      pfVar1 = pfVar1 + 2;\n    } while (pfVar1 != (float *)(param_2 + 0x40));\n    iVar5 = iVar5 + 0x10;\n    pfVar2 = pfVar2 + 0x10;\n  } while (iVar5 != 0x20);\n  fVar6 = *param_1;\n  *param_1 = fVar6 + param_1[0x10];\n  param_1[0x10] = fVar6 - param_1[0x10];\n  fVar6 = param_1[8];\n  param_1[8] = fVar6 + param_1[0x18];\n  param_1[0x18] = fVar6 - param_1[0x18];\n  pfVar2 = param_1 + 0xf;\n  pfVar3 = (float *)(param_2 + 0x24);\n  pfVar1 = param_1 + 0x11;\n  do {\n    fVar6 = pfVar1[-0x10];\n    fVar7 = *pfVar2;\n    fVar9 = *pfVar1 * *pfVar3 + pfVar2[0x10] * pfVar3[-8];\n    fVar8 = *pfVar1 * pfVar3[-8] - pfVar2[0x10] * *pfVar3;\n    pfVar1[-0x10] = fVar6 + fVar9;\n    *pfVar1 = fVar6 - fVar9;\n    *pfVar2 = fVar7 + fVar8;\n    pfVar2[0x10] = fVar7 - fVar8;\n    pfVar2 = pfVar2 + -1;\n    pfVar3 = pfVar3 + 1;\n    pfVar1 = pfVar1 + 1;\n  } while (pfVar2 != param_1 + 8);\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 1506,
+  "output_tokens": 1473,
+  "latency_s": 29.58,
+  "wall_seconds": 29.579223080072552,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex000855",
+  "job_id": "1d68a577f29a37d5fc1cf92420834de8eeec4bbce876d7f389aa10c52242541d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795554848,
+ "source_sha256": "829e543c745e71ab21f6448760892a19b60208124a75e6b872184dcc497bece3",
+ "output_sha256": "99815d74e81c0044ebfd2ac1c0f8656c9e5d7a691c6f3b883edce3d25d7239d8"
+}

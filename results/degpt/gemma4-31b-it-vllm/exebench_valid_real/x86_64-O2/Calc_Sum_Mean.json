@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "Calc_Sum_Mean",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 9.56,
+ "input_tokens": 945,
+ "output_tokens": 426,
+ "worker_job_id": "841a04e74e47ce99b9bd9ca4828fb018ed7c276ad87b7807ff0db2cc0675b86c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000318",
+ "input_binary_sha256": "87840c3a715b7c0c1e94c8edce67803679ca9e30968936624a049d2e8fc2bd72",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_running_sum_and_average(double *input_array, double *running_sum_output, double *average_output)\n{\n  double current_sum = 0.0; // Accumulator for the running sum\n  double *end_ptr = input_array + 100; // Pointer to the end of the 100-element array\n\n  do {\n    current_sum += *input_array++; // Add current element to sum and increment pointer\n    *running_sum_output = current_sum;    // Store the current running sum in param_2\n  } while (input_array != end_ptr); // Repeat for 100 iterations\n\n  // Calculate the average by dividing the total sum by a constant value\n  *average_output = current_sum / array_size;\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nvoid FUN_00101100(double *param_1,double *param_2,double *param_3)\\n\\n{\\n  double *pdVar1;\\n  double dVar2;\\n  \\n  *param_2 = 0.0;\\n  pdVar1 = param_1 + 100;\\n  dVar2 = 0.0;\\n  do {\\n    dVar2 = dVar2 + *param_1;\\n    param_1 = param_1 + 1;\\n    *param_2 = dVar2;\\n  } while (param_1 != pdVar1);\\n  *param_3 = dVar2 / _DAT_00102000;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nvoid FUN_00101100(double *param_1,double *param_2,double *param_3)\\n\\n{\\n  double *pdVar1;\\n  double dVar2;\\n  \\n  *param_2 = 0.0;\\n  pdVar1 = param_1 + 100;\\n  dVar2 = 0.0;\\n  do {\\n    dVar2 = dVar2 + *param_1;\\n    param_1 = param_1 + 1;\\n    *param_2 = dVar2;\\n  } while (param_1 != pdVar1);\\n  *param_3 = dVar2 / _DAT_00102000;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_00101100(double *param_1, double *param_2, double *param_3)\\n{\\n  double dVar2 = 0.0;\\n  double *pdVar1 = param_1 + 100;\\n\\n  do {\\n    dVar2 += *param_1++;\\n    *param_2 = dVar2;\\n  } while (param_1 != pdVar1);\\n\\n  *param_3 = dVar2 / _DAT_00102000;\\n}\",\n      \"advisor_response\": \"void FUN_00101100(double *param_1, double *param_2, double *param_3)\\n{\\n  double dVar2 = 0.0;\\n  double *pdVar1 = param_1 + 100;\\n\\n  do {\\n    dVar2 += *param_1++;\\n    *param_2 = dVar2;\\n  } while (param_1 != pdVar1);\\n\\n  *param_3 = dVar2 / _DAT_00102000;\\n}\",\n      \"operator\": \"void FUN_00101100(double *param_1, double *param_2, double *param_3)\\n{\\n  double dVar2 = 0.0;\\n  double *pdVar1 = param_1 + 100;\\n\\n  do {\\n    dVar2 += *param_1++;\\n    *param_2 = dVar2;\\n  } while (param_1 != pdVar1);\\n\\n  *param_3 = dVar2 / _DAT_00102000;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_00101100(double *param_1, double *param_2, double *param_3)\\n{\\n  double dVar2 = 0.0;\\n  double *pdVar1 = param_1 + 100;\\n\\n  do {\\n    dVar2 += *param_1++;\\n    *param_2 = dVar2;\\n  } while (param_1 != pdVar1);\\n\\n  *param_3 = dVar2 / _DAT_00102000;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_00101100(double *param_1, double *param_2, double *param_3)\\n{\\n  double dVar2 = 0.0;\\n  double *pdVar1 = param_1 + 100;\\n\\n  do {\\n    dVar2 += *param_1++;\\n    *param_2 = dVar2;\\n  } while (param_1 != pdVar1);\\n\\n  *param_3 = dVar2 / _DAT_00102000;\\n}\",\n      \"advisor\": \"\\nvoid FUN_00101100(double *param_1, double *param_2, double *param_3)\\n{\\n  double dVar2 = 0.0; // Accumulator for the running sum\\n  double *pdVar1 = param_1 + 100; // Pointer to the end of the 100-element array\\n\\n  do {\\n    dVar2 += *param_1++; // Add current element to sum and increment pointer\\n    *param_2 = dVar2;    // Store the current running sum in param_2\\n  } while (param_1 != pdVar1); // Repeat for 100 iterations\\n\\n  // Calculate the average by dividing the total sum by a constant value\\n  *param_3 = dVar2 / _DAT_00102000;\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_00101100(double *param_1, double *param_2, double *param_3)\\n{\\n  double dVar2 = 0.0; // Accumulator for the running sum\\n  double *pdVar1 = param_1 + 100; // Pointer to the end of the 100-element array\\n\\n  do {\\n    dVar2 += *param_1++; // Add current element to sum and increment pointer\\n    *param_2 = dVar2;    // Store the current running sum in param_2\\n  } while (param_1 != pdVar1); // Repeat for 100 iterations\\n\\n  // Calculate the average by dividing the total sum by a constant value\\n  *param_3 = dVar2 / _DAT_00102000;\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_00101100(double *param_1, double *param_2, double *param_3)\\n{\\n  double dVar2 = 0.0; // Accumulator for the running sum\\n  double *pdVar1 = param_1 + 100; // Pointer to the end of the 100-element array\\n\\n  do {\\n    dVar2 += *param_1++; // Add current element to sum and increment pointer\\n    *param_2 = dVar2;    // Store the current running sum in param_2\\n  } while (param_1 != pdVar1); // Repeat for 100 iterations\\n\\n  // Calculate the average by dividing the total sum by a constant value\\n  *param_3 = dVar2 / _DAT_00102000;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_00101100(double *param_1, double *param_2, double *param_3)\\n{\\n  double dVar2 = 0.0; // Accumulator for the running sum\\n  double *pdVar1 = param_1 + 100; // Pointer to the end of the 100-element array\\n\\n  do {\\n    dVar2 += *param_1++; // Add current element to sum and increment pointer\\n    *param_2 = dVar2;    // Store the current running sum in param_2\\n  } while (param_1 != pdVar1); // Repeat for 100 iterations\\n\\n  // Calculate the average by dividing the total sum by a constant value\\n  *param_3 = dVar2 / _DAT_00102000;\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_00101100(double *param_1, double *param_2, double *param_3)\\n{\\n  double dVar2 = 0.0; // Accumulator for the running sum\\n  double *pdVar1 = param_1 + 100; // Pointer to the end of the 100-element array\\n\\n  do {\\n    dVar2 += *param_1++; // Add current element to sum and increment pointer\\n    *param_2 = dVar2;    // Store the current running sum in param_2\\n  } while (param_1 != pdVar1); // Repeat for 100 iterations\\n\\n  // Calculate the average by dividing the total sum by a constant value\\n  *param_3 = dVar2 / _DAT_00102000;\\n}\\n\",\n      \"advisor\": \"\\nvoid calculate_running_sum_and_average(double *input_array, double *running_sum_output, double *average_output)\\n{\\n  double current_sum = 0.0; // Accumulator for the running sum\\n  double *end_ptr = input_array + 100; // Pointer to the end of the 100-element array\\n\\n  do {\\n    current_sum += *input_array++; // Add current element to sum and increment pointer\\n    *running_sum_output = current_sum;    // Store the current running sum in param_2\\n  } while (input_array != end_ptr); // Repeat for 100 iterations\\n\\n  // Calculate the average by dividing the total sum by a constant value\\n  *average_output = current_sum / array_size;\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_00101100\\\": \\\"calculate_running_sum_and_average\\\", \\\"param_1\\\": \\\"input_array\\\", \\\"param_2\\\": \\\"running_sum_output\\\", \\\"param_3\\\": \\\"average_output\\\", \\\"dVar2\\\": \\\"current_sum\\\", \\\"pdVar1\\\": \\\"end_ptr\\\", \\\"_DAT_00102000\\\": \\\"array_size\\\"}\",\n      \"operator\": \"\\nvoid calculate_running_sum_and_average(double *input_array, double *running_sum_output, double *average_output)\\n{\\n  double current_sum = 0.0; // Accumulator for the running sum\\n  double *end_ptr = input_array + 100; // Pointer to the end of the 100-element array\\n\\n  do {\\n    current_sum += *input_array++; // Add current element to sum and increment pointer\\n    *running_sum_output = current_sum;    // Store the current running sum in param_2\\n  } while (input_array != end_ptr); // Repeat for 100 iterations\\n\\n  // Calculate the average by dividing the total sum by a constant value\\n  *average_output = current_sum / array_size;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid calculate_running_sum_and_average(double *input_array, double *running_sum_output, double *average_output)\\n{\\n  double current_sum = 0.0; // Accumulator for the running sum\\n  double *end_ptr = input_array + 100; // Pointer to the end of the 100-element array\\n\\n  do {\\n    current_sum += *input_array++; // Add current element to sum and increment pointer\\n    *running_sum_output = current_sum;    // Store the current running sum in param_2\\n  } while (input_array != end_ptr); // Repeat for 100 iterations\\n\\n  // Calculate the average by dividing the total sum by a constant value\\n  *average_output = current_sum / array_size;\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid calculate_running_sum_and_average(double *input_array, double *running_sum_output, double *average_output)\\n{\\n  double current_sum = 0.0; // Accumulator for the running sum\\n  double *end_ptr = input_array + 100; // Pointer to the end of the 100-element array\\n\\n  do {\\n    current_sum += *input_array++; // Add current element to sum and increment pointer\\n    *running_sum_output = current_sum;    // Store the current running sum in param_2\\n  } while (input_array != end_ptr); // Repeat for 100 iterations\\n\\n  // Calculate the average by dividing the total sum by a constant value\\n  *average_output = current_sum / array_size;\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_00101100(double *param_1,double *param_2,double *param_3)\n\n{\n  double *pdVar1;\n  double dVar2;\n  \n  *param_2 = 0.0;\n  pdVar1 = param_1 + 100;\n  dVar2 = 0.0;\n  do {\n    dVar2 = dVar2 + *param_1;\n    param_1 = param_1 + 1;\n    *param_2 = dVar2;\n  } while (param_1 != pdVar1);\n  *param_3 = dVar2 / _DAT_00102000;\n  return;\n}\n\n",
+  "input_tokens": 945,
+  "output_tokens": 426,
+  "latency_s": 9.56,
+  "wall_seconds": 9.56129024099937,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 9.56,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000318",
+  "job_id": "841a04e74e47ce99b9bd9ca4828fb018ed7c276ad87b7807ff0db2cc0675b86c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795617129,
+ "source_sha256": "0c72f1ce8636016c1b71fe533600803ab47f0048bc1668d8278d89378cb0e4cc",
+ "output_sha256": "d2c8ed65ec2b4514509c3e59a2f446015207e5f7f6f4f1d7b75f9f8174af9e44"
+}

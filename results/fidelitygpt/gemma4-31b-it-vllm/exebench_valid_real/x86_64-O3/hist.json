@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "hist",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 17.15,
+ "input_tokens": 2232,
+ "output_tokens": 700,
+ "worker_job_id": "56762289d621684e06454be77660646b8bb8ce2e45b0ce3a1c7d027933d49a55",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001962",
+ "input_binary_sha256": "9e321b629953a16931d529479286ee9ccef1a17878fbaed243c81deb8cc7cd3c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void update_counters(int *base_addr, int *config_data, byte shift_val)\n{\n  int i;\n  \n  for (i = 0; i < 0x200; i++) {\n    base_addr[i + 1 + ((*config_data >> (shift_val & 0x1f) & 3U) * 0x200)]++;\n    base_addr[i + 1 + ((config_data[1] >> (shift_val & 0x1f) & 3U) * 0x200)]++;\n    base_addr[i + 1 + ((config_data[2] >> (shift_val & 0x1f) & 3U) * 0x200)]++;\n    base_addr[i + (config_data[3] >> (shift_val & 0x1f) & 3U) * 0x200]++;\n    config_data += 4;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(long param_1,int *param_2,byte param_3)\\n\\n{\\n  int *piVar1; // I4\\n  int iVar2; // I4\\n  int iVar3;\\n  \\n  iVar3 = 0;\\n  do {\\n    piVar1 = (int *)(param_1 +\\n                    (long)(int)(iVar3 + 1 + (*param_2 >> (param_3 & 0x1f) & 3U) * 0x200) * 4); // I1\\n    *piVar1 = *piVar1 + 1;\\n    piVar1 = (int *)(param_1 +\\n                    (long)(int)(iVar3 + 1 + (param_2[1] >> (param_3 & 0x1f) & 3U) * 0x200) * 4); // I1\\n    *piVar1 = *piVar1 + 1;\\n    piVar1 = (int *)(param_1 +\\n                    (long)(int)(iVar3 + 1 + (param_2[2] >> (param_3 & 0x1f) & 3U) * 0x200) * 4); // I1\\n    *piVar1 = *piVar1 + 1;\\n    iVar2 = iVar3 + 1; // I4\\n    iVar3 = iVar3 + 1;\\n    piVar1 = (int *)(param_1 +\\n                    (long)(int)(iVar2 + (param_2[3] >> (param_3 & 0x1f) & 3U) * 0x200) * 4); // I1\\n    *piVar1 = *piVar1 + 1;\\n    param_2 = param_2 + 4;\\n  } while (iVar3 != 0x200);\\n  return; // I5\\n}\",\n  \"output\": \"Output:\\nvoid update_counters(int *base_addr, int *config_data, byte shift_val)\\n{\\n  int i;\\n  \\n  for (i = 0; i < 0x200; i++) {\\n    base_addr[i + 1 + ((*config_data >> (shift_val & 0x1f) & 3U) * 0x200)]++;\\n    base_addr[i + 1 + ((config_data[1] >> (shift_val & 0x1f) & 3U) * 0x200)]++;\\n    base_addr[i + 1 + ((config_data[2] >> (shift_val & 0x1f) & 3U) * 0x200)]++;\\n    base_addr[i + (config_data[3] >> (shift_val & 0x1f) & 3U) * 0x200]++;\\n    config_data += 4;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2232,\n    \"completion_tokens\": 700,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(long param_1,int *param_2,byte param_3)\n\n{\n  int *piVar1;\n  int iVar2;\n  int iVar3;\n  \n  iVar3 = 0;\n  do {\n    piVar1 = (int *)(param_1 +\n                    (long)(int)(iVar3 + 1 + (*param_2 >> (param_3 & 0x1f) & 3U) * 0x200) * 4);\n    *piVar1 = *piVar1 + 1;\n    piVar1 = (int *)(param_1 +\n                    (long)(int)(iVar3 + 1 + (param_2[1] >> (param_3 & 0x1f) & 3U) * 0x200) * 4);\n    *piVar1 = *piVar1 + 1;\n    piVar1 = (int *)(param_1 +\n                    (long)(int)(iVar3 + 1 + (param_2[2] >> (param_3 & 0x1f) & 3U) * 0x200) * 4);\n    *piVar1 = *piVar1 + 1;\n    iVar2 = iVar3 + 1;\n    iVar3 = iVar3 + 1;\n    piVar1 = (int *)(param_1 +\n                    (long)(int)(iVar2 + (param_2[3] >> (param_3 & 0x1f) & 3U) * 0x200) * 4);\n    *piVar1 = *piVar1 + 1;\n    param_2 = param_2 + 4;\n  } while (iVar3 != 0x200);\n  return;\n}\n\n",
+  "input_tokens": 2232,
+  "output_tokens": 700,
+  "latency_s": 17.15,
+  "wall_seconds": 17.14767503099938,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 17.15,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001962",
+  "job_id": "56762289d621684e06454be77660646b8bb8ce2e45b0ce3a1c7d027933d49a55",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795624548,
+ "source_sha256": "ec215ad12f3b0517595c54b57847719ec2a39135c90393a716d07906609746a9",
+ "output_sha256": "37e63ada1c440874f81f597e34e2f9f0a2e04a5d578d03b76425c357349a52bb"
+}

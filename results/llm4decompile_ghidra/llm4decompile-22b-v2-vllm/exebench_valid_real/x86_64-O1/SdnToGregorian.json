@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "SdnToGregorian",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.18,
+ "input_tokens": 577,
+ "output_tokens": 444,
+ "worker_job_id": "7f8ff842798815c5a4b4e46357316e1994988d27311afd49ac2f6add95c674e1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000059",
+ "input_binary_sha256": "e758cb23fc5aa4c6f4069da3f2a946d992bfb06d8ad45b8796486175177602f3",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\njd_to_date(\n    long judate,\n    int *year,\n    int *month,\n    int *day)\n{\n    long day_of_year;\n    long day_of_month;\n    int day_of_week;\n    int day_of_cycle;\n    int cycle;\n    int y;\n    int m;\n    int d;\n\n    if (judate < 2321414) {\n        *year = 0;\n        *month = 0;\n        *day = 0;\n        return;\n    }\n\n    judate -= 2321414;\n\n    cycle = judate / 1461;\n    day_of_cycle = judate % 1461;\n\n    y = (day_of_cycle / 365) * 100;\n\n    day_of_year = day_of_cycle % 365;\n\n    day_of_month = day_of_year + 3;\n    day_of_month = day_of_month / 30;\n    day_of_month = day_of_month * 30;\n\n    m = day_of_month / 30;\n    m += 1;\n\n    d = day_of_month % 30;\n    d += 1;\n\n    day_of_week = day_of_cycle + 3;\n    day_of_week = day_of_week % 7;\n\n    y += m / 10;\n    m = m % 10;\n\n    if (m == 0) {\n        m = 10;\n        y--;\n    }\n\n    y += 1948;\n\n    *year = y;\n    *month = m;\n    *day = d;\n}\n",
+  "raw_text": " void\njd_to_date(\n    long judate,\n    int *year,\n    int *month,\n    int *day)\n{\n    long day_of_year;\n    long day_of_month;\n    int day_of_week;\n    int day_of_cycle;\n    int cycle;\n    int y;\n    int m;\n    int d;\n\n    if (judate < 2321414) {\n        *year = 0;\n        *month = 0;\n        *day = 0;\n        return;\n    }\n\n    judate -= 2321414;\n\n    cycle = judate / 1461;\n    day_of_cycle = judate % 1461;\n\n    y = (day_of_cycle / 365) * 100;\n\n    day_of_year = day_of_cycle % 365;\n\n    day_of_month = day_of_year + 3;\n    day_of_month = day_of_month / 30;\n    day_of_month = day_of_month * 30;\n\n    m = day_of_month / 30;\n    m += 1;\n\n    d = day_of_month % 30;\n    d += 1;\n\n    day_of_week = day_of_cycle + 3;\n    day_of_week = day_of_week % 7;\n\n    y += m / 10;\n    m = m % 10;\n\n    if (m == 0) {\n        m = 10;\n        y--;\n    }\n\n    y += 1948;\n\n    *year = y;\n    *month = m;\n    *day = d;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_001010f9(long param_1,int *param_2,int *param_3,int *param_4)\n\n{\n  long lVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  ulong uVar5;\n  long lVar6;\n  int iVar7;\n  \n  if (param_1 - 1U < 0x1fffffffffff82d2) {\n    lVar1 = param_1 * 4 + 0x1f4b3;\n    uVar5 = lVar1 % 0x23ab1;\n    if ((long)uVar5 < 0) {\n      uVar5 = uVar5 + 3;\n    }\n    iVar2 = (int)(lVar1 / 0x23ab1) * 100 + (int)((long)(uVar5 | 3) / 0x5b5);\n    lVar6 = (long)(uVar5 | 3) % 0x5b5;\n    lVar1 = lVar6 + 3;\n    if (-1 < lVar6) {\n      lVar1 = lVar6;\n    }\n    iVar7 = (int)(lVar1 >> 2) * 5 + 2;\n    iVar4 = iVar7 / 0x99;\n    iVar3 = (int)(((long)iVar7 % 0x99) / 5) + 1;\n    if (iVar4 < 10) {\n      iVar4 = iVar4 + 3;\n    }\n    else {\n      iVar2 = iVar2 + 1;\n      iVar4 = iVar4 + -9;\n    }\n    iVar7 = iVar2 + -0x12c0;\n    if (iVar2 + -0x12c0 < 1) {\n      iVar7 = iVar2 + -0x12c1;\n    }\n  }\n  else {\n    iVar7 = 0;\n    iVar4 = 0;\n    iVar3 = 0;\n  }\n  *param_2 = iVar7;\n  *param_3 = iVar4;\n  *param_4 = iVar3;\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 577,
+  "output_tokens": 444,
+  "latency_s": 8.18,
+  "wall_seconds": 8.184628078248352,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000059",
+  "job_id": "7f8ff842798815c5a4b4e46357316e1994988d27311afd49ac2f6add95c674e1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795557002,
+ "source_sha256": "c776b50484b947d9e9d7f626bfcf567f824efc0d2805a4d396a6d0bc328a2b9d",
+ "output_sha256": "89ee5f0fa88388a5dba78027fb04eb11c1e328cc77ec664cb58585f550beece7"
+}

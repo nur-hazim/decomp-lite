@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ftoa",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 13.51,
+ "input_tokens": 3733,
+ "output_tokens": 1192,
+ "worker_job_id": "21e82db77d3c6d612c77190c1f310297c09857486b3932f483210e3d7862c3b3",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001032",
+ "input_binary_sha256": "6a543691c4a7344eb0c821466823843b8dc847806da04cca509ff726e6b64820",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " char *sub_112c(char *dest, double value, int precision) {\n    char *tmp = dest;\n    char *first_digit;\n    char *last_digit;\n    char *p;\n    long int_part;\n    int dec_part;\n    int dec_digits;\n    int negative;\n\n    if (value < 0) {\n        *tmp++ = '-';\n        value = -value;\n    }\n    if (precision < 0) {\n        if (value < 10000000)\n            precision = 6;\n        else if (value < 1000000)\n            precision = 5;\n        else if (value < 100000)\n            precision = 4;\n        else if (value < 10000)\n            precision = 3;\n        else if (value < 100)\n            precision = 2;\n        else if (value < 10)\n            precision = 1;\n        else\n            precision = 0;\n    }\n    if (precision > 13)\n        precision = 13;\n    int_part = (long)value;\n    if (int_part == 0)\n        *tmp++ = '0';\n    else {\n        p = tmp;\n        while (int_part) {\n            *p++ = '0' + int_part % 10;\n            int_part /= 10;\n        }\n        first_digit = p;\n        while (tmp < p) {\n            last_digit = p;\n            p--;\n            *p = *tmp;\n            tmp++;\n        }\n    }\n    if (precision) {\n        *tmp++ = '.';\n        dec_part = (int)((value - int_part) * 10000000);\n        dec_digits = 0;\n        while (dec_digits < precision) {\n            *tmp++ = '0' + dec_part % 10;\n            dec_part /= 10;\n            dec_digits++;\n        }\n    }\n    *tmp = '\\0';\n    last_digit--;\n    if (*last_digit == '0') {\n        *last_digit = '\\0';\n        last_digit--;\n        if (*last_digit == '.' && *(last_digit + 1) == '\\0')\n            *(last_digit + 1) = '0';\n    }\n    return dest;\n}\n",
+  "raw_text": " char *sub_112c(char *dest, double value, int precision) {\n    char *tmp = dest;\n    char *first_digit;\n    char *last_digit;\n    char *p;\n    long int_part;\n    int dec_part;\n    int dec_digits;\n    int negative;\n\n    if (value < 0) {\n        *tmp++ = '-';\n        value = -value;\n    }\n    if (precision < 0) {\n        if (value < 10000000)\n            precision = 6;\n        else if (value < 1000000)\n            precision = 5;\n        else if (value < 100000)\n            precision = 4;\n        else if (value < 10000)\n            precision = 3;\n        else if (value < 100)\n            precision = 2;\n        else if (value < 10)\n            precision = 1;\n        else\n            precision = 0;\n    }\n    if (precision > 13)\n        precision = 13;\n    int_part = (long)value;\n    if (int_part == 0)\n        *tmp++ = '0';\n    else {\n        p = tmp;\n        while (int_part) {\n            *p++ = '0' + int_part % 10;\n            int_part /= 10;\n        }\n        first_digit = p;\n        while (tmp < p) {\n            last_digit = p;\n            p--;\n            *p = *tmp;\n            tmp++;\n        }\n    }\n    if (precision) {\n        *tmp++ = '.';\n        dec_part = (int)((value - int_part) * 10000000);\n        dec_digits = 0;\n        while (dec_digits < precision) {\n            *tmp++ = '0' + dec_part % 10;\n            dec_part /= 10;\n            dec_digits++;\n        }\n    }\n    *tmp = '\\0';\n    last_digit--;\n    if (*last_digit == '0') {\n        *last_digit = '\\0';\n        last_digit--;\n        if (*last_digit == '.' && *(last_digit + 1) == '\\0')\n            *(last_digit + 1) = '0';\n    }\n    return dest;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<ftoa>:\\nendbr64\\nxorps  %xmm1,%xmm1\\nmov    %rdi,%r10\\nmov    %rdi,%r8\\ncomisd %xmm0,%xmm1\\njbe    111a <ftoa+0x21>\\nmovb   $0x2d,(%rdi)\\nxorps  0xeea(%rip),%xmm0\\nlea    0x1(%rdi),%r8\\nmov    $0xd,%edi\\ncmp    %edi,%esi\\ncmovle %esi,%edi\\ntest   %esi,%esi\\njns    1141 <ftoa+0x48>\\nmovsd  0xee0(%rip),%xmm1\\nmov    $0x6,%edi\\nmov    $0x0,%eax\\ncomisd %xmm0,%xmm1\\ncmovbe %eax,%edi\\ncvttsd2si %xmm0,%rax\\ntest   %rax,%rax\\njne    1155 <ftoa+0x5c>\\nmovb   $0x30,(%r8)\\nlea    0x1(%r8),%rcx\\njmp    11a7 <ftoa+0xae>\\nmov    %r8,%rsi\\nmov    $0xa,%ecx\\ncqto\\ninc    %rsi\\nidiv   %rcx\\nadd    $0x30,%edx\\nmov    %dl,-0x1(%rsi)\\ntest   %rax,%rax\\njne    115d <ftoa+0x64>\\nmov    %rsi,%rax\\nmov    %r8,%rdx\\ncmp    %rax,%rdx\\njae    118a <ftoa+0x91>\\nmov    (%rdx),%cl\\nmov    %rax,%r9\\ninc    %rdx\\ndec    %rax\\nmov    %cl,(%rax)\\njmp    1176 <ftoa+0x7d>\\nlea    0x1(%rsi),%rcx\\nlea    -0x1(%r8),%rax\\nsub    %r8,%rcx\\nshr    $1,%rcx\\ncmp    %rax,%rsi\\nmov    $0x0,%eax\\ncmovb  %rax,%rcx\\nadd    %r8,%rcx\\ntest   %edi,%edi\\nje     11da <ftoa+0xe1>\\nmulsd  0xe5d(%rip),%xmm0\\nmovb   $0x2e,(%rcx)\\nxor    %esi,%esi\\nmov    $0xa,%r8d\\ncvttsd2si %xmm0,%eax\\ncltd\\nidiv   %r8d\\nadd    $0x30,%edx\\nmov    %dl,0x1(%rcx,%rsi,1)\\ninc    %rsi\\ncmp    %esi,%edi\\njg     11c2 <ftoa+0xc9>\\nlea    0x1(%rdi),%eax\\nadd    %rax,%rcx\\nmovb   $0x0,(%rcx)\\ncmpb   $0x30,-0x1(%r9)\\njne    11f5 <ftoa+0xfc>\\ncmpb   $0x2e,-0x2(%r9)\\nmovb   $0x0,-0x1(%r9)\\njne    11f5 <ftoa+0xfc>\\nmovb   $0x30,-0x1(%r9)\\nmov    %r10,%rax\\nret\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"char *sub_112c(char *dest, double value, int precision) {\\n    char *tmp = dest;\\n    char *first_digit;\\n    char *last_digit;\\n    char *p;\\n    long int_part;\\n    int dec_part;\\n    int dec_digits;\\n    int negative;\\n\\n    if (value < 0) {\\n        *tmp++ = '-';\\n        value = -value;\\n    }\\n    if (precision < 0) {\\n        if (value < 10000000)\\n            precision = 6;\\n        else if (value < 1000000)\\n            precision = 5;\\n        else if (value < 100000)\\n            precision = 4;\\n        else if (value < 10000)\\n            precision = 3;\\n        else if (value < 100)\\n            precision = 2;\\n        else if (value < 10)\\n            precision = 1;\\n        else\\n            precision = 0;\\n    }\\n    if (precision > 13)\\n        precision = 13;\\n    int_part = (long)value;\\n    if (int_part == 0)\\n        *tmp++ = '0';\\n    else {\\n        p = tmp;\\n        while (int_part) {\\n            *p++ = '0' + int_part % 10;\\n            int_part /= 10;\\n        }\\n        first_digit = p;\\n        while (tmp < p) {\\n            last_digit = p;\\n            p--;\\n            *p = *tmp;\\n            tmp++;\\n        }\\n    }\\n    if (precision) {\\n        *tmp++ = '.';\\n        dec_part = (int)((value - int_part) * 10000000);\\n        dec_digits = 0;\\n        while (dec_digits < precision) {\\n            *tmp++ = '0' + dec_part % 10;\\n            dec_part /= 10;\\n            dec_digits++;\\n        }\\n    }\\n    *tmp = '\\\\0';\\n    last_digit--;\\n    if (*last_digit == '0') {\\n        *last_digit = '\\\\0';\\n        last_digit--;\\n        if (*last_digit == '.' && *(last_digit + 1) == '\\\\0')\\n            *(last_digit + 1) = '0';\\n    }\\n    return dest;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_112c>:\\nendbr64\\nxorps  %xmm1,%xmm1\\nmov    %rdi,%rcx\\ncomisd %xmm0,%xmm1\\njbe    114a\\nmovb   $0x2d,(%rdi)\\nxorps  0xeba(%rip),%xmm0\\nlea    0x1(%rdi),%rcx\\ntest   %esi,%esi\\njs     115a\\nmov    $0xd,%eax\\ncmp    %eax,%esi\\ncmovg  %eax,%esi\\njmp    11cb\\nmovsd  0xeae(%rip),%xmm1\\nmov    $0x6,%esi\\ncomisd %xmm0,%xmm1\\nja     11cb\\nmovsd  0xea3(%rip),%xmm1\\nmov    $0x5,%esi\\ncomisd %xmm0,%xmm1\\nja     11cb\\nmovsd  0xe98(%rip),%xmm1\\nmov    $0x4,%esi\\ncomisd %xmm0,%xmm1\\nja     11cb\\nmovsd  0xe8d(%rip),%xmm1\\nmov    $0x3,%esi\\ncomisd %xmm0,%xmm1\\nja     11cb\\nmovsd  0xe82(%rip),%xmm1\\nmov    $0x2,%esi\\ncomisd %xmm0,%xmm1\\nja     11cb\\nmovsd  0xe77(%rip),%xmm1\\nxor    %esi,%esi\\ncomisd %xmm0,%xmm1\\nseta   %sil\\ncvttsd2si %xmm0,%r9\\ntest   %r9,%r9\\njne    11de\\nmovb   $0x30,(%rcx)\\nlea    0x1(%rcx),%r8\\njmp    121a\\nmov    %r9,%rax\\nmov    %rcx,%r8\\nmov    $0xa,%r10d\\ncqto\\ninc    %r8\\nidiv   %r10\\nadd    $0x30,%edx\\nmov    %dl,-0x1(%r8)\\ntest   %rax,%rax\\njne    11ea\\nmov    %r8,%rax\\ncmp    %rax,%rcx\\njae    121a\\nmov    (%rcx),%r10b\\nmov    -0x1(%rax),%dl\\ninc    %rcx\\ndec    %rax\\nmov    %r10b,(%rax)\\nmov    %dl,-0x1(%rcx)\\njmp    1201\\ntest   %esi,%esi\\nje     125f\\ncvtsi2sd %r9,%xmm1\\nmovb   $0x2e,(%r8)\\nmovsd  0xde9(%rip),%xmm2\\nxor    %eax,%eax\\nsubsd  %xmm1,%xmm0\\nmulsd  %xmm2,%xmm0\\ncvttsd2si %xmm0,%edx\\nlea    0x30(%rdx),%ecx\\nmovsbl %dl,%edx\\ncvtsi2sd %edx,%xmm1\\nmov    %cl,0x1(%r8,%rax,1)\\ninc    %rax\\nsubsd  %xmm1,%xmm0\\ncmp    %eax,%esi\\njne    1235\\ninc    %esi\\nmovslq %esi,%rsi\\nadd    %rsi,%r8\\nmovb   $0x0,(%r8)\\nlea    -0x1(%r8),%rax\\nmov    (%rax),%dl\\ncmp    $0x30,%dl\\njne    1276\\nmovb   $0x0,(%rax)\\ndec    %rax\\njmp    1267\\ncmpb   $0x0,0x1(%rax)\\njne    1285\\ncmp    $0x2e,%dl\\njne    1285\\nmovb   $0x30,0x1(%rax)\\nmov    %rdi,%rax\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 3733,
+  "output_tokens": 1192,
+  "latency_s": 13.51,
+  "wall_seconds": 13.550882809999166,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " char *sub_112c(char *dest, double value, int precision) {\n    char *tmp = dest;\n    char *first_digit;\n    char *last_digit;\n    char *p;\n    long int_part;\n    int dec_part;\n    int dec_digits;\n    int negative;\n\n    if (value < 0) {\n        *tmp++ = '-';\n        value = -value;\n    }\n    if (precision < 0) {\n        if (value < 10000000)\n            precision = 6;\n        else if (value < 1000000)\n            precision = 5;\n        else if (value < 100000)\n            precision = 4;\n        else if (value < 10000)\n            precision = 3;\n        else if (value < 100)\n            precision = 2;\n        else if (value < 10)\n            precision = 1;\n        else\n            precision = 0;\n    }\n    if (precision > 13)\n        precision = 13;\n    int_part = (long)value;\n    if (int_part == 0)\n        *tmp++ = '0';\n    else {\n        p = tmp;\n        while (int_part) {\n            *p++ = '0' + int_part % 10;\n            int_part /= 10;\n        }\n        first_digit = p;\n        while (tmp < p) {\n            last_digit = p;\n            p--;\n            *p = *tmp;\n            tmp++;\n        }\n    }\n    if (precision) {\n        *tmp++ = '.';\n        dec_part = (int)((value - int_part) * 10000000);\n        dec_digits = 0;\n        while (dec_digits < precision) {\n            *tmp++ = '0' + dec_part % 10;\n            dec_part /= 10;\n            dec_digits++;\n        }\n    }\n    *tmp = '\\0';\n    last_digit--;\n    if (*last_digit == '0') {\n        *last_digit = '\\0';\n        last_digit--;\n        if (*last_digit == '.' && *(last_digit + 1) == '\\0')\n            *(last_digit + 1) = '0';\n    }\n    return dest;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-ov1hw_0t/input.asm\",\n  \"query_asm_chars\": 1690,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/Os/gcc/none/ex001032/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/ftoa.asm\",\n  \"example_chars\": 1423,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1746,\n      \"latency_s\": 6.72,\n      \"input_tokens\": 1091,\n      \"output_tokens\": 596\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 4855,\n      \"latency_s\": 6.79,\n      \"input_tokens\": 2642,\n      \"output_tokens\": 596\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-ov1hw_0t/input.asm",
+   "query_asm_chars": 1690,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/Os/gcc/none/ex001032/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/ftoa.asm",
+   "example_chars": 1423,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1746,
+     "latency_s": 6.72,
+     "input_tokens": 1091,
+     "output_tokens": 596
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 4855,
+     "latency_s": 6.79,
+     "input_tokens": 2642,
+     "output_tokens": 596
+    }
+   ]
+  },
+  "source_key": "test_real:ex001032",
+  "job_id": "21e82db77d3c6d612c77190c1f310297c09857486b3932f483210e3d7862c3b3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795653603,
+ "source_sha256": "474dc4b00881677545034ae5fb6274f0e7ae972e4f56fbde8e11bd1dc46619fb",
+ "output_sha256": "3c6ece6d18ad16dbad1646f5ad6d988920ebacf9aef31d72734ec0a75ceb616c"
+}

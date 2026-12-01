@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "find_min",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 12.36,
+ "input_tokens": 884,
+ "output_tokens": 562,
+ "worker_job_id": "c9de142fbc60235d2702e525fa5ebbbb1ab42ef2816da9a39e5b1231f53b4ff0",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000280",
+ "input_binary_sha256": "b38dc881e77e184f74281eec303f1120475f8e335f07bf06aa7aefa8692acb42",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_first_nonzero(long data_array, int array_size, int *index_ptr)\n{\n  // Initialize local index from the pointer value\n  int current_index = *index_ptr;\n\n  // Iterate while index is within bounds and the array element at the index is zero\n  while (array_size >= current_index && *(int *)(data_array + (long)current_index * 4) == 0) {\n    current_index++;\n  }\n\n  // If the loop terminated due to finding a non-zero element or reaching the bound\n  if (array_size >= current_index) {\n    // Update the pointer to the last index checked (decrementing by 1)\n    *index_ptr = current_index - 1;\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(long param_1,int param_2,int *param_3)\\n\\n{\\n  long lVar1;\\n  int iVar2;\\n  long lVar3;\\n  \\n  lVar3 = (long)*param_3;\\n  do {\\n    iVar2 = (int)lVar3;\\n    if (param_2 < iVar2) {\\n      return;\\n    }\\n    lVar1 = lVar3 * 4;\\n    lVar3 = lVar3 + 1;\\n  } while (*(int *)(param_1 + lVar1) == 0);\\n  *param_3 = iVar2;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(long param_1,int param_2,int *param_3)\\n\\n{\\n  long lVar1;\\n  int iVar2;\\n  long lVar3;\\n  \\n  lVar3 = (long)*param_3;\\n  do {\\n    iVar2 = (int)lVar3;\\n    if (param_2 < iVar2) {\\n      return;\\n    }\\n    lVar1 = lVar3 * 4;\\n    lVar3 = lVar3 + 1;\\n  } while (*(int *)(param_1 + lVar1) == 0);\\n  *param_3 = iVar2;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(long param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = *param_3;\\n  while (param_2 >= iVar2 && *(int *)(param_1 + (long)iVar2 * 4) == 0) {\\n    iVar2++;\\n  }\\n  if (param_2 >= iVar2) {\\n    *param_3 = iVar2 - 1;\\n  }\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(long param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = *param_3;\\n  while (param_2 >= iVar2 && *(int *)(param_1 + (long)iVar2 * 4) == 0) {\\n    iVar2++;\\n  }\\n  if (param_2 >= iVar2) {\\n    *param_3 = iVar2 - 1;\\n  }\\n}\",\n      \"operator\": \"void FUN_001010f9(long param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = *param_3;\\n  while (param_2 >= iVar2 && *(int *)(param_1 + (long)iVar2 * 4) == 0) {\\n    iVar2++;\\n  }\\n  if (param_2 >= iVar2) {\\n    *param_3 = iVar2 - 1;\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(long param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = *param_3;\\n  while (param_2 >= iVar2 && *(int *)(param_1 + (long)iVar2 * 4) == 0) {\\n    iVar2++;\\n  }\\n  if (param_2 >= iVar2) {\\n    *param_3 = iVar2 - 1;\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(long param_1, int param_2, int *param_3)\\n{\\n  int iVar2 = *param_3;\\n  while (param_2 >= iVar2 && *(int *)(param_1 + (long)iVar2 * 4) == 0) {\\n    iVar2++;\\n  }\\n  if (param_2 >= iVar2) {\\n    *param_3 = iVar2 - 1;\\n  }\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(long param_1, int param_2, int *param_3)\\n{\\n  // Initialize local index from the pointer value\\n  int iVar2 = *param_3;\\n\\n  // Iterate while index is within bounds and the array element at the index is zero\\n  while (param_2 >= iVar2 && *(int *)(param_1 + (long)iVar2 * 4) == 0) {\\n    iVar2++;\\n  }\\n\\n  // If the loop terminated due to finding a non-zero element or reaching the bound\\n  if (param_2 >= iVar2) {\\n    // Update the pointer to the last index checked (decrementing by 1)\\n    *param_3 = iVar2 - 1;\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(long param_1, int param_2, int *param_3)\\n{\\n  // Initialize local index from the pointer value\\n  int iVar2 = *param_3;\\n\\n  // Iterate while index is within bounds and the array element at the index is zero\\n  while (param_2 >= iVar2 && *(int *)(param_1 + (long)iVar2 * 4) == 0) {\\n    iVar2++;\\n  }\\n\\n  // If the loop terminated due to finding a non-zero element or reaching the bound\\n  if (param_2 >= iVar2) {\\n    // Update the pointer to the last index checked (decrementing by 1)\\n    *param_3 = iVar2 - 1;\\n  }\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(long param_1, int param_2, int *param_3)\\n{\\n  // Initialize local index from the pointer value\\n  int iVar2 = *param_3;\\n\\n  // Iterate while index is within bounds and the array element at the index is zero\\n  while (param_2 >= iVar2 && *(int *)(param_1 + (long)iVar2 * 4) == 0) {\\n    iVar2++;\\n  }\\n\\n  // If the loop terminated due to finding a non-zero element or reaching the bound\\n  if (param_2 >= iVar2) {\\n    // Update the pointer to the last index checked (decrementing by 1)\\n    *param_3 = iVar2 - 1;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(long param_1, int param_2, int *param_3)\\n{\\n  // Initialize local index from the pointer value\\n  int iVar2 = *param_3;\\n\\n  // Iterate while index is within bounds and the array element at the index is zero\\n  while (param_2 >= iVar2 && *(int *)(param_1 + (long)iVar2 * 4) == 0) {\\n    iVar2++;\\n  }\\n\\n  // If the loop terminated due to finding a non-zero element or reaching the bound\\n  if (param_2 >= iVar2) {\\n    // Update the pointer to the last index checked (decrementing by 1)\\n    *param_3 = iVar2 - 1;\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(long param_1, int param_2, int *param_3)\\n{\\n  // Initialize local index from the pointer value\\n  int iVar2 = *param_3;\\n\\n  // Iterate while index is within bounds and the array element at the index is zero\\n  while (param_2 >= iVar2 && *(int *)(param_1 + (long)iVar2 * 4) == 0) {\\n    iVar2++;\\n  }\\n\\n  // If the loop terminated due to finding a non-zero element or reaching the bound\\n  if (param_2 >= iVar2) {\\n    // Update the pointer to the last index checked (decrementing by 1)\\n    *param_3 = iVar2 - 1;\\n  }\\n}\\n\",\n      \"advisor\": \"\\nvoid find_first_nonzero(long data_array, int array_size, int *index_ptr)\\n{\\n  // Initialize local index from the pointer value\\n  int current_index = *index_ptr;\\n\\n  // Iterate while index is within bounds and the array element at the index is zero\\n  while (array_size >= current_index && *(int *)(data_array + (long)current_index * 4) == 0) {\\n    current_index++;\\n  }\\n\\n  // If the loop terminated due to finding a non-zero element or reaching the bound\\n  if (array_size >= current_index) {\\n    // Update the pointer to the last index checked (decrementing by 1)\\n    *index_ptr = current_index - 1;\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"find_first_nonzero\\\", \\\"param_1\\\": \\\"data_array\\\", \\\"param_2\\\": \\\"array_size\\\", \\\"param_3\\\": \\\"index_ptr\\\", \\\"iVar2\\\": \\\"current_index\\\"}\",\n      \"operator\": \"\\nvoid find_first_nonzero(long data_array, int array_size, int *index_ptr)\\n{\\n  // Initialize local index from the pointer value\\n  int current_index = *index_ptr;\\n\\n  // Iterate while index is within bounds and the array element at the index is zero\\n  while (array_size >= current_index && *(int *)(data_array + (long)current_index * 4) == 0) {\\n    current_index++;\\n  }\\n\\n  // If the loop terminated due to finding a non-zero element or reaching the bound\\n  if (array_size >= current_index) {\\n    // Update the pointer to the last index checked (decrementing by 1)\\n    *index_ptr = current_index - 1;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid find_first_nonzero(long data_array, int array_size, int *index_ptr)\\n{\\n  // Initialize local index from the pointer value\\n  int current_index = *index_ptr;\\n\\n  // Iterate while index is within bounds and the array element at the index is zero\\n  while (array_size >= current_index && *(int *)(data_array + (long)current_index * 4) == 0) {\\n    current_index++;\\n  }\\n\\n  // If the loop terminated due to finding a non-zero element or reaching the bound\\n  if (array_size >= current_index) {\\n    // Update the pointer to the last index checked (decrementing by 1)\\n    *index_ptr = current_index - 1;\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid find_first_nonzero(long data_array, int array_size, int *index_ptr)\\n{\\n  // Initialize local index from the pointer value\\n  int current_index = *index_ptr;\\n\\n  // Iterate while index is within bounds and the array element at the index is zero\\n  while (array_size >= current_index && *(int *)(data_array + (long)current_index * 4) == 0) {\\n    current_index++;\\n  }\\n\\n  // If the loop terminated due to finding a non-zero element or reaching the bound\\n  if (array_size >= current_index) {\\n    // Update the pointer to the last index checked (decrementing by 1)\\n    *index_ptr = current_index - 1;\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1,int param_2,int *param_3)\n\n{\n  long lVar1;\n  int iVar2;\n  long lVar3;\n  \n  lVar3 = (long)*param_3;\n  do {\n    iVar2 = (int)lVar3;\n    if (param_2 < iVar2) {\n      return;\n    }\n    lVar1 = lVar3 * 4;\n    lVar3 = lVar3 + 1;\n  } while (*(int *)(param_1 + lVar1) == 0);\n  *param_3 = iVar2;\n  return;\n}\n\n",
+  "input_tokens": 884,
+  "output_tokens": 562,
+  "latency_s": 12.36,
+  "wall_seconds": 12.357206713873893,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 12.36,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex000280",
+  "job_id": "c9de142fbc60235d2702e525fa5ebbbb1ab42ef2816da9a39e5b1231f53b4ff0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795569268,
+ "source_sha256": "cd9f86fab05936cb7a17ced003d043c006e02bd2fd19c38f97fb4f6a51c76d38",
+ "output_sha256": "63c42e4868fbd18ec656d4fdd86db768927920ffae7420229d8290959ad4db3c"
+}

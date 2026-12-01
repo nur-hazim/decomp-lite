@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "intersect_triangle2",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.78,
+ "input_tokens": 2003,
+ "output_tokens": 1060,
+ "worker_job_id": "3e32b95f71b1818e213379cc67e3cab9dcaf72999b8e79b86199cbb61a842909",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001563",
+ "input_binary_sha256": "cfaa18ec8afe2a60dd7efc88ddce4a87357038f2b6bbac29f95681fedabacf73",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\npoly_line_intersect(double *p1, double *p2, double *p3, double *p4,\n                    double *x, double *y, double *z, double *w)\n{\n    double x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4;\n    double x12, y12, z12, x34, y34, z34, x31, y31, z31;\n    double d, d1, d2, d3, d4, denom, num, num1, num2, num3, num4;\n    double xnum, ynum, znum;\n\n    x1 = p1[0];\n    y1 = p1[1];\n    z1 = p1[2];\n    x2 = p2[0];\n    y2 = p2[1];\n    z2 = p2[2];\n    x3 = p3[0];\n    y3 = p3[1];\n    z3 = p3[2];\n    x4 = p4[0];\n    y4 = p4[1];\n    z4 = p4[2];\n\n    x12 = x2 - x1;\n    y12 = y2 - y1;\n    z12 = z2 - z1;\n    x34 = x4 - x3;\n    y34 = y4 - y3;\n    z34 = z4 - z3;\n    x31 = x1 - x3;\n    y31 = y1 - y3;\n    z31 = z1 - z3;\n\n    d = x12 * y34 - y12 * x34;\n    d1 = x12 * z34 - z12 * x34;\n    d2 = y12 * z34 - z12 * y34;\n    d3 = x31 * y12 - y31 * x12;\n    d4 = x31 * z12 - z31 * x12;\n    d5 = y31 * z12 - z31 * y12;\n\n    denom = x34 * y12 - y34 * x12;\n    num = x34 * z12 - z34 * x12;\n    num1 = y34 * z12 - z34 * y12;\n\n    if (denom < 0) {\n        denom = -denom;\n        d = -d;\n        d1 = -d1;\n        d2 = -d2;\n        d3 = -d3;\n        d4 = -d4;\n        d5 = -d5;\n    }\n\n    if (denom > 1e-10) {\n        *w = (d * d3 + d1 * d4 + d2 * d5) / denom;\n        if (*w < 0 || *w > 1)\n            return 0;\n        xnum = d * num + d1 * num1 + d2 * num2;\n        ynum = d3 * num + d4 * num1 + d5 * num2;\n        znum = d3 * num1 + d4 * num2 + d5 * num;\n    } else {\n        if (d < 0 || d > d3)\n            return 0;\n        xnum = x31 * y34 - y31 * x34;\n        ynum = x31 * z34 - z31 * x34;\n        znum = y31 * z34 - z31 * y34;\n    }\n\n    *x = x1 + *w * x12;\n    *y = y1 + *w * y12;\n    *z = z1 + *w * z12;\n\n    if (xnum < 0 || xnum > d3 || ynum < 0 || ynum > d3 || znum < 0 || znum > d3)\n        return 0;\n\n    *w = 1.0 / denom * (xnum * x34 + ynum * y34 + znum * z34);\n    *x *= (1.0 / denom);\n    *y *= (1.0 / denom);\n    *z *= (1.0 / denom);\n\n    return 1;\n}\n",
+  "raw_text": "int\npoly_line_intersect(double *p1, double *p2, double *p3, double *p4,\n                    double *x, double *y, double *z, double *w)\n{\n    double x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4;\n    double x12, y12, z12, x34, y34, z34, x31, y31, z31;\n    double d, d1, d2, d3, d4, denom, num, num1, num2, num3, num4;\n    double xnum, ynum, znum;\n\n    x1 = p1[0];\n    y1 = p1[1];\n    z1 = p1[2];\n    x2 = p2[0];\n    y2 = p2[1];\n    z2 = p2[2];\n    x3 = p3[0];\n    y3 = p3[1];\n    z3 = p3[2];\n    x4 = p4[0];\n    y4 = p4[1];\n    z4 = p4[2];\n\n    x12 = x2 - x1;\n    y12 = y2 - y1;\n    z12 = z2 - z1;\n    x34 = x4 - x3;\n    y34 = y4 - y3;\n    z34 = z4 - z3;\n    x31 = x1 - x3;\n    y31 = y1 - y3;\n    z31 = z1 - z3;\n\n    d = x12 * y34 - y12 * x34;\n    d1 = x12 * z34 - z12 * x34;\n    d2 = y12 * z34 - z12 * y34;\n    d3 = x31 * y12 - y31 * x12;\n    d4 = x31 * z12 - z31 * x12;\n    d5 = y31 * z12 - z31 * y12;\n\n    denom = x34 * y12 - y34 * x12;\n    num = x34 * z12 - z34 * x12;\n    num1 = y34 * z12 - z34 * y12;\n\n    if (denom < 0) {\n        denom = -denom;\n        d = -d;\n        d1 = -d1;\n        d2 = -d2;\n        d3 = -d3;\n        d4 = -d4;\n        d5 = -d5;\n    }\n\n    if (denom > 1e-10) {\n        *w = (d * d3 + d1 * d4 + d2 * d5) / denom;\n        if (*w < 0 || *w > 1)\n            return 0;\n        xnum = d * num + d1 * num1 + d2 * num2;\n        ynum = d3 * num + d4 * num1 + d5 * num2;\n        znum = d3 * num1 + d4 * num2 + d5 * num;\n    } else {\n        if (d < 0 || d > d3)\n            return 0;\n        xnum = x31 * y34 - y31 * x34;\n        ynum = x31 * z34 - z31 * x34;\n        znum = y31 * z34 - z31 * y34;\n    }\n\n    *x = x1 + *w * x12;\n    *y = y1 + *w * y12;\n    *z = z1 + *w * z12;\n\n    if (xnum < 0 || xnum > d3 || ynum < 0 || ynum > d3 || znum < 0 || znum > d3)\n        return 0;\n\n    *w = 1.0 / denom * (xnum * x34 + ynum * y34 + znum * z34);\n    *x *= (1.0 / denom);\n    *y *= (1.0 / denom);\n    *z *= (1.0 / denom);\n\n    return 1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\nmovsd  0x8(%rdx),%xmm6\nmovsd  0x10(%rdx),%xmm13\nmov    %rsi,%rax\nmovsd  0x8(%r8),%xmm8\nmovsd  0x10(%r8),%xmm7\nmovsd  0x8(%rax),%xmm3\nmovsd  0x10(%rax),%xmm2\nsubsd  %xmm6,%xmm8\nsubsd  %xmm13,%xmm7\nmovsd  (%rdx),%xmm10\nmovsd  (%r8),%xmm4\nmovsd  (%rcx),%xmm11\nmovsd  0x8(%rcx),%xmm5\nsubsd  %xmm10,%xmm4\nmovsd  0x10(%rcx),%xmm9\nmov    0x8(%rsp),%rsi\nmovapd %xmm7,%xmm0\nmovapd %xmm8,%xmm1\nmovapd %xmm7,%xmm12\nmulsd  %xmm2,%xmm1\nsubsd  %xmm10,%xmm11\nsubsd  %xmm6,%xmm5\nmulsd  %xmm3,%xmm0\nsubsd  %xmm13,%xmm9\nmulsd  %xmm4,%xmm2\nmulsd  %xmm4,%xmm3\nsubsd  %xmm1,%xmm0\nmovsd  (%rax),%xmm1\nmulsd  %xmm1,%xmm12\nmulsd  %xmm8,%xmm1\nsubsd  %xmm12,%xmm2\nmovapd %xmm5,%xmm12\nsubsd  %xmm3,%xmm1\nmovapd %xmm11,%xmm3\nmulsd  %xmm0,%xmm3\nmulsd  %xmm2,%xmm12\naddsd  %xmm12,%xmm3\nmovapd %xmm9,%xmm12\nmulsd  %xmm1,%xmm12\naddsd  %xmm12,%xmm3\nmovsd  (%rdi),%xmm12\ncomisd 0xe2f(%rip),%xmm3\nsubsd  %xmm10,%xmm12\nmovsd  0x8(%rdi),%xmm10\nsubsd  %xmm6,%xmm10\nmovsd  0x10(%rdi),%xmm6\nsubsd  %xmm13,%xmm6\njbe    12f0\nmulsd  %xmm10,%xmm2\nmulsd  %xmm12,%xmm0\nmulsd  %xmm6,%xmm1\naddsd  %xmm2,%xmm0\npxor   %xmm2,%xmm2\naddsd  %xmm1,%xmm0\ncomisd %xmm0,%xmm2\nmovsd  %xmm0,(%rsi)\nja     1324\ncomisd %xmm3,%xmm0\nja     1324\nmovapd %xmm9,%xmm0\nmovapd %xmm5,%xmm1\nmulsd  %xmm6,%xmm1\nmulsd  %xmm10,%xmm0\nmulsd  %xmm12,%xmm9\nmulsd  %xmm11,%xmm6\nmulsd  %xmm12,%xmm5\nmulsd  %xmm11,%xmm10\nsubsd  %xmm1,%xmm0\nmovsd  (%rax),%xmm1\nsubsd  %xmm9,%xmm6\nmovsd  0x8(%rax),%xmm9\nmulsd  %xmm0,%xmm1\nsubsd  %xmm10,%xmm5\nmulsd  %xmm6,%xmm9\naddsd  %xmm9,%xmm1\nmovsd  0x10(%rax),%xmm9\nmov    0x10(%rsp),%rax\nmulsd  %xmm5,%xmm9\naddsd  %xmm9,%xmm1\ncomisd %xmm1,%xmm2\nmovsd  %xmm1,(%rax)\nja     1324\naddsd  (%rsi),%xmm1\ncomisd %xmm3,%xmm1\nja     1324\nmovsd  0xd68(%rip),%xmm1\nmulsd  %xmm0,%xmm4\nmov    0x10(%rsp),%rax\nmulsd  %xmm6,%xmm8\ndivsd  %xmm3,%xmm1\nmulsd  %xmm5,%xmm7\naddsd  %xmm8,%xmm4\naddsd  %xmm7,%xmm4\nmulsd  %xmm1,%xmm4\nmovsd  %xmm4,(%r9)\nmovsd  (%rsi),%xmm0\nmulsd  %xmm1,%xmm0\nmovsd  %xmm0,(%rsi)\nmulsd  (%rax),%xmm1\nmovsd  %xmm1,(%rax)\nmov    $0x1,%eax\nret\nnopw   0x0(%rax,%rax,1)\nmovsd  0xd0f(%rip),%xmm13\ncomisd %xmm3,%xmm13\njbe    1324\nmulsd  %xmm12,%xmm0\nmulsd  %xmm10,%xmm2\nmulsd  %xmm6,%xmm1\naddsd  %xmm2,%xmm0\naddsd  %xmm1,%xmm0\npxor   %xmm1,%xmm1\ncomisd %xmm1,%xmm0\nmovsd  %xmm0,(%rsi)\njbe    1330\nxor    %eax,%eax\nret\nnopw   0x0(%rax,%rax,1)\ncomisd %xmm0,%xmm3\nja     1324\nmovapd %xmm9,%xmm0\nmovapd %xmm5,%xmm2\nmulsd  %xmm6,%xmm2\nmulsd  %xmm12,%xmm9\nmulsd  %xmm11,%xmm6\nmulsd  %xmm10,%xmm0\nmulsd  %xmm12,%xmm5\nmulsd  %xmm10,%xmm11\nsubsd  %xmm9,%xmm6\nmovsd  0x8(%rax),%xmm9\nsubsd  %xmm2,%xmm0\nmovsd  (%rax),%xmm2\nmulsd  %xmm6,%xmm9\nsubsd  %xmm11,%xmm5\nmulsd  %xmm0,%xmm2\naddsd  %xmm9,%xmm2\nmovsd  0x10(%rax),%xmm9\nmov    0x10(%rsp),%rax\nmulsd  %xmm5,%xmm9\naddsd  %xmm9,%xmm2\ncomisd %xmm1,%xmm2\nmovsd  %xmm2,(%rax)\nja     1324\naddsd  (%rsi),%xmm2\ncomisd %xmm2,%xmm3\njbe    12a0\njmp    1324\n# What is the source code?\n",
+  "input_tokens": 2003,
+  "output_tokens": 1060,
+  "latency_s": 10.78,
+  "wall_seconds": 10.781533102002868,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex001563",
+  "job_id": "3e32b95f71b1818e213379cc67e3cab9dcaf72999b8e79b86199cbb61a842909",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795646455,
+ "source_sha256": "85d0d084bbfe883b3915bc5f04c96a7432c9f20497b6a1504595e379e84a8c1c",
+ "output_sha256": "b26255690c7c6c5f064b1271e8323c33e75b3b53fff2f38044bd30adeadae8bf"
+}

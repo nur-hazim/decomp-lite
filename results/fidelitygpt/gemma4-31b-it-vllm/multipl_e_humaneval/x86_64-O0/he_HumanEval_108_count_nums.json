@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_108_count_nums",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 17.29,
+ "input_tokens": 1994,
+ "output_tokens": 653,
+ "worker_job_id": "6e08f00bb4695971e75b02afe1e9956afb8fe25874dea119a7a4d2c26e824350",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_108_count_nums",
+ "input_binary_sha256": "3fc2d9bda80687a55293fe1268bc894fba093512fc53a7413eebdcf11a359b8d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long count_special_numbers(long *numbers, unsigned long length)\n{\n  long count = 0;\n  for (unsigned long i = 0; i < length; i++) {\n    long val = numbers[i]; //fixed I1\n    if (val >= 1) {\n      count++;\n    }\n    else if (val < 0) {\n      long sum_of_digits = 0; //fixed I4\n      long abs_val = -val; //fixed I4\n      long temp_val = abs_val; //fixed I4\n      \n      while (temp_val != 0) { //fixed I3\n        sum_of_digits += temp_val % 10;\n        temp_val /= 10;\n      }\n      \n      long last_digit = abs_val; //fixed I4\n      while (last_digit > 9) { //fixed I3\n        last_digit /= 10;\n      }\n      \n      if (sum_of_digits - 2 * last_digit > 0) {\n        count++;\n      }\n    }\n  }\n  return count;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_001010f9(long param_1,ulong param_2)\\n\\n{\\n  long lVar1;\\n  undefined8 local_40; //I4\\n  undefined8 local_38; //I4\\n  undefined8 local_30; //I4\\n  undefined8 local_28; //I4\\n  undefined8 local_20; //I4\\n  \\n  local_40 = 0;\\n  for (local_38 = 0; local_38 < param_2; local_38 = local_38 + 1) {\\n    lVar1 = *(long *)(param_1 + local_38 * 8); //I1\\n    if (lVar1 < 1) {\\n      if (lVar1 < 0) {\\n        local_30 = 0;\\n        local_20 = -lVar1;\\n        for (local_28 = local_20; local_28 != 0; local_28 = local_28 / 10) {\\n          local_30 = local_30 + local_28 % 10;\\n        }\\n        for (; 9 < local_20; local_20 = local_20 / 10) {\\n        }\\n        if (0 < (long)(local_30 + local_20 * -2)) {\\n          local_40 = local_40 + 1;\\n        }\\n      }\\n    }\\n    else {\\n      local_40 = local_40 + 1;\\n    }\\n  }\\n  return local_40;\\n}\",\n  \"output\": \"Output:\\nlong count_special_numbers(long *numbers, unsigned long length)\\n{\\n  long count = 0;\\n  for (unsigned long i = 0; i < length; i++) {\\n    long val = numbers[i]; //fixed I1\\n    if (val >= 1) {\\n      count++;\\n    }\\n    else if (val < 0) {\\n      long sum_of_digits = 0; //fixed I4\\n      long abs_val = -val; //fixed I4\\n      long temp_val = abs_val; //fixed I4\\n      \\n      while (temp_val != 0) { //fixed I3\\n        sum_of_digits += temp_val % 10;\\n        temp_val /= 10;\\n      }\\n      \\n      long last_digit = abs_val; //fixed I4\\n      while (last_digit > 9) { //fixed I3\\n        last_digit /= 10;\\n      }\\n      \\n      if (sum_of_digits - 2 * last_digit > 0) {\\n        count++;\\n      }\\n    }\\n  }\\n  return count;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1994,\n    \"completion_tokens\": 653,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_001010f9(long param_1,ulong param_2)\n\n{\n  long lVar1;\n  undefined8 local_40;\n  undefined8 local_38;\n  undefined8 local_30;\n  undefined8 local_28;\n  undefined8 local_20;\n  \n  local_40 = 0;\n  for (local_38 = 0; local_38 < param_2; local_38 = local_38 + 1) {\n    lVar1 = *(long *)(param_1 + local_38 * 8);\n    if (lVar1 < 1) {\n      if (lVar1 < 0) {\n        local_30 = 0;\n        local_20 = -lVar1;\n        for (local_28 = local_20; local_28 != 0; local_28 = local_28 / 10) {\n          local_30 = local_30 + local_28 % 10;\n        }\n        for (; 9 < local_20; local_20 = local_20 / 10) {\n        }\n        if (0 < (long)(local_30 + local_20 * -2)) {\n          local_40 = local_40 + 1;\n        }\n      }\n    }\n    else {\n      local_40 = local_40 + 1;\n    }\n  }\n  return local_40;\n}\n\n",
+  "input_tokens": 1994,
+  "output_tokens": 653,
+  "latency_s": 17.29,
+  "wall_seconds": 17.289245473977644,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 17.29,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_108_count_nums",
+  "job_id": "6e08f00bb4695971e75b02afe1e9956afb8fe25874dea119a7a4d2c26e824350",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796077052,
+ "source_sha256": "3e7d9bf95d26df653925bd14745f4b82c9a57913296295fd2db80de60d0d0521",
+ "output_sha256": "af0b27447c1d3f36e68ff7d16b87778679f86709f178c8533909a034cd1f22b4"
+}

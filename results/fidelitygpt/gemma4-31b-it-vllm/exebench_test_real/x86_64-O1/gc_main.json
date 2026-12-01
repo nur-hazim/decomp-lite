@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "gc_main",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 14.75,
+ "input_tokens": 1928,
+ "output_tokens": 568,
+ "worker_job_id": "5b099e9c2e3e23fe3cee961e1b294979e3694f3157d3388a04a662c6994cfc72",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000578",
+ "input_binary_sha256": "b5f1588d37a53f0fbf6e229f311f479ac43b738051410b4fe15d30fe1413812c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void matrix_multiply_3x3(int *input, long matrix_a, long output)\n{\n  int i;\n  int j;\n  int k;\n  int sum;\n  int *a_ptr;\n\n  for (i = 0; i < 3; i++) {\n    for (j = 0; j < 3; j++) {\n      sum = 0;\n      a_ptr = (int *)(matrix_a + (i * 3 + j) * 4); //fixed I1\n      for (k = 0; k < 3; k++) {\n        sum = sum + input[i * 3 + k] * ((int *)matrix_a)[j * 3 + k]; //fixed I1, I4\n      }\n      ((int *)output)[i * 3 + j] = sum; //fixed I1\n    }\n  }\n} //fixed I3, I4, I5\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(int *param_1,long param_2,long param_3)\\n\\n{\\n  int *piVar1;\\n  int iVar2;\\n  int *piVar3;\\n  int iVar4;\\n  int *piVar5;\\n  long lVar6;\\n  \\n  iVar2 = 0;\\n  do {\\n    piVar5 = (int *)(param_2 + 0x24); //I1\\n    lVar6 = 0;\\n    do {\\n      piVar1 = piVar5 + -9; //I1\\n      iVar4 = 0;\\n      piVar3 = param_1;\\n      do {\\n        iVar4 = iVar4 + *piVar3 * *piVar1;\\n        piVar3 = piVar3 + 1;\\n        piVar1 = piVar1 + 3;\\n      } while (piVar1 != piVar5);\\n      *(int *)(param_3 + lVar6 * 4) = iVar4; //I1\\n      lVar6 = lVar6 + 1;\\n      piVar5 = piVar5 + 1;\\n    } while (lVar6 != 3);\\n    iVar2 = iVar2 + 3;\\n    param_3 = param_3 + 0xc;\\n    param_1 = param_1 + 3;\\n  } while (iVar2 != 9);\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid matrix_multiply_3x3(int *input, long matrix_a, long output)\\n{\\n  int i;\\n  int j;\\n  int k;\\n  int sum;\\n  int *a_ptr;\\n\\n  for (i = 0; i < 3; i++) {\\n    for (j = 0; j < 3; j++) {\\n      sum = 0;\\n      a_ptr = (int *)(matrix_a + (i * 3 + j) * 4); //fixed I1\\n      for (k = 0; k < 3; k++) {\\n        sum = sum + input[i * 3 + k] * ((int *)matrix_a)[j * 3 + k]; //fixed I1, I4\\n      }\\n      ((int *)output)[i * 3 + j] = sum; //fixed I1\\n    }\\n  }\\n} //fixed I3, I4, I5\",\n  \"usage\": {\n    \"prompt_tokens\": 1928,\n    \"completion_tokens\": 568,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(int *param_1,long param_2,long param_3)\n\n{\n  int *piVar1;\n  int iVar2;\n  int *piVar3;\n  int iVar4;\n  int *piVar5;\n  long lVar6;\n  \n  iVar2 = 0;\n  do {\n    piVar5 = (int *)(param_2 + 0x24);\n    lVar6 = 0;\n    do {\n      piVar1 = piVar5 + -9;\n      iVar4 = 0;\n      piVar3 = param_1;\n      do {\n        iVar4 = iVar4 + *piVar3 * *piVar1;\n        piVar3 = piVar3 + 1;\n        piVar1 = piVar1 + 3;\n      } while (piVar1 != piVar5);\n      *(int *)(param_3 + lVar6 * 4) = iVar4;\n      lVar6 = lVar6 + 1;\n      piVar5 = piVar5 + 1;\n    } while (lVar6 != 3);\n    iVar2 = iVar2 + 3;\n    param_3 = param_3 + 0xc;\n    param_1 = param_1 + 3;\n  } while (iVar2 != 9);\n  return;\n}\n\n",
+  "input_tokens": 1928,
+  "output_tokens": 568,
+  "latency_s": 14.75,
+  "wall_seconds": 14.74997676583007,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 14.75,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000578",
+  "job_id": "5b099e9c2e3e23fe3cee961e1b294979e3694f3157d3388a04a662c6994cfc72",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795570002,
+ "source_sha256": "26f72f1d8214a47f99f7333164c68a65842db588c054dcce1d8f0748d628de00",
+ "output_sha256": "ca2d94f52a1863ef0dcdbc5ea302354d0a81590c371dd79c0ec5c6fa05e157e9"
+}

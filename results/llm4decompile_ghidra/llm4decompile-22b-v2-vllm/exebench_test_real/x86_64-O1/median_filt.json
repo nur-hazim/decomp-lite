@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "median_filt",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.34,
+ "input_tokens": 864,
+ "output_tokens": 327,
+ "worker_job_id": "19ed4db2eff5da50ef9bccd044b90da85fcd9f5ad5b06533579488f0069a7c58",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001502",
+ "input_binary_sha256": "2e170c799d0d2576897be4d396643e3f0595645aa72f644e4d36a0b4822e966c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float FUN_0010114e(float *array)\n{\n    float temp[9];\n    int i,j,k;\n    int flag;\n\n    for (i=0; i<9; i++)\n    {\n        temp[i] = 0;\n    }\n\n    for (i=0; i<9; i++)\n    {\n        flag = 1;\n        for (j=i-1; j>=0; j--)\n        {\n            if ((flag==1) && (array[i]>temp[j]))\n            {\n                if (j==i-1)\n                {\n                    temp[j] = array[i];\n                    flag = 0;\n                }\n                else\n                {\n                    for (k=i-1; k>=j; k--)\n                    {\n                        temp[k+1] = temp[k];\n                    }\n                    temp[j] = array[i];\n                    flag = 0;\n                }\n            }\n        }\n        if (flag==1)\n        {\n            for (j=i-1; j>=0; j--)\n            {\n                temp[j+1] = temp[j];\n            }\n            temp[0] = array[i];\n        }\n    }\n\n    return temp[4];\n}\n",
+  "raw_text": " float FUN_0010114e(float *array)\n{\n    float temp[9];\n    int i,j,k;\n    int flag;\n\n    for (i=0; i<9; i++)\n    {\n        temp[i] = 0;\n    }\n\n    for (i=0; i<9; i++)\n    {\n        flag = 1;\n        for (j=i-1; j>=0; j--)\n        {\n            if ((flag==1) && (array[i]>temp[j]))\n            {\n                if (j==i-1)\n                {\n                    temp[j] = array[i];\n                    flag = 0;\n                }\n                else\n                {\n                    for (k=i-1; k>=j; k--)\n                    {\n                        temp[k+1] = temp[k];\n                    }\n                    temp[j] = array[i];\n                    flag = 0;\n                }\n            }\n        }\n        if (flag==1)\n        {\n            for (j=i-1; j>=0; j--)\n            {\n                temp[j+1] = temp[j];\n            }\n            temp[0] = array[i];\n        }\n    }\n\n    return temp[4];\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_0010114e(long param_1)\n\n{\n  float fVar1;\n  int iVar2;\n  ulong uVar3;\n  float *pfVar4;\n  int iVar5;\n  ulong uVar6;\n  bool bVar7;\n  float *pfVar8;\n  int iVar9;\n  long in_FS_OFFSET;\n  float local_48 [9];\n  undefined4 local_24;\n  long local_20;\n  \n  pfVar4 = local_48;\n  pfVar8 = local_48;\n  local_20 = *(long *)(in_FS_OFFSET + 0x28);\n  do {\n    *pfVar4 = 0.0;\n    pfVar4 = pfVar4 + 1;\n  } while (pfVar4 != (float *)&local_24);\n  uVar6 = 0xffffffffffffffff;\n  iVar9 = 0;\n  do {\n    iVar5 = (int)uVar6;\n    if (iVar5 < 0) {\nLAB_00101265:\n      local_48[0] = *(float *)(param_1 + 4 + uVar6 * 4);\n    }\n    else {\n      bVar7 = true;\n      uVar3 = uVar6;\n      do {\n        if ((bVar7) &&\n           (fVar1 = *(float *)(param_1 + 4 + uVar6 * 4),\n           local_48[uVar3] <= fVar1 && fVar1 != local_48[uVar3])) {\n          iVar2 = (int)uVar3;\n          if (iVar2 == iVar5) {\n            *pfVar8 = fVar1;\n            bVar7 = false;\n          }\n          else {\n            if (iVar2 < iVar5) {\n              pfVar4 = pfVar8;\n              do {\n                *pfVar4 = pfVar4[-1];\n                pfVar4 = pfVar4 + -1;\n              } while (pfVar4 != pfVar8 + (-1 - (ulong)(uint)((iVar9 + -2) - iVar2)));\n            }\n            local_48[iVar2 + 1] = fVar1;\n            bVar7 = false;\n          }\n        }\n        uVar3 = uVar3 - 1;\n      } while (-1 < (int)uVar3);\n      if (bVar7) {\n        pfVar4 = pfVar8;\n        do {\n          *pfVar4 = pfVar4[-1];\n          pfVar4 = pfVar4 + -1;\n        } while (pfVar4 != pfVar8 + (-1 - (uVar6 & 0xffffffff)));\n        goto LAB_00101265;\n      }\n    }\n    iVar9 = iVar9 + 1;\n    pfVar8 = pfVar8 + 1;\n    uVar6 = uVar6 + 1;\n    if (iVar9 == 9) {\n      if (local_20 == *(long *)(in_FS_OFFSET + 0x28)) {\n        return;\n      }\n                    /* WARNING: Subroutine does not return */\n      __stack_chk_fail(local_48[4]);\n    }\n  } while( true );\n}\n# What is the source code?\n",
+  "input_tokens": 864,
+  "output_tokens": 327,
+  "latency_s": 6.34,
+  "wall_seconds": 6.341579189058393,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001502",
+  "job_id": "19ed4db2eff5da50ef9bccd044b90da85fcd9f5ad5b06533579488f0069a7c58",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556221,
+ "source_sha256": "f0e946d1fa6750f75491b39064ff637ada754fae80792ac7da738e2d643fa235",
+ "output_sha256": "1aef62147211764bfca2d86f32377763c7cbf1f94c70b9db98df63aa07f4c1e6"
+}

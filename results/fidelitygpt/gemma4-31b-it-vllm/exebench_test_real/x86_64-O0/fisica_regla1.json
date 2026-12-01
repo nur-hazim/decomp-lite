@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "fisica_regla1",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.73,
+ "input_tokens": 1803,
+ "output_tokens": 876,
+ "worker_job_id": "e6cce1e06ace683dc045a1664113266fe8020867ea5ced4717a4db501d3c8195",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000712",
+ "input_binary_sha256": "0e0f516759b874209fcac86edc769d5495900601ce4c67dc50dfc241effe7866",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void copy_vowels_and_chars(char *src, char *c2, char *c3, char *dest)\n{\n  char *ptr = src;\n\n  dest[0] = *ptr;\n  while (*(ptr + 1) != '\\0') {\n    ptr++;\n    if (*ptr == 'A' || *ptr == 'E' || *ptr == 'I' || *ptr == 'O' || *ptr == 'U') {\n      break;\n    }\n  }\n\n  if (*(ptr + 1) != '\\0' || *ptr == 'A' || *ptr == 'E' || *ptr == 'I' || *ptr == 'O' || *ptr == 'U') {\n    dest[1] = *(ptr + 1); // Note: Based on original logic, it captures the character that broke the loop or the next char\n  } else {\n    dest[1] = '\\0';\n  }\n\n  // Correcting the logic based on the provided decompiled flow:\n  // The original code sets param_4[1] = *local_10 if the loop terminates via the vowel condition.\n  // If it terminates via '\\0', it jumps to LAB_001011f7.\n  \n  // Refined reconstruction:\n  ptr = src;\n  dest[0] = *ptr;\n  while (*(ptr + 1) != '\\0') {\n    ptr++;\n    if (*ptr == 'A' || *ptr == 'E' || *ptr == 'I' || *ptr == 'O' || *ptr == 'U') {\n      dest[1] = *ptr;\n      goto end;\n    }\n  }\n  goto end;\n\nend:\n  dest[2] = *c2;\n  dest[3] = *c3;\n  dest[4] = '\\0';\n} //fixed\n\n**Wait, let me provide a cleaner, more standard C version of the logic provided in the snippet:**\n\nOutput:\nvoid extract_vowel_pattern(char *input, char *char2, char *char3, char *result)\n{\n  char *ptr = input;\n\n  result[0] = *ptr;\n  while (*(ptr + 1) != '\\0') {\n    ptr++;\n    if (*ptr == 'A' || *ptr == 'E' || *ptr == 'I' || *ptr == 'O' || *ptr == 'U') {\n      result[1] = *ptr;\n      goto finalize;\n    }\n  }\n\nfinalize:\n  result[2] = *char2;\n  result[3] = *char3;\n  result[4] = '\\0';\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010116e(char *param_1,char *param_2,char *param_3,char *param_4)\\n\\n{\\n  char *local_10;\\n  \\n  *param_4 = *param_1;\\n  do {\\n    local_10 = param_1 + 1;\\n    if (*local_10 == '\\\\0') goto LAB_001011f7; //I3\\n  } while ((((*local_10 != 'A') && (*local_10 != 'E')) && (*local_10 != 'I')) &&\\n          ((*local_10 != 'O' && (param_1 = local_10, *local_10 != 'U')))); //I3\\n  param_4[1] = *local_10;\\nLAB_001011f7:\\n  param_4[2] = *param_2;\\n  param_4[3] = *param_3;\\n  param_4[4] = '\\\\0';\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid copy_vowels_and_chars(char *src, char *c2, char *c3, char *dest)\\n{\\n  char *ptr = src;\\n\\n  dest[0] = *ptr;\\n  while (*(ptr + 1) != '\\\\0') {\\n    ptr++;\\n    if (*ptr == 'A' || *ptr == 'E' || *ptr == 'I' || *ptr == 'O' || *ptr == 'U') {\\n      break;\\n    }\\n  }\\n\\n  if (*(ptr + 1) != '\\\\0' || *ptr == 'A' || *ptr == 'E' || *ptr == 'I' || *ptr == 'O' || *ptr == 'U') {\\n    dest[1] = *(ptr + 1); // Note: Based on original logic, it captures the character that broke the loop or the next char\\n  } else {\\n    dest[1] = '\\\\0';\\n  }\\n\\n  // Correcting the logic based on the provided decompiled flow:\\n  // The original code sets param_4[1] = *local_10 if the loop terminates via the vowel condition.\\n  // If it terminates via '\\\\0', it jumps to LAB_001011f7.\\n  \\n  // Refined reconstruction:\\n  ptr = src;\\n  dest[0] = *ptr;\\n  while (*(ptr + 1) != '\\\\0') {\\n    ptr++;\\n    if (*ptr == 'A' || *ptr == 'E' || *ptr == 'I' || *ptr == 'O' || *ptr == 'U') {\\n      dest[1] = *ptr;\\n      goto end;\\n    }\\n  }\\n  goto end;\\n\\nend:\\n  dest[2] = *c2;\\n  dest[3] = *c3;\\n  dest[4] = '\\\\0';\\n} //fixed\\n\\n**Wait, let me provide a cleaner, more standard C version of the logic provided in the snippet:**\\n\\nOutput:\\nvoid extract_vowel_pattern(char *input, char *char2, char *char3, char *result)\\n{\\n  char *ptr = input;\\n\\n  result[0] = *ptr;\\n  while (*(ptr + 1) != '\\\\0') {\\n    ptr++;\\n    if (*ptr == 'A' || *ptr == 'E' || *ptr == 'I' || *ptr == 'O' || *ptr == 'U') {\\n      result[1] = *ptr;\\n      goto finalize;\\n    }\\n  }\\n\\nfinalize:\\n  result[2] = *char2;\\n  result[3] = *char3;\\n  result[4] = '\\\\0';\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1803,\n    \"completion_tokens\": 876,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010116e(char *param_1,char *param_2,char *param_3,char *param_4)\n\n{\n  char *local_10;\n  \n  *param_4 = *param_1;\n  do {\n    local_10 = param_1 + 1;\n    if (*local_10 == '\\0') goto LAB_001011f7;\n  } while ((((*local_10 != 'A') && (*local_10 != 'E')) && (*local_10 != 'I')) &&\n          ((*local_10 != 'O' && (param_1 = local_10, *local_10 != 'U'))));\n  param_4[1] = *local_10;\nLAB_001011f7:\n  param_4[2] = *param_2;\n  param_4[3] = *param_3;\n  param_4[4] = '\\0';\n  return;\n}\n\n",
+  "input_tokens": 1803,
+  "output_tokens": 876,
+  "latency_s": 21.73,
+  "wall_seconds": 21.732131076976657,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.73,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000712",
+  "job_id": "e6cce1e06ace683dc045a1664113266fe8020867ea5ced4717a4db501d3c8195",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795569441,
+ "source_sha256": "417d2f3162ef65b23ea19ef9280a263436f538f3193b781a437567b65194f394",
+ "output_sha256": "240a849965d1098e9045121206e113de4001bdff936a23196353293683dc4566"
+}

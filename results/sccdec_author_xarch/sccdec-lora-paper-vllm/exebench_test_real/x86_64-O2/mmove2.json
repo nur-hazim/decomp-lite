@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mmove2",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 7.8,
+ "input_tokens": 3834,
+ "output_tokens": 838,
+ "worker_job_id": "e0fc8e1d789cd8b05884975e124e1dc3967ea88af8286396aa90ed8baf2f2ed6",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002050",
+ "input_binary_sha256": "420386fc7b0deebb4771574bc29388f65b49aa5ab869aba9f7ae24afb08fa47d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void\nmove_to_point(int *x, int *y, int x1, int y1, int x2, int y2)\n{\n  int dx, dy, d;\n  int x_inc, y_inc;\n\n  dx = (x1 > *x) ? x1 - *x : *x - x1;\n  dy = (y1 > *y) ? y1 - *y : *y - y1;\n  d = (dx > dy) ? dx : dy;\n  d++;\n\n  if (x1 > x2)\n    dx = x1 - x2;\n  else\n    dx = x2 - x1;\n  if (y1 > y2)\n    dy = y1 - y2;\n  else\n    dy = y2 - y1;\n\n  if (dx == 0 && dy == 0)\n    return;\n\n  if (dx > dy)\n    {\n      x_inc = (x1 > x2) ? -1 : 1;\n      y_inc = (y1 > y2) ? -1 : 1;\n      *y = y2 + (dy * d + (dx - 1) / 2) / dx;\n    }\n  else\n    {\n      x_inc = (x1 > x2) ? -1 : 1;\n      y_inc = (y1 > y2) ? -1 : 1;\n      *x = x2 + (dx * d + (dy - 1) / 2) / dy;\n    }\n  if (*x > x2)\n    *x -= d;\n  else\n    *x += d;\n  if (*y > y2)\n    *y -= d;\n  else\n    *y += d;\n}\n",
+  "raw_text": " void\nmove_to_point(int *x, int *y, int x1, int y1, int x2, int y2)\n{\n  int dx, dy, d;\n  int x_inc, y_inc;\n\n  dx = (x1 > *x) ? x1 - *x : *x - x1;\n  dy = (y1 > *y) ? y1 - *y : *y - y1;\n  d = (dx > dy) ? dx : dy;\n  d++;\n\n  if (x1 > x2)\n    dx = x1 - x2;\n  else\n    dx = x2 - x1;\n  if (y1 > y2)\n    dy = y1 - y2;\n  else\n    dy = y2 - y1;\n\n  if (dx == 0 && dy == 0)\n    return;\n\n  if (dx > dy)\n    {\n      x_inc = (x1 > x2) ? -1 : 1;\n      y_inc = (y1 > y2) ? -1 : 1;\n      *y = y2 + (dy * d + (dx - 1) / 2) / dx;\n    }\n  else\n    {\n      x_inc = (x1 > x2) ? -1 : 1;\n      y_inc = (y1 > y2) ? -1 : 1;\n      *x = x2 + (dx * d + (dy - 1) / 2) / dy;\n    }\n  if (*x > x2)\n    *x -= d;\n  else\n    *x += d;\n  if (*y > y2)\n    *y -= d;\n  else\n    *y += d;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<mmove2>:\\nendbr64\\npush   %rbx\\nmov    (%rdi),%r10d\\nmov    %edx,%eax\\nmov    %ecx,%edx\\nmov    %eax,%r11d\\nmov    %r10d,%ecx\\nsub    %r10d,%r11d\\nsub    %eax,%ecx\\ncmp    %eax,%r10d\\nmov    (%rsi),%r10d\\ncmovl  %r11d,%ecx\\nmov    %edx,%r11d\\nmov    %r10d,%ebx\\nsub    %r10d,%r11d\\nsub    %edx,%ebx\\ncmp    %edx,%r10d\\ncmovl  %r11d,%ebx\\ncmp    %r8d,%eax\\njle    11a0 <mmove2+0xa0>\\nsub    %r8d,%eax\\nmov    %eax,%r11d\\ncmp    %r9d,%edx\\njle    11e0 <mmove2+0xe0>\\nsub    %r9d,%edx\\nmov    %edx,%r10d\\ncmp    %ebx,%ecx\\ncmovl  %ebx,%ecx\\nadd    $0x1,%ecx\\ncmp    %r10d,%r11d\\njg     11c0 <mmove2+0xc0>\\nimul   %ecx,%r11d\\nlea    -0x1(%r10),%edx\\nmov    %edx,%eax\\nshr    $0x1f,%eax\\nadd    %edx,%eax\\nsar    $1,%eax\\nadd    %r11d,%eax\\ncltd\\nidiv   %r10d\\nadd    %r8d,%eax\\nmov    %eax,%r10d\\nlea    (%rcx,%rax,1),%edx\\nsub    %ecx,%r10d\\ncmp    %eax,%r8d\\nmov    %r10d,%eax\\ncmovge %edx,%eax\\nmov    %eax,(%rdi)\\nmov    (%rsi),%edx\\npop    %rbx\\nmov    %edx,%eax\\nlea    (%rdx,%rcx,1),%edi\\nsub    %ecx,%eax\\ncmp    %r9d,%edx\\ncmovle %edi,%eax\\nmov    %eax,(%rsi)\\nret\\nnopl   0x0(%rax)\\nmov    %r8d,%r11d\\nsub    %eax,%r11d\\ncmp    %r9d,%edx\\njg     1147 <mmove2+0x47>\\nmov    %r9d,%r10d\\nmov    %r11d,%eax\\nsub    %edx,%r10d\\nor     %r10d,%eax\\njne    114d <mmove2+0x4d>\\npop    %rbx\\nret\\nnopl   0x0(%rax,%rax,1)\\nimul   %ecx,%r10d\\nlea    -0x1(%r11),%eax\\nsar    $1,%eax\\nadd    %r10d,%eax\\ncltd\\nidiv   %r11d\\nadd    %r9d,%eax\\nmov    %eax,(%rsi)\\nmov    (%rdi),%eax\\njmp    1175 <mmove2+0x75>\\nnopw   0x0(%rax,%rax,1)\\nmov    %r9d,%r10d\\nsub    %edx,%r10d\\njmp    114d <mmove2+0x4d>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void\\nmove_to_point(int *x, int *y, int x1, int y1, int x2, int y2)\\n{\\n  int dx, dy, d;\\n  int x_inc, y_inc;\\n\\n  dx = (x1 > *x) ? x1 - *x : *x - x1;\\n  dy = (y1 > *y) ? y1 - *y : *y - y1;\\n  d = (dx > dy) ? dx : dy;\\n  d++;\\n\\n  if (x1 > x2)\\n    dx = x1 - x2;\\n  else\\n    dx = x2 - x1;\\n  if (y1 > y2)\\n    dy = y1 - y2;\\n  else\\n    dy = y2 - y1;\\n\\n  if (dx == 0 && dy == 0)\\n    return;\\n\\n  if (dx > dy)\\n    {\\n      x_inc = (x1 > x2) ? -1 : 1;\\n      y_inc = (y1 > y2) ? -1 : 1;\\n      *y = y2 + (dy * d + (dx - 1) / 2) / dx;\\n    }\\n  else\\n    {\\n      x_inc = (x1 > x2) ? -1 : 1;\\n      y_inc = (y1 > y2) ? -1 : 1;\\n      *x = x2 + (dx * d + (dy - 1) / 2) / dy;\\n    }\\n  if (*x > x2)\\n    *x -= d;\\n  else\\n    *x += d;\\n  if (*y > y2)\\n    *y -= d;\\n  else\\n    *y += d;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\nmov    %rdi,%r10\\nmov    %rsi,%r11\\nmov    %edx,%esi\\nmov    %ecx,%edi\\nmov    (%r10),%edx\\nmov    %esi,%ecx\\npush   %rbp\\npush   %rbx\\nmov    %edi,%ebx\\nmov    %edx,%eax\\nsub    %edx,%ecx\\nsub    %esi,%eax\\ncmp    %esi,%edx\\ncmovl  %ecx,%eax\\nmov    (%r11),%ecx\\nmov    %ecx,%edx\\nsub    %ecx,%ebx\\nsub    %edi,%edx\\ncmp    %edi,%ecx\\ncmovl  %ebx,%edx\\ncmp    %edx,%eax\\ncmovl  %edx,%eax\\nlea    0x1(%rax),%ecx\\ncmp    %r8d,%esi\\njle    1180\\nmov    %esi,%ebx\\nsub    %r8d,%ebx\\ncmp    %r9d,%edi\\njle    11a0\\nmov    %edi,%ebp\\nsub    %r9d,%ebp\\ncmp    %ebp,%ebx\\njg     11c0\\nimul   %ecx,%ebx\\nlea    -0x1(%rbp),%eax\\nsar    $1,%eax\\nadd    %ebx,%eax\\ncltd\\nidiv   %ebp\\ncmp    %r8d,%esi\\njg     11fd\\nadd    %eax,%esi\\nmov    %edi,%eax\\nmov    %esi,(%r10)\\npop    %rbx\\nsub    %ecx,%eax\\nadd    %edi,%ecx\\ncmp    %r9d,%edi\\npop    %rbp\\ncmovg  %eax,%ecx\\nmov    %ecx,(%r11)\\nret\\nnopl   (%rax)\\nmov    %r8d,%ebx\\nsub    %esi,%ebx\\ncmp    %r9d,%edi\\njg     1147\\nmov    %r9d,%ebp\\nmov    %ebx,%eax\\nsub    %edi,%ebp\\nor     %ebp,%eax\\njne    1208\\npop    %rbx\\npop    %rbp\\nret\\nnopl   0x0(%rax,%rax,1)\\nmov    %r9d,%ebp\\nsub    %edi,%ebp\\ncmp    %ebp,%ebx\\njle    11f0\\nimul   %ecx,%ebp\\nlea    -0x1(%rbx),%eax\\nsar    $1,%eax\\nadd    %ebp,%eax\\ncltd\\nidiv   %ebx\\nlea    (%rdi,%rax,1),%edx\\njmp    11d1\\nnopl   0x0(%rax,%rax,1)\\nimul   %ecx,%ebp\\nlea    -0x1(%rbx),%eax\\nsar    $1,%eax\\nadd    %ebp,%eax\\ncltd\\nidiv   %ebx\\nsub    %eax,%edi\\nmov    %edi,%edx\\nmov    %esi,%eax\\nmov    %edx,(%r11)\\npop    %rbx\\nsub    %ecx,%eax\\nadd    %esi,%ecx\\ncmp    %r8d,%esi\\npop    %rbp\\ncmovg  %eax,%ecx\\nmov    %ecx,(%r10)\\nret\\ncs nopw 0x0(%rax,%rax,1)\\nimul   %ecx,%ebx\\nlea    -0x1(%rbp),%eax\\nsar    $1,%eax\\nadd    %ebx,%eax\\ncltd\\nidiv   %ebp\\nsub    %eax,%esi\\njmp    1168\\nnopl   0x0(%rax)\\ncmp    %ebp,%ebx\\njg     11a9\\nimul   %ecx,%ebx\\nlea    -0x1(%rbp),%edx\\nmov    %edx,%eax\\nshr    $0x1f,%eax\\nadd    %edx,%eax\\nsar    $1,%eax\\nadd    %ebx,%eax\\ncltd\\nidiv   %ebp\\njmp    1166\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 3834,
+  "output_tokens": 838,
+  "latency_s": 7.8,
+  "wall_seconds": 7.8257649570005015,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void\nmove_to_point(int *x, int *y, int x1, int y1, int x2, int y2)\n{\n  int dx, dy, d;\n  int x_inc, y_inc;\n\n  dx = (x1 > *x) ? x1 - *x : *x - x1;\n  dy = (y1 > *y) ? y1 - *y : *y - y1;\n  d = (dx > dy) ? dx : dy;\n  d++;\n\n  if (x1 > x2)\n    dx = x1 - x2;\n  else\n    dx = x2 - x1;\n  if (y1 > y2)\n    dy = y1 - y2;\n  else\n    dy = y2 - y1;\n\n  if (dx == 0 && dy == 0)\n    return;\n\n  if (dx > dy)\n    {\n      x_inc = (x1 > x2) ? -1 : 1;\n      y_inc = (y1 > y2) ? -1 : 1;\n      *y = y2 + (dy * d + (dx - 1) / 2) / dx;\n    }\n  else\n    {\n      x_inc = (x1 > x2) ? -1 : 1;\n      y_inc = (y1 > y2) ? -1 : 1;\n      *x = x2 + (dx * d + (dy - 1) / 2) / dy;\n    }\n  if (*x > x2)\n    *x -= d;\n  else\n    *x += d;\n  if (*y > y2)\n    *y -= d;\n  else\n    *y += d;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-qkufkuqb/input.asm\",\n  \"query_asm_chars\": 1877,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O2/gcc/none/ex002050/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/mmove2.asm\",\n  \"example_chars\": 1506,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1933,\n      \"latency_s\": 3.55,\n      \"input_tokens\": 1194,\n      \"output_tokens\": 419\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 4240,\n      \"latency_s\": 4.25,\n      \"input_tokens\": 2640,\n      \"output_tokens\": 419\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-qkufkuqb/input.asm",
+   "query_asm_chars": 1877,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O2/gcc/none/ex002050/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/mmove2.asm",
+   "example_chars": 1506,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1933,
+     "latency_s": 3.55,
+     "input_tokens": 1194,
+     "output_tokens": 419
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 4240,
+     "latency_s": 4.25,
+     "input_tokens": 2640,
+     "output_tokens": 419
+    }
+   ]
+  },
+  "source_key": "test_real:ex002050",
+  "job_id": "e0fc8e1d789cd8b05884975e124e1dc3967ea88af8286396aa90ed8baf2f2ed6",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795656020,
+ "source_sha256": "9104c22fdbc96eb6f6d69b6c948290ee61856917acd53a473bbcc5304e8b1c49",
+ "output_sha256": "591dea74c7d18425849c43309722fb5f4d020a92211358738d486a81124bbc74"
+}

@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_70_strange_sort_list",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.53,
+ "input_tokens": 803,
+ "output_tokens": 403,
+ "worker_job_id": "5b18fcf7003b4cace51b88595f880b78efbc6c2913ad41e695411b8b256e091b",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_70_strange_sort_list",
+ "input_binary_sha256": "448e9997440894486d39305779cbea942c3aa6506cc85c2a6693e6910c2f30b8",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "wavelet_packet_t wavelet_packet_decomposition(double *data, size_t length){\n wavelet_packet_t result = {0, 0};\n size_t i, j, k, level;\n double *temp;\n\n if(length == 0)\n  return result;\n\n\n result.data = (double *)malloc(length * sizeof(double));\n if(result.data == NULL)\n  return result;\n\n\n __memcpy_chk((void *)result.data, (void *)data, length * sizeof(double), length * sizeof(double));\n\n\n level = length - 1;\n for(i = 0; i < level; i++){\n  k = i;\n  for(j = i + 1; j < length; j++)\n   if(result.data[k] > result.data[j])\n    k = j;\n  temp = result.data[k];\n  result.data[k] = result.data[i];\n  result.data[i] = temp;\n }\n\n\n result.length = length;\n result.data = (double *)malloc(length * sizeof(double));\n if(result.data == NULL){\n  free(temp);\n  result.length = 0;\n  return result;\n }\n\n\n j = 0;\n k = length - 1;\n for(i = 0; i < length; i++){\n  if(i % 2 == 0){\n   result.data[i] = result.data[j];\n   j++;\n  }\n  else{\n   result.data[i] = result.data[k];\n   k--;\n  }\n }\n\n free(temp);\n\n return result;\n}\n",
+  "raw_text": " wavelet_packet_t wavelet_packet_decomposition(double *data, size_t length){\n wavelet_packet_t result = {0, 0};\n size_t i, j, k, level;\n double *temp;\n\n if(length == 0)\n  return result;\n\n\n result.data = (double *)malloc(length * sizeof(double));\n if(result.data == NULL)\n  return result;\n\n\n __memcpy_chk((void *)result.data, (void *)data, length * sizeof(double), length * sizeof(double));\n\n\n level = length - 1;\n for(i = 0; i < level; i++){\n  k = i;\n  for(j = i + 1; j < length; j++)\n   if(result.data[k] > result.data[j])\n    k = j;\n  temp = result.data[k];\n  result.data[k] = result.data[i];\n  result.data[i] = temp;\n }\n\n\n result.length = length;\n result.data = (double *)malloc(length * sizeof(double));\n if(result.data == NULL){\n  free(temp);\n  result.length = 0;\n  return result;\n }\n\n\n j = 0;\n k = length - 1;\n for(i = 0; i < length; i++){\n  if(i % 2 == 0){\n   result.data[i] = result.data[j];\n   j++;\n  }\n  else{\n   result.data[i] = result.data[k];\n   k--;\n  }\n }\n\n free(temp);\n\n return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101159(undefined8 param_1,ulong param_2)\n\n{\n  undefined8 *puVar1;\n  size_t __size;\n  void *__ptr;\n  ulong uVar2;\n  ulong uVar3;\n  ulong uVar4;\n  long lVar5;\n  undefined8 uVar6;\n  ulong uVar7;\n  void *pvVar8;\n  undefined1 auVar9 [16];\n  \n  pvVar8 = (void *)0x0;\n  if (param_2 != 0) {\n    __size = param_2 * 8;\n    __ptr = malloc(__size);\n    if (__ptr == (void *)0x0) {\n      param_2 = 0;\n      pvVar8 = (void *)0x0;\n    }\n    else {\n      __memcpy_chk(__ptr,param_1,__size,__size);\n      uVar7 = param_2 - 1;\n      if (uVar7 != 0) {\n        uVar3 = 0;\n        do {\n          uVar4 = uVar3 + 1;\n          uVar2 = uVar4;\n          if (uVar4 < param_2) {\n            do {\n              if (*(long *)((long)__ptr + uVar2 * 8) < *(long *)((long)__ptr + uVar3 * 8)) {\n                uVar3 = uVar2;\n              }\n              uVar2 = uVar2 + 1;\n            } while (param_2 != uVar2);\n          }\n          puVar1 = (undefined8 *)((long)__ptr + uVar3 * 8);\n          uVar6 = *puVar1;\n          *puVar1 = *(undefined8 *)((long)__ptr + uVar4 * 8 + -8);\n          *(undefined8 *)((long)__ptr + uVar4 * 8 + -8) = uVar6;\n          uVar3 = uVar4;\n        } while (uVar4 != uVar7);\n      }\n      pvVar8 = malloc(__size);\n      if (pvVar8 == (void *)0x0) {\n        free(__ptr);\n        param_2 = 0;\n      }\n      else {\n        uVar3 = 0;\n        lVar5 = 0;\n        do {\n          if ((uVar3 & 1) == 0) {\n            uVar6 = *(undefined8 *)((long)__ptr + lVar5 * 8);\n            lVar5 = lVar5 + 1;\n          }\n          else {\n            uVar6 = *(undefined8 *)((long)__ptr + uVar7 * 8);\n            uVar7 = uVar7 - 1;\n          }\n          *(undefined8 *)((long)pvVar8 + uVar3 * 8) = uVar6;\n          uVar3 = uVar3 + 1;\n        } while (param_2 != uVar3);\n        free(__ptr);\n      }\n    }\n  }\n  auVar9._8_8_ = param_2;\n  auVar9._0_8_ = pvVar8;\n  return auVar9;\n}\n# What is the source code?\n",
+  "input_tokens": 803,
+  "output_tokens": 403,
+  "latency_s": 7.53,
+  "wall_seconds": 7.531186803011224,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_70_strange_sort_list",
+  "job_id": "5b18fcf7003b4cace51b88595f880b78efbc6c2913ad41e695411b8b256e091b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075194,
+ "source_sha256": "ebdd07f30720748613a618c66a8088cf51e46372d1ca2b5767f489269a4a0f05",
+ "output_sha256": "362fe8480f32b26035ba50bed64887c0d4d4378be447060e6052ca774ad0468b"
+}

@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "strBracketMatch",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 3.37,
+ "input_tokens": 1231,
+ "output_tokens": 372,
+ "worker_job_id": "5edb6313bb0b33265b7cc8072623f7ac2517da43c3524f002b777bc9d087fde0",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001397",
+ "input_binary_sha256": "128312b30c2233650dc21fe65adfd3b8b8ed0c29eca3342cb368c25f70b66cbe",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void sub_1160(char *s, int *a, int *b, int *c, int d)\n{\n int i, j, k;\n char q;\n\n i = 0;\n j = 0;\n k = 0;\n q = 0;\n while (*s) {\n  switch (*s) {\n  case '\\\\':\n   if (q == '\\\\')\n    q = 0;\n   else\n    q = *s;\n   break;\n  case '\"':\n   if (q == '\"')\n    q = 0;\n   else if (q == 0) {\n    if (k == 1) {\n     if (a && d >= 0 && j < d)\n      a[i++] = j;\n     k = 0;\n    } else if (k == 0) {\n     if (a)\n      a[i++] = j;\n     k = 1;\n    }\n   }\n   break;\n  case '(':\n   k++;\n   break;\n  case ')':\n   k--;\n   if (k == 0) {\n    if (a && d >= 0 && j < d)\n     a[i++] = j;\n    if (b)\n     *b = j - 1;\n    if (c)\n     *c = j;\n    return;\n   }\n   break;\n  default:\n   break;\n  }\n  s++;\n  j++;\n }\n if (b)\n  *b = -1;\n if (c)\n  *c = -1;\n}\n",
+  "raw_text": "void sub_1160(char *s, int *a, int *b, int *c, int d)\n{\n int i, j, k;\n char q;\n\n i = 0;\n j = 0;\n k = 0;\n q = 0;\n while (*s) {\n  switch (*s) {\n  case '\\\\':\n   if (q == '\\\\')\n    q = 0;\n   else\n    q = *s;\n   break;\n  case '\"':\n   if (q == '\"')\n    q = 0;\n   else if (q == 0) {\n    if (k == 1) {\n     if (a && d >= 0 && j < d)\n      a[i++] = j;\n     k = 0;\n    } else if (k == 0) {\n     if (a)\n      a[i++] = j;\n     k = 1;\n    }\n   }\n   break;\n  case '(':\n   k++;\n   break;\n  case ')':\n   k--;\n   if (k == 0) {\n    if (a && d >= 0 && j < d)\n     a[i++] = j;\n    if (b)\n     *b = j - 1;\n    if (c)\n     *c = j;\n    return;\n   }\n   break;\n  default:\n   break;\n  }\n  s++;\n  j++;\n }\n if (b)\n  *b = -1;\n if (c)\n  *c = -1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1160>:\nendbr64\npush   %r13\npush   %r12\nmov    %rcx,%r12\npush   %rbp\nmov    %rdx,%rbp\npush   %rbx\nmovzbl (%rdi),%edx\ntest   %dl,%dl\nje     11d0\nmov    %rsi,%r11\nlea    -0x1(%rdi),%rax\nxor    %ebx,%ebx\nxor    %edi,%edi\nxor    %esi,%esi\nxor    %r10d,%r10d\nlea    0xe72(%rip),%r9\nxor    %r13d,%r13d\nnopl   0x0(%rax)\ntest   %dil,%dil\njne    11b8\nlea    -0x22(%rdx),%ecx\ncmp    $0xa,%cl\nja     11c1\nmovzbl %cl,%ecx\nmovslq (%r9,%rcx,4),%rcx\nadd    %r9,%rcx\nnotrack jmp *%rcx\nnopw   0x0(%rax,%rax,1)\ncmp    %dil,%dl\nje     12a0\nmovzbl 0x2(%rax),%edx\nadd    $0x1,%rax\nadd    $0x1,%esi\ntest   %dl,%dl\njne    1198\ntest   %rbp,%rbp\nje     11dc\nmovl   $0xffffffff,0x0(%rbp)\ntest   %r12,%r12\nje     11e9\nmovl   $0xffffffff,(%r12)\nff\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\nret\nadd    $0x1,%rax\nmov    %edx,%edi\nadd    $0x1,%esi\nmovzbl 0x1(%rax),%edx\ntest   %dl,%dl\njne    1198\njmp    11d0\nnopl   0x0(%rax,%rax,1)\ncmp    $0x1,%r10d\njne    11c1\ntest   %r11,%r11\nje     11c1\ntest   %r8d,%r8d\njs     121d\ncmp    %ebx,%r8d\njle    11c1\nmovslq %ebx,%rdx\nadd    $0x1,%rax\nadd    $0x1,%ebx\nmov    %esi,(%r11,%rdx,4)\nmovzbl 0x1(%rax),%edx\nadd    $0x1,%esi\ntest   %dl,%dl\njne    1198\njmp    11d0\nnopl   0x0(%rax)\nsub    $0x1,%r10d\njne    11c1\ntest   %r11,%r11\nje     1259\ntest   %r8d,%r8d\njs     12c0\ncmp    %ebx,%r8d\njg     12c0\ntest   %rbp,%rbp\nje     1264\nsub    $0x1,%ebx\nmov    %ebx,0x0(%rbp)\ntest   %r12,%r12\nje     11e9\nmov    %esi,(%r12)\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\nret\nnopl   0x0(%rax)\nadd    $0x1,%r10d\ncmp    $0x1,%r10d\nje     120e\nmovzbl 0x2(%rax),%edx\nadd    $0x1,%rax\nadd    $0x1,%esi\ntest   %dl,%dl\njne    1198\njmp    11d0\nnopw   0x0(%rax,%rax,1)\ncmpb   $0x5c,(%rax)\ncmovne %r13d,%edi\nmovzbl 0x2(%rax),%edx\nadd    $0x1,%rax\nadd    $0x1,%esi\ntest   %dl,%dl\njne    1198\njmp    11d0\nnop\nmovslq %ebx,%rax\nadd    $0x1,%ebx\nmov    %esi,(%r11,%rax,4)\ntest   %rbp,%rbp\njne    125e\njmp    1264\n# What is the source code?\n",
+  "input_tokens": 1231,
+  "output_tokens": 372,
+  "latency_s": 3.37,
+  "wall_seconds": 3.368753654998727,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex001397",
+  "job_id": "5edb6313bb0b33265b7cc8072623f7ac2517da43c3524f002b777bc9d087fde0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795647263,
+ "source_sha256": "6c9d315796eee22e41019ec270c875ce73ddf89f536f1bc55fa497742560691c",
+ "output_sha256": "95057eca153d63cd25e5c10df897a100356fb15267e87d0aa7ae333e7aec4715"
+}

@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hunt",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.37,
+ "input_tokens": 862,
+ "output_tokens": 446,
+ "worker_job_id": "56e3d6410c1177433b36eea50d89de5861597fea65ccf21b7127a35445d93d54",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000694",
+ "input_binary_sha256": "9bff4afbe84ffee978166a92df8340ed849b01b5e625f947c802ceaf92bb3aca",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nFUN_00101100 (float *array,\n       size_t length,\n       float value,\n       size_t *index)\n{\n  size_t l, r, m;\n  int ascending;\n\n  ascending = array[length] > array[1];\n\n  if (length <= *index - 1)\n    *index = 0;\n  else if (ascending == (value >= array[*index]))\n    {\n      size_t step = 1;\n\n      while (*index + step <= length)\n {\n   *index += step;\n   if (ascending != (value >= array[*index]))\n     {\n       l = *index - step;\n       r = *index;\n       goto SEARCH_WITHIN_BOUNDS;\n     }\n   step <<= 1;\n }\n      l = *index;\n      r = length + 1;\n    }\n  else if (*index == 1)\n    *index = 0;\n  else\n    {\n      size_t step = 1;\n\n      while (*index >= step << 1)\n {\n   *index -= step << 1;\n   if (ascending == (value >= array[*index]))\n     {\n       l = *index;\n       r = *index + step;\n       goto SEARCH_WITHIN_BOUNDS;\n     }\n   step <<= 1;\n }\n      *index = 0;\n      l = 0;\n      r = 1;\n    }\n\n  while (r - l > 1)\n    {\n      m = (l + r) >> 1;\n      if (ascending == (value >= array[m]))\n l = m;\n      else\n r = m;\n      *index = l;\n    }\n\n SEARCH_WITHIN_BOUNDS:\n  ;\n}\n",
+  "raw_text": " void\nFUN_00101100 (float *array,\n       size_t length,\n       float value,\n       size_t *index)\n{\n  size_t l, r, m;\n  int ascending;\n\n  ascending = array[length] > array[1];\n\n  if (length <= *index - 1)\n    *index = 0;\n  else if (ascending == (value >= array[*index]))\n    {\n      size_t step = 1;\n\n      while (*index + step <= length)\n {\n   *index += step;\n   if (ascending != (value >= array[*index]))\n     {\n       l = *index - step;\n       r = *index;\n       goto SEARCH_WITHIN_BOUNDS;\n     }\n   step <<= 1;\n }\n      l = *index;\n      r = length + 1;\n    }\n  else if (*index == 1)\n    *index = 0;\n  else\n    {\n      size_t step = 1;\n\n      while (*index >= step << 1)\n {\n   *index -= step << 1;\n   if (ascending == (value >= array[*index]))\n     {\n       l = *index;\n       r = *index + step;\n       goto SEARCH_WITHIN_BOUNDS;\n     }\n   step <<= 1;\n }\n      *index = 0;\n      l = 0;\n      r = 1;\n    }\n\n  while (r - l > 1)\n    {\n      m = (l + r) >> 1;\n      if (ascending == (value >= array[m]))\n l = m;\n      else\n r = m;\n      *index = l;\n    }\n\n SEARCH_WITHIN_BOUNDS:\n  ;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_00101100(float param_1,long param_2,ulong param_3,ulong *param_4)\n\n{\n  float *pfVar1;\n  float fVar2;\n  bool bVar3;\n  ulong uVar4;\n  ulong uVar5;\n  long lVar6;\n  ulong uVar7;\n  \n  fVar2 = *(float *)(param_2 + param_3 * 4);\n  uVar5 = *param_4;\n  uVar7 = uVar5 - 1;\n  bVar3 = *(float *)(param_2 + 4) <= fVar2 && fVar2 != *(float *)(param_2 + 4);\n  if (uVar7 < param_3) {\n    if (bVar3 == *(float *)(param_2 + uVar5 * 4) <= param_1) {\n      lVar6 = 1;\n      uVar7 = uVar5 + 1;\n      if (uVar5 == param_3) {\n        return;\n      }\n      do {\n        uVar4 = uVar7;\n        uVar7 = uVar5;\n        if (bVar3 != *(float *)(param_2 + uVar4 * 4) <= param_1) goto LAB_00101147;\n        lVar6 = lVar6 * 2;\n        *param_4 = uVar4;\n        uVar5 = uVar4;\n        uVar7 = uVar4 + lVar6;\n      } while (uVar4 + lVar6 <= param_3);\n      uVar7 = uVar4;\n      uVar4 = param_3 + 1;\n    }\n    else {\n      if (uVar5 == 1) {\n        *param_4 = 0;\n        return;\n      }\n      fVar2 = *(float *)(param_2 + uVar7 * 4);\n      *param_4 = uVar7;\n      uVar4 = uVar5;\n      if (bVar3 == param_1 < fVar2) {\n        uVar5 = 1;\n        do {\n          uVar4 = uVar7;\n          if (uVar4 <= uVar5 * 2) {\n            *param_4 = 0;\n            uVar7 = 0;\n            break;\n          }\n          uVar7 = uVar4 + uVar5 * -2;\n          fVar2 = *(float *)(param_2 + uVar7 * 4);\n          *param_4 = uVar7;\n          uVar5 = uVar5 * 2;\n        } while (bVar3 == param_1 < fVar2);\n      }\n    }\n  }\n  else {\n    *param_4 = 0;\n    uVar7 = 0;\n    uVar4 = param_3 + 1;\n  }\nLAB_00101147:\n  while (uVar5 = uVar4, uVar5 - uVar7 != 1) {\n    uVar4 = uVar5 + uVar7 >> 1;\n    pfVar1 = (float *)(param_2 + uVar4 * 4);\n    if (bVar3 == (*pfVar1 <= param_1 && param_1 != *pfVar1)) {\n      *param_4 = uVar4;\n      uVar7 = uVar4;\n      uVar4 = uVar5;\n    }\n  }\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 862,
+  "output_tokens": 446,
+  "latency_s": 10.37,
+  "wall_seconds": 10.372980643995106,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex000694",
+  "job_id": "56e3d6410c1177433b36eea50d89de5861597fea65ccf21b7127a35445d93d54",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795555890,
+ "source_sha256": "f3ddd749383408e5d4970f095ab1a90f125c09dfb3d9067bf765a5119b311950",
+ "output_sha256": "6f86257332609f377420fb7eaf76da88d68727844ad5807aa6f6ea23a1ebfe72"
+}

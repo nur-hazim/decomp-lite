@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "binSearch",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001160 <sub_1160>:\n    1160:\tf3 0f 1e fa          \tendbr64\n    1164:\t83 ee 01             \tsub    $0x1,%esi\n    1167:\t49 89 f9             \tmov    %rdi,%r9\n    116a:\t41 89 d2             \tmov    %edx,%r10d\n    116d:\t89 f0                \tmov    %esi,%eax\n    116f:\tc1 e8 1f             \tshr    $0x1f,%eax\n    1172:\t01 f0                \tadd    %esi,%eax\n    1174:\td1 f8                \tsar    $1,%eax\n    1176:\t85 f6                \ttest   %esi,%esi\n    1178:\t78 46                \tjs     11c0\n    117a:\t8b 11                \tmov    (%rcx),%edx\n    117c:\t45 31 c0             \txor    %r8d,%r8d\n    117f:\t83 c2 01             \tadd    $0x1,%edx\n    1182:\teb 1c                \tjmp    11a0\n    1184:\t0f 1f 40 00          \tnopl   0x0(%rax)\n    1188:\t8d 70 ff             \tlea    -0x1(%rax),%esi\n    118b:\t41 8d 3c 30          \tlea    (%r8,%rsi,1),%edi\n    118f:\t83 c2 01             \tadd    $0x1,%edx\n    1192:\t89 f8                \tmov    %edi,%eax\n    1194:\tc1 e8 1f             \tshr    $0x1f,%eax\n    1197:\t01 f8                \tadd    %edi,%eax\n    1199:\td1 f8                \tsar    $1,%eax\n    119b:\t41 39 f0             \tcmp    %esi,%r8d\n    119e:\t7f 20                \tjg     11c0\n    11a0:\t48 63 f8             \tmovslq %eax,%rdi\n    11a3:\t89 11                \tmov    %edx,(%rcx)\n    11a5:\t45 39 14 b9          \tcmp    %r10d,(%r9,%rdi,4)\n    11a9:\t74 0d                \tje     11b8\n    11ab:\t7f db                \tjg     1188\n    11ad:\t44 8d 40 01          \tlea    0x1(%rax),%r8d\n    11b1:\teb d8                \tjmp    118b\n    11b3:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)\n    11b8:\tc3                   \tret\n    11b9:\t0f 1f 80 00 00 00 00 \tnopl   0x0(%rax)\n    11c0:\tb8 ff ff ff ff       \tmov    $0xffffffff,%eax\n    11c5:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nint binary_search(int *array, int size, int target, int *count) {\n    int low = 0;\n    int high = size - 1;\n\n    if (high < 0) {\n        return -1;\n    }\n\n    while (low <= high) {\n        (*count)++;\n        int mid = (low + high) / 2;\n\n        if (array[mid] == target) {\n            return mid;\n        } else if (array[mid] > target) {\n            high = mid - 1;\n        } else {\n            low = mid + 1;\n        }\n\n        if (low > high) {\n            break;\n        }\n    }\n\n    return -1;\n}",
+   "latency_s": 79.81,
+   "input_tokens": 1218,
+   "output_tokens": 4187,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 79.81,
+ "input_tokens": 1218,
+ "output_tokens": 4187,
+ "finished_at": 1794915069
+}

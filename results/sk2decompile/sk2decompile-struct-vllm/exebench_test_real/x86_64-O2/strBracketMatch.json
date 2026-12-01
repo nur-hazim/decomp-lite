@@ -1,0 +1,72 @@
+{
+ "repo": "exebench_test_real",
+ "function": "strBracketMatch",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "sk2decompile-struct-vllm",
+ "pipeline": "sk2decompile",
+ "spec": {
+  "method": "sk2decompile",
+  "model": "sk2decompile-struct-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 7.35,
+ "input_tokens": 1459,
+ "output_tokens": 1004,
+ "worker_job_id": "29cf6c492eb1a43e9e668dfc80ad07649fd35040d29588d62939350607df89fd",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001397",
+ "input_binary_sha256": "128312b30c2233650dc21fe65adfd3b8b8ed0c29eca3342cb368c25f70b66cbe",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void _pico_parse_parentheses(const char *str, int *starts, int *num_starts,\n                             int *end, int max_starts) {\n  int i = 0;\n  int pos = 0;\n  int num = 0;\n  int depth = 0;\n  char quote = 0;\n  while (str[i] != 0) {\n    if (quote != 0) {\n      if (str[i] == quote) {\n        if (str[i + 1] != '\\\\') quote = 0;\n        i++;\n        pos++;\n        continue;\n      }\n    } else {\n      if (str[i] == '\\\"' || str[i] == '\\'') {\n        quote = str[i];\n      } else if (str[i] == '(') {\n        depth++;\n        if (depth == 1) {\n          if (starts != NULL && (max_starts < 0 || num >= max_starts)) {\n            starts[num++] = pos;\n          }\n        }\n      } else if (str[i] == ')') {\n        depth--;\n        if (depth == 0) {\n          if (starts != NULL && (max_starts < 0 || num < max_starts)) {\n            starts[num++] = pos;\n          }\n          if (num_starts != NULL) *num_starts = num - 1;\n          if (end != NULL) *end = pos;\n          return;\n        }\n      } else if (str[i] == ',') {\n        if (depth == 1) {\n          if (starts != NULL && (max_starts < 0 || num >= max_starts)) {\n            starts[num++] = pos;\n          }\n        }\n      }\n    }\n    i++;\n    pos++;\n  }\n  if (num_starts != NULL) *num_starts = -1;\n  if (end != NULL) *end = -1;\n}\n",
+  "raw_text": "void _pico_parse_parentheses(const char *str, int *starts, int *num_starts,\n                             int *end, int max_starts) {\n  int i = 0;\n  int pos = 0;\n  int num = 0;\n  int depth = 0;\n  char quote = 0;\n  while (str[i] != 0) {\n    if (quote != 0) {\n      if (str[i] == quote) {\n        if (str[i + 1] != '\\\\') quote = 0;\n        i++;\n        pos++;\n        continue;\n      }\n    } else {\n      if (str[i] == '\\\"' || str[i] == '\\'') {\n        quote = str[i];\n      } else if (str[i] == '(') {\n        depth++;\n        if (depth == 1) {\n          if (starts != NULL && (max_starts < 0 || num >= max_starts)) {\n            starts[num++] = pos;\n          }\n        }\n      } else if (str[i] == ')') {\n        depth--;\n        if (depth == 0) {\n          if (starts != NULL && (max_starts < 0 || num < max_starts)) {\n            starts[num++] = pos;\n          }\n          if (num_starts != NULL) *num_starts = num - 1;\n          if (end != NULL) *end = pos;\n          return;\n        }\n      } else if (str[i] == ',') {\n        if (depth == 1) {\n          if (starts != NULL && (max_starts < 0 || num >= max_starts)) {\n            starts[num++] = pos;\n          }\n        }\n      }\n    }\n    i++;\n    pos++;\n  }\n  if (num_starts != NULL) *num_starts = -1;\n  if (end != NULL) *end = -1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the normalized code:\nvoid func1(const char *var1, int *var2, int *var3, int *var4, int var5) {\n  int var6 = 0;\n  int var7 = 0;\n  int var8 = 0;\n  int var9 = 0;\n  char var10 = 0;\n  while (var1[var6] != 0) {\n    if (var10 != 0) {\n      if (var1[var6] == var10) {\n        if (var1[var6 + 1] != '\\\\') var10 = 0;\n        var6++;\n        var7++;\n        continue;\n      }\n    } else {\n      if (var1[var6] == '\\\"' || var1[var6] == '\\'') {\n        var10 = var1[var6];\n      } else if (var1[var6] == '(') {\n        var9++;\n        if (var9 == 1) {\n          if (var2 != NULL && (var5 < 0 || var8 >= var5)) {\n            var2[var8++] = var7;\n          }\n        }\n      } else if (var1[var6] == ')') {\n        var9--;\n        if (var9 == 0) {\n          if (var2 != NULL && (var5 < 0 || var8 < var5)) {\n            var2[var8++] = var7;\n          }\n          if (var3 != NULL) *var3 = var8 - 1;\n          if (var4 != NULL) *var4 = var7;\n          return;\n        }\n      } else if (var1[var6] == ',') {\n        if (var9 == 1) {\n          if (var2 != NULL && (var5 < 0 || var8 >= var5)) {\n            var2[var8++] = var7;\n          }\n        }\n      }\n    }\n    var6++;\n    var7++;\n  }\n  if (var3 != NULL) *var3 = -1;\n  if (var4 != NULL) *var4 = -1;\n}\n# What is the source code?\n",
+  "input_tokens": 1459,
+  "output_tokens": 1004,
+  "latency_s": 7.35,
+  "wall_seconds": 7.350638951000292,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "pseudo_source": "ghidra",
+   "ghidra_normalized": true,
+   "pseudo_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-azcx5ky0/pseudoc.c",
+   "struct_ir": "void func1(const char *var1, int *var2, int *var3, int *var4, int var5) {\n  int var6 = 0;\n  int var7 = 0;\n  int var8 = 0;\n  int var9 = 0;\n  char var10 = 0;\n  while (var1[var6] != 0) {\n    if (var10 != 0) {\n      if (var1[var6] == var10) {\n        if (var1[var6 + 1] != '\\\\') var10 = 0;\n        var6++;\n        var7++;\n        continue;\n      }\n    } else {\n      if (var1[var6] == '\\\"' || var1[var6] == '\\'') {\n        var10 = var1[var6];\n      } else if (var1[var6] == '(') {\n        var9++;\n        if (var9 == 1) {\n          if (var2 != NULL && (var5 < 0 || var8 >= var5)) {\n            var2[var8++] = var7;\n          }\n        }\n      } else if (var1[var6] == ')') {\n        var9--;\n        if (var9 == 0) {\n          if (var2 != NULL && (var5 < 0 || var8 < var5)) {\n            var2[var8++] = var7;\n          }\n          if (var3 != NULL) *var3 = var8 - 1;\n          if (var4 != NULL) *var4 = var7;\n          return;\n        }\n      } else if (var1[var6] == ',') {\n        if (var9 == 1) {\n          if (var2 != NULL && (var5 < 0 || var8 >= var5)) {\n            var2[var8++] = var7;\n          }\n        }\n      }\n    }\n    var6++;\n    var7++;\n  }\n  if (var3 != NULL) *var3 = -1;\n  if (var4 != NULL) *var4 = -1;\n}",
+   "struct_prompt": "# This is the assembly code:\nvoid FUN_00101160(char *param_1, long param_2, int *param_3, int *param_4,\n                  int param_5)\n{\n  char cVar1;\n  long lVar2;\n  int iVar3;\n  int iVar4;\n  char cVar5;\n  int iVar6;\n  cVar1 = *param_1;\n  if (cVar1 != '\\0') {\n    param_1 = param_1 + -1;\n    iVar3 = 0;\n    cVar5 = '\\0';\n    iVar4 = 0;\n    iVar6 = 0;\n    do {\n      while (cVar5 != '\\0') {\n        if (cVar1 != cVar5) goto switchD_001011af_caseD_23;\n        if (*param_1 != '\\\\') {\n          cVar5 = '\\0';\n        }\n        cVar1 = param_1[2];\n        param_1 = param_1 + 1;\n        iVar4 = iVar4 + 1;\n        if (cVar1 == '\\0') goto LAB_001011d0;\n      }\n      switch (cVar1) {\n        case '\\\"':\n        case '\\'':\n          cVar5 = cVar1;\n          cVar1 = param_1[2];\n          goto joined_r0x0010128f;\n        case '(':\n          iVar6 = iVar6 + 1;\n          if (iVar6 == 1) {\n          LAB_0010120e:\n            if ((param_2 == 0) || ((-1 < param_5 && (param_5 <= iVar3)))) break;\n            lVar2 = (long)iVar3;\n            iVar3 = iVar3 + 1;\n            *(int *)(param_2 + lVar2 * 4) = iVar4;\n            cVar1 = param_1[2];\n          } else {\n            cVar1 = param_1[2];\n          }\n          goto joined_r0x0010128f;\n        case ')':\n          iVar6 = iVar6 + -1;\n          if (iVar6 == 0) {\n            if ((param_2 != 0) && ((param_5 < 0 || (iVar3 < param_5)))) {\n              lVar2 = (long)iVar3;\n              iVar3 = iVar3 + 1;\n              *(int *)(param_2 + lVar2 * 4) = iVar4;\n            }\n            if (param_3 != (int *)0) {\n              *param_3 = iVar3 + -1;\n            }\n            if (param_4 == (int *)0) {\n              return;\n            }\n            *param_4 = iVar4;\n            return;\n          }\n          break;\n        case ',':\n          if (iVar6 == 1) goto LAB_0010120e;\n      }\n    switchD_001011af_caseD_23:\n      cVar1 = param_1[2];\n    joined_r0x0010128f:\n      iVar4 = iVar4 + 1;\n      param_1 = param_1 + 1;\n    } while (cVar1 != '\\0');\n  }\nLAB_001011d0:\n  if (param_3 != (int *)0) {\n    *param_3 = -1;\n  }\n  if (param_4 != (int *)0) {\n    *param_4 = -1;\n  }\n  return;\n}\n# What is the source code?\n",
+   "pseudo_latency_s": 0.01,
+   "struct_latency_s": 4.13,
+   "ident_latency_s": 3.21,
+   "ident_model_key": "sk2decompile-ident-vllm"
+  },
+  "source_key": "test_real:ex001397",
+  "job_id": "29cf6c492eb1a43e9e668dfc80ad07649fd35040d29588d62939350607df89fd",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795638091,
+ "source_sha256": "6c9d315796eee22e41019ec270c875ce73ddf89f536f1bc55fa497742560691c",
+ "output_sha256": "fc66d7080379acf35d2bb65b657ef7750eafeeb762e45b1163b215dbf067e37c"
+}

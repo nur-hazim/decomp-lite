@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_158_find_max",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.42,
+ "input_tokens": 992,
+ "output_tokens": 347,
+ "worker_job_id": "19d078b92648ca3822f278d0d80ab1c89d6bf91f328d5def7f851a7da67f4560",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_158_find_max",
+ "input_binary_sha256": "2cea03f3ac57b7c9bbde256be0476de5f5c068be43e6db0c34333d35fb175f8c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *\nFUN_001011a0(char * const *argv, size_t argc)\n{\n size_t i;\n char *min = NULL;\n int min_nunique = -1;\n\n if (argv && argc)\n  for (i = 0; i < argc; i++) {\n   int nunique;\n   unsigned char seen[256];\n   const char *s;\n\n   s = argv[i];\n   if (s == NULL)\n    continue;\n\n   for (nunique = 0; nunique < 256; nunique++)\n    seen[nunique] = 0;\n   nunique = 0;\n\n   for (; *s != '\\0'; s++)\n    if (seen[(unsigned char)*s]++ == 0)\n     nunique++;\n\n   if (min == NULL ||\n       nunique <= min_nunique &&\n       (nunique != min_nunique ||\n        strcmp(argv[i], min) >= 0))\n    continue;\n\n   min = argv[i];\n   min_nunique = nunique;\n  }\n\n if (min) {\n  size_t len;\n  char *ret;\n\n  len = strlen(min) + 1;\n  ret = malloc(len);\n  if (ret == NULL)\n   return NULL;\n\n  return __memcpy_chk(ret, min, len, len);\n }\n\n return NULL;\n}\n",
+  "raw_text": " char *\nFUN_001011a0(char * const *argv, size_t argc)\n{\n size_t i;\n char *min = NULL;\n int min_nunique = -1;\n\n if (argv && argc)\n  for (i = 0; i < argc; i++) {\n   int nunique;\n   unsigned char seen[256];\n   const char *s;\n\n   s = argv[i];\n   if (s == NULL)\n    continue;\n\n   for (nunique = 0; nunique < 256; nunique++)\n    seen[nunique] = 0;\n   nunique = 0;\n\n   for (; *s != '\\0'; s++)\n    if (seen[(unsigned char)*s]++ == 0)\n     nunique++;\n\n   if (min == NULL ||\n       nunique <= min_nunique &&\n       (nunique != min_nunique ||\n        strcmp(argv[i], min) >= 0))\n    continue;\n\n   min = argv[i];\n   min_nunique = nunique;\n  }\n\n if (min) {\n  size_t len;\n  char *ret;\n\n  len = strlen(min) + 1;\n  ret = malloc(len);\n  if (ret == NULL)\n   return NULL;\n\n  return __memcpy_chk(ret, min, len, len);\n }\n\n return NULL;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined8 FUN_001011a0(long param_1,ulong param_2)\n\n{\n  byte bVar1;\n  byte *__s1;\n  int iVar2;\n  int iVar3;\n  size_t sVar4;\n  void *pvVar5;\n  undefined8 uVar6;\n  long lVar7;\n  byte *pbVar8;\n  int iVar9;\n  char *pcVar10;\n  ulong uVar11;\n  byte *__s2;\n  long in_FS_OFFSET;\n  byte bVar12;\n  char acStack_148 [264];\n  long local_40;\n  \n  bVar12 = 0;\n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\n  if ((param_2 != 0) && (param_1 != 0)) {\n    uVar11 = 0;\n    iVar3 = -1;\n    __s2 = (byte *)0x0;\n    do {\n      __s1 = *(byte **)(param_1 + uVar11 * 8);\n      pbVar8 = __s2;\n      iVar2 = iVar3;\n      if (__s1 != (byte *)0x0) {\n        pcVar10 = acStack_148;\n        for (lVar7 = 0x20; lVar7 != 0; lVar7 = lVar7 + -1) {\n          *(undefined8 *)pcVar10 = 0;\n          pcVar10 = (char *)((long)pcVar10 + ((ulong)bVar12 * -2 + 1) * 8);\n        }\n        bVar1 = *__s1;\n        if (bVar1 == 0) {\n          iVar9 = 0;\n        }\n        else {\n          iVar9 = 0;\n          pbVar8 = __s1;\n          do {\n            pbVar8 = pbVar8 + 1;\n            if (acStack_148[bVar1] == '\\0') {\n              acStack_148[bVar1] = '\\x01';\n              iVar9 = iVar9 + 1;\n            }\n            bVar1 = *pbVar8;\n          } while (bVar1 != 0);\n        }\n        pbVar8 = __s1;\n        iVar2 = iVar9;\n        if ((((__s2 != (byte *)0x0) && (iVar9 <= iVar3)) &&\n            (pbVar8 = __s2, iVar2 = iVar3, iVar3 == iVar9)) &&\n           (iVar3 = strcmp((char *)__s1,(char *)__s2), pbVar8 = __s1, iVar2 = iVar9, -1 < iVar3)) {\n          pbVar8 = __s2;\n        }\n      }\n      iVar3 = iVar2;\n      uVar11 = uVar11 + 1;\n      __s2 = pbVar8;\n    } while (uVar11 < param_2);\n    if (pbVar8 != (byte *)0x0) {\n      sVar4 = strlen((char *)pbVar8);\n      sVar4 = sVar4 + 1;\n      pvVar5 = malloc(sVar4);\n      uVar6 = 0;\n      if (pvVar5 != (void *)0x0) {\n        uVar6 = __memcpy_chk(pvVar5,pbVar8,sVar4,sVar4);\n      }\n      goto LAB_0010128c;\n    }\n  }\n  uVar6 = 0;\nLAB_0010128c:\n  if (local_40 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return uVar6;\n}\n# What is the source code?\n",
+  "input_tokens": 992,
+  "output_tokens": 347,
+  "latency_s": 6.42,
+  "wall_seconds": 6.416716007981449,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_158_find_max",
+  "job_id": "19d078b92648ca3822f278d0d80ab1c89d6bf91f328d5def7f851a7da67f4560",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074733,
+ "source_sha256": "32d6a20e0f06c928c944a3b140c66b9dfa4d2ee38484ee83aaa5b80ad9ec4d30",
+ "output_sha256": "e379b627a183b576f752bedd0529ad6f1b4ffd41a1f8e959a0447cf35de47274"
+}

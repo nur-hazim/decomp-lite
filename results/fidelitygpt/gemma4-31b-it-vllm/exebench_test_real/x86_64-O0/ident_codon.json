@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ident_codon",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 30.64,
+ "input_tokens": 4222,
+ "output_tokens": 1123,
+ "worker_job_id": "3dfa360680dab6777e6912b96b87e929a68d707caf0a1222e51452d3f3d90c0a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001876",
+ "input_binary_sha256": "58fc90fdceb2432b4ae7532e769210af49916f9b08bd4baaf99460d41171a866",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int calculate_index(char *input_str)\n{\n  int i;\n  int result;\n\n  i = 0;\n  while (true) {\n    if (i > 2) {\n      if (input_str[0] == 0 || input_str[1] == 0 || input_str[2] == 0) {\n        result = 0;\n      }\n      else {\n        result = (input_str[0] - 1) * 16 + input_str[1] + (input_str[2] - 1) * 4;\n      }\n      return result;\n    }\n\n    if (input_str[i] == '\\0') {\n      return 0;\n    }\n\n    char current_char = input_str[i];\n    if ((current_char < 'A' || current_char > 'u')) {\n      input_str[i] = '\\0';\n    }\n    else {\n      switch (current_char) {\n      case 'A':\n      case 'a':\n        input_str[i] = '\\x03';\n        break;\n      case 'C':\n      case 'c':\n        input_str[i] = '\\x02';\n        break;\n      case 'G':\n      case 'g':\n        input_str[i] = '\\x04';\n        break;\n      case 'T':\n      case 'U':\n      case 't':\n      case 'u':\n        input_str[i] = '\\x01';\n        break;\n      default:\n        input_str[i] = '\\0';\n        break;\n      }\n    }\n    i++;\n  } //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_0010116e(char *param_1)\\n\\n{\\n  char cVar1;\\n  int iVar2; //Distortion type 4\\n  int local_10;\\n  int local_c;\\n  \\n  local_c = 0;\\n  do {\\n    if (2 < local_c) {\\n      if ((int)param_1[2] * (int)*param_1 * (int)param_1[1] == 0) {\\n        local_10 = 0;\\n      }\\n      else {\\n        local_10 = (param_1[2] + -1) * 4 + (*param_1 + -1) * 0x10 + (int)param_1[1];\\n      }\\n      return local_10;\\n    }\\n    cVar1 = param_1[local_c];\\n    iVar2 = (int)cVar1; //Distortion type 4\\n    if (cVar1 == '\\\\0') {\\n      return 0;\\n    }\\n    if (((cVar1 < '\\\\0') || (0x75 < iVar2)) || (iVar2 < 0x41)) { //Distortion type 2\\nswitchD_001011e6_caseD_42: //Distortion type 3\\n      param_1[local_c] = '\\\\0';\\n    }\\n    else {\\n      switch(iVar2) {\\n      case 0x41: //Distortion type 2\\n      case 0x61: //Distortion type 2\\n        param_1[local_c] = '\\\\x03'; //Distortion type 2\\n        break;\\n      default:\\n        goto switchD_001011e6_caseD_42; //Distortion type 3\\n      case 0x43: //Distortion type 2\\n      case 99: //Distortion type 2\\n        param_1[local_c] = '\\\\x02'; //Distortion type 2\\n        break;\\n      case 0x47: //Distortion type 2\\n      case 0x67: //Distortion type 2\\n        param_1[local_c] = '\\\\x04'; //Distortion type 2\\n        break;\\n      case 0x54: //Distortion type 2\\n      case 0x55: //Distortion type 2\\n      case 0x74: //Distortion type 2\\n      case 0x75: //Distortion type 2\\n        param_1[local_c] = '\\\\x01'; //Distortion type 2\\n      }\\n    }\\n    local_c = local_c + 1;\\n  } while( true ); //I3\\n}\",\n  \"output\": \"Output:\\nint calculate_index(char *input_str)\\n{\\n  int i;\\n  int result;\\n\\n  i = 0;\\n  while (true) {\\n    if (i > 2) {\\n      if (input_str[0] == 0 || input_str[1] == 0 || input_str[2] == 0) {\\n        result = 0;\\n      }\\n      else {\\n        result = (input_str[0] - 1) * 16 + input_str[1] + (input_str[2] - 1) * 4;\\n      }\\n      return result;\\n    }\\n\\n    if (input_str[i] == '\\\\0') {\\n      return 0;\\n    }\\n\\n    char current_char = input_str[i];\\n    if ((current_char < 'A' || current_char > 'u')) {\\n      input_str[i] = '\\\\0';\\n    }\\n    else {\\n      switch (current_char) {\\n      case 'A':\\n      case 'a':\\n        input_str[i] = '\\\\x03';\\n        break;\\n      case 'C':\\n      case 'c':\\n        input_str[i] = '\\\\x02';\\n        break;\\n      case 'G':\\n      case 'g':\\n        input_str[i] = '\\\\x04';\\n        break;\\n      case 'T':\\n      case 'U':\\n      case 't':\\n      case 'u':\\n        input_str[i] = '\\\\x01';\\n        break;\\n      default:\\n        input_str[i] = '\\\\0';\\n        break;\\n      }\\n    }\\n    i++;\\n  } //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 4222,\n    \"completion_tokens\": 1123,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_0010116e(char *param_1)\n\n{\n  char cVar1;\n  int iVar2;\n  int local_10;\n  int local_c;\n  \n  local_c = 0;\n  do {\n    if (2 < local_c) {\n      if ((int)param_1[2] * (int)*param_1 * (int)param_1[1] == 0) {\n        local_10 = 0;\n      }\n      else {\n        local_10 = (param_1[2] + -1) * 4 + (*param_1 + -1) * 0x10 + (int)param_1[1];\n      }\n      return local_10;\n    }\n    cVar1 = param_1[local_c];\n    iVar2 = (int)cVar1;\n    if (cVar1 == '\\0') {\n      return 0;\n    }\n    if (((cVar1 < '\\0') || (0x75 < iVar2)) || (iVar2 < 0x41)) {\nswitchD_001011e6_caseD_42:\n      param_1[local_c] = '\\0';\n    }\n    else {\n      switch(iVar2) {\n      case 0x41:\n      case 0x61:\n        param_1[local_c] = '\\x03';\n        break;\n      default:\n        goto switchD_001011e6_caseD_42;\n      case 0x43:\n      case 99:\n        param_1[local_c] = '\\x02';\n        break;\n      case 0x47:\n      case 0x67:\n        param_1[local_c] = '\\x04';\n        break;\n      case 0x54:\n      case 0x55:\n      case 0x74:\n      case 0x75:\n        param_1[local_c] = '\\x01';\n      }\n    }\n    local_c = local_c + 1;\n  } while( true );\n}\n\n",
+  "input_tokens": 4222,
+  "output_tokens": 1123,
+  "latency_s": 30.64,
+  "wall_seconds": 30.636658106999676,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 30.64,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001876",
+  "job_id": "3dfa360680dab6777e6912b96b87e929a68d707caf0a1222e51452d3f3d90c0a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795610029,
+ "source_sha256": "a20cb20fa530a3b76fff3397a535d54e7d236a0762072a3219dea55bcb5ac13a",
+ "output_sha256": "55148c16ca6a6cba88045e77ef9f00232058d7afb0524ae3882dd2151151f784"
+}

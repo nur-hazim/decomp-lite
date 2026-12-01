@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "NA_rm_duplicate",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 17.78,
+ "input_tokens": 2024,
+ "output_tokens": 729,
+ "worker_job_id": "da3611b28d63dd14c6ffd192c670a6ecebc7349c55db43c816688e9fbadef8a8",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000724",
+ "input_binary_sha256": "d63f1c5bde00ebc35afb66261b052fe8abeee4312b8a0c4a57d202f7fb6cf5e7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "unsigned long find_first_duplicate(long array, long size)\n\n{\n  unsigned long current_index;\n  unsigned long search_index;\n  unsigned long remaining_elements;\n  long current_offset;\n\n  current_index = 1;\n  current_offset = 8;\n  remaining_elements = size - 1;\n  if (remaining_elements == 0) {\n    return 1;\n  }\n\n  while (true) {\n    search_index = 0;\n    while (search_index != current_index) {\n      if (array[current_offset / 8] == array[search_index]) { //fixed\n        if (search_index != current_index) {\n          long last_element_offset = remaining_elements * 8;\n          remaining_elements = remaining_elements - 1;\n          array[current_offset / 8] = array[last_element_offset / 8]; //fixed\n          if (remaining_elements < current_index) {\n            return current_index;\n          }\n          // Restart outer loop search\n          search_index = 0; \n          continue; //fixed\n        }\n        break;\n      }\n      search_index = search_index + 1;\n    }\n    current_index = current_index + 1;\n    if (remaining_elements < current_index) {\n      return current_index;\n    }\n    current_offset = current_index * 8;\n  } //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"ulong FUN_00101160(long param_1,long param_2)\\n\\n{\\n  long lVar1;\\n  ulong uVar2;\\n  ulong uVar3;\\n  ulong uVar4;\\n  long lVar5;\\n  \\n  uVar3 = 1;\\n  lVar5 = 8;\\n  uVar4 = param_2 - 1;\\n  if (uVar4 == 0) {\\n    return 1;\\n  }\\nLAB_00101178:\\n  do {\\n    uVar2 = 0;\\n    do {\\n      if (*(long *)(param_1 + lVar5) == *(long *)(param_1 + uVar2 * 8)) { //I1\\n        if (uVar2 != uVar3) {\\n          lVar1 = uVar4 * 8;\\n          uVar4 = uVar4 - 1;\\n          *(long *)(param_1 + lVar5) = *(long *)(param_1 + lVar1); //I1\\n          if (uVar4 < uVar3) {\\n            return uVar3;\\n          }\\n          goto LAB_00101178; //I3\\n        }\\n        break;\\n      }\\n      uVar2 = uVar2 + 1;\\n    } while (uVar2 != uVar3);\\n    uVar3 = uVar3 + 1;\\n    if (uVar4 < uVar3) {\\n      return uVar3;\\n    }\\n    lVar5 = uVar3 * 8;\\n  } while( true ); //I3\\n}\",\n  \"output\": \"Output:\\nunsigned long find_first_duplicate(long array, long size)\\n\\n{\\n  unsigned long current_index;\\n  unsigned long search_index;\\n  unsigned long remaining_elements;\\n  long current_offset;\\n\\n  current_index = 1;\\n  current_offset = 8;\\n  remaining_elements = size - 1;\\n  if (remaining_elements == 0) {\\n    return 1;\\n  }\\n\\n  while (true) {\\n    search_index = 0;\\n    while (search_index != current_index) {\\n      if (array[current_offset / 8] == array[search_index]) { //fixed\\n        if (search_index != current_index) {\\n          long last_element_offset = remaining_elements * 8;\\n          remaining_elements = remaining_elements - 1;\\n          array[current_offset / 8] = array[last_element_offset / 8]; //fixed\\n          if (remaining_elements < current_index) {\\n            return current_index;\\n          }\\n          // Restart outer loop search\\n          search_index = 0; \\n          continue; //fixed\\n        }\\n        break;\\n      }\\n      search_index = search_index + 1;\\n    }\\n    current_index = current_index + 1;\\n    if (remaining_elements < current_index) {\\n      return current_index;\\n    }\\n    current_offset = current_index * 8;\\n  } //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2024,\n    \"completion_tokens\": 729,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nulong FUN_00101160(long param_1,long param_2)\n\n{\n  long lVar1;\n  ulong uVar2;\n  ulong uVar3;\n  ulong uVar4;\n  long lVar5;\n  \n  uVar3 = 1;\n  lVar5 = 8;\n  uVar4 = param_2 - 1;\n  if (uVar4 == 0) {\n    return 1;\n  }\nLAB_00101178:\n  do {\n    uVar2 = 0;\n    do {\n      if (*(long *)(param_1 + lVar5) == *(long *)(param_1 + uVar2 * 8)) {\n        if (uVar2 != uVar3) {\n          lVar1 = uVar4 * 8;\n          uVar4 = uVar4 - 1;\n          *(long *)(param_1 + lVar5) = *(long *)(param_1 + lVar1);\n          if (uVar4 < uVar3) {\n            return uVar3;\n          }\n          goto LAB_00101178;\n        }\n        break;\n      }\n      uVar2 = uVar2 + 1;\n    } while (uVar2 != uVar3);\n    uVar3 = uVar3 + 1;\n    if (uVar4 < uVar3) {\n      return uVar3;\n    }\n    lVar5 = uVar3 * 8;\n  } while( true );\n}\n\n",
+  "input_tokens": 2024,
+  "output_tokens": 729,
+  "latency_s": 17.78,
+  "wall_seconds": 17.778310167137533,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 17.78,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000724",
+  "job_id": "da3611b28d63dd14c6ffd192c670a6ecebc7349c55db43c816688e9fbadef8a8",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795560571,
+ "source_sha256": "53367257ffd8e5c9c820d03cba223d4bca8d331e14fdffcbac0165d5bf2d5091",
+ "output_sha256": "1083666cf110f4c526938a54b0ec15fb05c8e3326cef975de9de20bfd718e64a"
+}

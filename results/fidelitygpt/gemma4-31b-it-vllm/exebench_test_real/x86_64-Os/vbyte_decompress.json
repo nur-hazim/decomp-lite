@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "vbyte_decompress",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 14.07,
+ "input_tokens": 1928,
+ "output_tokens": 540,
+ "worker_job_id": "c10229a81a813f3c420d7d0a6171bc680b89229506cbb6804c9c3244129b962a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000265",
+ "input_binary_sha256": "aeceddf675db1edc46f12f3928649e9677920d2bcd23d5678cac7caf8770aeb2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int decode_varint(unsigned char *buffer, unsigned char *end, int *result)\n{\n  unsigned char byte;\n  int bytes_read;\n  int shift;\n  int value;\n  \n  value = 0;\n  shift = 0;\n  while (buffer < end) {\n    byte = *buffer;\n    *result = value;\n    if (byte < 0x80) {\n      break;\n    }\n    value += (byte & 0x7f) << shift;\n    shift += 7;\n    buffer++;\n  }\n  \n  bytes_read = 0;\n  if (buffer < end) {\n    byte = *buffer;\n    *result = value + ((byte & 0x7f) << shift);\n    bytes_read = (shift / 7) + 1;\n  }\n  return bytes_read;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_001010f9(byte *param_1,byte *param_2,int *param_3)\\n\\n{\\n  char cVar1;\\n  int iVar2;\\n  int iVar3;\\n  int iVar4;\\n  \\n  iVar4 = 0;\\n  iVar3 = 0;\\n  while( true ) {\\n    *param_3 = iVar4;\\n    cVar1 = (char)iVar3;\\n    if (param_2 <= param_1) break;\\n    if (-1 < (char)*param_1) goto LAB_0010112f; //I3\\n    iVar3 = iVar3 + 1;\\n    iVar4 = iVar4 + ((*param_1 & 0x7f) << (cVar1 * '\\\\a' & 0x1fU)); //I2\\n    param_1 = param_1 + 1;\\n  }\\n  iVar2 = 0;\\n  if (param_1 != param_2) {\\nLAB_0010112f:\\n    *param_3 = ((*param_1 & 0x7f) << (cVar1 * '\\\\a' & 0x1fU)) + iVar4; //I2\\n    iVar2 = iVar3 + 1;\\n  }\\n  return iVar2;\\n}\",\n  \"output\": \"Output:\\nint decode_varint(unsigned char *buffer, unsigned char *end, int *result)\\n{\\n  unsigned char byte;\\n  int bytes_read;\\n  int shift;\\n  int value;\\n  \\n  value = 0;\\n  shift = 0;\\n  while (buffer < end) {\\n    byte = *buffer;\\n    *result = value;\\n    if (byte < 0x80) {\\n      break;\\n    }\\n    value += (byte & 0x7f) << shift;\\n    shift += 7;\\n    buffer++;\\n  }\\n  \\n  bytes_read = 0;\\n  if (buffer < end) {\\n    byte = *buffer;\\n    *result = value + ((byte & 0x7f) << shift);\\n    bytes_read = (shift / 7) + 1;\\n  }\\n  return bytes_read;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1928,\n    \"completion_tokens\": 540,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_001010f9(byte *param_1,byte *param_2,int *param_3)\n\n{\n  char cVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  \n  iVar4 = 0;\n  iVar3 = 0;\n  while( true ) {\n    *param_3 = iVar4;\n    cVar1 = (char)iVar3;\n    if (param_2 <= param_1) break;\n    if (-1 < (char)*param_1) goto LAB_0010112f;\n    iVar3 = iVar3 + 1;\n    iVar4 = iVar4 + ((*param_1 & 0x7f) << (cVar1 * '\\a' & 0x1fU));\n    param_1 = param_1 + 1;\n  }\n  iVar2 = 0;\n  if (param_1 != param_2) {\nLAB_0010112f:\n    *param_3 = ((*param_1 & 0x7f) << (cVar1 * '\\a' & 0x1fU)) + iVar4;\n    iVar2 = iVar3 + 1;\n  }\n  return iVar2;\n}\n\n",
+  "input_tokens": 1928,
+  "output_tokens": 540,
+  "latency_s": 14.07,
+  "wall_seconds": 14.066041637001035,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 14.07,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000265",
+  "job_id": "c10229a81a813f3c420d7d0a6171bc680b89229506cbb6804c9c3244129b962a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795616699,
+ "source_sha256": "c0ac475768a4823935761e1c77307bf7efccdea6d0b1a4ff403165dabc60b3ae",
+ "output_sha256": "1fef41006f43c38330de1acb863a524b96e562ad05719bcca161e641d6fe4975"
+}

@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "last_slash",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000112e <sub_112e>:\n    112e:\tf3 0f 1e fa          \tendbr64\n    1132:\t44 0f b6 07          \tmovzbl (%rdi),%r8d\n    1136:\t45 84 c0             \ttest   %r8b,%r8b\n    1139:\t74 3b                \tje     1176\n    113b:\t48 8d 4f 01          \tlea    0x1(%rdi),%rcx\n    113f:\t41 b9 00 00 00 00    \tmov    $0x0,%r9d\n    1145:\tbf 00 00 00 00       \tmov    $0x0,%edi\n    114a:\tb8 00 00 00 00       \tmov    $0x0,%eax\n    114f:\teb 17                \tjmp    1168\n    1151:\t83 c0 01             \tadd    $0x1,%eax\n    1154:\t44 0f b6 01          \tmovzbl (%rcx),%r8d\n    1158:\t48 83 c1 01          \tadd    $0x1,%rcx\n    115c:\t3d ff 00 00 00       \tcmp    $0xff,%eax\n    1161:\t7f 23                \tjg     1186\n    1163:\t45 84 c0             \ttest   %r8b,%r8b\n    1166:\t74 1e                \tje     1186\n    1168:\t41 80 f8 2f          \tcmp    $0x2f,%r8b\n    116c:\t75 e3                \tjne    1151\n    116e:\t83 c7 01             \tadd    $0x1,%edi\n    1171:\t41 89 c1             \tmov    %eax,%r9d\n    1174:\teb db                \tjmp    1151\n    1176:\t41 b9 00 00 00 00    \tmov    $0x0,%r9d\n    117c:\tbf 00 00 00 00       \tmov    $0x0,%edi\n    1181:\tb8 00 00 00 00       \tmov    $0x0,%eax\n    1186:\t89 3e                \tmov    %edi,(%rsi)\n    1188:\t89 02                \tmov    %eax,(%rdx)\n    118a:\t44 89 c8             \tmov    %r9d,%eax\n    118d:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nint analyze_path(const char *path, int *slash_count, int *total_len) {\n    int slashes = 0;\n    int length = 0;\n    int last_slash_pos = 0;\n\n    if (path == NULL || path[0] == '\\0') {\n        *slash_count = 0;\n        *total_len = 0;\n        return 0;\n    }\n\n    int i = 0;\n    while (path[i] != '\\0') {\n        if (path[i] == '/') {\n            slashes++;\n            last_slash_pos = i;\n        }\n        i++;\n        if (i > 255) {\n            break;\n        }\n    }\n\n    *slash_count = slashes;\n    *total_len = i;\n    return last_slash_pos;\n}",
+   "latency_s": 98.31,
+   "input_tokens": 1081,
+   "output_tokens": 4615,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 98.31,
+ "input_tokens": 1081,
+ "output_tokens": 4615,
+ "finished_at": 1794943875
+}

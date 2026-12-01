@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "interp_tri",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 13.1,
+ "input_tokens": 780,
+ "output_tokens": 684,
+ "worker_job_id": "d4f303d60baec9b51db869ef58e8ce84aeb7d47813bc3c3a789c8a8af5842b8b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000537",
+ "input_binary_sha256": "05ba8e5d86dd42e4de5d84feddc1e7c1b9561f6806fd678bff0102f0eb6dcc67",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float\nBilinearInterpolation(float *p, int w, int h, float x, float y, int invert)\n{\n    float p0, p1, p2, p3;\n    float frac_x, frac_y;\n    float f0, f1;\n\n\n    if (x < 0.5)\n        x = 0.0;\n    else if (x > (float)w - 0.5)\n        x = (float)w - 1.0;\n\n    if (y < 0.5)\n        y = 0.0;\n    else if (y > (float)h - 0.5)\n        y = (float)h - 1.0;\n\n\n    if (x == 0.0)\n        return p[0];\n    else if (x == (float)w - 1.0)\n        return p[w - 1];\n    else if (y == 0.0)\n        return p[w * (h - 1)];\n    else if (y == (float)h - 1.0)\n        return p[w * (h - 1) + (w - 1)];\n\n\n    frac_x = x - (float)((int)x);\n    frac_y = y - (float)((int)y);\n\n\n    if (invert > 0) {\n        p0 = p[(w - 1) * h + ((int)x)];\n        p1 = p[(w - 1) * h + ((int)x + 1)];\n        p2 = p[((int)x + 1) * h + ((int)y)];\n        p3 = p[((int)x) * h + ((int)y)];\n    } else {\n        p0 = p[((int)x) * h + ((int)y)];\n        p1 = p[((int)x) * h + ((int)y + 1)];\n        p2 = p[((int)x + 1) * h + ((int)y + 1)];\n        p3 = p[((int)x + 1) * h + ((int)y)];\n    }\n\n\n    if (frac_x < frac_y) {\n        f0 = p0 + (p3 - p0) * frac_x;\n        f1 = p1 + (p2 - p1) * frac_x;\n        return f0 + (f1 - f0) * (frac_y / frac_x);\n    } else {\n        f0 = p0 + (p1 - p0) * frac_y;\n        f1 = p3 + (p2 - p3) * frac_y;\n        return f0 + (f1 - f0) * (frac_x / frac_y);\n    }\n}\n",
+  "raw_text": " float\nBilinearInterpolation(float *p, int w, int h, float x, float y, int invert)\n{\n    float p0, p1, p2, p3;\n    float frac_x, frac_y;\n    float f0, f1;\n\n\n    if (x < 0.5)\n        x = 0.0;\n    else if (x > (float)w - 0.5)\n        x = (float)w - 1.0;\n\n    if (y < 0.5)\n        y = 0.0;\n    else if (y > (float)h - 0.5)\n        y = (float)h - 1.0;\n\n\n    if (x == 0.0)\n        return p[0];\n    else if (x == (float)w - 1.0)\n        return p[w - 1];\n    else if (y == 0.0)\n        return p[w * (h - 1)];\n    else if (y == (float)h - 1.0)\n        return p[w * (h - 1) + (w - 1)];\n\n\n    frac_x = x - (float)((int)x);\n    frac_y = y - (float)((int)y);\n\n\n    if (invert > 0) {\n        p0 = p[(w - 1) * h + ((int)x)];\n        p1 = p[(w - 1) * h + ((int)x + 1)];\n        p2 = p[((int)x + 1) * h + ((int)y)];\n        p3 = p[((int)x) * h + ((int)y)];\n    } else {\n        p0 = p[((int)x) * h + ((int)y)];\n        p1 = p[((int)x) * h + ((int)y + 1)];\n        p2 = p[((int)x + 1) * h + ((int)y + 1)];\n        p3 = p[((int)x + 1) * h + ((int)y)];\n    }\n\n\n    if (frac_x < frac_y) {\n        f0 = p0 + (p3 - p0) * frac_x;\n        f1 = p1 + (p2 - p1) * frac_x;\n        return f0 + (f1 - f0) * (frac_y / frac_x);\n    } else {\n        f0 = p0 + (p1 - p0) * frac_y;\n        f1 = p3 + (p2 - p3) * frac_y;\n        return f0 + (f1 - f0) * (frac_x / frac_y);\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nulong FUN_0010112c(float param_1,float param_2,float *param_3,int param_4)\n\n{\n  double dVar1;\n  double dVar2;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  \n  dVar4 = (double)param_1;\n  if (dVar4 < DAT_00102008) {\n    dVar4 = 0.0;\n  }\n  else if (_DAT_00102010 < dVar4) {\n    dVar4 = DAT_00102000;\n  }\n  dVar1 = (double)param_2;\n  if (dVar1 < DAT_00102008) {\n    if (dVar4 == 0.0) {\n      return (ulong)(uint)*param_3;\n    }\n    if (dVar4 == DAT_00102000) {\n      return (ulong)(uint)param_3[1];\n    }\n    dVar1 = 0.0;\n  }\n  else if (_DAT_00102010 < dVar1) {\n    if (dVar4 == 0.0) {\n      return (ulong)(uint)param_3[2];\n    }\n    dVar1 = DAT_00102000;\n    if (dVar4 == DAT_00102000) {\n      return (ulong)(uint)param_3[3];\n    }\n  }\n  dVar6 = (double)param_3[1];\n  dVar2 = (double)param_3[3];\n  dVar5 = (double)param_3[2];\n  dVar7 = (double)*param_3;\n  if (param_4 < 1) {\n    dVar4 = DAT_00102000 - dVar4;\n    dVar6 = (double)*param_3;\n    dVar2 = (double)param_3[2];\n    dVar5 = (double)param_3[3];\n    dVar7 = (double)param_3[1];\n  }\n  dVar3 = dVar2;\n  if (dVar4 < dVar1) {\n    dVar1 = DAT_00102000 - dVar1;\n    dVar4 = DAT_00102000 - dVar4;\n    dVar6 = dVar5;\n    dVar3 = dVar7;\n    dVar7 = dVar2;\n  }\n  dVar6 = (dVar6 - dVar7) * dVar4 + dVar7;\n  dVar6 = (((dVar3 - dVar7) * dVar4 + dVar7) - dVar6) * (dVar1 / dVar4) + dVar6;\n  return CONCAT44((int)((ulong)dVar6 >> 0x20),(float)dVar6);\n}\n# What is the source code?\n",
+  "input_tokens": 780,
+  "output_tokens": 684,
+  "latency_s": 13.1,
+  "wall_seconds": 13.096054532565176,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000537",
+  "job_id": "d4f303d60baec9b51db869ef58e8ce84aeb7d47813bc3c3a789c8a8af5842b8b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795557864,
+ "source_sha256": "428973ae283ff2e67fd1c35930cbb3fe74425c532802e59e9dda0b83f167466f",
+ "output_sha256": "bccf8043da1fe022b4a074325b2fcc76beb19d6f0344af06c83352e776c17882"
+}

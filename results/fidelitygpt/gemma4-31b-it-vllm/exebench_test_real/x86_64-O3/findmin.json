@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "findmin",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 24.82,
+ "input_tokens": 2470,
+ "output_tokens": 1061,
+ "worker_job_id": "2a15db95eeeea06c4a4e62be4129925f59d203ee8003486d2f62cb5ad50f19c5",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000150",
+ "input_binary_sha256": "f5c397e07776934f0f80822c6fb5f8ee393571282b88b92635fa2d9d0a249918",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void check_bounds(int *bounds, int *status)\n{\n  int min_val;\n  int max_val;\n  int mid_val;\n  int upper_val;\n\n  min_val = bounds[0];\n  max_val = bounds[1];\n  mid_val = bounds[2];\n  upper_val = bounds[3];\n\n  if (min_val <= max_val) {\n    if (min_val == max_val) {\n      status[1] = 1; //fixed\n    }\n    if (min_val <= mid_val) {\n      if (min_val == mid_val) {\n        status[2] = 1; //fixed\n      }\n      if (min_val <= upper_val) {\n        if (min_val == upper_val) {\n          status[3] = 1; //fixed\n        }\n      } else {\n        status[3] = 1; //fixed\n      }\n    }\n  } else {\n    status[0] = 0; //fixed\n    status[1] = 1; //fixed\n    if (max_val <= mid_val) {\n      if (max_val == mid_val) {\n        status[2] = 1; //fixed\n      }\n      if (max_val <= upper_val) {\n        if (max_val == upper_val) {\n          status[3] = 1; //fixed\n        }\n      } else {\n        status[3] = 1; //fixed\n      }\n    }\n  }\n\n  if (mid_val <= upper_val) {\n    if (mid_val == upper_val) {\n      status[3] = 1; //fixed\n    }\n  } else {\n    status[3] = 1; //fixed\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(int *param_1,undefined1 (*param_2) [16])\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  int iVar3;\\n  bool bVar4;\\n  \\n  iVar1 = *param_1;\\n  iVar2 = param_1[1];\\n  if (iVar1 == iVar2 || iVar1 < iVar2) {\\n    if (iVar1 == iVar2) {\\n      *(undefined4 *)(*param_2 + 4) = 1; //Distortion type I1\\n    }\\n    iVar3 = param_1[2];\\n    bVar4 = iVar1 == iVar3;\\n    iVar2 = iVar1;\\n    if (iVar1 <= iVar3) {\\nLAB_0010115d:\\n      if (bVar4) {\\n        *(undefined4 *)(*param_2 + 8) = 1; //Distortion type I1\\n      }\\n      bVar4 = param_1[3] == iVar2;\\n      if (iVar2 <= param_1[3]) goto LAB_0010116d; //Distortion type I3\\n      goto LAB_00101132; //Distortion type I3\\n    }\\n  }\\n  else {\\n    *param_2 = (undefined1  [16])0x0;\\n    *(undefined4 *)(*param_2 + 4) = 1; //Distortion type I1\\n    iVar3 = param_1[2];\\n    bVar4 = iVar2 == iVar3;\\n    if (iVar2 <= iVar3) goto LAB_0010115d; //Distortion type I3\\n  }\\n  *param_2 = (undefined1  [16])0x0;\\n  *(undefined4 *)(*param_2 + 8) = 1; //Distortion type I1\\n  bVar4 = param_1[3] == iVar3;\\n  if (iVar3 <= param_1[3]) {\\nLAB_0010116d:\\n    if (bVar4) {\\n      *(undefined4 *)(*param_2 + 0xc) = 1; //Distortion type I1\\n      return;\\n    }\\n    return;\\n  }\\nLAB_00101132:\\n  *param_2 = (undefined1  [16])0x0;\\n  *(undefined4 *)(*param_2 + 0xc) = 1; //Distortion type I1\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid check_bounds(int *bounds, int *status)\\n{\\n  int min_val;\\n  int max_val;\\n  int mid_val;\\n  int upper_val;\\n\\n  min_val = bounds[0];\\n  max_val = bounds[1];\\n  mid_val = bounds[2];\\n  upper_val = bounds[3];\\n\\n  if (min_val <= max_val) {\\n    if (min_val == max_val) {\\n      status[1] = 1; //fixed\\n    }\\n    if (min_val <= mid_val) {\\n      if (min_val == mid_val) {\\n        status[2] = 1; //fixed\\n      }\\n      if (min_val <= upper_val) {\\n        if (min_val == upper_val) {\\n          status[3] = 1; //fixed\\n        }\\n      } else {\\n        status[3] = 1; //fixed\\n      }\\n    }\\n  } else {\\n    status[0] = 0; //fixed\\n    status[1] = 1; //fixed\\n    if (max_val <= mid_val) {\\n      if (max_val == mid_val) {\\n        status[2] = 1; //fixed\\n      }\\n      if (max_val <= upper_val) {\\n        if (max_val == upper_val) {\\n          status[3] = 1; //fixed\\n        }\\n      } else {\\n        status[3] = 1; //fixed\\n      }\\n    }\\n  }\\n\\n  if (mid_val <= upper_val) {\\n    if (mid_val == upper_val) {\\n      status[3] = 1; //fixed\\n    }\\n  } else {\\n    status[3] = 1; //fixed\\n  }\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2470,\n    \"completion_tokens\": 1061,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(int *param_1,undefined1 (*param_2) [16])\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  bool bVar4;\n  \n  iVar1 = *param_1;\n  iVar2 = param_1[1];\n  if (iVar1 == iVar2 || iVar1 < iVar2) {\n    if (iVar1 == iVar2) {\n      *(undefined4 *)(*param_2 + 4) = 1;\n    }\n    iVar3 = param_1[2];\n    bVar4 = iVar1 == iVar3;\n    iVar2 = iVar1;\n    if (iVar1 <= iVar3) {\nLAB_0010115d:\n      if (bVar4) {\n        *(undefined4 *)(*param_2 + 8) = 1;\n      }\n      bVar4 = param_1[3] == iVar2;\n      if (iVar2 <= param_1[3]) goto LAB_0010116d;\n      goto LAB_00101132;\n    }\n  }\n  else {\n    *param_2 = (undefined1  [16])0x0;\n    *(undefined4 *)(*param_2 + 4) = 1;\n    iVar3 = param_1[2];\n    bVar4 = iVar2 == iVar3;\n    if (iVar2 <= iVar3) goto LAB_0010115d;\n  }\n  *param_2 = (undefined1  [16])0x0;\n  *(undefined4 *)(*param_2 + 8) = 1;\n  bVar4 = param_1[3] == iVar3;\n  if (iVar3 <= param_1[3]) {\nLAB_0010116d:\n    if (bVar4) {\n      *(undefined4 *)(*param_2 + 0xc) = 1;\n      return;\n    }\n    return;\n  }\nLAB_00101132:\n  *param_2 = (undefined1  [16])0x0;\n  *(undefined4 *)(*param_2 + 0xc) = 1;\n  return;\n}\n\n",
+  "input_tokens": 2470,
+  "output_tokens": 1061,
+  "latency_s": 24.82,
+  "wall_seconds": 24.81864234711975,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 24.82,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000150",
+  "job_id": "2a15db95eeeea06c4a4e62be4129925f59d203ee8003486d2f62cb5ad50f19c5",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795569407,
+ "source_sha256": "4cd6526f8e26d35a885e78627b69921e3ec556e10e22107a9e1167fb2e53f690",
+ "output_sha256": "4bbf72e06fa30ccd06af531ced4229e535dc2ad54c78f69c516ea7fdfc3fdb13"
+}

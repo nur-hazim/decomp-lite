@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mat_vec_mul",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 2.38,
+ "input_tokens": 1069,
+ "output_tokens": 262,
+ "worker_job_id": "7f5974ccab0f5382602f08fa5f9bc4fa9d9ac43fdef019d56c4f7c64c6031304",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001432",
+ "input_binary_sha256": "d8ba2f4bbebaaccadb6a420d31dcd22a0519e4cb135be3363c937db0efcbe64c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void sub_1160(char trans, int m, int n, float alpha, float *a, int lda, float *b, int ldb, float beta, float *c, int ldc)\n{\n    int i, j;\n    if(trans=='n' || trans=='N')\n    {\n        for(i=0; i<n; i++)\n        {\n            for(j=0; j<m; j++)\n            {\n                c[i+j*ldc] *= beta;\n                c[i+j*ldc] += alpha*a[i+j*lda];\n            }\n        }\n    }\n    else if(trans=='t' || trans=='T')\n    {\n        for(i=0; i<m; i++)\n        {\n            for(j=0; j<n; j++)\n            {\n                c[i+j*ldc] *= beta;\n                c[i+j*ldc] += alpha*a[j+i*lda];\n            }\n        }\n    }\n}\n",
+  "raw_text": "void sub_1160(char trans, int m, int n, float alpha, float *a, int lda, float *b, int ldb, float beta, float *c, int ldc)\n{\n    int i, j;\n    if(trans=='n' || trans=='N')\n    {\n        for(i=0; i<n; i++)\n        {\n            for(j=0; j<m; j++)\n            {\n                c[i+j*ldc] *= beta;\n                c[i+j*ldc] += alpha*a[i+j*lda];\n            }\n        }\n    }\n    else if(trans=='t' || trans=='T')\n    {\n        for(i=0; i<m; i++)\n        {\n            for(j=0; j<n; j++)\n            {\n                c[i+j*ldc] *= beta;\n                c[i+j*ldc] += alpha*a[j+i*lda];\n            }\n        }\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1160>:\nendbr64\nmov    %edi,%eax\nmov    %esi,%r10d\nmov    %rcx,%rdi\ncmp    $0x6e,%al\nje     1178\ncmp    $0x74,%al\nje     1178\nret\nnopl   (%rax)\npush   %rbx\ncmp    %r10d,%r8d\nje     127a\ncmp    $0x6e,%al\nje     11fd\ntest   %edx,%edx\njle    11fb\nmovslq 0x10(%rsp),%rax\nmovslq %edx,%r11\nmovslq %r10d,%rdx\nmov    %rdi,%r8\nmov    0x18(%rsp),%rdi\nlea    0x0(,%rdx,4),%rsi\nlea    (%r9,%rax,4),%rbx\nadd    %rdx,%rax\nlea    (%r9,%rax,4),%rcx\nmovslq 0x20(%rsp),%rax\nlea    (%rdi,%rax,4),%r9\nxor    %edi,%edi\nnopl   0x0(%rax,%rax,1)\nmov    %rbx,%rax\nmov    %r8,%rdx\npxor   %xmm1,%xmm1\ntest   %r10d,%r10d\njle    11e8\nnop\nmovss  (%rdx),%xmm0\nmulss  (%rax),%xmm0\nadd    $0x4,%rax\nadd    %rsi,%rdx\naddss  %xmm0,%xmm1\ncmp    %rcx,%rax\njne    11d0\nmovss  %xmm1,(%r9,%rdi,4)\nadd    $0x1,%rdi\nadd    $0x4,%r8\ncmp    %r11,%rdi\njne    11c0\npop    %rbx\nret\ntest   %edx,%edx\njle    11fb\nmovslq 0x20(%rsp),%rcx\nmov    0x18(%rsp),%rax\nmov    0x18(%rsp),%rbx\nlea    (%rax,%rcx,4),%r8\nmovslq %edx,%rax\nadd    %rcx,%rax\nmovslq %r10d,%rcx\nlea    (%rbx,%rax,4),%r11\nmovslq 0x10(%rsp),%rax\nshl    $0x2,%rcx\nlea    (%r9,%rax,4),%rsi\nxor    %r9d,%r9d\nnopl   0x0(%rax)\npxor   %xmm1,%xmm1\ntest   %r10d,%r10d\njle    1267\nmovslq %r9d,%rax\npxor   %xmm1,%xmm1\nlea    (%rdi,%rax,4),%rdx\nxor    %eax,%eax\nxchg   %ax,%ax\nmovss  (%rdx,%rax,1),%xmm0\nmulss  (%rsi,%rax,1),%xmm0\nadd    $0x4,%rax\naddss  %xmm0,%xmm1\ncmp    %rcx,%rax\njne    1250\nmovss  %xmm1,(%r8)\nadd    $0x4,%r8\nadd    %r10d,%r9d\ncmp    %r8,%r11\njne    1238\npop    %rbx\nret\nmov    %edx,%r10d\nmov    %r8d,%edx\ncmp    $0x6e,%al\njne    1186\njmp    11fd\n# What is the source code?\n",
+  "input_tokens": 1069,
+  "output_tokens": 262,
+  "latency_s": 2.38,
+  "wall_seconds": 2.380399531000876,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex001432",
+  "job_id": "7f5974ccab0f5382602f08fa5f9bc4fa9d9ac43fdef019d56c4f7c64c6031304",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795646721,
+ "source_sha256": "8c2ef95ff1b6d0ebc37a6cca4ee1536384b56a6fa86d5cbe5a495a7399196c78",
+ "output_sha256": "6eca0e75d6a296d93c73349258e8cf249a990be665b62b51f2a3c60a28237e7c"
+}

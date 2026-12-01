@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_87_get_row",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.34,
+ "input_tokens": 7293,
+ "output_tokens": 1342,
+ "worker_job_id": "d420772c7b02639aa72bfecf0a93c4e0c2324a66bdcd89750e84ee68d02351a0",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_87_get_row",
+ "input_binary_sha256": "e0af649bc94a2f2cd320e7657ee3c5739e09569804c5a41f370083c03a766050",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *ptr;\n    long count;\n} Result;\n\ntypedef struct {\n    long *data;\n    long length;\n} Element;\n\nResult FUN_00101120(Element *elements, long num_elements, long target_value)\n{\n    long match_count = 0;\n    Element *current_element = elements;\n\n    if (num_elements == 0) {\n        Result empty_res = {NULL, 0};\n        return empty_res;\n    }\n\n    // First pass: Count occurrences of target_value\n    do {\n        long *data_ptr = current_element->data;\n        if (current_element->length != 0) {\n            for (long i = 0; i < current_element->length; i++) {\n                if (data_ptr[i] == target_value) {\n                    match_count++;\n                }\n            }\n        }\n        current_element++;\n    } while (current_element != elements + num_elements);\n\n    void *result_buffer = NULL;\n    if (match_count != 0) {\n        result_buffer = malloc(match_count * 16);\n    }\n\n    // Second pass: Store indices and offsets of matches\n    long current_match_idx = 0;\n    for (long i = 0; i < num_elements; i++) {\n        long *data_ptr = elements[i].data;\n        long length = elements[i].length;\n        for (long j = length - 1; j >= 0; j--) {\n            if (data_ptr[j] == target_value) {\n                long *entry = (long *)((long)result_buffer + (current_match_idx * 16));\n                entry[0] = i;\n                entry[1] = j;\n                current_match_idx++;\n            }\n        }\n    }\n\n    Result res;\n    res.ptr = result_buffer;\n    res.count = match_count;\n    return res;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101120(long *param_1,long param_2,long param_3)\\n\\n{\\n  long *plVar1; //I4\\n  long lVar2;\\n  long *plVar3;\\n  void *pvVar4;\\n  long *plVar5;\\n  long lVar6;\\n  long lVar7;\\n  long lVar8; //I4\\n  long lVar9; //I4\\n  long lVar10;\\n  bool bVar11; //I4\\n  undefined1 auVar12 [16]; //I4\\n  \\n  if (param_2 == 0) {\\n    return ZEXT816(0);\\n  }\\n  lVar7 = 0;\\n  plVar5 = param_1;\\n  do {\\n    plVar3 = (long *)*plVar5; //I1\\n    if (plVar5[1] != 0) { //I1\\n      plVar1 = plVar3 + plVar5[1]; //I1\\n      do {\\n        lVar9 = *plVar3;\\n        plVar3 = plVar3 + 1;\\n        lVar7 = lVar7 + (ulong)(lVar9 == param_3);\\n      } while (plVar1 != plVar3);\\n    }\\n    plVar5 = plVar5 + 2; //I1\\n  } while (plVar5 != param_1 + param_2 * 2); //I1\\n  pvVar4 = (void *)0x0;\\n  if (lVar7 != 0) {\\n    pvVar4 = malloc(lVar7 << 4);\\n  }\\n  lVar10 = 0;\\n  lVar9 = 0;\\n  do {\\n    lVar2 = *param_1; //I1\\n    lVar6 = param_1[1] + -1; //I1\\n    lVar8 = lVar9;\\n    if (-1 < lVar6) {\\n      do {\\n        lVar9 = lVar8;\\n        if (*(long *)(lVar2 + lVar6 * 8) == param_3) { //I1\\n          lVar9 = lVar8 + 1;\\n          plVar5 = (long *)(lVar8 * 0x10 + (long)pvVar4); //I1\\n          *plVar5 = lVar10; //I1\\n          plVar5[1] = lVar6; //I1\\n        }\\n        bVar11 = lVar6 != 0; //I4\\n        lVar6 = lVar6 + -1;\\n        lVar8 = lVar9;\\n      } while (bVar11); //I3\\n    }\\n    lVar10 = lVar10 + 1;\\n    param_1 = param_1 + 2; //I1\\n  } while (param_2 != lVar10);\\n  auVar12._8_8_ = lVar7; //I1\\n  auVar12._0_8_ = pvVar4; //I1\\n  return auVar12;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *ptr;\\n    long count;\\n} Result;\\n\\ntypedef struct {\\n    long *data;\\n    long length;\\n} Element;\\n\\nResult FUN_00101120(Element *elements, long num_elements, long target_value)\\n{\\n    long match_count = 0;\\n    Element *current_element = elements;\\n\\n    if (num_elements == 0) {\\n        Result empty_res = {NULL, 0};\\n        return empty_res;\\n    }\\n\\n    // First pass: Count occurrences of target_value\\n    do {\\n        long *data_ptr = current_element->data;\\n        if (current_element->length != 0) {\\n            for (long i = 0; i < current_element->length; i++) {\\n                if (data_ptr[i] == target_value) {\\n                    match_count++;\\n                }\\n            }\\n        }\\n        current_element++;\\n    } while (current_element != elements + num_elements);\\n\\n    void *result_buffer = NULL;\\n    if (match_count != 0) {\\n        result_buffer = malloc(match_count * 16);\\n    }\\n\\n    // Second pass: Store indices and offsets of matches\\n    long current_match_idx = 0;\\n    for (long i = 0; i < num_elements; i++) {\\n        long *data_ptr = elements[i].data;\\n        long length = elements[i].length;\\n        for (long j = length - 1; j >= 0; j--) {\\n            if (data_ptr[j] == target_value) {\\n                long *entry = (long *)((long)result_buffer + (current_match_idx * 16));\\n                entry[0] = i;\\n                entry[1] = j;\\n                current_match_idx++;\\n            }\\n        }\\n    }\\n\\n    Result res;\\n    res.ptr = result_buffer;\\n    res.count = match_count;\\n    return res;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7293,\n    \"completion_tokens\": 1342,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101120(long *param_1,long param_2,long param_3)\n\n{\n  long *plVar1;\n  long lVar2;\n  long *plVar3;\n  void *pvVar4;\n  long *plVar5;\n  long lVar6;\n  long lVar7;\n  long lVar8;\n  long lVar9;\n  long lVar10;\n  bool bVar11;\n  undefined1 auVar12 [16];\n  \n  if (param_2 == 0) {\n    return ZEXT816(0);\n  }\n  lVar7 = 0;\n  plVar5 = param_1;\n  do {\n    plVar3 = (long *)*plVar5;\n    if (plVar5[1] != 0) {\n      plVar1 = plVar3 + plVar5[1];\n      do {\n        lVar9 = *plVar3;\n        plVar3 = plVar3 + 1;\n        lVar7 = lVar7 + (ulong)(lVar9 == param_3);\n      } while (plVar1 != plVar3);\n    }\n    plVar5 = plVar5 + 2;\n  } while (plVar5 != param_1 + param_2 * 2);\n  pvVar4 = (void *)0x0;\n  if (lVar7 != 0) {\n    pvVar4 = malloc(lVar7 << 4);\n  }\n  lVar10 = 0;\n  lVar9 = 0;\n  do {\n    lVar2 = *param_1;\n    lVar6 = param_1[1] + -1;\n    lVar8 = lVar9;\n    if (-1 < lVar6) {\n      do {\n        lVar9 = lVar8;\n        if (*(long *)(lVar2 + lVar6 * 8) == param_3) {\n          lVar9 = lVar8 + 1;\n          plVar5 = (long *)(lVar8 * 0x10 + (long)pvVar4);\n          *plVar5 = lVar10;\n          plVar5[1] = lVar6;\n        }\n        bVar11 = lVar6 != 0;\n        lVar6 = lVar6 + -1;\n        lVar8 = lVar9;\n      } while (bVar11);\n    }\n    lVar10 = lVar10 + 1;\n    param_1 = param_1 + 2;\n  } while (param_2 != lVar10);\n  auVar12._8_8_ = lVar7;\n  auVar12._0_8_ = pvVar4;\n  return auVar12;\n}\n\n",
+  "input_tokens": 7293,
+  "output_tokens": 1342,
+  "latency_s": 34.34,
+  "wall_seconds": 34.33943035901757,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.34,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_87_get_row",
+  "job_id": "d420772c7b02639aa72bfecf0a93c4e0c2324a66bdcd89750e84ee68d02351a0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796096262,
+ "source_sha256": "c9c36cb08f3e58109974d38d1fd3f78ea1edd903c55220f7cdaad4ccf3b2c71b",
+ "output_sha256": "8c8e2458d379fe9ecc5fdbc535f2eeae21bfeaa262a216775c42b0aa995e7f34"
+}

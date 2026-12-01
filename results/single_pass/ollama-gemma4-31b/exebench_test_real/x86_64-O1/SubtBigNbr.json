@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "SubtBigNbr",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000112e <sub_112e>:\n    112e:\tf3 0f 1e fa          \tendbr64\n    1132:\t8b 07                \tmov    (%rdi),%eax\n    1134:\t2b 06                \tsub    (%rsi),%eax\n    1136:\t89 c1                \tmov    %eax,%ecx\n    1138:\t81 e1 ff ff ff 7f    \tand    $0x7fffffff,%ecx\n    113e:\t89 0a                \tmov    %ecx,(%rdx)\n    1140:\tc1 f8 1f             \tsar    $0x1f,%eax\n    1143:\t03 47 04             \tadd    0x4(%rdi),%eax\n    1146:\t2b 46 04             \tsub    0x4(%rsi),%eax\n    1149:\t25 ff ff ff 7f       \tand    $0x7fffffff,%eax\n    114e:\t89 42 04             \tmov    %eax,0x4(%rdx)\n    1151:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "```c\nstruct uint31_pair {\n    int low;\n    int high;\n};\n\nvoid subtract_uint31_pair(const struct uint31_pair *a, const struct uint31_pair *b, struct uint31_pair *res) {\n    int diff0 = a->low - b->low;\n    res->low = diff0 & 0x7FFFFFFF;\n    int borrow = diff0 >> 31;\n    int diff1 = borrow + a->high - b->high;\n    res->high = diff1 & 0x7FFFFFFF;\n}\n```",
+   "latency_s": 96.03,
+   "input_tokens": 641,
+   "output_tokens": 5112,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 96.03,
+ "input_tokens": 641,
+ "output_tokens": 5112,
+ "finished_at": 1794823766
+}

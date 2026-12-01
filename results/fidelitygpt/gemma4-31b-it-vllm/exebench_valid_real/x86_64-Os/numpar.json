@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "numpar",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 32.98,
+ "input_tokens": 5723,
+ "output_tokens": 1315,
+ "worker_job_id": "95ebb5ba1e4fdcb393f38d6640e8e6ae20217a4e3dfef01e59b937586dd39f65",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001475",
+ "input_binary_sha256": "939d6ffb3b066ddd8a1f4979b844dd4be3a6909dc96a9741ae3f9783e191c66c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_duplicates(double *data_array, int *array_size, int *unique_count)\n{\n  int i;\n  int j;\n  int k;\n  int *visited;\n  long stack_canary;\n\n  stack_canary = __stack_chk_guard;\n  \n  // The original code contains complex stack-based allocation logic (alloca)\n  // which is distorted. It is essentially allocating a temporary integer array.\n  visited = (int *)alloca((*array_size * 4) + 16);\n  \n  for (k = 0; k < *array_size; k++) {\n    visited[k] = -1;\n  }\n\n  int current_unique = 0;\n  for (i = 0; i < *array_size; i++) {\n    if (visited[i] != -1) continue;\n\n    for (j = i + 1; j < *array_size; j++) {\n      if (visited[j] == -1) {\n        double diff = data_array[i] - data_array[j];\n        if (diff == 0.0) {\n          visited[j] = i;\n          (*unique_count)--;\n        }\n      }\n    }\n  }\n\n  if (stack_canary != __stack_chk_guard) {\n    __stack_chk_fail();\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010114c(long param_1,int *param_2,int *param_3)\\n\\n{\\n  long lVar1;\\n  int iVar2; //I4\\n  int iVar3; //I4\\n  ulong uVar4;\\n  int iVar5; //I4\\n  undefined1 *puVar6;\\n  int iVar7;\\n  long lVar8;\\n  long in_FS_OFFSET;\\n  double dVar9;\\n  undefined1 auStack_28 [8];\\n  long local_20;\\n  \\n  local_20 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  uVar4 = (long)*param_2 * 4 + 0xf;\\n  for (puVar6 = auStack_28; puVar6 != auStack_28 + -(uVar4 & 0xfffffffffffff000);\\n      puVar6 = puVar6 + -0x1000) {\\n    *(undefined8 *)(puVar6 + -8) = *(undefined8 *)(puVar6 + -8); //I4\\n  }\\n  uVar4 = (ulong)((uint)uVar4 & 0xff0);\\n  lVar1 = -uVar4;\\n  if (uVar4 != 0) {\\n    *(undefined8 *)(puVar6 + -8) = *(undefined8 *)(puVar6 + -8); //I4\\n  }\\n  iVar7 = -1;\\n  iVar5 = -1;\\n  while (iVar5 < *param_2 + -1) {\\n    iVar5 = iVar5 + 1;\\n    for (lVar8 = 0; iVar2 = iVar5 + 1, (int)lVar8 < iVar7; lVar8 = lVar8 + 1) { //I3\\n      if (*(int *)(puVar6 + lVar8 * 4 + lVar1) != iVar5) { //I1\\n        iVar2 = iVar5;\\n      }\\n      iVar5 = iVar2; //I3\\n    }\\n    while (iVar2 < *param_2) {\\n      iVar3 = iVar2;\\n      for (lVar8 = 0; iVar2 = iVar3 + 1, (int)lVar8 < iVar7; lVar8 = lVar8 + 1) { //I3\\n        if (*(int *)(puVar6 + lVar8 * 4 + lVar1) != iVar3) { //I1\\n          iVar2 = iVar3;\\n        }\\n        iVar3 = iVar2; //I3\\n      }\\n      dVar9 = *(double *)(param_1 + (long)iVar5 * 8) - *(double *)(param_1 + (long)iVar3 * 8); //I1\\n      if ((0.0 <= dVar9) && (dVar9 == 0.0)) {\\n        iVar7 = iVar7 + 1;\\n        *param_3 = *param_3 + -1;\\n        *(int *)(puVar6 + (long)iVar7 * 4 + lVar1) = iVar3; //I1\\n      }\\n    }\\n  }\\n  if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) { //I6\\n                    /* WARNING: Subroutine does not return */\\n    *(undefined8 *)(puVar6 + lVar1 + -8) = 0x10124d; //I1\\n    __stack_chk_fail(); //I6\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\nvoid find_duplicates(double *data_array, int *array_size, int *unique_count)\\n{\\n  int i;\\n  int j;\\n  int k;\\n  int *visited;\\n  long stack_canary;\\n\\n  stack_canary = __stack_chk_guard;\\n  \\n  // The original code contains complex stack-based allocation logic (alloca)\\n  // which is distorted. It is essentially allocating a temporary integer array.\\n  visited = (int *)alloca((*array_size * 4) + 16);\\n  \\n  for (k = 0; k < *array_size; k++) {\\n    visited[k] = -1;\\n  }\\n\\n  int current_unique = 0;\\n  for (i = 0; i < *array_size; i++) {\\n    if (visited[i] != -1) continue;\\n\\n    for (j = i + 1; j < *array_size; j++) {\\n      if (visited[j] == -1) {\\n        double diff = data_array[i] - data_array[j];\\n        if (diff == 0.0) {\\n          visited[j] = i;\\n          (*unique_count)--;\\n        }\\n      }\\n    }\\n  }\\n\\n  if (stack_canary != __stack_chk_guard) {\\n    __stack_chk_fail();\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5723,\n    \"completion_tokens\": 1315,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010114c(long param_1,int *param_2,int *param_3)\n\n{\n  long lVar1;\n  int iVar2;\n  int iVar3;\n  ulong uVar4;\n  int iVar5;\n  undefined1 *puVar6;\n  int iVar7;\n  long lVar8;\n  long in_FS_OFFSET;\n  double dVar9;\n  undefined1 auStack_28 [8];\n  long local_20;\n  \n  local_20 = *(long *)(in_FS_OFFSET + 0x28);\n  uVar4 = (long)*param_2 * 4 + 0xf;\n  for (puVar6 = auStack_28; puVar6 != auStack_28 + -(uVar4 & 0xfffffffffffff000);\n      puVar6 = puVar6 + -0x1000) {\n    *(undefined8 *)(puVar6 + -8) = *(undefined8 *)(puVar6 + -8);\n  }\n  uVar4 = (ulong)((uint)uVar4 & 0xff0);\n  lVar1 = -uVar4;\n  if (uVar4 != 0) {\n    *(undefined8 *)(puVar6 + -8) = *(undefined8 *)(puVar6 + -8);\n  }\n  iVar7 = -1;\n  iVar5 = -1;\n  while (iVar5 < *param_2 + -1) {\n    iVar5 = iVar5 + 1;\n    for (lVar8 = 0; iVar2 = iVar5 + 1, (int)lVar8 < iVar7; lVar8 = lVar8 + 1) {\n      if (*(int *)(puVar6 + lVar8 * 4 + lVar1) != iVar5) {\n        iVar2 = iVar5;\n      }\n      iVar5 = iVar2;\n    }\n    while (iVar2 < *param_2) {\n      iVar3 = iVar2;\n      for (lVar8 = 0; iVar2 = iVar3 + 1, (int)lVar8 < iVar7; lVar8 = lVar8 + 1) {\n        if (*(int *)(puVar6 + lVar8 * 4 + lVar1) != iVar3) {\n          iVar2 = iVar3;\n        }\n        iVar3 = iVar2;\n      }\n      dVar9 = *(double *)(param_1 + (long)iVar5 * 8) - *(double *)(param_1 + (long)iVar3 * 8);\n      if ((0.0 <= dVar9) && (dVar9 == 0.0)) {\n        iVar7 = iVar7 + 1;\n        *param_3 = *param_3 + -1;\n        *(int *)(puVar6 + (long)iVar7 * 4 + lVar1) = iVar3;\n      }\n    }\n  }\n  if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    *(undefined8 *)(puVar6 + lVar1 + -8) = 0x10124d;\n    __stack_chk_fail();\n  }\n  return;\n}\n\n",
+  "input_tokens": 5723,
+  "output_tokens": 1315,
+  "latency_s": 32.98,
+  "wall_seconds": 32.97872187599933,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 32.98,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001475",
+  "job_id": "95ebb5ba1e4fdcb393f38d6640e8e6ae20217a4e3dfef01e59b937586dd39f65",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795627111,
+ "source_sha256": "c48e8a61c7403ba451de352821f059de17d1c25a6ae6df6e6445982ff92c931c",
+ "output_sha256": "24e8a1bc7d5f81c0f72bb1d79328b9da99432ed82099459c9a0195df253bd0f2"
+}

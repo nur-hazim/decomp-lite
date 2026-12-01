@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sprint_number_nonlocalized",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.73,
+ "input_tokens": 910,
+ "output_tokens": 563,
+ "worker_job_id": "302beba08f7f1579106220850e182b9950ba7827a7f01c9fe31ae0dd6c2abcc0",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000223",
+ "input_binary_sha256": "3a7dc9a47cfad62e699aa118cb1d744ea6f314b5f52500df0804c2069ec8c727",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int dtoa(double n, char s[])\n{\n    int i, sign;\n    int decpt;\n    int m, m1;\n    int i_n;\n    int i_d;\n    int d;\n    int digits = 0;\n    int n_int;\n    int n_frac;\n    int cutoff;\n\n    i_n = (int)n;\n    i_d = (int)((n - (double)i_n) * 1000000000.0);\n    if (i_d < 0)\n        i_d = -i_d;\n\n    if (n < 0.0) {\n        sign = 1;\n        s[digits++] = '-';\n        if (i_n < 0)\n            i_n = -i_n;\n        if (i_d < 0)\n            i_d = -i_d;\n    } else {\n        sign = 0;\n    }\n\n    n_int = i_n;\n    n_frac = i_d;\n\n    m = 1000000000;\n    m1 = 100000000;\n    cutoff = 0;\n    for (i = 0; i < 10; i++) {\n        d = n_int / m;\n        if (d || cutoff) {\n            s[digits++] = '0' + d;\n            cutoff = 1;\n        }\n        n_int %= m;\n        m /= 10;\n    }\n\n    if (!cutoff)\n        s[digits++] = '0';\n\n    if (n_frac) {\n        s[digits++] = '.';\n        for (i = 0; i < 9; i++) {\n            d = n_frac / m1;\n            s[digits++] = '0' + d;\n            n_frac %= m1;\n            m1 /= 10;\n        }\n        s[digits] = '\\0';\n\n\n        while (digits > 0 && s[digits-1] == '0')\n            s[--digits] = '\\0';\n    } else {\n        s[digits] = '\\0';\n    }\n\n    return digits;\n}\n",
+  "raw_text": " int dtoa(double n, char s[])\n{\n    int i, sign;\n    int decpt;\n    int m, m1;\n    int i_n;\n    int i_d;\n    int d;\n    int digits = 0;\n    int n_int;\n    int n_frac;\n    int cutoff;\n\n    i_n = (int)n;\n    i_d = (int)((n - (double)i_n) * 1000000000.0);\n    if (i_d < 0)\n        i_d = -i_d;\n\n    if (n < 0.0) {\n        sign = 1;\n        s[digits++] = '-';\n        if (i_n < 0)\n            i_n = -i_n;\n        if (i_d < 0)\n            i_d = -i_d;\n    } else {\n        sign = 0;\n    }\n\n    n_int = i_n;\n    n_frac = i_d;\n\n    m = 1000000000;\n    m1 = 100000000;\n    cutoff = 0;\n    for (i = 0; i < 10; i++) {\n        d = n_int / m;\n        if (d || cutoff) {\n            s[digits++] = '0' + d;\n            cutoff = 1;\n        }\n        n_int %= m;\n        m /= 10;\n    }\n\n    if (!cutoff)\n        s[digits++] = '0';\n\n    if (n_frac) {\n        s[digits++] = '.';\n        for (i = 0; i < 9; i++) {\n            d = n_frac / m1;\n            s[digits++] = '0' + d;\n            n_frac %= m1;\n            m1 /= 10;\n        }\n        s[digits] = '\\0';\n\n\n        while (digits > 0 && s[digits-1] == '0')\n            s[--digits] = '\\0';\n    } else {\n        s[digits] = '\\0';\n    }\n\n    return digits;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nint FUN_00101100(double param_1,undefined1 *param_2)\n\n{\n  bool bVar1;\n  int iVar2;\n  int iVar3;\n  char *pcVar4;\n  int iVar5;\n  int iVar6;\n  long lVar7;\n  char *pcVar8;\n  int iVar9;\n  int iVar10;\n  bool bVar11;\n  \n  iVar5 = (int)param_1;\n  iVar9 = 0;\n  iVar6 = iVar5;\n  if (param_1 < 0.0) {\n    *param_2 = 0x2d;\n    iVar9 = 1;\n    if (-1 < -iVar5) {\n      iVar6 = -iVar5;\n    }\n  }\n  iVar10 = 10;\n  iVar3 = 1000000000;\n  bVar11 = false;\n  do {\n    bVar1 = bVar11;\n    iVar2 = iVar6 / iVar3;\n    iVar6 = iVar6 % iVar3;\n    bVar11 = bVar1 || iVar2 != 0;\n    if (bVar11) {\n      lVar7 = (long)iVar9;\n      iVar9 = iVar9 + 1;\n      param_2[lVar7] = (char)iVar2 + '0';\n    }\n    iVar3 = iVar3 / 10;\n    iVar10 = iVar10 + -1;\n  } while (iVar10 != 0);\n  if (!bVar1 && iVar2 == 0) {\n    lVar7 = (long)iVar9;\n    iVar9 = iVar9 + 1;\n    param_2[lVar7] = 0x30;\n  }\n  iVar6 = (int)((param_1 - (double)iVar5) * _DAT_00102000);\n  if (iVar6 < 0) {\n    iVar6 = -iVar6;\n  }\n  else if (iVar6 == 0) {\n    param_2[iVar9] = 0;\n    return iVar9;\n  }\n  param_2[iVar9] = 0x2e;\n  iVar5 = 100000000;\n  pcVar4 = param_2 + (iVar9 + 1);\n  do {\n    pcVar8 = pcVar4 + 1;\n    iVar3 = iVar6 / iVar5;\n    iVar6 = iVar6 % iVar5;\n    *pcVar4 = (char)iVar3 + '0';\n    iVar5 = iVar5 / 10;\n    pcVar4 = pcVar8;\n  } while (param_2 + (long)iVar9 + 10 != pcVar8);\n  iVar6 = iVar9 + 9;\n  param_2[iVar9 + 10] = 0;\n  iVar5 = iVar6;\n  if (0 < iVar6) {\n    pcVar4 = param_2 + iVar6;\n    do {\n      if (*pcVar4 != '0') {\n        return iVar6 + 1;\n      }\n      *pcVar4 = '\\0';\n      pcVar4 = pcVar4 + -1;\n      iVar6 = iVar6 + -1;\n      iVar5 = 0;\n    } while (iVar6 != 0);\n  }\n  return iVar5;\n}\n# What is the source code?\n",
+  "input_tokens": 910,
+  "output_tokens": 563,
+  "latency_s": 10.73,
+  "wall_seconds": 10.727290509734303,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex000223",
+  "job_id": "302beba08f7f1579106220850e182b9950ba7827a7f01c9fe31ae0dd6c2abcc0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556571,
+ "source_sha256": "ae041d43ea485c6bba1a74dfa25dc235bfbf2a75cef32189966cccdc52322830",
+ "output_sha256": "f367cad7060f6c2686c0ae91e1e855ce9f48375306f57a3c411730a842bc7c29"
+}

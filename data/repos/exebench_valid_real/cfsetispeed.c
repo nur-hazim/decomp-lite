@@ -1,0 +1,9 @@
+#include <termios.h>
+
+#include <sys/ioctl.h>
+
+# 1 
+int cfsetispeed(struct termios *termios_p, speed_t speed) {
+  termios_p->c_ispeed = speed;
+  return 0;
+}

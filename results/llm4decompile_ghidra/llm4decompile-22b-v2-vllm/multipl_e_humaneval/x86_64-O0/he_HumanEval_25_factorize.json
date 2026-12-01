@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_25_factorize",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.93,
+ "input_tokens": 648,
+ "output_tokens": 371,
+ "worker_job_id": "5d4a5458a06b2e0e8f9a36eaae1dc5ebb50ec9cc5c77e6157cdaa82138c20349",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_25_factorize",
+ "input_binary_sha256": "e4c8e539796c4869fb0a5eefc55f5d73cfc9be62145781b095c4a95d62d6fbb9",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct prime_factor_t prime_factor(long n)\n{\n struct prime_factor_t pf;\n long *tmp;\n\n if (n < 2) {\n  pf.n = 0;\n  pf.factors = NULL;\n  return pf;\n }\n\n pf.factors = malloc(sizeof(long) * 64);\n if (pf.factors == NULL) {\n  pf.n = 0;\n  pf.factors = NULL;\n  return pf;\n }\n\n pf.n = 0;\n while (n % 2 == 0) {\n  pf.factors[pf.n] = 2;\n  pf.n++;\n  n /= 2;\n }\n\n for (long i = 3; i * i <= n; i += 2) {\n  while (n % i == 0) {\n   pf.factors[pf.n] = i;\n   pf.n++;\n   n /= i;\n  }\n }\n\n if (n > 1) {\n  pf.factors[pf.n] = n;\n  pf.n++;\n }\n\n if (pf.n == 0) {\n  free(pf.factors);\n  pf.factors = NULL;\n  return pf;\n }\n\n tmp = realloc(pf.factors, sizeof(long) * pf.n);\n if (tmp != NULL)\n  pf.factors = tmp;\n\n return pf;\n}\n",
+  "raw_text": " struct prime_factor_t prime_factor(long n)\n{\n struct prime_factor_t pf;\n long *tmp;\n\n if (n < 2) {\n  pf.n = 0;\n  pf.factors = NULL;\n  return pf;\n }\n\n pf.factors = malloc(sizeof(long) * 64);\n if (pf.factors == NULL) {\n  pf.n = 0;\n  pf.factors = NULL;\n  return pf;\n }\n\n pf.n = 0;\n while (n % 2 == 0) {\n  pf.factors[pf.n] = 2;\n  pf.n++;\n  n /= 2;\n }\n\n for (long i = 3; i * i <= n; i += 2) {\n  while (n % i == 0) {\n   pf.factors[pf.n] = i;\n   pf.n++;\n   n /= i;\n  }\n }\n\n if (n > 1) {\n  pf.factors[pf.n] = n;\n  pf.n++;\n }\n\n if (pf.n == 0) {\n  free(pf.factors);\n  pf.factors = NULL;\n  return pf;\n }\n\n tmp = realloc(pf.factors, sizeof(long) * pf.n);\n if (tmp != NULL)\n  pf.factors = tmp;\n\n return pf;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101159(ulong param_1)\n\n{\n  void *pvVar1;\n  undefined1 auVar2 [16];\n  ulong local_40;\n  long local_38;\n  long local_30;\n  void *local_18;\n  \n  if ((long)param_1 < 2) {\n    local_38 = 0;\n    local_18 = (void *)0x0;\n  }\n  else {\n    local_18 = malloc(0x200);\n    if (local_18 == (void *)0x0) {\n      local_38 = 0;\n      local_18 = (void *)0x0;\n    }\n    else {\n      local_38 = 0;\n      for (local_40 = param_1; (local_40 & 1) == 0; local_40 = (long)local_40 / 2) {\n        *(undefined8 *)((long)local_18 + local_38 * 8) = 2;\n        local_38 = local_38 + 1;\n      }\n      for (local_30 = 3; local_30 * local_30 <= (long)local_40; local_30 = local_30 + 2) {\n        for (; (long)local_40 % local_30 == 0; local_40 = (long)local_40 / local_30) {\n          *(long *)(local_38 * 8 + (long)local_18) = local_30;\n          local_38 = local_38 + 1;\n        }\n      }\n      if (1 < (long)local_40) {\n        *(ulong *)(local_38 * 8 + (long)local_18) = local_40;\n        local_38 = local_38 + 1;\n      }\n      if (local_38 == 0) {\n        free(local_18);\n        local_18 = (void *)0x0;\n      }\n      else {\n        pvVar1 = realloc(local_18,local_38 * 8);\n        if (pvVar1 != (void *)0x0) {\n          local_18 = pvVar1;\n        }\n      }\n    }\n  }\n  auVar2._8_8_ = local_38;\n  auVar2._0_8_ = local_18;\n  return auVar2;\n}\n# What is the source code?\n",
+  "input_tokens": 648,
+  "output_tokens": 371,
+  "latency_s": 6.93,
+  "wall_seconds": 6.934387211978901,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_25_factorize",
+  "job_id": "5d4a5458a06b2e0e8f9a36eaae1dc5ebb50ec9cc5c77e6157cdaa82138c20349",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074932,
+ "source_sha256": "21aa2d3808f351008a37f4017b8f7d40d54626f4e1e863a0b0d7a7f7687b6d66",
+ "output_sha256": "cefa1561e21a7d8cd551f646008df27e5f51593aa204bdc53ff71fbcf1ac7c1d"
+}

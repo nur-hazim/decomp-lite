@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "cipher",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 9.95,
+ "input_tokens": 1159,
+ "output_tokens": 526,
+ "worker_job_id": "b6696971063696462520ec3227507a18eb04425a0324c729af52b583a54de8f9",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001819",
+ "input_binary_sha256": "4c8ea39da2af6170efc1ed311e150c196c6ef162bca0b500fad6fcf72258dfda",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int encrypt(char *str, int key1, int key2)\n{\n    int i,j,k,l;\n    char temp;\n    for(i=0;;i++)\n    {\n        if(str[i]=='\\0')\n            break;\n    }\n    if(i>1024)\n    {\n        str[1024 +1]='\\0';\n        i=1024;\n    }\n    for(j=0;j<=i;j++)\n    {\n        if(str[j]>='A' && str[j]<='Z')\n        {\n            str[j]=(((str[j]-'A')+key1)%26)+(((key1<0)?'A':'a'));\n        }\n        else if(str[j]>='a' && str[j]<='z')\n        {\n            str[j]=(((str[j]-'a')+key1)%26)+(((key1<0)?'a':'A'));\n        }\n        else if(str[j]>='0' && str[j]<='9')\n        {\n            str[j]=(((str[j]-'0')+key2)%10)+'0';\n        }\n    }\n    for(k=0,l=i;k<l/2;k+=2,l-=2)\n    {\n        temp=str[k];\n        str[k]=str[l];\n        str[l]=temp;\n\n        temp=str[k+1];\n        str[k+1]=str[l+1];\n        str[l+1]=temp;\n    }\n    if(k==l)\n    {\n        temp=str[k];\n        str[k]=str[l];\n        str[l]=temp;\n    }\n    else if(k+1==l)\n    {\n        temp=str[k];\n        str[k]=str[l];\n        str[l]=temp;\n\n        temp=str[k+1];\n        str[k+1]=str[l+1];\n        str[l+1]=temp;\n    }\n    return (i+1);\n}\n",
+  "raw_text": " int encrypt(char *str, int key1, int key2)\n{\n    int i,j,k,l;\n    char temp;\n    for(i=0;;i++)\n    {\n        if(str[i]=='\\0')\n            break;\n    }\n    if(i>1024)\n    {\n        str[1024 +1]='\\0';\n        i=1024;\n    }\n    for(j=0;j<=i;j++)\n    {\n        if(str[j]>='A' && str[j]<='Z')\n        {\n            str[j]=(((str[j]-'A')+key1)%26)+(((key1<0)?'A':'a'));\n        }\n        else if(str[j]>='a' && str[j]<='z')\n        {\n            str[j]=(((str[j]-'a')+key1)%26)+(((key1<0)?'a':'A'));\n        }\n        else if(str[j]>='0' && str[j]<='9')\n        {\n            str[j]=(((str[j]-'0')+key2)%10)+'0';\n        }\n    }\n    for(k=0,l=i;k<l/2;k+=2,l-=2)\n    {\n        temp=str[k];\n        str[k]=str[l];\n        str[l]=temp;\n\n        temp=str[k+1];\n        str[k+1]=str[l+1];\n        str[l+1]=temp;\n    }\n    if(k==l)\n    {\n        temp=str[k];\n        str[k]=str[l];\n        str[l]=temp;\n    }\n    else if(k+1==l)\n    {\n        temp=str[k];\n        str[k]=str[l];\n        str[l]=temp;\n\n        temp=str[k+1];\n        str[k+1]=str[l+1];\n        str[l+1]=temp;\n    }\n    return (i+1);\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nuint FUN_001010f9(char *param_1,uint param_2,int param_3)\n\n{\n  byte bVar1;\n  char cVar2;\n  long lVar3;\n  long lVar4;\n  char cVar5;\n  int iVar6;\n  uint uVar7;\n  char *pcVar8;\n  uint uVar9;\n  \n  lVar4 = 0;\n  do {\n    lVar3 = lVar4;\n    lVar4 = lVar3 + 1;\n  } while (param_1[lVar3] != '\\0');\n  if ((int)lVar3 < 0x401) {\n    uVar7 = (int)lVar3 + 1;\n  }\n  else {\n    param_1[0x401] = '\\0';\n    uVar7 = 0x401;\n  }\n  uVar9 = param_2 >> 0x1f & param_2;\n  pcVar8 = param_1;\n  do {\n    cVar5 = *pcVar8;\n    iVar6 = (int)cVar5;\n    if ((byte)(cVar5 + 0xbfU) < 0x1a) {\n      iVar6 = ((int)param_2 % 0x1a + -0x27 + iVar6) % 0x1a;\n      cVar5 = (char)iVar6;\n      bVar1 = -((iVar6 - 0x41U & 1) == 0);\n      if (uVar9 == 0) {\nLAB_001011b3:\n        cVar2 = (bVar1 & 0xe0) + 0x61;\n      }\n      else {\nLAB_001011bb:\n        cVar2 = (bVar1 & 0x20) + 0x41;\n      }\n      cVar5 = cVar5 + cVar2;\nLAB_001011d7:\n      *pcVar8 = cVar5;\n    }\n    else {\n      if ((byte)(cVar5 + 0x9fU) < 0x1a) {\n        iVar6 = ((int)param_2 % 0x1a + -0x47 + iVar6) % 0x1a;\n        cVar5 = (char)iVar6;\n        bVar1 = -((iVar6 - 0x41U & 1) == 0);\n        if (uVar9 != 0) goto LAB_001011b3;\n        goto LAB_001011bb;\n      }\n      if ((byte)(cVar5 - 0x30U) < 10) {\n        cVar5 = (char)((param_3 % 10 + -0x26 + iVar6) % 10) + '0';\n        goto LAB_001011d7;\n      }\n    }\n    pcVar8 = pcVar8 + 1;\n    if (param_1 + (int)uVar7 == pcVar8) {\n      uVar9 = uVar7 & 3;\n      for (lVar4 = 0; iVar6 = (int)lVar4, iVar6 < (int)(uVar7 & 0xfffffffc); lVar4 = lVar4 + 4) {\n        cVar5 = param_1[lVar4 + 2];\n        param_1[lVar4 + 2] = param_1[lVar4];\n        param_1[lVar4] = cVar5;\n        cVar5 = param_1[lVar4 + 3];\n        param_1[lVar4 + 3] = param_1[lVar4 + 1];\n        param_1[lVar4 + 1] = cVar5;\n      }\n      if (uVar9 != 0) {\n        if (uVar9 == 2) {\n          pcVar8 = param_1 + iVar6;\n          lVar4 = (long)iVar6 + 1;\n          cVar5 = *pcVar8;\n        }\n        else {\n          if (uVar9 != 3) {\n            return uVar7;\n          }\n          pcVar8 = param_1 + iVar6;\n          lVar4 = (long)iVar6 + 2;\n          cVar5 = *pcVar8;\n        }\n        *pcVar8 = param_1[lVar4];\n        param_1[lVar4] = cVar5;\n      }\n      return uVar7;\n    }\n  } while( true );\n}\n# What is the source code?\n",
+  "input_tokens": 1159,
+  "output_tokens": 526,
+  "latency_s": 9.95,
+  "wall_seconds": 9.950556186959147,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001819",
+  "job_id": "b6696971063696462520ec3227507a18eb04425a0324c729af52b583a54de8f9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795555267,
+ "source_sha256": "24cb1e7eeb31dcebf7e9d899e4059e71a232e384d071683c75657515afb93528",
+ "output_sha256": "3b29e4d3f886559383d393ee62a0dcf629fde639b1af70f9dd03fb23a52b0822"
+}

@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ftoa",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 13.54,
+ "input_tokens": 1673,
+ "output_tokens": 666,
+ "worker_job_id": "acb38c364e2eabf723e6c97c26b33d3e614a327bed2524114216ec500abbcc01",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001032",
+ "input_binary_sha256": "83b1fe6b7d7317e7c35abc97c42a9e8385dd28f602e34afebcf24d0e7857603d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *\ndtoa(double n, char *buf, int p)\n{\n    char *s = buf;\n    int sign;\n    long i, f;\n    int k;\n\n    if (n < 0) {\n *s++ = '-';\n n = -n;\n    }\n    if (p < 0) {\n if (n < 1.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 6;\n } else if (n < 10.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 5;\n } else if (n < 100.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 4;\n } else if (n < 1000.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 3;\n } else if (n < 10000.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 2;\n } else if (n < 100000.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 1;\n } else {\n     p = 0;\n }\n    }\n    if (p > 13) {\n p = 13;\n    }\n    i = (long) n;\n    f = (long) ((n - i) * 10000000.0);\n    if (i == 0) {\n *s++ = '0';\n    } else {\n while (i > 0) {\n     *s++ = '0' + i % 10;\n     i /= 10;\n }\n while (s > buf && s[-1] >= '0' && s[-1] <= '9') {\n     char c = s[-1];\n     *--s = *buf;\n     *buf++ = c;\n }\n    }\n    if (p > 0) {\n *s++ = '.';\n while (p > 0) {\n     *s++ = '0' + f % 10;\n     f /= 10;\n     p--;\n }\n    }\n    *s = '\\0';\n    while (*--s == '0') {\n ;\n    }\n    if (*s == '.') {\n s[1] = '0';\n s[2] = '\\0';\n    }\n    return buf;\n}\n",
+  "raw_text": " char *\ndtoa(double n, char *buf, int p)\n{\n    char *s = buf;\n    int sign;\n    long i, f;\n    int k;\n\n    if (n < 0) {\n *s++ = '-';\n n = -n;\n    }\n    if (p < 0) {\n if (n < 1.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 6;\n } else if (n < 10.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 5;\n } else if (n < 100.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 4;\n } else if (n < 1000.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 3;\n } else if (n < 10000.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 2;\n } else if (n < 100000.0) {\n     if (n == 0.0) {\n  *s++ = '0';\n     }\n     p = 1;\n } else {\n     p = 0;\n }\n    }\n    if (p > 13) {\n p = 13;\n    }\n    i = (long) n;\n    f = (long) ((n - i) * 10000000.0);\n    if (i == 0) {\n *s++ = '0';\n    } else {\n while (i > 0) {\n     *s++ = '0' + i % 10;\n     i /= 10;\n }\n while (s > buf && s[-1] >= '0' && s[-1] <= '9') {\n     char c = s[-1];\n     *--s = *buf;\n     *buf++ = c;\n }\n    }\n    if (p > 0) {\n *s++ = '.';\n while (p > 0) {\n     *s++ = '0' + f % 10;\n     f /= 10;\n     p--;\n }\n    }\n    *s = '\\0';\n    while (*--s == '0') {\n ;\n    }\n    if (*s == '.') {\n s[1] = '0';\n s[2] = '\\0';\n    }\n    return buf;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nchar * FUN_00101160(double param_1,char *param_2,uint param_3)\n\n{\n  char cVar1;\n  long lVar2;\n  char *pcVar3;\n  char *pcVar4;\n  int iVar5;\n  long lVar6;\n  byte bVar7;\n  uint uVar8;\n  char *pcVar9;\n  char *pcVar10;\n  uint uVar11;\n  double dVar12;\n  \n  pcVar4 = param_2;\n  if (param_1 < 0.0) {\n    *param_2 = '-';\n    param_1 = (double)((ulong)param_1 ^ _DAT_00102000);\n    pcVar4 = param_2 + 1;\n  }\n  dVar12 = DAT_00102018;\n  if ((int)param_3 < 0) {\n    if (param_1 < DAT_00102010) {\n      if ((long)param_1 != 0) {\n        uVar11 = 6;\n        goto LAB_001011a3;\n      }\n      *pcVar4 = '0';\n      pcVar9 = pcVar4 + 1;\n      uVar11 = 6;\n      dVar12 = DAT_00102018;\n    }\n    else if (DAT_00102018 <= param_1) {\n      if (DAT_00102020 <= param_1) {\n        if (param_1 < DAT_00102028) {\n          if ((long)param_1 != 0) {\n            uVar11 = 3;\n            goto LAB_001011a3;\n          }\n          *pcVar4 = '0';\n          pcVar9 = pcVar4 + 1;\n          uVar11 = 3;\n        }\n        else {\n          if (DAT_00102030 <= param_1) {\n            uVar11 = (uint)(param_1 < DAT_00102038);\n            goto LAB_00101195;\n          }\n          if ((long)param_1 != 0) {\n            uVar11 = 2;\n            goto LAB_001011a3;\n          }\n          *pcVar4 = '0';\n          pcVar9 = pcVar4 + 1;\n          uVar11 = 2;\n        }\n      }\n      else {\n        if ((long)param_1 != 0) {\n          uVar11 = 4;\n          goto LAB_001011a3;\n        }\n        *pcVar4 = '0';\n        pcVar9 = pcVar4 + 1;\n        uVar11 = 4;\n      }\n    }\n    else {\n      if ((long)param_1 != 0) {\n        uVar11 = 5;\n        goto LAB_001011a3;\n      }\n      *pcVar4 = '0';\n      pcVar9 = pcVar4 + 1;\n      uVar11 = 5;\n    }\n  }\n  else {\n    uVar11 = 0xd;\n    if ((int)param_3 < 0xe) {\n      uVar11 = param_3;\n    }\nLAB_00101195:\n    if ((long)param_1 == 0) {\n      *pcVar4 = '0';\n      pcVar9 = pcVar4 + 1;\n      dVar12 = DAT_00102018;\n    }\n    else {\nLAB_001011a3:\n      lVar6 = (long)param_1;\n      pcVar3 = pcVar4;\n      do {\n        pcVar9 = pcVar3 + 1;\n        lVar2 = lVar6 / 10;\n        *pcVar3 = (char)lVar6 + (char)lVar2 * -10 + '0';\n        lVar6 = lVar2;\n        pcVar3 = pcVar9;\n      } while (lVar2 != 0);\n      dVar12 = DAT_00102018;\n      if (pcVar4 < pcVar9) {\n        do {\n          cVar1 = pcVar3[-1];\n          pcVar3 = pcVar3 + -1;\n          pcVar10 = pcVar4 + 1;\n          *pcVar3 = *pcVar4;\n          *pcVar4 = cVar1;\n          pcVar4 = pcVar10;\n          dVar12 = DAT_00102018;\n        } while (pcVar10 < pcVar3);\n      }\n    }\n    DAT_00102018 = dVar12;\n    if (uVar11 == 0) {\n      uVar8 = (uint)(byte)pcVar9[-1];\n      pcVar4 = pcVar9 + -1;\n      goto LAB_00101218;\n    }\n  }\n  pcVar4 = pcVar9 + 1;\n  *pcVar9 = '.';\n  pcVar9 = pcVar9 + (ulong)(uVar11 - 1) + 2;\n  param_1 = param_1 - (double)(long)param_1;\n  pcVar3 = pcVar4;\n  do {\n    pcVar10 = pcVar3 + 1;\n    iVar5 = (int)(param_1 * dVar12);\n    uVar8 = iVar5 + 0x30;\n    *pcVar3 = (char)uVar8;\n    param_1 = param_1 * dVar12 - (double)(int)(char)iVar5;\n    pcVar3 = pcVar10;\n  } while (pcVar9 != pcVar10);\n  pcVar4 = pcVar4 + (uVar11 - 1);\nLAB_00101218:\n  *pcVar9 = '\\0';\n  bVar7 = (byte)uVar8;\n  while( true ) {\n    if (bVar7 == 0x2e) {\n      pcVar4[1] = '0';\n      return param_2;\n    }\n    if ((char)uVar8 != '0') break;\n    *pcVar4 = '\\0';\n    bVar7 = pcVar4[-1];\n    uVar8 = (uint)bVar7;\n    pcVar4 = pcVar4 + -1;\n  }\n  return param_2;\n}\n# What is the source code?\n",
+  "input_tokens": 1673,
+  "output_tokens": 666,
+  "latency_s": 13.54,
+  "wall_seconds": 13.53814407903701,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001032",
+  "job_id": "acb38c364e2eabf723e6c97c26b33d3e614a327bed2524114216ec500abbcc01",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795555626,
+ "source_sha256": "474dc4b00881677545034ae5fb6274f0e7ae972e4f56fbde8e11bd1dc46619fb",
+ "output_sha256": "704f8aa9a8b4703ffd0e1291d911711d25825965bfa71e4450312a8cb2dc7d44"
+}

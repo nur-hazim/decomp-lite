@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "Utf8ToUnicode",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 40.03,
+ "input_tokens": 4521,
+ "output_tokens": 1581,
+ "worker_job_id": "d445c00a3ef32ade1b5d812952f918042c3a11615c51a49714f4021f28baba2a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000567",
+ "input_binary_sha256": "f7d939042ec35ad545988f08eb23fa75d4d37bcb627a62fc9748742ce16cdfcd",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int decode_utf8_char(unsigned char *str, unsigned int *code_point, int *char_len, size_t len)\n{\n  unsigned int first_byte;\n  \n  first_byte = *str;\n  if ((first_byte & 0xf8) == 0xf0) {\n    if (len < 4) {\n      return 2;\n    }\n    if ((str[1] & 0xc0) != 0x80) { //fixed\n      return 2;\n    }\n    if ((str[2] & 0xc0) != 0x80) { //fixed\n      return 2;\n    }\n    if ((str[3] & 0xc0) != 0x80) { //fixed\n      return 2;\n    }\n    *char_len = 4;\n    *code_point = ((first_byte & 0x07) << 18) | ((str[1] & 0x3f) << 12) | ((str[2] & 0x3f) << 6) | (str[3] & 0x3f); //fixed\n  }\n  else if ((first_byte & 0xf0) == 0xe0) {\n    if (len < 3) {\n      return 2;\n    }\n    if ((str[1] & 0xc0) != 0x80) { //fixed\n      return 2;\n    }\n    if ((str[2] & 0xc0) != 0x80) { //fixed\n      return 2;\n    }\n    *char_len = 3;\n    *code_point = ((first_byte & 0x0f) << 12) | ((str[1] & 0x3f) << 6) | (str[2] & 0x3f); //fixed\n  }\n  else if ((first_byte & 0xe0) == 0xc0) {\n    if (len < 2) {\n      return 2;\n    }\n    if ((str[1] & 0xc0) != 0x80) { //fixed\n      return 2;\n    }\n    *char_len = 2;\n    *code_point = ((first_byte & 0x1f) << 6) | (str[1] & 0x3f); //fixed\n  }\n  else {\n    if (first_byte > 127) { //fixed\n      return 1;\n    }\n    *char_len = 1;\n    *code_point = first_byte; //fixed\n  }\n  return 0;\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_00101100(char *param_1,uint *param_2,undefined4 *param_3,ulong param_4)\\n\\n{\\n  uint uVar1;\\n  \\n  uVar1 = (uint)*param_1;\\n  if ((uVar1 & 0xf8) == 0xf0) {\\n    if (param_4 < 4) {\\n      return 2;\\n    }\\n    if (((int)param_1[1] & 0xc0U) != 0x80) { //Distortion I1\\n      return 2;\\n    }\\n    if (((int)param_1[2] & 0xc0U) != 0x80) { //Distortion I1\\n      return 2;\\n    }\\n    if (((int)param_1[3] & 0xc0U) != 0x80) { //Distortion I1\\n      return 2;\\n    }\\n    *param_3 = 4;\\n    uVar1 = (uVar1 & 7 | *param_2) << 6;\\n    *param_2 = uVar1;\\n    uVar1 = ((byte)param_1[1] & 0x3f | uVar1) << 6; //Distortion I1\\n    *param_2 = uVar1;\\n    uVar1 = ((byte)param_1[2] & 0x3f | uVar1) << 6; //Distortion I1\\n    *param_2 = uVar1;\\n    *param_2 = (byte)param_1[3] & 0x3f | uVar1; //Distortion I1\\n  }\\n  else if ((uVar1 & 0xf0) == 0xe0) {\\n    if (param_4 < 3) {\\n      return 2;\\n    }\\n    if (((int)param_1[1] & 0xc0U) != 0x80) { //Distortion I1\\n      return 2;\\n    }\\n    if (((int)param_1[2] & 0xc0U) != 0x80) { //Distortion I1\\n      return 2;\\n    }\\n    *param_3 = 3;\\n    uVar1 = (uVar1 & 0xf | *param_2) << 6;\\n    *param_2 = uVar1;\\n    uVar1 = ((byte)param_1[1] & 0x3f | uVar1) << 6; //Distortion I1\\n    *param_2 = uVar1;\\n    *param_2 = (byte)param_1[2] & 0x3f | uVar1; //Distortion I1\\n  }\\n  else if ((uVar1 & 0xe0) == 0xc0) {\\n    if (param_4 < 2) {\\n      return 2;\\n    }\\n    if (((int)param_1[1] & 0xc0U) != 0x80) { //Distortion type I1\\n      return 2;\\n    }\\n    *param_3 = 2;\\n    uVar1 = (uVar1 & 0x1f | *param_2) << 6; //Distortion type I4\\n    *param_2 = uVar1;\\n    *param_2 = (byte)param_1[1] & 0x3f | uVar1; //Distortion type I1\\n  }\\n  else {\\n    if (*param_1 < '\\\\0') { //Distortion type I2\\n      return 1;\\n    }\\n    *param_3 = 1;\\n    *param_2 = uVar1;\\n  }\\n  return 0;\\n}\",\n  \"output\": \"Output:\\n```c\\nint decode_utf8_char(unsigned char *str, unsigned int *code_point, int *char_len, size_t len)\\n{\\n  unsigned int first_byte;\\n  \\n  first_byte = *str;\\n  if ((first_byte & 0xf8) == 0xf0) {\\n    if (len < 4) {\\n      return 2;\\n    }\\n    if ((str[1] & 0xc0) != 0x80) { //fixed\\n      return 2;\\n    }\\n    if ((str[2] & 0xc0) != 0x80) { //fixed\\n      return 2;\\n    }\\n    if ((str[3] & 0xc0) != 0x80) { //fixed\\n      return 2;\\n    }\\n    *char_len = 4;\\n    *code_point = ((first_byte & 0x07) << 18) | ((str[1] & 0x3f) << 12) | ((str[2] & 0x3f) << 6) | (str[3] & 0x3f); //fixed\\n  }\\n  else if ((first_byte & 0xf0) == 0xe0) {\\n    if (len < 3) {\\n      return 2;\\n    }\\n    if ((str[1] & 0xc0) != 0x80) { //fixed\\n      return 2;\\n    }\\n    if ((str[2] & 0xc0) != 0x80) { //fixed\\n      return 2;\\n    }\\n    *char_len = 3;\\n    *code_point = ((first_byte & 0x0f) << 12) | ((str[1] & 0x3f) << 6) | (str[2] & 0x3f); //fixed\\n  }\\n  else if ((first_byte & 0xe0) == 0xc0) {\\n    if (len < 2) {\\n      return 2;\\n    }\\n    if ((str[1] & 0xc0) != 0x80) { //fixed\\n      return 2;\\n    }\\n    *char_len = 2;\\n    *code_point = ((first_byte & 0x1f) << 6) | (str[1] & 0x3f); //fixed\\n  }\\n  else {\\n    if (first_byte > 127) { //fixed\\n      return 1;\\n    }\\n    *char_len = 1;\\n    *code_point = first_byte; //fixed\\n  }\\n  return 0;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 4521,\n    \"completion_tokens\": 1581,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_00101100(char *param_1,uint *param_2,undefined4 *param_3,ulong param_4)\n\n{\n  uint uVar1;\n  \n  uVar1 = (uint)*param_1;\n  if ((uVar1 & 0xf8) == 0xf0) {\n    if (param_4 < 4) {\n      return 2;\n    }\n    if (((int)param_1[1] & 0xc0U) != 0x80) {\n      return 2;\n    }\n    if (((int)param_1[2] & 0xc0U) != 0x80) {\n      return 2;\n    }\n    if (((int)param_1[3] & 0xc0U) != 0x80) {\n      return 2;\n    }\n    *param_3 = 4;\n    uVar1 = (uVar1 & 7 | *param_2) << 6;\n    *param_2 = uVar1;\n    uVar1 = ((byte)param_1[1] & 0x3f | uVar1) << 6;\n    *param_2 = uVar1;\n    uVar1 = ((byte)param_1[2] & 0x3f | uVar1) << 6;\n    *param_2 = uVar1;\n    *param_2 = (byte)param_1[3] & 0x3f | uVar1;\n  }\n  else if ((uVar1 & 0xf0) == 0xe0) {\n    if (param_4 < 3) {\n      return 2;\n    }\n    if (((int)param_1[1] & 0xc0U) != 0x80) {\n      return 2;\n    }\n    if (((int)param_1[2] & 0xc0U) != 0x80) {\n      return 2;\n    }\n    *param_3 = 3;\n    uVar1 = (uVar1 & 0xf | *param_2) << 6;\n    *param_2 = uVar1;\n    uVar1 = ((byte)param_1[1] & 0x3f | uVar1) << 6;\n    *param_2 = uVar1;\n    *param_2 = (byte)param_1[2] & 0x3f | uVar1;\n  }\n  else if ((uVar1 & 0xe0) == 0xc0) {\n    if (param_4 < 2) {\n      return 2;\n    }\n    if (((int)param_1[1] & 0xc0U) != 0x80) {\n      return 2;\n    }\n    *param_3 = 2;\n    uVar1 = (uVar1 & 0x1f | *param_2) << 6;\n    *param_2 = uVar1;\n    *param_2 = (byte)param_1[1] & 0x3f | uVar1;\n  }\n  else {\n    if (*param_1 < '\\0') {\n      return 1;\n    }\n    *param_3 = 1;\n    *param_2 = uVar1;\n  }\n  return 0;\n}\n\n",
+  "input_tokens": 4521,
+  "output_tokens": 1581,
+  "latency_s": 40.03,
+  "wall_seconds": 40.02915383000072,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 40.03,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000567",
+  "job_id": "d445c00a3ef32ade1b5d812952f918042c3a11615c51a49714f4021f28baba2a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795618842,
+ "source_sha256": "6704e03455b2947eae24f177f8f65836d84dc2abbd1f94e104b218dac5f9404e",
+ "output_sha256": "bcdd68b172d6b2a424cf1b2068d4dd2362b89f916f5b8be66aaa007e1915b811"
+}

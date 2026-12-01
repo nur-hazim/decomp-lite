@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_123_get_odd_collatz",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.65,
+ "input_tokens": 615,
+ "output_tokens": 361,
+ "worker_job_id": "f0e2e2a13bf58380c6f37934fa2856d141319b1ab053926e4995d7b72b0ed5cd",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_123_get_odd_collatz",
+ "input_binary_sha256": "776da6afe4045ab9aa4ade6c851932905249da4d23528accf9a09a01c54e106a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Array\nCollatz(unsigned long n)\n{\n    struct Array a;\n    a.size = 16;\n    a.array = malloc(a.size * sizeof(unsigned long));\n    a.count = 0;\n    while (n != 1)\n    {\n        if (n % 2 == 0)\n            n /= 2;\n        else\n        {\n            n *= 3;\n            n++;\n        }\n        if (a.count == a.size)\n        {\n            a.size *= 2;\n            a.array = realloc(a.array, a.size * sizeof(unsigned long));\n        }\n        a.array[a.count] = n;\n        a.count++;\n    }\n    if (a.count == a.size)\n        a.array = realloc(a.array, (a.size + 1) * sizeof(unsigned long));\n    a.array[a.count] = 1;\n    a.count++;\n\n    for (unsigned long i = 1; i < a.count; i++)\n    {\n        unsigned long key = a.array[i];\n        long j = i - 1;\n        while((j >= 0) && (a.array[j] > key))\n        {\n            a.array[j + 1] = a.array[j];\n            j = j - 1;\n        }\n        a.array[j + 1] = key;\n    }\n\n    return a;\n}\n",
+  "raw_text": " struct Array\nCollatz(unsigned long n)\n{\n    struct Array a;\n    a.size = 16;\n    a.array = malloc(a.size * sizeof(unsigned long));\n    a.count = 0;\n    while (n != 1)\n    {\n        if (n % 2 == 0)\n            n /= 2;\n        else\n        {\n            n *= 3;\n            n++;\n        }\n        if (a.count == a.size)\n        {\n            a.size *= 2;\n            a.array = realloc(a.array, a.size * sizeof(unsigned long));\n        }\n        a.array[a.count] = n;\n        a.count++;\n    }\n    if (a.count == a.size)\n        a.array = realloc(a.array, (a.size + 1) * sizeof(unsigned long));\n    a.array[a.count] = 1;\n    a.count++;\n\n    for (unsigned long i = 1; i < a.count; i++)\n    {\n        unsigned long key = a.array[i];\n        long j = i - 1;\n        while((j >= 0) && (a.array[j] > key))\n        {\n            a.array[j + 1] = a.array[j];\n            j = j - 1;\n        }\n        a.array[j + 1] = key;\n    }\n\n    return a;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101139(ulong param_1)\n\n{\n  undefined8 *__ptr;\n  long lVar1;\n  long lVar2;\n  long lVar3;\n  long lVar4;\n  ulong uVar5;\n  undefined1 auVar6 [16];\n  \n  __ptr = malloc(0x80);\n  if (param_1 == 1) {\n    *__ptr = 1;\n    uVar5 = 1;\n  }\n  else {\n    lVar2 = 0;\n    lVar4 = 0x10;\n    do {\n      for (; (param_1 & 1) != 0; param_1 = param_1 * 3 + 1) {\n        lVar3 = lVar4;\n        if (lVar4 == lVar2) {\n          lVar3 = lVar4 * 2;\n          __ptr = realloc(__ptr,lVar4 << 4);\n        }\n        __ptr[lVar2] = param_1;\n        lVar2 = lVar2 + 1;\n        lVar4 = lVar3;\n      }\n      param_1 = (long)param_1 / 2;\n    } while (param_1 != 1);\n    if (lVar4 == lVar2) {\n      __ptr = realloc(__ptr,lVar4 * 8 + 8);\n    }\n    uVar5 = lVar2 + 1;\n    __ptr[lVar2] = 1;\n    if (1 < uVar5) {\n      lVar4 = 0;\n      do {\n        lVar3 = __ptr[lVar4 + 1];\n        lVar1 = lVar4;\n        if (-1 < lVar4) {\n          do {\n            if ((long)__ptr[lVar1] <= lVar3) break;\n            __ptr[lVar1 + 1] = __ptr[lVar1];\n            lVar1 = lVar1 + -1;\n          } while (lVar1 != -1);\n        }\n        __ptr[lVar1 + 1] = lVar3;\n        lVar4 = lVar4 + 1;\n      } while (lVar4 != lVar2);\n    }\n  }\n  auVar6._8_8_ = uVar5;\n  auVar6._0_8_ = __ptr;\n  return auVar6;\n}\n# What is the source code?\n",
+  "input_tokens": 615,
+  "output_tokens": 361,
+  "latency_s": 6.65,
+  "wall_seconds": 6.648567383992486,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_123_get_odd_collatz",
+  "job_id": "f0e2e2a13bf58380c6f37934fa2856d141319b1ab053926e4995d7b72b0ed5cd",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074401,
+ "source_sha256": "97b934f4ec58a95c2cc3c0dfd6060902393a3c618c501d9216ce6df763441f2a",
+ "output_sha256": "ed2fd7b0ca36c7ab832a4bcf314f510fdaf2030c0f93db750efcfd326079a410"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hsv2rgb",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 45.64,
+ "input_tokens": 5398,
+ "output_tokens": 1779,
+ "worker_job_id": "540ea52367cf5f5bc12afe1ce007b9f5273961d723fdc448a2d801d1985b91e1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000652",
+ "input_binary_sha256": "90429c4dde04fe9329e5d7a30659dd340b734620b423c2a4ac8f50c1e872bed4",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_rgb_gradients(uint angle, int intensity, int base_value, int *out_r, int *out_g, int *out_b)\n{\n  uint normalized_angle;\n  int min_val;\n  int max_val;\n  int mid_val;\n  \n  if ((int)angle < 0) {\n    normalized_angle = angle + 0xe10;\n    if ((int)normalized_angle < 0) {\n      while ((int)normalized_angle < 0) {\n        normalized_angle = angle + 0x1c20; //fixed I3\n      }\n    }\n  }\n  else {\n    normalized_angle = angle;\n    if (0xe0f < (int)angle) {\n      normalized_angle = angle - 0xe10;\n      if (0xe0f < (int)normalized_angle) {\n        while (0xe0f < (int)normalized_angle) {\n          normalized_angle = normalized_angle - 0x1c20; //fixed I3\n        }\n      }\n    }\n  }\n\n  max_val = base_value;\n  min_val = base_value;\n\n  if (intensity != 0) {\n    min_val = ((0xff - intensity) * base_value) / 0xff;\n    mid_val = (int)((0x255a8 - (normalized_angle % 600) * intensity) * base_value) / 0x255a8;\n    max_val = (int)((0x255a8 - (600 - normalized_angle % 600) * intensity) * base_value) / 0x255a8;\n\n    switch(normalized_angle / 600) {\n    case 1:\n      *out_r = mid_val;\n      *out_g = base_value;\n      *out_b = min_val;\n      return;\n    case 2:\n      *out_r = min_val; //fixed I4\n      *out_g = base_value;\n      *out_b = max_val; //fixed I4\n      return;\n    case 3:\n      *out_r = min_val; //fixed I4\n      *out_g = mid_val; //fixed I4\n      *out_b = base_value;\n      return;\n    case 4:\n      *out_r = max_val; //fixed I4\n      *out_g = min_val; //fixed I4\n      *out_b = base_value;\n      return;\n    case 5:\n      *out_r = base_value;\n      *out_g = min_val; //fixed I4\n      *out_b = mid_val; //fixed I4\n      return;\n    default:\n      break;\n    }\n  }\n\n  *out_r = base_value;\n  *out_g = max_val; //fixed I4\n  *out_b = min_val; //fixed I4\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(uint param_1,int param_2,int param_3,int *param_4,int *param_5,int *param_6)\\n\\n{\\n  int iVar1; //I4\\n  uint uVar2;\\n  uint uVar3; //I4\\n  int iVar4;\\n  int iVar5; //I4\\n  \\n  if ((int)param_1 < 0) {\\n    uVar2 = param_1 + 0xe10;\\n    if ((int)uVar2 < 0) {\\n      if ((~param_1 / 0xe10 & 1) == 0) goto LAB_00101140; //I3\\n      while (uVar2 = param_1 + 0x1c20, (int)uVar2 < 0) { //I3\\nLAB_00101140:\\n        param_1 = uVar2;\\n      }\\n    }\\n  }\\n  else {\\n    uVar2 = param_1;\\n    if (0xe0f < (int)param_1) {\\n      uVar2 = param_1 - 0xe10;\\n      if (0xe0f < (int)uVar2) {\\n        uVar3 = uVar2;\\n        if ((uVar2 / 0xe10 & 1) == 0) goto LAB_00101248; //I3\\n        uVar2 = param_1 - 0x1c20;\\n        while (uVar3 = uVar2, 0xe0f < (int)uVar2) { //I3\\nLAB_00101248:\\n          uVar2 = uVar3 - 0x1c20;\\n          if ((int)uVar2 < 0xe10) break;\\n          uVar2 = uVar3 - 0x3840;\\n        }\\n      }\\n    }\\n  }\\n  iVar5 = param_3;\\n  iVar4 = param_3;\\n  if (param_2 != 0) {\\n    iVar4 = ((0xff - param_2) * param_3) / 0xff;\\n    iVar1 = (int)((0x255a8 - (uVar2 % 600) * param_2) * param_3) / 0x255a8;\\n    iVar5 = (int)((0x255a8 - (600 - uVar2 % 600) * param_2) * param_3) / 0x255a8;\\n    switch(uVar2 / 600) {\\n    default:\\n      break;\\n    case 1:\\n      *param_4 = iVar1;\\n      *param_5 = param_3;\\n      *param_6 = iVar4;\\n      return;\\n    case 2:\\n      *param_4 = iVar4; //Distortion type I4\\n      *param_5 = param_3;\\n      *param_6 = iVar5; //Distortion type I4\\n      return;\\n    case 3:\\n      *param_4 = iVar4; //Distortion type I4\\n      *param_5 = iVar1; //Distortion type I4\\n      *param_6 = param_3;\\n      return;\\n    case 4:\\n      *param_4 = iVar5; //Distortion type I4\\n      *param_5 = iVar4; //Distortion type I4\\n      *param_6 = param_3;\\n      return;\\n    case 5:\\n      *param_4 = param_3;\\n      *param_5 = iVar4; //Distortion type I4\\n      *param_6 = iVar1; //Distortion type I4\\n      return;\\n    }\\n  }\\n  *param_4 = param_3;\\n  *param_5 = iVar5; //Distortion type I4\\n  *param_6 = iVar4; //Distortion type I4\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\nvoid calculate_rgb_gradients(uint angle, int intensity, int base_value, int *out_r, int *out_g, int *out_b)\\n{\\n  uint normalized_angle;\\n  int min_val;\\n  int max_val;\\n  int mid_val;\\n  \\n  if ((int)angle < 0) {\\n    normalized_angle = angle + 0xe10;\\n    if ((int)normalized_angle < 0) {\\n      while ((int)normalized_angle < 0) {\\n        normalized_angle = angle + 0x1c20; //fixed I3\\n      }\\n    }\\n  }\\n  else {\\n    normalized_angle = angle;\\n    if (0xe0f < (int)angle) {\\n      normalized_angle = angle - 0xe10;\\n      if (0xe0f < (int)normalized_angle) {\\n        while (0xe0f < (int)normalized_angle) {\\n          normalized_angle = normalized_angle - 0x1c20; //fixed I3\\n        }\\n      }\\n    }\\n  }\\n\\n  max_val = base_value;\\n  min_val = base_value;\\n\\n  if (intensity != 0) {\\n    min_val = ((0xff - intensity) * base_value) / 0xff;\\n    mid_val = (int)((0x255a8 - (normalized_angle % 600) * intensity) * base_value) / 0x255a8;\\n    max_val = (int)((0x255a8 - (600 - normalized_angle % 600) * intensity) * base_value) / 0x255a8;\\n\\n    switch(normalized_angle / 600) {\\n    case 1:\\n      *out_r = mid_val;\\n      *out_g = base_value;\\n      *out_b = min_val;\\n      return;\\n    case 2:\\n      *out_r = min_val; //fixed I4\\n      *out_g = base_value;\\n      *out_b = max_val; //fixed I4\\n      return;\\n    case 3:\\n      *out_r = min_val; //fixed I4\\n      *out_g = mid_val; //fixed I4\\n      *out_b = base_value;\\n      return;\\n    case 4:\\n      *out_r = max_val; //fixed I4\\n      *out_g = min_val; //fixed I4\\n      *out_b = base_value;\\n      return;\\n    case 5:\\n      *out_r = base_value;\\n      *out_g = min_val; //fixed I4\\n      *out_b = mid_val; //fixed I4\\n      return;\\n    default:\\n      break;\\n    }\\n  }\\n\\n  *out_r = base_value;\\n  *out_g = max_val; //fixed I4\\n  *out_b = min_val; //fixed I4\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 5398,\n    \"completion_tokens\": 1779,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(uint param_1,int param_2,int param_3,int *param_4,int *param_5,int *param_6)\n\n{\n  int iVar1;\n  uint uVar2;\n  uint uVar3;\n  int iVar4;\n  int iVar5;\n  \n  if ((int)param_1 < 0) {\n    uVar2 = param_1 + 0xe10;\n    if ((int)uVar2 < 0) {\n      if ((~param_1 / 0xe10 & 1) == 0) goto LAB_00101140;\n      while (uVar2 = param_1 + 0x1c20, (int)uVar2 < 0) {\nLAB_00101140:\n        param_1 = uVar2;\n      }\n    }\n  }\n  else {\n    uVar2 = param_1;\n    if (0xe0f < (int)param_1) {\n      uVar2 = param_1 - 0xe10;\n      if (0xe0f < (int)uVar2) {\n        uVar3 = uVar2;\n        if ((uVar2 / 0xe10 & 1) == 0) goto LAB_00101248;\n        uVar2 = param_1 - 0x1c20;\n        while (uVar3 = uVar2, 0xe0f < (int)uVar2) {\nLAB_00101248:\n          uVar2 = uVar3 - 0x1c20;\n          if ((int)uVar2 < 0xe10) break;\n          uVar2 = uVar3 - 0x3840;\n        }\n      }\n    }\n  }\n  iVar5 = param_3;\n  iVar4 = param_3;\n  if (param_2 != 0) {\n    iVar4 = ((0xff - param_2) * param_3) / 0xff;\n    iVar1 = (int)((0x255a8 - (uVar2 % 600) * param_2) * param_3) / 0x255a8;\n    iVar5 = (int)((0x255a8 - (600 - uVar2 % 600) * param_2) * param_3) / 0x255a8;\n    switch(uVar2 / 600) {\n    default:\n      break;\n    case 1:\n      *param_4 = iVar1;\n      *param_5 = param_3;\n      *param_6 = iVar4;\n      return;\n    case 2:\n      *param_4 = iVar4;\n      *param_5 = param_3;\n      *param_6 = iVar5;\n      return;\n    case 3:\n      *param_4 = iVar4;\n      *param_5 = iVar1;\n      *param_6 = param_3;\n      return;\n    case 4:\n      *param_4 = iVar5;\n      *param_5 = iVar4;\n      *param_6 = param_3;\n      return;\n    case 5:\n      *param_4 = param_3;\n      *param_5 = iVar4;\n      *param_6 = iVar1;\n      return;\n    }\n  }\n  *param_4 = param_3;\n  *param_5 = iVar5;\n  *param_6 = iVar4;\n  return;\n}\n\n",
+  "input_tokens": 5398,
+  "output_tokens": 1779,
+  "latency_s": 45.64,
+  "wall_seconds": 45.63971376200061,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 45.64,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000652",
+  "job_id": "540ea52367cf5f5bc12afe1ce007b9f5273961d723fdc448a2d801d1985b91e1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795609502,
+ "source_sha256": "166a0d25342b79e78b9783545302cc666354adbce59fa0e670dd3962695ca1b2",
+ "output_sha256": "871c5ad71604ba93ba48a90a319142d32d21cf19fed46448429d999cd3130c5f"
+}

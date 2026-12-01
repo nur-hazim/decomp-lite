@@ -1,0 +1,67 @@
+{
+ "repo": "exebench_test_real",
+ "function": "parPrefixSumBlelloch",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 23.3,
+ "input_tokens": 2517,
+ "output_tokens": 948,
+ "worker_job_id": "499fde19b0bfb7f36546e1bee68c7bca511854e985cd9e7fcc2f522f8db910dc",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001934",
+ "input_binary_sha256": "006a82e6347636efc6021e42ded7aa07d69cdb3c67713bd6a7770d92b5004c8d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int get_fft_value(int *data, int n, int k)\n{\n  int i;\n  int j;\n  int temp;\n\n  if (n < 2) {\n    if (k == 0) {\n      data[n - 1] = 0; //fixed\n    }\n  }\n  else {\n    i = 1;\n    while (i < n) {\n      int step = i * 2;\n      if (k % step == 0) {\n        data[k + i] = data[k + i] + data[k + i]; //fixed\n      }\n      i = step;\n    }\n    if (k == 0) {\n      data[n - 1] = 0; //fixed\n    }\n    i = 1 << (31 - __builtin_clz(n)); // Simplified loop control logic\n    while (i > 0) {\n      if (k % (i * 2) == 0) {\n        temp = data[k + i]; //fixed\n        int next_val = data[k + (i * 2)]; //fixed\n        data[k + i] = next_val; //fixed\n        data[k + (i * 2)] = next_val + temp; //fixed\n      }\n      i = i >> 1;\n    }\n  }\n  return data[k]; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined4 FUN_00101160(long param_1,int param_2,int param_3)\\n\\n{\\n  int *piVar1;\\n  int *piVar2;\\n  int iVar3;\\n  int iVar4;\\n  byte bVar5;\\n  byte bVar6;\\n  int iVar7;\\n  \\n  if (param_2 < 2) {\\n    if (param_3 == 0) {\\n      *(undefined4 *)(param_1 + -4 + (long)param_2 * 4) = 0; //Distortion I1\\n    }\\n  }\\n  else {\\n    iVar7 = 1;\\n    bVar5 = 0;\\n    do {\\n      bVar6 = bVar5;\\n      iVar3 = iVar7 * 2;\\n      if (param_3 % iVar3 == 0) {\\n        piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar3) * 4); //Distortion I1\\n        *piVar1 = *piVar1 + *(int *)(param_1 + -4 + (long)(iVar7 + param_3) * 4); //Distortion I1\\n      }\\n      iVar7 = iVar3;\\n      bVar5 = bVar6 + 1;\\n    } while (iVar3 < param_2);\\n    if (param_3 == 0) {\\n      *(undefined4 *)(param_1 + -4 + (long)param_2 * 4) = 0; //Distortion I1\\n    }\\n    iVar7 = 1 << (bVar6 & 0x1f);\\n    if (0 < iVar7) {\\n      do {\\n        if (param_3 % (iVar7 * 2) == 0) {\\n          piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar7) * 4); //Distortion I1\\n          piVar2 = (int *)(param_1 + -4 + (long)(iVar7 * 2 + param_3) * 4); //Distortion I1\\n          iVar3 = *piVar1;\\n          iVar4 = *piVar2;\\n          *piVar1 = iVar4;\\n          *piVar2 = iVar4 + iVar3;\\n        }\\n        iVar7 = iVar7 >> 1;\\n      } while (iVar7 != 0);\\n    }\\n  }\\n  return *(undefined4 *)(param_1 + (long)param_3 * 4); //Distortion I1\\n}\",\n  \"output\": \"Output:\\nint get_fft_value(int *data, int n, int k)\\n{\\n  int i;\\n  int j;\\n  int temp;\\n\\n  if (n < 2) {\\n    if (k == 0) {\\n      data[n - 1] = 0; //fixed\\n    }\\n  }\\n  else {\\n    i = 1;\\n    while (i < n) {\\n      int step = i * 2;\\n      if (k % step == 0) {\\n        data[k + i] = data[k + i] + data[k + i]; //fixed\\n      }\\n      i = step;\\n    }\\n    if (k == 0) {\\n      data[n - 1] = 0; //fixed\\n    }\\n    i = 1 << (31 - __builtin_clz(n)); // Simplified loop control logic\\n    while (i > 0) {\\n      if (k % (i * 2) == 0) {\\n        temp = data[k + i]; //fixed\\n        int next_val = data[k + (i * 2)]; //fixed\\n        data[k + i] = next_val; //fixed\\n        data[k + (i * 2)] = next_val + temp; //fixed\\n      }\\n      i = i >> 1;\\n    }\\n  }\\n  return data[k]; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2517,\n    \"completion_tokens\": 948,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined4 FUN_00101160(long param_1,int param_2,int param_3)\n\n{\n  int *piVar1;\n  int *piVar2;\n  int iVar3;\n  int iVar4;\n  byte bVar5;\n  byte bVar6;\n  int iVar7;\n  \n  if (param_2 < 2) {\n    if (param_3 == 0) {\n      *(undefined4 *)(param_1 + -4 + (long)param_2 * 4) = 0;\n    }\n  }\n  else {\n    iVar7 = 1;\n    bVar5 = 0;\n    do {\n      bVar6 = bVar5;\n      iVar3 = iVar7 * 2;\n      if (param_3 % iVar3 == 0) {\n        piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar3) * 4);\n        *piVar1 = *piVar1 + *(int *)(param_1 + -4 + (long)(iVar7 + param_3) * 4);\n      }\n      iVar7 = iVar3;\n      bVar5 = bVar6 + 1;\n    } while (iVar3 < param_2);\n    if (param_3 == 0) {\n      *(undefined4 *)(param_1 + -4 + (long)param_2 * 4) = 0;\n    }\n    iVar7 = 1 << (bVar6 & 0x1f);\n    if (0 < iVar7) {\n      do {\n        if (param_3 % (iVar7 * 2) == 0) {\n          piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar7) * 4);\n          piVar2 = (int *)(param_1 + -4 + (long)(iVar7 * 2 + param_3) * 4);\n          iVar3 = *piVar1;\n          iVar4 = *piVar2;\n          *piVar1 = iVar4;\n          *piVar2 = iVar4 + iVar3;\n        }\n        iVar7 = iVar7 >> 1;\n      } while (iVar7 != 0);\n    }\n  }\n  return *(undefined4 *)(param_1 + (long)param_3 * 4);\n}\n\n",
+  "input_tokens": 2517,
+  "output_tokens": 948,
+  "latency_s": 23.3,
+  "wall_seconds": 23.297131945999354,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 23.3,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001934",
+  "job_id": "499fde19b0bfb7f36546e1bee68c7bca511854e985cd9e7fcc2f522f8db910dc",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include",
+  "-lgomp"
+ ],
+ "status": "ok",
+ "finished_at": 1795613374,
+ "source_sha256": "dc8983ff9008bc7bb36df14b9c75662e4a916922193268776886071c8f865b3e",
+ "output_sha256": "3c20073d09aa0cdff34a9620a06c6be617f1a09b45c2aa032cc90ec088718c36"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "ComputeReverb16",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 12.09,
+ "input_tokens": 1720,
+ "output_tokens": 434,
+ "worker_job_id": "2ed0f5b6770efca4195dfb98b768aac79705fd0062ee44a63014451951f8c1e2",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001182",
+ "input_binary_sha256": "1cc6f0fa7dff5eedaa146388ab9c871bfec51203e3dc8c4413d9cb07707ddd70",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void update_audio_samples(short *input_buffer, short *output_buffer, long sample_count, long scale_factor)\n{\n  long i;\n  long processed_sample;\n\n  for (i = 0; i < sample_count; i++) {\n    processed_sample = ((long)input_buffer[i] * scale_factor) / 100 + output_buffer[i];\n    if (processed_sample < -32767) {\n      processed_sample = -32767;\n    }\n    if (processed_sample > 32767) {\n      processed_sample = 32767;\n    }\n    output_buffer[i] = (short)processed_sample;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(long param_1,long param_2,long param_3,long param_4)\\n\\n{\\n  long lVar1;\\n  long lVar2;\\n  \\n  for (lVar2 = 0; param_3 != lVar2 && -1 < param_3 - lVar2; lVar2 = lVar2 + 1) { //I3\\n    lVar1 = (*(short *)(param_1 + lVar2 * 2) * param_4) / 100 + //I1\\n            (long)*(short *)(param_2 + lVar2 * 2); //I1\\n    if (lVar1 < -0x7fff) {\\n      lVar1 = -0x7fff;\\n    }\\n    if (0x7fff < lVar1) {\\n      lVar1 = 0x7fff;\\n    }\\n    *(short *)(param_2 + lVar2 * 2) = (short)lVar1; //I1\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid update_audio_samples(short *input_buffer, short *output_buffer, long sample_count, long scale_factor)\\n{\\n  long i;\\n  long processed_sample;\\n\\n  for (i = 0; i < sample_count; i++) {\\n    processed_sample = ((long)input_buffer[i] * scale_factor) / 100 + output_buffer[i];\\n    if (processed_sample < -32767) {\\n      processed_sample = -32767;\\n    }\\n    if (processed_sample > 32767) {\\n      processed_sample = 32767;\\n    }\\n    output_buffer[i] = (short)processed_sample;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1720,\n    \"completion_tokens\": 434,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1,long param_2,long param_3,long param_4)\n\n{\n  long lVar1;\n  long lVar2;\n  \n  for (lVar2 = 0; param_3 != lVar2 && -1 < param_3 - lVar2; lVar2 = lVar2 + 1) {\n    lVar1 = (*(short *)(param_1 + lVar2 * 2) * param_4) / 100 +\n            (long)*(short *)(param_2 + lVar2 * 2);\n    if (lVar1 < -0x7fff) {\n      lVar1 = -0x7fff;\n    }\n    if (0x7fff < lVar1) {\n      lVar1 = 0x7fff;\n    }\n    *(short *)(param_2 + lVar2 * 2) = (short)lVar1;\n  }\n  return;\n}\n\n",
+  "input_tokens": 1720,
+  "output_tokens": 434,
+  "latency_s": 12.09,
+  "wall_seconds": 12.085583100000804,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 12.09,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001182",
+  "job_id": "2ed0f5b6770efca4195dfb98b768aac79705fd0062ee44a63014451951f8c1e2",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795617179,
+ "source_sha256": "b4791eb4c9ce1cb585fd97034b6a36e37036f37e06e61fbae668703dce28a65e",
+ "output_sha256": "abf7c40f0a762a3bcdc9f8ed4ed3a4466510da97b1f49cebc3a0efd1f3e1b40e"
+}

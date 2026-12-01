@@ -1,0 +1,25 @@
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <stdint.h>
+
+typedef uint8_t byte;
+
+char * strupr(char *param_1)
+{
+  char *pcVar1;
+  char cVar2;
+  char *pcVar3;
+  
+  pcVar3 = param_1;
+  cVar2 = *param_1;
+  while (cVar2 != '\0') {
+    if ((byte)(cVar2 + 0x9fU) < 0x1a) {
+      *param_1 = cVar2 - 0x20;
+    }
+    pcVar1 = param_1 + 1;
+    param_1 = param_1 + 1;
+    cVar2 = *pcVar1;
+  }
+  return pcVar3;
+}

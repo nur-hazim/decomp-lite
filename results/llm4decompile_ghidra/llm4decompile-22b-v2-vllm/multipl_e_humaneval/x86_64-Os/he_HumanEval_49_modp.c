@@ -1,0 +1,1 @@
+long long FUN_0010112f(long long n,long long m){long long result=0;long long x=1;long long i=0;if(n<0||m<2){return 0;}for(i=2;i<m;i++){if(n%2==0){x=FUN_001010f9(x,x,m);n=n/2;}else{x=FUN_001010f9(x,i,m);n=n-1;}}result=x;return result;}

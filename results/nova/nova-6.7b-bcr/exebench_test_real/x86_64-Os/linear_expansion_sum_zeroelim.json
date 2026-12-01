@@ -1,0 +1,63 @@
+{
+ "repo": "exebench_test_real",
+ "function": "linear_expansion_sum_zeroelim",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "nova-6.7b-bcr",
+ "pipeline": "nova",
+ "spec": {
+  "method": "nova",
+  "model": "nova-6.7b-bcr",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.41,
+ "input_tokens": 1490,
+ "output_tokens": 502,
+ "worker_job_id": "4b450b28bd1b395a77c3771dd20f99768b9a669a89105832cae4c083e4576c2f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001105",
+ "input_binary_sha256": "607bc83902225fce896c751bca19c966c2be7a2d0fdafa7984443cfe71771222",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void func0(int k, double *x, int n, double *w, double *nodes) {\n    int i, j, l, m;\n    double z, p1, p2;\n\n    for (i = 0; i < k; i++) {\n        for (j = 0; j < n; j++) {\n            if (x[j] < w[i] && w[i] < x[j + 1]) {\n                z = (w[i] - x[j]) / (x[j + 1] - x[j]);\n                p1 = (1.0 - z) * x[j] + z * x[j + 1];\n                p2 = (1.0 - z) * x[j + 1] + z * x[j];\n                break;\n            }\n        }\n        if (j == n) {\n            if (w[i] < x[0]) {\n                p1 = x[0];\n                p2 = x[0];\n            } else {\n                p1 = x[n - 1];\n                p2 = x[n - 1];\n            }\n        }\n        for (l = 1; l <= k; l++) {\n            for (m = 0; m < n; m++) {\n                if (p1 < x[m] && x[m] < p2) {\n                    z = (p1 - x[m]) / (x[m + 1] - x[m]);\n                    p1 = (1.0 - z) * x[m] + z * x[m + 1];\n                    p2 = (1.0 - z) * x[m + 1] + z * x[m];\n                    break;\n                }\n            }\n            if (m == n) {\n                if (p1 < x[0]) {\n                    p1 = x[0];\n                    p2 = x[0];\n                } else {\n                    p1 = x[n - 1];\n                    p2 = x[n - 1];\n                }\n            }\n        }\n        nodes[i] = p1;\n    }\n}\n",
+  "raw_text": "void func0(int k, double *x, int n, double *w, double *nodes) {\n    int i, j, l, m;\n    double z, p1, p2;\n\n    for (i = 0; i < k; i++) {\n        for (j = 0; j < n; j++) {\n            if (x[j] < w[i] && w[i] < x[j + 1]) {\n                z = (w[i] - x[j]) / (x[j + 1] - x[j]);\n                p1 = (1.0 - z) * x[j] + z * x[j + 1];\n                p2 = (1.0 - z) * x[j + 1] + z * x[j];\n                break;\n            }\n        }\n        if (j == n) {\n            if (w[i] < x[0]) {\n                p1 = x[0];\n                p2 = x[0];\n            } else {\n                p1 = x[n - 1];\n                p2 = x[n - 1];\n            }\n        }\n        for (l = 1; l <= k; l++) {\n            for (m = 0; m < n; m++) {\n                if (p1 < x[m] && x[m] < p2) {\n                    z = (p1 - x[m]) / (x[m + 1] - x[m]);\n                    p1 = (1.0 - z) * x[m] + z * x[m + 1];\n                    p2 = (1.0 - z) * x[m + 1] + z * x[m];\n                    break;\n                }\n            }\n            if (m == n) {\n                if (p1 < x[0]) {\n                    p1 = x[0];\n                    p2 = x[0];\n                } else {\n                    p1 = x[n - 1];\n                    p2 = x[n - 1];\n                }\n            }\n        }\n        nodes[i] = p1;\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code with OS optimization:\n<func0>:\nendbr64\t<label-1>\npush r12\t<label-2>\nmovsd ( rsi ) , xmm0\t<label-3>\nmov edx , r10d\t<label-4>\nmov edi , r9d\t<label-5>\npush rbp\t<label-6>\nmovq 3771 ( rip ) , xmm5\t<label-7>\nmov rcx , rdi\t<label-8>\npush rbx\t<label-9>\nmovsd ( rcx ) , xmm1\t<label-10>\nmovaps xmm0 , xmm2\t<label-11>\nxorps xmm5 , xmm2\t<label-12>\ncomisd xmm0 , xmm1\t<label-13>\nseta dl\t<label-14>\ncomisd xmm2 , xmm1\t<label-15>\nseta al\t<label-16>\ncmp al , dl\t<label-17>\njne\t<label-23>\t<label-18>\nmovsd 8 ( rsi ) , xmm2\t<label-19>\nxor ecx , ecx\t<label-20>\nmov $1 , edx\t<label-21>\njmp\t<label-28>\t<label-22>\nmovaps xmm0 , xmm2\t<label-23>\nxor edx , edx\t<label-24>\nmovaps xmm1 , xmm0\t<label-25>\nmovsd 8 ( rcx ) , xmm1\t<label-26>\nmov $1 , ecx\t<label-27>\ncmp r9d , edx\t<label-28>\njge\t<label-53>\t<label-29>\ncmp r10d , ecx\t<label-30>\njge\t<label-40>\t<label-31>\ncomisd xmm2 , xmm1\t<label-32>\nmovaps xmm2 , xmm3\t<label-33>\nxorps xmm5 , xmm3\t<label-34>\nseta r11b\t<label-35>\ncomisd xmm3 , xmm1\t<label-36>\nseta al\t<label-37>\ncmp al , r11b\t<label-38>\njne\t<label-53>\t<label-39>\nmovaps xmm2 , xmm3\t<label-40>\ninc edx\t<label-41>\naddsd xmm0 , xmm3\t<label-42>\nmovslq edx , rax\t<label-43>\nmovaps xmm3 , xmm4\t<label-44>\nsubsd xmm2 , xmm4\t<label-45>\nmovsd ( rsi , rax , 8 ) , xmm2\t<label-46>\nsubsd xmm4 , xmm0\t<label-47>\nmov $2 , r11d\t<label-48>\nlea ( r9 , r10 , 1 ) , ebx\t<label-49>\nxorps xmm9 , xmm9\t<label-50>\nxor eax , eax\t<label-51>\njmp\t<label-90>\t<label-52>\nmovaps xmm1 , xmm3\t<label-53>\ninc ecx\t<label-54>\naddsd xmm0 , xmm3\t<label-55>\nmovslq ecx , rax\t<label-56>\nmovaps xmm3 , xmm4\t<label-57>\nsubsd xmm1 , xmm4\t<label-58>\nmovsd ( rdi , rax , 8 ) , xmm1\t<label-59>\nsubsd xmm4 , xmm0\t<label-60>\njmp\t<label-48>\t<label-61>\ncmp r9d , edx\t<label-62>\njge\t<label-101>\t<label-63>\ncmp r10d , ecx\t<label-64>\njl\t<label-93>\t<label-65>\nmovaps xmm0 , xmm4\t<label-66>\nmovaps xmm0 , xmm7\t<label-67>\ninc edx\t<label-68>\naddsd xmm2 , xmm4\t<label-69>\nmovslq edx , rbp\t<label-70>\nmovaps xmm4 , xmm6\t<label-71>\nsubsd xmm2 , xmm6\t<label-72>\nmovsd ( rsi , rbp , 8 ) , xmm2\t<label-73>\nsubsd xmm6 , xmm7\t<label-74>\nmovaps xmm3 , xmm6\t<label-75>\nucomisd xmm9 , xmm7\t<label-76>\naddsd xmm4 , xmm6\t<label-77>\nmovaps xmm6 , xmm8\t<label-78>\nmovaps xmm6 , xmm10\t<label-79>\nsubsd xmm3 , xmm8\t<label-80>\nsubsd xmm8 , xmm10\t<label-81>\nsubsd xmm8 , xmm4\t<label-82>\nsubsd xmm10 , xmm3\t<label-83>\nmovaps xmm3 , xmm0\t<label-84>\naddsd xmm4 , xmm0\t<label-85>\njp\t<label-111>\t<label-86>\njne\t<label-111>\t<label-87>\ninc r11d\t<label-88>\nmovaps xmm6 , xmm3\t<label-89>\ncmp r11d , ebx\t<label-90>\njg\t<label-62>\t<label-91>\njmp\t<label-115>\t<label-92>\ncomisd xmm2 , xmm1\t<label-93>\nmovaps xmm2 , xmm4\t<label-94>\nxorps xmm5 , xmm4\t<label-95>\nseta r12b\t<label-96>\ncomisd xmm4 , xmm1\t<label-97>\nseta bpl\t<label-98>\ncmp bpl , r12b\t<label-99>\nje\t<label-66>\t<label-100>\nmovaps xmm0 , xmm4\t<label-101>\ninc ecx\t<label-102>\nmovaps xmm0 , xmm7\t<label-103>\naddsd xmm1 , xmm4\t<label-104>\nmovslq ecx , rbp\t<label-105>\nmovaps xmm4 , xmm6\t<label-106>\nsubsd xmm1 , xmm6\t<label-107>\nmovsd ( rdi , rbp , 8 ) , xmm1\t<label-108>\nsubsd xmm6 , xmm7\t<label-109>\njmp\t<label-75>\t<label-110>\nmovslq eax , rbp\t<label-111>\ninc eax\t<label-112>\nmovsd xmm7 , ( r8 , rbp , 8 )\t<label-113>\njmp\t<label-88>\t<label-114>\nxorps xmm1 , xmm1\t<label-115>\nucomisd xmm1 , xmm0\t<label-116>\njp\t<label-119>\t<label-117>\nje\t<label-122>\t<label-118>\nmovslq eax , rdx\t<label-119>\ninc eax\t<label-120>\nmovsd xmm0 , ( r8 , rdx , 8 )\t<label-121>\nxorps xmm0 , xmm0\t<label-122>\nmov $1 , cl\t<label-123>\nucomisd xmm0 , xmm3\t<label-124>\nsetp dl\t<label-125>\ncmovne ecx , edx\t<label-126>\ntest dl , dl\t<label-127>\njne\t<label-131>\t<label-128>\ntest eax , eax\t<label-129>\njne\t<label-134>\t<label-130>\nmovslq eax , rdx\t<label-131>\ninc eax\t<label-132>\nmovsd xmm3 , ( r8 , rdx , 8 )\t<label-133>\npop rbx\t<label-134>\npop rbp\t<label-135>\npop r12\t<label-136>\nret\t<label-137>\nWhat is the source code?\n",
+  "input_tokens": 1490,
+  "output_tokens": 502,
+  "latency_s": 8.41,
+  "wall_seconds": 53.95221580400539,
+  "llm_calls": 1,
+  "sidecars": {
+   ".novameta.json": "{\n  \"num_ctx\": 16384,\n  \"input_tokens\": 1490,\n  \"output_tokens\": 502,\n  \"max_new_tokens\": 2048,\n  \"hit_limit\": false\n}\n"
+  },
+  "extra": {},
+  "source_key": "test_real:ex001105",
+  "job_id": "4b450b28bd1b395a77c3771dd20f99768b9a669a89105832cae4c083e4576c2f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795665886,
+ "source_sha256": "6a55b1a83d02bc399812a8dd39279992597303d423367410d53231c7fcd69885",
+ "output_sha256": "37073add923f53ca66c4f90627a4d75c23f393026147632dc4c6f3705af2ff87"
+}

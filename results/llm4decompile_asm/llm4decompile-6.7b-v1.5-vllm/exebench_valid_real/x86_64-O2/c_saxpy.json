@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "c_saxpy",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 1.8,
+ "input_tokens": 679,
+ "output_tokens": 191,
+ "worker_job_id": "3081d1b60e978f05217a30ad59407412d9baece61184a9008d4c44f8f2a28e08",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001241",
+ "input_binary_sha256": "383e18b753dd69cae404ed41a1894d024383c68d894451c520605703b7257587",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nvecscale(int n, double s, double *v, double *w)\n{\n  int i;\n\n  if (n <= 0 || s == 0.0)\n    return;\n\n  if ((((long)v) & 3) == 0) {\n    for (i = 1; i <= n; i += 4) {\n      w[i-1] += s * v[i-1];\n      w[i] += s * v[i];\n      w[i+1] += s * v[i+1];\n      w[i+2] += s * v[i+2];\n    }\n  } else {\n    for (i = 1; i <= n; i++)\n      w[i-1] += s * v[i-1];\n  }\n}\n",
+  "raw_text": "void\nvecscale(int n, double s, double *v, double *w)\n{\n  int i;\n\n  if (n <= 0 || s == 0.0)\n    return;\n\n  if ((((long)v) & 3) == 0) {\n    for (i = 1; i <= n; i += 4) {\n      w[i-1] += s * v[i-1];\n      w[i] += s * v[i];\n      w[i+1] += s * v[i+1];\n      w[i+2] += s * v[i+2];\n    }\n  } else {\n    for (i = 1; i <= n; i++)\n      w[i-1] += s * v[i-1];\n  }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\ntest   %edi,%edi\nsetle  %cl\njle    1193\npxor   %xmm1,%xmm1\nucomisd %xmm1,%xmm0\nsetnp  %al\ncmovne %ecx,%eax\ntest   %al,%al\njne    1193\nmov    %edi,%ecx\nand    $0x3,%ecx\njne    1198\nmov    $0x1,%ecx\nmovslq %ecx,%rcx\nlea    (%rdx,%rcx,8),%rax\nnopl   0x0(%rax)\nmovsd  -0x8(%rsi,%rcx,8),%xmm1\nadd    $0x20,%rax\nmulsd  %xmm0,%xmm1\naddsd  -0x28(%rax),%xmm1\nmovsd  %xmm1,-0x28(%rax)\nmovsd  (%rsi,%rcx,8),%xmm1\nmulsd  %xmm0,%xmm1\naddsd  -0x20(%rax),%xmm1\nmovsd  %xmm1,-0x20(%rax)\nmovsd  0x8(%rsi,%rcx,8),%xmm1\nmulsd  %xmm0,%xmm1\naddsd  -0x18(%rax),%xmm1\nmovsd  %xmm1,-0x18(%rax)\nmovsd  0x10(%rsi,%rcx,8),%xmm1\nadd    $0x4,%rcx\nmulsd  %xmm0,%xmm1\naddsd  -0x10(%rax),%xmm1\nmovsd  %xmm1,-0x10(%rax)\ncmp    %ecx,%edi\njge    1138\nret\nnopl   0x0(%rax)\nmov    $0x1,%eax\nmovsd  -0x8(%rsi,%rax,8),%xmm1\nmulsd  %xmm0,%xmm1\naddsd  -0x8(%rdx,%rax,8),%xmm1\nmovsd  %xmm1,-0x8(%rdx,%rax,8)\nadd    $0x1,%rax\ncmp    %eax,%ecx\njge    119d\nadd    $0x1,%ecx\ncmp    %ecx,%edi\njge    112d\nret\n# What is the source code?\n",
+  "input_tokens": 679,
+  "output_tokens": 191,
+  "latency_s": 1.8,
+  "wall_seconds": 1.8010199760028627,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex001241",
+  "job_id": "3081d1b60e978f05217a30ad59407412d9baece61184a9008d4c44f8f2a28e08",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795648153,
+ "source_sha256": "11cc97d5f2a95ba422b694c532ac539d43e0caa2b66f8f98aafe40440c915981",
+ "output_sha256": "bd2a5b12f6de3b226df3db19d4e5aba1739ae71c799777b105ee1f9dbae58e28"
+}

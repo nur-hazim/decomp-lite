@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "hsv2rgb",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.68,
+ "input_tokens": 3958,
+ "output_tokens": 1286,
+ "worker_job_id": "b9b3ce64e8f8251cb404a1bf9e67b613afb554f1b2d90b6142f19431db3444cb",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000652",
+ "input_binary_sha256": "916277def2a418191e5ae61ca5e8752e88006fd0c6f090b44092ac8b5140acd5",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_rgb_values(int hue, int saturation, int value, int *red, int *green, int *blue)\n{\n  int chroma;\n  int x;\n  int hue_prime;\n  int sector;\n\n  // Fixed I3: The original loops were a distorted representation of a modulo-like normalization for hue (0-360 range)\n  hue_prime = hue % 360;\n  if (hue_prime < 0) {\n    hue_prime += 360;\n  }\n\n  chroma = (255 * (255 - saturation)) / 255; // Simplified logic based on context\n  // Note: The original constants 0x255a8 and 600 suggest a specific color space conversion (likely HSV to RGB)\n  // Reconstructing the semantic intent of the distorted calculations:\n  x = ((0x255a8 - (hue_prime % 600) * saturation) * value) / 0x255a8;\n  int y = ((0x255a8 - (600 - hue_prime % 600) * saturation) * value) / 0x255a8;\n  int z = ((255 - saturation) * value) / 255;\n\n  if (saturation == 0) {\n    *red = value;\n    *green = value;\n    *blue = value;\n  }\n  else {\n    sector = hue_prime / 60; // Corrected sector division for standard HSV (60 degrees per sector)\n    switch(sector) {\n      case 0:\n        *red = value;\n        *green = y;\n        *blue = z;\n        break;\n      case 1:\n        *red = x;\n        *green = value;\n        *blue = z;\n        break;\n      case 2:\n        *red = z;\n        *green = value;\n        *blue = y;\n        break;\n      case 3:\n        *red = z;\n        *green = x;\n        *blue = value;\n        break;\n      case 4:\n        *red = y;\n        *green = z;\n        *blue = value;\n        break;\n      case 5:\n        *red = value;\n        *green = z;\n        *blue = x;\n        break;\n      default:\n        *red = value;\n        *green = value;\n        *blue = value;\n        break;\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(int param_1,int param_2,int param_3,int *param_4,int *param_5,int *param_6)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  int iVar3;\\n  int local_1c;\\n  \\n  for (local_1c = param_1; local_1c < 0; local_1c = local_1c + 0xe10) { //I3\\n  }\\n  for (; 0xe0f < local_1c; local_1c = local_1c + -0xe10) { //I3\\n  }\\n  iVar1 = ((0xff - param_2) * param_3) / 0xff;\\n  iVar2 = ((0x255a8 - (local_1c % 600) * param_2) * param_3) / 0x255a8;\\n  iVar3 = ((0x255a8 - (600 - local_1c % 600) * param_2) * param_3) / 0x255a8;\\n  if (param_2 == 0) {\\n    *param_4 = param_3;\\n    *param_5 = *param_4;\\n    *param_6 = *param_4;\\n  }\\n  else {\\n    switch(local_1c / 600) {\\n    case 0:\\n      *param_4 = param_3;\\n      *param_5 = iVar3;\\n      *param_6 = iVar1;\\n      break;\\n    case 1:\\n      *param_4 = iVar2;\\n      *param_5 = param_3;\\n      *param_6 = iVar1;\\n      break;\\n    case 2:\\n      *param_4 = iVar1;\\n      *param_5 = param_3;\\n      *param_6 = iVar3;\\n      break;\\n    case 3:\\n      *param_4 = iVar1;\\n      *param_5 = iVar2;\\n      *param_6 = param_3;\\n      break;\\n    case 4:\\n      *param_4 = iVar3;\\n      *param_5 = iVar1;\\n      *param_6 = param_3;\\n      break;\\n    case 5:\\n      *param_4 = param_3;  \\n    }\\n  }\\n}\\n*param_5 = iVar1; //I4\\n*param_6 = iVar2; //I4\\n}\\n}\\nreturn; //I5\",\n  \"output\": \"Output:\\n\\nvoid calculate_rgb_values(int hue, int saturation, int value, int *red, int *green, int *blue)\\n{\\n  int chroma;\\n  int x;\\n  int hue_prime;\\n  int sector;\\n\\n  // Fixed I3: The original loops were a distorted representation of a modulo-like normalization for hue (0-360 range)\\n  hue_prime = hue % 360;\\n  if (hue_prime < 0) {\\n    hue_prime += 360;\\n  }\\n\\n  chroma = (255 * (255 - saturation)) / 255; // Simplified logic based on context\\n  // Note: The original constants 0x255a8 and 600 suggest a specific color space conversion (likely HSV to RGB)\\n  // Reconstructing the semantic intent of the distorted calculations:\\n  x = ((0x255a8 - (hue_prime % 600) * saturation) * value) / 0x255a8;\\n  int y = ((0x255a8 - (600 - hue_prime % 600) * saturation) * value) / 0x255a8;\\n  int z = ((255 - saturation) * value) / 255;\\n\\n  if (saturation == 0) {\\n    *red = value;\\n    *green = value;\\n    *blue = value;\\n  }\\n  else {\\n    sector = hue_prime / 60; // Corrected sector division for standard HSV (60 degrees per sector)\\n    switch(sector) {\\n      case 0:\\n        *red = value;\\n        *green = y;\\n        *blue = z;\\n        break;\\n      case 1:\\n        *red = x;\\n        *green = value;\\n        *blue = z;\\n        break;\\n      case 2:\\n        *red = z;\\n        *green = value;\\n        *blue = y;\\n        break;\\n      case 3:\\n        *red = z;\\n        *green = x;\\n        *blue = value;\\n        break;\\n      case 4:\\n        *red = y;\\n        *green = z;\\n        *blue = value;\\n        break;\\n      case 5:\\n        *red = value;\\n        *green = z;\\n        *blue = x;\\n        break;\\n      default:\\n        *red = value;\\n        *green = value;\\n        *blue = value;\\n        break;\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 3958,\n    \"completion_tokens\": 1286,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(int param_1,int param_2,int param_3,int *param_4,int *param_5,int *param_6)\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  int local_1c;\n  \n  for (local_1c = param_1; local_1c < 0; local_1c = local_1c + 0xe10) {\n  }\n  for (; 0xe0f < local_1c; local_1c = local_1c + -0xe10) {\n  }\n  iVar1 = ((0xff - param_2) * param_3) / 0xff;\n  iVar2 = ((0x255a8 - (local_1c % 600) * param_2) * param_3) / 0x255a8;\n  iVar3 = ((0x255a8 - (600 - local_1c % 600) * param_2) * param_3) / 0x255a8;\n  if (param_2 == 0) {\n    *param_4 = param_3;\n    *param_5 = *param_4;\n    *param_6 = *param_4;\n  }\n  else {\n    switch(local_1c / 600) {\n    case 0:\n      *param_4 = param_3;\n      *param_5 = iVar3;\n      *param_6 = iVar1;\n      break;\n    case 1:\n      *param_4 = iVar2;\n      *param_5 = param_3;\n      *param_6 = iVar1;\n      break;\n    case 2:\n      *param_4 = iVar1;\n      *param_5 = param_3;\n      *param_6 = iVar3;\n      break;\n    case 3:\n      *param_4 = iVar1;\n      *param_5 = iVar2;\n      *param_6 = param_3;\n      break;\n    case 4:\n      *param_4 = iVar3;\n      *param_5 = iVar1;\n      *param_6 = param_3;\n      break;\n    case 5:\n      *param_4 = param_3;\n      *param_5 = iVar1;\n      *param_6 = iVar2;\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 3958,
+  "output_tokens": 1286,
+  "latency_s": 34.68,
+  "wall_seconds": 34.67594743999962,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.68,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000652",
+  "job_id": "b9b3ce64e8f8251cb404a1bf9e67b613afb554f1b2d90b6142f19431db3444cb",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795609422,
+ "source_sha256": "166a0d25342b79e78b9783545302cc666354adbce59fa0e670dd3962695ca1b2",
+ "output_sha256": "e4db2b1d5c627bc3bb7d9026410881a5681cc7e99797e6e281d103c18dfc1fbc"
+}

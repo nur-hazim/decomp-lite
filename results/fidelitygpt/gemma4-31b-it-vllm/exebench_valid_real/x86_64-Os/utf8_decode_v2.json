@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utf8_decode_v2",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 37.12,
+ "input_tokens": 4566,
+ "output_tokens": 1551,
+ "worker_job_id": "4bc3fdd46e7d18396155ab83397faa5dea8c709ada4c98ecff0580a9dfadf29e",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001921",
+ "input_binary_sha256": "dfe4c3fdac178eb9aeddc9f637183ae00e786ee60c9cf5533dc22a3ba1d36c5b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint decode_utf8_char(byte *str, ulong len, uint *out_len)\n{\n  byte first_byte;\n  uint result;\n\n  if (len != 0) {\n    first_byte = *str;\n    if (first_byte != 0) {\n      if ((char)first_byte >= 0) {\n        if (out_len != (uint *)0x0) {\n          *out_len = 1;\n        }\n        return first_byte & 0x7f;\n      }\n      if ((first_byte & 0xe0) == 0xc0) {\n        if (out_len != (uint *)0x0) {\n          *out_len = 2;\n        }\n        if (len < 2 || str[1] == 0) {\n          return 0xffffffff;\n        }\n        return ((uint)(char)first_byte & 0x1f) << 6 | (str[1] & 0x3f); //fixed\n      }\n      else {\n        if (((uint)(char)first_byte & 0xf0) == 0xe0) {\n          if (out_len != (uint *)0x0) {\n            *out_len = 3;\n          }\n          if (len < 3 || str[1] == 0 || str[2] == 0) {\n            return 0xffffffff;\n          }\n          return ((uint)(char)first_byte & 0x0f) << 12 | (str[1] & 0x3f) << 6 | (str[2] & 0x3f); //fixed\n        }\n        if (((uint)(char)first_byte & 0xf8) == 0xf0) {\n          if (out_len != (uint *)0x0) {\n            *out_len = 4;\n          }\n          if (len < 4 || str[1] == 0 || str[2] == 0 || str[3] == 0) {\n            return 0xffffffff;\n          }\n          return ((uint)(char)first_byte & 0x07) << 18 | (str[1] & 0x3f) << 12 | (str[2] & 0x3f) << 6 | (str[3] & 0x3f); //fixed\n        }\n      }\n    }\n  }\n  if (out_len != (uint *)0x0) {\n    *out_len = 0;\n  }\n  return 0xffffffff; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"uint FUN_0010112c(byte *param_1,ulong param_2,undefined8 *param_3)\\n\\n{\\n  byte bVar1; //I4\\n  uint uVar2; //I4\\n  uint uVar3; //I4\\n  \\n  if (param_2 != 0) {\\n    bVar1 = *param_1;\\n    if (bVar1 != 0) {\\n      if (-1 < (char)bVar1) {\\n        if (param_3 != (undefined8 *)0x0) {\\n          *param_3 = 1;\\n        }\\n        return *param_1 & 0x7f;\\n      }\\n      if ((bVar1 & 0xe0) == 0xc0) {\\n        if (param_3 != (undefined8 *)0x0) {\\n          *param_3 = 2;\\n        }\\n        if (param_2 == 1) {\\n          return 0xffffffff;\\n        }\\n        if (param_1[1] == 0) {\\n          return 0xffffffff;\\n        }\\n        uVar3 = param_1[1] & 0x3f;\\n        uVar2 = ((int)(char)*param_1 & 0x1fU) << 6;\\n      }\\n      else {\\n        if (((int)(char)bVar1 & 0xf0U) == 0xe0) {\\n          if (param_3 != (undefined8 *)0x0) {\\n            *param_3 = 3;\\n          }\\n          if (param_2 < 3) {\\n            return 0xffffffff;\\n          }\\n          if (param_1[1] == 0) {\\n            return 0xffffffff;\\n          }\\n          if (param_1[2] == 0) {\\n            return 0xffffffff;\\n          }\\n          return ((int)(char)*param_1 & 0xfU) << 0xc | (param_1[1] & 0x3f) << 6 | param_1[2] & 0x3f;\\n        }\\n        if (((int)(char)bVar1 & 0xf8U) != 0xf0) goto LAB_0010113e; //I3\\n        if (param_3 != (undefined8 *)0x0) {\\n          *param_3 = 4;\\n        }\\n        if (param_2 < 4) {\\n          return 0xffffffff;\\n        }\\n        if (param_1[1] == 0) { //I1\\n          return 0xffffffff;\\n        }\\n        if (param_1[2] == 0) { //I1\\n          return 0xffffffff;\\n        }\\n        if (param_1[3] == 0) { //I1\\n          return 0xffffffff;\\n        }\\n        uVar3 = (param_1[2] & 0x3f) << 6; //I1, I4\\n        uVar2 = ((int)(char)*param_1 & 7U) << 0xf | (param_1[1] & 0x3f) << 0xc | param_1[3] & 0x3f; //I1, I4\\n      }\\n      return uVar2 | uVar3; //I4\\n    }\\n  }\\nLAB_0010113e:\\n  if (param_3 != (undefined8 *)0x0) {\\n    *param_3 = 0;\\n  }\\n  return 0xffffffff;\\n}\",\n  \"output\": \"Output:\\n\\nuint decode_utf8_char(byte *str, ulong len, uint *out_len)\\n{\\n  byte first_byte;\\n  uint result;\\n\\n  if (len != 0) {\\n    first_byte = *str;\\n    if (first_byte != 0) {\\n      if ((char)first_byte >= 0) {\\n        if (out_len != (uint *)0x0) {\\n          *out_len = 1;\\n        }\\n        return first_byte & 0x7f;\\n      }\\n      if ((first_byte & 0xe0) == 0xc0) {\\n        if (out_len != (uint *)0x0) {\\n          *out_len = 2;\\n        }\\n        if (len < 2 || str[1] == 0) {\\n          return 0xffffffff;\\n        }\\n        return ((uint)(char)first_byte & 0x1f) << 6 | (str[1] & 0x3f); //fixed\\n      }\\n      else {\\n        if (((uint)(char)first_byte & 0xf0) == 0xe0) {\\n          if (out_len != (uint *)0x0) {\\n            *out_len = 3;\\n          }\\n          if (len < 3 || str[1] == 0 || str[2] == 0) {\\n            return 0xffffffff;\\n          }\\n          return ((uint)(char)first_byte & 0x0f) << 12 | (str[1] & 0x3f) << 6 | (str[2] & 0x3f); //fixed\\n        }\\n        if (((uint)(char)first_byte & 0xf8) == 0xf0) {\\n          if (out_len != (uint *)0x0) {\\n            *out_len = 4;\\n          }\\n          if (len < 4 || str[1] == 0 || str[2] == 0 || str[3] == 0) {\\n            return 0xffffffff;\\n          }\\n          return ((uint)(char)first_byte & 0x07) << 18 | (str[1] & 0x3f) << 12 | (str[2] & 0x3f) << 6 | (str[3] & 0x3f); //fixed\\n        }\\n      }\\n    }\\n  }\\n  if (out_len != (uint *)0x0) {\\n    *out_len = 0;\\n  }\\n  return 0xffffffff; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 4566,\n    \"completion_tokens\": 1551,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nuint FUN_0010112c(byte *param_1,ulong param_2,undefined8 *param_3)\n\n{\n  byte bVar1;\n  uint uVar2;\n  uint uVar3;\n  \n  if (param_2 != 0) {\n    bVar1 = *param_1;\n    if (bVar1 != 0) {\n      if (-1 < (char)bVar1) {\n        if (param_3 != (undefined8 *)0x0) {\n          *param_3 = 1;\n        }\n        return *param_1 & 0x7f;\n      }\n      if ((bVar1 & 0xe0) == 0xc0) {\n        if (param_3 != (undefined8 *)0x0) {\n          *param_3 = 2;\n        }\n        if (param_2 == 1) {\n          return 0xffffffff;\n        }\n        if (param_1[1] == 0) {\n          return 0xffffffff;\n        }\n        uVar3 = param_1[1] & 0x3f;\n        uVar2 = ((int)(char)*param_1 & 0x1fU) << 6;\n      }\n      else {\n        if (((int)(char)bVar1 & 0xf0U) == 0xe0) {\n          if (param_3 != (undefined8 *)0x0) {\n            *param_3 = 3;\n          }\n          if (param_2 < 3) {\n            return 0xffffffff;\n          }\n          if (param_1[1] == 0) {\n            return 0xffffffff;\n          }\n          if (param_1[2] == 0) {\n            return 0xffffffff;\n          }\n          return ((int)(char)*param_1 & 0xfU) << 0xc | (param_1[1] & 0x3f) << 6 | param_1[2] & 0x3f;\n        }\n        if (((int)(char)bVar1 & 0xf8U) != 0xf0) goto LAB_0010113e;\n        if (param_3 != (undefined8 *)0x0) {\n          *param_3 = 4;\n        }\n        if (param_2 < 4) {\n          return 0xffffffff;\n        }\n        if (param_1[1] == 0) {\n          return 0xffffffff;\n        }\n        if (param_1[2] == 0) {\n          return 0xffffffff;\n        }\n        if (param_1[3] == 0) {\n          return 0xffffffff;\n        }\n        uVar3 = (param_1[2] & 0x3f) << 6;\n        uVar2 = ((int)(char)*param_1 & 7U) << 0xf | (param_1[1] & 0x3f) << 0xc | param_1[3] & 0x3f;\n      }\n      return uVar2 | uVar3;\n    }\n  }\nLAB_0010113e:\n  if (param_3 != (undefined8 *)0x0) {\n    *param_3 = 0;\n  }\n  return 0xffffffff;\n}\n\n",
+  "input_tokens": 4566,
+  "output_tokens": 1551,
+  "latency_s": 37.12,
+  "wall_seconds": 37.12124930700156,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 37.12,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001921",
+  "job_id": "4bc3fdd46e7d18396155ab83397faa5dea8c709ada4c98ecff0580a9dfadf29e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795631466,
+ "source_sha256": "9b02c38460b16563af5743c6497b05273b83009aeadf7d4eca318a49f279ff67",
+ "output_sha256": "12089bc9fd03c137184830e79db1d91bbd60ec18a80b611567a84c77e65c7b98"
+}

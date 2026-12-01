@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_98_count_upper",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 13.86,
+ "input_tokens": 1884,
+ "output_tokens": 533,
+ "worker_job_id": "00a64866dd6e6a14e71d4d6ca5afce65d3749e922a7e258b7548c541fc00ffb1",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_98_count_upper",
+ "input_binary_sha256": "cac6cfc74994601d60936b0a02c15411f14dd2d05ca1aa0b6cd276de673a407a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long count_special_chars(char *str)\n{\n  char *end_ptr;\n  size_t len;\n  long count;\n  \n  if (str == NULL) {\n    return 0;\n  }\n\n  len = strlen(str);\n  if (len == 0) {\n    return 0;\n  }\n\n  // Calculate the boundary for the loop to process pairs of characters\n  end_ptr = str + (len & ~1); //fixed I3\n  count = 0;\n  do {\n    // Check if the character (offset by 0xBF) is within a specific range\n    if ((unsigned char)(*str + 0xBF) < 0x15) {\n      // Use a bitmask to determine if the character should be counted\n      count += (0x104111UL >> ((*str + 0xBF) & 0x3F)) & 1; //fixed I2\n    }\n    str += 2;\n  } while (str != end_ptr);\n\n  return count;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_00101119(char *param_1)\\n\\n{\\n  char *pcVar1;\\n  size_t sVar2;\\n  long lVar3;\\n  \\n  if (param_1 != (char *)0x0) {\\n    sVar2 = strlen(param_1);\\n    if (sVar2 == 0) {\\n      lVar3 = 0;\\n    }\\n    else {\\n      pcVar1 = param_1 + (sVar2 - 1 & 0xfffffffffffffffe) + 2; //I3\\n      lVar3 = 0;\\n      do {\\n        if ((byte)(*param_1 + 0xbfU) < 0x15) {\\n          lVar3 = (lVar3 + 1) - (ulong)((0x104111UL >> (*param_1 + 0xbfU & 0x3f) & 1) == 0); //I2\\n        }\\n        param_1 = param_1 + 2;\\n      } while (param_1 != pcVar1);\\n    }\\n    return lVar3;\\n  }\\n  return 0;\\n}\",\n  \"output\": \"Output:\\nlong count_special_chars(char *str)\\n{\\n  char *end_ptr;\\n  size_t len;\\n  long count;\\n  \\n  if (str == NULL) {\\n    return 0;\\n  }\\n\\n  len = strlen(str);\\n  if (len == 0) {\\n    return 0;\\n  }\\n\\n  // Calculate the boundary for the loop to process pairs of characters\\n  end_ptr = str + (len & ~1); //fixed I3\\n  count = 0;\\n  do {\\n    // Check if the character (offset by 0xBF) is within a specific range\\n    if ((unsigned char)(*str + 0xBF) < 0x15) {\\n      // Use a bitmask to determine if the character should be counted\\n      count += (0x104111UL >> ((*str + 0xBF) & 0x3F)) & 1; //fixed I2\\n    }\\n    str += 2;\\n  } while (str != end_ptr);\\n\\n  return count;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1884,\n    \"completion_tokens\": 533,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_00101119(char *param_1)\n\n{\n  char *pcVar1;\n  size_t sVar2;\n  long lVar3;\n  \n  if (param_1 != (char *)0x0) {\n    sVar2 = strlen(param_1);\n    if (sVar2 == 0) {\n      lVar3 = 0;\n    }\n    else {\n      pcVar1 = param_1 + (sVar2 - 1 & 0xfffffffffffffffe) + 2;\n      lVar3 = 0;\n      do {\n        if ((byte)(*param_1 + 0xbfU) < 0x15) {\n          lVar3 = (lVar3 + 1) - (ulong)((0x104111UL >> (*param_1 + 0xbfU & 0x3f) & 1) == 0);\n        }\n        param_1 = param_1 + 2;\n      } while (param_1 != pcVar1);\n    }\n    return lVar3;\n  }\n  return 0;\n}\n\n",
+  "input_tokens": 1884,
+  "output_tokens": 533,
+  "latency_s": 13.86,
+  "wall_seconds": 13.86456062097568,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 13.86,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_98_count_upper",
+  "job_id": "00a64866dd6e6a14e71d4d6ca5afce65d3749e922a7e258b7548c541fc00ffb1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796098011,
+ "source_sha256": "4bd68cc66312044b420c30e5ba55d9123802b444376e087e42e5ddaae96a3ed6",
+ "output_sha256": "6488bff7e3c99ae7c10c18d22dcb8b6904d5f7d819ce21b38458f8dbf58e9d63"
+}

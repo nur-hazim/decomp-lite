@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_111_histogram",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 42.73,
+ "input_tokens": 8093,
+ "output_tokens": 1707,
+ "worker_job_id": "220f254799ac5717ae12d78c3fd5bf869261f834704c069d4d7c4b150c93b75c",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_111_histogram",
+ "input_binary_sha256": "5d71eb13d27ea332812086452ef6fabcee8c31ff990e12e53c3d3f61c733d908",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    char **chars;\n    long *counts;\n    long size;\n} Result;\n\nResult* find_most_frequent_chars(Result *res, char *input_str)\n{\n    int counts[26] = {0};\n    int max_count = 0;\n    int num_max = 0;\n    int i;\n\n    if (input_str == NULL) {\n        res->chars = NULL;\n        res->counts = NULL;\n        res->size = 0;\n    }\n    else {\n        for (i = 0; input_str[i] != '\\0'; i++) {\n            if (input_str[i] > '`' && input_str[i] < '{') {\n                counts[input_str[i] - 'a']++;\n            }\n        }\n\n        for (i = 0; i < 26; i++) {\n            if (max_count < counts[i]) {\n                max_count = counts[i];\n            }\n        }\n\n        if (max_count == 0) {\n            res->chars = NULL;\n            res->counts = NULL;\n            res->size = 0;\n        }\n        else {\n            for (i = 0; i < 26; i++) {\n                if (max_count == counts[i]) {\n                    num_max++;\n                }\n            }\n\n            res->chars = malloc(num_max * sizeof(char *));\n            res->counts = malloc(num_max * sizeof(long));\n            res->size = num_max;\n\n            int index = 0;\n            for (i = 0; i < 26; i++) {\n                if (max_count == counts[i]) {\n                    char *char_str = malloc(2);\n                    char_str[0] = (char)(i + 'a');\n                    char_str[1] = '\\0';\n                    res->chars[index] = char_str;\n                    res->counts[index] = (long)max_count;\n                    index++;\n                }\n            }\n        }\n    }\n    return res;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 * FUN_00101139(undefined8 *param_1,long param_2)\\n\\n{\\n  int iVar1;\\n  void *pvVar2; //I4\\n  void *pvVar3; //I4\\n  char *pcVar4;\\n  long lVar5;\\n  int *piVar6; //I4\\n  long in_FS_OFFSET;\\n  int local_c0;\\n  int local_bc; //I4\\n  int local_b8; //I4\\n  int local_b4; //I4\\n  int local_b0; //I4\\n  int local_ac;\\n  long local_a8;\\n  int local_78 [26];\\n  long local_10; //I4\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  if (param_2 == 0) {\\n    *param_1 = 0;\\n    param_1[1] = 0; //I1\\n    param_1[2] = 0; //I1\\n  }\\n  else {\\n    piVar6 = local_78;\\n    for (lVar5 = 0xd; lVar5 != 0; lVar5 = lVar5 + -1) {\\n      piVar6[0] = 0; //I1\\n      piVar6[1] = 0; //I1\\n      piVar6 = piVar6 + 2;\\n    }\\n    for (local_a8 = 0; *(char *)(local_a8 + param_2) != '\\\\0'; local_a8 = local_a8 + 1) { //I1\\n      if (('`' < *(char *)(local_a8 + param_2)) && (*(char *)(local_a8 + param_2) < '{')) { //I1\\n        iVar1 = *(char *)(local_a8 + param_2) + -0x61; //I1\\n        local_78[iVar1] = local_78[iVar1] + 1;\\n      }\\n    }\\n    local_c0 = 0;\\n    for (local_bc = 0; local_bc < 0x1a; local_bc = local_bc + 1) {\\n      if (local_c0 < local_78[local_bc]) {\\n        local_c0 = local_78[local_bc];\\n      }\\n    }\\n    if (local_c0 == 0) {\\n      *param_1 = 0;\\n      param_1[1] = 0; //I1\\n      param_1[2] = 0; //I1\\n    }\\n    else {\\n      local_b8 = 0;\\n      for (local_b4 = 0; local_b4 < 0x1a; local_b4 = local_b4 + 1) {\\n        if (local_c0 == local_78[local_b4]) {\\n          local_b8 = local_b8 + 1;\\n        }\\n      }\\n      pvVar2 = malloc((long)local_b8 << 3); //I4\\n      pvVar3 = malloc((long)local_b8 << 3); //I4\\n      local_b0 = 0;\\n      for (local_ac = 0; local_ac < 0x1a; local_ac = local_ac + 1) {\\n        if (local_c0 == local_78[local_ac]) {\\n          pcVar4 = malloc(2);\\n          *pcVar4 = (char)local_ac + 'a'; //I2\\n          pcVar4[1] = '\\\\0';\\n          *(char **)((long)local_b0 * 8 + (long)pvVar2) = pcVar4; //I1\\n          *(long *)((long)local_b0 * 8 + (long)pvVar3) = (long)local_c0; //I1\\n          local_b0 = local_b0 + 1;\\n        }\\n      }\\n      *param_1 = pvVar2;\\n      param_1[1] = pvVar3; //I1\\n      param_1[2] = (long)local_b8; //I1\\n    }\\n  }\\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) { //I6\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail(); //I6\\n  }\\n  return param_1;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    char **chars;\\n    long *counts;\\n    long size;\\n} Result;\\n\\nResult* find_most_frequent_chars(Result *res, char *input_str)\\n{\\n    int counts[26] = {0};\\n    int max_count = 0;\\n    int num_max = 0;\\n    int i;\\n\\n    if (input_str == NULL) {\\n        res->chars = NULL;\\n        res->counts = NULL;\\n        res->size = 0;\\n    }\\n    else {\\n        for (i = 0; input_str[i] != '\\\\0'; i++) {\\n            if (input_str[i] > '`' && input_str[i] < '{') {\\n                counts[input_str[i] - 'a']++;\\n            }\\n        }\\n\\n        for (i = 0; i < 26; i++) {\\n            if (max_count < counts[i]) {\\n                max_count = counts[i];\\n            }\\n        }\\n\\n        if (max_count == 0) {\\n            res->chars = NULL;\\n            res->counts = NULL;\\n            res->size = 0;\\n        }\\n        else {\\n            for (i = 0; i < 26; i++) {\\n                if (max_count == counts[i]) {\\n                    num_max++;\\n                }\\n            }\\n\\n            res->chars = malloc(num_max * sizeof(char *));\\n            res->counts = malloc(num_max * sizeof(long));\\n            res->size = num_max;\\n\\n            int index = 0;\\n            for (i = 0; i < 26; i++) {\\n                if (max_count == counts[i]) {\\n                    char *char_str = malloc(2);\\n                    char_str[0] = (char)(i + 'a');\\n                    char_str[1] = '\\\\0';\\n                    res->chars[index] = char_str;\\n                    res->counts[index] = (long)max_count;\\n                    index++;\\n                }\\n            }\\n        }\\n    }\\n    return res;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 8093,\n    \"completion_tokens\": 1707,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 * FUN_00101139(undefined8 *param_1,long param_2)\n\n{\n  int iVar1;\n  void *pvVar2;\n  void *pvVar3;\n  char *pcVar4;\n  long lVar5;\n  int *piVar6;\n  long in_FS_OFFSET;\n  int local_c0;\n  int local_bc;\n  int local_b8;\n  int local_b4;\n  int local_b0;\n  int local_ac;\n  long local_a8;\n  int local_78 [26];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_2 == 0) {\n    *param_1 = 0;\n    param_1[1] = 0;\n    param_1[2] = 0;\n  }\n  else {\n    piVar6 = local_78;\n    for (lVar5 = 0xd; lVar5 != 0; lVar5 = lVar5 + -1) {\n      piVar6[0] = 0;\n      piVar6[1] = 0;\n      piVar6 = piVar6 + 2;\n    }\n    for (local_a8 = 0; *(char *)(local_a8 + param_2) != '\\0'; local_a8 = local_a8 + 1) {\n      if (('`' < *(char *)(local_a8 + param_2)) && (*(char *)(local_a8 + param_2) < '{')) {\n        iVar1 = *(char *)(local_a8 + param_2) + -0x61;\n        local_78[iVar1] = local_78[iVar1] + 1;\n      }\n    }\n    local_c0 = 0;\n    for (local_bc = 0; local_bc < 0x1a; local_bc = local_bc + 1) {\n      if (local_c0 < local_78[local_bc]) {\n        local_c0 = local_78[local_bc];\n      }\n    }\n    if (local_c0 == 0) {\n      *param_1 = 0;\n      param_1[1] = 0;\n      param_1[2] = 0;\n    }\n    else {\n      local_b8 = 0;\n      for (local_b4 = 0; local_b4 < 0x1a; local_b4 = local_b4 + 1) {\n        if (local_c0 == local_78[local_b4]) {\n          local_b8 = local_b8 + 1;\n        }\n      }\n      pvVar2 = malloc((long)local_b8 << 3);\n      pvVar3 = malloc((long)local_b8 << 3);\n      local_b0 = 0;\n      for (local_ac = 0; local_ac < 0x1a; local_ac = local_ac + 1) {\n        if (local_c0 == local_78[local_ac]) {\n          pcVar4 = malloc(2);\n          *pcVar4 = (char)local_ac + 'a';\n          pcVar4[1] = '\\0';\n          *(char **)((long)local_b0 * 8 + (long)pvVar2) = pcVar4;\n          *(long *)((long)local_b0 * 8 + (long)pvVar3) = (long)local_c0;\n          local_b0 = local_b0 + 1;\n        }\n      }\n      *param_1 = pvVar2;\n      param_1[1] = pvVar3;\n      param_1[2] = (long)local_b8;\n    }\n  }\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return param_1;\n}\n\n",
+  "input_tokens": 8093,
+  "output_tokens": 1707,
+  "latency_s": 42.73,
+  "wall_seconds": 42.729428112041205,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 42.73,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_111_histogram",
+  "job_id": "220f254799ac5717ae12d78c3fd5bf869261f834704c069d4d7c4b150c93b75c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796077565,
+ "source_sha256": "b612034ed56ec2baf8d6ec4e137ae729c1353affd2e14402d51f5697b2bd6847",
+ "output_sha256": "df0cc40d9fbd683dbe30f140c38e2a5f0dd547f2e1afc71cdc5572ed062202bb"
+}

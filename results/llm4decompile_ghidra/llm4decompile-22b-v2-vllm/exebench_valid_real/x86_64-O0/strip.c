@@ -1,0 +1,44 @@
+void remove_duplicates(char *str)
+{
+    int i,j;
+    if(str==NULL)
+        return;
+    for(i=1;str[i]!='\0';i++)
+    {
+        for(j=0;j<i;j++)
+        {
+            if(str[j]==str[i])
+            {
+                str[i]=255;
+                break;
+            }
+        }
+    }
+    int k=0,l=0;
+    for(i=1;str[i]!='\0';i++)
+    {
+        if(str[i]==255)
+        {
+            k=i;
+            while(str[i]==255)
+                i++;
+            l=i;
+            break;
+        }
+    }
+    if(k==0)
+        return;
+    while(str[l]!='\0')
+    {
+        if(str[l]==255)
+            l++;
+        else
+        {
+            str[k]=str[l];
+            str[l]=255;
+            k++;
+            l++;
+        }
+    }
+    str[k]='\0';
+}

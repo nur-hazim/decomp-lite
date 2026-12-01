@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "hist",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 11.26,
+ "input_tokens": 1756,
+ "output_tokens": 426,
+ "worker_job_id": "ddfbd87171faba8a1c062056ef5aa752c8b135dd4f68b54528bbeb955127ed09",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001962",
+ "input_binary_sha256": "88b4e797b1116fb451fd17c397397899c6826d5998cbb3c753e75d8cf66a4815",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void update_hash_table(long table_base, int *hash_keys, byte shift_amount)\n{\n  int *entry_ptr;\n  int i;\n  int j;\n\n  for (i = 0; i < 0x200; ++i) {\n    for (j = 0; j < 4; ++j) {\n      entry_ptr = (int *)(table_base + (long)(i + 1 + (*(hash_keys + j) >> (shift_amount & 0x1f) & 3U) * 0x200) * 4); //fixed\n      *entry_ptr = *entry_ptr + 1;\n    }\n    hash_keys = hash_keys + 4;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(long param_1,int *param_2,byte param_3)\\n\\n{\\n  int *piVar1;\\n  int *piVar2; //I4\\n  int iVar3;\\n  \\n  iVar3 = 0;\\n  do {\\n    piVar2 = param_2 + 4;\\n    do {\\n      piVar1 = (int *)(param_1 +\\n                      (long)(int)(iVar3 + 1 + (*param_2 >> (param_3 & 0x1f) & 3U) * 0x200) * 4); //I1\\n      *piVar1 = *piVar1 + 1;\\n      param_2 = param_2 + 1;\\n    } while (param_2 != piVar2);\\n    iVar3 = iVar3 + 1;\\n    param_2 = piVar2;\\n  } while (iVar3 != 0x200);\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid update_hash_table(long table_base, int *hash_keys, byte shift_amount)\\n{\\n  int *entry_ptr;\\n  int i;\\n  int j;\\n\\n  for (i = 0; i < 0x200; ++i) {\\n    for (j = 0; j < 4; ++j) {\\n      entry_ptr = (int *)(table_base + (long)(i + 1 + (*(hash_keys + j) >> (shift_amount & 0x1f) & 3U) * 0x200) * 4); //fixed\\n      *entry_ptr = *entry_ptr + 1;\\n    }\\n    hash_keys = hash_keys + 4;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1756,\n    \"completion_tokens\": 426,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1,int *param_2,byte param_3)\n\n{\n  int *piVar1;\n  int *piVar2;\n  int iVar3;\n  \n  iVar3 = 0;\n  do {\n    piVar2 = param_2 + 4;\n    do {\n      piVar1 = (int *)(param_1 +\n                      (long)(int)(iVar3 + 1 + (*param_2 >> (param_3 & 0x1f) & 3U) * 0x200) * 4);\n      *piVar1 = *piVar1 + 1;\n      param_2 = param_2 + 1;\n    } while (param_2 != piVar2);\n    iVar3 = iVar3 + 1;\n    param_2 = piVar2;\n  } while (iVar3 != 0x200);\n  return;\n}\n\n",
+  "input_tokens": 1756,
+  "output_tokens": 426,
+  "latency_s": 11.26,
+  "wall_seconds": 11.264525602000504,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 11.26,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001962",
+  "job_id": "ddfbd87171faba8a1c062056ef5aa752c8b135dd4f68b54528bbeb955127ed09",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795624506,
+ "source_sha256": "ec215ad12f3b0517595c54b57847719ec2a39135c90393a716d07906609746a9",
+ "output_sha256": "6bbb045f19f22b33d0f352e52d31d1bf39dc6c9a3417c3d3c59a0aa6719186ac"
+}

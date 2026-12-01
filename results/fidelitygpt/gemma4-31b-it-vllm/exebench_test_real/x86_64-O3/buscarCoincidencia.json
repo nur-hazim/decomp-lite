@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "buscarCoincidencia",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 18.2,
+ "input_tokens": 2021,
+ "output_tokens": 691,
+ "worker_job_id": "ebba4457bf61f4b01603b75439b544c8e661e0889c90140f05e285e68772c3f1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000289",
+ "input_binary_sha256": "43e75932fa9e433524da6bf484ba0c87ca5aa943f8d48414185e5d7804a57ccf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "unsigned long find_max_match(char *text, char *pattern, int *match_index)\n{\n  unsigned long max_len;\n  unsigned long current_len;\n  int current_pos;\n\n  current_pos = 0;\n  max_len = 0;\n  do {\n    current_len = 1;\n    do {\n      if (text[current_len - 1] != pattern[current_len - 1]) break; //fixed I1\n      if (current_len > max_len) {\n        *match_index = current_pos;\n        if (current_len < 15) {\n          max_len = current_len; //fixed I4\n        } else {\n          max_len = 15; //fixed I4\n        }\n      } else if (max_len == 15) {\n        break; //fixed I3\n      }\n      current_len = current_len + 1;\n    } while (current_len < 0x2000); //fixed I2\n    current_pos = current_pos + 1;\n    text = text + 1;\n    if (current_pos == 0x2000) { //fixed I2\n      return max_len;\n    }\n  } while (true); //fixed I3\n}\n",
+  "raw_text": "{\n  \"detected\": \"ulong FUN_00101160(long param_1,long param_2,int *param_3)\\n\\n{\\n  ulong uVar1;\\n  ulong uVar2;\\n  int iVar3;\\n  \\n  iVar3 = 0;\\n  uVar2 = 0;\\n  do {\\n    uVar1 = 1;\\n    do {\\n      if (*(char *)((uVar1 - 1) + param_1) != *(char *)(param_2 + -1 + uVar1)) break; //I1\\n      if ((int)uVar2 < (int)uVar1) {\\n        *param_3 = iVar3;\\n        if (uVar1 != 0xf) {\\n          uVar2 = uVar1 & 0xffffffff; //I4\\n          goto LAB_00101192;\\n        }\\nLAB_001011b3:\\n        uVar2 = 0xf;\\n        break;\\n      }\\n      if ((int)uVar2 == 0xf) goto LAB_001011b3; //I3\\nLAB_00101192:\\n      uVar1 = uVar1 + 1;\\n    } while (uVar1 != 0x2001); //I2\\n    iVar3 = iVar3 + 1;\\n    param_1 = param_1 + 1;\\n    if (iVar3 == 0x2000) { //I2\\n      return uVar2;\\n    }\\n  } while( true ); //I3\\n}\",\n  \"output\": \"Output:\\nunsigned long find_max_match(char *text, char *pattern, int *match_index)\\n{\\n  unsigned long max_len;\\n  unsigned long current_len;\\n  int current_pos;\\n\\n  current_pos = 0;\\n  max_len = 0;\\n  do {\\n    current_len = 1;\\n    do {\\n      if (text[current_len - 1] != pattern[current_len - 1]) break; //fixed I1\\n      if (current_len > max_len) {\\n        *match_index = current_pos;\\n        if (current_len < 15) {\\n          max_len = current_len; //fixed I4\\n        } else {\\n          max_len = 15; //fixed I4\\n        }\\n      } else if (max_len == 15) {\\n        break; //fixed I3\\n      }\\n      current_len = current_len + 1;\\n    } while (current_len < 0x2000); //fixed I2\\n    current_pos = current_pos + 1;\\n    text = text + 1;\\n    if (current_pos == 0x2000) { //fixed I2\\n      return max_len;\\n    }\\n  } while (true); //fixed I3\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2021,\n    \"completion_tokens\": 691,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nulong FUN_00101160(long param_1,long param_2,int *param_3)\n\n{\n  ulong uVar1;\n  ulong uVar2;\n  int iVar3;\n  \n  iVar3 = 0;\n  uVar2 = 0;\n  do {\n    uVar1 = 1;\n    do {\n      if (*(char *)((uVar1 - 1) + param_1) != *(char *)(param_2 + -1 + uVar1)) break;\n      if ((int)uVar2 < (int)uVar1) {\n        *param_3 = iVar3;\n        if (uVar1 != 0xf) {\n          uVar2 = uVar1 & 0xffffffff;\n          goto LAB_00101192;\n        }\nLAB_001011b3:\n        uVar2 = 0xf;\n        break;\n      }\n      if ((int)uVar2 == 0xf) goto LAB_001011b3;\nLAB_00101192:\n      uVar1 = uVar1 + 1;\n    } while (uVar1 != 0x2001);\n    iVar3 = iVar3 + 1;\n    param_1 = param_1 + 1;\n    if (iVar3 == 0x2000) {\n      return uVar2;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 2021,
+  "output_tokens": 691,
+  "latency_s": 18.2,
+  "wall_seconds": 18.20317226368934,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 18.2,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000289",
+  "job_id": "ebba4457bf61f4b01603b75439b544c8e661e0889c90140f05e285e68772c3f1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795566681,
+ "source_sha256": "5f4ea77443d113d5a0a9a48ee85a105f509ba9922a0dcf5218922ae5f4e90ad8",
+ "output_sha256": "2f742497d10765b299dc77f92debee0d0680366021101a5cf06e3513c899cc63"
+}

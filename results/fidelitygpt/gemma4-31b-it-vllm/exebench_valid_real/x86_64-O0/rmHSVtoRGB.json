@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "rmHSVtoRGB",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 43.94,
+ "input_tokens": 9053,
+ "output_tokens": 1739,
+ "worker_job_id": "dcf8f2c895faf42cdba0bdd1287c96873a4ec5de803250b9891db84dc4d7fa88",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001088",
+ "input_binary_sha256": "8ce7e62f44325527415b4fc8538866775bb4e5f018af037df699297323fc5573",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_offsets(float scale, float offset, float magnitude, float *out_x, float *out_y, float *out_z)\n{\n  float res_x = 0.0;\n  float res_y = 0.0;\n  float res_z = 0.0;\n\n  if (magnitude == 0.0) {\n    res_x = 0.0;\n    res_y = 0.0;\n    res_z = 0.0;\n  }\n  else {\n    res_x = magnitude;\n    res_y = magnitude;\n    res_z = magnitude;\n\n    if (offset != 0.0) {\n      float factor = 3.14159265f * scale; // Assuming DAT_00102000 is PI\n      if (3.14159265f <= factor) {\n        factor = 0.0;\n      }\n      int index = (int)factor;\n      float frac = factor - (float)index;\n      \n      float val_a = (float)((1.0 - (double)offset) * (double)magnitude); // Assuming DAT_00102008 is 1.0\n      float val_b = (float)((1.0 - (double)(offset * frac)) * (double)magnitude);\n      float val_c = (float)((1.0 - (double)offset * (1.0 - (double)frac)) * (double)magnitude);\n\n      res_x = magnitude;\n      res_y = val_c;\n      res_z = val_a;\n\n      if (index == 1) {\n        res_x = val_b;\n        res_y = magnitude;\n        res_z = val_a;\n      } else if (index == 2) {\n        res_x = val_a;\n        res_y = magnitude;\n        res_z = val_c;\n      } else if (index == 3) {\n        res_x = val_b;\n        res_y = val_a;\n        res_z = magnitude;\n      } else if (index == 4) {\n        res_x = val_c;\n        res_y = val_a;\n        res_z = magnitude;\n      } else if (index == 5) {\n        res_x = 0.0;\n        res_y = 0.0;\n        res_z = 0.0;\n      } else {\n        res_x = magnitude;\n        res_y = val_a;\n        res_z = val_b;\n      }\n    }\n  }\n\n  *out_x = res_x; //fixed\n  *out_y = res_y; //fixed\n  *out_z = res_z; //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(float param_1,float param_2,float param_3,float *param_4,float *param_5,\\n                 float *param_6)\\n\\n{\\n  float fVar1; //I4\\n  float fVar2; //I4\\n  float fVar3; //I4\\n  int iVar4;\\n  float fVar5;\\n  float fVar6;\\n  float fVar7;\\n  float local_2c; //I4\\n  float local_28; //I4\\n  float local_24; //I4\\n  float local_20;\\n  \\n  local_2c = 0.0;\\n  local_28 = 0.0;\\n  local_24 = 0.0;\\n  if (param_3 == 0.0) {\\n    local_2c = 0.0;\\n    local_28 = 0.0;\\n    local_24 = 0.0;\\n    fVar1 = local_2c; //I4\\n    fVar2 = local_28; //I4\\n    fVar3 = local_24; //I4\\n  }\\n  else {\\n    fVar1 = param_3;\\n    fVar2 = param_3;\\n    fVar3 = param_3;\\n    if (param_2 != 0.0) {\\n      local_20 = DAT_00102000 * param_1; //I2\\n      if (DAT_00102000 <= local_20) { //I2\\n        local_20 = 0.0;\\n      }\\n      iVar4 = (int)local_20;\\n      fVar5 = (float)((DAT_00102008 - (double)param_2) * (double)param_3); //I2\\n      fVar6 = (float)((DAT_00102008 - (double)(param_2 * (local_20 - (float)iVar4))) *\\n                     (double)param_3); //I2\\n      fVar7 = (float)((DAT_00102008 -\\n                      (double)param_2 * (DAT_00102008 - (double)(local_20 - (float)iVar4))) *\\n                     (double)param_3); //I2\\n      fVar1 = param_3;\\n      fVar2 = fVar7;\\n      fVar3 = fVar5;\\n      if ((((iVar4 != 0) && (fVar1 = fVar6, fVar2 = param_3, iVar4 != 1)) && //I3\\n          (fVar1 = fVar5, fVar2 = param_3, fVar3 = fVar7, iVar4 != 2)) && //I3\\n         (((fVar2 = fVar6, fVar3 = param_3, iVar4 != 3 &&  //I3\\n      (fVar1 = fVar7, fVar2 = fVar5, fVar3 = param_3, iVar4 != 4)) &&\\n     (fVar1 = local_2c, fVar2 = local_28, fVar3 = local_24, iVar4 == 5)))) { //I3\\n  fVar1 = param_3;\\n  fVar2 = fVar5;\\n  fVar3 = fVar6;\\n}\\n}\\n}\\nlocal_24 = fVar3; //I4\\nlocal_28 = fVar2; //I4\\nlocal_2c = fVar1; //I4\\n*param_4 = local_2c; //I1\\n*param_5 = local_28; //I1\\n*param_6 = local_24; //I1\\nreturn; //I5\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid calculate_offsets(float scale, float offset, float magnitude, float *out_x, float *out_y, float *out_z)\\n{\\n  float res_x = 0.0;\\n  float res_y = 0.0;\\n  float res_z = 0.0;\\n\\n  if (magnitude == 0.0) {\\n    res_x = 0.0;\\n    res_y = 0.0;\\n    res_z = 0.0;\\n  }\\n  else {\\n    res_x = magnitude;\\n    res_y = magnitude;\\n    res_z = magnitude;\\n\\n    if (offset != 0.0) {\\n      float factor = 3.14159265f * scale; // Assuming DAT_00102000 is PI\\n      if (3.14159265f <= factor) {\\n        factor = 0.0;\\n      }\\n      int index = (int)factor;\\n      float frac = factor - (float)index;\\n      \\n      float val_a = (float)((1.0 - (double)offset) * (double)magnitude); // Assuming DAT_00102008 is 1.0\\n      float val_b = (float)((1.0 - (double)(offset * frac)) * (double)magnitude);\\n      float val_c = (float)((1.0 - (double)offset * (1.0 - (double)frac)) * (double)magnitude);\\n\\n      res_x = magnitude;\\n      res_y = val_c;\\n      res_z = val_a;\\n\\n      if (index == 1) {\\n        res_x = val_b;\\n        res_y = magnitude;\\n        res_z = val_a;\\n      } else if (index == 2) {\\n        res_x = val_a;\\n        res_y = magnitude;\\n        res_z = val_c;\\n      } else if (index == 3) {\\n        res_x = val_b;\\n        res_y = val_a;\\n        res_z = magnitude;\\n      } else if (index == 4) {\\n        res_x = val_c;\\n        res_y = val_a;\\n        res_z = magnitude;\\n      } else if (index == 5) {\\n        res_x = 0.0;\\n        res_y = 0.0;\\n        res_z = 0.0;\\n      } else {\\n        res_x = magnitude;\\n        res_y = val_a;\\n        res_z = val_b;\\n      }\\n    }\\n  }\\n\\n  *out_x = res_x; //fixed\\n  *out_y = res_y; //fixed\\n  *out_z = res_z; //fixed\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 9053,\n    \"completion_tokens\": 1739,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(float param_1,float param_2,float param_3,float *param_4,float *param_5,\n                 float *param_6)\n\n{\n  float fVar1;\n  float fVar2;\n  float fVar3;\n  int iVar4;\n  float fVar5;\n  float fVar6;\n  float fVar7;\n  float local_2c;\n  float local_28;\n  float local_24;\n  float local_20;\n  \n  local_2c = 0.0;\n  local_28 = 0.0;\n  local_24 = 0.0;\n  if (param_3 == 0.0) {\n    local_2c = 0.0;\n    local_28 = 0.0;\n    local_24 = 0.0;\n    fVar1 = local_2c;\n    fVar2 = local_28;\n    fVar3 = local_24;\n  }\n  else {\n    fVar1 = param_3;\n    fVar2 = param_3;\n    fVar3 = param_3;\n    if (param_2 != 0.0) {\n      local_20 = DAT_00102000 * param_1;\n      if (DAT_00102000 <= local_20) {\n        local_20 = 0.0;\n      }\n      iVar4 = (int)local_20;\n      fVar5 = (float)((DAT_00102008 - (double)param_2) * (double)param_3);\n      fVar6 = (float)((DAT_00102008 - (double)(param_2 * (local_20 - (float)iVar4))) *\n                     (double)param_3);\n      fVar7 = (float)((DAT_00102008 -\n                      (double)param_2 * (DAT_00102008 - (double)(local_20 - (float)iVar4))) *\n                     (double)param_3);\n      fVar1 = param_3;\n      fVar2 = fVar7;\n      fVar3 = fVar5;\n      if ((((iVar4 != 0) && (fVar1 = fVar6, fVar2 = param_3, iVar4 != 1)) &&\n          (fVar1 = fVar5, fVar2 = param_3, fVar3 = fVar7, iVar4 != 2)) &&\n         (((fVar2 = fVar6, fVar3 = param_3, iVar4 != 3 &&\n           (fVar1 = fVar7, fVar2 = fVar5, fVar3 = param_3, iVar4 != 4)) &&\n          (fVar1 = local_2c, fVar2 = local_28, fVar3 = local_24, iVar4 == 5)))) {\n        fVar1 = param_3;\n        fVar2 = fVar5;\n        fVar3 = fVar6;\n      }\n    }\n  }\n  local_24 = fVar3;\n  local_28 = fVar2;\n  local_2c = fVar1;\n  *param_4 = local_2c;\n  *param_5 = local_28;\n  *param_6 = local_24;\n  return;\n}\n\n",
+  "input_tokens": 9053,
+  "output_tokens": 1739,
+  "latency_s": 43.94,
+  "wall_seconds": 43.94322914800068,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 43.94,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001088",
+  "job_id": "dcf8f2c895faf42cdba0bdd1287c96873a4ec5de803250b9891db84dc4d7fa88",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795628326,
+ "source_sha256": "8002b5565f3bf6435eea643dc887aa309e7d7854fca461c6b8393e9417169c51",
+ "output_sha256": "449c70d09262d7e898e5c9f378c1bb4c601d5b8727de1e3f9877497d704f773f"
+}

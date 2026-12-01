@@ -1,0 +1,116 @@
+uchar sub_10f9(uchar **arg0, uchar arg1, uchar arg2) {
+    uchar i;
+    uchar j;
+    uchar k;
+    uchar l;
+    uchar m;
+    uchar n;
+    uchar o;
+    uchar p;
+    uchar q;
+    uchar r;
+    uchar s;
+    uchar t;
+    uchar u;
+    uchar v;
+    uchar w;
+    uchar x;
+    uchar y;
+    uchar z;
+    uchar A;
+    uchar B;
+    uchar C;
+    uchar D;
+    uchar E;
+    uchar F;
+    uchar G;
+    uchar H;
+    uchar I;
+    uchar J;
+    uchar K;
+    uchar L;
+    uchar M;
+    uchar N;
+    uchar O;
+    uchar P;
+    uchar Q;
+    uchar R;
+    uchar S;
+    uchar T;
+    uchar U;
+    uchar V;
+    uchar W;
+    uchar X;
+    uchar Y;
+    uchar Z;
+    uchar aa;
+    uchar ab;
+    uchar ac;
+    uchar ad;
+    uchar ae;
+    uchar af;
+    uchar ag;
+    uchar ah;
+    uchar ai;
+    uchar aj;
+    uchar ak;
+    uchar al;
+    uchar am;
+    uchar an;
+    uchar ao;
+    uchar ap;
+    uchar aq;
+    uchar ar;
+    uchar as;
+    uchar at;
+    uchar au;
+    uchar av;
+    uchar aw;
+    uchar ax;
+    uchar ay;
+    uchar az;
+    uchar ba;
+    uchar bb;
+    uchar bc;
+    uchar bd;
+    uchar be;
+    uchar bf;
+    uchar bg;
+    uchar bh;
+    uchar bi;
+    uchar bj;
+    uchar bk;
+    uchar bl;
+    uchar bm;
+    uchar bn;
+    uchar bo;
+    uchar bp;
+    uchar bq;
+    uchar br;
+    uchar bs;
+    uchar bt;
+    uchar bu;
+    uchar bv;
+    uchar bw;
+    uchar bx;
+    uchar by;
+    uchar bz;
+    uchar ca;
+    uchar cb;
+    uchar cc;
+    uchar cd;
+    uchar ce;
+    j = 0;
+    for (i = 0; i < arg1; i++) {
+        k = 0;
+        for (l = 0; l < arg0[i][0]; l++) {
+            if (arg0[i][l] == 1) {
+                k++;
+            }
+        }
+        if (k > 0) {
+            j += (k + arg2 - 1) / arg2;
+        }
+    }
+    return j;
+}

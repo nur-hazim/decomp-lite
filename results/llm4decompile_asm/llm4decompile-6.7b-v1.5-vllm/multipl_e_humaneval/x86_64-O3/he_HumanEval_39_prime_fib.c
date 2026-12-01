@@ -1,0 +1,59 @@
+long int prime_check(long int n)
+{
+    long int i,j,k,l,m,p,q,r,s,t,u,v,w,x,y,z;
+    i=1;
+    j=0;
+    while(j<n)
+    {
+        i=i+1;
+        k=i;
+        while(k>1)
+        {
+            k=k-1;
+            if(k==1)
+            {
+                j=j+1;
+                break;
+            }
+            if(k%2==0)
+            {
+                break;
+            }
+            if(k<=25)
+            {
+                p=3;
+                while(p<k)
+                {
+                    if(k%p==0)
+                    {
+                        break;
+                    }
+                    p=p+2;
+                }
+                if(p==k)
+                {
+                    j=j+1;
+                    break;
+                }
+            }
+            if(k>25)
+            {
+                q=5;
+                while(q<k)
+                {
+                    if(k%q==0)
+                    {
+                        break;
+                    }
+                    q=q+6;
+                }
+                if(q==k)
+                {
+                    j=j+1;
+                    break;
+                }
+            }
+        }
+    }
+    return i;
+}

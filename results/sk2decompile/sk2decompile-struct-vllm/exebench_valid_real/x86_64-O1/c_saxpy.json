@@ -1,0 +1,72 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "c_saxpy",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "sk2decompile-struct-vllm",
+ "pipeline": "sk2decompile",
+ "spec": {
+  "method": "sk2decompile",
+  "model": "sk2decompile-struct-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 4.53,
+ "input_tokens": 856,
+ "output_tokens": 448,
+ "worker_job_id": "4eb268d411561a0f07d8696f80c3ccad5fbdafd5e6aea887fb7d7d734c642a8a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001241",
+ "input_binary_sha256": "cdae5f2afc85118b875f3221fb26dd98751eb39fc4cd127207b985606aa52469",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void _dmvec_saxpy(double alpha, int n, double *x, double *y) {\n  int i, mod;\n  if (n <= 0) return;\n  if (alpha == 0.0) return;\n  mod = n % 4;\n  if (mod != 0) {\n    for (i = 1; i <= mod; i++) {\n      y[i - 1] += alpha * x[i - 1];\n    }\n  }\n  for (i = mod + 1; i <= n; i += 4) {\n    y[i - 1] += alpha * x[i - 1];\n    y[i] += alpha * x[i];\n    y[i + 1] += alpha * x[i + 1];\n    y[i + 2] += alpha * x[i + 2];\n  }\n}\n",
+  "raw_text": "void _dmvec_saxpy(double alpha, int n, double *x, double *y) {\n  int i, mod;\n  if (n <= 0) return;\n  if (alpha == 0.0) return;\n  mod = n % 4;\n  if (mod != 0) {\n    for (i = 1; i <= mod; i++) {\n      y[i - 1] += alpha * x[i - 1];\n    }\n  }\n  for (i = mod + 1; i <= n; i += 4) {\n    y[i - 1] += alpha * x[i - 1];\n    y[i] += alpha * x[i];\n    y[i + 1] += alpha * x[i + 1];\n    y[i + 2] += alpha * x[i + 2];\n  }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the normalized code:\nvoid func1(double var1, int var2, double *var3, double *var4) {\n  int var5, var6;\n  if (var2 <= 0) return;\n  if (var1 == 0.0) return;\n  var6 = var2 % 4;\n  if (var6 != 0) {\n    for (var5 = 1; var5 <= var6; var5++) {\n      var4[var5 - 1] += var1 * var3[var5 - 1];\n    }\n  }\n  for (var5 = var6 + 1; var5 <= var2; var5 += 4) {\n    var4[var5 - 1] += var1 * var3[var5 - 1];\n    var4[var5] += var1 * var3[var5];\n    var4[var5 + 1] += var1 * var3[var5 + 1];\n    var4[var5 + 2] += var1 * var3[var5 + 2];\n  }\n}\n# What is the source code?\n",
+  "input_tokens": 856,
+  "output_tokens": 448,
+  "latency_s": 4.53,
+  "wall_seconds": 4.534348285997112,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "pseudo_source": "ghidra",
+   "ghidra_normalized": true,
+   "pseudo_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-49jtljky/pseudoc.c",
+   "struct_ir": "void func1(double var1, int var2, double *var3, double *var4) {\n  int var5, var6;\n  if (var2 <= 0) return;\n  if (var1 == 0.0) return;\n  var6 = var2 % 4;\n  if (var6 != 0) {\n    for (var5 = 1; var5 <= var6; var5++) {\n      var4[var5 - 1] += var1 * var3[var5 - 1];\n    }\n  }\n  for (var5 = var6 + 1; var5 <= var2; var5 += 4) {\n    var4[var5 - 1] += var1 * var3[var5 - 1];\n    var4[var5] += var1 * var3[var5];\n    var4[var5 + 1] += var1 * var3[var5 + 1];\n    var4[var5 + 2] += var1 * var3[var5 + 2];\n  }\n}",
+   "struct_prompt": "# This is the assembly code:\nvoid FUN_001010f9(double param_1, unsigned int param_2, long param_3,\n                  long param_4)\n{\n  long lVar1;\n  double *pdVar2;\n  double *pdVar3;\n  int iVar4;\n  if ((0 < (int)param_2) && (param_1 != 0.0)) {\n    iVar4 = (int)param_2 % 4;\n    if ((param_2 & 3) != 0) {\n      if (iVar4 < 1) goto LAB_00101175;\n      lVar1 = 1;\n      do {\n        *(double *)(param_4 + -8 + lVar1 * 8) =\n            param_1 * *(double *)(param_3 + -8 + lVar1 * 8) +\n            *(double *)(param_4 + -8 + lVar1 * 8);\n        lVar1 = lVar1 + 1;\n      } while ((int)lVar1 <= iVar4);\n    }\n    if (iVar4 + 1 <= (int)param_2) {\n    LAB_00101175:\n      lVar1 = (long)(iVar4 + 2) * 8 + -8;\n      pdVar2 = (double *)(param_4 + lVar1);\n      pdVar3 = (double *)(lVar1 + param_3);\n      do {\n        pdVar2[-1] = param_1 * pdVar3[-1] + pdVar2[-1];\n        *pdVar2 = param_1 * *pdVar3 + *pdVar2;\n        pdVar2[1] = param_1 * pdVar3[1] + pdVar2[1];\n        pdVar2[2] = param_1 * pdVar3[2] + pdVar2[2];\n        pdVar2 = pdVar2 + 4;\n        pdVar3 = pdVar3 + 4;\n      } while (pdVar2 !=\n               (double *)(param_4 + 40 +\n                          ((unsigned long)((param_2 - 1) - iVar4 & 4294967292) +\n                           (long)iVar4) *\n                              8));\n      return;\n    }\n  }\n  return;\n}\n# What is the source code?\n",
+   "pseudo_latency_s": 0.01,
+   "struct_latency_s": 2.16,
+   "ident_latency_s": 2.36,
+   "ident_model_key": "sk2decompile-ident-vllm"
+  },
+  "source_key": "valid_real:ex001241",
+  "job_id": "4eb268d411561a0f07d8696f80c3ccad5fbdafd5e6aea887fb7d7d734c642a8a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795640254,
+ "source_sha256": "11cc97d5f2a95ba422b694c532ac539d43e0caa2b66f8f98aafe40440c915981",
+ "output_sha256": "9c14df261d20be3d7cac34ddc2b0ac8dce94789f203ed9c0298f8c0f4a11e3b3"
+}

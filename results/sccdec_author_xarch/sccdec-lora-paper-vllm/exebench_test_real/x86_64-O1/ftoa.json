@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ftoa",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 18.17,
+ "input_tokens": 4917,
+ "output_tokens": 1010,
+ "worker_job_id": "c16aa8bba5b4e03f03e3827c92780ef2045c9cd9cc8efabff04a6a24d6b2dfbf",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001032",
+ "input_binary_sha256": "93a604ffbbfba7ed4fa53112b8ce04e7c41f375cb6515b2cc856e9149ab6bedf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " char *sub_112e(double num, char *buf, int precision) {\n    char *p = buf;\n    char *q;\n    long int_part;\n    double fraction;\n    int i;\n\n    if (num < 0) {\n        num = -num;\n        *p++ = '-';\n    }\n    if (precision < 0) {\n        if (num < 1e-6)\n            precision = 6;\n        else if (num < 1e-5)\n            precision = 5;\n        else if (num < 1e-4)\n            precision = 4;\n        else if (num < 1e-3)\n            precision = 3;\n        else if (num < 1e-2)\n            precision = 2;\n        else if (num < 1)\n            precision = 1;\n        else\n            precision = 0;\n    }\n    if (precision > 13)\n        precision = 13;\n    int_part = (long)num;\n    fraction = num - int_part;\n    if (int_part != 0) {\n        q = p;\n        do {\n            *p++ = '0' + int_part % 10;\n            int_part /= 10;\n        } while (int_part != 0);\n        for (q += precision; q > p; --q, ++p)\n            *q = *p;\n        for (; p < q; ++p)\n            *p = '0';\n    } else\n        *p++ = '0';\n    if (precision != 0) {\n        *p++ = '.';\n        for (i = 0; i < precision; ++i) {\n            fraction *= 10;\n            *p++ = '0' + (long)fraction;\n            fraction -= (long)fraction;\n        }\n    }\n    *p = '\\0';\n    q = p - 1;\n    while (*q == '0' && *q != '.')\n        *q-- = '\\0';\n    if (*q == '.')\n        *q = '\\0';\n    return buf;\n}\n",
+  "raw_text": " char *sub_112e(double num, char *buf, int precision) {\n    char *p = buf;\n    char *q;\n    long int_part;\n    double fraction;\n    int i;\n\n    if (num < 0) {\n        num = -num;\n        *p++ = '-';\n    }\n    if (precision < 0) {\n        if (num < 1e-6)\n            precision = 6;\n        else if (num < 1e-5)\n            precision = 5;\n        else if (num < 1e-4)\n            precision = 4;\n        else if (num < 1e-3)\n            precision = 3;\n        else if (num < 1e-2)\n            precision = 2;\n        else if (num < 1)\n            precision = 1;\n        else\n            precision = 0;\n    }\n    if (precision > 13)\n        precision = 13;\n    int_part = (long)num;\n    fraction = num - int_part;\n    if (int_part != 0) {\n        q = p;\n        do {\n            *p++ = '0' + int_part % 10;\n            int_part /= 10;\n        } while (int_part != 0);\n        for (q += precision; q > p; --q, ++p)\n            *q = *p;\n        for (; p < q; ++p)\n            *p = '0';\n    } else\n        *p++ = '0';\n    if (precision != 0) {\n        *p++ = '.';\n        for (i = 0; i < precision; ++i) {\n            fraction *= 10;\n            *p++ = '0' + (long)fraction;\n            fraction -= (long)fraction;\n        }\n    }\n    *p = '\\0';\n    q = p - 1;\n    while (*q == '0' && *q != '.')\n        *q-- = '\\0';\n    if (*q == '.')\n        *q = '\\0';\n    return buf;\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<ftoa>:\\nendbr64\\npxor   %xmm1,%xmm1\\nmov    %rdi,%r11\\ncomisd %xmm0,%xmm1\\nja     11c7 <ftoa+0xce>\\nmov    $0xd,%r8d\\ncmp    %r8d,%esi\\ncmovle %esi,%r8d\\ntest   %esi,%esi\\njs     11db <ftoa+0xe2>\\ncvttsd2si %xmm0,%r10\\ntest   %r10,%r10\\nje     126c <ftoa+0x173>\\nmov    %r10,%rcx\\nmov    %r11,%rsi\\nmovabs $0x6666666666666667,%r9\\n66 66 66\\nadd    $0x1,%rsi\\nmov    %rcx,%rax\\nimul   %r9\\nsar    $0x2,%rdx\\nmov    %rcx,%rax\\nsar    $0x3f,%rax\\nsub    %rax,%rdx\\nlea    (%rdx,%rdx,4),%rax\\nadd    %rax,%rax\\nsub    %rax,%rcx\\nadd    $0x30,%ecx\\nmov    %cl,-0x1(%rsi)\\nmov    %rdx,%rcx\\ntest   %rdx,%rdx\\njne    1141 <ftoa+0x48>\\nmovslq %r8d,%r9\\nadd    %r11,%r9\\ncmp    %r9,%rsi\\njae    1274 <ftoa+0x17b>\\nmov    %r9,%rdx\\nmov    %rsi,%rax\\nmovzbl (%rax),%ecx\\nmov    %cl,(%rdx)\\nsub    $0x1,%rdx\\nadd    $0x1,%rax\\ncmp    %rdx,%rax\\njb     1186 <ftoa+0x8d>\\nmov    %r9,%rax\\nsub    %rsi,%rax\\nsub    $0x1,%rax\\nshr    $1,%rax\\nmov    %rax,%rdx\\nnot    %rdx\\nadd    %rdx,%r9\\nlea    0x1(%rsi,%rax,1),%rsi\\ncmp    %r9,%rsi\\njae    1274 <ftoa+0x17b>\\nmovb   $0x30,(%rsi)\\nmov    %r9,%rsi\\njmp    1274 <ftoa+0x17b>\\nxorpd  0xe31(%rip),%xmm0\\nlea    0x1(%rdi),%r11\\nmovb   $0x2d,(%rdi)\\njmp    110e <ftoa+0x15>\\nmov    $0x6,%r8d\\nmovsd  0xe27(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nja     1123 <ftoa+0x2a>\\nmov    $0x5,%r8d\\nmovsd  0xe17(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nja     1123 <ftoa+0x2a>\\nmov    $0x4,%r8d\\nmovsd  0xe07(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nja     1123 <ftoa+0x2a>\\nmov    $0x3,%r8d\\nmovsd  0xdf7(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nja     1123 <ftoa+0x2a>\\nmov    $0x2,%r8d\\nmovsd  0xde7(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nja     1123 <ftoa+0x2a>\\nmovsd  0xddd(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nseta   %r8b\\nmovzbl %r8b,%r8d\\njmp    1123 <ftoa+0x2a>\\nlea    0x1(%r11),%rsi\\nmovb   $0x30,(%r11)\\ntest   %r8d,%r8d\\nje     12cd <ftoa+0x1d4>\\npxor   %xmm1,%xmm1\\ncvtsi2sd %r10,%xmm1\\nsubsd  %xmm1,%xmm0\\nlea    0x1(%rsi),%r9\\nmovb   $0x2e,(%rsi)\\nlea    0x1(%r8),%eax\\ncltq\\nadd    %rax,%rsi\\nmov    %r9,%rax\\nmovsd  0xd9f(%rip),%xmm2\\nmulsd  %xmm2,%xmm0\\ncvttsd2si %xmm0,%rdx\\nadd    $0x1,%rax\\nlea    0x30(%rdx),%ecx\\nmov    %cl,-0x1(%rax)\\npxor   %xmm1,%xmm1\\ncvtsi2sd %rdx,%xmm1\\nsubsd  %xmm1,%xmm0\\ncmp    %rsi,%rax\\njne    12a1 <ftoa+0x1a8>\\nmov    %r8d,%r8d\\nlea    (%r9,%r8,1),%rsi\\nmovb   $0x0,(%rsi)\\nlea    -0x1(%rsi),%rax\\nmovzbl -0x1(%rsi),%edx\\ncmp    $0x30,%dl\\njne    12ed <ftoa+0x1f4>\\nsub    $0x1,%rax\\nmovb   $0x0,0x1(%rax)\\nmovzbl (%rax),%edx\\ncmp    $0x30,%dl\\nje     12dd <ftoa+0x1e4>\\ncmp    $0x2e,%dl\\nje     12f6 <ftoa+0x1fd>\\nmov    %rdi,%rax\\nret\\nmovb   $0x0,(%rax)\\njmp    12f2 <ftoa+0x1f9>\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"char *sub_112e(double num, char *buf, int precision) {\\n    char *p = buf;\\n    char *q;\\n    long int_part;\\n    double fraction;\\n    int i;\\n\\n    if (num < 0) {\\n        num = -num;\\n        *p++ = '-';\\n    }\\n    if (precision < 0) {\\n        if (num < 1e-6)\\n            precision = 6;\\n        else if (num < 1e-5)\\n            precision = 5;\\n        else if (num < 1e-4)\\n            precision = 4;\\n        else if (num < 1e-3)\\n            precision = 3;\\n        else if (num < 1e-2)\\n            precision = 2;\\n        else if (num < 1)\\n            precision = 1;\\n        else\\n            precision = 0;\\n    }\\n    if (precision > 13)\\n        precision = 13;\\n    int_part = (long)num;\\n    fraction = num - int_part;\\n    if (int_part != 0) {\\n        q = p;\\n        do {\\n            *p++ = '0' + int_part % 10;\\n            int_part /= 10;\\n        } while (int_part != 0);\\n        for (q += precision; q > p; --q, ++p)\\n            *q = *p;\\n        for (; p < q; ++p)\\n            *p = '0';\\n    } else\\n        *p++ = '0';\\n    if (precision != 0) {\\n        *p++ = '.';\\n        for (i = 0; i < precision; ++i) {\\n            fraction *= 10;\\n            *p++ = '0' + (long)fraction;\\n            fraction -= (long)fraction;\\n        }\\n    }\\n    *p = '\\\\0';\\n    q = p - 1;\\n    while (*q == '0' && *q != '.')\\n        *q-- = '\\\\0';\\n    if (*q == '.')\\n        *q = '\\\\0';\\n    return buf;\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_112e>:\\nendbr64\\npxor   %xmm1,%xmm1\\nmov    %rdi,%r8\\ncomisd %xmm0,%xmm1\\nja     11f6\\ntest   %esi,%esi\\njs     120a\\nmov    $0xd,%eax\\ncmp    %eax,%esi\\ncmovg  %eax,%esi\\ncvttsd2si %xmm0,%r10\\ntest   %r10,%r10\\njne    1296\\nlea    0x1(%r8),%r9\\nmovb   $0x30,(%r8)\\ntest   %esi,%esi\\nje     11c2\\npxor   %xmm1,%xmm1\\ncvtsi2sd %r10,%xmm1\\nsubsd  %xmm1,%xmm0\\nlea    0x1(%r9),%r10\\nmovb   $0x2e,(%r9)\\nlea    0x1(%rsi),%r8d\\nadd    %r9,%r8\\nmov    %r10,%rdx\\nmovsd  0xe82(%rip),%xmm2\\nmulsd  %xmm2,%xmm0\\ncvttsd2si %xmm0,%eax\\nadd    $0x1,%rdx\\nlea    0x30(%rax),%ecx\\nmov    %cl,-0x1(%rdx)\\nmovsbl %al,%eax\\npxor   %xmm1,%xmm1\\ncvtsi2sd %eax,%xmm1\\nsubsd  %xmm1,%xmm0\\ncmp    %r8,%rdx\\njne    1196\\nmov    %esi,%esi\\nlea    (%r10,%rsi,1),%r9\\nmovb   $0x0,(%r9)\\nlea    -0x1(%r9),%rax\\nmovzbl -0x1(%r9),%edx\\ncmp    $0x30,%dl\\njne    11e3\\nmovb   $0x0,(%rax)\\nsub    $0x1,%rax\\nmovzbl (%rax),%edx\\ncmp    $0x30,%dl\\nje     11d4\\ncmpb   $0x0,0x1(%rax)\\njne    11f2\\ncmp    $0x2e,%dl\\nje     1302\\nmov    %rdi,%rax\\nret\\nxorpd  0xe02(%rip),%xmm0\\nlea    0x1(%rdi),%r8\\nmovb   $0x2d,(%rdi)\\njmp    1143\\nmov    $0x6,%esi\\nmovsd  0xdf9(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nja     1155\\nmov    $0x5,%esi\\nmovsd  0xdea(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nja     1155\\nmov    $0x4,%esi\\nmovsd  0xddb(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nja     1155\\nmov    $0x3,%esi\\nmovsd  0xdcc(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nja     1155\\nmov    $0x2,%esi\\nmovsd  0xdbd(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nja     1155\\nmovsd  0xdb3(%rip),%xmm1\\ncomisd %xmm0,%xmm1\\nseta   %sil\\nmovzbl %sil,%esi\\njmp    1155\\nmov    %r10,%rcx\\nmov    %r8,%r9\\nmovabs $0x6666666666666667,%r11\\n66 66 66\\nadd    $0x1,%r9\\nmov    %rcx,%rax\\nimul   %r11\\nsar    $0x2,%rdx\\nmov    %rcx,%rax\\nsar    $0x3f,%rax\\nsub    %rax,%rdx\\nlea    (%rdx,%rdx,4),%rax\\nadd    %rax,%rax\\nsub    %rax,%rcx\\nadd    $0x30,%ecx\\nmov    %cl,-0x1(%r9)\\nmov    %rdx,%rcx\\ntest   %rdx,%rdx\\njne    12a6\\ncmp    %r9,%r8\\njae    116b\\nmov    %r9,%rax\\nsub    $0x1,%rax\\nmovzbl (%rax),%edx\\nmovzbl (%r8),%ecx\\nmov    %cl,(%rax)\\nadd    $0x1,%r8\\nmov    %dl,-0x1(%r8)\\ncmp    %rax,%r8\\njb     12e3\\njmp    116b\\nmovb   $0x30,0x1(%rax)\\njmp    11f2\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 4917,
+  "output_tokens": 1010,
+  "latency_s": 18.17,
+  "wall_seconds": 18.20539895100228,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " char *sub_112e(double num, char *buf, int precision) {\n    char *p = buf;\n    char *q;\n    long int_part;\n    double fraction;\n    int i;\n\n    if (num < 0) {\n        num = -num;\n        *p++ = '-';\n    }\n    if (precision < 0) {\n        if (num < 1e-6)\n            precision = 6;\n        else if (num < 1e-5)\n            precision = 5;\n        else if (num < 1e-4)\n            precision = 4;\n        else if (num < 1e-3)\n            precision = 3;\n        else if (num < 1e-2)\n            precision = 2;\n        else if (num < 1)\n            precision = 1;\n        else\n            precision = 0;\n    }\n    if (precision > 13)\n        precision = 13;\n    int_part = (long)num;\n    fraction = num - int_part;\n    if (int_part != 0) {\n        q = p;\n        do {\n            *p++ = '0' + int_part % 10;\n            int_part /= 10;\n        } while (int_part != 0);\n        for (q += precision; q > p; --q, ++p)\n            *q = *p;\n        for (; p < q; ++p)\n            *p = '0';\n    } else\n        *p++ = '0';\n    if (precision != 0) {\n        *p++ = '.';\n        for (i = 0; i < precision; ++i) {\n            fraction *= 10;\n            *p++ = '0' + (long)fraction;\n            fraction -= (long)fraction;\n        }\n    }\n    *p = '\\0';\n    q = p - 1;\n    while (*q == '0' && *q != '.')\n        *q-- = '\\0';\n    if (*q == '.')\n        *q = '\\0';\n    return buf;\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-3mhrbvba/input.asm\",\n  \"query_asm_chars\": 2052,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O1/gcc/none/ex001032/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/ftoa.asm\",\n  \"example_chars\": 2491,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 2108,\n      \"latency_s\": 9.71,\n      \"input_tokens\": 1358,\n      \"output_tokens\": 505\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 6018,\n      \"latency_s\": 8.46,\n      \"input_tokens\": 3559,\n      \"output_tokens\": 505\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-3mhrbvba/input.asm",
+   "query_asm_chars": 2052,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_test_real/x86_64/O1/gcc/none/ex001032/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/ftoa.asm",
+   "example_chars": 2491,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 2108,
+     "latency_s": 9.71,
+     "input_tokens": 1358,
+     "output_tokens": 505
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 6018,
+     "latency_s": 8.46,
+     "input_tokens": 3559,
+     "output_tokens": 505
+    }
+   ]
+  },
+  "source_key": "test_real:ex001032",
+  "job_id": "c16aa8bba5b4e03f03e3827c92780ef2045c9cd9cc8efabff04a6a24d6b2dfbf",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795653586,
+ "source_sha256": "474dc4b00881677545034ae5fb6274f0e7ae972e4f56fbde8e11bd1dc46619fb",
+ "output_sha256": "a9f7725d773512adcc0b774b02ba598ce3ffc7c8cac83ca511c66871a5bb0e72"
+}

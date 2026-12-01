@@ -1,0 +1,27 @@
+
+void FUN_001010f9(int *param_1,int *param_2)
+
+{
+  int iVar1;
+  int iVar2;
+  long lVar3;
+  int iVar4;
+  int iVar5;
+  
+  iVar1 = *param_1;
+  iVar2 = *param_2;
+  if ((iVar1 != 0) && (iVar2 != 0)) {
+    lVar3 = (long)iVar1 % (long)iVar2;
+    iVar5 = (int)lVar3;
+    while (iVar5 != 0) {
+      iVar4 = (int)lVar3;
+      lVar3 = (long)iVar2 % (long)iVar4;
+      iVar2 = iVar4;
+      iVar5 = (int)lVar3;
+    }
+    *param_1 = iVar1 / iVar2;
+    *param_2 = *param_2 / iVar2;
+  }
+  return;
+}
+

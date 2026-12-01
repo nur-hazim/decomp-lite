@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "rmHSVtoRGB",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 11.26,
+ "input_tokens": 3702,
+ "output_tokens": 769,
+ "worker_job_id": "fb11dec67d8b5ab7800d2fe7298d22d4946cc247e4a161b7473df474c5558341",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001088",
+ "input_binary_sha256": "9c14900b598d8ba0c6786e1f197e234af0c4151d987ce420aae1b894e1b17a39",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void hsl2rgb(float h, float s, float l, float *r, float *g, float *b) {\n    int i;\n    float f, p, q, t;\n    if (s == 0) {\n        *r = *g = *b = l;\n        return;\n    }\n    h *= 6;\n    i = (int)h;\n    f = h - i;\n    if (l < 0.5) {\n        p = l * (1 + s);\n    } else {\n        p = l + s - l * s;\n    }\n    q = 2 * l - p;\n    t = f * s;\n    switch (i) {\n        case 0:\n            *r = p;\n            *g = q + (q - p) * t;\n            *b = q;\n            break;\n        case 1:\n            *r = q;\n            *g = p + (p - q) * t;\n            *b = q;\n            break;\n        case 2:\n            *r = q;\n            *g = p;\n            *b = q + (q - p) * t;\n            break;\n        case 3:\n            *r = q;\n            *g = q;\n            *b = p + (p - q) * t;\n            break;\n        case 4:\n            *r = p + (q - p) * t;\n            *g = q;\n            *b = p;\n            break;\n        case 5:\n            *r = p;\n            *g = q;\n            *b = p + (p - q) * t;\n            break;\n        default:\n            *r = 0;\n            *g = 0;\n            *b = 0;\n            break;\n    }\n}\n",
+  "raw_text": " void hsl2rgb(float h, float s, float l, float *r, float *g, float *b) {\n    int i;\n    float f, p, q, t;\n    if (s == 0) {\n        *r = *g = *b = l;\n        return;\n    }\n    h *= 6;\n    i = (int)h;\n    f = h - i;\n    if (l < 0.5) {\n        p = l * (1 + s);\n    } else {\n        p = l + s - l * s;\n    }\n    q = 2 * l - p;\n    t = f * s;\n    switch (i) {\n        case 0:\n            *r = p;\n            *g = q + (q - p) * t;\n            *b = q;\n            break;\n        case 1:\n            *r = q;\n            *g = p + (p - q) * t;\n            *b = q;\n            break;\n        case 2:\n            *r = q;\n            *g = p;\n            *b = q + (q - p) * t;\n            break;\n        case 3:\n            *r = q;\n            *g = q;\n            *b = p + (p - q) * t;\n            break;\n        case 4:\n            *r = p + (q - p) * t;\n            *g = q;\n            *b = p;\n            break;\n        case 5:\n            *r = p;\n            *g = q;\n            *b = p + (p - q) * t;\n            break;\n        default:\n            *r = 0;\n            *g = 0;\n            *b = 0;\n            break;\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<rmHSVtoRGB>:\\nendbr64\\npxor   %xmm3,%xmm3\\nmov    %rsi,%rax\\nmov    %rdi,%rcx\\nmov    %rdx,%rsi\\nucomiss %xmm3,%xmm1\\njp     1118 <rmHSVtoRGB+0x18>\\nje     1188 <rmHSVtoRGB+0x88>\\nmulss  0xef4(%rip),%xmm0\\npxor   %xmm3,%xmm3\\nmovaps %xmm1,%xmm6\\ncvttss2si %xmm0,%edx\\ncvtsi2ss %edx,%xmm3\\nsubss  %xmm3,%xmm0\\nmovss  0xedd(%rip),%xmm3\\nmovaps %xmm3,%xmm5\\nmovaps %xmm3,%xmm4\\nmulss  %xmm0,%xmm6\\nsubss  %xmm1,%xmm4\\nmulss  %xmm2,%xmm4\\nsubss  %xmm6,%xmm5\\nmovaps %xmm5,%xmm6\\nmovaps %xmm3,%xmm5\\nsubss  %xmm0,%xmm5\\nmulss  %xmm2,%xmm6\\nmulss  %xmm1,%xmm5\\nsubss  %xmm5,%xmm3\\nmulss  %xmm2,%xmm3\\ncmp    $0x4,%edx\\nja     11e5 <rmHSVtoRGB+0xe5>\\nlea    0xe89(%rip),%rdi\\nmov    %edx,%edx\\nmovslq (%rdi,%rdx,4),%rdx\\nadd    %rdi,%rdx\\nnotrack jmp *%rdx\\nnopl   0x0(%rax,%rax,1)\\nmovss  %xmm2,(%rdx)\\nmovss  %xmm2,(%rax)\\nmovss  %xmm2,(%rdi)\\nret\\nnopl   (%rax)\\nmovss  %xmm4,(%rcx)\\nmovss  %xmm6,(%rax)\\nmovss  %xmm2,(%rsi)\\nret\\nnopl   (%rax)\\nmovss  %xmm3,(%rcx)\\nmovss  %xmm4,(%rax)\\nmovss  %xmm2,(%rsi)\\nret\\nnopl   (%rax)\\nmovss  %xmm2,(%rcx)\\nmovss  %xmm3,(%rax)\\nmovss  %xmm4,(%rsi)\\nret\\nnopl   (%rax)\\nmovss  %xmm6,(%rcx)\\nmovss  %xmm2,(%rax)\\nmovss  %xmm4,(%rsi)\\nret\\nnopl   (%rax)\\nmovss  %xmm4,(%rcx)\\nmovss  %xmm2,(%rax)\\nmovss  %xmm3,(%rsi)\\nret\\nmovss  %xmm2,(%rcx)\\nmovss  %xmm4,(%rax)\\nmovss  %xmm6,(%rsi)\\nret\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void hsv2rgb(float h, float s, float v, float *r, float *g, float *b) {\\n    int i;\\n    float f, p, q, t;\\n    if (s == 0) {\\n        *r = *g = *b = v;\\n        return;\\n    }\\n    h *= 6;\\n    i = (int)h;\\n    f = h - i;\\n    p = v * (1 - s);\\n    q = v * (1 - s * f);\\n    t = v * (1 - s * (1 - f));\\n    switch (i) {\\n        case 0:\\n            *r = v;\\n            *g = t;\\n            *b = p;\\n            break;\\n        case 1:\\n            *r = q;\\n            *g = v;\\n            *b = p;\\n            break;\\n        case 2:\\n            *r = p;\\n            *g = v;\\n            *b = t;\\n            break;\\n        case 3:\\n            *r = p;\\n            *g = q;\\n            *b = v;\\n            break;\\n        case 4:\\n            *r = t;\\n            *g = p;\\n            *b = v;\\n            break;\\n        default:\\n            *r = v;\\n            *g = p;\\n            *b = q;\\n            break;\\n    }\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\npxor   %xmm3,%xmm3\\nmov    %rdi,%rax\\nmov    %rsi,%rcx\\nucomiss %xmm3,%xmm2\\npxor   %xmm3,%xmm3\\njp     1130\\njne    1130\\nmovaps %xmm3,%xmm2\\nmovaps %xmm3,%xmm1\\nmovss  %xmm1,(%rax)\\nmovss  %xmm2,(%rcx)\\nmovss  %xmm3,(%rdx)\\nret\\nnopl   0x0(%rax)\\nucomiss %xmm3,%xmm1\\njp     113b\\nje     11e0\\nmulss  0xed5(%rip),%xmm0\\ncomiss 0xece(%rip),%xmm0\\njae    11f8\\ncvttss2si %xmm0,%esi\\npxor   %xmm3,%xmm3\\npxor   %xmm7,%xmm7\\nmovsd  0xebc(%rip),%xmm5\\ncvtss2sd %xmm1,%xmm7\\npxor   %xmm6,%xmm6\\nmovapd %xmm5,%xmm4\\ncvtss2sd %xmm2,%xmm6\\ncvtsi2ss %esi,%xmm3\\nsubss  %xmm3,%xmm0\\nmovapd %xmm5,%xmm3\\nsubsd  %xmm7,%xmm3\\nmulss  %xmm0,%xmm1\\ncvtss2sd %xmm0,%xmm0\\nmulsd  %xmm6,%xmm3\\ncvtss2sd %xmm1,%xmm1\\nsubsd  %xmm1,%xmm4\\npxor   %xmm1,%xmm1\\ncvtsd2ss %xmm3,%xmm3\\nmulsd  %xmm6,%xmm4\\ncvtsd2ss %xmm4,%xmm1\\nmovapd %xmm5,%xmm4\\nsubsd  %xmm0,%xmm4\\nmulsd  %xmm7,%xmm4\\nsubsd  %xmm4,%xmm5\\nmulsd  %xmm6,%xmm5\\ncvtsd2ss %xmm5,%xmm5\\ncmp    $0x5,%esi\\nja     1279\\nlea    0xe30(%rip),%rdi\\nmov    %esi,%esi\\nmovslq (%rdi,%rsi,4),%rsi\\nadd    %rdi,%rsi\\nnotrack jmp *%rsi\\nnopl   0x0(%rax)\\nmovaps %xmm2,%xmm3\\nmovaps %xmm2,%xmm1\\nmovss  %xmm1,(%rax)\\nmovss  %xmm2,(%rcx)\\nmovss  %xmm3,(%rdx)\\nret\\nnopl   0x0(%rax,%rax,1)\\nmovsd  0xe20(%rip),%xmm3\\ncvtss2sd %xmm1,%xmm1\\npxor   %xmm0,%xmm0\\ncvtss2sd %xmm2,%xmm0\\nsubsd  %xmm1,%xmm3\\nmovaps %xmm2,%xmm1\\nmulsd  %xmm0,%xmm3\\ncvtsd2ss %xmm3,%xmm3\\nmovaps %xmm3,%xmm2\\njmp    111f\\nnopl   0x0(%rax,%rax,1)\\nmovaps %xmm1,%xmm0\\nmovaps %xmm2,%xmm1\\nmovaps %xmm3,%xmm2\\nmovaps %xmm0,%xmm3\\njmp    111f\\nnopl   0x0(%rax)\\nmovaps %xmm3,%xmm1\\nmovaps %xmm5,%xmm3\\njmp    111f\\nnopl   0x0(%rax,%rax,1)\\nmovaps %xmm1,%xmm0\\nmovaps %xmm3,%xmm1\\nmovaps %xmm2,%xmm3\\nmovaps %xmm0,%xmm2\\njmp    111f\\nnopl   0x0(%rax)\\nmovaps %xmm2,%xmm0\\nmovaps %xmm5,%xmm1\\nmovaps %xmm3,%xmm2\\nmovaps %xmm0,%xmm3\\njmp    111f\\npxor   %xmm3,%xmm3\\nmovaps %xmm3,%xmm2\\nmovaps %xmm3,%xmm1\\njmp    111f\\nmovaps %xmm2,%xmm1\\nmovaps %xmm5,%xmm2\\njmp    111f\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 3702,
+  "output_tokens": 769,
+  "latency_s": 11.26,
+  "wall_seconds": 11.280751283004065,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void hsv2rgb(float h, float s, float v, float *r, float *g, float *b) {\n    int i;\n    float f, p, q, t;\n    if (s == 0) {\n        *r = *g = *b = v;\n        return;\n    }\n    h *= 6;\n    i = (int)h;\n    f = h - i;\n    p = v * (1 - s);\n    q = v * (1 - s * f);\n    t = v * (1 - s * (1 - f));\n    switch (i) {\n        case 0:\n            *r = v;\n            *g = t;\n            *b = p;\n            break;\n        case 1:\n            *r = q;\n            *g = v;\n            *b = p;\n            break;\n        case 2:\n            *r = p;\n            *g = v;\n            *b = t;\n            break;\n        case 3:\n            *r = p;\n            *g = q;\n            *b = v;\n            break;\n        case 4:\n            *r = t;\n            *g = p;\n            *b = v;\n            break;\n        default:\n            *r = v;\n            *g = p;\n            *b = q;\n            break;\n    }\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-8xzqwqig/input.asm\",\n  \"query_asm_chars\": 1868,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O3/gcc/none/ex001088/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/rmHSVtoRGB.asm\",\n  \"example_chars\": 1257,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 1924,\n      \"latency_s\": 3.76,\n      \"input_tokens\": 1260,\n      \"output_tokens\": 335\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 4123,\n      \"latency_s\": 7.5,\n      \"input_tokens\": 2442,\n      \"output_tokens\": 434\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-8xzqwqig/input.asm",
+   "query_asm_chars": 1868,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/O3/gcc/none/ex001088/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/rmHSVtoRGB.asm",
+   "example_chars": 1257,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 1924,
+     "latency_s": 3.76,
+     "input_tokens": 1260,
+     "output_tokens": 335
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 4123,
+     "latency_s": 7.5,
+     "input_tokens": 2442,
+     "output_tokens": 434
+    }
+   ]
+  },
+  "source_key": "valid_real:ex001088",
+  "job_id": "fb11dec67d8b5ab7800d2fe7298d22d4946cc247e4a161b7473df474c5558341",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795662029,
+ "source_sha256": "8002b5565f3bf6435eea643dc887aa309e7d7854fca461c6b8393e9417169c51",
+ "output_sha256": "9ceb17da7abe79d6a8b6b65a0e992e6132b1a864d501e4db6540e56402616abb"
+}

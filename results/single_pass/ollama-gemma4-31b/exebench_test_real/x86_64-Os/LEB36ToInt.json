@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "LEB36ToInt",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000112c <sub_112c>:\n    112c:\tf3 0f 1e fa          \tendbr64\n    1130:\t31 d2                \txor    %edx,%edx\n    1132:\tb9 01 00 00 00       \tmov    $0x1,%ecx\n    1137:\t8a 07                \tmov    (%rdi),%al\n    1139:\t84 c0                \ttest   %al,%al\n    113b:\t74 1c                \tje     1159\n    113d:\t3c 40                \tcmp    $0x40,%al\n    113f:\t7f 05                \tjg     1146\n    1141:\t83 e0 0f             \tand    $0xf,%eax\n    1144:\teb 06                \tjmp    114c\n    1146:\t83 e0 1f             \tand    $0x1f,%eax\n    1149:\t83 c0 09             \tadd    $0x9,%eax\n    114c:\t0f af c1             \timul   %ecx,%eax\n    114f:\t48 ff c7             \tinc    %rdi\n    1152:\t6b c9 24             \timul   $0x24,%ecx,%ecx\n    1155:\t01 c2                \tadd    %eax,%edx\n    1157:\teb de                \tjmp    1137\n    1159:\t89 16                \tmov    %edx,(%rsi)\n    115b:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nvoid decode_base36_le(const char *str, int *result) {\n    int sum = 0;\n    int multiplier = 1;\n\n    while (*str != '\\0') {\n        unsigned char c = (unsigned char)*str;\n        int val;\n\n        if (c <= 0x40) {\n            val = c & 0x0F;\n        } else {\n            val = (c & 0x1F) + 9;\n        }\n\n        sum += val * multiplier;\n        multiplier *= 36;\n        str++;\n    }\n\n    *result = sum;\n}",
+   "latency_s": 51.57,
+   "input_tokens": 771,
+   "output_tokens": 2723,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 51.57,
+ "input_tokens": 771,
+ "output_tokens": 2723,
+ "finished_at": 1794820774
+}

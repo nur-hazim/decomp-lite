@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "dot",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 8.53,
+ "input_tokens": 821,
+ "output_tokens": 374,
+ "worker_job_id": "b5e16afc1adfdec6bc4f4d8ebe6086092443a0e53cf5c3cc662d944f9c25e311",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001456",
+ "input_binary_sha256": "ee63147dec1800f766213ce34058cdf99dd6ae6e1492adc3b34e6a21458d7fcd",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_dot_product(long vec_a, long vec_b, float *result)\n{\n  long offset;\n  \n  // Initialize the result accumulator to 0.0\n  *result = 0.0;\n\n  // Iterate through arrays in steps of 4 bytes (size of a float)\n  // Loop runs for 4 iterations (0x10 / 4 = 4)\n  for (offset = 0; offset != 0x10; offset += 4) {\n    // Calculate dot product: sum of (array1[i] * array2[i])\n    *result += *(float *)(vec_a + offset) * *(float *)(vec_b + offset);\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(long param_1,long param_2,float *param_3)\\n\\n{\\n  long lVar1;\\n  \\n  *param_3 = 0.0;\\n  lVar1 = 0;\\n  do {\\n    *param_3 = *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1) + *param_3;\\n    lVar1 = lVar1 + 4;\\n  } while (lVar1 != 0x10);\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(long param_1,long param_2,float *param_3)\\n\\n{\\n  long lVar1;\\n  \\n  *param_3 = 0.0;\\n  lVar1 = 0;\\n  do {\\n    *param_3 = *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1) + *param_3;\\n    lVar1 = lVar1 + 4;\\n  } while (lVar1 != 0x10);\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(long param_1, long param_2, float *param_3)\\n{\\n  long lVar1;\\n  *param_3 = 0.0;\\n  for (lVar1 = 0; lVar1 != 0x10; lVar1 += 4) {\\n    *param_3 += *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1);\\n  }\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(long param_1, long param_2, float *param_3)\\n{\\n  long lVar1;\\n  *param_3 = 0.0;\\n  for (lVar1 = 0; lVar1 != 0x10; lVar1 += 4) {\\n    *param_3 += *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1);\\n  }\\n}\",\n      \"operator\": \"void FUN_001010f9(long param_1, long param_2, float *param_3)\\n{\\n  long lVar1;\\n  *param_3 = 0.0;\\n  for (lVar1 = 0; lVar1 != 0x10; lVar1 += 4) {\\n    *param_3 += *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1);\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(long param_1, long param_2, float *param_3)\\n{\\n  long lVar1;\\n  *param_3 = 0.0;\\n  for (lVar1 = 0; lVar1 != 0x10; lVar1 += 4) {\\n    *param_3 += *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1);\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(long param_1, long param_2, float *param_3)\\n{\\n  long lVar1;\\n  *param_3 = 0.0;\\n  for (lVar1 = 0; lVar1 != 0x10; lVar1 += 4) {\\n    *param_3 += *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1);\\n  }\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(long param_1, long param_2, float *param_3)\\n{\\n  long lVar1;\\n  \\n  // Initialize the result accumulator to 0.0\\n  *param_3 = 0.0;\\n\\n  // Iterate through arrays in steps of 4 bytes (size of a float)\\n  // Loop runs for 4 iterations (0x10 / 4 = 4)\\n  for (lVar1 = 0; lVar1 != 0x10; lVar1 += 4) {\\n    // Calculate dot product: sum of (array1[i] * array2[i])\\n    *param_3 += *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1);\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(long param_1, long param_2, float *param_3)\\n{\\n  long lVar1;\\n  \\n  // Initialize the result accumulator to 0.0\\n  *param_3 = 0.0;\\n\\n  // Iterate through arrays in steps of 4 bytes (size of a float)\\n  // Loop runs for 4 iterations (0x10 / 4 = 4)\\n  for (lVar1 = 0; lVar1 != 0x10; lVar1 += 4) {\\n    // Calculate dot product: sum of (array1[i] * array2[i])\\n    *param_3 += *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1);\\n  }\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(long param_1, long param_2, float *param_3)\\n{\\n  long lVar1;\\n  \\n  // Initialize the result accumulator to 0.0\\n  *param_3 = 0.0;\\n\\n  // Iterate through arrays in steps of 4 bytes (size of a float)\\n  // Loop runs for 4 iterations (0x10 / 4 = 4)\\n  for (lVar1 = 0; lVar1 != 0x10; lVar1 += 4) {\\n    // Calculate dot product: sum of (array1[i] * array2[i])\\n    *param_3 += *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1);\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(long param_1, long param_2, float *param_3)\\n{\\n  long lVar1;\\n  \\n  // Initialize the result accumulator to 0.0\\n  *param_3 = 0.0;\\n\\n  // Iterate through arrays in steps of 4 bytes (size of a float)\\n  // Loop runs for 4 iterations (0x10 / 4 = 4)\\n  for (lVar1 = 0; lVar1 != 0x10; lVar1 += 4) {\\n    // Calculate dot product: sum of (array1[i] * array2[i])\\n    *param_3 += *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1);\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(long param_1, long param_2, float *param_3)\\n{\\n  long lVar1;\\n  \\n  // Initialize the result accumulator to 0.0\\n  *param_3 = 0.0;\\n\\n  // Iterate through arrays in steps of 4 bytes (size of a float)\\n  // Loop runs for 4 iterations (0x10 / 4 = 4)\\n  for (lVar1 = 0; lVar1 != 0x10; lVar1 += 4) {\\n    // Calculate dot product: sum of (array1[i] * array2[i])\\n    *param_3 += *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1);\\n  }\\n}\\n\",\n      \"advisor\": \"\\nvoid calculate_dot_product(long vec_a, long vec_b, float *result)\\n{\\n  long offset;\\n  \\n  // Initialize the result accumulator to 0.0\\n  *result = 0.0;\\n\\n  // Iterate through arrays in steps of 4 bytes (size of a float)\\n  // Loop runs for 4 iterations (0x10 / 4 = 4)\\n  for (offset = 0; offset != 0x10; offset += 4) {\\n    // Calculate dot product: sum of (array1[i] * array2[i])\\n    *result += *(float *)(vec_a + offset) * *(float *)(vec_b + offset);\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"calculate_dot_product\\\", \\\"param_1\\\": \\\"vec_a\\\", \\\"param_2\\\": \\\"vec_b\\\", \\\"param_3\\\": \\\"result\\\", \\\"lVar1\\\": \\\"offset\\\"}\",\n      \"operator\": \"\\nvoid calculate_dot_product(long vec_a, long vec_b, float *result)\\n{\\n  long offset;\\n  \\n  // Initialize the result accumulator to 0.0\\n  *result = 0.0;\\n\\n  // Iterate through arrays in steps of 4 bytes (size of a float)\\n  // Loop runs for 4 iterations (0x10 / 4 = 4)\\n  for (offset = 0; offset != 0x10; offset += 4) {\\n    // Calculate dot product: sum of (array1[i] * array2[i])\\n    *result += *(float *)(vec_a + offset) * *(float *)(vec_b + offset);\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid calculate_dot_product(long vec_a, long vec_b, float *result)\\n{\\n  long offset;\\n  \\n  // Initialize the result accumulator to 0.0\\n  *result = 0.0;\\n\\n  // Iterate through arrays in steps of 4 bytes (size of a float)\\n  // Loop runs for 4 iterations (0x10 / 4 = 4)\\n  for (offset = 0; offset != 0x10; offset += 4) {\\n    // Calculate dot product: sum of (array1[i] * array2[i])\\n    *result += *(float *)(vec_a + offset) * *(float *)(vec_b + offset);\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid calculate_dot_product(long vec_a, long vec_b, float *result)\\n{\\n  long offset;\\n  \\n  // Initialize the result accumulator to 0.0\\n  *result = 0.0;\\n\\n  // Iterate through arrays in steps of 4 bytes (size of a float)\\n  // Loop runs for 4 iterations (0x10 / 4 = 4)\\n  for (offset = 0; offset != 0x10; offset += 4) {\\n    // Calculate dot product: sum of (array1[i] * array2[i])\\n    *result += *(float *)(vec_a + offset) * *(float *)(vec_b + offset);\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1,long param_2,float *param_3)\n\n{\n  long lVar1;\n  \n  *param_3 = 0.0;\n  lVar1 = 0;\n  do {\n    *param_3 = *(float *)(param_1 + lVar1) * *(float *)(param_2 + lVar1) + *param_3;\n    lVar1 = lVar1 + 4;\n  } while (lVar1 != 0x10);\n  return;\n}\n\n",
+  "input_tokens": 821,
+  "output_tokens": 374,
+  "latency_s": 8.53,
+  "wall_seconds": 8.533431413998187,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 8.53,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001456",
+  "job_id": "b5e16afc1adfdec6bc4f4d8ebe6086092443a0e53cf5c3cc662d944f9c25e311",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795621254,
+ "source_sha256": "8cad147f368b80f99aec6926fcc23b749341a2b3cb2dc65bbe8e77db57465c6e",
+ "output_sha256": "07084fb725a832f52cbcfcf5bf35f0cd5cbb925667a0e0c8a1b948270ee4193b"
+}

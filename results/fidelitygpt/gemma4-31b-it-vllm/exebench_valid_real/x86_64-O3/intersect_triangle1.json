@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "intersect_triangle1",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 66.13,
+ "input_tokens": 13074,
+ "output_tokens": 2847,
+ "worker_job_id": "27e0fdc7f533cb7f5b101b90bf7600e8de0781eb5d313afa218ad7e28b26ccf8",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001161",
+ "input_binary_sha256": "60e906158d24ed3bb76053bbb85f92cf6b77d23207a382e920b28ff175afef24",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\ncalculate_barycentric_coordinates(double *p1, double *p2, double *p3, double *p4, double *p5,\n                                 double *out_u, double *out_v, double *out_w)\n{\n  double edge1_x, edge1_y, edge1_z;\n  double edge2_x, edge2_y, edge2_z;\n  double v1_x, v1_y, v1_z;\n  double v2_x, v2_y, v2_z;\n  double cross_x, cross_y, cross_z;\n  double det;\n\n  v1_x = p3[0];\n  v1_y = p3[1];\n  v1_z = p3[2];\n\n  v2_x = p5[0];\n  v2_y = p5[1];\n  v2_z = p5[2];\n\n  edge2_x = v2_x - v1_x;\n  edge2_y = v2_y - v1_y;\n  edge2_z = v2_z - v1_z;\n\n  double p4_x = p4[0];\n  double p4_y = p4[1];\n  double p4_z = p4[2];\n\n  double edge1_x_rel = p4_x - v1_x;\n  double edge1_y_rel = p4_y - v1_y;\n  double edge1_z_rel = p4_z - v1_z;\n\n  cross_x = edge2_y * p2[1] - edge2_z * p2[2];\n  cross_y = p2[2] * edge2_x - edge2_y * p2[0];\n  cross_z = p2[0] * edge2_y - p2[1] * edge2_x;\n\n  det = edge1_x_rel * cross_x + edge1_y_rel * cross_y + edge1_z_rel * cross_z;\n\n  if (det <= 0.0) { //fixed\n    if (det < 0.0) { //fixed\n      double p1_x_rel = p1[0] - v1_x;\n      double p1_y_rel = p1[1] - v1_y;\n      double p1_z_rel = p1[2] - v1_z;\n      double u = p1_x_rel * cross_x + p1_y_rel * cross_y + p1_z_rel * cross_z;\n      *out_u = u;\n\n      if ((u <= 0.0) && (det <= u)) {\n        double v_cross_x = p1_z_rel * edge1_x_rel - edge1_z_rel * p1_x_rel;\n        double v_cross_y = edge1_z_rel * p1_y_rel - edge1_y_rel * p1_z_rel;\n        double v_cross_z = p1_x_rel * edge1_y_rel - edge1_x_rel * p1_y_rel;\n        double v = p2[0] * v_cross_x + p2[1] * v_cross_y + p2[2] * v_cross_z;\n        *out_v = v;\n\n        if ((v <= 0.0) && (det <= v + *out_u)) {\n          double inv_det = 1.0 / det; //fixed\n          *out_w = (edge2_x * v_cross_x + edge2_y * v_cross_y + edge2_z * v_cross_z) * inv_det;\n          *out_u = *out_u * inv_det;\n          *out_v = *out_v * inv_det;\n          return 1;\n        }\n      }\n    }\n  }\n  else {\n    double p1_x_rel = p1[0] - v1_x;\n    double p1_y_rel = p1[1] - v1_y;\n    double p1_z_rel = p1[2] - v1_z;\n    double u = p1_x_rel * cross_x + p1_y_rel * cross_y + p1_z_rel * cross_z;\n    *out_u = u;\n\n    if ((0.0 <= u) && (u <= det)) {\n      double v_cross_x = edge1_z_rel * p1_y_rel - edge1_y_rel * p1_z_rel;\n      double v_cross_y = p1_z_rel * edge1_x_rel - edge1_z_rel * p1_x_rel;\n      double v_cross_z = p1_x_rel * edge1_y_rel - p1_y_rel * edge1_x_rel;\n      double v = p2[0] * v_cross_x + p2[1] * v_cross_y + p2[2] * v_cross_z;\n      *out_v = v;\n\n      if ((0.0 <= v) && (v + *out_u <= det)) {\n        double inv_det = 1.0 / det; //fixed\n        *out_w = (edge2_x * v_cross_x + edge2_y * v_cross_y + edge2_z * v_cross_z) * inv_det;\n        *out_u = *out_u * inv_det;\n        *out_v = *out_v * inv_det;\n        return 1;\n      }\n    }\n  }\n  return 0;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nundefined8\\nFUN_00101100(double *param_1,double *param_2,double *param_3,double *param_4,double *param_5,\\n            double *param_6,double *param_7,double *param_8)\\n\\n{\\n  double dVar1; //I4\\n  double dVar2; //I4\\n  double dVar3; //I4\\n  double dVar4; //I4\\n  double dVar5; //I4\\n  double dVar6; //I4\\n  double dVar7; //I4\\n  double dVar8; //I4\\n  double dVar9; //I4\\n  double dVar10; //I4\\n  double dVar11; //I4\\n  double dVar12; //I4\\n  double dVar13; //I4\\n  \\n  dVar12 = param_3[1]; //I1\\n  dVar6 = param_3[2]; //I1\\n  dVar8 = param_5[1] - dVar12; //I1\\n  dVar7 = param_5[2] - dVar6; //I1\\n  dVar13 = *param_3; //I1\\n  dVar5 = *param_5 - dVar13; //I1\\n  dVar10 = *param_4 - dVar13; //I1\\n  dVar11 = param_4[1] - dVar12; //I1\\n  dVar9 = param_4[2] - dVar6; //I1\\n  dVar1 = dVar7 * param_2[1] - dVar8 * param_2[2]; //I1\\n  dVar3 = param_2[2] * dVar5 - dVar7 * *param_2; //I1\\n  dVar2 = *param_2 * dVar8 - param_2[1] * dVar5; //I1\\n  dVar4 = dVar10 * dVar1 + dVar11 * dVar3 + dVar9 * dVar2;\\n  if (dVar4 <= _DAT_00102000) { //I2\\n    if (dVar4 < DAT_00102008) { //I2\\n      dVar13 = *param_1 - dVar13; //I1\\n      dVar12 = param_1[1] - dVar12; //I1\\n      dVar6 = param_1[2] - dVar6; //I1\\n      dVar1 = dVar1 * dVar13 + dVar3 * dVar12 + dVar2 * dVar6;\\n      *param_7 = dVar1; //I1\\n      if ((dVar1 <= 0.0) && (dVar4 <= dVar1)) {\\n        dVar2 = dVar6 * dVar10 - dVar9 * dVar13;\\n        dVar1 = dVar9 * dVar12 - dVar11 * dVar6;\\n        dVar6 = dVar13 * dVar11 - dVar10 * dVar12;\\n        dVar12 = *param_2 * dVar1 + param_2[1] * dVar2 + param_2[2] * dVar6; //I1\\n        *param_8 = dVar12; //I1\\n        if ((dVar12 <= 0.0) && (dVar4 <= dVar12 + *param_7)) goto LAB_001012a0; //I3\\n      }\\n    }\\n  }\\n  else {\\n    dVar13 = *param_1 - dVar13;\\n    dVar12 = param_1[1] - dVar12; //I1\\n    dVar6 = param_1[2] - dVar6; //I1\\n    dVar1 = dVar1 * dVar13 + dVar3 * dVar12 + dVar2 * dVar6;\\n    *param_7 = dVar1;\\n    if ((0.0 <= dVar1) && (dVar1 <= dVar4)) {\\n      dVar1 = dVar9 * dVar12 - dVar11 * dVar6;\\n      dVar2 = dVar6 * dVar10 - dVar9 * dVar13;\\n      dVar6 = dVar13 * dVar11 - dVar12 * dVar10;\\n      dVar12 = *param_2 * dVar1 + param_2[1] * dVar2 + param_2[2] * dVar6; //I1\\n      *param_8 = dVar12;\\n      if ((0.0 <= dVar12) && (dVar12 + *param_7 <= dVar4)) {\\nLAB_001012a0:\\n        dVar4 = DAT_00102010 / dVar4; //I2\\n        *param_6 = (dVar5 * dVar1 + dVar8 * dVar2 + dVar7 * dVar6) * dVar4;\\n        *param_7 = *param_7 * dVar4;\\n        *param_8 = dVar4 * *param_8;\\n        return 1;\\n      }\\n    }\\n  }\\n  return 0;\\n}\",\n  \"output\": \"Output:\\n\\nint\\ncalculate_barycentric_coordinates(double *p1, double *p2, double *p3, double *p4, double *p5,\\n                                 double *out_u, double *out_v, double *out_w)\\n{\\n  double edge1_x, edge1_y, edge1_z;\\n  double edge2_x, edge2_y, edge2_z;\\n  double v1_x, v1_y, v1_z;\\n  double v2_x, v2_y, v2_z;\\n  double cross_x, cross_y, cross_z;\\n  double det;\\n\\n  v1_x = p3[0];\\n  v1_y = p3[1];\\n  v1_z = p3[2];\\n\\n  v2_x = p5[0];\\n  v2_y = p5[1];\\n  v2_z = p5[2];\\n\\n  edge2_x = v2_x - v1_x;\\n  edge2_y = v2_y - v1_y;\\n  edge2_z = v2_z - v1_z;\\n\\n  double p4_x = p4[0];\\n  double p4_y = p4[1];\\n  double p4_z = p4[2];\\n\\n  double edge1_x_rel = p4_x - v1_x;\\n  double edge1_y_rel = p4_y - v1_y;\\n  double edge1_z_rel = p4_z - v1_z;\\n\\n  cross_x = edge2_y * p2[1] - edge2_z * p2[2];\\n  cross_y = p2[2] * edge2_x - edge2_y * p2[0];\\n  cross_z = p2[0] * edge2_y - p2[1] * edge2_x;\\n\\n  det = edge1_x_rel * cross_x + edge1_y_rel * cross_y + edge1_z_rel * cross_z;\\n\\n  if (det <= 0.0) { //fixed\\n    if (det < 0.0) { //fixed\\n      double p1_x_rel = p1[0] - v1_x;\\n      double p1_y_rel = p1[1] - v1_y;\\n      double p1_z_rel = p1[2] - v1_z;\\n      double u = p1_x_rel * cross_x + p1_y_rel * cross_y + p1_z_rel * cross_z;\\n      *out_u = u;\\n\\n      if ((u <= 0.0) && (det <= u)) {\\n        double v_cross_x = p1_z_rel * edge1_x_rel - edge1_z_rel * p1_x_rel;\\n        double v_cross_y = edge1_z_rel * p1_y_rel - edge1_y_rel * p1_z_rel;\\n        double v_cross_z = p1_x_rel * edge1_y_rel - edge1_x_rel * p1_y_rel;\\n        double v = p2[0] * v_cross_x + p2[1] * v_cross_y + p2[2] * v_cross_z;\\n        *out_v = v;\\n\\n        if ((v <= 0.0) && (det <= v + *out_u)) {\\n          double inv_det = 1.0 / det; //fixed\\n          *out_w = (edge2_x * v_cross_x + edge2_y * v_cross_y + edge2_z * v_cross_z) * inv_det;\\n          *out_u = *out_u * inv_det;\\n          *out_v = *out_v * inv_det;\\n          return 1;\\n        }\\n      }\\n    }\\n  }\\n  else {\\n    double p1_x_rel = p1[0] - v1_x;\\n    double p1_y_rel = p1[1] - v1_y;\\n    double p1_z_rel = p1[2] - v1_z;\\n    double u = p1_x_rel * cross_x + p1_y_rel * cross_y + p1_z_rel * cross_z;\\n    *out_u = u;\\n\\n    if ((0.0 <= u) && (u <= det)) {\\n      double v_cross_x = edge1_z_rel * p1_y_rel - edge1_y_rel * p1_z_rel;\\n      double v_cross_y = p1_z_rel * edge1_x_rel - edge1_z_rel * p1_x_rel;\\n      double v_cross_z = p1_x_rel * edge1_y_rel - p1_y_rel * edge1_x_rel;\\n      double v = p2[0] * v_cross_x + p2[1] * v_cross_y + p2[2] * v_cross_z;\\n      *out_v = v;\\n\\n      if ((0.0 <= v) && (v + *out_u <= det)) {\\n        double inv_det = 1.0 / det; //fixed\\n        *out_w = (edge2_x * v_cross_x + edge2_y * v_cross_y + edge2_z * v_cross_z) * inv_det;\\n        *out_u = *out_u * inv_det;\\n        *out_v = *out_v * inv_det;\\n        return 1;\\n      }\\n    }\\n  }\\n  return 0;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 13074,\n    \"completion_tokens\": 2847,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined8\nFUN_00101100(double *param_1,double *param_2,double *param_3,double *param_4,double *param_5,\n            double *param_6,double *param_7,double *param_8)\n\n{\n  double dVar1;\n  double dVar2;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  double dVar10;\n  double dVar11;\n  double dVar12;\n  double dVar13;\n  \n  dVar12 = param_3[1];\n  dVar6 = param_3[2];\n  dVar8 = param_5[1] - dVar12;\n  dVar7 = param_5[2] - dVar6;\n  dVar13 = *param_3;\n  dVar5 = *param_5 - dVar13;\n  dVar10 = *param_4 - dVar13;\n  dVar11 = param_4[1] - dVar12;\n  dVar9 = param_4[2] - dVar6;\n  dVar1 = dVar7 * param_2[1] - dVar8 * param_2[2];\n  dVar3 = param_2[2] * dVar5 - dVar7 * *param_2;\n  dVar2 = *param_2 * dVar8 - param_2[1] * dVar5;\n  dVar4 = dVar10 * dVar1 + dVar11 * dVar3 + dVar9 * dVar2;\n  if (dVar4 <= _DAT_00102000) {\n    if (dVar4 < DAT_00102008) {\n      dVar13 = *param_1 - dVar13;\n      dVar12 = param_1[1] - dVar12;\n      dVar6 = param_1[2] - dVar6;\n      dVar1 = dVar1 * dVar13 + dVar3 * dVar12 + dVar2 * dVar6;\n      *param_7 = dVar1;\n      if ((dVar1 <= 0.0) && (dVar4 <= dVar1)) {\n        dVar2 = dVar6 * dVar10 - dVar9 * dVar13;\n        dVar1 = dVar9 * dVar12 - dVar11 * dVar6;\n        dVar6 = dVar13 * dVar11 - dVar10 * dVar12;\n        dVar12 = *param_2 * dVar1 + param_2[1] * dVar2 + param_2[2] * dVar6;\n        *param_8 = dVar12;\n        if ((dVar12 <= 0.0) && (dVar4 <= dVar12 + *param_7)) goto LAB_001012a0;\n      }\n    }\n  }\n  else {\n    dVar13 = *param_1 - dVar13;\n    dVar12 = param_1[1] - dVar12;\n    dVar6 = param_1[2] - dVar6;\n    dVar1 = dVar1 * dVar13 + dVar3 * dVar12 + dVar2 * dVar6;\n    *param_7 = dVar1;\n    if ((0.0 <= dVar1) && (dVar1 <= dVar4)) {\n      dVar1 = dVar9 * dVar12 - dVar11 * dVar6;\n      dVar2 = dVar6 * dVar10 - dVar9 * dVar13;\n      dVar6 = dVar13 * dVar11 - dVar12 * dVar10;\n      dVar12 = *param_2 * dVar1 + param_2[1] * dVar2 + param_2[2] * dVar6;\n      *param_8 = dVar12;\n      if ((0.0 <= dVar12) && (dVar12 + *param_7 <= dVar4)) {\nLAB_001012a0:\n        dVar4 = DAT_00102010 / dVar4;\n        *param_6 = (dVar5 * dVar1 + dVar8 * dVar2 + dVar7 * dVar6) * dVar4;\n        *param_7 = *param_7 * dVar4;\n        *param_8 = dVar4 * *param_8;\n        return 1;\n      }\n    }\n  }\n  return 0;\n}\n\n",
+  "input_tokens": 13074,
+  "output_tokens": 2847,
+  "latency_s": 66.13,
+  "wall_seconds": 66.13218016499741,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 66.13,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001161",
+  "job_id": "27e0fdc7f533cb7f5b101b90bf7600e8de0781eb5d313afa218ad7e28b26ccf8",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795625570,
+ "source_sha256": "78f8cbaa045578f010a476bc42fff74775362d6e08cebc2f323df575d21377ca",
+ "output_sha256": "b4c7aa3b30f43833c44a01ccd482564546909080b24b43b9619b239c5fdd6c5b"
+}

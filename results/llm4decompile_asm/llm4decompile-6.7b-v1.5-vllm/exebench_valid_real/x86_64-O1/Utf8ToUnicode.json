@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "Utf8ToUnicode",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.37,
+ "input_tokens": 1193,
+ "output_tokens": 540,
+ "worker_job_id": "30e3942d376f31d0c961391131f7b664409ca564a0fddc8a08c81b8e7fdd73bf",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000567",
+ "input_binary_sha256": "08b02f19e7db1529e0b67216d49b46f841edfb8d3cbec640a18c98151905975e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int sub_10f9(char *src, int *dst, int *len, size_t srclen)\n{\n  int c;\n\n  c = *(unsigned char *)src;\n  if ((c & 0xf8) == 0xf0) {\n    if (srclen < 4 || (src[1] & 0xc0) != 0x80 || (src[2] & 0xc0) != 0x80 || (src[3] & 0xc0) != 0x80)\n      return 2;\n    *len = 4;\n    *dst = (*dst | (c & 0x07)) << 6;\n    *dst = (*dst | (src[1] & 0x3f)) << 6;\n    *dst = (*dst | (src[2] & 0x3f)) << 6;\n    *dst = (*dst | (src[3] & 0x3f));\n  } else if ((c & 0xf0) == 0xe0) {\n    if (srclen < 3 || (src[1] & 0xc0) != 0x80 || (src[2] & 0xc0) != 0x80)\n      return 2;\n    *len = 3;\n    *dst = (*dst | (c & 0x0f)) << 6;\n    *dst = (*dst | (src[1] & 0x3f)) << 6;\n    *dst = (*dst | (src[2] & 0x3f));\n  } else if ((c & 0xe0) == 0xc0) {\n    if (srclen < 2 || (src[1] & 0xc0) != 0x80)\n      return 2;\n    *len = 2;\n    *dst = (*dst | (c & 0x1f)) << 6;\n    *dst = (*dst | (src[1] & 0x3f));\n  } else if (c & 0x80) {\n    return 1;\n  } else {\n    *len = 1;\n    *dst = c;\n  }\n  return 0;\n}\n",
+  "raw_text": "int sub_10f9(char *src, int *dst, int *len, size_t srclen)\n{\n  int c;\n\n  c = *(unsigned char *)src;\n  if ((c & 0xf8) == 0xf0) {\n    if (srclen < 4 || (src[1] & 0xc0) != 0x80 || (src[2] & 0xc0) != 0x80 || (src[3] & 0xc0) != 0x80)\n      return 2;\n    *len = 4;\n    *dst = (*dst | (c & 0x07)) << 6;\n    *dst = (*dst | (src[1] & 0x3f)) << 6;\n    *dst = (*dst | (src[2] & 0x3f)) << 6;\n    *dst = (*dst | (src[3] & 0x3f));\n  } else if ((c & 0xf0) == 0xe0) {\n    if (srclen < 3 || (src[1] & 0xc0) != 0x80 || (src[2] & 0xc0) != 0x80)\n      return 2;\n    *len = 3;\n    *dst = (*dst | (c & 0x0f)) << 6;\n    *dst = (*dst | (src[1] & 0x3f)) << 6;\n    *dst = (*dst | (src[2] & 0x3f));\n  } else if ((c & 0xe0) == 0xc0) {\n    if (srclen < 2 || (src[1] & 0xc0) != 0x80)\n      return 2;\n    *len = 2;\n    *dst = (*dst | (c & 0x1f)) << 6;\n    *dst = (*dst | (src[1] & 0x3f));\n  } else if (c & 0x80) {\n    return 1;\n  } else {\n    *len = 1;\n    *dst = c;\n  }\n  return 0;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_10f9>:\nendbr64\nmov    %rdi,%rax\nmov    %rdx,%r9\nmovzbl (%rdi),%edx\nmovsbl %dl,%r8d\nmov    %edx,%edi\nand    $0xf8,%edi\ncmp    $0xf0,%edi\nje     115f\nmov    %r8d,%edi\nand    $0xf0,%edi\ncmp    $0xe0,%edi\nje     11e2\nmov    %r8d,%edi\nand    $0xe0,%edi\ncmp    $0xc0,%edi\nje     1253\nmov    $0x1,%edi\ntest   %dl,%dl\njs     115c\nmovl   $0x1,(%r9)\nmov    %r8d,(%rsi)\nmov    $0x0,%edi\nmov    %edi,%eax\nret\nmov    $0x2,%edi\ncmp    $0x3,%rcx\njbe    115c\nmovsbl 0x1(%rax),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    115c\nmovsbl 0x2(%rax),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    115c\nmovsbl 0x3(%rax),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    115c\nmovl   $0x4,(%r9)\nand    $0x7,%edx\nor     (%rsi),%edx\nshl    $0x6,%edx\nmov    %edx,(%rsi)\nmovzbl 0x1(%rax),%ecx\nand    $0x3f,%ecx\nor     %edx,%ecx\nshl    $0x6,%ecx\nmov    %ecx,(%rsi)\nmovzbl 0x2(%rax),%edx\nand    $0x3f,%edx\nor     %ecx,%edx\nshl    $0x6,%edx\nmov    %edx,(%rsi)\nmovzbl 0x3(%rax),%eax\nand    $0x3f,%eax\nor     %edx,%eax\nmov    %eax,(%rsi)\nmov    $0x0,%edi\njmp    115c\nmov    $0x2,%edi\ncmp    $0x2,%rcx\njbe    115c\nmovsbl 0x1(%rax),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    115c\nmovsbl 0x2(%rax),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    115c\nmovl   $0x3,(%r9)\nmov    %edx,%ecx\nand    $0xf,%ecx\nor     (%rsi),%ecx\nshl    $0x6,%ecx\nmov    %ecx,(%rsi)\nmovzbl 0x1(%rax),%edx\nand    $0x3f,%edx\nor     %ecx,%edx\nshl    $0x6,%edx\nmov    %edx,(%rsi)\nmovzbl 0x2(%rax),%eax\nand    $0x3f,%eax\nor     %edx,%eax\nmov    %eax,(%rsi)\nmov    $0x0,%edi\njmp    115c\ncmp    $0x1,%rcx\njbe    129a\nmovsbl 0x1(%rax),%ecx\nand    $0xc0,%ecx\nmov    $0x2,%edi\ncmp    $0x80,%ecx\njne    115c\nmovl   $0x2,(%r9)\nand    $0x1f,%edx\nor     (%rsi),%edx\nshl    $0x6,%edx\nmov    %edx,(%rsi)\nmovzbl 0x1(%rax),%eax\nand    $0x3f,%eax\nor     %edx,%eax\nmov    %eax,(%rsi)\nmov    $0x0,%edi\njmp    115c\nmov    $0x2,%edi\njmp    115c\n# What is the source code?\n",
+  "input_tokens": 1193,
+  "output_tokens": 540,
+  "latency_s": 4.37,
+  "wall_seconds": 4.372077577994787,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex000567",
+  "job_id": "30e3942d376f31d0c961391131f7b664409ca564a0fddc8a08c81b8e7fdd73bf",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795647856,
+ "source_sha256": "6704e03455b2947eae24f177f8f65836d84dc2abbd1f94e104b218dac5f9404e",
+ "output_sha256": "8a9ac0191a863fd9591573a161c9d2bd4e1523c1f76a688d156e4c7def2c9832"
+}

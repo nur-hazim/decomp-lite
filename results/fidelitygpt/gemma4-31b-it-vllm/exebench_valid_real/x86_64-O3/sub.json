@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sub",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 45.33,
+ "input_tokens": 7864,
+ "output_tokens": 1904,
+ "worker_job_id": "7996323ab9fe518fa7f10fc5b68e3b7b73946a71ab0ff64965bd661f1f286924",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000471",
+ "input_binary_sha256": "e2f0abc433779cd6d327fdc7e928da6a2bc4c686dbf714e469e9bb203cdc8f21",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void encrypt_decrypt(char *data, unsigned int key, int seed, int length)\n{\n  int shift = (int)key % 26;\n  int i;\n\n  if (length < 1) {\n    return;\n  }\n\n  if ((int)key < 0) {\n    if ((key & 1) != 0) {\n      for (i = 0; i < length; i++) {\n        unsigned char current_char = (unsigned char)data[i];\n        if ((current_char + 0xbf) < 0x1a) {\n          unsigned int transformed = (unsigned int)(shift - 39 + (int)current_char) % 26;\n          data[i] = (char)((-((transformed - 0x41 & 1) == 0) & 0x20) + 0x41 + transformed);\n        } else if ((current_char + 0x9f) < 0x1a) {\n          // This block is likely unreachable or represents a specific character range\n          continue;\n        } else if ((current_char - 0x30) < 10) {\n          int digit_val = (seed % 10) - 38 + (int)current_char;\n          data[i] = (char)(digit_val % 10 + '0');\n        } else {\n          unsigned int transformed = (unsigned int)(shift - 71 + (int)current_char) % 26;\n          data[i] = (char)((-((transformed - 0x41 & 1) == 0) & 0xe0) + 0x61 + transformed);\n        }\n      }\n      return;\n    }\n  }\n\n  for (i = 0; i < length; i++) {\n    unsigned char current_char = (unsigned char)data[i];\n    if ((current_char + 0xbf) < 0x1a) {\n      unsigned int transformed = (unsigned int)(shift - 39 + (int)current_char) % 26;\n      data[i] = (char)((-((transformed - 0x41 & 1) == 0) & 0xe0) + 0x61 + transformed);\n    } else if ((current_char + 0x9f) < 0x1a) {\n      unsigned int transformed = (unsigned int)(shift - 71 + (int)current_char) % 26;\n      data[i] = (char)((-((transformed - 0x41 & 1) == 0) & 0x20) + 0x41 + transformed);\n    } else if ((current_char - 0x30) < 10) {\n      int digit_val = (seed % 10) - 38 + (int)current_char;\n      data[i] = (char)(digit_val % 10 + '0');\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(char *param_1,uint param_2,int param_3,int param_4)\\n\\n{\\n  char cVar1; //I4\\n  char *pcVar2; //I4\\n  char *pcVar3; //I4\\n  int iVar4; //I4\\n  int iVar5; //I4\\n  uint uVar6; //I4\\n  \\n  iVar5 = (int)param_2 % 0x1a;\\n  if ((int)param_2 < 0) {\\n    if (0 < param_4) {\\n      if ((param_2 & 1) == 0) goto LAB_00101160;\\n      pcVar2 = param_1;\\n      do {\\n        while( true ) {\\n          cVar1 = *pcVar2;\\n          iVar4 = (int)cVar1;\\n          if (0x19 < (byte)(cVar1 + 0xbfU)) break;\\n          uVar6 = (uint)(iVar5 + -0x27 + iVar4) % 0x1a;\\n          *pcVar2 = (-((uVar6 - 0x41 & 1) == 0) & 0x20U) + 0x41 + (char)uVar6;\\nLAB_00101297:\\n          pcVar2 = pcVar2 + 1;\\n          if (pcVar2 == param_1 + param_4) {\\n            return;\\n          }\\n        }\\n        if (0x19 < (byte)(cVar1 + 0x9fU)) {\\n          if ((byte)(cVar1 - 0x30U) < 10) {\\n            uVar6 = param_3 % 10 + -0x26 + iVar4;\\n            *pcVar2 = (char)uVar6 + (char)(uVar6 / 10) * -10 + '0';\\n          }\\n          goto LAB_00101297;\\n        }\\n        uVar6 = (uint)(iVar5 + -0x47 + iVar4) % 0x1a;\\n        pcVar3 = pcVar2 + 1;\\n        *pcVar2 = (-((uVar6 - 0x41 & 1) == 0) & 0xe0U) + 0x61 + (char)uVar6;\\n        pcVar2 = pcVar3;\\n      } while (pcVar3 != param_1 + param_4);\\n    }\\n    return;\\n  }\\n  if (param_4 < 1) {\\n    return;\\n  }\\nLAB_00101160:\\n  iVar4 = (int)*param_1;\\n  pcVar2 = param_1 + param_4;  \\n}\\n  if ((byte)(*param_1 + 0xbfU) < 0x1a) goto LAB_001011c2;\\n  do {\\n    if ((byte)((char)iVar4 + 0x9fU) < 0x1a) {\\n      uVar6 = (uint)(iVar5 + -0x47 + iVar4) % 0x1a; // I4\\n      *param_1 = (-((uVar6 - 0x41 & 1) == 0) & 0x20U) + 0x41 + (char)uVar6;\\n    }\\n    else if ((byte)((char)iVar4 - 0x30U) < 10) {\\n      uVar6 = param_3 % 10 + -0x26 + iVar4; // I4\\n      *param_1 = (char)uVar6 + (char)(uVar6 / 10) * -10 + '0';\\n    }\\n    while( true ) { // I3\\n      param_1 = param_1 + 1;\\n      if (param_1 == pcVar2) {\\n        return;\\n      }\\n      iVar4 = (int)*param_1; // I4\\n      if (0x19 < (byte)(*param_1 + 0xbfU)) break;\\nLAB_001011c2:\\n      uVar6 = (uint)(iVar5 + -0x27 + iVar4) % 0x1a; // I4\\n      *param_1 = (-((uVar6 - 0x41 & 1) == 0) & 0xe0U) + 0x61 + (char)uVar6;\\n    }\\n  } while( true ); // I3\\n}\",\n  \"output\": \"Output:\\n\\nvoid encrypt_decrypt(char *data, unsigned int key, int seed, int length)\\n{\\n  int shift = (int)key % 26;\\n  int i;\\n\\n  if (length < 1) {\\n    return;\\n  }\\n\\n  if ((int)key < 0) {\\n    if ((key & 1) != 0) {\\n      for (i = 0; i < length; i++) {\\n        unsigned char current_char = (unsigned char)data[i];\\n        if ((current_char + 0xbf) < 0x1a) {\\n          unsigned int transformed = (unsigned int)(shift - 39 + (int)current_char) % 26;\\n          data[i] = (char)((-((transformed - 0x41 & 1) == 0) & 0x20) + 0x41 + transformed);\\n        } else if ((current_char + 0x9f) < 0x1a) {\\n          // This block is likely unreachable or represents a specific character range\\n          continue;\\n        } else if ((current_char - 0x30) < 10) {\\n          int digit_val = (seed % 10) - 38 + (int)current_char;\\n          data[i] = (char)(digit_val % 10 + '0');\\n        } else {\\n          unsigned int transformed = (unsigned int)(shift - 71 + (int)current_char) % 26;\\n          data[i] = (char)((-((transformed - 0x41 & 1) == 0) & 0xe0) + 0x61 + transformed);\\n        }\\n      }\\n      return;\\n    }\\n  }\\n\\n  for (i = 0; i < length; i++) {\\n    unsigned char current_char = (unsigned char)data[i];\\n    if ((current_char + 0xbf) < 0x1a) {\\n      unsigned int transformed = (unsigned int)(shift - 39 + (int)current_char) % 26;\\n      data[i] = (char)((-((transformed - 0x41 & 1) == 0) & 0xe0) + 0x61 + transformed);\\n    } else if ((current_char + 0x9f) < 0x1a) {\\n      unsigned int transformed = (unsigned int)(shift - 71 + (int)current_char) % 26;\\n      data[i] = (char)((-((transformed - 0x41 & 1) == 0) & 0x20) + 0x41 + transformed);\\n    } else if ((current_char - 0x30) < 10) {\\n      int digit_val = (seed % 10) - 38 + (int)current_char;\\n      data[i] = (char)(digit_val % 10 + '0');\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 7864,\n    \"completion_tokens\": 1904,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(char *param_1,uint param_2,int param_3,int param_4)\n\n{\n  char cVar1;\n  char *pcVar2;\n  char *pcVar3;\n  int iVar4;\n  int iVar5;\n  uint uVar6;\n  \n  iVar5 = (int)param_2 % 0x1a;\n  if ((int)param_2 < 0) {\n    if (0 < param_4) {\n      if ((param_2 & 1) == 0) goto LAB_00101160;\n      pcVar2 = param_1;\n      do {\n        while( true ) {\n          cVar1 = *pcVar2;\n          iVar4 = (int)cVar1;\n          if (0x19 < (byte)(cVar1 + 0xbfU)) break;\n          uVar6 = (uint)(iVar5 + -0x27 + iVar4) % 0x1a;\n          *pcVar2 = (-((uVar6 - 0x41 & 1) == 0) & 0x20U) + 0x41 + (char)uVar6;\nLAB_00101297:\n          pcVar2 = pcVar2 + 1;\n          if (pcVar2 == param_1 + param_4) {\n            return;\n          }\n        }\n        if (0x19 < (byte)(cVar1 + 0x9fU)) {\n          if ((byte)(cVar1 - 0x30U) < 10) {\n            uVar6 = param_3 % 10 + -0x26 + iVar4;\n            *pcVar2 = (char)uVar6 + (char)(uVar6 / 10) * -10 + '0';\n          }\n          goto LAB_00101297;\n        }\n        uVar6 = (uint)(iVar5 + -0x47 + iVar4) % 0x1a;\n        pcVar3 = pcVar2 + 1;\n        *pcVar2 = (-((uVar6 - 0x41 & 1) == 0) & 0xe0U) + 0x61 + (char)uVar6;\n        pcVar2 = pcVar3;\n      } while (pcVar3 != param_1 + param_4);\n    }\n    return;\n  }\n  if (param_4 < 1) {\n    return;\n  }\nLAB_00101160:\n  iVar4 = (int)*param_1;\n  pcVar2 = param_1 + param_4;\n  if ((byte)(*param_1 + 0xbfU) < 0x1a) goto LAB_001011c2;\n  do {\n    if ((byte)((char)iVar4 + 0x9fU) < 0x1a) {\n      uVar6 = (uint)(iVar5 + -0x47 + iVar4) % 0x1a;\n      *param_1 = (-((uVar6 - 0x41 & 1) == 0) & 0x20U) + 0x41 + (char)uVar6;\n    }\n    else if ((byte)((char)iVar4 - 0x30U) < 10) {\n      uVar6 = param_3 % 10 + -0x26 + iVar4;\n      *param_1 = (char)uVar6 + (char)(uVar6 / 10) * -10 + '0';\n    }\n    while( true ) {\n      param_1 = param_1 + 1;\n      if (param_1 == pcVar2) {\n        return;\n      }\n      iVar4 = (int)*param_1;\n      if (0x19 < (byte)(*param_1 + 0xbfU)) break;\nLAB_001011c2:\n      uVar6 = (uint)(iVar5 + -0x27 + iVar4) % 0x1a;\n      *param_1 = (-((uVar6 - 0x41 & 1) == 0) & 0xe0U) + 0x61 + (char)uVar6;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 7864,
+  "output_tokens": 1904,
+  "latency_s": 45.33,
+  "wall_seconds": 45.33273421899867,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 45.33,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000471",
+  "job_id": "7996323ab9fe518fa7f10fc5b68e3b7b73946a71ab0ff64965bd661f1f286924",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630639,
+ "source_sha256": "f6db616551f363010ab23ea56bf4593f192496628baaa20636efcf12b1f8062d",
+ "output_sha256": "f6554a50a33a3ed31f21145e2673b05f74fd1e0d9c4a0e8dd4c4b85ba395feae"
+}

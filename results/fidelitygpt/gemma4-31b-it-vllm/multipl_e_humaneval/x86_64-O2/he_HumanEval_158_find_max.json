@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_158_find_max",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 41.96,
+ "input_tokens": 7782,
+ "output_tokens": 1678,
+ "worker_job_id": "34dbaf08256c143e4abf15d98f8146a0470a55f24f79a540d061566625177931",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_158_find_max",
+ "input_binary_sha256": "2cea03f3ac57b7c9bbde256be0476de5f5c068be43e6db0c34333d35fb175f8c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char* find_longest_string(char **string_array, unsigned long array_size)\n{\n  char *longest_str = NULL;\n  int max_len = -1;\n  unsigned long index;\n  char *current_str;\n  int current_len;\n  char charset[264];\n  long stack_canary;\n\n  stack_canary = __stack_chk_guard;\n  if (string_array != NULL && array_size != 0) {\n    index = 0;\n    do {\n      current_str = string_array[index];\n      if (current_str != NULL) {\n        memset(charset, 0, sizeof(charset));\n        \n        current_len = 0;\n        if (*current_str != 0) {\n          char *ptr = current_str;\n          while (*ptr != 0) {\n            if (charset[(unsigned char)*ptr] == '\\0') {\n              charset[(unsigned char)*ptr] = '\\x01';\n              current_len++;\n            }\n            ptr++;\n          }\n        }\n\n        if ((longest_str != NULL && current_len <= max_len) && \n            (max_len == current_len && strcmp(current_str, longest_str) > 0)) {\n          longest_str = current_str;\n        } else if (current_len > max_len) {\n          max_len = current_len;\n          longest_str = current_str;\n        }\n      }\n      index++;\n    } while (index < array_size);\n\n    if (longest_str != NULL) {\n      size_t len = strlen(longest_str) + 1;\n      char *result = malloc(len);\n      if (result != NULL) {\n        memcpy(result, longest_str, len);\n        if (stack_canary == __stack_chk_guard) {\n          return result;\n        }\n      }\n    }\n  }\n\n  if (stack_canary != __stack_chk_guard) {\n    __stack_chk_fail();\n  }\n  return NULL;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_001011a0(long param_1,ulong param_2)\\n\\n{\\n  byte bVar1;\\n  byte *__s1;\\n  int iVar2; //Distortion type I4\\n  int iVar3; //Distortion type I4\\n  size_t sVar4;\\n  void *pvVar5;\\n  undefined8 uVar6; //Distortion type I4\\n  long lVar7;\\n  byte *pbVar8; //Distortion type I4\\n  int iVar9; //Distortion type I4\\n  char *pcVar10; //Distortion type I4\\n  ulong uVar11; //Distortion type I4\\n  byte *__s2;\\n  long in_FS_OFFSET; //Distortion type I4\\n  byte bVar12;\\n  char acStack_148 [264];\\n  long local_40;\\n  \\n  bVar12 = 0;\\n  local_40 = *(long *)(in_FS_OFFSET + 0x28); //Distortion type I1\\n  if ((param_2 != 0) && (param_1 != 0)) {\\n    uVar11 = 0;\\n    iVar3 = -1;\\n    __s2 = (byte *)0x0;\\n    do {\\n      __s1 = *(byte **)(param_1 + uVar11 * 8); //Distortion type I1\\n      pbVar8 = __s2; //Distortion type I4\\n      iVar2 = iVar3; //Distortion type I4\\n      if (__s1 != (byte *)0x0) {\\n        pcVar10 = acStack_148;\\n        for (lVar7 = 0x20; lVar7 != 0; lVar7 = lVar7 + -1) {\\n          *(undefined8 *)pcVar10 = 0; //Distortion type I1\\n          pcVar10 = (char *)((long)pcVar10 + ((ulong)bVar12 * -2 + 1) * 8); //Distortion type I1\\n        }\\n        bVar1 = *__s1;\\n        if (bVar1 == 0) {\\n          iVar9 = 0;\\n        }\\n        else {\\n          iVar9 = 0;\\n          pbVar8 = __s1;\\n          do {\\n            pbVar8 = pbVar8 + 1;\\n            if (acStack_148[bVar1] == '\\\\0') {\\n              acStack_148[bVar1] = '\\\\x01';\\n              iVar9 = iVar9 + 1;\\n            }\\n            bVar1 = *pbVar8;\\n          } while (bVar1 != 0);\\n        }\\n        pbVar8 = __s1;\\n        iVar2 = iVar9; //Distortion type I4\\n        if ((((__s2 != (byte *)0x0) && (iVar9 <= iVar3)) &&\\n            (pbVar8 = __s2, iVar2 = iVar3, iVar3 == iVar9)) && //Distortion type I4\\n           (iVar3 = strcmp((char *)__s1,(char *)__s2), pbVar8 = __s1, iVar2 = iVar9, -1 < iVar3)) { //Distortion type I4\\n          pbVar8 = __s2;\\n        }\\n      }\\n      iVar3 = iVar2; //Distortion type I4\\n      uVar11 = uVar11 + 1;\\n      __s2 = pbVar8;\\n    } while (uVar11 < param_2);\\n    if (pbVar8 != (byte *)0x0) {\\n      sVar4 = strlen((char *)pbVar8);\\n      sVar4 = sVar4 + 1;\\n      pvVar5 = malloc(sVar4);\\n      uVar6 = 0;\\n      if (pvVar5 != (void *)0x0) {\\n        uVar6 = __memcpy_chk(pvVar5,pbVar8,sVar4,sVar4);\\n      }\\n      goto LAB_0010128c;\\n    }\\n  }\\n  uVar6 = 0;\\nLAB_0010128c:\\n  if (local_40 != *(long *)(in_FS_OFFSET + 0x28)) { //Distortion type I1\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail();\\n  }\\n  return uVar6;\\n}\",\n  \"output\": \"Output:\\n\\nchar* find_longest_string(char **string_array, unsigned long array_size)\\n{\\n  char *longest_str = NULL;\\n  int max_len = -1;\\n  unsigned long index;\\n  char *current_str;\\n  int current_len;\\n  char charset[264];\\n  long stack_canary;\\n\\n  stack_canary = __stack_chk_guard;\\n  if (string_array != NULL && array_size != 0) {\\n    index = 0;\\n    do {\\n      current_str = string_array[index];\\n      if (current_str != NULL) {\\n        memset(charset, 0, sizeof(charset));\\n        \\n        current_len = 0;\\n        if (*current_str != 0) {\\n          char *ptr = current_str;\\n          while (*ptr != 0) {\\n            if (charset[(unsigned char)*ptr] == '\\\\0') {\\n              charset[(unsigned char)*ptr] = '\\\\x01';\\n              current_len++;\\n            }\\n            ptr++;\\n          }\\n        }\\n\\n        if ((longest_str != NULL && current_len <= max_len) && \\n            (max_len == current_len && strcmp(current_str, longest_str) > 0)) {\\n          longest_str = current_str;\\n        } else if (current_len > max_len) {\\n          max_len = current_len;\\n          longest_str = current_str;\\n        }\\n      }\\n      index++;\\n    } while (index < array_size);\\n\\n    if (longest_str != NULL) {\\n      size_t len = strlen(longest_str) + 1;\\n      char *result = malloc(len);\\n      if (result != NULL) {\\n        memcpy(result, longest_str, len);\\n        if (stack_canary == __stack_chk_guard) {\\n          return result;\\n        }\\n      }\\n    }\\n  }\\n\\n  if (stack_canary != __stack_chk_guard) {\\n    __stack_chk_fail();\\n  }\\n  return NULL;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 7782,\n    \"completion_tokens\": 1678,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_001011a0(long param_1,ulong param_2)\n\n{\n  byte bVar1;\n  byte *__s1;\n  int iVar2;\n  int iVar3;\n  size_t sVar4;\n  void *pvVar5;\n  undefined8 uVar6;\n  long lVar7;\n  byte *pbVar8;\n  int iVar9;\n  char *pcVar10;\n  ulong uVar11;\n  byte *__s2;\n  long in_FS_OFFSET;\n  byte bVar12;\n  char acStack_148 [264];\n  long local_40;\n  \n  bVar12 = 0;\n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\n  if ((param_2 != 0) && (param_1 != 0)) {\n    uVar11 = 0;\n    iVar3 = -1;\n    __s2 = (byte *)0x0;\n    do {\n      __s1 = *(byte **)(param_1 + uVar11 * 8);\n      pbVar8 = __s2;\n      iVar2 = iVar3;\n      if (__s1 != (byte *)0x0) {\n        pcVar10 = acStack_148;\n        for (lVar7 = 0x20; lVar7 != 0; lVar7 = lVar7 + -1) {\n          *(undefined8 *)pcVar10 = 0;\n          pcVar10 = (char *)((long)pcVar10 + ((ulong)bVar12 * -2 + 1) * 8);\n        }\n        bVar1 = *__s1;\n        if (bVar1 == 0) {\n          iVar9 = 0;\n        }\n        else {\n          iVar9 = 0;\n          pbVar8 = __s1;\n          do {\n            pbVar8 = pbVar8 + 1;\n            if (acStack_148[bVar1] == '\\0') {\n              acStack_148[bVar1] = '\\x01';\n              iVar9 = iVar9 + 1;\n            }\n            bVar1 = *pbVar8;\n          } while (bVar1 != 0);\n        }\n        pbVar8 = __s1;\n        iVar2 = iVar9;\n        if ((((__s2 != (byte *)0x0) && (iVar9 <= iVar3)) &&\n            (pbVar8 = __s2, iVar2 = iVar3, iVar3 == iVar9)) &&\n           (iVar3 = strcmp((char *)__s1,(char *)__s2), pbVar8 = __s1, iVar2 = iVar9, -1 < iVar3)) {\n          pbVar8 = __s2;\n        }\n      }\n      iVar3 = iVar2;\n      uVar11 = uVar11 + 1;\n      __s2 = pbVar8;\n    } while (uVar11 < param_2);\n    if (pbVar8 != (byte *)0x0) {\n      sVar4 = strlen((char *)pbVar8);\n      sVar4 = sVar4 + 1;\n      pvVar5 = malloc(sVar4);\n      uVar6 = 0;\n      if (pvVar5 != (void *)0x0) {\n        uVar6 = __memcpy_chk(pvVar5,pbVar8,sVar4,sVar4);\n      }\n      goto LAB_0010128c;\n    }\n  }\n  uVar6 = 0;\nLAB_0010128c:\n  if (local_40 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return uVar6;\n}\n\n",
+  "input_tokens": 7782,
+  "output_tokens": 1678,
+  "latency_s": 41.96,
+  "wall_seconds": 41.9593038620078,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 41.96,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_158_find_max",
+  "job_id": "34dbaf08256c143e4abf15d98f8146a0470a55f24f79a540d061566625177931",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796084880,
+ "source_sha256": "32d6a20e0f06c928c944a3b140c66b9dfa4d2ee38484ee83aaa5b80ad9ec4d30",
+ "output_sha256": "64d9d8b35a3cf9500d13fa6de6ff7ef7098e8a6d6ba20b8b89893065b91545f2"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_16_count_distinct_characters",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 23.38,
+ "input_tokens": 2295,
+ "output_tokens": 910,
+ "worker_job_id": "634e8eb3818bbae6baadc11962677db31275436854f69ceeaadb3662b77bce6b",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_16_count_distinct_characters",
+ "input_binary_sha256": "e554247ad351c54de35aa7fe7063738b8365d09154eef6a5b7695e262aaf3a2a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long count_unique_chars(unsigned char *str)\n{\n  unsigned char current_char;\n  unsigned char mapped_idx;\n  long unique_count;\n  char seen_map[256] = {0};\n  long stack_canary;\n\n  stack_canary = __stack_chk_guard; //fixed\n  if (str == (unsigned char *)0x0) {\n    unique_count = 0;\n  }\n  else {\n    // Initialize the map to zero\n    for (int i = 0; i < 256; i++) {\n      seen_map[i] = 0; //fixed\n    }\n\n    current_char = *str;\n    if (current_char == 0) {\n      unique_count = 0;\n    }\n    else {\n      unique_count = 0;\n      do {\n        str = str + 1;\n        // Map character to index: handle case sensitivity or specific range\n        mapped_idx = current_char + 0x20; //fixed\n        if (0x19 < (unsigned char)(current_char + 0xbf)) { //fixed\n          mapped_idx = current_char; //fixed\n        }\n        if (seen_map[mapped_idx] == '\\0') {\n          seen_map[mapped_idx] = '\\x01'; //fixed\n          unique_count = unique_count + 1;\n        }\n        current_char = *str;\n      } while (current_char != 0);\n    }\n  }\n\n  if (stack_canary == __stack_chk_guard) { //fixed\n    return unique_count;\n  }\n  __stack_chk_fail(); //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_00101119(byte *param_1)\\n\\n{\\n  byte bVar1;\\n  byte bVar2;\\n  long lVar3;\\n  char *pcVar4;\\n  long in_FS_OFFSET;\\n  char acStack_118 [264];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  if (param_1 == (byte *)0x0) {\\n    lVar3 = 0;\\n  }\\n  else {\\n    pcVar4 = acStack_118;\\n    for (lVar3 = 0x20; lVar3 != 0; lVar3 = lVar3 + -1) {\\n      *(undefined8 *)pcVar4 = 0; //I1\\n      pcVar4 = (char *)((long)pcVar4 + 8); //I1\\n    }\\n    bVar1 = *param_1;\\n    if (bVar1 == 0) {\\n      lVar3 = 0;\\n    }\\n    else {\\n      lVar3 = 0;\\n      do {\\n        param_1 = param_1 + 1;\\n        bVar2 = bVar1 + 0x20; //I2\\n        if (0x19 < (byte)(bVar1 + 0xbf)) { //I2\\n          bVar2 = bVar1;\\n        }\\n        if (acStack_118[bVar2] == '\\\\0') {\\n          acStack_118[(int)(uint)bVar2] = '\\\\x01'; //I2\\n          lVar3 = lVar3 + 1;\\n        }\\n        bVar1 = *param_1;\\n      } while (bVar1 != 0);\\n    }\\n  }\\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n    return lVar3;\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail(); //I6\\n}\",\n  \"output\": \"Output:\\nlong count_unique_chars(unsigned char *str)\\n{\\n  unsigned char current_char;\\n  unsigned char mapped_idx;\\n  long unique_count;\\n  char seen_map[256] = {0};\\n  long stack_canary;\\n\\n  stack_canary = __stack_chk_guard; //fixed\\n  if (str == (unsigned char *)0x0) {\\n    unique_count = 0;\\n  }\\n  else {\\n    // Initialize the map to zero\\n    for (int i = 0; i < 256; i++) {\\n      seen_map[i] = 0; //fixed\\n    }\\n\\n    current_char = *str;\\n    if (current_char == 0) {\\n      unique_count = 0;\\n    }\\n    else {\\n      unique_count = 0;\\n      do {\\n        str = str + 1;\\n        // Map character to index: handle case sensitivity or specific range\\n        mapped_idx = current_char + 0x20; //fixed\\n        if (0x19 < (unsigned char)(current_char + 0xbf)) { //fixed\\n          mapped_idx = current_char; //fixed\\n        }\\n        if (seen_map[mapped_idx] == '\\\\0') {\\n          seen_map[mapped_idx] = '\\\\x01'; //fixed\\n          unique_count = unique_count + 1;\\n        }\\n        current_char = *str;\\n      } while (current_char != 0);\\n    }\\n  }\\n\\n  if (stack_canary == __stack_chk_guard) { //fixed\\n    return unique_count;\\n  }\\n  __stack_chk_fail(); //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2295,\n    \"completion_tokens\": 910,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_00101119(byte *param_1)\n\n{\n  byte bVar1;\n  byte bVar2;\n  long lVar3;\n  char *pcVar4;\n  long in_FS_OFFSET;\n  char acStack_118 [264];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_1 == (byte *)0x0) {\n    lVar3 = 0;\n  }\n  else {\n    pcVar4 = acStack_118;\n    for (lVar3 = 0x20; lVar3 != 0; lVar3 = lVar3 + -1) {\n      *(undefined8 *)pcVar4 = 0;\n      pcVar4 = (char *)((long)pcVar4 + 8);\n    }\n    bVar1 = *param_1;\n    if (bVar1 == 0) {\n      lVar3 = 0;\n    }\n    else {\n      lVar3 = 0;\n      do {\n        param_1 = param_1 + 1;\n        bVar2 = bVar1 + 0x20;\n        if (0x19 < (byte)(bVar1 + 0xbf)) {\n          bVar2 = bVar1;\n        }\n        if (acStack_118[bVar2] == '\\0') {\n          acStack_118[(int)(uint)bVar2] = '\\x01';\n          lVar3 = lVar3 + 1;\n        }\n        bVar1 = *param_1;\n      } while (bVar1 != 0);\n    }\n  }\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return lVar3;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 2295,
+  "output_tokens": 910,
+  "latency_s": 23.38,
+  "wall_seconds": 23.379516429966316,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 23.38,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_16_count_distinct_characters",
+  "job_id": "634e8eb3818bbae6baadc11962677db31275436854f69ceeaadb3662b77bce6b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796087312,
+ "source_sha256": "747655f5a17ebf952df4b4dec9d869f5afe05001317a83d2ae1de0475a4400f3",
+ "output_sha256": "f04df7cf77c48dc0afda15f8161eee69e513c117cef18f7e98147eabc0ba0c28"
+}

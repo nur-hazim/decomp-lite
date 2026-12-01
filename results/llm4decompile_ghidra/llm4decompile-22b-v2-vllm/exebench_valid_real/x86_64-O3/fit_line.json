@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "fit_line",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.84,
+ "input_tokens": 936,
+ "output_tokens": 260,
+ "worker_job_id": "6128a0709b405714259e6b37913df7702dd547d97b9f4893444a26437daef54a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001817",
+ "input_binary_sha256": "fad5daf0f469ac5ebe0153d3e8c458d58d1059be93a360d6081fbf57560c26e1",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\nFIT_LINEAR (double *x, double *y, int ndata, double *a, double *b)\n{\n  int i;\n  double xbar, ybar;\n  double sxx, syy, sxy;\n  double delta;\n\n  xbar = ybar = 0.0;\n  sxx = syy = sxy = 0.0;\n  for (i = 0; i < ndata; i++)\n    {\n      xbar += x[i];\n      ybar += y[i];\n      sxx += x[i] * x[i];\n      syy += y[i] * y[i];\n      sxy += x[i] * y[i];\n    }\n\n  delta = ndata * sxx - xbar * xbar;\n  if (delta == 0.0)\n    return -1;\n\n  *a = (sxx * ybar - xbar * sxy) / delta;\n  *b = (ndata * sxy - xbar * ybar) / delta;\n\n  return 0;\n}\n",
+  "raw_text": " int\nFIT_LINEAR (double *x, double *y, int ndata, double *a, double *b)\n{\n  int i;\n  double xbar, ybar;\n  double sxx, syy, sxy;\n  double delta;\n\n  xbar = ybar = 0.0;\n  sxx = syy = sxy = 0.0;\n  for (i = 0; i < ndata; i++)\n    {\n      xbar += x[i];\n      ybar += y[i];\n      sxx += x[i] * x[i];\n      syy += y[i] * y[i];\n      sxy += x[i] * y[i];\n    }\n\n  delta = ndata * sxx - xbar * xbar;\n  if (delta == 0.0)\n    return -1;\n\n  *a = (sxx * ybar - xbar * sxy) / delta;\n  *b = (ndata * sxy - xbar * ybar) / delta;\n\n  return 0;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined8 FUN_00101100(long param_1,long param_2,uint param_3,double *param_4,double *param_5)\n\n{\n  double *pdVar1;\n  double *pdVar2;\n  double *pdVar3;\n  double dVar4;\n  uint uVar5;\n  long lVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  double dVar10;\n  double dVar11;\n  \n  if ((int)param_3 < 1) {\n    dVar11 = 0.0;\n    dVar10 = 0.0;\n    dVar7 = 0.0;\n    dVar8 = dVar7;\n    dVar9 = dVar10;\n    goto LAB_001011dc;\n  }\n  if (param_3 == 1) {\n    dVar9 = 0.0;\n    uVar5 = 0;\n    dVar8 = 0.0;\n    dVar7 = 0.0;\n    dVar10 = dVar8;\nLAB_001011ac:\n    dVar11 = *(double *)(param_1 + (long)(int)uVar5 * 8);\n    dVar7 = dVar7 + dVar11;\n    dVar9 = dVar9 + dVar11 * dVar11;\n    dVar4 = *(double *)(param_2 + (long)(int)uVar5 * 8);\n    dVar8 = dVar8 + dVar4;\n    dVar10 = dVar10 + dVar4 * dVar11;\n  }\n  else {\n    dVar9 = 0.0;\n    lVar6 = 0;\n    dVar8 = 0.0;\n    dVar7 = 0.0;\n    dVar10 = dVar8;\n    do {\n      dVar11 = *(double *)(param_1 + lVar6);\n      dVar4 = ((double *)(param_1 + lVar6))[1];\n      pdVar1 = (double *)(param_2 + lVar6);\n      dVar7 = dVar4 + dVar11 + dVar7;\n      dVar9 = dVar9 + dVar11 * dVar11 + dVar4 * dVar4;\n      pdVar2 = (double *)(param_2 + lVar6);\n      pdVar3 = (double *)(param_2 + 8 + lVar6);\n      lVar6 = lVar6 + 0x10;\n      dVar8 = *pdVar3 + *pdVar2 + dVar8;\n      dVar10 = dVar4 * pdVar1[1] + dVar11 * *pdVar1 + dVar10;\n    } while (lVar6 != (ulong)(param_3 >> 1) << 4);\n    if ((param_3 & 1) != 0) {\n      uVar5 = param_3 & 0xfffffffe;\n      goto LAB_001011ac;\n    }\n  }\n  dVar11 = dVar7 * dVar7;\nLAB_001011dc:\n  dVar11 = (double)(int)param_3 * dVar9 - dVar11;\n  if (dVar11 != 0.0) {\n    *param_4 = (dVar9 * dVar8 - dVar7 * dVar10) / dVar11;\n    *param_5 = ((double)(int)param_3 * dVar10 - dVar7 * dVar8) / dVar11;\n    return 0;\n  }\n  return 0xffffffff;\n}\n# What is the source code?\n",
+  "input_tokens": 936,
+  "output_tokens": 260,
+  "latency_s": 4.84,
+  "wall_seconds": 4.842041235882789,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex001817",
+  "job_id": "6128a0709b405714259e6b37913df7702dd547d97b9f4893444a26437daef54a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795557678,
+ "source_sha256": "6bf3e8381960f9a4503fcc7a50741fbd459908225b6995732db39168491628c3",
+ "output_sha256": "e747cf01e85426f21297e46daa1aa287d40601faa0f48ba67e7eb775d7f7cc16"
+}

@@ -1,0 +1,115 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "P_stats",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.439999999999998,
+ "input_tokens": 2219,
+ "output_tokens": 670,
+ "worker_job_id": "3978594cd112d22f76a0c91a9691875b50a050127174e60fe12c2afe5d343200",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001364",
+ "input_binary_sha256": "e3a5a44874f27e71f7a9384c9ab87df0c9b1e468a6f6b21ac76e8e08d12b2c06",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void sub_112c(float *x, int *n_pos, int *n_neg, int *n_zero, float *max, int *max_i, int *sign) {\n    int i;\n    *n_pos = 0;\n    *n_neg = 0;\n    *n_zero = 0;\n    *max = 0.0;\n    *max_i = 0;\n    for (i = 0; i < 24; i++) {\n        if (x[i] > 0.0) {\n            (*n_pos)++;\n            if (x[i] > *max) {\n                *max = x[i];\n                *max_i = i;\n            }\n        }\n    }\n    for (i = 0; i < 24; i++) {\n        sign[i] = (x[i] > 0.0) ? 1 : 0;\n        if (x[i] < 0.0) {\n            (*n_neg)++;\n        }\n        if (*n_neg > *n_pos) {\n            *n_pos = *n_neg;\n            *n_zero = i - *n_pos;\n        }\n    }\n    if (*n_neg > *n_pos) {\n        *n_pos = *n_neg;\n        *n_zero = 24 - *n_pos;\n    }\n}\n",
+  "raw_text": " void sub_112c(float *x, int *n_pos, int *n_neg, int *n_zero, float *max, int *max_i, int *sign) {\n    int i;\n    *n_pos = 0;\n    *n_neg = 0;\n    *n_zero = 0;\n    *max = 0.0;\n    *max_i = 0;\n    for (i = 0; i < 24; i++) {\n        if (x[i] > 0.0) {\n            (*n_pos)++;\n            if (x[i] > *max) {\n                *max = x[i];\n                *max_i = i;\n            }\n        }\n    }\n    for (i = 0; i < 24; i++) {\n        sign[i] = (x[i] > 0.0) ? 1 : 0;\n        if (x[i] < 0.0) {\n            (*n_neg)++;\n        }\n        if (*n_neg > *n_pos) {\n            *n_pos = *n_neg;\n            *n_zero = i - *n_pos;\n        }\n    }\n    if (*n_neg > *n_pos) {\n        *n_pos = *n_neg;\n        *n_zero = 24 - *n_pos;\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<P_stats>:\\nendbr64\\nmov    %rsi,%rax\\nxor    %r11d,%r11d\\nmov    %rcx,%rsi\\nxor    %ecx,%ecx\\nmov    %ecx,(%rax)\\nmov    0x8(%rsp),%r10\\nxorps  %xmm1,%xmm1\\nmov    %ecx,(%rdx)\\nmov    %ecx,(%rsi)\\nxor    %ecx,%ecx\\nmovl   $0x0,(%r8)\\nmov    %r11d,(%r9)\\nmovss  (%rdi,%rcx,4),%xmm0\\ncomiss %xmm1,%xmm0\\njbe    113c <P_stats+0x43>\\nincl   (%rax)\\ncomiss (%r8),%xmm0\\njbe    113c <P_stats+0x43>\\nmovss  %xmm0,(%r8)\\nmov    %ecx,(%r9)\\ninc    %rcx\\ncmp    $0x18,%rcx\\njne    1122 <P_stats+0x29>\\nxor    %ecx,%ecx\\nxorps  %xmm0,%xmm0\\nmovss  (%rdi,%rcx,4),%xmm1\\nxor    %r8d,%r8d\\ncomiss %xmm0,%xmm1\\nseta   %r8b\\ncomiss %xmm1,%xmm0\\nmov    %r8d,(%r10,%rcx,4)\\njbe    1164 <P_stats+0x6b>\\nincl   (%rdx)\\nmov    (%rdx),%r8d\\ncmp    (%rax),%r8d\\njle    1178 <P_stats+0x7f>\\nmov    %ecx,%r9d\\nmov    %r8d,(%rax)\\nsub    %r8d,%r9d\\nmov    %r9d,(%rsi)\\ninc    %rcx\\ncmp    $0x18,%rcx\\njne    114a <P_stats+0x51>\\nmov    (%rdx),%edx\\ncmp    (%rax),%edx\\njle    1192 <P_stats+0x99>\\nmov    %edx,(%rax)\\nmov    $0x18,%eax\\nsub    %edx,%eax\\nmov    %eax,(%rsi)\\nret\\n# What is the source code?\"\n  },\n  {\n    \"role\": \"assistant\",\n    \"content\": \"void sub_112c(float *x, int *n_pos, int *n_neg, int *n_zero, float *max, int *max_i, int *sign) {\\n    int i;\\n    *n_pos = 0;\\n    *n_neg = 0;\\n    *n_zero = 0;\\n    *max = 0.0;\\n    *max_i = 0;\\n    for (i = 0; i < 24; i++) {\\n        if (x[i] > 0.0) {\\n            (*n_pos)++;\\n            if (x[i] > *max) {\\n                *max = x[i];\\n                *max_i = i;\\n            }\\n        }\\n    }\\n    for (i = 0; i < 24; i++) {\\n        sign[i] = (x[i] > 0.0) ? 1 : 0;\\n        if (x[i] < 0.0) {\\n            (*n_neg)++;\\n        }\\n        if (*n_neg > *n_pos) {\\n            *n_pos = *n_neg;\\n            *n_zero = i - *n_pos;\\n        }\\n    }\\n    if (*n_neg > *n_pos) {\\n        *n_pos = *n_neg;\\n        *n_zero = 24 - *n_pos;\\n    }\\n}\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\n<sub_112c>:\\nendbr64\\nxor    %eax,%eax\\nmov    %rdi,%r10\\nmov    %rsi,%rdi\\nmov    0x10(%rsp),%r11\\nmov    %eax,(%rdi)\\nmov    %rcx,%rsi\\nxorps  %xmm1,%xmm1\\nmov    %eax,(%r9)\\nxor    %eax,%eax\\nmovl   $0x0,(%r8)\\nmov    %eax,(%rdx)\\nmov    %eax,(%rcx)\\nxor    %eax,%eax\\nmovss  (%r10,%rax,4),%xmm0\\ncomiss %xmm1,%xmm0\\njbe    1172\\nincl   (%rdi)\\ncomiss (%r8),%xmm0\\njbe    1172\\nmovss  %xmm0,(%r8)\\nmov    %eax,(%r9)\\ninc    %rax\\ncmp    $0x18,%rax\\njne    1157\\nxor    %ecx,%ecx\\nxor    %eax,%eax\\nxorps  %xmm0,%xmm0\\nmovss  (%r10,%rcx,4),%xmm1\\nxor    %edi,%edi\\nmov    %edi,(%r11,%rcx,4)\\ncomiss %xmm0,%xmm1\\njbe    119f\\nmovl   $0x1,(%r11,%rcx,4)\\ninc    %eax\\njmp    11ad\\ncmp    %eax,(%rdx)\\njge    11ad\\nmov    %ecx,%edi\\nmov    %eax,(%rdx)\\nsub    %eax,%edi\\nxor    %eax,%eax\\nmov    %edi,(%rsi)\\ninc    %rcx\\ncmp    $0x18,%rcx\\njne    1182\\ncmp    %eax,(%rdx)\\njge    11c5\\nmov    %eax,(%rdx)\\nmov    $0x18,%edx\\nsub    %eax,%edx\\nmov    %edx,(%rsi)\\nret\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 2219,
+  "output_tokens": 670,
+  "latency_s": 20.439999999999998,
+  "wall_seconds": 20.473668359998555,
+  "llm_calls": 2,
+  "sidecars": {
+   ".pass1.c": " void sub_112c(float *x, int *n_pos, int *n_neg, int *n_zero, float *max, int *max_i, int *sign) {\n    int i;\n    *n_pos = 0;\n    *n_neg = 0;\n    *n_zero = 0;\n    *max = 0.0;\n    *max_i = 0;\n    for (i = 0; i < 24; i++) {\n        if (x[i] > 0.0) {\n            (*n_pos)++;\n            if (x[i] > *max) {\n                *max = x[i];\n                *max_i = i;\n            }\n        }\n    }\n    for (i = 0; i < 24; i++) {\n        sign[i] = (x[i] > 0.0) ? 1 : 0;\n        if (x[i] < 0.0) {\n            (*n_neg)++;\n        }\n        if (*n_neg > *n_pos) {\n            *n_pos = *n_neg;\n            *n_zero = i - *n_pos;\n        }\n    }\n    if (*n_neg > *n_pos) {\n        *n_pos = *n_neg;\n        *n_zero = 24 - *n_pos;\n    }\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": true,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": null,\n  \"skip_detail\": null,\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": 0,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-powkakat/input.asm\",\n  \"query_asm_chars\": 912,\n  \"example_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/Os/gcc/none/ex001364/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/P_stats.asm\",\n  \"example_chars\": 1000,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": false,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 968,\n      \"latency_s\": 10.11,\n      \"input_tokens\": 606,\n      \"output_tokens\": 335\n    },\n    {\n      \"pass\": 2,\n      \"prompt_chars\": 2744,\n      \"latency_s\": 10.33,\n      \"input_tokens\": 1613,\n      \"output_tokens\": 335\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": true,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": null,
+   "skip_detail": null,
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": 0,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-powkakat/input.asm",
+   "query_asm_chars": 912,
+   "example_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/data/sccdec_author_example/c/exebench_valid_real/x86_64/Os/gcc/none/ex001364/sccdec-lora-paper-vllm/sccdec_author_xarch_stripped/P_stats.asm",
+   "example_chars": 1000,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": false,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 968,
+     "latency_s": 10.11,
+     "input_tokens": 606,
+     "output_tokens": 335
+    },
+    {
+     "pass": 2,
+     "prompt_chars": 2744,
+     "latency_s": 10.33,
+     "input_tokens": 1613,
+     "output_tokens": 335
+    }
+   ]
+  },
+  "source_key": "valid_real:ex001364",
+  "job_id": "3978594cd112d22f76a0c91a9691875b50a050127174e60fe12c2afe5d343200",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795658339,
+ "source_sha256": "9c8047bc892de27892874bd082a2db6f79c08f6c60be687bb917b16fe825fccf",
+ "output_sha256": "9c272281a06ee508036bdd2578f48cd0e4fdac49603da6ed739e76152d22d093"
+}

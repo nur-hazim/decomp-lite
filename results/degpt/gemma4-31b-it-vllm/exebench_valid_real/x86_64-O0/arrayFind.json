@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "arrayFind",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 10.11,
+ "input_tokens": 1065,
+ "output_tokens": 463,
+ "worker_job_id": "0ab92c027a959b6c2924e200955e58f69e798b173c69ad9110631769562d8155",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000663",
+ "input_binary_sha256": "e1a179f1d616a55072d33be00c28330cacbfd2d1a3359d0a6b311c07a5e171f3",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "undefined8 move_to_front(int target_value, int *element_array, int array_size)\n{\n  int index;\n\n  // Search for the value param_1 within the array param_2\n  for (index = 0; index < array_size; index++) {\n    if (target_value == element_array[index]) break;\n  }\n\n  // If the value was not found in the array, return -1 (0xffffffff)\n  if (index == array_size) {\n    return 0xffffffff;\n  }\n\n  // Shift elements to the right to make room at the front of the array\n  for (int shift_index = index; shift_index > 0; shift_index--) {\n    element_array[shift_index] = element_array[shift_index - 1];\n  }\n\n  // Move the found value to the head of the array (MRU implementation)\n  element_array[0] = target_value;\n  return 0;\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nundefined8 FUN_001010f9(int param_1,int *param_2,int param_3)\\n\\n{\\n  int local_10;\\n  int local_c;\\n  \\n  local_10 = 0;\\n  while( true ) {\\n    if (param_3 <= local_10) {\\n      return 0xffffffff;\\n    }\\n    if (param_1 == param_2[local_10]) break;\\n    local_10 = local_10 + 1;\\n  }\\n  for (local_c = 0; local_c < local_10; local_c = local_c + 1) {\\n    param_2[local_10 - local_c] = param_2[(long)(local_10 - local_c) + -1];\\n  }\\n  *param_2 = param_1;\\n  return 0;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nundefined8 FUN_001010f9(int param_1,int *param_2,int param_3)\\n\\n{\\n  int local_10;\\n  int local_c;\\n  \\n  local_10 = 0;\\n  while( true ) {\\n    if (param_3 <= local_10) {\\n      return 0xffffffff;\\n    }\\n    if (param_1 == param_2[local_10]) break;\\n    local_10 = local_10 + 1;\\n  }\\n  for (local_c = 0; local_c < local_10; local_c = local_c + 1) {\\n    param_2[local_10 - local_c] = param_2[(long)(local_10 - local_c) + -1];\\n  }\\n  *param_2 = param_1;\\n  return 0;\\n}\\n\\n\",\n      \"advisor\": \"undefined8 FUN_001010f9(int param_1, int *param_2, int param_3)\\n{\\n  int i;\\n\\n  for (i = 0; i < param_3; i++) {\\n    if (param_1 == param_2[i]) break;\\n  }\\n\\n  if (i == param_3) {\\n    return 0xffffffff;\\n  }\\n\\n  for (int j = i; j > 0; j--) {\\n    param_2[j] = param_2[j - 1];\\n  }\\n\\n  param_2[0] = param_1;\\n  return 0;\\n}\",\n      \"advisor_response\": \"undefined8 FUN_001010f9(int param_1, int *param_2, int param_3)\\n{\\n  int i;\\n\\n  for (i = 0; i < param_3; i++) {\\n    if (param_1 == param_2[i]) break;\\n  }\\n\\n  if (i == param_3) {\\n    return 0xffffffff;\\n  }\\n\\n  for (int j = i; j > 0; j--) {\\n    param_2[j] = param_2[j - 1];\\n  }\\n\\n  param_2[0] = param_1;\\n  return 0;\\n}\",\n      \"operator\": \"undefined8 FUN_001010f9(int param_1, int *param_2, int param_3)\\n{\\n  int i;\\n\\n  for (i = 0; i < param_3; i++) {\\n    if (param_1 == param_2[i]) break;\\n  }\\n\\n  if (i == param_3) {\\n    return 0xffffffff;\\n  }\\n\\n  for (int j = i; j > 0; j--) {\\n    param_2[j] = param_2[j - 1];\\n  }\\n\\n  param_2[0] = param_1;\\n  return 0;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"undefined8 FUN_001010f9(int param_1, int *param_2, int param_3)\\n{\\n  int i;\\n\\n  for (i = 0; i < param_3; i++) {\\n    if (param_1 == param_2[i]) break;\\n  }\\n\\n  if (i == param_3) {\\n    return 0xffffffff;\\n  }\\n\\n  for (int j = i; j > 0; j--) {\\n    param_2[j] = param_2[j - 1];\\n  }\\n\\n  param_2[0] = param_1;\\n  return 0;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"undefined8 FUN_001010f9(int param_1, int *param_2, int param_3)\\n{\\n  int i;\\n\\n  for (i = 0; i < param_3; i++) {\\n    if (param_1 == param_2[i]) break;\\n  }\\n\\n  if (i == param_3) {\\n    return 0xffffffff;\\n  }\\n\\n  for (int j = i; j > 0; j--) {\\n    param_2[j] = param_2[j - 1];\\n  }\\n\\n  param_2[0] = param_1;\\n  return 0;\\n}\",\n      \"advisor\": \"\\nundefined8 FUN_001010f9(int param_1, int *param_2, int param_3)\\n{\\n  int i;\\n\\n  // Search for the value param_1 within the array param_2\\n  for (i = 0; i < param_3; i++) {\\n    if (param_1 == param_2[i]) break;\\n  }\\n\\n  // If the value was not found in the array, return -1 (0xffffffff)\\n  if (i == param_3) {\\n    return 0xffffffff;\\n  }\\n\\n  // Shift elements to the right to make room at the front of the array\\n  for (int j = i; j > 0; j--) {\\n    param_2[j] = param_2[j - 1];\\n  }\\n\\n  // Move the found value to the head of the array (MRU implementation)\\n  param_2[0] = param_1;\\n  return 0;\\n}\\n\",\n      \"advisor_response\": \"\\nundefined8 FUN_001010f9(int param_1, int *param_2, int param_3)\\n{\\n  int i;\\n\\n  // Search for the value param_1 within the array param_2\\n  for (i = 0; i < param_3; i++) {\\n    if (param_1 == param_2[i]) break;\\n  }\\n\\n  // If the value was not found in the array, return -1 (0xffffffff)\\n  if (i == param_3) {\\n    return 0xffffffff;\\n  }\\n\\n  // Shift elements to the right to make room at the front of the array\\n  for (int j = i; j > 0; j--) {\\n    param_2[j] = param_2[j - 1];\\n  }\\n\\n  // Move the found value to the head of the array (MRU implementation)\\n  param_2[0] = param_1;\\n  return 0;\\n}\\n\",\n      \"operator\": \"\\nundefined8 FUN_001010f9(int param_1, int *param_2, int param_3)\\n{\\n  int i;\\n\\n  // Search for the value param_1 within the array param_2\\n  for (i = 0; i < param_3; i++) {\\n    if (param_1 == param_2[i]) break;\\n  }\\n\\n  // If the value was not found in the array, return -1 (0xffffffff)\\n  if (i == param_3) {\\n    return 0xffffffff;\\n  }\\n\\n  // Shift elements to the right to make room at the front of the array\\n  for (int j = i; j > 0; j--) {\\n    param_2[j] = param_2[j - 1];\\n  }\\n\\n  // Move the found value to the head of the array (MRU implementation)\\n  param_2[0] = param_1;\\n  return 0;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nundefined8 FUN_001010f9(int param_1, int *param_2, int param_3)\\n{\\n  int i;\\n\\n  // Search for the value param_1 within the array param_2\\n  for (i = 0; i < param_3; i++) {\\n    if (param_1 == param_2[i]) break;\\n  }\\n\\n  // If the value was not found in the array, return -1 (0xffffffff)\\n  if (i == param_3) {\\n    return 0xffffffff;\\n  }\\n\\n  // Shift elements to the right to make room at the front of the array\\n  for (int j = i; j > 0; j--) {\\n    param_2[j] = param_2[j - 1];\\n  }\\n\\n  // Move the found value to the head of the array (MRU implementation)\\n  param_2[0] = param_1;\\n  return 0;\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nundefined8 FUN_001010f9(int param_1, int *param_2, int param_3)\\n{\\n  int i;\\n\\n  // Search for the value param_1 within the array param_2\\n  for (i = 0; i < param_3; i++) {\\n    if (param_1 == param_2[i]) break;\\n  }\\n\\n  // If the value was not found in the array, return -1 (0xffffffff)\\n  if (i == param_3) {\\n    return 0xffffffff;\\n  }\\n\\n  // Shift elements to the right to make room at the front of the array\\n  for (int j = i; j > 0; j--) {\\n    param_2[j] = param_2[j - 1];\\n  }\\n\\n  // Move the found value to the head of the array (MRU implementation)\\n  param_2[0] = param_1;\\n  return 0;\\n}\\n\",\n      \"advisor\": \"\\nundefined8 move_to_front(int target_value, int *element_array, int array_size)\\n{\\n  int index;\\n\\n  // Search for the value param_1 within the array param_2\\n  for (index = 0; index < array_size; index++) {\\n    if (target_value == element_array[index]) break;\\n  }\\n\\n  // If the value was not found in the array, return -1 (0xffffffff)\\n  if (index == array_size) {\\n    return 0xffffffff;\\n  }\\n\\n  // Shift elements to the right to make room at the front of the array\\n  for (int shift_index = index; shift_index > 0; shift_index--) {\\n    element_array[shift_index] = element_array[shift_index - 1];\\n  }\\n\\n  // Move the found value to the head of the array (MRU implementation)\\n  element_array[0] = target_value;\\n  return 0;\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"move_to_front\\\", \\\"param_1\\\": \\\"target_value\\\", \\\"param_2\\\": \\\"element_array\\\", \\\"param_3\\\": \\\"array_size\\\", \\\"i\\\": \\\"index\\\", \\\"j\\\": \\\"shift_index\\\"}\",\n      \"operator\": \"\\nundefined8 move_to_front(int target_value, int *element_array, int array_size)\\n{\\n  int index;\\n\\n  // Search for the value param_1 within the array param_2\\n  for (index = 0; index < array_size; index++) {\\n    if (target_value == element_array[index]) break;\\n  }\\n\\n  // If the value was not found in the array, return -1 (0xffffffff)\\n  if (index == array_size) {\\n    return 0xffffffff;\\n  }\\n\\n  // Shift elements to the right to make room at the front of the array\\n  for (int shift_index = index; shift_index > 0; shift_index--) {\\n    element_array[shift_index] = element_array[shift_index - 1];\\n  }\\n\\n  // Move the found value to the head of the array (MRU implementation)\\n  element_array[0] = target_value;\\n  return 0;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nundefined8 move_to_front(int target_value, int *element_array, int array_size)\\n{\\n  int index;\\n\\n  // Search for the value param_1 within the array param_2\\n  for (index = 0; index < array_size; index++) {\\n    if (target_value == element_array[index]) break;\\n  }\\n\\n  // If the value was not found in the array, return -1 (0xffffffff)\\n  if (index == array_size) {\\n    return 0xffffffff;\\n  }\\n\\n  // Shift elements to the right to make room at the front of the array\\n  for (int shift_index = index; shift_index > 0; shift_index--) {\\n    element_array[shift_index] = element_array[shift_index - 1];\\n  }\\n\\n  // Move the found value to the head of the array (MRU implementation)\\n  element_array[0] = target_value;\\n  return 0;\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nundefined8 move_to_front(int target_value, int *element_array, int array_size)\\n{\\n  int index;\\n\\n  // Search for the value param_1 within the array param_2\\n  for (index = 0; index < array_size; index++) {\\n    if (target_value == element_array[index]) break;\\n  }\\n\\n  // If the value was not found in the array, return -1 (0xffffffff)\\n  if (index == array_size) {\\n    return 0xffffffff;\\n  }\\n\\n  // Shift elements to the right to make room at the front of the array\\n  for (int shift_index = index; shift_index > 0; shift_index--) {\\n    element_array[shift_index] = element_array[shift_index - 1];\\n  }\\n\\n  // Move the found value to the head of the array (MRU implementation)\\n  element_array[0] = target_value;\\n  return 0;\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nundefined8 FUN_001010f9(int param_1,int *param_2,int param_3)\n\n{\n  int local_10;\n  int local_c;\n  \n  local_10 = 0;\n  while( true ) {\n    if (param_3 <= local_10) {\n      return 0xffffffff;\n    }\n    if (param_1 == param_2[local_10]) break;\n    local_10 = local_10 + 1;\n  }\n  for (local_c = 0; local_c < local_10; local_c = local_c + 1) {\n    param_2[local_10 - local_c] = param_2[(long)(local_10 - local_c) + -1];\n  }\n  *param_2 = param_1;\n  return 0;\n}\n\n",
+  "input_tokens": 1065,
+  "output_tokens": 463,
+  "latency_s": 10.11,
+  "wall_seconds": 10.108398034000857,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 10.11,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000663",
+  "job_id": "0ab92c027a959b6c2924e200955e58f69e798b173c69ad9110631769562d8155",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795619283,
+ "source_sha256": "4e6ac928c4024062af3e01bab1a4d9ef68f17b46df7e3557292714f6327325f4",
+ "output_sha256": "f12ae9ccba19c4a401e6106aee2d5bbaa31653a36ff3da52a7203d8f7ec216bc"
+}

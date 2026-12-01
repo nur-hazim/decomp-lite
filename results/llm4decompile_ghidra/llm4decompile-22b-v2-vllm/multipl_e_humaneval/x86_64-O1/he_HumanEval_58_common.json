@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_58_common",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 16.99,
+ "input_tokens": 1523,
+ "output_tokens": 860,
+ "worker_job_id": "343e006302a40b5580a609a8cc449eb157d214a2935265c9c4e0bbf15dc20f6d",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_58_common",
+ "input_binary_sha256": "f0b08e9918e15367bedf2ad05f444de0b462ad49d52b93263e65a952c5e97676",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result find_common_sorted(const long *A, size_t An, const long *B, size_t Bn)\n{\n    struct Result res = { NULL, 0 };\n    if (An == 0 || Bn == 0)\n        return res;\n\n    long *A_copy = malloc(An * sizeof(long));\n    long *B_copy = malloc(Bn * sizeof(long));\n    if (A_copy == NULL || B_copy == NULL)\n        goto cleanup;\n\n    __memcpy_chk(A_copy, A, An * sizeof(long), An * sizeof(long));\n    __memcpy_chk(B_copy, B, Bn * sizeof(long), Bn * sizeof(long));\n\n\n    {\n        size_t gap = An;\n        while (gap > 1) {\n            gap = (gap * 5) / 11;\n            if (gap < 1)\n                gap = 1;\n\n            for (size_t i = gap; i < An; i++) {\n                long tmp = A_copy[i];\n                size_t j = i;\n                while (j >= gap && A_copy[j - gap] > tmp) {\n                    A_copy[j] = A_copy[j - gap];\n                    j -= gap;\n                }\n                A_copy[j] = tmp;\n            }\n        }\n    }\n\n\n    {\n        size_t gap = Bn;\n        while (gap > 1) {\n            gap = (gap * 5) / 11;\n            if (gap < 1)\n                gap = 1;\n\n            for (size_t i = gap; i < Bn; i++) {\n                long tmp = B_copy[i];\n                size_t j = i;\n                while (j >= gap && B_copy[j - gap] > tmp) {\n                    B_copy[j] = B_copy[j - gap];\n                    j -= gap;\n                }\n                B_copy[j] = tmp;\n            }\n        }\n    }\n\n\n    {\n        size_t A_i = 0;\n        size_t B_i = 0;\n        size_t common_n = 0;\n        long *common = malloc((An < Bn ? An : Bn) * sizeof(long));\n        if (common == NULL)\n            goto cleanup;\n\n        while (A_i < An && B_i < Bn) {\n            if (A_copy[A_i] < B_copy[B_i]) {\n                A_i++;\n            } else if (A_copy[A_i] > B_copy[B_i]) {\n                B_i++;\n            } else {\n                if (common_n == 0 || common[common_n - 1] != A_copy[A_i])\n                    common[common_n++] = A_copy[A_i];\n                A_i++;\n                B_i++;\n            }\n        }\n\n        if (common_n > 0) {\n            res.arr = malloc(common_n * sizeof(long));\n            if (res.arr != NULL)\n                __memcpy_chk(res.arr, common, common_n * sizeof(long), common_n * sizeof(long));\n        }\n\n        free(common);\n    }\n\ncleanup:\n    free(A_copy);\n    free(B_copy);\n\n    return res;\n}\n",
+  "raw_text": " struct Result find_common_sorted(const long *A, size_t An, const long *B, size_t Bn)\n{\n    struct Result res = { NULL, 0 };\n    if (An == 0 || Bn == 0)\n        return res;\n\n    long *A_copy = malloc(An * sizeof(long));\n    long *B_copy = malloc(Bn * sizeof(long));\n    if (A_copy == NULL || B_copy == NULL)\n        goto cleanup;\n\n    __memcpy_chk(A_copy, A, An * sizeof(long), An * sizeof(long));\n    __memcpy_chk(B_copy, B, Bn * sizeof(long), Bn * sizeof(long));\n\n\n    {\n        size_t gap = An;\n        while (gap > 1) {\n            gap = (gap * 5) / 11;\n            if (gap < 1)\n                gap = 1;\n\n            for (size_t i = gap; i < An; i++) {\n                long tmp = A_copy[i];\n                size_t j = i;\n                while (j >= gap && A_copy[j - gap] > tmp) {\n                    A_copy[j] = A_copy[j - gap];\n                    j -= gap;\n                }\n                A_copy[j] = tmp;\n            }\n        }\n    }\n\n\n    {\n        size_t gap = Bn;\n        while (gap > 1) {\n            gap = (gap * 5) / 11;\n            if (gap < 1)\n                gap = 1;\n\n            for (size_t i = gap; i < Bn; i++) {\n                long tmp = B_copy[i];\n                size_t j = i;\n                while (j >= gap && B_copy[j - gap] > tmp) {\n                    B_copy[j] = B_copy[j - gap];\n                    j -= gap;\n                }\n                B_copy[j] = tmp;\n            }\n        }\n    }\n\n\n    {\n        size_t A_i = 0;\n        size_t B_i = 0;\n        size_t common_n = 0;\n        long *common = malloc((An < Bn ? An : Bn) * sizeof(long));\n        if (common == NULL)\n            goto cleanup;\n\n        while (A_i < An && B_i < Bn) {\n            if (A_copy[A_i] < B_copy[B_i]) {\n                A_i++;\n            } else if (A_copy[A_i] > B_copy[B_i]) {\n                B_i++;\n            } else {\n                if (common_n == 0 || common[common_n - 1] != A_copy[A_i])\n                    common[common_n++] = A_copy[A_i];\n                A_i++;\n                B_i++;\n            }\n        }\n\n        if (common_n > 0) {\n            res.arr = malloc(common_n * sizeof(long));\n            if (res.arr != NULL)\n                __memcpy_chk(res.arr, common, common_n * sizeof(long), common_n * sizeof(long));\n        }\n\n        free(common);\n    }\n\ncleanup:\n    free(A_copy);\n    free(B_copy);\n\n    return res;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101159(undefined8 param_1,ulong param_2,undefined8 param_3,ulong param_4)\n\n{\n  size_t sVar1;\n  size_t __size;\n  long lVar2;\n  long lVar3;\n  ulong uVar4;\n  void *__ptr;\n  void *__ptr_00;\n  void *__ptr_01;\n  long *plVar5;\n  void *pvVar6;\n  ulong uVar7;\n  ulong uVar8;\n  long *plVar9;\n  long lVar10;\n  undefined1 auVar11 [16];\n  \n  if ((param_2 == 0) || (param_4 == 0)) {\n    pvVar6 = (void *)0x0;\n    lVar10 = 0;\n  }\n  else {\n    sVar1 = param_2 * 8;\n    __ptr = malloc(sVar1);\n    __size = param_4 * 8;\n    __ptr_00 = malloc(__size);\n    if ((__ptr == (void *)0x0) || (__ptr_00 == (void *)0x0)) {\n      free(__ptr);\n      free(__ptr_00);\n      pvVar6 = (void *)0x0;\n      lVar10 = 0;\n    }\n    else {\n      __memcpy_chk(__ptr,param_1,sVar1,sVar1);\n      __memcpy_chk(__ptr_00,param_3,__size,__size);\n      uVar7 = param_2;\n      while (uVar8 = param_4, 1 < uVar7) {\n        do {\n          uVar7 = uVar7 >> 1;\n        } while (param_2 <= uVar7);\n        plVar9 = (long *)((long)__ptr + uVar7 * 8);\n        uVar8 = uVar7;\n        do {\n          lVar10 = *plVar9;\n          uVar4 = uVar8;\n          plVar5 = plVar9;\n          while (uVar7 <= uVar4) {\n            if (plVar5[-uVar7] <= lVar10) break;\n            *plVar5 = plVar5[-uVar7];\n            plVar5 = plVar5 + -uVar7;\n            uVar4 = uVar4 - uVar7;\n          }\n          *(long *)((long)__ptr + uVar4 * 8) = lVar10;\n          uVar8 = uVar8 + 1;\n          plVar9 = plVar9 + 1;\n        } while (param_2 != uVar8);\n      }\n      while (1 < uVar8) {\n        do {\n          uVar8 = uVar8 >> 1;\n        } while (param_4 <= uVar8);\n        plVar9 = (long *)((long)__ptr_00 + uVar8 * 8);\n        uVar7 = uVar8;\n        do {\n          lVar10 = *plVar9;\n          uVar4 = uVar7;\n          plVar5 = plVar9;\n          while (uVar8 <= uVar4) {\n            if (plVar5[-uVar8] <= lVar10) break;\n            *plVar5 = plVar5[-uVar8];\n            plVar5 = plVar5 + -uVar8;\n            uVar4 = uVar4 - uVar8;\n          }\n          *(long *)((long)__ptr_00 + uVar4 * 8) = lVar10;\n          uVar7 = uVar7 + 1;\n          plVar9 = plVar9 + 1;\n        } while (param_4 != uVar7);\n      }\n      uVar7 = param_4;\n      if (param_2 <= param_4) {\n        uVar7 = param_2;\n      }\n      __ptr_01 = malloc(uVar7 << 3);\n      if (__ptr_01 == (void *)0x0) {\n        free(__ptr);\n        free(__ptr_00);\n        lVar10 = 0;\n        pvVar6 = (void *)0x0;\n      }\n      else {\n        uVar8 = 0;\n        uVar7 = 0;\n        lVar10 = 0;\n        do {\n          lVar2 = *(long *)((long)__ptr + uVar7 * 8);\n          lVar3 = *(long *)((long)__ptr_00 + uVar8 * 8);\n          if (lVar2 < lVar3) {\n            uVar7 = uVar7 + 1;\n          }\n          else if (lVar3 < lVar2) {\n            uVar8 = uVar8 + 1;\n          }\n          else {\n            if ((lVar10 == 0) || (lVar2 != *(long *)((long)__ptr_01 + lVar10 * 8 + -8))) {\n              *(long *)((long)__ptr_01 + lVar10 * 8) = lVar2;\n              lVar10 = lVar10 + 1;\n            }\n            uVar7 = uVar7 + 1;\n            uVar8 = uVar8 + 1;\n          }\n        } while ((uVar7 < param_2) && (uVar8 < param_4));\n        pvVar6 = (void *)0x0;\n        if (lVar10 != 0) {\n          sVar1 = lVar10 * 8;\n          pvVar6 = malloc(sVar1);\n          if (pvVar6 != (void *)0x0) {\n            __memcpy_chk(pvVar6,__ptr_01,sVar1,sVar1);\n          }\n        }\n        free(__ptr);\n        free(__ptr_00);\n        free(__ptr_01);\n      }\n    }\n  }\n  auVar11._8_8_ = lVar10;\n  auVar11._0_8_ = pvVar6;\n  return auVar11;\n}\n# What is the source code?\n",
+  "input_tokens": 1523,
+  "output_tokens": 860,
+  "latency_s": 16.99,
+  "wall_seconds": 16.988052766013425,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_58_common",
+  "job_id": "343e006302a40b5580a609a8cc449eb157d214a2935265c9c4e0bbf15dc20f6d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075120,
+ "source_sha256": "34dbe3358ea552c8d7612238b9a0a5fc6d922cce02ec81f0ef854257d8479ed6",
+ "output_sha256": "6f30d11b8db2bba56cae3aa08ce803d5210e5ff4fa18bf01eb1f7610e2e32b28"
+}

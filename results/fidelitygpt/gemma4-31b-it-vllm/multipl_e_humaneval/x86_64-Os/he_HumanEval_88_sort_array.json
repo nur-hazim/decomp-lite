@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_88_sort_array",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 32.16,
+ "input_tokens": 6184,
+ "output_tokens": 1272,
+ "worker_job_id": "7219d4220db694e0bac9a79a19b3d174d236c02fad4dd4225915a20942199702",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_88_sort_array",
+ "input_binary_sha256": "abf9e0d8ea44871beb470c65db4066b03208415d7eae02699e1275ff2e3bc5ac",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int FUN_00101139(long *src_array, long array_size)\n{\n  long *dest_array;\n  size_t total_size;\n  long current_val;\n  long prev_val;\n  long i;\n  long j;\n  long status;\n\n  status = 0;\n  if (array_size != 0) {\n    total_size = array_size * 8;\n    dest_array = malloc(total_size);\n    if (dest_array != (void *)0x0) {\n      memcpy(dest_array, src_array, total_size);\n      \n      for (i = 1; i < array_size; i++) {\n        current_val = dest_array[i];\n        j = i - 1;\n        \n        // The condition ((int)uVar1 + (int)uVar2 & 1U) == 0 is a distortion of a sort-order flag\n        if (((int)src_array[0] + (int)src_array[array_size - 1] & 1U) == 0) {\n          while (j >= 0 && dest_array[j] >= current_val) {\n            dest_array[j + 1] = dest_array[j];\n            j--;\n          }\n        }\n        else {\n          while (j >= 0 && dest_array[j] <= current_val) {\n            dest_array[j + 1] = dest_array[j];\n            j--;\n          }\n        }\n        dest_array[j + 1] = current_val;\n      }\n      status = 0; // Simplified from __memcpy_chk return logic\n    }\n  }\n  \n  // The original return auVar10 was a distortion of returning a status or a packed structure\n  // Based on the logic, it returns the status and size. \n  // Since the return type is undefined1 [16], it's likely returning a struct or a specific value.\n  return status; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101139(undefined8 *param_1,long param_2)\\n\\n{\\n  size_t __size;\\n  undefined8 uVar1; // I4\\n  undefined8 uVar2; // I4\\n  long lVar3;\\n  long lVar4;\\n  void *pvVar5;\\n  long lVar6;\\n  long lVar7;\\n  long lVar8;\\n  bool bVar9; // I4\\n  undefined1 auVar10 [16]; // I4\\n  \\n  lVar6 = 0;\\n  if (param_2 != 0) {\\n    __size = param_2 * 8;\\n    pvVar5 = malloc(__size);\\n    lVar6 = 0;\\n    if (pvVar5 != (void *)0x0) {\\n      lVar6 = __memcpy_chk(pvVar5,param_1,__size,__size);\\n      uVar1 = *param_1;\\n      uVar2 = param_1[param_2 + -1];\\n      for (lVar8 = 1; lVar8 != param_2; lVar8 = lVar8 + 1) {\\n        lVar3 = *(long *)(lVar6 + lVar8 * 8); // I1\\n        lVar7 = lVar8 + -1;\\n        if (((int)uVar1 + (int)uVar2 & 1U) == 0) {\\n          do {\\n            lVar4 = *(long *)(lVar6 + lVar7 * 8); // I1\\n            if (lVar3 <= lVar4) goto LAB_001011d0;\\n            *(long *)(lVar6 + 8 + lVar7 * 8) = lVar4; // I1\\n            bVar9 = lVar7 != 0;\\n            lVar7 = lVar7 + -1;\\n          } while (bVar9);\\n        }\\n        else {\\n          do {\\n            lVar4 = *(long *)(lVar6 + lVar7 * 8); // I1\\n            if (lVar4 <= lVar3) goto LAB_001011d0;\\n            *(long *)(lVar6 + 8 + lVar7 * 8) = lVar4; // I1\\n            bVar9 = lVar7 != 0;\\n            lVar7 = lVar7 + -1;\\n          } while (bVar9);\\n        }\\n        lVar7 = -1;\\nLAB_001011d0:\\n        *(long *)(lVar6 + 8 + lVar7 * 8) = lVar3; // I1\\n      }\\n    }\\n  }\\n  auVar10._8_8_ = param_2; //I4\\n  auVar10._0_8_ = lVar6; //I4\\n  return auVar10; //I4\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nint FUN_00101139(long *src_array, long array_size)\\n{\\n  long *dest_array;\\n  size_t total_size;\\n  long current_val;\\n  long prev_val;\\n  long i;\\n  long j;\\n  long status;\\n\\n  status = 0;\\n  if (array_size != 0) {\\n    total_size = array_size * 8;\\n    dest_array = malloc(total_size);\\n    if (dest_array != (void *)0x0) {\\n      memcpy(dest_array, src_array, total_size);\\n      \\n      for (i = 1; i < array_size; i++) {\\n        current_val = dest_array[i];\\n        j = i - 1;\\n        \\n        // The condition ((int)uVar1 + (int)uVar2 & 1U) == 0 is a distortion of a sort-order flag\\n        if (((int)src_array[0] + (int)src_array[array_size - 1] & 1U) == 0) {\\n          while (j >= 0 && dest_array[j] >= current_val) {\\n            dest_array[j + 1] = dest_array[j];\\n            j--;\\n          }\\n        }\\n        else {\\n          while (j >= 0 && dest_array[j] <= current_val) {\\n            dest_array[j + 1] = dest_array[j];\\n            j--;\\n          }\\n        }\\n        dest_array[j + 1] = current_val;\\n      }\\n      status = 0; // Simplified from __memcpy_chk return logic\\n    }\\n  }\\n  \\n  // The original return auVar10 was a distortion of returning a status or a packed structure\\n  // Based on the logic, it returns the status and size. \\n  // Since the return type is undefined1 [16], it's likely returning a struct or a specific value.\\n  return status; //fixed\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6184,\n    \"completion_tokens\": 1272,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101139(undefined8 *param_1,long param_2)\n\n{\n  size_t __size;\n  undefined8 uVar1;\n  undefined8 uVar2;\n  long lVar3;\n  long lVar4;\n  void *pvVar5;\n  long lVar6;\n  long lVar7;\n  long lVar8;\n  bool bVar9;\n  undefined1 auVar10 [16];\n  \n  lVar6 = 0;\n  if (param_2 != 0) {\n    __size = param_2 * 8;\n    pvVar5 = malloc(__size);\n    lVar6 = 0;\n    if (pvVar5 != (void *)0x0) {\n      lVar6 = __memcpy_chk(pvVar5,param_1,__size,__size);\n      uVar1 = *param_1;\n      uVar2 = param_1[param_2 + -1];\n      for (lVar8 = 1; lVar8 != param_2; lVar8 = lVar8 + 1) {\n        lVar3 = *(long *)(lVar6 + lVar8 * 8);\n        lVar7 = lVar8 + -1;\n        if (((int)uVar1 + (int)uVar2 & 1U) == 0) {\n          do {\n            lVar4 = *(long *)(lVar6 + lVar7 * 8);\n            if (lVar3 <= lVar4) goto LAB_001011d0;\n            *(long *)(lVar6 + 8 + lVar7 * 8) = lVar4;\n            bVar9 = lVar7 != 0;\n            lVar7 = lVar7 + -1;\n          } while (bVar9);\n        }\n        else {\n          do {\n            lVar4 = *(long *)(lVar6 + lVar7 * 8);\n            if (lVar4 <= lVar3) goto LAB_001011d0;\n            *(long *)(lVar6 + 8 + lVar7 * 8) = lVar4;\n            bVar9 = lVar7 != 0;\n            lVar7 = lVar7 + -1;\n          } while (bVar9);\n        }\n        lVar7 = -1;\nLAB_001011d0:\n        *(long *)(lVar6 + 8 + lVar7 * 8) = lVar3;\n      }\n    }\n  }\n  auVar10._8_8_ = param_2;\n  auVar10._0_8_ = lVar6;\n  return auVar10;\n}\n\n",
+  "input_tokens": 6184,
+  "output_tokens": 1272,
+  "latency_s": 32.16,
+  "wall_seconds": 32.16510368097806,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 32.16,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_88_sort_array",
+  "job_id": "7219d4220db694e0bac9a79a19b3d174d236c02fad4dd4225915a20942199702",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796096518,
+ "source_sha256": "bfb87fcc7266ba229e7200d04ce937b5e0f2a9b5cc35787249806ef4e2fa371d",
+ "output_sha256": "6a5d6de71be1de4c9bdfc259a2ab156fab01ed96980d90a9cc2a7f3e428e831f"
+}

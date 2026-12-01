@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sub",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.11,
+ "input_tokens": 4981,
+ "output_tokens": 1394,
+ "worker_job_id": "b520117258967297f29fe19167b3ca2cf2b1d52a41140b1325aec5c45afa40eb",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000471",
+ "input_binary_sha256": "e0b9974c1a20bd7e55a3d8f94a9d3105686b869e225e4b082a1a4104ed91d30c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void encrypt_string(char *str, unsigned int key, int shift, int length)\n{\n  int base_offset;\n  bool flip_case;\n  int transformed_val;\n  int i;\n\n  base_offset = (int)key % 26 + 26;\n  flip_case = ((int)key < 0) && ((key & 1) != 0);\n\n  for (i = 0; i < length; i++) {\n    if ((str[i] < 'A') || ('Z' < str[i])) {\n      if ((str[i] < 'a') || ('z' < str[i])) {\n        if (('/' < str[i]) && (str[i] < ':')) {\n          transformed_val = (int)str[i] + shift % 10 - 38;\n          str[i] = (char)(transformed_val % 10) + '0';\n        }\n      }\n      else {\n        transformed_val = (base_offset + str[i] - 'a') % 26;\n        if (flip_case) {\n          str[i] = (char)transformed_val + ((transformed_val & 1) == 0 ? 'A' : 'a');\n        }\n        else {\n          str[i] = (char)transformed_val + ((transformed_val & 1) == 0 ? 'a' : 'A');\n        }\n      }\n    }\n    else {\n      transformed_val = (base_offset + str[i] - 'A') % 26;\n      if (flip_case) {\n        str[i] = (char)transformed_val + ((transformed_val & 1) == 0 ? 'a' : 'A');\n      }\n      else {\n        str[i] = (char)transformed_val + ((transformed_val & 1) == 0 ? 'A' : 'a');\n      }\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(long param_1,uint param_2,int param_3,int param_4)\\n\\n{\\n  int iVar1; // I4\\n  bool bVar2; // I4\\n  char cVar3; // I4\\n  int iVar4; // I4\\n  int local_20;\\n  \\n  iVar1 = (int)param_2 % 0x1a + 0x1a;\\n  if (((int)param_2 < 0) && ((param_2 & 1) != 0)) {\\n    bVar2 = true;\\n  }\\n  else {\\n    bVar2 = false;\\n  }\\n  for (local_20 = 0; local_20 < param_4; local_20 = local_20 + 1) {\\n    if ((*(char *)(param_1 + local_20) < 'A') || ('Z' < *(char *)(param_1 + local_20))) { // I1\\n      if ((*(char *)(param_1 + local_20) < 'a') || ('z' < *(char *)(param_1 + local_20))) { // I1\\n        if (('/' < *(char *)(param_1 + local_20)) && (*(char *)(param_1 + local_20) < ':')) { // I1\\n          iVar4 = (int)*(char *)(param_1 + local_20) + param_3 % 10 + -0x26; // I1\\n          *(char *)(param_1 + local_20) = (char)iVar4 + (char)(iVar4 / 10) * -10 + '0'; // I1\\n        }\\n      }\\n      else {\\n        iVar4 = (iVar1 + *(char *)(param_1 + local_20) + -0x61) % 0x1a; // I1\\n        if (bVar2) {\\n          if ((iVar4 - 0x41U & 1) == 0) {\\n            cVar3 = 'A';\\n          }\\n          else {\\n            cVar3 = 'a';\\n          }\\n        }\\n        else if ((iVar4 - 0x41U & 1) == 0) {\\n          cVar3 = 'a';\\n        }\\n        else {\\n          cVar3 = 'A';\\n        }\\n        *(char *)(param_1 + local_20) = (char)iVar4 + cVar3; // I1\\n      }\\n    }\\n    else {\\n      iVar4 = (iVar1 + *(char *)(param_1 + local_20) + -0x41) % 0x1a; // I1\\n      if (bVar2) {\\n        if ((iVar4 - 0x41U & 1) == 0) {\\n          cVar3 = 'a';\\n        }\\n        else {\\n          cVar3 = 'A'; //I4\\n        }\\n      }\\n      else if ((iVar4 - 0x41U & 1) == 0) {\\n        cVar3 = 'A'; //I4\\n      }\\n      else {\\n        cVar3 = 'a'; //I4\\n      }\\n      *(char *)(param_1 + local_20) = (char)iVar4 + cVar3; //I1\\n    }\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid encrypt_string(char *str, unsigned int key, int shift, int length)\\n{\\n  int base_offset;\\n  bool flip_case;\\n  int transformed_val;\\n  int i;\\n\\n  base_offset = (int)key % 26 + 26;\\n  flip_case = ((int)key < 0) && ((key & 1) != 0);\\n\\n  for (i = 0; i < length; i++) {\\n    if ((str[i] < 'A') || ('Z' < str[i])) {\\n      if ((str[i] < 'a') || ('z' < str[i])) {\\n        if (('/' < str[i]) && (str[i] < ':')) {\\n          transformed_val = (int)str[i] + shift % 10 - 38;\\n          str[i] = (char)(transformed_val % 10) + '0';\\n        }\\n      }\\n      else {\\n        transformed_val = (base_offset + str[i] - 'a') % 26;\\n        if (flip_case) {\\n          str[i] = (char)transformed_val + ((transformed_val & 1) == 0 ? 'A' : 'a');\\n        }\\n        else {\\n          str[i] = (char)transformed_val + ((transformed_val & 1) == 0 ? 'a' : 'A');\\n        }\\n      }\\n    }\\n    else {\\n      transformed_val = (base_offset + str[i] - 'A') % 26;\\n      if (flip_case) {\\n        str[i] = (char)transformed_val + ((transformed_val & 1) == 0 ? 'a' : 'A');\\n      }\\n      else {\\n        str[i] = (char)transformed_val + ((transformed_val & 1) == 0 ? 'A' : 'a');\\n      }\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 4981,\n    \"completion_tokens\": 1394,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1,uint param_2,int param_3,int param_4)\n\n{\n  int iVar1;\n  bool bVar2;\n  char cVar3;\n  int iVar4;\n  int local_20;\n  \n  iVar1 = (int)param_2 % 0x1a + 0x1a;\n  if (((int)param_2 < 0) && ((param_2 & 1) != 0)) {\n    bVar2 = true;\n  }\n  else {\n    bVar2 = false;\n  }\n  for (local_20 = 0; local_20 < param_4; local_20 = local_20 + 1) {\n    if ((*(char *)(param_1 + local_20) < 'A') || ('Z' < *(char *)(param_1 + local_20))) {\n      if ((*(char *)(param_1 + local_20) < 'a') || ('z' < *(char *)(param_1 + local_20))) {\n        if (('/' < *(char *)(param_1 + local_20)) && (*(char *)(param_1 + local_20) < ':')) {\n          iVar4 = (int)*(char *)(param_1 + local_20) + param_3 % 10 + -0x26;\n          *(char *)(param_1 + local_20) = (char)iVar4 + (char)(iVar4 / 10) * -10 + '0';\n        }\n      }\n      else {\n        iVar4 = (iVar1 + *(char *)(param_1 + local_20) + -0x61) % 0x1a;\n        if (bVar2) {\n          if ((iVar4 - 0x41U & 1) == 0) {\n            cVar3 = 'A';\n          }\n          else {\n            cVar3 = 'a';\n          }\n        }\n        else if ((iVar4 - 0x41U & 1) == 0) {\n          cVar3 = 'a';\n        }\n        else {\n          cVar3 = 'A';\n        }\n        *(char *)(param_1 + local_20) = (char)iVar4 + cVar3;\n      }\n    }\n    else {\n      iVar4 = (iVar1 + *(char *)(param_1 + local_20) + -0x41) % 0x1a;\n      if (bVar2) {\n        if ((iVar4 - 0x41U & 1) == 0) {\n          cVar3 = 'a';\n        }\n        else {\n          cVar3 = 'A';\n        }\n      }\n      else if ((iVar4 - 0x41U & 1) == 0) {\n        cVar3 = 'A';\n      }\n      else {\n        cVar3 = 'a';\n      }\n      *(char *)(param_1 + local_20) = (char)iVar4 + cVar3;\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 4981,
+  "output_tokens": 1394,
+  "latency_s": 34.11,
+  "wall_seconds": 34.11326079700302,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.11,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000471",
+  "job_id": "b520117258967297f29fe19167b3ca2cf2b1d52a41140b1325aec5c45afa40eb",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630541,
+ "source_sha256": "f6db616551f363010ab23ea56bf4593f192496628baaa20636efcf12b1f8062d",
+ "output_sha256": "9da22e43e106a390397b823bbdbb250e31dd2ecc790783befb5912a4abf8d321"
+}

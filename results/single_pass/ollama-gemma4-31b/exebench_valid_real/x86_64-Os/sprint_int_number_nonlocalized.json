@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sprint_int_number_nonlocalized",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n00000000000010f9 <sub_10f9>:\n    10f9:\tf3 0f 1e fa          \tendbr64\n    10fd:\t55                   \tpush   %rbp\n    10fe:\t49 89 f8             \tmov    %rdi,%r8\n    1101:\t89 f7                \tmov    %esi,%edi\n    1103:\t53                   \tpush   %rbx\n    1104:\t85 d2                \ttest   %edx,%edx\n    1106:\t78 0e                \tjs     1116\n    1108:\t31 f6                \txor    %esi,%esi\n    110a:\t83 fa 09             \tcmp    $0x9,%edx\n    110d:\t41 89 d1             \tmov    %edx,%r9d\n    1110:\t40 0f 9f c6          \tsetg   %sil\n    1114:\teb 05                \tjmp    111b\n    1116:\t45 31 c9             \txor    %r9d,%r9d\n    1119:\t31 f6                \txor    %esi,%esi\n    111b:\t85 ff                \ttest   %edi,%edi\n    111d:\t79 08                \tjns    1127\n    111f:\t41 c6 00 2d          \tmovb   $0x2d,(%r8)\n    1123:\tf7 df                \tneg    %edi\n    1125:\teb 08                \tjmp    112f\n    1127:\t85 c9                \ttest   %ecx,%ecx\n    1129:\t74 09                \tje     1134\n    112b:\t41 c6 00 2b          \tmovb   $0x2b,(%r8)\n    112f:\tb9 01 00 00 00       \tmov    $0x1,%ecx\n    1134:\t41 ba 00 ca 9a 3b    \tmov    $0x3b9aca00,%r10d\n    113a:\t41 bb 0a 00 00 00    \tmov    $0xa,%r11d\n    1140:\tbd 01 00 00 00       \tmov    $0x1,%ebp\n    1145:\tbb 0a 00 00 00       \tmov    $0xa,%ebx\n    114a:\t45 39 d9             \tcmp    %r11d,%r9d\n    114d:\t89 f8                \tmov    %edi,%eax\n    114f:\t0f 44 f5             \tcmove  %ebp,%esi\n    1152:\t99                   \tcltd\n    1153:\t41 f7 fa             \tidiv   %r10d\n    1156:\t89 d7                \tmov    %edx,%edi\n    1158:\t09 c6                \tor     %eax,%esi\n    115a:\t74 11                \tje     116d\n    115c:\t48 63 d1             \tmovslq %ecx,%rdx\n    115f:\t83 c0 30             \tadd    $0x30,%eax\n    1162:\tff c1                \tinc    %ecx\n    1164:\tbe 01 00 00 00       \tmov    $0x1,%esi\n    1169:\t41 88 04 10          \tmov    %al,(%r8,%rdx,1)\n    116d:\t44 89 d0             \tmov    %r10d,%eax\n    1170:\t99                   \tcltd\n    1171:\tf7 fb                \tidiv   %ebx\n    1173:\t41 89 c2             \tmov    %eax,%r10d\n    1176:\t41 ff cb             \tdec    %r11d\n    1179:\t75 cf                \tjne    114a\n    117b:\t85 f6                \ttest   %esi,%esi\n    117d:\t75 0a                \tjne    1189\n    117f:\t48 63 c1             \tmovslq %ecx,%rax\n    1182:\tff c1                \tinc    %ecx\n    1184:\t41 c6 04 00 30       \tmovb   $0x30,(%r8,%rax,1)\n    1189:\t48 63 c1             \tmovslq %ecx,%rax\n    118c:\t5b                   \tpop    %rbx\n    118d:\t5d                   \tpop    %rbp\n    118e:\t41 c6 04 00 00       \tmovb   $0x0,(%r8,%rax,1)\n    1193:\t89 c8                \tmov    %ecx,%eax\n    1195:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nint format_integer(char *out, int value, int base, int force_sign) {\n    int started = 0;\n    int index = 1;\n    int current_base = 0;\n    int divisor = 1000000000;\n\n    if (base < 0) {\n        current_base = 0;\n        started = 0;\n    } else {\n        current_base = base;\n        started = (base > 9) ? 1 : 0;\n    }\n\n    if (value < 0) {\n        out[0] = '-';\n        value = -value;\n    } else if (force_sign != 0) {\n        out[0] = '+';\n    }\n\n    for (int i = 10; i >= 1; i--) {\n        if (i == current_base) {\n            started = 1;\n        }\n\n        int quotient = value / divisor;\n        int remainder = value % divisor;\n        value = remainder;\n\n        if (quotient != 0 || started) {\n            out[index++] = (char)(quotient + '0');\n            started = 1;\n        }\n        divisor /= 10;\n    }\n\n    if (!started) {\n        out[index++] = '0';\n    }\n\n    out[index] = '\\0';\n    return index;\n}",
+   "latency_s": 140.28,
+   "input_tokens": 1692,
+   "output_tokens": 6552,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 140.28,
+ "input_tokens": 1692,
+ "output_tokens": 6552,
+ "finished_at": 1794969182
+}

@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_40_triples_sum_to_zero",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.24,
+ "input_tokens": 742,
+ "output_tokens": 332,
+ "worker_job_id": "2e203ab9b4042ecf7297a4b26e05de11083a0aae84a42d66c9e641ca80b50c3d",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_40_triples_sum_to_zero",
+ "input_binary_sha256": "c43eb850542b77078c079d21b825814bac6893a029b1af9633a8cf7e6498004e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char is_triplet(long *numbers, size_t size) {\n    if (size < 3) return 0;\n\n    long *copy = malloc(size * sizeof(long));\n    if (copy == NULL) return 0;\n    memcpy(copy, numbers, size * sizeof(long));\n\n\n    for (size_t i = 0; i < size - 1; i++) {\n        size_t min = i;\n        for (size_t j = i + 1; j < size; j++) {\n            if (copy[j] < copy[min]) min = j;\n        }\n        long tmp = copy[min];\n        copy[min] = copy[i];\n        copy[i] = tmp;\n    }\n\n    char result = 0;\n    for (size_t i = 0; i < size - 2; i++) {\n        size_t j = i + 1;\n        size_t k = size - 1;\n        while (j < k) {\n            long sum = copy[i] + copy[j] + copy[k];\n            if (sum == 0) {\n                result = 1;\n                break;\n            }\n            if (sum < 0) j++;\n            else k--;\n        }\n        if (result) break;\n    }\n\n    free(copy);\n    return result;\n}\n",
+  "raw_text": " char is_triplet(long *numbers, size_t size) {\n    if (size < 3) return 0;\n\n    long *copy = malloc(size * sizeof(long));\n    if (copy == NULL) return 0;\n    memcpy(copy, numbers, size * sizeof(long));\n\n\n    for (size_t i = 0; i < size - 1; i++) {\n        size_t min = i;\n        for (size_t j = i + 1; j < size; j++) {\n            if (copy[j] < copy[min]) min = j;\n        }\n        long tmp = copy[min];\n        copy[min] = copy[i];\n        copy[i] = tmp;\n    }\n\n    char result = 0;\n    for (size_t i = 0; i < size - 2; i++) {\n        size_t j = i + 1;\n        size_t k = size - 1;\n        while (j < k) {\n            long sum = copy[i] + copy[j] + copy[k];\n            if (sum == 0) {\n                result = 1;\n                break;\n            }\n            if (sum < 0) j++;\n            else k--;\n        }\n        if (result) break;\n    }\n\n    free(copy);\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nchar FUN_00101159(void *param_1,ulong param_2)\n\n{\n  undefined8 uVar1;\n  void *__dest;\n  long lVar2;\n  undefined1 local_59;\n  undefined8 local_58;\n  undefined8 local_50;\n  undefined8 local_48;\n  undefined8 local_40;\n  undefined8 local_38;\n  undefined8 local_30;\n  \n  if (param_2 < 3) {\n    local_59 = '\\0';\n  }\n  else {\n    __dest = malloc(param_2 << 3);\n    if (__dest == (void *)0x0) {\n      local_59 = '\\0';\n    }\n    else {\n      memcpy(__dest,param_1,param_2 * 8);\n      for (local_58 = 0; local_58 < param_2 - 1; local_58 = local_58 + 1) {\n        local_50 = local_58;\n        local_48 = local_58;\n        while (local_48 = local_48 + 1, local_48 < param_2) {\n          if (*(long *)((long)__dest + local_48 * 8) < *(long *)((long)__dest + local_50 * 8)) {\n            local_50 = local_48;\n          }\n        }\n        uVar1 = *(undefined8 *)((long)__dest + local_50 * 8);\n        *(undefined8 *)((long)__dest + local_50 * 8) = *(undefined8 *)((long)__dest + local_58 * 8);\n        *(undefined8 *)(local_58 * 8 + (long)__dest) = uVar1;\n      }\n      local_59 = '\\0';\n      for (local_40 = 0; local_40 < param_2 - 2; local_40 = local_40 + 1) {\n        local_38 = local_40 + 1;\n        local_30 = param_2 - 1;\n        while (local_38 < local_30) {\n          lVar2 = *(long *)((long)__dest + local_30 * 8) +\n                  *(long *)((long)__dest + local_40 * 8) + *(long *)((long)__dest + local_38 * 8);\n          if (lVar2 == 0) {\n            local_59 = '\\x01';\n            break;\n          }\n          if (lVar2 < 0) {\n            local_38 = local_38 + 1;\n          }\n          else {\n            local_30 = local_30 - 1;\n          }\n        }\n        if (local_59 != '\\0') break;\n      }\n      free(__dest);\n    }\n  }\n  return local_59;\n}\n# What is the source code?\n",
+  "input_tokens": 742,
+  "output_tokens": 332,
+  "latency_s": 6.24,
+  "wall_seconds": 6.238542701990809,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_40_triples_sum_to_zero",
+  "job_id": "2e203ab9b4042ecf7297a4b26e05de11083a0aae84a42d66c9e641ca80b50c3d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075039,
+ "source_sha256": "7145a45a10b06d18de838a83db74dcc6973d20ac5bf6426d94c006a7a8b434f4",
+ "output_sha256": "091c63c09ffe177df72760ca42f82528430bdebb4b635d14661b6be25c846e8d"
+}

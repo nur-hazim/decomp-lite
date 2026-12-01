@@ -1,0 +1,3 @@
+void set_int(int *ptr, int value) {
+    *ptr = value;
+}

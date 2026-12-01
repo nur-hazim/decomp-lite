@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_17_parse_music",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 44.94,
+ "input_tokens": 6414,
+ "output_tokens": 1793,
+ "worker_job_id": "af1800c275c428126c6340722034bcbd6256f6b1103ab773db99acf2efee314d",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_17_parse_music",
+ "input_binary_sha256": "2ab3c0c8a932e714a54b50bfc42d09df20de9726776b82eaaf6ddb1f5a66b792",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *data;\n    unsigned long size;\n} Result;\n\nResult FUN_00101119(char *input_str)\n{\n    Result res;\n    void *buffer;\n    unsigned long count;\n    long index;\n\n    if (input_str == NULL) {\n        res.data = NULL;\n        res.size = 0;\n        return res;\n    }\n\n    count = 0;\n    index = 0;\n    while (input_str[index] != '\\0') {\n        if (input_str[index] == ' ') {\n            index++;\n        }\n        else if (input_str[index] == 'o') {\n            count++;\n            if (input_str[index + 1] == '|') {\n                index += 2;\n            }\n            else {\n                index++;\n            }\n        }\n        else if (input_str[index] == '.') {\n            if (input_str[index + 1] == '|') {\n                count++;\n                index += 2;\n            }\n            else {\n                index++;\n            }\n        }\n        else {\n            index++;\n        }\n    }\n\n    if (count == 0) {\n        res.data = NULL;\n        res.size = 0;\n    }\n    else {\n        buffer = malloc(count * 8);\n        if (buffer == NULL) {\n            res.data = NULL;\n            res.size = 0;\n        }\n        else {\n            unsigned long write_idx = 0;\n            index = 0;\n            unsigned long *out_ptr = (unsigned long *)buffer;\n            while (input_str[index] != '\\0' && (write_idx < count)) {\n                if (input_str[index] == ' ') {\n                    index++;\n                }\n                else if (input_str[index] == 'o') {\n                    if (input_str[index + 1] == '|') {\n                        out_ptr[write_idx] = 2;\n                        index += 2;\n                        write_idx++;\n                    }\n                    else {\n                        out_ptr[write_idx] = 4;\n                        index++;\n                        write_idx++;\n                    }\n                }\n                else if (input_str[index] == '.') {\n                    if (input_str[index + 1] == '|') {\n                        out_ptr[write_idx] = 1;\n                        index += 2;\n                        write_idx++;\n                    }\n                    else {\n                        index++;\n                    }\n                }\n                else {\n                    index++;\n                }\n            }\n            res.data = buffer;\n            res.size = count;\n        }\n    }\n    return res;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101119(long param_1)\\n\\n{\\n  void *pvVar1; // I4\\n  undefined1 auVar2 [16]; // I4\\n  ulong local_38;\\n  long local_30;\\n  ulong local_28; // I4\\n  \\n  if (param_1 == 0) {\\n    pvVar1 = (void *)0x0;\\n    local_38 = 0;\\n  }\\n  else {\\n    local_38 = 0;\\n    local_30 = 0;\\n    while (*(char *)(local_30 + param_1) != '\\\\0') { // I1\\n      if (*(char *)(local_30 + param_1) == ' ') { // I1\\n        local_30 = local_30 + 1;\\n      }\\n      else if (*(char *)(local_30 + param_1) == 'o') { // I1\\n        local_38 = local_38 + 1;\\n        if (*(char *)(param_1 + local_30 + 1) == '|') { // I1\\n          local_30 = local_30 + 2;\\n        }\\n        else {\\n          local_30 = local_30 + 1;\\n        }\\n      }\\n      else if (*(char *)(local_30 + param_1) == '.') { // I1\\n        if (*(char *)(param_1 + local_30 + 1) == '|') { // I1\\n          local_38 = local_38 + 1;\\n          local_30 = local_30 + 2;\\n        }\\n        else {\\n          local_30 = local_30 + 1;\\n        }\\n      }\\n      else {\\n        local_30 = local_30 + 1;\\n      }\\n    }\\n    if (local_38 == 0) {\\n      pvVar1 = (void *)0x0;\\n      local_38 = 0;\\n    }\\n    else {\\n      pvVar1 = malloc(local_38 << 3);\\n      if (pvVar1 == (void *)0x0) {\\n        pvVar1 = (void *)0x0; // I4\\n        local_38 = 0;\\n      }\\n      else {\\n        local_28 = 0;\\n        local_30 = 0;\\n        while ((*(char *)(local_30 + param_1) != '\\\\0' && (local_28 < local_38))) { // I1\\n          if (*(char *)(local_30 + param_1) == ' ') { // I1\\n            local_30 = local_30 + 1;\\n          }\\n          else if (*(char *)(local_30 + param_1) == 'o') { // I1\\n            if (*(char *)(param_1 + local_30 + 1) == '|') { // I1\\n              *(undefined8 *)((long)pvVar1 + local_28 * 8) = 2; // I1\\n              local_30 = local_30 + 2;\\n              local_28 = local_28 + 1;\\n            }\\n            else {\\n              *(undefined8 *)((long)pvVar1 + local_28 * 8) = 4; // I1\\n              local_30 = local_30 + 1;\\n              local_28 = local_28 + 1;\\n            }\\n          }\\n          else if (*(char *)(local_30 + param_1) == '.') { // I1\\n            if (*(char *)(param_1 + local_30 + 1) == '|') { // I1\\n              *(undefined8 *)((long)pvVar1 + local_28 * 8) = 1; // I1\\n              local_30 = local_30 + 2;\\n              local_28 = local_28 + 1;\\n            }\\n            else {\\n              local_30 = local_30 + 1;\\n            }\\n          }\\n          else {\\n            local_30 = local_30 + 1;\\n          }\\n        }\\n      }\\n    }\\n  }\\n  auVar2._8_8_ = local_38; // I6\\n  auVar2._0_8_ = pvVar1; // I6\\n  return auVar2;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *data;\\n    unsigned long size;\\n} Result;\\n\\nResult FUN_00101119(char *input_str)\\n{\\n    Result res;\\n    void *buffer;\\n    unsigned long count;\\n    long index;\\n\\n    if (input_str == NULL) {\\n        res.data = NULL;\\n        res.size = 0;\\n        return res;\\n    }\\n\\n    count = 0;\\n    index = 0;\\n    while (input_str[index] != '\\\\0') {\\n        if (input_str[index] == ' ') {\\n            index++;\\n        }\\n        else if (input_str[index] == 'o') {\\n            count++;\\n            if (input_str[index + 1] == '|') {\\n                index += 2;\\n            }\\n            else {\\n                index++;\\n            }\\n        }\\n        else if (input_str[index] == '.') {\\n            if (input_str[index + 1] == '|') {\\n                count++;\\n                index += 2;\\n            }\\n            else {\\n                index++;\\n            }\\n        }\\n        else {\\n            index++;\\n        }\\n    }\\n\\n    if (count == 0) {\\n        res.data = NULL;\\n        res.size = 0;\\n    }\\n    else {\\n        buffer = malloc(count * 8);\\n        if (buffer == NULL) {\\n            res.data = NULL;\\n            res.size = 0;\\n        }\\n        else {\\n            unsigned long write_idx = 0;\\n            index = 0;\\n            unsigned long *out_ptr = (unsigned long *)buffer;\\n            while (input_str[index] != '\\\\0' && (write_idx < count)) {\\n                if (input_str[index] == ' ') {\\n                    index++;\\n                }\\n                else if (input_str[index] == 'o') {\\n                    if (input_str[index + 1] == '|') {\\n                        out_ptr[write_idx] = 2;\\n                        index += 2;\\n                        write_idx++;\\n                    }\\n                    else {\\n                        out_ptr[write_idx] = 4;\\n                        index++;\\n                        write_idx++;\\n                    }\\n                }\\n                else if (input_str[index] == '.') {\\n                    if (input_str[index + 1] == '|') {\\n                        out_ptr[write_idx] = 1;\\n                        index += 2;\\n                        write_idx++;\\n                    }\\n                    else {\\n                        index++;\\n                    }\\n                }\\n                else {\\n                    index++;\\n                }\\n            }\\n            res.data = buffer;\\n            res.size = count;\\n        }\\n    }\\n    return res;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6414,\n    \"completion_tokens\": 1793,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101119(long param_1)\n\n{\n  void *pvVar1;\n  undefined1 auVar2 [16];\n  ulong local_38;\n  long local_30;\n  ulong local_28;\n  \n  if (param_1 == 0) {\n    pvVar1 = (void *)0x0;\n    local_38 = 0;\n  }\n  else {\n    local_38 = 0;\n    local_30 = 0;\n    while (*(char *)(local_30 + param_1) != '\\0') {\n      if (*(char *)(local_30 + param_1) == ' ') {\n        local_30 = local_30 + 1;\n      }\n      else if (*(char *)(local_30 + param_1) == 'o') {\n        local_38 = local_38 + 1;\n        if (*(char *)(param_1 + local_30 + 1) == '|') {\n          local_30 = local_30 + 2;\n        }\n        else {\n          local_30 = local_30 + 1;\n        }\n      }\n      else if (*(char *)(local_30 + param_1) == '.') {\n        if (*(char *)(param_1 + local_30 + 1) == '|') {\n          local_38 = local_38 + 1;\n          local_30 = local_30 + 2;\n        }\n        else {\n          local_30 = local_30 + 1;\n        }\n      }\n      else {\n        local_30 = local_30 + 1;\n      }\n    }\n    if (local_38 == 0) {\n      pvVar1 = (void *)0x0;\n      local_38 = 0;\n    }\n    else {\n      pvVar1 = malloc(local_38 << 3);\n      if (pvVar1 == (void *)0x0) {\n        pvVar1 = (void *)0x0;\n        local_38 = 0;\n      }\n      else {\n        local_28 = 0;\n        local_30 = 0;\n        while ((*(char *)(local_30 + param_1) != '\\0' && (local_28 < local_38))) {\n          if (*(char *)(local_30 + param_1) == ' ') {\n            local_30 = local_30 + 1;\n          }\n          else if (*(char *)(local_30 + param_1) == 'o') {\n            if (*(char *)(param_1 + local_30 + 1) == '|') {\n              *(undefined8 *)((long)pvVar1 + local_28 * 8) = 2;\n              local_30 = local_30 + 2;\n              local_28 = local_28 + 1;\n            }\n            else {\n              *(undefined8 *)((long)pvVar1 + local_28 * 8) = 4;\n              local_30 = local_30 + 1;\n              local_28 = local_28 + 1;\n            }\n          }\n          else if (*(char *)(local_30 + param_1) == '.') {\n            if (*(char *)(param_1 + local_30 + 1) == '|') {\n              *(undefined8 *)((long)pvVar1 + local_28 * 8) = 1;\n              local_30 = local_30 + 2;\n              local_28 = local_28 + 1;\n            }\n            else {\n              local_30 = local_30 + 1;\n            }\n          }\n          else {\n            local_30 = local_30 + 1;\n          }\n        }\n      }\n    }\n  }\n  auVar2._8_8_ = local_38;\n  auVar2._0_8_ = pvVar1;\n  return auVar2;\n}\n\n",
+  "input_tokens": 6414,
+  "output_tokens": 1793,
+  "latency_s": 44.94,
+  "wall_seconds": 44.936371257004794,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 44.94,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_17_parse_music",
+  "job_id": "af1800c275c428126c6340722034bcbd6256f6b1103ab773db99acf2efee314d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796087421,
+ "source_sha256": "10118085af12d58c7b4e2b04ea9be6922ff89f8f6f883509ae6db095f6fa23bd",
+ "output_sha256": "bf14c02aa7c05bed2653e9a5c9882b6493acf3b478007835918d8c06a2290c0b"
+}

@@ -1,0 +1,119 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sha_hash",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "agent4decompile_author_xarch",
+ "spec": {
+  "method": "agent4decompile_author_xarch",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 73.53,
+ "input_tokens": 3995,
+ "output_tokens": 3262,
+ "worker_job_id": "20444cf1cddc5129578bd0e4b2b6ab163b5e301e9450203a7cd76fd3f14185c1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000033",
+ "input_binary_sha256": "c27d0421d6cbdcf2cf3fcfec8cc3d000660003b1ca3d85aa7e7cf7240a954547",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "#include <string.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <stdint.h>\n\ntypedef uint32_t uint;\n\nint sha_hash(int *data, int *hash)\n{\n  uint uVar1;\n  int iVar3;\n  uint local_178;\n  uint local_174;\n  uint local_170;\n  uint local_16c;\n  uint local_168;\n  uint local_164;\n  uint auStack_158[82];\n  \n  local_178 = (uint)hash[0];\n  local_174 = (uint)hash[1];\n  local_170 = (uint)hash[2];\n  local_16c = (uint)hash[3];\n  local_168 = (uint)hash[4];\n\n  for (local_164 = 0; local_164 < 0x10; local_164 = local_164 + 1) {\n    uint val = (uint)data[local_164];\n    auStack_158[local_164] = (val >> 24) | (val << 8) | ((val & 0xff00) << 8) | ((val >> 8) & 0xff00);\n    // The decompiled logic for endian swap was slightly broken. \n    // Standard SHA-1 uses big-endian. The logic above is a manual byte swap.\n    // Correcting to a standard 32-bit swap:\n    uint b0 = (val & 0x000000ff) << 24;\n    uint b1 = (val & 0x0000ff00) << 8;\n    uint b2 = (val & 0x00ff0000) >> 8;\n    uint b3 = (val & 0xff000000) >> 24;\n    auStack_158[local_164] = b0 | b1 | b2 | b3;\n  }\n\n  for (local_164 = 0x10; local_164 < 0x50; local_164 = local_164 + 1) {\n    uVar1 = auStack_158[local_164 - 16] ^ auStack_158[local_164 - 3] ^ auStack_158[local_164 - 8] ^ auStack_158[local_164 - 14];\n    auStack_158[local_164] = (uVar1 << 1) | (uVar1 >> 31);\n  }\n\n  for (local_164 = 0; local_164 < 0x14; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 27) + ((~local_174 & local_16c) | (local_174 & local_170)) + local_168;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = (local_174 >> 2) | (local_174 << 30);\n    local_174 = local_178;\n    local_178 = auStack_158[local_164] + iVar3 + 0x5a827999;\n  }\n  for (; local_164 < 0x28; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 27) + (local_174 ^ local_170 ^ local_16c) + local_168;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = (local_174 >> 2) | (local_174 << 30);\n    local_174 = local_178;\n    local_178 = auStack_158[local_164] + iVar3 + 0x6ed9eba1;\n  }\n  for (; local_164 < 0x3c; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 27) + ((local_170 & local_16c) | ((local_170 | local_16c) & local_174)) + local_168;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = (local_174 >> 2) | (local_174 << 30);\n    local_174 = local_178;\n    local_178 = auStack_158[local_164] + iVar3 + 0x8f1bbcdc;\n  }\n  for (; local_164 < 0x50; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 27) + (local_174 ^ local_170 ^ local_16c) + local_168;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = (local_174 >> 2) | (local_174 << 30);\n    local_174 = local_178;\n    local_178 = auStack_158[local_164] + iVar3 + 0xca62c1d6;\n  }\n\n  hash[0] = (int)(hash[0] + local_178);\n  hash[1] = (int)(hash[1] + local_174);\n  hash[2] = (int)(hash[2] + local_170);\n  hash[3] = (int)(hash[3] + local_16c);\n  hash[4] = (int)(hash[4] + local_168);\n\n  return 0;\n}\n",
+  "raw_text": "#include <string.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <stdint.h>\n\ntypedef uint32_t uint;\n\nint sha_hash(int *data, int *hash)\n{\n  uint uVar1;\n  int iVar3;\n  uint local_178;\n  uint local_174;\n  uint local_170;\n  uint local_16c;\n  uint local_168;\n  uint local_164;\n  uint auStack_158[82];\n  \n  local_178 = (uint)hash[0];\n  local_174 = (uint)hash[1];\n  local_170 = (uint)hash[2];\n  local_16c = (uint)hash[3];\n  local_168 = (uint)hash[4];\n\n  for (local_164 = 0; local_164 < 0x10; local_164 = local_164 + 1) {\n    uint val = (uint)data[local_164];\n    auStack_158[local_164] = (val >> 24) | (val << 8) | ((val & 0xff00) << 8) | ((val >> 8) & 0xff00);\n    // The decompiled logic for endian swap was slightly broken. \n    // Standard SHA-1 uses big-endian. The logic above is a manual byte swap.\n    // Correcting to a standard 32-bit swap:\n    uint b0 = (val & 0x000000ff) << 24;\n    uint b1 = (val & 0x0000ff00) << 8;\n    uint b2 = (val & 0x00ff0000) >> 8;\n    uint b3 = (val & 0xff000000) >> 24;\n    auStack_158[local_164] = b0 | b1 | b2 | b3;\n  }\n\n  for (local_164 = 0x10; local_164 < 0x50; local_164 = local_164 + 1) {\n    uVar1 = auStack_158[local_164 - 16] ^ auStack_158[local_164 - 3] ^ auStack_158[local_164 - 8] ^ auStack_158[local_164 - 14];\n    auStack_158[local_164] = (uVar1 << 1) | (uVar1 >> 31);\n  }\n\n  for (local_164 = 0; local_164 < 0x14; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 27) + ((~local_174 & local_16c) | (local_174 & local_170)) + local_168;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = (local_174 >> 2) | (local_174 << 30);\n    local_174 = local_178;\n    local_178 = auStack_158[local_164] + iVar3 + 0x5a827999;\n  }\n  for (; local_164 < 0x28; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 27) + (local_174 ^ local_170 ^ local_16c) + local_168;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = (local_174 >> 2) | (local_174 << 30);\n    local_174 = local_178;\n    local_178 = auStack_158[local_164] + iVar3 + 0x6ed9eba1;\n  }\n  for (; local_164 < 0x3c; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 27) + ((local_170 & local_16c) | ((local_170 | local_16c) & local_174)) + local_168;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = (local_174 >> 2) | (local_174 << 30);\n    local_174 = local_178;\n    local_178 = auStack_158[local_164] + iVar3 + 0x8f1bbcdc;\n  }\n  for (; local_164 < 0x50; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 27) + (local_174 ^ local_170 ^ local_16c) + local_168;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = (local_174 >> 2) | (local_174 << 30);\n    local_174 = local_178;\n    local_178 = auStack_158[local_164] + iVar3 + 0xca62c1d6;\n  }\n\n  hash[0] = (int)(hash[0] + local_178);\n  hash[1] = (int)(hash[1] + local_174);\n  hash[2] = (int)(hash[2] + local_170);\n  hash[3] = (int)(hash[3] + local_16c);\n  hash[4] = (int)(hash[4] + local_168);\n\n  return 0;\n}",
+  "system_prompt": "You are an expert C programmer and reverse engineering specialist. Your task is to fix decompiled C code to make it syntactically valid, compilable, and functionally equivalent to the original binary.\n\nCRITICAL RULES:\n1. Output ONLY the fixed C code \u2014 NO explanations, NO markdown.\n2. Do NOT wrap code in ```c or ``` blocks.\n3. Preserve the original logic as much as possible.\n4. Add necessary #include statements and type declarations.\n5. Return ONLY the corrected C code.",
+  "user_prompt": "\nundefined8 sha_hash(long param_1,uint *param_2)\n\n{\n  uint uVar1;\n  ulong uVar2;\n  int iVar3;\n  long in_FS_OFFSET;\n  uint local_178;\n  uint local_174;\n  uint local_170;\n  uint local_16c;\n  uint local_168;\n  uint local_164;\n  uint auStack_158 [82];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  local_178 = *param_2;\n  local_174 = param_2[1];\n  local_170 = param_2[2];\n  local_16c = param_2[3];\n  local_168 = param_2[4];\n  for (local_164 = 0; local_164 < 0x10; local_164 = local_164 + 1) {\n    auStack_158[local_164] =\n         *(uint *)(param_1 + (ulong)local_164 * 4) >> 0x18 |\n         *(int *)(param_1 + (ulong)local_164 * 4) << 0x18 |\n         (*(uint *)(param_1 + (ulong)local_164 * 4) & 0xff00) << 8 |\n         *(int *)(param_1 + (ulong)local_164 * 4) >> 8 & 0xff00U;\n  }\n  for (local_164 = 0x10; local_164 < 0x50; local_164 = local_164 + 1) {\n    uVar1 = auStack_158[local_164 - 0x10] ^\n            auStack_158[local_164 - 3] ^ auStack_158[local_164 - 8] ^ auStack_158[local_164 - 0xe];\n    auStack_158[local_164] = uVar1 << 1 | (uint)((int)uVar1 < 0);\n  }\n  for (local_164 = 0; local_164 < 0x14; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) + (~local_174 & local_16c | local_174 & local_170)\n            + local_168;\n    uVar2 = (ulong)local_164;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\n    local_174 = local_178;\n    local_178 = auStack_158[uVar2] + iVar3 + 0x5a827999;\n  }\n  for (; local_164 < 0x28; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) + (local_174 ^ local_170 ^ local_16c) + local_168;\n    uVar2 = (ulong)local_164;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\n    local_174 = local_178;\n    local_178 = auStack_158[uVar2] + iVar3 + 0x6ed9eba1;\n  }\n  for (; local_164 < 0x3c; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) +\n            (local_170 & local_16c | (local_170 | local_16c) & local_174) + local_168;\n    uVar2 = (ulong)local_164;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\n    local_174 = local_178;\n    local_178 = auStack_158[uVar2] + iVar3 + 0x8f1bbcdc;\n  }\n  for (; local_164 < 0x50; local_164 = local_164 + 1) {\n    iVar3 = (local_178 << 5 | local_178 >> 0x1b) + (local_174 ^ local_170 ^ local_16c) + local_168;\n    uVar2 = (ulong)local_164;\n    local_168 = local_16c;\n    local_16c = local_170;\n    local_170 = local_174 >> 2 | local_174 << 0x1e;\n    local_174 = local_178;\n    local_178 = auStack_158[uVar2] + iVar3 + 0xca62c1d6;\n  }\n  *param_2 = local_178 + *param_2;\n  param_2[1] = param_2[1] + local_174;\n  param_2[2] = param_2[2] + local_170;\n  param_2[3] = param_2[3] + local_16c;\n  param_2[4] = param_2[4] + local_168;\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return 0;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 3995,
+  "output_tokens": 3262,
+  "latency_s": 73.53,
+  "wall_seconds": 76.3641855049973,
+  "llm_calls": 2,
+  "sidecars": {
+   ".a4d_xarch.json": "{\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"native\",\n  \"oracle_route\": \"native\",\n  \"l3_io_timeout_s\": 5,\n  \"l2_form\": \"object\",\n  \"l3_link_mode\": \"hosted\",\n  \"l3_diff_io\": \"exebench_strict\",\n  \"l3_qemu\": false,\n  \"host_gcc\": null,\n  \"l3_arch\": \"x86_64\",\n  \"iterations\": 3,\n  \"max_iterations\": null,\n  \"max_iterations_requested\": 5,\n  \"xarch_iter_capped\": false,\n  \"xarch_rounds\": 3,\n  \"oracle_cflags\": [],\n  \"syntax_valid\": true,\n  \"compiles\": true,\n  \"re_executable\": true,\n  \"l3_pass_count\": 10,\n  \"l3_total\": 10,\n  \"iteration_history\": [\n    {\n      \"iteration\": 0,\n      \"syntax_pass\": false,\n      \"compilation_pass\": false,\n      \"execution_pass\": null,\n      \"score\": 0\n    },\n    {\n      \"iteration\": 1,\n      \"syntax_pass\": true,\n      \"compilation_pass\": true,\n      \"execution_pass\": false,\n      \"score\": 2\n    },\n    {\n      \"iteration\": 2,\n      \"syntax_pass\": true,\n      \"compilation_pass\": true,\n      \"execution_pass\": true,\n      \"score\": 3\n    }\n  ],\n  \"refine_error\": \"\"\n}\n"
+  },
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "iterations": 3,
+   "llm_calls": 2,
+   "syntax_valid": true,
+   "compiles": true,
+   "re_executable": true,
+   "refine_success": true,
+   "l3_available": true,
+   "l3_arch": "x86_64",
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "native",
+   "oracle_route": "native",
+   "l3_io_timeout_s": 5,
+   "l2_form": "object",
+   "l3_link_mode": "hosted",
+   "l3_diff_io": "exebench_strict",
+   "l3_qemu": false,
+   "host_gcc": null,
+   "constraint_level": 3,
+   "max_iterations": 5,
+   "iteration_history": [
+    {
+     "iteration": 0,
+     "syntax_pass": false,
+     "compilation_pass": false,
+     "execution_pass": null,
+     "score": 0
+    },
+    {
+     "iteration": 1,
+     "syntax_pass": true,
+     "compilation_pass": true,
+     "execution_pass": false,
+     "score": 2
+    },
+    {
+     "iteration": 2,
+     "syntax_pass": true,
+     "compilation_pass": true,
+     "execution_pass": true,
+     "score": 3
+    }
+   ],
+   "refine_error": "",
+   "oracle": "author",
+   "author_stage": "l3_execute",
+   "bridge_target": "sha_hash",
+   "bridged": false,
+   "l3_pass_count": 10,
+   "l3_total": 10,
+   "name_normalized": 1
+  },
+  "source_key": "valid_real:ex000033",
+  "job_id": "20444cf1cddc5129578bd0e4b2b6ab163b5e301e9450203a7cd76fd3f14185c1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795629203,
+ "source_sha256": "0702a488dc3e1eea6d6ed37912848014ded73c18c64dfe04ec544a2d1ad9fb17",
+ "output_sha256": "f4f0817b29d6ddfbe240d03aec8515070acf973a6d2c7878c3a43b827b0cbb0d"
+}

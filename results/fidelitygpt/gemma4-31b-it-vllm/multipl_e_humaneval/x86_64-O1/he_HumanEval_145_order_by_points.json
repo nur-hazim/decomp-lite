@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_145_order_by_points",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 31.22,
+ "input_tokens": 5128,
+ "output_tokens": 1238,
+ "worker_job_id": "79c2c5eda09bc796ef5fa1a63b0d93d5defd753da2a08a704984e642371a7257",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_145_order_by_points",
+ "input_binary_sha256": "b37435e6aa5df4e23dd702d5ad2b095ef42c1493fa6a7344d9b0e9d45b20e39b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    long value;\n    long resolved_val;\n    int status;\n    size_t index;\n} Element;\n\ntypedef struct {\n    long *sorted_values;\n    size_t count;\n} Result;\n\nResult FUN_00101224(long *input_array, size_t count)\n{\n    Result res;\n    Element *elements;\n    long *sorted_values;\n    size_t i;\n\n    res.sorted_values = NULL;\n    res.count = 0;\n\n    if (count != 0) {\n        elements = malloc(count * sizeof(Element));\n        if (elements == NULL) {\n            return res;\n        }\n\n        for (i = 0; i < count; i++) {\n            long val = input_array[i]; //fixed I1\n            long resolved = FUN_00101159(val);\n            int status = (val < 0) ? -1 : 1; //fixed I2, I3\n\n            elements[i].value = val; //fixed I1\n            elements[i].resolved_val = resolved; //fixed I1\n            elements[i].status = status; //fixed I1\n            elements[i].index = i; //fixed I1\n        }\n\n        qsort(elements, count, sizeof(Element), FUN_001011ec);\n\n        sorted_values = malloc(count * sizeof(long));\n        if (sorted_values == NULL) {\n            free(elements);\n            return res;\n        }\n\n        for (i = 0; i < count; i++) {\n            sorted_values[i] = elements[i].value; //fixed I1, I4\n        }\n        free(elements);\n\n        res.sorted_values = sorted_values; //fixed I1, I4\n        res.count = count; //fixed I1, I4\n    }\n\n    return res; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101224(long param_1,size_t param_2)\\n\\n{\\n  long lVar1;\\n  long *__base;\\n  long lVar2;\\n  long *plVar3; //I4\\n  undefined4 uVar4;\\n  long *plVar5;\\n  size_t sVar6;\\n  long *plVar7; //I4\\n  undefined1 auVar8 [16]; //I4\\n  \\n  plVar5 = (long *)0x0;\\n  if (param_2 != 0) {\\n    __base = malloc(param_2 * 0x20);\\n    if (__base == (long *)0x0) {\\n      param_2 = 0;\\n      plVar5 = (long *)0x0;\\n    }\\n    else {\\n      sVar6 = 0;\\n      plVar5 = __base;\\n      do {\\n        lVar1 = *(long *)(param_1 + sVar6 * 8); //I1\\n        if (lVar1 < 0) {\\n          lVar2 = FUN_00101159(lVar1);\\n          uVar4 = 0xffffffff; //I2\\n        }\\n        else {\\n          lVar2 = FUN_00101159(lVar1);\\n          uVar4 = 1;\\n        }\\n        *plVar5 = lVar1; //I1\\n        plVar5[3] = sVar6; //I1\\n        plVar5[1] = lVar2; //I1\\n        *(undefined4 *)(plVar5 + 2) = uVar4; //I1\\n        sVar6 = sVar6 + 1;\\n        plVar5 = plVar5 + 4;\\n      } while (param_2 != sVar6);\\n      qsort(__base,param_2,0x20,FUN_001011ec);\\n      plVar5 = malloc(param_2 << 3);\\n      if (plVar5 == (long *)0x0) {\\n        free(__base);\\n        param_2 = 0;\\n      }\\n      else {\\n        plVar3 = plVar5;\\n        plVar7 = __base;\\n        do {\\n          *plVar3 = *plVar7; //Distortion type I1\\n          plVar7 = plVar7 + 4; //Distortion type I1\\n          plVar3 = plVar3 + 1; //Distortion type I1\\n        } while (plVar7 != __base + param_2 * 4); //Distortion type I1\\n        free(__base);\\n      }\\n    }\\n  }\\n  auVar8._8_8_ = param_2; //Distortion type I1\\n  auVar8._0_8_ = plVar5; //Distortion type I1\\n  return auVar8;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    long value;\\n    long resolved_val;\\n    int status;\\n    size_t index;\\n} Element;\\n\\ntypedef struct {\\n    long *sorted_values;\\n    size_t count;\\n} Result;\\n\\nResult FUN_00101224(long *input_array, size_t count)\\n{\\n    Result res;\\n    Element *elements;\\n    long *sorted_values;\\n    size_t i;\\n\\n    res.sorted_values = NULL;\\n    res.count = 0;\\n\\n    if (count != 0) {\\n        elements = malloc(count * sizeof(Element));\\n        if (elements == NULL) {\\n            return res;\\n        }\\n\\n        for (i = 0; i < count; i++) {\\n            long val = input_array[i]; //fixed I1\\n            long resolved = FUN_00101159(val);\\n            int status = (val < 0) ? -1 : 1; //fixed I2, I3\\n\\n            elements[i].value = val; //fixed I1\\n            elements[i].resolved_val = resolved; //fixed I1\\n            elements[i].status = status; //fixed I1\\n            elements[i].index = i; //fixed I1\\n        }\\n\\n        qsort(elements, count, sizeof(Element), FUN_001011ec);\\n\\n        sorted_values = malloc(count * sizeof(long));\\n        if (sorted_values == NULL) {\\n            free(elements);\\n            return res;\\n        }\\n\\n        for (i = 0; i < count; i++) {\\n            sorted_values[i] = elements[i].value; //fixed I1, I4\\n        }\\n        free(elements);\\n\\n        res.sorted_values = sorted_values; //fixed I1, I4\\n        res.count = count; //fixed I1, I4\\n    }\\n\\n    return res; //fixed I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 5128,\n    \"completion_tokens\": 1238,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101224(long param_1,size_t param_2)\n\n{\n  long lVar1;\n  long *__base;\n  long lVar2;\n  long *plVar3;\n  undefined4 uVar4;\n  long *plVar5;\n  size_t sVar6;\n  long *plVar7;\n  undefined1 auVar8 [16];\n  \n  plVar5 = (long *)0x0;\n  if (param_2 != 0) {\n    __base = malloc(param_2 * 0x20);\n    if (__base == (long *)0x0) {\n      param_2 = 0;\n      plVar5 = (long *)0x0;\n    }\n    else {\n      sVar6 = 0;\n      plVar5 = __base;\n      do {\n        lVar1 = *(long *)(param_1 + sVar6 * 8);\n        if (lVar1 < 0) {\n          lVar2 = FUN_00101159(lVar1);\n          uVar4 = 0xffffffff;\n        }\n        else {\n          lVar2 = FUN_00101159(lVar1);\n          uVar4 = 1;\n        }\n        *plVar5 = lVar1;\n        plVar5[3] = sVar6;\n        plVar5[1] = lVar2;\n        *(undefined4 *)(plVar5 + 2) = uVar4;\n        sVar6 = sVar6 + 1;\n        plVar5 = plVar5 + 4;\n      } while (param_2 != sVar6);\n      qsort(__base,param_2,0x20,FUN_001011ec);\n      plVar5 = malloc(param_2 << 3);\n      if (plVar5 == (long *)0x0) {\n        free(__base);\n        param_2 = 0;\n      }\n      else {\n        plVar3 = plVar5;\n        plVar7 = __base;\n        do {\n          *plVar3 = *plVar7;\n          plVar7 = plVar7 + 4;\n          plVar3 = plVar3 + 1;\n        } while (plVar7 != __base + param_2 * 4);\n        free(__base);\n      }\n    }\n  }\n  auVar8._8_8_ = param_2;\n  auVar8._0_8_ = plVar5;\n  return auVar8;\n}\n\n",
+  "input_tokens": 5128,
+  "output_tokens": 1238,
+  "latency_s": 31.22,
+  "wall_seconds": 31.222791120992042,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.22,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_145_order_by_points",
+  "job_id": "79c2c5eda09bc796ef5fa1a63b0d93d5defd753da2a08a704984e642371a7257",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796083285,
+ "source_sha256": "7825b096ae926b9a44d96508e1159b973235046ee40e40cdf40654c52af321e5",
+ "output_sha256": "cebf9196b1789a736e94bfbb6e6d360c6537cb14be1b5e83b9cda404d946768a"
+}

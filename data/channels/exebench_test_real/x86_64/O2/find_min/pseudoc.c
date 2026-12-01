@@ -1,0 +1,20 @@
+
+void FUN_00101100(long param_1,int param_2,int *param_3)
+
+{
+  long lVar1;
+  
+  lVar1 = (long)*param_3;
+  if (param_2 < *param_3) {
+    return;
+  }
+  do {
+    if (*(int *)(param_1 + lVar1 * 4) != 0) {
+      *param_3 = (int)lVar1;
+      return;
+    }
+    lVar1 = lVar1 + 1;
+  } while ((int)lVar1 <= param_2);
+  return;
+}
+

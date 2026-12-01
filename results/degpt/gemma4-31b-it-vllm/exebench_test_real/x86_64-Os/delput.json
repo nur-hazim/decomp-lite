@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "delput",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 8.95,
+ "input_tokens": 874,
+ "output_tokens": 413,
+ "worker_job_id": "a73fbfb5f17a1063edb3408e3799bf98a90a758b854f956364d1991f2671253f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001680",
+ "input_binary_sha256": "0f8833d8db6bd660799bee489073be4977e6f5309da90d42628c6a88d5461210",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void update_buffer_value(undefined4 value, long buffer_base, int *index_state)\n{\n  // Get current index/offset from the pointer\n  int current_index = *index_state;\n\n  // Store value at the calculated memory address (base + index * element_size)\n  *(undefined4 *)(buffer_base + (long)current_index * 4) = value;\n\n  // Increment the index\n  current_index++;\n\n  // Check if the index has reached or exceeded the limit stored at param_3[2]\n  if (index_state[2] <= current_index) {\n    // Wrap around or reset the index based on the limit\n    *index_state = current_index - index_state[2];\n  } else {\n    // Update the index with the incremented value\n    *index_state = current_index;\n  }\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(undefined4 param_1,long param_2,int *param_3)\\n\\n{\\n  int iVar1;\\n  \\n  iVar1 = *param_3;\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n  iVar1 = iVar1 + 1;\\n  *param_3 = iVar1;\\n  if (param_3[2] <= iVar1) {\\n    *param_3 = iVar1 - param_3[2];\\n  }\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(undefined4 param_1,long param_2,int *param_3)\\n\\n{\\n  int iVar1;\\n  \\n  iVar1 = *param_3;\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n  iVar1 = iVar1 + 1;\\n  *param_3 = iVar1;\\n  if (param_3[2] <= iVar1) {\\n    *param_3 = iVar1 - param_3[2];\\n  }\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(undefined4 param_1, long param_2, int *param_3)\\n{\\n  int iVar1 = *param_3;\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n  iVar1++;\\n  if (param_3[2] <= iVar1) {\\n    *param_3 = iVar1 - param_3[2];\\n  } else {\\n    *param_3 = iVar1;\\n  }\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(undefined4 param_1, long param_2, int *param_3)\\n{\\n  int iVar1 = *param_3;\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n  iVar1++;\\n  if (param_3[2] <= iVar1) {\\n    *param_3 = iVar1 - param_3[2];\\n  } else {\\n    *param_3 = iVar1;\\n  }\\n}\",\n      \"operator\": \"void FUN_001010f9(undefined4 param_1, long param_2, int *param_3)\\n{\\n  int iVar1 = *param_3;\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n  iVar1++;\\n  if (param_3[2] <= iVar1) {\\n    *param_3 = iVar1 - param_3[2];\\n  } else {\\n    *param_3 = iVar1;\\n  }\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(undefined4 param_1, long param_2, int *param_3)\\n{\\n  int iVar1 = *param_3;\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n  iVar1++;\\n  if (param_3[2] <= iVar1) {\\n    *param_3 = iVar1 - param_3[2];\\n  } else {\\n    *param_3 = iVar1;\\n  }\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(undefined4 param_1, long param_2, int *param_3)\\n{\\n  int iVar1 = *param_3;\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n  iVar1++;\\n  if (param_3[2] <= iVar1) {\\n    *param_3 = iVar1 - param_3[2];\\n  } else {\\n    *param_3 = iVar1;\\n  }\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(undefined4 param_1, long param_2, int *param_3)\\n{\\n  // Get current index/offset from the pointer\\n  int iVar1 = *param_3;\\n\\n  // Store value at the calculated memory address (base + index * element_size)\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n\\n  // Increment the index\\n  iVar1++;\\n\\n  // Check if the index has reached or exceeded the limit stored at param_3[2]\\n  if (param_3[2] <= iVar1) {\\n    // Wrap around or reset the index based on the limit\\n    *param_3 = iVar1 - param_3[2];\\n  } else {\\n    // Update the index with the incremented value\\n    *param_3 = iVar1;\\n  }\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(undefined4 param_1, long param_2, int *param_3)\\n{\\n  // Get current index/offset from the pointer\\n  int iVar1 = *param_3;\\n\\n  // Store value at the calculated memory address (base + index * element_size)\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n\\n  // Increment the index\\n  iVar1++;\\n\\n  // Check if the index has reached or exceeded the limit stored at param_3[2]\\n  if (param_3[2] <= iVar1) {\\n    // Wrap around or reset the index based on the limit\\n    *param_3 = iVar1 - param_3[2];\\n  } else {\\n    // Update the index with the incremented value\\n    *param_3 = iVar1;\\n  }\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(undefined4 param_1, long param_2, int *param_3)\\n{\\n  // Get current index/offset from the pointer\\n  int iVar1 = *param_3;\\n\\n  // Store value at the calculated memory address (base + index * element_size)\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n\\n  // Increment the index\\n  iVar1++;\\n\\n  // Check if the index has reached or exceeded the limit stored at param_3[2]\\n  if (param_3[2] <= iVar1) {\\n    // Wrap around or reset the index based on the limit\\n    *param_3 = iVar1 - param_3[2];\\n  } else {\\n    // Update the index with the incremented value\\n    *param_3 = iVar1;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(undefined4 param_1, long param_2, int *param_3)\\n{\\n  // Get current index/offset from the pointer\\n  int iVar1 = *param_3;\\n\\n  // Store value at the calculated memory address (base + index * element_size)\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n\\n  // Increment the index\\n  iVar1++;\\n\\n  // Check if the index has reached or exceeded the limit stored at param_3[2]\\n  if (param_3[2] <= iVar1) {\\n    // Wrap around or reset the index based on the limit\\n    *param_3 = iVar1 - param_3[2];\\n  } else {\\n    // Update the index with the incremented value\\n    *param_3 = iVar1;\\n  }\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(undefined4 param_1, long param_2, int *param_3)\\n{\\n  // Get current index/offset from the pointer\\n  int iVar1 = *param_3;\\n\\n  // Store value at the calculated memory address (base + index * element_size)\\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\\n\\n  // Increment the index\\n  iVar1++;\\n\\n  // Check if the index has reached or exceeded the limit stored at param_3[2]\\n  if (param_3[2] <= iVar1) {\\n    // Wrap around or reset the index based on the limit\\n    *param_3 = iVar1 - param_3[2];\\n  } else {\\n    // Update the index with the incremented value\\n    *param_3 = iVar1;\\n  }\\n}\\n\",\n      \"advisor\": \"\\nvoid update_buffer_value(undefined4 value, long buffer_base, int *index_state)\\n{\\n  // Get current index/offset from the pointer\\n  int current_index = *index_state;\\n\\n  // Store value at the calculated memory address (base + index * element_size)\\n  *(undefined4 *)(buffer_base + (long)current_index * 4) = value;\\n\\n  // Increment the index\\n  current_index++;\\n\\n  // Check if the index has reached or exceeded the limit stored at param_3[2]\\n  if (index_state[2] <= current_index) {\\n    // Wrap around or reset the index based on the limit\\n    *index_state = current_index - index_state[2];\\n  } else {\\n    // Update the index with the incremented value\\n    *index_state = current_index;\\n  }\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"update_buffer_value\\\", \\\"param_1\\\": \\\"value\\\", \\\"param_2\\\": \\\"buffer_base\\\", \\\"param_3\\\": \\\"index_state\\\", \\\"iVar1\\\": \\\"current_index\\\"}\",\n      \"operator\": \"\\nvoid update_buffer_value(undefined4 value, long buffer_base, int *index_state)\\n{\\n  // Get current index/offset from the pointer\\n  int current_index = *index_state;\\n\\n  // Store value at the calculated memory address (base + index * element_size)\\n  *(undefined4 *)(buffer_base + (long)current_index * 4) = value;\\n\\n  // Increment the index\\n  current_index++;\\n\\n  // Check if the index has reached or exceeded the limit stored at param_3[2]\\n  if (index_state[2] <= current_index) {\\n    // Wrap around or reset the index based on the limit\\n    *index_state = current_index - index_state[2];\\n  } else {\\n    // Update the index with the incremented value\\n    *index_state = current_index;\\n  }\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid update_buffer_value(undefined4 value, long buffer_base, int *index_state)\\n{\\n  // Get current index/offset from the pointer\\n  int current_index = *index_state;\\n\\n  // Store value at the calculated memory address (base + index * element_size)\\n  *(undefined4 *)(buffer_base + (long)current_index * 4) = value;\\n\\n  // Increment the index\\n  current_index++;\\n\\n  // Check if the index has reached or exceeded the limit stored at param_3[2]\\n  if (index_state[2] <= current_index) {\\n    // Wrap around or reset the index based on the limit\\n    *index_state = current_index - index_state[2];\\n  } else {\\n    // Update the index with the incremented value\\n    *index_state = current_index;\\n  }\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid update_buffer_value(undefined4 value, long buffer_base, int *index_state)\\n{\\n  // Get current index/offset from the pointer\\n  int current_index = *index_state;\\n\\n  // Store value at the calculated memory address (base + index * element_size)\\n  *(undefined4 *)(buffer_base + (long)current_index * 4) = value;\\n\\n  // Increment the index\\n  current_index++;\\n\\n  // Check if the index has reached or exceeded the limit stored at param_3[2]\\n  if (index_state[2] <= current_index) {\\n    // Wrap around or reset the index based on the limit\\n    *index_state = current_index - index_state[2];\\n  } else {\\n    // Update the index with the incremented value\\n    *index_state = current_index;\\n  }\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(undefined4 param_1,long param_2,int *param_3)\n\n{\n  int iVar1;\n  \n  iVar1 = *param_3;\n  *(undefined4 *)(param_2 + (long)iVar1 * 4) = param_1;\n  iVar1 = iVar1 + 1;\n  *param_3 = iVar1;\n  if (param_3[2] <= iVar1) {\n    *param_3 = iVar1 - param_3[2];\n  }\n  return;\n}\n\n",
+  "input_tokens": 874,
+  "output_tokens": 413,
+  "latency_s": 8.95,
+  "wall_seconds": 8.954386902041733,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 8.95,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001680",
+  "job_id": "a73fbfb5f17a1063edb3408e3799bf98a90a758b854f956364d1991f2671253f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795568468,
+ "source_sha256": "0dd3f4f4fa2f1115afd289e0e6b1ef7734f1b6266f294fd65b06ed01b9bca449",
+ "output_sha256": "5b5251fc92497ce70784c762c2bfdd8552d664b39f4a62b133abc6c75c37ce88"
+}

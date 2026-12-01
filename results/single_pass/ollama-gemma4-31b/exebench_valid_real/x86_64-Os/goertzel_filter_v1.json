@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "goertzel_filter_v1",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n00000000000010f9 <sub_10f9>:\n    10f9:\tf3 0f 1e fa          \tendbr64\n    10fd:\t48 0f bf 47 02       \tmovswq 0x2(%rdi),%rax\n    1102:\t48 0f bf d2          \tmovswq %dx,%rdx\n    1106:\t66 8b 4f 04          \tmov    0x4(%rdi),%cx\n    110a:\t66 c1 fe 07          \tsar    $0x7,%si\n    110e:\t66 89 47 04          \tmov    %ax,0x4(%rdi)\n    1112:\t48 0f af c2          \timul   %rdx,%rax\n    1116:\t29 ce                \tsub    %ecx,%esi\n    1118:\t48 c1 f8 0e          \tsar    $0xe,%rax\n    111c:\t01 c6                \tadd    %eax,%esi\n    111e:\t66 89 77 02          \tmov    %si,0x2(%rdi)\n    1122:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "```c\n#include <stdint.h>\n\nstruct FilterState {\n    uint8_t reserved[2];\n    int16_t v1;\n    int16_t v2;\n};\n\nvoid update_filter(struct FilterState *state, int16_t sample, int16_t coeff) {\n    int16_t old_v1 = state->v1;\n    int16_t old_v2 = state->v2;\n\n    state->v2 = old_v1;\n\n    int32_t result = (sample >> 7) - old_v2 + (( (int32_t)old_v1 * coeff ) >> 14);\n    state->v1 = (int16_t)result;\n}\n```",
+   "latency_s": 97.11,
+   "input_tokens": 647,
+   "output_tokens": 4601,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 97.11,
+ "input_tokens": 647,
+ "output_tokens": 4601,
+ "finished_at": 1794936550
+}

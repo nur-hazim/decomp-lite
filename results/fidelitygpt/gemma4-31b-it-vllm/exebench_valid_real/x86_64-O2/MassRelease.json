@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "MassRelease",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 24.74,
+ "input_tokens": 2432,
+ "output_tokens": 1007,
+ "worker_job_id": "2d4b372b37005bf292f24e82e308e78b82a55d93821408ebd9c2fb161029f54c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002038",
+ "input_binary_sha256": "2e2938aac31ff8d9871592baba4518ae3f5fd90b2d91a47f09ed409862dc63d7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_distribution(double *amount, double *limit_a, double *limit_b, double *total_processed)\n{\n  double min_threshold = 0.0; // fixed I2\n  double rate_a = 1.0; // fixed I2\n  double rate_b = 1.0; // fixed I2\n  double current_amount = *amount;\n\n  while (current_amount > min_threshold) { // fixed I3\n    if (current_amount <= min_threshold) {\n      double transfer = (*limit_a < current_amount) ? *limit_a : current_amount;\n      *total_processed += transfer;\n      *amount -= transfer;\n      *limit_a = 0.0;\n      return;\n    }\n\n    double limit_a_val = *limit_a;\n    double calculated_a = current_amount * rate_a;\n\n    if (limit_a_val < calculated_a) { // fixed I3\n      break;\n    }\n\n    *total_processed += calculated_a;\n    *amount -= calculated_a;\n    *limit_a -= calculated_a;\n\n    double transfer_b = 0.0;\n    if (min_threshold <= *amount) {\n      transfer_b = *amount - min_threshold;\n      double max_b = current_amount * rate_b;\n      if (max_b < transfer_b) {\n        transfer_b = max_b;\n      }\n    }\n    *limit_b += transfer_b;\n    current_amount = *amount - transfer_b;\n    *amount = current_amount;\n  }\n\n  double final_transfer = (current_amount <= *limit_a) ? current_amount : *limit_a; // fixed I4\n  *total_processed += final_transfer;\n  *amount -= final_transfer;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(double *param_1,double *param_2,double *param_3,double *param_4)\\n\\n{\\n  double dVar1;\\n  double dVar2;\\n  double dVar3;\\n  double dVar4;\\n  double dVar5;\\n  double dVar6;\\n  \\n  dVar3 = DAT_00102010; // I2 Character and string literal issues\\n  dVar2 = DAT_00102008; // I2 Character and string literal issues\\n  dVar1 = DAT_00102000; // I2 Character and string literal issues\\n  dVar4 = *param_1;\\n  while( true ) { // I3 Obfuscated control flow reconstruction\\n    if (dVar4 <= dVar1) {\\n      dVar1 = *param_2;\\n      if (dVar4 <= *param_2) {\\n        dVar1 = dVar4;\\n      }\\n      *param_4 = dVar1 + *param_4;\\n      *param_1 = *param_1 - dVar1;\\n      *param_2 = 0.0;\\n      return;\\n    }\\n    dVar5 = *param_2;\\n    dVar6 = dVar4 * dVar2;\\n    if (dVar5 < dVar6) break; // I3 Obfuscated control flow reconstruction\\n    *param_4 = *param_4 + dVar6;\\n    *param_1 = *param_1 - dVar6;\\n    *param_2 = *param_2 - dVar6;\\n    dVar5 = 0.0;\\n    if (dVar1 <= *param_1) {\\n      dVar5 = *param_1 - dVar1;\\n      if (dVar4 * dVar3 <= dVar5) {\\n        dVar5 = dVar4 * dVar3;\\n      }\\n    }\\n    *param_3 = *param_3 + dVar5;\\n    dVar4 = *param_1 - dVar5;\\n    *param_1 = dVar4;\\n  }\\n  if (dVar4 <= dVar5) {\\n    dVar5 = dVar4;\\n  }\\n  *param_4 = *param_4 + dVar5;\\n  *param_1 = *param_1 - dVar5;\\n  return;\\n}\",\n  \"output\": \"Output:\\nvoid calculate_distribution(double *amount, double *limit_a, double *limit_b, double *total_processed)\\n{\\n  double min_threshold = 0.0; // fixed I2\\n  double rate_a = 1.0; // fixed I2\\n  double rate_b = 1.0; // fixed I2\\n  double current_amount = *amount;\\n\\n  while (current_amount > min_threshold) { // fixed I3\\n    if (current_amount <= min_threshold) {\\n      double transfer = (*limit_a < current_amount) ? *limit_a : current_amount;\\n      *total_processed += transfer;\\n      *amount -= transfer;\\n      *limit_a = 0.0;\\n      return;\\n    }\\n\\n    double limit_a_val = *limit_a;\\n    double calculated_a = current_amount * rate_a;\\n\\n    if (limit_a_val < calculated_a) { // fixed I3\\n      break;\\n    }\\n\\n    *total_processed += calculated_a;\\n    *amount -= calculated_a;\\n    *limit_a -= calculated_a;\\n\\n    double transfer_b = 0.0;\\n    if (min_threshold <= *amount) {\\n      transfer_b = *amount - min_threshold;\\n      double max_b = current_amount * rate_b;\\n      if (max_b < transfer_b) {\\n        transfer_b = max_b;\\n      }\\n    }\\n    *limit_b += transfer_b;\\n    current_amount = *amount - transfer_b;\\n    *amount = current_amount;\\n  }\\n\\n  double final_transfer = (current_amount <= *limit_a) ? current_amount : *limit_a; // fixed I4\\n  *total_processed += final_transfer;\\n  *amount -= final_transfer;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2432,\n    \"completion_tokens\": 1007,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(double *param_1,double *param_2,double *param_3,double *param_4)\n\n{\n  double dVar1;\n  double dVar2;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  \n  dVar3 = DAT_00102010;\n  dVar2 = DAT_00102008;\n  dVar1 = DAT_00102000;\n  dVar4 = *param_1;\n  while( true ) {\n    if (dVar4 <= dVar1) {\n      dVar1 = *param_2;\n      if (dVar4 <= *param_2) {\n        dVar1 = dVar4;\n      }\n      *param_4 = dVar1 + *param_4;\n      *param_1 = *param_1 - dVar1;\n      *param_2 = 0.0;\n      return;\n    }\n    dVar5 = *param_2;\n    dVar6 = dVar4 * dVar2;\n    if (dVar5 < dVar6) break;\n    *param_4 = *param_4 + dVar6;\n    *param_1 = *param_1 - dVar6;\n    *param_2 = *param_2 - dVar6;\n    dVar5 = 0.0;\n    if (dVar1 <= *param_1) {\n      dVar5 = *param_1 - dVar1;\n      if (dVar4 * dVar3 <= dVar5) {\n        dVar5 = dVar4 * dVar3;\n      }\n    }\n    *param_3 = *param_3 + dVar5;\n    dVar4 = *param_1 - dVar5;\n    *param_1 = dVar4;\n  }\n  if (dVar4 <= dVar5) {\n    dVar5 = dVar4;\n  }\n  *param_4 = *param_4 + dVar5;\n  *param_1 = *param_1 - dVar5;\n  return;\n}\n\n",
+  "input_tokens": 2432,
+  "output_tokens": 1007,
+  "latency_s": 24.74,
+  "wall_seconds": 24.737282664000304,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 24.74,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex002038",
+  "job_id": "2d4b372b37005bf292f24e82e308e78b82a55d93821408ebd9c2fb161029f54c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795617854,
+ "source_sha256": "ac1de96e61defd7b1584503b88a7f6db238e51137bc3133e3e5f2ca8b36e0b65",
+ "output_sha256": "75c7e00a4cecc02ec385c71cb10fc4b3accbc185618efea2499fcc8249508071"
+}

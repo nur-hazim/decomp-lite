@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_110_exchange",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 17.64,
+ "input_tokens": 2179,
+ "output_tokens": 664,
+ "worker_job_id": "ef445ac4a457e4603d45c1240cf0a2f00839ce14029f035f18ecf808f2f382c9",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_110_exchange",
+ "input_binary_sha256": "3e8767a6af413750ff4e6f7ee3ac6b122c573f31e0ed848ba9161b02fddbec07",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char* check_parity_balance(unsigned long *array1, long len1, long array2_ptr, unsigned long len2)\n{\n  unsigned long count1;\n  unsigned long count2;\n  unsigned long i;\n\n  count1 = 0;\n  if (len1 != 0) {\n    for (i = 0; i < len1; i++) {\n      count1 += (array1[i] & 1);\n    }\n  }\n\n  count2 = 0;\n  if (len2 != 0) {\n    unsigned long *array2 = (unsigned long *)array2_ptr;\n    for (i = 0; i < len2; i++) {\n      count2 += ((array2[i] & 1) == 0);\n    }\n  }\n\n  if (count1 <= count2) {\n    return \"Success\"; //fixed\n  } else {\n    return \"Failure\"; //fixed\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined * FUN_001010f9(ulong *param_1,long param_2,long param_3,ulong param_4)\\n\\n{\\n  ulong *puVar1;\\n  ulong uVar2; //I4\\n  undefined *puVar3;\\n  ulong uVar4;\\n  ulong uVar5;\\n  \\n  if (param_2 == 0) {\\n    uVar5 = 0;\\n    if (param_4 == 0) {\\n      return &DAT_00102000; //I2\\n    }\\n  }\\n  else {\\n    puVar1 = param_1 + param_2;\\n    uVar5 = 0;\\n    do {\\n      uVar5 = (uVar5 + 1) - (ulong)((*param_1 & 1) == 0);\\n      param_1 = param_1 + 1;\\n    } while (param_1 != puVar1);\\n    if (param_4 == 0) {\\n      uVar4 = 0;\\n      goto LAB_00101150; //I3\\n    }\\n  }\\n  uVar2 = 0;\\n  uVar4 = 0;\\n  do {\\n    uVar4 = uVar4 + ((*(ulong *)(param_3 + uVar2 * 8) & 1) == 0); //I1\\n    uVar2 = uVar2 + 1;\\n  } while (uVar2 < param_4);\\nLAB_00101150:\\n  puVar3 = &DAT_00102004; //I2\\n  if (uVar5 <= uVar4) {\\n    puVar3 = &DAT_00102000; //I2\\n  }\\n  return puVar3;\\n}\",\n  \"output\": \"Output:\\n```c\\nchar* check_parity_balance(unsigned long *array1, long len1, long array2_ptr, unsigned long len2)\\n{\\n  unsigned long count1;\\n  unsigned long count2;\\n  unsigned long i;\\n\\n  count1 = 0;\\n  if (len1 != 0) {\\n    for (i = 0; i < len1; i++) {\\n      count1 += (array1[i] & 1);\\n    }\\n  }\\n\\n  count2 = 0;\\n  if (len2 != 0) {\\n    unsigned long *array2 = (unsigned long *)array2_ptr;\\n    for (i = 0; i < len2; i++) {\\n      count2 += ((array2[i] & 1) == 0);\\n    }\\n  }\\n\\n  if (count1 <= count2) {\\n    return \\\"Success\\\"; //fixed\\n  } else {\\n    return \\\"Failure\\\"; //fixed\\n  }\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2179,\n    \"completion_tokens\": 664,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined * FUN_001010f9(ulong *param_1,long param_2,long param_3,ulong param_4)\n\n{\n  ulong *puVar1;\n  ulong uVar2;\n  undefined *puVar3;\n  ulong uVar4;\n  ulong uVar5;\n  \n  if (param_2 == 0) {\n    uVar5 = 0;\n    if (param_4 == 0) {\n      return &DAT_00102000;\n    }\n  }\n  else {\n    puVar1 = param_1 + param_2;\n    uVar5 = 0;\n    do {\n      uVar5 = (uVar5 + 1) - (ulong)((*param_1 & 1) == 0);\n      param_1 = param_1 + 1;\n    } while (param_1 != puVar1);\n    if (param_4 == 0) {\n      uVar4 = 0;\n      goto LAB_00101150;\n    }\n  }\n  uVar2 = 0;\n  uVar4 = 0;\n  do {\n    uVar4 = uVar4 + ((*(ulong *)(param_3 + uVar2 * 8) & 1) == 0);\n    uVar2 = uVar2 + 1;\n  } while (uVar2 < param_4);\nLAB_00101150:\n  puVar3 = &DAT_00102004;\n  if (uVar5 <= uVar4) {\n    puVar3 = &DAT_00102000;\n  }\n  return puVar3;\n}\n\n",
+  "input_tokens": 2179,
+  "output_tokens": 664,
+  "latency_s": 17.64,
+  "wall_seconds": 17.641468773013912,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 17.64,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_110_exchange",
+  "job_id": "ef445ac4a457e4603d45c1240cf0a2f00839ce14029f035f18ecf808f2f382c9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796077421,
+ "source_sha256": "93220e8956df184b90431d5d9a12039c48cd87f4c2f6b6cc4256518d1cb74c72",
+ "output_sha256": "3d5bd84e62823dc290e0f351b64d9dcad34ca168b2208808d038222702039197"
+}

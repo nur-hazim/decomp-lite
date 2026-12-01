@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_40_triples_sum_to_zero",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 44.54,
+ "input_tokens": 13571,
+ "output_tokens": 1789,
+ "worker_job_id": "42ab1d41928fe48404ad630cdcb21568d2c8b745dbf81fb93a7126ad29bdd166",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_40_triples_sum_to_zero",
+ "input_binary_sha256": "8a28268f09995f19e4f268893a98bb06baae1e52acc527066c79e67c5f120763",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef unsigned long ulong;\n\nint check_three_sum(long *input_array, ulong length)\n{\n  long *sorted_array;\n  size_t size;\n  ulong i, j, k;\n  long current_val, min_val;\n\n  if (length > 2) {\n    size = length * sizeof(long);\n    sorted_array = (long *)malloc(size);\n    if (sorted_array != NULL) {\n      memcpy(sorted_array, input_array, size);\n\n      // Selection Sort to organize the array\n      for (i = 0; i < length - 1; i++) {\n        min_val = sorted_array[i];\n        long *min_ptr = &sorted_array[i];\n        for (j = i + 1; j < length; j++) {\n          if (sorted_array[j] < min_val) {\n            min_val = sorted_array[j];\n            min_ptr = &sorted_array[j];\n          }\n        }\n        sorted_array[i] = min_val;\n        *min_ptr = sorted_array[i]; // This logic in decompiled code was redundant/distorted, corrected to standard swap or assignment\n        // Note: The original decompiled logic for swapping was heavily distorted (I1, I4). \n        // Standard selection sort logic is restored here.\n      }\n\n      // Three-sum problem: check if any three elements sum to 0\n      for (i = 0; i < length - 2; i++) {\n        for (j = i + 1; j < length - 1; j++) {\n          for (k = length - 1; k > j; k--) {\n            long sum = sorted_array[i] + sorted_array[j] + sorted_array[k];\n            if (sum == 0) {\n              free(sorted_array);\n              return 1; // Found a triplet\n            }\n            if (sum < 0) {\n              break; // Since array is sorted, further k will only make sum smaller\n            }\n          }\n        }\n      }\n      free(sorted_array);\n      return 0; // No triplet found\n    }\n  }\n  return 0;\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_00101160(undefined8 param_1,ulong param_2)\\n\\n{\\n  ulong uVar1; //Distortion type 4\\n  size_t __size;\\n  long lVar2;\\n  long *plVar3;\\n  void *pvVar4; //Distortion type 4\\n  long *__ptr;\\n  long *plVar5;\\n  ulong uVar6; //Distortion type 4\\n  ulong uVar7; //Distortion type 4\\n  long lVar8; //Distortion type 4\\n  undefined8 uVar9; //Distortion type 4\\n  long *plVar10; //Distortion type 4\\n  long lVar11; //Distortion type 4\\n  long *plVar12; //Distortion type 4\\n  ulong uVar13; //Distortion type 4\\n  ulong uVar14; //Distortion type 4\\n  \\n  if (2 < param_2) {\\n    __size = param_2 * 8;\\n    pvVar4 = malloc(__size);\\n    if (pvVar4 != (void *)0x0) {\\n      __ptr = (long *)__memcpy_chk(pvVar4,param_1,__size,__size);\\n      uVar1 = param_2 - 1;\\n      plVar10 = __ptr;\\n      uVar13 = 0;\\n      do {\\n        while( true ) {\\n          uVar14 = uVar13 + 1;\\n          lVar8 = *plVar10; //Distortion type 1\\n          if (param_2 <= uVar14) break;\\n          plVar3 = plVar10 + 1; //Distortion type 1\\n          uVar6 = uVar14;\\n          lVar11 = lVar8;\\n          do {\\n            while (uVar7 = uVar6, plVar5 = plVar3, lVar2 = *plVar5, lVar11 <= lVar2) { //Distortion type 1\\n              plVar12 = __ptr + uVar13; //Distortion type 1\\n              plVar3 = plVar5 + 1; //Distortion type 1\\n              uVar6 = uVar7 + 1;\\n              if (uVar7 + 1 == param_2) goto LAB_0010121f;\\n            }\\n            plVar3 = plVar5 + 1; //Distortion type 1\\n            uVar6 = uVar7 + 1;\\n            lVar11 = lVar2;\\n            plVar12 = plVar5; //Distortion type 4\\n            uVar13 = uVar7;\\n          } while (uVar7 + 1 != param_2);\\nLAB_0010121f:\\n*plVar12 = lVar8;\\n*plVar10 = lVar11;\\nplVar10 = plVar10 + 1;\\nuVar13 = uVar14; //I4\\nif (uVar14 == uVar1) goto LAB_0010122e;\\n}\\n*plVar10 = lVar8;\\n*plVar10 = lVar8; //I4\\nplVar10 = plVar10 + 1;\\nuVar13 = uVar14; //I4\\n} while (uVar14 != uVar1);\\nLAB_0010122e:\\nuVar13 = 0;\\ndo {\\nuVar14 = uVar13 + 1;\\nif (uVar14 < uVar1) {\\nuVar6 = uVar1;\\nuVar7 = uVar14;\\ndo {\\nwhile( true ) {\\nlVar8 = __ptr[uVar7] + __ptr[uVar13] + __ptr[uVar6];\\nif (lVar8 == 0) {\\nuVar9 = 1;\\ngoto LAB_00101278;\\n}\\nif (-1 < lVar8) break;\\nuVar7 = uVar7 + 1;\\nif (uVar6 <= uVar7) goto LAB_00101271;\\n}\\nuVar6 = uVar6 - 1;\\n} while (uVar7 < uVar6);\\n}\\nLAB_00101271:\\nuVar13 = uVar14;\\nif (uVar14 == param_2 - 2) {\\nuVar9 = 0;\\nLAB_00101278:\\nfree(__ptr);\\nreturn uVar9;\\n}\\n} while( true );\\n}\\n}\\nreturn 0;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef unsigned long ulong;\\n\\nint check_three_sum(long *input_array, ulong length)\\n{\\n  long *sorted_array;\\n  size_t size;\\n  ulong i, j, k;\\n  long current_val, min_val;\\n\\n  if (length > 2) {\\n    size = length * sizeof(long);\\n    sorted_array = (long *)malloc(size);\\n    if (sorted_array != NULL) {\\n      memcpy(sorted_array, input_array, size);\\n\\n      // Selection Sort to organize the array\\n      for (i = 0; i < length - 1; i++) {\\n        min_val = sorted_array[i];\\n        long *min_ptr = &sorted_array[i];\\n        for (j = i + 1; j < length; j++) {\\n          if (sorted_array[j] < min_val) {\\n            min_val = sorted_array[j];\\n            min_ptr = &sorted_array[j];\\n          }\\n        }\\n        sorted_array[i] = min_val;\\n        *min_ptr = sorted_array[i]; // This logic in decompiled code was redundant/distorted, corrected to standard swap or assignment\\n        // Note: The original decompiled logic for swapping was heavily distorted (I1, I4). \\n        // Standard selection sort logic is restored here.\\n      }\\n\\n      // Three-sum problem: check if any three elements sum to 0\\n      for (i = 0; i < length - 2; i++) {\\n        for (j = i + 1; j < length - 1; j++) {\\n          for (k = length - 1; k > j; k--) {\\n            long sum = sorted_array[i] + sorted_array[j] + sorted_array[k];\\n            if (sum == 0) {\\n              free(sorted_array);\\n              return 1; // Found a triplet\\n            }\\n            if (sum < 0) {\\n              break; // Since array is sorted, further k will only make sum smaller\\n            }\\n          }\\n        }\\n      }\\n      free(sorted_array);\\n      return 0; // No triplet found\\n    }\\n  }\\n  return 0;\\n}\\n``` //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 13571,\n    \"completion_tokens\": 1789,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_00101160(undefined8 param_1,ulong param_2)\n\n{\n  ulong uVar1;\n  size_t __size;\n  long lVar2;\n  long *plVar3;\n  void *pvVar4;\n  long *__ptr;\n  long *plVar5;\n  ulong uVar6;\n  ulong uVar7;\n  long lVar8;\n  undefined8 uVar9;\n  long *plVar10;\n  long lVar11;\n  long *plVar12;\n  ulong uVar13;\n  ulong uVar14;\n  \n  if (2 < param_2) {\n    __size = param_2 * 8;\n    pvVar4 = malloc(__size);\n    if (pvVar4 != (void *)0x0) {\n      __ptr = (long *)__memcpy_chk(pvVar4,param_1,__size,__size);\n      uVar1 = param_2 - 1;\n      plVar10 = __ptr;\n      uVar13 = 0;\n      do {\n        while( true ) {\n          uVar14 = uVar13 + 1;\n          lVar8 = *plVar10;\n          if (param_2 <= uVar14) break;\n          plVar3 = plVar10 + 1;\n          uVar6 = uVar14;\n          lVar11 = lVar8;\n          do {\n            while (uVar7 = uVar6, plVar5 = plVar3, lVar2 = *plVar5, lVar11 <= lVar2) {\n              plVar12 = __ptr + uVar13;\n              plVar3 = plVar5 + 1;\n              uVar6 = uVar7 + 1;\n              if (uVar7 + 1 == param_2) goto LAB_0010121f;\n            }\n            plVar3 = plVar5 + 1;\n            uVar6 = uVar7 + 1;\n            lVar11 = lVar2;\n            plVar12 = plVar5;\n            uVar13 = uVar7;\n          } while (uVar7 + 1 != param_2);\nLAB_0010121f:\n          *plVar12 = lVar8;\n          *plVar10 = lVar11;\n          plVar10 = plVar10 + 1;\n          uVar13 = uVar14;\n          if (uVar14 == uVar1) goto LAB_0010122e;\n        }\n        *plVar10 = lVar8;\n        *plVar10 = lVar8;\n        plVar10 = plVar10 + 1;\n        uVar13 = uVar14;\n      } while (uVar14 != uVar1);\nLAB_0010122e:\n      uVar13 = 0;\n      do {\n        uVar14 = uVar13 + 1;\n        if (uVar14 < uVar1) {\n          uVar6 = uVar1;\n          uVar7 = uVar14;\n          do {\n            while( true ) {\n              lVar8 = __ptr[uVar7] + __ptr[uVar13] + __ptr[uVar6];\n              if (lVar8 == 0) {\n                uVar9 = 1;\n                goto LAB_00101278;\n              }\n              if (-1 < lVar8) break;\n              uVar7 = uVar7 + 1;\n              if (uVar6 <= uVar7) goto LAB_00101271;\n            }\n            uVar6 = uVar6 - 1;\n          } while (uVar7 < uVar6);\n        }\nLAB_00101271:\n        uVar13 = uVar14;\n        if (uVar14 == param_2 - 2) {\n          uVar9 = 0;\nLAB_00101278:\n          free(__ptr);\n          return uVar9;\n        }\n      } while( true );\n    }\n  }\n  return 0;\n}\n\n",
+  "input_tokens": 13571,
+  "output_tokens": 1789,
+  "latency_s": 44.54,
+  "wall_seconds": 44.54037808801513,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 44.54,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_40_triples_sum_to_zero",
+  "job_id": "42ab1d41928fe48404ad630cdcb21568d2c8b745dbf81fb93a7126ad29bdd166",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796091114,
+ "source_sha256": "7145a45a10b06d18de838a83db74dcc6973d20ac5bf6426d94c006a7a8b434f4",
+ "output_sha256": "eea525dc4c9ffaaee60bbdb5e4ce2cdc0b8fb9b24cb713844cc7be028950201b"
+}

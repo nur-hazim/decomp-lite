@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_47_median",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 23.12,
+ "input_tokens": 2423,
+ "output_tokens": 960,
+ "worker_job_id": "e0853fd1b6b50bf2b8a024783637c713566787ac8be369196b314c7fbaa1581d",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_47_median",
+ "input_binary_sha256": "41343ef8a9e40b77fc1b4df085d2139366f164524e1fb5fadd64416bf0237e97",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "double calculate_median(double *input_array, unsigned long length)\n{\n  double *temp_array;\n  unsigned long i;\n  long j;\n  double median;\n\n  if (length == 0) {\n    return 0.0;\n  }\n\n  temp_array = (double *)malloc(length * sizeof(double));\n  median = 0.0;\n\n  if (temp_array != NULL) {\n    memcpy(temp_array, input_array, length * sizeof(double)); //fixed I6\n    for (i = 1; i < length; i++) {\n      double current_val = temp_array[i]; //fixed I1\n      j = i - 1;\n      do {\n        if (temp_array[j] <= current_val) break; //fixed I1\n        temp_array[j + 1] = temp_array[j]; //fixed I1\n        j = j - 1;\n      } while (j >= 0); //fixed I3\n      temp_array[j + 1] = current_val; //fixed I1\n    }\n\n    if ((length & 1) != 0) {\n      median = temp_array[length / 2]; //fixed I1\n    } else {\n      median = (temp_array[length / 2] + temp_array[(length / 2) - 1]) * 0.5; //fixed I1, I2\n    }\n    free(temp_array);\n  }\n  return median;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\ndouble FUN_00101159(undefined8 param_1,ulong param_2)\\n\\n{\\n  size_t __size;\\n  long lVar1;\\n  long lVar2;\\n  void *pvVar3;\\n  ulong uVar4;\\n  long lVar5;\\n  bool bVar6;\\n  double dVar7;\\n  \\n  if (param_2 == 0) {\\n    return 0.0;\\n  }\\n  __size = param_2 * 8;\\n  pvVar3 = malloc(__size);\\n  dVar7 = 0.0;\\n  if (pvVar3 != (void *)0x0) {\\n    pvVar3 = (void *)__memcpy_chk(0,pvVar3,param_1,__size,__size); // I6 Use of non-typed symbols\\n    for (uVar4 = 1; uVar4 != param_2; uVar4 = uVar4 + 1) {\\n      lVar1 = *(long *)((long)pvVar3 + uVar4 * 8); // I1 Non-inertial dereferencing\\n      lVar5 = uVar4 - 1;\\n      do {\\n        lVar2 = *(long *)((long)pvVar3 + lVar5 * 8); // I1 Non-inertial dereferencing\\n        if (lVar2 <= lVar1) break;\\n        *(long *)((long)pvVar3 + lVar5 * 8 + 8) = lVar2; // I1 Non-inertial dereferencing\\n        bVar6 = lVar5 != 0;\\n        lVar5 = lVar5 + -1;\\n      } while (bVar6);\\n      *(long *)((long)pvVar3 + lVar5 * 8 + 8) = lVar1; // I1 Non-inertial dereferencing\\n    }\\n    dVar7 = (double)*(long *)((long)pvVar3 + (uVar4 >> 1) * 8); // I1 Non-inertial dereferencing\\n    if ((uVar4 & 1) == 0) {\\n      dVar7 = (dVar7 + (double)*(long *)((long)pvVar3 + (uVar4 >> 1) * 8 + -8)) * _DAT_00102000; // I1 Non-inertial dereferencing, I2 Character and string literal issues\\n    }\\n    free(pvVar3);\\n  }\\n  return dVar7;\\n}\",\n  \"output\": \"Output:\\ndouble calculate_median(double *input_array, unsigned long length)\\n{\\n  double *temp_array;\\n  unsigned long i;\\n  long j;\\n  double median;\\n\\n  if (length == 0) {\\n    return 0.0;\\n  }\\n\\n  temp_array = (double *)malloc(length * sizeof(double));\\n  median = 0.0;\\n\\n  if (temp_array != NULL) {\\n    memcpy(temp_array, input_array, length * sizeof(double)); //fixed I6\\n    for (i = 1; i < length; i++) {\\n      double current_val = temp_array[i]; //fixed I1\\n      j = i - 1;\\n      do {\\n        if (temp_array[j] <= current_val) break; //fixed I1\\n        temp_array[j + 1] = temp_array[j]; //fixed I1\\n        j = j - 1;\\n      } while (j >= 0); //fixed I3\\n      temp_array[j + 1] = current_val; //fixed I1\\n    }\\n\\n    if ((length & 1) != 0) {\\n      median = temp_array[length / 2]; //fixed I1\\n    } else {\\n      median = (temp_array[length / 2] + temp_array[(length / 2) - 1]) * 0.5; //fixed I1, I2\\n    }\\n    free(temp_array);\\n  }\\n  return median;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2423,\n    \"completion_tokens\": 960,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\ndouble FUN_00101159(undefined8 param_1,ulong param_2)\n\n{\n  size_t __size;\n  long lVar1;\n  long lVar2;\n  void *pvVar3;\n  ulong uVar4;\n  long lVar5;\n  bool bVar6;\n  double dVar7;\n  \n  if (param_2 == 0) {\n    return 0.0;\n  }\n  __size = param_2 * 8;\n  pvVar3 = malloc(__size);\n  dVar7 = 0.0;\n  if (pvVar3 != (void *)0x0) {\n    pvVar3 = (void *)__memcpy_chk(0,pvVar3,param_1,__size,__size);\n    for (uVar4 = 1; uVar4 != param_2; uVar4 = uVar4 + 1) {\n      lVar1 = *(long *)((long)pvVar3 + uVar4 * 8);\n      lVar5 = uVar4 - 1;\n      do {\n        lVar2 = *(long *)((long)pvVar3 + lVar5 * 8);\n        if (lVar2 <= lVar1) break;\n        *(long *)((long)pvVar3 + lVar5 * 8 + 8) = lVar2;\n        bVar6 = lVar5 != 0;\n        lVar5 = lVar5 + -1;\n      } while (bVar6);\n      *(long *)((long)pvVar3 + lVar5 * 8 + 8) = lVar1;\n    }\n    dVar7 = (double)*(long *)((long)pvVar3 + (uVar4 >> 1) * 8);\n    if ((uVar4 & 1) == 0) {\n      dVar7 = (dVar7 + (double)*(long *)((long)pvVar3 + (uVar4 >> 1) * 8 + -8)) * _DAT_00102000;\n    }\n    free(pvVar3);\n  }\n  return dVar7;\n}\n\n",
+  "input_tokens": 2423,
+  "output_tokens": 960,
+  "latency_s": 23.12,
+  "wall_seconds": 23.11960951698711,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 23.12,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_47_median",
+  "job_id": "e0853fd1b6b50bf2b8a024783637c713566787ac8be369196b314c7fbaa1581d",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796091718,
+ "source_sha256": "0b2ad3d47c4c05064f742149a8520a3a214b59576fc483551045b1e6e123a929",
+ "output_sha256": "34bdf1f62abb52a66505f6cd43cbc4b37edd33d1cc4322492d328f5be8acae46"
+}

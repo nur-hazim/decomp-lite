@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "findmin",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001100 <sub_1100>:\n    1100:\tf3 0f 1e fa          \tendbr64\n    1104:\t8b 17                \tmov    (%rdi),%edx\n    1106:\t8b 47 04             \tmov    0x4(%rdi),%eax\n    1109:\t39 c2                \tcmp    %eax,%edx\n    110b:\t7f 3b                \tjg     1148\n    110d:\t0f 84 7d 00 00 00    \tje     1190\n    1113:\t89 d0                \tmov    %edx,%eax\n    1115:\t0f 1f 00             \tnopl   (%rax)\n    1118:\t8b 57 08             \tmov    0x8(%rdi),%edx\n    111b:\t39 d0                \tcmp    %edx,%eax\n    111d:\t7e 3e                \tjle    115d\n    111f:\t66 0f ef c0          \tpxor   %xmm0,%xmm0\n    1123:\t0f 11 06             \tmovups %xmm0,(%rsi)\n    1126:\tc7 46 08 01 00 00 00 \tmovl   $0x1,0x8(%rsi)\n    112d:\t39 57 0c             \tcmp    %edx,0xc(%rdi)\n    1130:\t7d 3b                \tjge    116d\n    1132:\t66 0f ef c0          \tpxor   %xmm0,%xmm0\n    1136:\t0f 11 06             \tmovups %xmm0,(%rsi)\n    1139:\tc7 46 0c 01 00 00 00 \tmovl   $0x1,0xc(%rsi)\n    1140:\tc3                   \tret\n    1141:\t0f 1f 80 00 00 00 00 \tnopl   0x0(%rax)\n    1148:\t66 0f ef c0          \tpxor   %xmm0,%xmm0\n    114c:\t0f 11 06             \tmovups %xmm0,(%rsi)\n    114f:\tc7 46 04 01 00 00 00 \tmovl   $0x1,0x4(%rsi)\n    1156:\t8b 57 08             \tmov    0x8(%rdi),%edx\n    1159:\t39 d0                \tcmp    %edx,%eax\n    115b:\t7f c2                \tjg     111f\n    115d:\t74 11                \tje     1170\n    115f:\t89 c2                \tmov    %eax,%edx\n    1161:\t0f 1f 80 00 00 00 00 \tnopl   0x0(%rax)\n    1168:\t39 57 0c             \tcmp    %edx,0xc(%rdi)\n    116b:\t7c c5                \tjl     1132\n    116d:\t74 11                \tje     1180\n    116f:\tc3                   \tret\n    1170:\tc7 46 08 01 00 00 00 \tmovl   $0x1,0x8(%rsi)\n    1177:\t89 c2                \tmov    %eax,%edx\n    1179:\teb ed                \tjmp    1168\n    117b:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)\n    1180:\tc7 46 0c 01 00 00 00 \tmovl   $0x1,0xc(%rsi)\n    1187:\tc3                   \tret\n    1188:\t0f 1f 84 00 00 00 00 \tnopl   0x0(%rax,%rax,1)\n    118f:\t00\n    1190:\tc7 46 04 01 00 00 00 \tmovl   $0x1,0x4(%rsi)\n    1197:\t89 d0                \tmov    %edx,%eax\n    1199:\te9 7a ff ff ff       \tjmp    1118\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <string.h>\n\nvoid sub_1100(int *rdi, int *rsi) {\n    int a = rdi[0];\n    int b = rdi[1];\n    int c = rdi[2];\n    int d = rdi[3];\n    int min_val;\n\n    if (a > b) {\n        memset(rsi, 0, 16);\n        rsi[1] = 1;\n        min_val = b;\n    } else if (a == b) {\n        rsi[1] = 1;\n        min_val = a;\n    } else {\n        min_val = a;\n    }\n\n    if (min_val > c) {\n        memset(rsi, 0, 16);\n        rsi[2] = 1;\n        min_val = c;\n    } else if (min_val == c) {\n        rsi[2] = 1;\n        min_val = c;\n    }\n\n    if (min_val < d) {\n        memset(rsi, 0, 16);\n        rsi[3] = 1;\n    } else if (min_val == d) {\n        rsi[3] = 1;\n    }\n}",
+   "latency_s": 176.46,
+   "input_tokens": 1571,
+   "output_tokens": 8544,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 176.46,
+ "input_tokens": 1571,
+ "output_tokens": 8544,
+ "finished_at": 1794845178
+}

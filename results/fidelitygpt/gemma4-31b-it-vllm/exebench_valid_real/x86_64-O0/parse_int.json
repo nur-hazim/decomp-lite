@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "parse_int",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 17.98,
+ "input_tokens": 2093,
+ "output_tokens": 694,
+ "worker_job_id": "6fe717bbe04746e08af29c0cd54994e718c11147ac585c98dd98ad19bc4c3853",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000800",
+ "input_binary_sha256": "1b0017438ac6583fb902606eeef4371b55f5bd0f98dce92114466cbb2d6f92be",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int parse_integer(char *str, int *result) //fixed\n{\n  char first_char;\n  int digit_value;\n  unsigned int offset;\n  int i;\n  int multiplier;\n  \n  multiplier = 1;\n  *result = 0;\n  first_char = *str;\n  offset = (unsigned int)(first_char == '-');\n  \n  for (i = 1; str[i] != '\\0'; i = i + 1) {\n    multiplier = multiplier * 10;\n  }\n  \n  while (str[offset] != '\\0') { //fixed\n    digit_value = str[offset] - '0'; //fixed\n    if (digit_value < 0 || digit_value >= 10) { //fixed\n      break;\n    }\n    if (offset > 0) {\n      multiplier = multiplier / 10;\n    }\n    *result = *result + multiplier * digit_value;\n    offset = offset + 1;\n  }\n  \n  if (str[offset] == '\\0') { //fixed\n    if (first_char == '-') {\n      *result = -*result;\n    }\n    return 1;\n  }\n  \n  return 0;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_0010116e(char *param_1,int *param_2) //I6\\n\\n{\\n  char cVar1;\\n  int iVar2;\\n  uint local_1c;\\n  int local_18;\\n  int local_14;\\n  \\n  local_14 = 1;\\n  *param_2 = 0;\\n  cVar1 = *param_1;\\n  local_1c = (uint)(cVar1 == '-');\\n  for (local_18 = 1; param_1[local_18] != '\\\\0'; local_18 = local_18 + 1) {\\n    local_14 = local_14 * 10;\\n  }\\n  while( true ) { //I3\\n    if (param_1[(int)local_1c] == '\\\\0') {\\n      if (cVar1 == '-') {\\n        *param_2 = -*param_2;\\n      }\\n      return 1;\\n    }\\n    iVar2 = param_1[(int)local_1c] + -0x30; //I2\\n    if ((iVar2 < 10 & (byte)~(byte)((uint)iVar2 >> 0x18) >> 7) == 0) break; //I3\\n    if (0 < (int)local_1c) {\\n      local_14 = local_14 / 10;\\n    }\\n    *param_2 = *param_2 + local_14 * iVar2;\\n    local_1c = local_1c + 1;\\n  }\\n  return 0;\\n}\",\n  \"output\": \"Output:\\nint parse_integer(char *str, int *result) //fixed\\n{\\n  char first_char;\\n  int digit_value;\\n  unsigned int offset;\\n  int i;\\n  int multiplier;\\n  \\n  multiplier = 1;\\n  *result = 0;\\n  first_char = *str;\\n  offset = (unsigned int)(first_char == '-');\\n  \\n  for (i = 1; str[i] != '\\\\0'; i = i + 1) {\\n    multiplier = multiplier * 10;\\n  }\\n  \\n  while (str[offset] != '\\\\0') { //fixed\\n    digit_value = str[offset] - '0'; //fixed\\n    if (digit_value < 0 || digit_value >= 10) { //fixed\\n      break;\\n    }\\n    if (offset > 0) {\\n      multiplier = multiplier / 10;\\n    }\\n    *result = *result + multiplier * digit_value;\\n    offset = offset + 1;\\n  }\\n  \\n  if (str[offset] == '\\\\0') { //fixed\\n    if (first_char == '-') {\\n      *result = -*result;\\n    }\\n    return 1;\\n  }\\n  \\n  return 0;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2093,\n    \"completion_tokens\": 694,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_0010116e(char *param_1,int *param_2)\n\n{\n  char cVar1;\n  int iVar2;\n  uint local_1c;\n  int local_18;\n  int local_14;\n  \n  local_14 = 1;\n  *param_2 = 0;\n  cVar1 = *param_1;\n  local_1c = (uint)(cVar1 == '-');\n  for (local_18 = 1; param_1[local_18] != '\\0'; local_18 = local_18 + 1) {\n    local_14 = local_14 * 10;\n  }\n  while( true ) {\n    if (param_1[(int)local_1c] == '\\0') {\n      if (cVar1 == '-') {\n        *param_2 = -*param_2;\n      }\n      return 1;\n    }\n    iVar2 = param_1[(int)local_1c] + -0x30;\n    if ((iVar2 < 10 & (byte)~(byte)((uint)iVar2 >> 0x18) >> 7) == 0) break;\n    if (0 < (int)local_1c) {\n      local_14 = local_14 / 10;\n    }\n    *param_2 = *param_2 + local_14 * iVar2;\n    local_1c = local_1c + 1;\n  }\n  return 0;\n}\n\n",
+  "input_tokens": 2093,
+  "output_tokens": 694,
+  "latency_s": 17.98,
+  "wall_seconds": 17.978659938999044,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 17.98,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000800",
+  "job_id": "6fe717bbe04746e08af29c0cd54994e718c11147ac585c98dd98ad19bc4c3853",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795627261,
+ "source_sha256": "ce69e203345749dbc86f70d0bf2023008d1e051f5aba99768f0deaf2cabe84b5",
+ "output_sha256": "57fc52610acade2d5fab714ab74bbb8732e68ddd71e6f01a246dfc472c4759f6"
+}

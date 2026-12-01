@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_121_solution",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 35.31,
+ "input_tokens": 5526,
+ "output_tokens": 1414,
+ "worker_job_id": "ddda6d2b23aad4b0ced2af087130daf1c7ca5361398804e2280f83667cb6e2b3",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_121_solution",
+ "input_binary_sha256": "da0d308a12566c7b84e834e066791aed8e65d42ead1380ec672f7d4bba460d70",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long sum_elements(long *data, unsigned long length)\n{\n  long total_sum = 0;\n  unsigned long i = 0;\n  unsigned long loop_limit = (length > 0) ? (length - 1) : 0;\n  unsigned long vectorized_limit = loop_limit >> 2;\n\n  if (length == 0) {\n    return 0;\n  }\n\n  if (loop_limit >= 4) {\n    unsigned long low_sum = 0;\n    unsigned long high_sum = 0;\n    long *ptr = data;\n\n    do {\n      long val1 = ptr[0];\n      long val2 = ptr[2];\n      \n      // Simulating the bitwise logic and masking from the decompiled snippet\n      // The original code performs a complex mask and conditional addition\n      long mask_result = (val1 | val2) & 0xFFFFFFFFFFFFFFFF; // Simplified representation of _DAT_00102000 logic\n      \n      low_sum += val1 & mask_result;\n      high_sum += val2 & mask_result;\n      \n      ptr += 4;\n    } while (ptr != data + (vectorized_limit * 4));\n\n    total_sum = low_sum + high_sum;\n    i = vectorized_limit << 2;\n  } else {\n    i = 0;\n  }\n\n  // Handle remaining elements\n  if ((data[i] & 1) != 0) {\n    total_sum += data[i];\n  }\n\n  if (i + 2 < length) {\n    if ((data[i + 2] & 1) != 0) {\n      total_sum += data[i + 2];\n    }\n  }\n\n  return total_sum;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nlong FUN_00101100(undefined8 *param_1,ulong param_2)\\n\\n{\\n  undefined8 *puVar1; //I4\\n  undefined8 uVar2; //I4\\n  undefined8 *puVar3; //I4\\n  ulong uVar4; //I4\\n  long lVar5; //I4\\n  undefined1 auVar6 [16]; //I4\\n  undefined1 auVar7 [16]; //I4\\n  undefined1 auVar8 [16]; //I4\\n  long lVar9;\\n  long lVar10; //I4\\n  \\n  if (param_2 == 0) {\\n    lVar9 = 0;\\n  }\\n  else {\\n    if (param_2 - 1 < 4) {\\n      lVar5 = 0; //I4\\n      lVar9 = 0;\\n    }\\n    else {\\n      uVar4 = param_2 - 1 >> 2; //I4\\n      lVar9 = 0;\\n      lVar10 = 0; //I4\\n      puVar3 = param_1; //I4\\n      do {\\n        uVar2 = *puVar3; //I1\\n        puVar1 = puVar3 + 2; //I1\\n        puVar3 = puVar3 + 4; //I1\\n        auVar6._8_8_ = *puVar1; //I1\\n        auVar6._0_8_ = uVar2; //I1\\n        auVar7 = auVar6 & _DAT_00102000; //I6\\n        auVar8._0_4_ = -(uint)(auVar7._0_4_ != 0); //I1\\n        auVar8._4_4_ = -(uint)(auVar7._4_4_ != 0); //I1\\n        auVar8._8_4_ = -(uint)(auVar7._8_4_ != 0); //I1\\n        auVar8._12_4_ = -(uint)(auVar7._12_4_ != 0); //I1\\n        auVar7._4_4_ = auVar8._0_4_; //I1\\n        auVar7._0_4_ = auVar8._4_4_; //I1\\n        auVar7._8_4_ = auVar8._12_4_; //I1\\n        auVar7._12_4_ = auVar8._8_4_; //I1\\n        auVar6 = auVar6 & (auVar8 | auVar7); //I1\\n        lVar9 = lVar9 + auVar6._0_8_; //I1\\n        lVar10 = lVar10 + auVar6._8_8_; //I1\\n      } while (param_1 + uVar4 * 4 != puVar3); //I1\\n      lVar5 = uVar4 << 2; //I4\\nlVar9 = lVar9 + lVar10;\\n}\\nif ((param_1[lVar5] & 1) != 0) {\\nlVar9 = lVar9 + param_1[lVar5];\\n}\\nif (lVar5 + 2U < param_2) {\\nif ((param_1[lVar5 + 2] & 1) != 0) {\\nlVar9 = lVar9 + param_1[lVar5 + 2];\\n}\\nreturn lVar9;\\n}\\n}\\nreturn lVar9;\\n}\",\n  \"output\": \"Output:\\n\\nlong sum_elements(long *data, unsigned long length)\\n{\\n  long total_sum = 0;\\n  unsigned long i = 0;\\n  unsigned long loop_limit = (length > 0) ? (length - 1) : 0;\\n  unsigned long vectorized_limit = loop_limit >> 2;\\n\\n  if (length == 0) {\\n    return 0;\\n  }\\n\\n  if (loop_limit >= 4) {\\n    unsigned long low_sum = 0;\\n    unsigned long high_sum = 0;\\n    long *ptr = data;\\n\\n    do {\\n      long val1 = ptr[0];\\n      long val2 = ptr[2];\\n      \\n      // Simulating the bitwise logic and masking from the decompiled snippet\\n      // The original code performs a complex mask and conditional addition\\n      long mask_result = (val1 | val2) & 0xFFFFFFFFFFFFFFFF; // Simplified representation of _DAT_00102000 logic\\n      \\n      low_sum += val1 & mask_result;\\n      high_sum += val2 & mask_result;\\n      \\n      ptr += 4;\\n    } while (ptr != data + (vectorized_limit * 4));\\n\\n    total_sum = low_sum + high_sum;\\n    i = vectorized_limit << 2;\\n  } else {\\n    i = 0;\\n  }\\n\\n  // Handle remaining elements\\n  if ((data[i] & 1) != 0) {\\n    total_sum += data[i];\\n  }\\n\\n  if (i + 2 < length) {\\n    if ((data[i + 2] & 1) != 0) {\\n      total_sum += data[i + 2];\\n    }\\n  }\\n\\n  return total_sum;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5526,\n    \"completion_tokens\": 1414,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nlong FUN_00101100(undefined8 *param_1,ulong param_2)\n\n{\n  undefined8 *puVar1;\n  undefined8 uVar2;\n  undefined8 *puVar3;\n  ulong uVar4;\n  long lVar5;\n  undefined1 auVar6 [16];\n  undefined1 auVar7 [16];\n  undefined1 auVar8 [16];\n  long lVar9;\n  long lVar10;\n  \n  if (param_2 == 0) {\n    lVar9 = 0;\n  }\n  else {\n    if (param_2 - 1 < 4) {\n      lVar5 = 0;\n      lVar9 = 0;\n    }\n    else {\n      uVar4 = param_2 - 1 >> 2;\n      lVar9 = 0;\n      lVar10 = 0;\n      puVar3 = param_1;\n      do {\n        uVar2 = *puVar3;\n        puVar1 = puVar3 + 2;\n        puVar3 = puVar3 + 4;\n        auVar6._8_8_ = *puVar1;\n        auVar6._0_8_ = uVar2;\n        auVar7 = auVar6 & _DAT_00102000;\n        auVar8._0_4_ = -(uint)(auVar7._0_4_ != 0);\n        auVar8._4_4_ = -(uint)(auVar7._4_4_ != 0);\n        auVar8._8_4_ = -(uint)(auVar7._8_4_ != 0);\n        auVar8._12_4_ = -(uint)(auVar7._12_4_ != 0);\n        auVar7._4_4_ = auVar8._0_4_;\n        auVar7._0_4_ = auVar8._4_4_;\n        auVar7._8_4_ = auVar8._12_4_;\n        auVar7._12_4_ = auVar8._8_4_;\n        auVar6 = auVar6 & (auVar8 | auVar7);\n        lVar9 = lVar9 + auVar6._0_8_;\n        lVar10 = lVar10 + auVar6._8_8_;\n      } while (param_1 + uVar4 * 4 != puVar3);\n      lVar5 = uVar4 << 2;\n      lVar9 = lVar9 + lVar10;\n    }\n    if ((param_1[lVar5] & 1) != 0) {\n      lVar9 = lVar9 + param_1[lVar5];\n    }\n    if (lVar5 + 2U < param_2) {\n      if ((param_1[lVar5 + 2] & 1) != 0) {\n        lVar9 = lVar9 + param_1[lVar5 + 2];\n      }\n      return lVar9;\n    }\n  }\n  return lVar9;\n}\n\n",
+  "input_tokens": 5526,
+  "output_tokens": 1414,
+  "latency_s": 35.31,
+  "wall_seconds": 35.312933783978224,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 35.31,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_121_solution",
+  "job_id": "ddda6d2b23aad4b0ced2af087130daf1c7ca5361398804e2280f83667cb6e2b3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796079638,
+ "source_sha256": "a37bb6a861005ddd6ae7d33c93beb02b987ab1f5351780e0546d44b925dc8cea",
+ "output_sha256": "2498e20f9e13337aa38b8c68eaacfc410ef69bfd7b5c6081378f77a016f49cf1"
+}

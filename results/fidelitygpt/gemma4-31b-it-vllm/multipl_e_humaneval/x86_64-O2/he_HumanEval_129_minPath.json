@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_129_minPath",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 44.34,
+ "input_tokens": 8340,
+ "output_tokens": 1720,
+ "worker_job_id": "b68ad8062ec5a68e629449555d3efd099915e95d6b064e8b379e07a739073c30",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_129_minPath",
+ "input_binary_sha256": "daaa558f06e22c713ecdf54f500d8bb5052960fbcd801daeed42ade2eb3e74ee",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void process_data(long **data_matrix, int size, unsigned long output_size)\n{\n  long min_val;\n  void *buffer;\n  int i;\n  int j;\n  unsigned long k;\n  int row_idx;\n  int col_idx;\n  long stack_canary;\n  \n  // I6: Fixed non-type symbol/macro for stack canary\n  stack_canary = __stack_chk_guard; \n\n  row_idx = -1;\n  col_idx = -1;\n\n  if (size > 0) {\n    for (i = 0; i < size; i++) {\n      for (j = 0; j < size; j++) {\n        // I1: Fixed non-inertial dereferencing for matrix access\n        if (data_matrix[i][j] == 1) {\n          row_idx = i;\n          col_idx = j;\n          goto FOUND;\n        }\n      }\n    }\n  }\n\n  // I2: Fixed representation of -1\n  col_idx = -1;\n  row_idx = -1;\n\nFOUND:\n  min_val = -1;\n  // I6: Fixed non-type symbols to a structured array/constant\n  int offsets[] = {0, 1, -1, 0, 0, 0, 1, -1}; // Simplified representation of _DAT_00102000 etc.\n\n  for (int offset_idx = 0; offset_idx < 4; offset_idx++) {\n    int next_row = row_idx + offsets[offset_idx * 2];\n    int next_col = col_idx + offsets[offset_idx * 2 + 1];\n\n    // I1: Fixed non-inertial dereferencing and simplified control flow (I3)\n    if (next_row >= 0 && next_row < size && next_col >= 0 && next_col < size) {\n      long val = data_matrix[next_row][next_col];\n      if (min_val == -1 || val < min_val) {\n        min_val = val;\n      }\n    }\n  }\n\n  buffer = malloc(output_size * sizeof(long));\n  if (buffer != NULL && output_size > 0) {\n    for (k = 0; k < output_size; k++) {\n      // I1: Fixed pointer arithmetic to array indexing\n      ((long *)buffer)[k] = (k & 1) ? min_val : 1;\n    }\n  }\n\n  // I6: Fixed stack canary check\n  if (stack_canary != __stack_chk_guard) {\n    __stack_chk_fail();\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101140(long *param_1,int param_2,ulong param_3)\\n\\n{\\n  long lVar1;\\n  void *pvVar2;\\n  int iVar3;\\n  long lVar4;\\n  ulong uVar5;\\n  long lVar6; //I4\\n  int iVar7;\\n  int iVar8;\\n  long *plVar9; //I4\\n  long in_FS_OFFSET;\\n  bool bVar10; //I4\\n  undefined8 local_48; //I4\\n  undefined8 uStack_40; //I4\\n  undefined8 local_38; //I4\\n  undefined8 uStack_30; //I4\\n  long local_20; //I4\\n  \\n  local_20 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  if (0 < param_2) {\\n    iVar8 = 0;\\n    plVar9 = param_1;\\n    do {\\n      uVar5 = 0;\\n      do {\\n        if (*(long *)(*plVar9 + uVar5 * 8) == 1) goto LAB_00101197; //I1\\n        bVar10 = param_2 - 1 != uVar5; //I3\\n        uVar5 = uVar5 + 1;\\n      } while (bVar10);\\n      iVar8 = iVar8 + 1;\\n      plVar9 = plVar9 + 2; //I1\\n    } while (param_2 != iVar8);\\n  }\\n  uVar5 = 0xffffffff; //I2\\n  iVar8 = -1;\\nLAB_00101197:\\n  lVar4 = 0;\\n  lVar6 = -1; //I4\\n  local_48 = _DAT_00102000; //I6\\n  uStack_40 = _UNK_00102008; //I6\\n  local_38 = _DAT_00102010; //I6\\n  uStack_30 = _UNK_00102018; //I6\\n  do {\\n    iVar7 = iVar8 + *(int *)((long)&local_48 + lVar4); //I1\\n    if (((((-1 < iVar7) && (iVar7 < param_2)) &&\\n       (iVar3 = *(int *)((long)&local_38 + lVar4) + (int)uVar5, -1 < iVar3)) && (iVar3 < param_2))\\n     && ((lVar1 = *(long *)(param_1[(long)iVar7 * 2] + (long)iVar3 * 8), lVar6 == -1 ||\\n         (lVar1 < lVar6)))) { //I1\\n    lVar6 = lVar1;\\n  }\\n  lVar4 = lVar4 + 4;\\n} while (lVar4 != 0x10);\\npvVar2 = malloc(param_3 * 8);\\nif ((pvVar2 != (void *)0x0) && (uVar5 = 0, 0 < (long)param_3)) {\\n  do {\\n    lVar4 = 1;\\n    if ((uVar5 & 1) != 0) {\\n      lVar4 = lVar6;\\n    }\\n    *(long *)((long)pvVar2 + uVar5 * 8) = lVar4; //I1\\n    uVar5 = uVar5 + 1;\\n  } while (param_3 != uVar5);\\n}\\nif (local_20 != *(long *)(in_FS_OFFSET + 0x28)) { //I6\\n                  /* WARNING: Subroutine does not return */\\n  __stack_chk_fail();\\n}\\nreturn;\",\n  \"output\": \"Output:\\n\\n```c\\nvoid process_data(long **data_matrix, int size, unsigned long output_size)\\n{\\n  long min_val;\\n  void *buffer;\\n  int i;\\n  int j;\\n  unsigned long k;\\n  int row_idx;\\n  int col_idx;\\n  long stack_canary;\\n  \\n  // I6: Fixed non-type symbol/macro for stack canary\\n  stack_canary = __stack_chk_guard; \\n\\n  row_idx = -1;\\n  col_idx = -1;\\n\\n  if (size > 0) {\\n    for (i = 0; i < size; i++) {\\n      for (j = 0; j < size; j++) {\\n        // I1: Fixed non-inertial dereferencing for matrix access\\n        if (data_matrix[i][j] == 1) {\\n          row_idx = i;\\n          col_idx = j;\\n          goto FOUND;\\n        }\\n      }\\n    }\\n  }\\n\\n  // I2: Fixed representation of -1\\n  col_idx = -1;\\n  row_idx = -1;\\n\\nFOUND:\\n  min_val = -1;\\n  // I6: Fixed non-type symbols to a structured array/constant\\n  int offsets[] = {0, 1, -1, 0, 0, 0, 1, -1}; // Simplified representation of _DAT_00102000 etc.\\n\\n  for (int offset_idx = 0; offset_idx < 4; offset_idx++) {\\n    int next_row = row_idx + offsets[offset_idx * 2];\\n    int next_col = col_idx + offsets[offset_idx * 2 + 1];\\n\\n    // I1: Fixed non-inertial dereferencing and simplified control flow (I3)\\n    if (next_row >= 0 && next_row < size && next_col >= 0 && next_col < size) {\\n      long val = data_matrix[next_row][next_col];\\n      if (min_val == -1 || val < min_val) {\\n        min_val = val;\\n      }\\n    }\\n  }\\n\\n  buffer = malloc(output_size * sizeof(long));\\n  if (buffer != NULL && output_size > 0) {\\n    for (k = 0; k < output_size; k++) {\\n      // I1: Fixed pointer arithmetic to array indexing\\n      ((long *)buffer)[k] = (k & 1) ? min_val : 1;\\n    }\\n  }\\n\\n  // I6: Fixed stack canary check\\n  if (stack_canary != __stack_chk_guard) {\\n    __stack_chk_fail();\\n  }\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 8340,\n    \"completion_tokens\": 1720,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_00101140(long *param_1,int param_2,ulong param_3)\n\n{\n  long lVar1;\n  void *pvVar2;\n  int iVar3;\n  long lVar4;\n  ulong uVar5;\n  long lVar6;\n  int iVar7;\n  int iVar8;\n  long *plVar9;\n  long in_FS_OFFSET;\n  bool bVar10;\n  undefined8 local_48;\n  undefined8 uStack_40;\n  undefined8 local_38;\n  undefined8 uStack_30;\n  long local_20;\n  \n  local_20 = *(long *)(in_FS_OFFSET + 0x28);\n  if (0 < param_2) {\n    iVar8 = 0;\n    plVar9 = param_1;\n    do {\n      uVar5 = 0;\n      do {\n        if (*(long *)(*plVar9 + uVar5 * 8) == 1) goto LAB_00101197;\n        bVar10 = param_2 - 1 != uVar5;\n        uVar5 = uVar5 + 1;\n      } while (bVar10);\n      iVar8 = iVar8 + 1;\n      plVar9 = plVar9 + 2;\n    } while (param_2 != iVar8);\n  }\n  uVar5 = 0xffffffff;\n  iVar8 = -1;\nLAB_00101197:\n  lVar4 = 0;\n  lVar6 = -1;\n  local_48 = _DAT_00102000;\n  uStack_40 = _UNK_00102008;\n  local_38 = _DAT_00102010;\n  uStack_30 = _UNK_00102018;\n  do {\n    iVar7 = iVar8 + *(int *)((long)&local_48 + lVar4);\n    if (((((-1 < iVar7) && (iVar7 < param_2)) &&\n         (iVar3 = *(int *)((long)&local_38 + lVar4) + (int)uVar5, -1 < iVar3)) && (iVar3 < param_2))\n       && ((lVar1 = *(long *)(param_1[(long)iVar7 * 2] + (long)iVar3 * 8), lVar6 == -1 ||\n           (lVar1 < lVar6)))) {\n      lVar6 = lVar1;\n    }\n    lVar4 = lVar4 + 4;\n  } while (lVar4 != 0x10);\n  pvVar2 = malloc(param_3 * 8);\n  if ((pvVar2 != (void *)0x0) && (uVar5 = 0, 0 < (long)param_3)) {\n    do {\n      lVar4 = 1;\n      if ((uVar5 & 1) != 0) {\n        lVar4 = lVar6;\n      }\n      *(long *)((long)pvVar2 + uVar5 * 8) = lVar4;\n      uVar5 = uVar5 + 1;\n    } while (param_3 != uVar5);\n  }\n  if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return;\n}\n\n",
+  "input_tokens": 8340,
+  "output_tokens": 1720,
+  "latency_s": 44.34,
+  "wall_seconds": 44.337232872028835,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 44.34,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_129_minPath",
+  "job_id": "b68ad8062ec5a68e629449555d3efd099915e95d6b064e8b379e07a739073c30",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796081082,
+ "source_sha256": "e55c1eadb5704e49e86d411edbfaf22a2fc1e19ea3757fa68055f4aa3780d889",
+ "output_sha256": "6c9f80235b6c225c7d4fdfafc0b7ecf963e3d0c036501b80a19c671eb6564bd1"
+}

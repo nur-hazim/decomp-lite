@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "itoav2",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 9.79,
+ "input_tokens": 1089,
+ "output_tokens": 429,
+ "worker_job_id": "524b92dff95b684a47bd388efdda4c8485efe1a7d15c7c0324047b065f64f2c6",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001720",
+ "input_binary_sha256": "de57391c35046fdc88f0bfa14c204cf4022eb9fc1ca72221764476d1f21cac0a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void uint_to_string_reversed(uint value, char *buffer)\n{\n  ulong remaining_value = value;\n  int current_digit;\n\n  // Convert number to string in reverse order (digits only)\n  do {\n    current_digit = (int)remaining_value;\n    *buffer++ = (char)(current_digit % 10) + '0'; // Extract last digit and convert to ASCII\n    remaining_value = (ulong)current_digit / 10;             // Remove last digit\n  } while (current_digit > 9);\n\n  // Handle negative sign if the original input was negative\n  if ((int)value < 0) {\n    *buffer++ = '-';\n  }\n  \n  // Null-terminate the resulting string\n  *buffer = '\\0';\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_001010f9(uint param_1,char *param_2)\\n\\n{\\n  int iVar1;\\n  ulong uVar2;\\n  char *pcVar3;\\n  \\n  uVar2 = (ulong)-param_1;\\n  if ((int)-param_1 < 0) {\\n    uVar2 = (ulong)param_1;\\n  }\\n  do {\\n    pcVar3 = param_2;\\n    param_2 = pcVar3 + 1;\\n    iVar1 = (int)uVar2;\\n    *pcVar3 = (char)(iVar1 % 10) + '0';\\n    uVar2 = (long)iVar1 / 10 & 0xffffffff;\\n  } while (9 < iVar1);\\n  if ((int)param_1 < 0) {\\n    *param_2 = '-';\\n    param_2 = pcVar3 + 2;\\n  }\\n  *param_2 = '\\\\0';\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, yes, yes.\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_001010f9(uint param_1,char *param_2)\\n\\n{\\n  int iVar1;\\n  ulong uVar2;\\n  char *pcVar3;\\n  \\n  uVar2 = (ulong)-param_1;\\n  if ((int)-param_1 < 0) {\\n    uVar2 = (ulong)param_1;\\n  }\\n  do {\\n    pcVar3 = param_2;\\n    param_2 = pcVar3 + 1;\\n    iVar1 = (int)uVar2;\\n    *pcVar3 = (char)(iVar1 % 10) + '0';\\n    uVar2 = (long)iVar1 / 10 & 0xffffffff;\\n  } while (9 < iVar1);\\n  if ((int)param_1 < 0) {\\n    *param_2 = '-';\\n    param_2 = pcVar3 + 2;\\n  }\\n  *param_2 = '\\\\0';\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_001010f9(uint param_1, char *param_2)\\n{\\n  ulong uVar2 = param_1;\\n  int iVar1;\\n\\n  do {\\n    iVar1 = (int)uVar2;\\n    *param_2++ = (char)(iVar1 % 10) + '0';\\n    uVar2 = (ulong)iVar1 / 10;\\n  } while (iVar1 > 9);\\n\\n  if ((int)param_1 < 0) {\\n    *param_2++ = '-';\\n  }\\n  *param_2 = '\\\\0';\\n}\",\n      \"advisor_response\": \"void FUN_001010f9(uint param_1, char *param_2)\\n{\\n  ulong uVar2 = param_1;\\n  int iVar1;\\n\\n  do {\\n    iVar1 = (int)uVar2;\\n    *param_2++ = (char)(iVar1 % 10) + '0';\\n    uVar2 = (ulong)iVar1 / 10;\\n  } while (iVar1 > 9);\\n\\n  if ((int)param_1 < 0) {\\n    *param_2++ = '-';\\n  }\\n  *param_2 = '\\\\0';\\n}\",\n      \"operator\": \"void FUN_001010f9(uint param_1, char *param_2)\\n{\\n  ulong uVar2 = param_1;\\n  int iVar1;\\n\\n  do {\\n    iVar1 = (int)uVar2;\\n    *param_2++ = (char)(iVar1 % 10) + '0';\\n    uVar2 = (ulong)iVar1 / 10;\\n  } while (iVar1 > 9);\\n\\n  if ((int)param_1 < 0) {\\n    *param_2++ = '-';\\n  }\\n  *param_2 = '\\\\0';\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_001010f9(uint param_1, char *param_2)\\n{\\n  ulong uVar2 = param_1;\\n  int iVar1;\\n\\n  do {\\n    iVar1 = (int)uVar2;\\n    *param_2++ = (char)(iVar1 % 10) + '0';\\n    uVar2 = (ulong)iVar1 / 10;\\n  } while (iVar1 > 9);\\n\\n  if ((int)param_1 < 0) {\\n    *param_2++ = '-';\\n  }\\n  *param_2 = '\\\\0';\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_001010f9(uint param_1, char *param_2)\\n{\\n  ulong uVar2 = param_1;\\n  int iVar1;\\n\\n  do {\\n    iVar1 = (int)uVar2;\\n    *param_2++ = (char)(iVar1 % 10) + '0';\\n    uVar2 = (ulong)iVar1 / 10;\\n  } while (iVar1 > 9);\\n\\n  if ((int)param_1 < 0) {\\n    *param_2++ = '-';\\n  }\\n  *param_2 = '\\\\0';\\n}\",\n      \"advisor\": \"\\nvoid FUN_001010f9(uint param_1, char *param_2)\\n{\\n  ulong uVar2 = param_1;\\n  int iVar1;\\n\\n  // Convert number to string in reverse order (digits only)\\n  do {\\n    iVar1 = (int)uVar2;\\n    *param_2++ = (char)(iVar1 % 10) + '0'; // Extract last digit and convert to ASCII\\n    uVar2 = (ulong)iVar1 / 10;             // Remove last digit\\n  } while (iVar1 > 9);\\n\\n  // Handle negative sign if the original input was negative\\n  if ((int)param_1 < 0) {\\n    *param_2++ = '-';\\n  }\\n  \\n  // Null-terminate the resulting string\\n  *param_2 = '\\\\0';\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_001010f9(uint param_1, char *param_2)\\n{\\n  ulong uVar2 = param_1;\\n  int iVar1;\\n\\n  // Convert number to string in reverse order (digits only)\\n  do {\\n    iVar1 = (int)uVar2;\\n    *param_2++ = (char)(iVar1 % 10) + '0'; // Extract last digit and convert to ASCII\\n    uVar2 = (ulong)iVar1 / 10;             // Remove last digit\\n  } while (iVar1 > 9);\\n\\n  // Handle negative sign if the original input was negative\\n  if ((int)param_1 < 0) {\\n    *param_2++ = '-';\\n  }\\n  \\n  // Null-terminate the resulting string\\n  *param_2 = '\\\\0';\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_001010f9(uint param_1, char *param_2)\\n{\\n  ulong uVar2 = param_1;\\n  int iVar1;\\n\\n  // Convert number to string in reverse order (digits only)\\n  do {\\n    iVar1 = (int)uVar2;\\n    *param_2++ = (char)(iVar1 % 10) + '0'; // Extract last digit and convert to ASCII\\n    uVar2 = (ulong)iVar1 / 10;             // Remove last digit\\n  } while (iVar1 > 9);\\n\\n  // Handle negative sign if the original input was negative\\n  if ((int)param_1 < 0) {\\n    *param_2++ = '-';\\n  }\\n  \\n  // Null-terminate the resulting string\\n  *param_2 = '\\\\0';\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_001010f9(uint param_1, char *param_2)\\n{\\n  ulong uVar2 = param_1;\\n  int iVar1;\\n\\n  // Convert number to string in reverse order (digits only)\\n  do {\\n    iVar1 = (int)uVar2;\\n    *param_2++ = (char)(iVar1 % 10) + '0'; // Extract last digit and convert to ASCII\\n    uVar2 = (ulong)iVar1 / 10;             // Remove last digit\\n  } while (iVar1 > 9);\\n\\n  // Handle negative sign if the original input was negative\\n  if ((int)param_1 < 0) {\\n    *param_2++ = '-';\\n  }\\n  \\n  // Null-terminate the resulting string\\n  *param_2 = '\\\\0';\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_001010f9(uint param_1, char *param_2)\\n{\\n  ulong uVar2 = param_1;\\n  int iVar1;\\n\\n  // Convert number to string in reverse order (digits only)\\n  do {\\n    iVar1 = (int)uVar2;\\n    *param_2++ = (char)(iVar1 % 10) + '0'; // Extract last digit and convert to ASCII\\n    uVar2 = (ulong)iVar1 / 10;             // Remove last digit\\n  } while (iVar1 > 9);\\n\\n  // Handle negative sign if the original input was negative\\n  if ((int)param_1 < 0) {\\n    *param_2++ = '-';\\n  }\\n  \\n  // Null-terminate the resulting string\\n  *param_2 = '\\\\0';\\n}\\n\",\n      \"advisor\": \"\\nvoid uint_to_string_reversed(uint value, char *buffer)\\n{\\n  ulong remaining_value = value;\\n  int current_digit;\\n\\n  // Convert number to string in reverse order (digits only)\\n  do {\\n    current_digit = (int)remaining_value;\\n    *buffer++ = (char)(current_digit % 10) + '0'; // Extract last digit and convert to ASCII\\n    remaining_value = (ulong)current_digit / 10;             // Remove last digit\\n  } while (current_digit > 9);\\n\\n  // Handle negative sign if the original input was negative\\n  if ((int)value < 0) {\\n    *buffer++ = '-';\\n  }\\n  \\n  // Null-terminate the resulting string\\n  *buffer = '\\\\0';\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_001010f9\\\": \\\"uint_to_string_reversed\\\", \\\"param_1\\\": \\\"value\\\", \\\"param_2\\\": \\\"buffer\\\", \\\"uVar2\\\": \\\"remaining_value\\\", \\\"iVar1\\\": \\\"current_digit\\\"}\",\n      \"operator\": \"\\nvoid uint_to_string_reversed(uint value, char *buffer)\\n{\\n  ulong remaining_value = value;\\n  int current_digit;\\n\\n  // Convert number to string in reverse order (digits only)\\n  do {\\n    current_digit = (int)remaining_value;\\n    *buffer++ = (char)(current_digit % 10) + '0'; // Extract last digit and convert to ASCII\\n    remaining_value = (ulong)current_digit / 10;             // Remove last digit\\n  } while (current_digit > 9);\\n\\n  // Handle negative sign if the original input was negative\\n  if ((int)value < 0) {\\n    *buffer++ = '-';\\n  }\\n  \\n  // Null-terminate the resulting string\\n  *buffer = '\\\\0';\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid uint_to_string_reversed(uint value, char *buffer)\\n{\\n  ulong remaining_value = value;\\n  int current_digit;\\n\\n  // Convert number to string in reverse order (digits only)\\n  do {\\n    current_digit = (int)remaining_value;\\n    *buffer++ = (char)(current_digit % 10) + '0'; // Extract last digit and convert to ASCII\\n    remaining_value = (ulong)current_digit / 10;             // Remove last digit\\n  } while (current_digit > 9);\\n\\n  // Handle negative sign if the original input was negative\\n  if ((int)value < 0) {\\n    *buffer++ = '-';\\n  }\\n  \\n  // Null-terminate the resulting string\\n  *buffer = '\\\\0';\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid uint_to_string_reversed(uint value, char *buffer)\\n{\\n  ulong remaining_value = value;\\n  int current_digit;\\n\\n  // Convert number to string in reverse order (digits only)\\n  do {\\n    current_digit = (int)remaining_value;\\n    *buffer++ = (char)(current_digit % 10) + '0'; // Extract last digit and convert to ASCII\\n    remaining_value = (ulong)current_digit / 10;             // Remove last digit\\n  } while (current_digit > 9);\\n\\n  // Handle negative sign if the original input was negative\\n  if ((int)value < 0) {\\n    *buffer++ = '-';\\n  }\\n  \\n  // Null-terminate the resulting string\\n  *buffer = '\\\\0';\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_001010f9(uint param_1,char *param_2)\n\n{\n  int iVar1;\n  ulong uVar2;\n  char *pcVar3;\n  \n  uVar2 = (ulong)-param_1;\n  if ((int)-param_1 < 0) {\n    uVar2 = (ulong)param_1;\n  }\n  do {\n    pcVar3 = param_2;\n    param_2 = pcVar3 + 1;\n    iVar1 = (int)uVar2;\n    *pcVar3 = (char)(iVar1 % 10) + '0';\n    uVar2 = (long)iVar1 / 10 & 0xffffffff;\n  } while (9 < iVar1);\n  if ((int)param_1 < 0) {\n    *param_2 = '-';\n    param_2 = pcVar3 + 2;\n  }\n  *param_2 = '\\0';\n  return;\n}\n\n",
+  "input_tokens": 1089,
+  "output_tokens": 429,
+  "latency_s": 9.79,
+  "wall_seconds": 9.788345641998603,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 9.79,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001720",
+  "job_id": "524b92dff95b684a47bd388efdda4c8485efe1a7d15c7c0324047b065f64f2c6",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795611416,
+ "source_sha256": "4f0ed315648b44d96e367fd6a4a8c4c53ac932658de82213fb90c180a3b53b6c",
+ "output_sha256": "566d0d0c30328d05860914a838336cb68ce827f82dd8272cafa6643116c88312"
+}

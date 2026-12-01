@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_113_odd_count",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.16,
+ "input_tokens": 1005,
+ "output_tokens": 546,
+ "worker_job_id": "05fb4ba3ab0d6c701fd0721f38510c96982565666c4046593f6cd7a6882c8aea",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_113_odd_count",
+ "input_binary_sha256": "5471ae1579eb32dd7c226080999d214d193994a166b55191a0bd669bb6b1775c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Array\noddn(char **input, size_t input_len)\n{\n    struct Array ret = {input_len, NULL};\n    ret.array = malloc(input_len * sizeof(char *));\n    if (ret.array == NULL)\n        return ret;\n\n    char *t = \"the number of odd elements in the string i of the input.\";\n    char *intstr = \"%d\";\n    char intbuf[24];\n    int intlen;\n    size_t tlen = strlen(t);\n    size_t i;\n    for (i = 0; i < input_len; i++) {\n        char *str = input[i];\n        int c = 0;\n        if (str != NULL) {\n            size_t j;\n            for (j = 0; str[j] != '\\0'; j++) {\n                if (str[j] == '0' || str[j] == '2' || str[j] == '4' ||\n                    str[j] == '6' || str[j] == '8')\n                    c++;\n            }\n        }\n        intlen = __snprintf_chk(intbuf, sizeof intbuf, 2, sizeof intbuf, intstr, c);\n        size_t replacements = 0;\n        size_t j;\n        for (j = 0; j < tlen; j++)\n            if (t[j] == 'i')\n                replacements++;\n        size_t newlen = tlen + replacements * (intlen - 1);\n        char *newstr = malloc(newlen + 1);\n        if (newstr != NULL) {\n            size_t src = 0;\n            size_t dst = 0;\n            for (size_t j = 0; j < tlen; j++) {\n                if (t[j] == 'i') {\n                    for (int k = 0; k < intlen; k++)\n                        newstr[dst++] = intbuf[k];\n                } else {\n                    newstr[dst++] = t[j];\n                }\n            }\n            newstr[dst] = '\\0';\n        }\n        ret.array[i] = newstr;\n    }\n    return ret;\n}\n",
+  "raw_text": " struct Array\noddn(char **input, size_t input_len)\n{\n    struct Array ret = {input_len, NULL};\n    ret.array = malloc(input_len * sizeof(char *));\n    if (ret.array == NULL)\n        return ret;\n\n    char *t = \"the number of odd elements in the string i of the input.\";\n    char *intstr = \"%d\";\n    char intbuf[24];\n    int intlen;\n    size_t tlen = strlen(t);\n    size_t i;\n    for (i = 0; i < input_len; i++) {\n        char *str = input[i];\n        int c = 0;\n        if (str != NULL) {\n            size_t j;\n            for (j = 0; str[j] != '\\0'; j++) {\n                if (str[j] == '0' || str[j] == '2' || str[j] == '4' ||\n                    str[j] == '6' || str[j] == '8')\n                    c++;\n            }\n        }\n        intlen = __snprintf_chk(intbuf, sizeof intbuf, 2, sizeof intbuf, intstr, c);\n        size_t replacements = 0;\n        size_t j;\n        for (j = 0; j < tlen; j++)\n            if (t[j] == 'i')\n                replacements++;\n        size_t newlen = tlen + replacements * (intlen - 1);\n        char *newstr = malloc(newlen + 1);\n        if (newstr != NULL) {\n            size_t src = 0;\n            size_t dst = 0;\n            for (size_t j = 0; j < tlen; j++) {\n                if (t[j] == 'i') {\n                    for (int k = 0; k < intlen; k++)\n                        newstr[dst++] = intbuf[k];\n                } else {\n                    newstr[dst++] = t[j];\n                }\n            }\n            newstr[dst] = '\\0';\n        }\n        ret.array[i] = newstr;\n    }\n    return ret;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101159(long param_1,long param_2)\n\n{\n  byte bVar1;\n  void *pvVar2;\n  byte *pbVar3;\n  long lVar4;\n  void *pvVar5;\n  long lVar6;\n  long lVar7;\n  int iVar8;\n  long lVar9;\n  long in_FS_OFFSET;\n  undefined1 auVar10 [16];\n  char local_58 [24];\n  long local_40;\n  \n  pvVar2 = (void *)0x0;\n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_2 != 0) {\n    pvVar2 = malloc(param_2 * 8);\n    if (pvVar2 != (void *)0x0) {\n      lVar9 = 0;\n      do {\n        pbVar3 = *(byte **)(param_1 + lVar9 * 8);\n        iVar8 = 0;\n        if (pbVar3 != (byte *)0x0) {\n          while( true ) {\n            bVar1 = *pbVar3;\n            if (bVar1 == 0) break;\n            if (bVar1 < 0x3a) {\n              iVar8 = (iVar8 + 1) - (uint)((0x2aa000000000000U >> ((ulong)bVar1 & 0x3f) & 1) == 0);\n            }\n            pbVar3 = pbVar3 + 1;\n          }\n        }\n        iVar8 = __snprintf_chk(local_58,0x18,2,0x18,&DAT_00102000,iVar8);\n        lVar7 = 0;\n        lVar4 = 0;\n        do {\n          if (\"the number of odd elements in the string i of the input.\"[lVar4] == 'i') {\n            lVar7 = lVar7 + 1;\n          }\n          lVar4 = lVar4 + 1;\n        } while (lVar4 != 0x38);\n        pvVar5 = malloc(((long)iVar8 + -1) * lVar7 + 0x39);\n        if (pvVar5 != (void *)0x0) {\n          lVar7 = 0;\n          lVar4 = 0;\n          do {\n            if (\"the number of odd elements in the string i of the input.\"[lVar7] == 'i') {\n              for (lVar6 = 0; (int)lVar6 < iVar8; lVar6 = lVar6 + 1) {\n                ((char *)((long)pvVar5 + lVar4))[lVar6] = local_58[lVar6];\n              }\n              lVar4 = lVar4 + iVar8;\n            }\n            else {\n              *(char *)((long)pvVar5 + lVar4) =\n                   \"the number of odd elements in the string i of the input.\"[lVar7];\n              lVar4 = lVar4 + 1;\n            }\n            lVar7 = lVar7 + 1;\n          } while (lVar7 != 0x38);\n          *(undefined1 *)((long)pvVar5 + lVar4) = 0;\n        }\n        *(void **)((long)pvVar2 + lVar9 * 8) = pvVar5;\n        lVar9 = lVar9 + 1;\n      } while (param_2 != lVar9);\n    }\n  }\n  if (local_40 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  auVar10._8_8_ = param_2;\n  auVar10._0_8_ = pvVar2;\n  return auVar10;\n}\n# What is the source code?\n",
+  "input_tokens": 1005,
+  "output_tokens": 546,
+  "latency_s": 10.16,
+  "wall_seconds": 10.156650273012929,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_113_odd_count",
+  "job_id": "05fb4ba3ab0d6c701fd0721f38510c96982565666c4046593f6cd7a6882c8aea",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074330,
+ "source_sha256": "36fbe24a010dac21f326466d444fa9448d6086f1fd64640fa1b28bbd67c959f1",
+ "output_sha256": "2dbdb1427b1ca8b03290716b7007965cb682f7adb7040de9838f5986ee1553a3"
+}

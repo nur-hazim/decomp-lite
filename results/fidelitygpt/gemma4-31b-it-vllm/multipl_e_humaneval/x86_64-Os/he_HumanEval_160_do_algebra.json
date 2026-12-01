@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_160_do_algebra",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 45.74,
+ "input_tokens": 10942,
+ "output_tokens": 1811,
+ "worker_job_id": "dd0c4aba57248739520bd932a3879ba49e207282b5cb151132fb09c07a008a06",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_160_do_algebra",
+ "input_binary_sha256": "0de22338f1a7118a730e3570a80adc90203d7bd9b61d49409c2623480b0daf21",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "undefined8 FUN_00101290(long param_1, long param_2, undefined8 *param_3, long param_4)\n{\n  char **string_array;\n  char *current_str;\n  int current_len;\n  int cmp_res;\n  int i;\n  int j;\n  undefined8 *stack_ptr;\n  char **history_ptr;\n  undefined8 current_val;\n  undefined8 result_val;\n  int history_idx;\n\n  if (param_4 != 0) {\n    stack_ptr = malloc(param_4 * 8);\n    history_ptr = malloc(param_4 * 8);\n    if (stack_ptr != NULL && history_ptr != NULL) {\n      i = 0;\n      history_idx = -1;\n      j = 0;\n      stack_ptr[0] = *param_3;\n      do {\n        if (param_2 == i) {\n          while (j > 0) {\n            result_val = stack_ptr[j];\n            if (history_idx < 0) break;\n            result_val = FUN_001011db(stack_ptr[j - 1], result_val, history_ptr[history_idx]); //fixed\n            stack_ptr[j - 1] = result_val;\n            j--;\n          }\n          free(stack_ptr);\n          free(history_ptr);\n          return result_val;\n        }\n        current_str = string_array[i]; //fixed\n        i++;\n        current_val = param_3[i];\n        current_len = FUN_00101159(current_str);\n        cmp_res = strcmp(current_str, \"**\");\n        \n        int temp_j = j;\n        while (history_idx >= 0) { //fixed\n          undefined8 hist_val = history_ptr[history_idx]; //fixed\n          int hist_len = FUN_00101159(hist_val);\n          if (hist_len < current_len) break;\n          \n          if ((current_len == hist_len) && (cmp_res == 0)) break;\n          \n          undefined8 combined = FUN_001011db(stack_ptr[temp_j - 1], stack_ptr[temp_j], hist_val);\n          stack_ptr[temp_j - 1] = combined;\n          temp_j--;\n          history_idx--;\n        }\n        \n        history_idx++; //fixed\n        history_ptr[history_idx] = current_str; //fixed\n        j = temp_j + 1;\n        stack_ptr[j] = current_val;\n      } while (true);\n    }\n    if (stack_ptr != NULL) free(stack_ptr);\n    if (history_ptr != NULL) free(history_ptr);\n  }\n  return 0;\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_00101290(long param_1,long param_2,undefined8 *param_3,long param_4)\\n\\n{\\n  long lVar1;\\n  char *__s1;\\n  int iVar2;\\n  int iVar3;\\n  int iVar4;\\n  undefined8 *__ptr;\\n  void *__ptr_00;\\n  undefined8 uVar5; //Distortion type I4\\n  undefined8 uVar6;\\n  int iVar7; //Distortion type I4\\n  long lVar8; //Distortion type I4\\n  long lVar9; //Distortion type I4\\n  long lVar10; //Distortion type I4\\n  undefined8 *puVar11; //Distortion type I4\\n  undefined8 *puVar12; //Distortion type I4\\n  \\n  if (param_4 != 0) {\\n    __ptr = malloc(param_4 * 8);\\n    __ptr_00 = malloc(param_4 * 8);\\n    if (__ptr != (undefined8 *)0x0) {\\n      if (__ptr_00 != (void *)0x0) {\\n        lVar10 = 0;\\n        iVar7 = -1;\\n        iVar4 = 0;\\n        *__ptr = *param_3;\\n        do {\\n          lVar8 = (long)iVar7;\\n          if (param_2 == lVar10) {\\n            puVar11 = __ptr + iVar4;\\n            while( true ) {\\n              puVar12 = puVar11 + -1;\\n              uVar6 = *puVar11;\\n              if ((int)lVar8 < 0) break;\\n              lVar10 = lVar8 * 8; //Distortion type I1\\n              lVar8 = lVar8 + -1;\\n              uVar6 = FUN_001011db(*puVar12,uVar6,*(undefined8 *)((long)__ptr_00 + lVar10)); //Distortion type I1\\n              *puVar12 = uVar6;\\n              puVar11 = puVar12;\\n            }\\n            free(__ptr);\\n            free(__ptr_00);\\n            return uVar6;\\n          }\\n          __s1 = *(char **)(param_1 + lVar10 * 8); //Distortion type I1\\n          lVar10 = lVar10 + 1;\\n          uVar6 = param_3[lVar10];\\n          iVar2 = FUN_00101159(__s1);\\n          iVar3 = strcmp(__s1,\\\"**\\\");\\n          lVar9 = (long)iVar4;\\n          while (iVar7 = (int)lVar8, -1 < iVar7) { //I4\\n            uVar5 = *(undefined8 *)((long)__ptr_00 + lVar8 * 8); //I1\\n            iVar4 = FUN_00101159(uVar5);\\n            if (iVar4 < iVar2) break;\\n            lVar8 = lVar8 + -1;\\n            lVar1 = lVar9 + -1;\\n            if ((iVar2 == iVar4) && (iVar3 == 0)) break;\\n            uVar5 = FUN_001011db(__ptr[lVar1],__ptr[lVar9],uVar5);\\n            __ptr[lVar1] = uVar5;\\n            lVar9 = lVar1;\\n          }\\n          iVar7 = iVar7 + 1; //I4\\n          *(char **)((long)__ptr_00 + (long)iVar7 * 8) = __s1; //I1\\n          iVar4 = (int)lVar9 + 1;\\n          __ptr[iVar4] = uVar6;\\n        } while( true );\\n      }\\n      if (__ptr != (undefined8 *)0x0) {\\n        free(__ptr);\\n      }\\n    }\\n    if (__ptr_00 != (void *)0x0) {\\n      free(__ptr_00);\\n    }\\n  }\\n  return 0;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nundefined8 FUN_00101290(long param_1, long param_2, undefined8 *param_3, long param_4)\\n{\\n  char **string_array;\\n  char *current_str;\\n  int current_len;\\n  int cmp_res;\\n  int i;\\n  int j;\\n  undefined8 *stack_ptr;\\n  char **history_ptr;\\n  undefined8 current_val;\\n  undefined8 result_val;\\n  int history_idx;\\n\\n  if (param_4 != 0) {\\n    stack_ptr = malloc(param_4 * 8);\\n    history_ptr = malloc(param_4 * 8);\\n    if (stack_ptr != NULL && history_ptr != NULL) {\\n      i = 0;\\n      history_idx = -1;\\n      j = 0;\\n      stack_ptr[0] = *param_3;\\n      do {\\n        if (param_2 == i) {\\n          while (j > 0) {\\n            result_val = stack_ptr[j];\\n            if (history_idx < 0) break;\\n            result_val = FUN_001011db(stack_ptr[j - 1], result_val, history_ptr[history_idx]); //fixed\\n            stack_ptr[j - 1] = result_val;\\n            j--;\\n          }\\n          free(stack_ptr);\\n          free(history_ptr);\\n          return result_val;\\n        }\\n        current_str = string_array[i]; //fixed\\n        i++;\\n        current_val = param_3[i];\\n        current_len = FUN_00101159(current_str);\\n        cmp_res = strcmp(current_str, \\\"**\\\");\\n        \\n        int temp_j = j;\\n        while (history_idx >= 0) { //fixed\\n          undefined8 hist_val = history_ptr[history_idx]; //fixed\\n          int hist_len = FUN_00101159(hist_val);\\n          if (hist_len < current_len) break;\\n          \\n          if ((current_len == hist_len) && (cmp_res == 0)) break;\\n          \\n          undefined8 combined = FUN_001011db(stack_ptr[temp_j - 1], stack_ptr[temp_j], hist_val);\\n          stack_ptr[temp_j - 1] = combined;\\n          temp_j--;\\n          history_idx--;\\n        }\\n        \\n        history_idx++; //fixed\\n        history_ptr[history_idx] = current_str; //fixed\\n        j = temp_j + 1;\\n        stack_ptr[j] = current_val;\\n      } while (true);\\n    }\\n    if (stack_ptr != NULL) free(stack_ptr);\\n    if (history_ptr != NULL) free(history_ptr);\\n  }\\n  return 0;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 10942,\n    \"completion_tokens\": 1811,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_00101290(long param_1,long param_2,undefined8 *param_3,long param_4)\n\n{\n  long lVar1;\n  char *__s1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  undefined8 *__ptr;\n  void *__ptr_00;\n  undefined8 uVar5;\n  undefined8 uVar6;\n  int iVar7;\n  long lVar8;\n  long lVar9;\n  long lVar10;\n  undefined8 *puVar11;\n  undefined8 *puVar12;\n  \n  if (param_4 != 0) {\n    __ptr = malloc(param_4 * 8);\n    __ptr_00 = malloc(param_4 * 8);\n    if (__ptr != (undefined8 *)0x0) {\n      if (__ptr_00 != (void *)0x0) {\n        lVar10 = 0;\n        iVar7 = -1;\n        iVar4 = 0;\n        *__ptr = *param_3;\n        do {\n          lVar8 = (long)iVar7;\n          if (param_2 == lVar10) {\n            puVar11 = __ptr + iVar4;\n            while( true ) {\n              puVar12 = puVar11 + -1;\n              uVar6 = *puVar11;\n              if ((int)lVar8 < 0) break;\n              lVar10 = lVar8 * 8;\n              lVar8 = lVar8 + -1;\n              uVar6 = FUN_001011db(*puVar12,uVar6,*(undefined8 *)((long)__ptr_00 + lVar10));\n              *puVar12 = uVar6;\n              puVar11 = puVar12;\n            }\n            free(__ptr);\n            free(__ptr_00);\n            return uVar6;\n          }\n          __s1 = *(char **)(param_1 + lVar10 * 8);\n          lVar10 = lVar10 + 1;\n          uVar6 = param_3[lVar10];\n          iVar2 = FUN_00101159(__s1);\n          iVar3 = strcmp(__s1,\"**\");\n          lVar9 = (long)iVar4;\n          while (iVar7 = (int)lVar8, -1 < iVar7) {\n            uVar5 = *(undefined8 *)((long)__ptr_00 + lVar8 * 8);\n            iVar4 = FUN_00101159(uVar5);\n            if (iVar4 < iVar2) break;\n            lVar8 = lVar8 + -1;\n            lVar1 = lVar9 + -1;\n            if ((iVar2 == iVar4) && (iVar3 == 0)) break;\n            uVar5 = FUN_001011db(__ptr[lVar1],__ptr[lVar9],uVar5);\n            __ptr[lVar1] = uVar5;\n            lVar9 = lVar1;\n          }\n          iVar7 = iVar7 + 1;\n          *(char **)((long)__ptr_00 + (long)iVar7 * 8) = __s1;\n          iVar4 = (int)lVar9 + 1;\n          __ptr[iVar4] = uVar6;\n        } while( true );\n      }\n      if (__ptr != (undefined8 *)0x0) {\n        free(__ptr);\n      }\n    }\n    if (__ptr_00 != (void *)0x0) {\n      free(__ptr_00);\n    }\n  }\n  return 0;\n}\n\n",
+  "input_tokens": 10942,
+  "output_tokens": 1811,
+  "latency_s": 45.74,
+  "wall_seconds": 45.737359026039485,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 45.74,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_160_do_algebra",
+  "job_id": "dd0c4aba57248739520bd932a3879ba49e207282b5cb151132fb09c07a008a06",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796085521,
+ "source_sha256": "13daa524a6cebb0f68541036a2a34005253e39fd4abe2908279ee01f8b10b6e4",
+ "output_sha256": "0b77098afbc2860733c906d908ced48fd48c8ab6d35b6c73caad8b482601d3df"
+}

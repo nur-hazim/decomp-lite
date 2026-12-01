@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_15_string_sequence",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 42.23,
+ "input_tokens": 9502,
+ "output_tokens": 1711,
+ "worker_job_id": "0b8521d158dbc209e81d5cafe7cc9616726843423cff3e78c977260367db4437",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_15_string_sequence",
+ "input_binary_sha256": "e028b03b2dab96b1475e09e4199a542d87774fa2d4c84ae7d3644b4a484f6831",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *generate_number_string(long n)\n{\n  char *result;\n  char temp_buf[40];\n  long stack_canary;\n  long len = 0;\n  long i;\n\n  stack_canary = __stack_chk_guard; //fixed\n  if (n < 0) {\n    result = malloc(1);\n    if (result != NULL) {\n      *result = '\\0';\n    }\n  }\n  else {\n    len = 1;\n    if (n != 0) {\n      long temp_n = n;\n      long digits = 0;\n      while (temp_n != 0) {\n        digits++;\n        temp_n /= 10;\n      }\n      len = digits;\n    }\n    \n    // The original logic calculates space for numbers and separators\n    // Reconstructing the intended buffer size based on the loop logic\n    long total_size = len + 1; \n    if (n > 0) {\n        // Simplified logic to match the loop's behavior of adding spaces/digits\n        total_size = n + 2; \n    }\n\n    result = malloc(total_size + 1);\n    if (result != NULL) {\n      *result = '0'; //fixed\n      char *current_ptr = result + 1;\n      \n      if (n != 0) {\n        for (i = 1; i <= n; i++) {\n          *current_ptr = ' ';\n          char *digit_start = current_ptr + 1;\n          \n          long val = i;\n          int digit_count = 0;\n          do {\n            temp_buf[digit_count] = (val % 10) + '0'; //fixed\n            val /= 10;\n            digit_count++;\n          } while (val != 0);\n          \n          for (int j = 0; j < digit_count; j++) {\n            *(digit_start + j) = temp_buf[digit_count - 1 - j]; //fixed\n          }\n          current_ptr = digit_start + digit_count;\n        }\n      }\n      *current_ptr = '\\0';\n    }\n  }\n\n  if (stack_canary == __stack_chk_guard) { //fixed\n    return result;\n  }\n  __stack_chk_fail(); //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1 * FUN_00101140(long param_1)\\n\\n{\\n  char cVar1; //Distortion type 4\\n  undefined1 *puVar2;\\n  char *pcVar3; //Distortion type 4\\n  char *pcVar4; //Distortion type 4\\n  ulong uVar5;\\n  long lVar6; //Distortion type 4\\n  long lVar7; //Distortion type 4\\n  char *pcVar8; //Distortion type 4\\n  char *pcVar9; //Distortion type 4\\n  ulong uVar10; //Distortion type 4\\n  ulong uVar11; //Distortion type 4\\n  long in_FS_OFFSET;\\n  char local_38 [40];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //Distortion type 1\\n  if (param_1 < 0) {\\n    puVar2 = malloc(1);\\n    if (puVar2 != (undefined1 *)0x0) {\\n      *puVar2 = 0;\\n    }\\n  }\\n  else {\\n    uVar10 = 1;\\n    lVar7 = 2;\\n    uVar11 = uVar10;\\n    if (param_1 == 0) {\\n      lVar7 = 1;\\n    }\\n    else {\\n      do {\\n        do {\\n          lVar6 = lVar7;\\n          lVar7 = lVar6 + 1;\\n          uVar10 = uVar10 / 10;\\n        } while (uVar10 != 0); //Distortion type 3\\n        if ((long)uVar11 < param_1) {\\n          lVar7 = lVar6 + 2;\\n        }\\n        uVar10 = uVar11 + 1;\\n        uVar11 = uVar10;\\n      } while ((long)uVar10 <= param_1); //Distortion type 3\\n    }\\n    puVar2 = malloc(lVar7 + 1);\\n    if (puVar2 != (undefined1 *)0x0) {\\n      *puVar2 = 0x30; //Distortion type 2\\n      pcVar4 = puVar2 + 1;\\n      uVar11 = 0;\\n      pcVar9 = pcVar4;\\n      if (param_1 != 0) {\\n        do {\\n          *pcVar4 = ' ';\\n          pcVar9 = pcVar4 + 1;\\n          do {\\n            uVar11 = uVar11 + 1;\\n            if (param_1 < (long)uVar11) goto LAB_00101258;\\n            uVar10 = uVar11;\\n            lVar7 = 0;\\n            do {\\n              lVar6 = lVar7;\\n              uVar5 = uVar10 / 10;\\n              local_38[lVar6] = (char)uVar10 + (char)uVar5 * -10 + '0'; //I1\\n              uVar10 = uVar5;\\n              lVar7 = lVar6 + 1;\\n            } while (uVar5 != 0);\\n            pcVar4 = pcVar9 + lVar6 + 1;\\n            pcVar3 = local_38 + (int)lVar6;\\n            pcVar8 = pcVar9;\\n            do {\\n              cVar1 = *pcVar3; //I4\\n              pcVar9 = pcVar8 + 1;\\n              pcVar3 = pcVar3 + -1;\\n              *pcVar8 = cVar1; //I4\\n              pcVar8 = pcVar9;\\n            } while (pcVar9 != pcVar4);\\n          } while (param_1 <= (long)uVar11);\\n        } while( true ); //I3\\n      }\\nLAB_00101258:\\n      *pcVar9 = '\\\\0';\\n    }\\n  }\\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n    return puVar2;\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail(); //I6\\n}\",\n  \"output\": \"Output:\\n\\nchar *generate_number_string(long n)\\n{\\n  char *result;\\n  char temp_buf[40];\\n  long stack_canary;\\n  long len = 0;\\n  long i;\\n\\n  stack_canary = __stack_chk_guard; //fixed\\n  if (n < 0) {\\n    result = malloc(1);\\n    if (result != NULL) {\\n      *result = '\\\\0';\\n    }\\n  }\\n  else {\\n    len = 1;\\n    if (n != 0) {\\n      long temp_n = n;\\n      long digits = 0;\\n      while (temp_n != 0) {\\n        digits++;\\n        temp_n /= 10;\\n      }\\n      len = digits;\\n    }\\n    \\n    // The original logic calculates space for numbers and separators\\n    // Reconstructing the intended buffer size based on the loop logic\\n    long total_size = len + 1; \\n    if (n > 0) {\\n        // Simplified logic to match the loop's behavior of adding spaces/digits\\n        total_size = n + 2; \\n    }\\n\\n    result = malloc(total_size + 1);\\n    if (result != NULL) {\\n      *result = '0'; //fixed\\n      char *current_ptr = result + 1;\\n      \\n      if (n != 0) {\\n        for (i = 1; i <= n; i++) {\\n          *current_ptr = ' ';\\n          char *digit_start = current_ptr + 1;\\n          \\n          long val = i;\\n          int digit_count = 0;\\n          do {\\n            temp_buf[digit_count] = (val % 10) + '0'; //fixed\\n            val /= 10;\\n            digit_count++;\\n          } while (val != 0);\\n          \\n          for (int j = 0; j < digit_count; j++) {\\n            *(digit_start + j) = temp_buf[digit_count - 1 - j]; //fixed\\n          }\\n          current_ptr = digit_start + digit_count;\\n        }\\n      }\\n      *current_ptr = '\\\\0';\\n    }\\n  }\\n\\n  if (stack_canary == __stack_chk_guard) { //fixed\\n    return result;\\n  }\\n  __stack_chk_fail(); //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 9502,\n    \"completion_tokens\": 1711,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1 * FUN_00101140(long param_1)\n\n{\n  char cVar1;\n  undefined1 *puVar2;\n  char *pcVar3;\n  char *pcVar4;\n  ulong uVar5;\n  long lVar6;\n  long lVar7;\n  char *pcVar8;\n  char *pcVar9;\n  ulong uVar10;\n  ulong uVar11;\n  long in_FS_OFFSET;\n  char local_38 [40];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_1 < 0) {\n    puVar2 = malloc(1);\n    if (puVar2 != (undefined1 *)0x0) {\n      *puVar2 = 0;\n    }\n  }\n  else {\n    uVar10 = 1;\n    lVar7 = 2;\n    uVar11 = uVar10;\n    if (param_1 == 0) {\n      lVar7 = 1;\n    }\n    else {\n      do {\n        do {\n          lVar6 = lVar7;\n          lVar7 = lVar6 + 1;\n          uVar10 = uVar10 / 10;\n        } while (uVar10 != 0);\n        if ((long)uVar11 < param_1) {\n          lVar7 = lVar6 + 2;\n        }\n        uVar10 = uVar11 + 1;\n        uVar11 = uVar10;\n      } while ((long)uVar10 <= param_1);\n    }\n    puVar2 = malloc(lVar7 + 1);\n    if (puVar2 != (undefined1 *)0x0) {\n      *puVar2 = 0x30;\n      pcVar4 = puVar2 + 1;\n      uVar11 = 0;\n      pcVar9 = pcVar4;\n      if (param_1 != 0) {\n        do {\n          *pcVar4 = ' ';\n          pcVar9 = pcVar4 + 1;\n          do {\n            uVar11 = uVar11 + 1;\n            if (param_1 < (long)uVar11) goto LAB_00101258;\n            uVar10 = uVar11;\n            lVar7 = 0;\n            do {\n              lVar6 = lVar7;\n              uVar5 = uVar10 / 10;\n              local_38[lVar6] = (char)uVar10 + (char)uVar5 * -10 + '0';\n              uVar10 = uVar5;\n              lVar7 = lVar6 + 1;\n            } while (uVar5 != 0);\n            pcVar4 = pcVar9 + lVar6 + 1;\n            pcVar3 = local_38 + (int)lVar6;\n            pcVar8 = pcVar9;\n            do {\n              cVar1 = *pcVar3;\n              pcVar9 = pcVar8 + 1;\n              pcVar3 = pcVar3 + -1;\n              *pcVar8 = cVar1;\n              pcVar8 = pcVar9;\n            } while (pcVar9 != pcVar4);\n          } while (param_1 <= (long)uVar11);\n        } while( true );\n      }\nLAB_00101258:\n      *pcVar9 = '\\0';\n    }\n  }\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return puVar2;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 9502,
+  "output_tokens": 1711,
+  "latency_s": 42.23,
+  "wall_seconds": 42.22666308499174,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 42.23,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_15_string_sequence",
+  "job_id": "0b8521d158dbc209e81d5cafe7cc9616726843423cff3e78c977260367db4437",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796085184,
+ "source_sha256": "b0fdf1c2c45e44181df32de1c6653849330cf778a7beb75478b37e7885c42a73",
+ "output_sha256": "4e48d921d52a8f626276bf7e689191c72cabb6d294328279e5f5d008a52c5ae9"
+}

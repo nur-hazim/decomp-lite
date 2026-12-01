@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "diff_stat_reg1_reg2",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 37.5,
+ "input_tokens": 7010,
+ "output_tokens": 1531,
+ "worker_job_id": "c28f686612fac55811773dcae7074eb7a7deb1e1c8f7ff5f0924550000f84768",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002042",
+ "input_binary_sha256": "9ec7b2429bb63df6b8f5f90490ed425c8b5a857c4fb90f152b611df30a5673d2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float calculate_weighted_variance(float slope_x, float intercept_x, float slope_y, float intercept_y, float weight_factor,\n                                 int *grid_mask, float *grid_values, int width, int height)\n{\n  int i;\n  int j;\n  int x_idx;\n  int y_idx;\n  float sum_weighted_diff_sq = 0.0f;\n  float total_weight = 0.0f;\n\n  if (width < 101) {\n    return 0.0f; //fixed\n  }\n\n  for (i = 50; i < width; ++i) {\n    x_idx = (int)((float)i * slope_x + intercept_x + 0.5f) + i; //fixed\n    if (height > 100 && x_idx > -1 && x_idx < width) {\n      y_idx = (int)((float)i * slope_y + intercept_y + 0.5f); //fixed\n      int start_y = y_idx + 50;\n      int end_y = y_idx + height - 50;\n      int current_x = width * start_y + x_idx;\n\n      for (j = start_y; j != end_y; ++j) {\n        while (j > -1 && j < height && grid_mask[((long)i * width + (long)j) * 4] == 1 && \n               grid_mask[current_x] == 2) { //fixed\n          j++;\n          current_x += width;\n          total_weight += 1.0f; //fixed\n          float diff = grid_values[current_x] * weight_factor - grid_values[((long)i * width + (long)j) * 4]; //fixed\n          sum_weighted_diff_sq += diff * diff;\n          if (j == end_y) break; //fixed\n        }\n        j++;\n        current_x += width;\n      }\n    }\n  }\n\n  if (total_weight > 0.0f) {\n    return sum_weighted_diff_sq / total_weight; //fixed\n  }\n  return 0.0f; //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nfloat FUN_00101160(float param_1,float param_2,float param_3,float param_4,float param_5,\\n                  long param_6,long param_7,int param_8,int param_9)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  long lVar3;\\n  int iVar4;\\n  long lVar5; //Distortion type I4\\n  int iVar6;\\n  long lVar7; //Distortion type I4\\n  float fVar8;\\n  float fVar9; //Distortion type I4\\n  float fVar10; //Distortion type I4\\n  \\n  if (param_8 < 0x65) {\\n    return DAT_00102000; //Distortion type I2\\n  }\\n  fVar10 = 0.0;\\n  fVar8 = 0.0;\\n  iVar4 = 0x32;\\n  lVar5 = (long)(param_8 * 0x32) * 4 + 200;\\n  do {\\n    if (((100 < param_9) &&\\n        (iVar2 = (int)((double)((float)iVar4 * param_1 + param_2) + DAT_00102008) + iVar4, //Distortion type I2\\n        -1 < iVar2)) && (iVar2 < param_8)) {\\n      iVar6 = (int)((double)((float)iVar4 * param_3 + param_4) + DAT_00102008); //Distortion type I2\\n      iVar1 = iVar6 + 0x32;\\n      iVar6 = iVar6 + param_9 + -0x32;\\n      iVar2 = param_8 * iVar1 + iVar2;\\n      lVar3 = lVar5;\\n      do {\\n        while (((*(int *)(param_6 + lVar3) == 1 && (-1 < iVar1)) && //Distortion type I1\\n               ((iVar1 < param_9 && (lVar7 = (long)iVar2, *(int *)(param_6 + lVar7 * 4) == 2))))) { //Distortion type I1\\n          iVar1 = iVar1 + 1;\\n          iVar2 = iVar2 + param_8;\\n          fVar10 = fVar10 + _DAT_00102004; //Distortion type I2\\n          fVar9 = *(float *)(param_7 + lVar7 * 4) * param_5 - *(float *)(param_7 + lVar3); //Distortion type I1\\n          lVar3 = lVar3 + (long)param_8 * 4;\\n          fVar8 = fVar8 + fVar9 * fVar9;\\n          if (iVar6 == iVar1) goto LAB_00101278; //Distortion type I3\\n        }\\n        iVar1 = iVar1 + 1;\\n        iVar2 = iVar2 + param_8;\\n        lVar3 = lVar3 + (long)param_8 * 4;\\n      } while (iVar6 != iVar1);\\n    }\\nLAB_00101278:\\niVar4 = iVar4 + 1;\\nlVar5 = lVar5 + 4; //Distortion type I4\\nif (param_8 + -0x32 == iVar4) {\\nif (0.0 < fVar10) { //Distortion type I4\\nreturn fVar8 / fVar10; //Distortion type I4\\n}\\nreturn DAT_00102000; //Distortion type I2\\n}\\n} while( true );\\n}\",\n  \"output\": \"Output:\\n\\nfloat calculate_weighted_variance(float slope_x, float intercept_x, float slope_y, float intercept_y, float weight_factor,\\n                                 int *grid_mask, float *grid_values, int width, int height)\\n{\\n  int i;\\n  int j;\\n  int x_idx;\\n  int y_idx;\\n  float sum_weighted_diff_sq = 0.0f;\\n  float total_weight = 0.0f;\\n\\n  if (width < 101) {\\n    return 0.0f; //fixed\\n  }\\n\\n  for (i = 50; i < width; ++i) {\\n    x_idx = (int)((float)i * slope_x + intercept_x + 0.5f) + i; //fixed\\n    if (height > 100 && x_idx > -1 && x_idx < width) {\\n      y_idx = (int)((float)i * slope_y + intercept_y + 0.5f); //fixed\\n      int start_y = y_idx + 50;\\n      int end_y = y_idx + height - 50;\\n      int current_x = width * start_y + x_idx;\\n\\n      for (j = start_y; j != end_y; ++j) {\\n        while (j > -1 && j < height && grid_mask[((long)i * width + (long)j) * 4] == 1 && \\n               grid_mask[current_x] == 2) { //fixed\\n          j++;\\n          current_x += width;\\n          total_weight += 1.0f; //fixed\\n          float diff = grid_values[current_x] * weight_factor - grid_values[((long)i * width + (long)j) * 4]; //fixed\\n          sum_weighted_diff_sq += diff * diff;\\n          if (j == end_y) break; //fixed\\n        }\\n        j++;\\n        current_x += width;\\n      }\\n    }\\n  }\\n\\n  if (total_weight > 0.0f) {\\n    return sum_weighted_diff_sq / total_weight; //fixed\\n  }\\n  return 0.0f; //fixed\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 7010,\n    \"completion_tokens\": 1531,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nfloat FUN_00101160(float param_1,float param_2,float param_3,float param_4,float param_5,\n                  long param_6,long param_7,int param_8,int param_9)\n\n{\n  int iVar1;\n  int iVar2;\n  long lVar3;\n  int iVar4;\n  long lVar5;\n  int iVar6;\n  long lVar7;\n  float fVar8;\n  float fVar9;\n  float fVar10;\n  \n  if (param_8 < 0x65) {\n    return DAT_00102000;\n  }\n  fVar10 = 0.0;\n  fVar8 = 0.0;\n  iVar4 = 0x32;\n  lVar5 = (long)(param_8 * 0x32) * 4 + 200;\n  do {\n    if (((100 < param_9) &&\n        (iVar2 = (int)((double)((float)iVar4 * param_1 + param_2) + DAT_00102008) + iVar4,\n        -1 < iVar2)) && (iVar2 < param_8)) {\n      iVar6 = (int)((double)((float)iVar4 * param_3 + param_4) + DAT_00102008);\n      iVar1 = iVar6 + 0x32;\n      iVar6 = iVar6 + param_9 + -0x32;\n      iVar2 = param_8 * iVar1 + iVar2;\n      lVar3 = lVar5;\n      do {\n        while (((*(int *)(param_6 + lVar3) == 1 && (-1 < iVar1)) &&\n               ((iVar1 < param_9 && (lVar7 = (long)iVar2, *(int *)(param_6 + lVar7 * 4) == 2))))) {\n          iVar1 = iVar1 + 1;\n          iVar2 = iVar2 + param_8;\n          fVar10 = fVar10 + _DAT_00102004;\n          fVar9 = *(float *)(param_7 + lVar7 * 4) * param_5 - *(float *)(param_7 + lVar3);\n          lVar3 = lVar3 + (long)param_8 * 4;\n          fVar8 = fVar8 + fVar9 * fVar9;\n          if (iVar6 == iVar1) goto LAB_00101278;\n        }\n        iVar1 = iVar1 + 1;\n        iVar2 = iVar2 + param_8;\n        lVar3 = lVar3 + (long)param_8 * 4;\n      } while (iVar6 != iVar1);\n    }\nLAB_00101278:\n    iVar4 = iVar4 + 1;\n    lVar5 = lVar5 + 4;\n    if (param_8 + -0x32 == iVar4) {\n      if (0.0 < fVar10) {\n        return fVar8 / fVar10;\n      }\n      return DAT_00102000;\n    }\n  } while( true );\n}\n\n",
+  "input_tokens": 7010,
+  "output_tokens": 1531,
+  "latency_s": 37.5,
+  "wall_seconds": 37.50423464085907,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 37.5,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex002042",
+  "job_id": "c28f686612fac55811773dcae7074eb7a7deb1e1c8f7ff5f0924550000f84768",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795568612,
+ "source_sha256": "2301b87f9bd1670b524691ab8c3109311c033ba0e3eba31118ade41a9041a73d",
+ "output_sha256": "9d6e451426de57ce87b36e64db7d664421e92a5905cf4f3f6560c7a7bcd5b59b"
+}

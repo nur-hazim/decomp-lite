@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "test_mean1",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000112e <sub_112e>:\n    112e:\tf3 0f 1e fa          \tendbr64\n    1132:\t8d 0c 12             \tlea    (%rdx,%rdx,1),%ecx\n    1135:\t85 d2                \ttest   %edx,%edx\n    1137:\t7e 3a                \tjle    1173\n    1139:\tb8 00 00 00 00       \tmov    $0x0,%eax\n    113e:\t66 0f ef c0          \tpxor   %xmm0,%xmm0\n    1142:\t66 0f 28 c8          \tmovapd %xmm0,%xmm1\n    1146:\tf2 0f 58 0c c6       \taddsd  (%rsi,%rax,8),%xmm1\n    114b:\tf2 0f 58 44 c6 08    \taddsd  0x8(%rsi,%rax,8),%xmm0\n    1151:\t48 83 c0 02          \tadd    $0x2,%rax\n    1155:\t39 c1                \tcmp    %eax,%ecx\n    1157:\t7f ed                \tjg     1146\n    1159:\t66 0f ef d2          \tpxor   %xmm2,%xmm2\n    115d:\tf2 0f 2a d2          \tcvtsi2sd %edx,%xmm2\n    1161:\tf2 0f 5e ca          \tdivsd  %xmm2,%xmm1\n    1165:\tf2 0f 11 0f          \tmovsd  %xmm1,(%rdi)\n    1169:\tf2 0f 5e c2          \tdivsd  %xmm2,%xmm0\n    116d:\tf2 0f 11 47 08       \tmovsd  %xmm0,0x8(%rdi)\n    1172:\tc3                   \tret\n    1173:\t66 0f ef c0          \tpxor   %xmm0,%xmm0\n    1177:\t66 0f 28 c8          \tmovapd %xmm0,%xmm1\n    117b:\teb dc                \tjmp    1159\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nvoid compute_interleaved_averages(double *results, const double *data, int count) {\n    double sum_even = 0.0;\n    double sum_odd = 0.0;\n\n    if (count > 0) {\n        for (int i = 0; i < count * 2; i += 2) {\n            sum_even += data[i];\n            sum_odd += data[i + 1];\n        }\n    }\n\n    double d_count = (double)count;\n    results[0] = sum_even / d_count;\n    results[1] = sum_odd / d_count;\n}",
+   "latency_s": 52.82,
+   "input_tokens": 957,
+   "output_tokens": 2770,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 52.82,
+ "input_tokens": 957,
+ "output_tokens": 2770,
+ "finished_at": 1794892897
+}

@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "FAT_parse_directory",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001100 <sub_1100>:\n    1100:\tf3 0f 1e fa          \tendbr64\n    1104:\t48 8b 02             \tmov    (%rdx),%rax\n    1107:\t48 39 f0             \tcmp    %rsi,%rax\n    110a:\t72 10                \tjb     111c\n    110c:\teb 14                \tjmp    1122\n    110e:\t66 90                \txchg   %ax,%ax\n    1110:\t48 83 c0 01          \tadd    $0x1,%rax\n    1114:\t48 89 02             \tmov    %rax,(%rdx)\n    1117:\t48 39 f0             \tcmp    %rsi,%rax\n    111a:\t74 3a                \tje     1156\n    111c:\t80 3c 07 5c          \tcmpb   $0x5c,(%rdi,%rax,1)\n    1120:\t75 ee                \tjne    1110\n    1122:\t48 39 c6             \tcmp    %rax,%rsi\n    1125:\t74 2f                \tje     1156\n    1127:\t4c 8d 40 01          \tlea    0x1(%rax),%r8\n    112b:\t48 83 c0 02          \tadd    $0x2,%rax\n    112f:\t4c 89 02             \tmov    %r8,(%rdx)\n    1132:\t48 89 01             \tmov    %rax,(%rcx)\n    1135:\t48 39 f0             \tcmp    %rsi,%rax\n    1138:\t72 12                \tjb     114c\n    113a:\teb 16                \tjmp    1152\n    113c:\t0f 1f 40 00          \tnopl   0x0(%rax)\n    1140:\t48 83 c0 01          \tadd    $0x1,%rax\n    1144:\t48 89 01             \tmov    %rax,(%rcx)\n    1147:\t48 39 f0             \tcmp    %rsi,%rax\n    114a:\t73 06                \tjae    1152\n    114c:\t80 3c 07 5c          \tcmpb   $0x5c,(%rdi,%rax,1)\n    1150:\t75 ee                \tjne    1140\n    1152:\t48 2b 02             \tsub    (%rdx),%rax\n    1155:\tc3                   \tret\n    1156:\t31 c0                \txor    %eax,%eax\n    1158:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nsize_t parse_escaped_segment(const char *str, size_t limit, size_t *current_pos, size_t *next_pos) {\n    size_t i = *current_pos;\n\n    while (i < limit && str[i] != '\\\\') {\n        i++;\n        *current_pos = i;\n    }\n\n    if (i >= limit) {\n        return 0;\n    }\n\n    size_t start = i + 1;\n    size_t j = i + 2;\n    *current_pos = start;\n    *next_pos = j;\n\n    while (j < limit && str[j] != '\\\\') {\n        j++;\n        *next_pos = j;\n    }\n\n    return j - start;\n}",
+   "latency_s": 139.38,
+   "input_tokens": 1110,
+   "output_tokens": 7336,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 139.38,
+ "input_tokens": 1110,
+ "output_tokens": 7336,
+ "finished_at": 1794902091
+}

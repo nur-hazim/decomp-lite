@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "compter_mots",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000114c <sub_114c>:\n    114c:\tf3 0f 1e fa          \tendbr64\n    1150:\t55                   \tpush   %rbp\n    1151:\t48 89 f5             \tmov    %rsi,%rbp\n    1154:\t53                   \tpush   %rbx\n    1155:\t48 89 fb             \tmov    %rdi,%rbx\n    1158:\t51                   \tpush   %rcx\n    1159:\te8 f2 fe ff ff       \tcall   1050 <strlen@plt>\n    115e:\t48 8d 44 03 ff       \tlea    -0x1(%rbx,%rax,1),%rax\n    1163:\t80 38 20             \tcmpb   $0x20,(%rax)\n    1166:\t75 08                \tjne    1170\n    1168:\tc6 00 00             \tmovb   $0x0,(%rax)\n    116b:\t48 ff c8             \tdec    %rax\n    116e:\teb f3                \tjmp    1163\n    1170:\t8a 03                \tmov    (%rbx),%al\n    1172:\t3c 20                \tcmp    $0x20,%al\n    1174:\t75 05                \tjne    117b\n    1176:\t48 ff c3             \tinc    %rbx\n    1179:\teb f5                \tjmp    1170\n    117b:\t45 31 c0             \txor    %r8d,%r8d\n    117e:\t84 c0                \ttest   %al,%al\n    1180:\t41 0f 95 c0          \tsetne  %r8b\n    1184:\t31 d2                \txor    %edx,%edx\n    1186:\t31 c0                \txor    %eax,%eax\n    1188:\t31 ff                \txor    %edi,%edi\n    118a:\t8a 0b                \tmov    (%rbx),%cl\n    118c:\t84 c9                \ttest   %cl,%cl\n    118e:\t74 41                \tje     11d1\n    1190:\t80 f9 22             \tcmp    $0x22,%cl\n    1193:\t74 05                \tje     119a\n    1195:\t80 f9 27             \tcmp    $0x27,%cl\n    1198:\t75 05                \tjne    119f\n    119a:\t83 f7 01             \txor    $0x1,%edi\n    119d:\teb 2d                \tjmp    11cc\n    119f:\t80 f9 20             \tcmp    $0x20,%cl\n    11a2:\t75 25                \tjne    11c9\n    11a4:\tf7 c7 01 00 00 00    \ttest   $0x1,%edi\n    11aa:\t75 1d                \tjne    11c9\n    11ac:\t48 39 c2             \tcmp    %rax,%rdx\n    11af:\t48 0f 42 d0          \tcmovb  %rax,%rdx\n    11b3:\t41 ff c0             \tinc    %r8d\n    11b6:\t80 3b 20             \tcmpb   $0x20,(%rbx)\n    11b9:\t75 05                \tjne    11c0\n    11bb:\t48 ff c3             \tinc    %rbx\n    11be:\teb f6                \tjmp    11b6\n    11c0:\t48 ff cb             \tdec    %rbx\n    11c3:\t31 c0                \txor    %eax,%eax\n    11c5:\t31 ff                \txor    %edi,%edi\n    11c7:\teb 03                \tjmp    11cc\n    11c9:\t48 ff c0             \tinc    %rax\n    11cc:\t48 ff c3             \tinc    %rbx\n    11cf:\teb b9                \tjmp    118a\n    11d1:\t48 39 d0             \tcmp    %rdx,%rax\n    11d4:\t48 0f 42 c2          \tcmovb  %rdx,%rax\n    11d8:\t48 89 45 00          \tmov    %rax,0x0(%rbp)\n    11dc:\t44 89 c0             \tmov    %r8d,%eax\n    11df:\t5a                   \tpop    %rdx\n    11e0:\t5b                   \tpop    %rbx\n    11e1:\t5d                   \tpop    %rbp\n    11e2:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <string.h>\n\nint count_words(char *str, int *max_len) {\n    if (!str) return 0;\n\n    size_t len = strlen(str);\n    while (len > 0 && str[len - 1] == ' ') {\n        str[len - 1] = '\\0';\n        len--;\n    }\n\n    char *p = str;\n    while (*p == ' ') {\n        p++;\n    }\n\n    if (*p == '\\0') {\n        *max_len = 0;\n        return 0;\n    }\n\n    int word_count = 1;\n    int current_word_len = 0;\n    int longest_word_len = 0;\n    int in_quote = 0;\n\n    while (*p != '\\0') {\n        if (*p == '\"' || *p == '\\'') {\n            in_quote ^= 1;\n        } else if (*p == ' ' && !in_quote) {\n            if (current_word_len > longest_word_len) {\n                longest_word_len = current_word_len;\n            }\n            word_count++;\n            while (*p == ' ') {\n                p++;\n            }\n            p--; \n            current_word_len = 0;\n            in_quote = 0;\n        } else {\n            current_word_len++;\n        }\n        p++;\n    }\n\n    if (current_word_len > longest_word_len) {\n        longest_word_len = current_word_len;\n    }\n\n    *max_len = longest_word_len;\n    return word_count;\n}",
+   "latency_s": 82.77,
+   "input_tokens": 1657,
+   "output_tokens": 3913,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 82.77,
+ "input_tokens": 1657,
+ "output_tokens": 3913,
+ "finished_at": 1794923751
+}

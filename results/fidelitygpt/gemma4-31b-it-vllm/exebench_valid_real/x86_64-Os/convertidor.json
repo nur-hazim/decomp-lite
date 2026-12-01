@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "convertidor",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.96,
+ "input_tokens": 2332,
+ "output_tokens": 802,
+ "worker_job_id": "e22b1a8f34f7a3352f8fb61f663cc44b89484f21553d6db474e9921aced0518c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001018",
+ "input_binary_sha256": "cbec3c22f81eda55816dfeed02cdf58982e8c8a4e230ebc974ed05e5b3331cf7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void itoa_custom(long num, char *dest)\n{\n  char buffer[81];\n  long stack_canary;\n  int i;\n  int is_negative;\n\n  stack_canary = __stack_chk_guard; //fixed\n  is_negative = num < 0;\n  if (!is_negative) {\n    num = -num;\n  }\n\n  i = 0;\n  do {\n    buffer[i] = (char)((num & 1) + '0'); //fixed\n    if (num <= 1) break;\n    i++;\n    num = num >> 1;\n  } while (1);\n\n  int len = i + 1;\n  buffer[len] = (char)((is_negative ? '-' : '+')); //fixed (Corrected logic for sign)\n  \n  int j = len;\n  char *ptr = dest;\n  do {\n    *ptr = buffer[j]; //fixed\n    ptr++;\n    j--;\n  } while (j != -1);\n\n  dest[len + 1] = '\\0';\n\n  if (stack_canary != __stack_chk_guard) { //fixed\n    __stack_chk_fail();\n  }\n  return;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101119(long param_1,char *param_2)\\n\\n{\\n  char *pcVar1;\\n  bool bVar2;\\n  long lVar3;\\n  uint uVar4;\\n  long lVar5;\\n  char *pcVar6;\\n  long in_FS_OFFSET;\\n  bool bVar7;\\n  char local_61 [81];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  bVar7 = -1 < param_1;\\n  if (!bVar7) {\\n    param_1 = -param_1;\\n  }\\n  lVar3 = 0;\\n  do {\\n    lVar5 = lVar3; //I4\\n    local_61[lVar5 + 1] = ((byte)param_1 & 1) + 0x30; //I1\\n    bVar2 = 1 < param_1;\\n    lVar3 = lVar5 + 1;\\n    param_1 = param_1 >> 1;\\n  } while (bVar2);\\n  uVar4 = (int)lVar5 + 2;\\n  local_61[(long)((int)lVar5 + 1) + 1] = (-bVar7 & 0xf3U) + 0x2d; //I1\\n  lVar3 = (long)(int)uVar4;\\n  pcVar6 = param_2;\\n  do {\\n    pcVar1 = local_61 + lVar3; //I1\\n    lVar3 = lVar3 + -1;\\n    *pcVar6 = *pcVar1;\\n    pcVar6 = pcVar6 + 1;\\n  } while ((int)lVar3 != -1);\\n  param_2[uVar4] = '\\\\0';\\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n                    /* WARNING: Subroutine does not return */\\n    __stack_chk_fail();\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\nvoid itoa_custom(long num, char *dest)\\n{\\n  char buffer[81];\\n  long stack_canary;\\n  int i;\\n  int is_negative;\\n\\n  stack_canary = __stack_chk_guard; //fixed\\n  is_negative = num < 0;\\n  if (!is_negative) {\\n    num = -num;\\n  }\\n\\n  i = 0;\\n  do {\\n    buffer[i] = (char)((num & 1) + '0'); //fixed\\n    if (num <= 1) break;\\n    i++;\\n    num = num >> 1;\\n  } while (1);\\n\\n  int len = i + 1;\\n  buffer[len] = (char)((is_negative ? '-' : '+')); //fixed (Corrected logic for sign)\\n  \\n  int j = len;\\n  char *ptr = dest;\\n  do {\\n    *ptr = buffer[j]; //fixed\\n    ptr++;\\n    j--;\\n  } while (j != -1);\\n\\n  dest[len + 1] = '\\\\0';\\n\\n  if (stack_canary != __stack_chk_guard) { //fixed\\n    __stack_chk_fail();\\n  }\\n  return;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2332,\n    \"completion_tokens\": 802,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101119(long param_1,char *param_2)\n\n{\n  char *pcVar1;\n  bool bVar2;\n  long lVar3;\n  uint uVar4;\n  long lVar5;\n  char *pcVar6;\n  long in_FS_OFFSET;\n  bool bVar7;\n  char local_61 [81];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  bVar7 = -1 < param_1;\n  if (!bVar7) {\n    param_1 = -param_1;\n  }\n  lVar3 = 0;\n  do {\n    lVar5 = lVar3;\n    local_61[lVar5 + 1] = ((byte)param_1 & 1) + 0x30;\n    bVar2 = 1 < param_1;\n    lVar3 = lVar5 + 1;\n    param_1 = param_1 >> 1;\n  } while (bVar2);\n  uVar4 = (int)lVar5 + 2;\n  local_61[(long)((int)lVar5 + 1) + 1] = (-bVar7 & 0xf3U) + 0x2d;\n  lVar3 = (long)(int)uVar4;\n  pcVar6 = param_2;\n  do {\n    pcVar1 = local_61 + lVar3;\n    lVar3 = lVar3 + -1;\n    *pcVar6 = *pcVar1;\n    pcVar6 = pcVar6 + 1;\n  } while ((int)lVar3 != -1);\n  param_2[uVar4] = '\\0';\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return;\n}\n\n",
+  "input_tokens": 2332,
+  "output_tokens": 802,
+  "latency_s": 19.96,
+  "wall_seconds": 19.959967915998277,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.96,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001018",
+  "job_id": "e22b1a8f34f7a3352f8fb61f663cc44b89484f21553d6db474e9921aced0518c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795620879,
+ "source_sha256": "c2738134abb85fc5127ec2d8194aae49ab50ceee71aebe2336e3ae31a652ffa3",
+ "output_sha256": "7104cc231fb6c2a7e59df8835bd232930ce1ff54c632eb9b4976dd4f51adc773"
+}

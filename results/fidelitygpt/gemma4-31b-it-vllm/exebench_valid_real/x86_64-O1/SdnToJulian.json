@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "SdnToJulian",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 29.93,
+ "input_tokens": 4678,
+ "output_tokens": 1194,
+ "worker_job_id": "4e23b9ba921a71b0416e4770f2cb0c7be0055272ad82491e3ed08cde467d7988",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000040",
+ "input_binary_sha256": "8cbc8ccf61bf7933fe0c493fbf709f8706b4a6c44b8ca561523a0b8da2777ce7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_coordinates(long input_val, int *out_x, int *out_y, int *out_z)\n{\n  int x, y, z;\n\n  if (input_val < 1 || input_val >= 0x3fffffffffff82ae - 0x2000000000000000U) {\n    x = 0;\n    y = 0;\n    z = 0;\n  }\n  else {\n    long temp_val = input_val * 4 + 0x1f54b;\n    long quotient = temp_val / 0x5b5;\n    \n    if ((quotient + 0x80000000U) >> 32 == 0) {\n      int q = (int)quotient;\n      long remainder = temp_val % 0x5b5;\n      \n      long adjusted_rem = (remainder < 0) ? 3 + remainder : remainder;\n      z = (int)(adjusted_rem >> 2) * 5 + 2;\n      \n      x = z / 0x99;\n      int z_mod = (int)((long)z % 0x99) / 5 + 1;\n      \n      y = x + 3;\n      if (x > 9) {\n        q++;\n        y = x - 9;\n      }\n      \n      int final_x = q - 0x12c0;\n      x = (final_x < 1) ? final_x - 1 : final_x;\n      z = z_mod; \n    }\n    else {\n      x = 0;\n      y = 0;\n      z = 0;\n    }\n  }\n  \n  *out_x = x;\n  *out_y = y;\n  *out_z = z;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(long param_1,int *param_2,int *param_3,int *param_4)\\n\\n{\\n  long lVar1; //Distortion type 4\\n  int iVar2; //Distortion type 4\\n  int iVar3; //Distortion type 4\\n  long lVar4; //Distortion type 4\\n  int iVar5; //Distortion type 4\\n  int iVar6; //Distortion type 4\\n  \\n  if (param_1 < 1) {\\n    iVar2 = 0;\\n    iVar3 = 0;\\n    iVar6 = 0;\\n  }\\n  else if (param_1 + 0x2000000000000000U < 0x3fffffffffff82ae) { //Distortion type 2\\n    lVar4 = param_1 * 4 + 0x1f54b; //Distortion type 2\\n    lVar1 = lVar4 / 0x5b5;\\n    if (lVar1 + 0x80000000U >> 0x20 == 0) { //Distortion type 3\\n      iVar5 = (int)lVar1;\\n      lVar4 = lVar4 % 0x5b5;\\n      lVar1 = lVar4 + 3;\\n      if (-1 < lVar4) {\\n        lVar1 = lVar4;\\n      }\\n      iVar6 = (int)(lVar1 >> 2) * 5 + 2;\\n      iVar2 = iVar6 / 0x99;\\n      iVar6 = (int)(((long)iVar6 % 0x99) / 5) + 1;\\n      iVar3 = iVar2 + 3;\\n      if (9 < iVar2) {\\n        iVar5 = iVar5 + 1;\\n        iVar3 = iVar2 + -9;\\n      }\\n      iVar2 = iVar5 + -0x12c0;\\n      if (iVar5 + -0x12c0 < 1) {\\n        iVar2 = iVar5 + -0x12c1;\\n      }\\n    }\\n    else {\\n      iVar2 = 0;\\n      iVar3 = 0;\\n      iVar6 = 0;\\n    }\\n  }\\n  else {\\n    iVar2 = 0;\\n    iVar3 = 0;\\n    iVar6 = 0;\\n  }\\n  *param_2 = iVar2;\\n  *param_3 = iVar3;\\n  *param_4 = iVar6;\\n  return; //Distortion type 5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_coordinates(long input_val, int *out_x, int *out_y, int *out_z)\\n{\\n  int x, y, z;\\n\\n  if (input_val < 1 || input_val >= 0x3fffffffffff82ae - 0x2000000000000000U) {\\n    x = 0;\\n    y = 0;\\n    z = 0;\\n  }\\n  else {\\n    long temp_val = input_val * 4 + 0x1f54b;\\n    long quotient = temp_val / 0x5b5;\\n    \\n    if ((quotient + 0x80000000U) >> 32 == 0) {\\n      int q = (int)quotient;\\n      long remainder = temp_val % 0x5b5;\\n      \\n      long adjusted_rem = (remainder < 0) ? 3 + remainder : remainder;\\n      z = (int)(adjusted_rem >> 2) * 5 + 2;\\n      \\n      x = z / 0x99;\\n      int z_mod = (int)((long)z % 0x99) / 5 + 1;\\n      \\n      y = x + 3;\\n      if (x > 9) {\\n        q++;\\n        y = x - 9;\\n      }\\n      \\n      int final_x = q - 0x12c0;\\n      x = (final_x < 1) ? final_x - 1 : final_x;\\n      z = z_mod; \\n    }\\n    else {\\n      x = 0;\\n      y = 0;\\n      z = 0;\\n    }\\n  }\\n  \\n  *out_x = x;\\n  *out_y = y;\\n  *out_z = z;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 4678,\n    \"completion_tokens\": 1194,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(long param_1,int *param_2,int *param_3,int *param_4)\n\n{\n  long lVar1;\n  int iVar2;\n  int iVar3;\n  long lVar4;\n  int iVar5;\n  int iVar6;\n  \n  if (param_1 < 1) {\n    iVar2 = 0;\n    iVar3 = 0;\n    iVar6 = 0;\n  }\n  else if (param_1 + 0x2000000000000000U < 0x3fffffffffff82ae) {\n    lVar4 = param_1 * 4 + 0x1f54b;\n    lVar1 = lVar4 / 0x5b5;\n    if (lVar1 + 0x80000000U >> 0x20 == 0) {\n      iVar5 = (int)lVar1;\n      lVar4 = lVar4 % 0x5b5;\n      lVar1 = lVar4 + 3;\n      if (-1 < lVar4) {\n        lVar1 = lVar4;\n      }\n      iVar6 = (int)(lVar1 >> 2) * 5 + 2;\n      iVar2 = iVar6 / 0x99;\n      iVar6 = (int)(((long)iVar6 % 0x99) / 5) + 1;\n      iVar3 = iVar2 + 3;\n      if (9 < iVar2) {\n        iVar5 = iVar5 + 1;\n        iVar3 = iVar2 + -9;\n      }\n      iVar2 = iVar5 + -0x12c0;\n      if (iVar5 + -0x12c0 < 1) {\n        iVar2 = iVar5 + -0x12c1;\n      }\n    }\n    else {\n      iVar2 = 0;\n      iVar3 = 0;\n      iVar6 = 0;\n    }\n  }\n  else {\n    iVar2 = 0;\n    iVar3 = 0;\n    iVar6 = 0;\n  }\n  *param_2 = iVar2;\n  *param_3 = iVar3;\n  *param_4 = iVar6;\n  return;\n}\n\n",
+  "input_tokens": 4678,
+  "output_tokens": 1194,
+  "latency_s": 29.93,
+  "wall_seconds": 29.93295330500041,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 29.93,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex000040",
+  "job_id": "4e23b9ba921a71b0416e4770f2cb0c7be0055272ad82491e3ed08cde467d7988",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795618507,
+ "source_sha256": "eb6a4c61dcb5900f7c1f55280cf00a70f25060476cc449d236ae2800660ce7f3",
+ "output_sha256": "bd8c019ff0efeeb9a607260d1fa34f644806105d4db08963df0625244c689a2a"
+}

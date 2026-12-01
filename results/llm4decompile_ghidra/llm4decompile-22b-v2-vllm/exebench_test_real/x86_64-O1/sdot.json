@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sdot",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.05,
+ "input_tokens": 1176,
+ "output_tokens": 396,
+ "worker_job_id": "1ac8dd29bd4d79d5525653cf77236d89d0b3e5d6ca30767fe92db8458c5e2e0e",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001697",
+ "input_binary_sha256": "80dcaa0db99c61efaa1ccff887c45fc67e48baa4dd4b06da5b532938d08eed8f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float vdot(uint32_t n, float *x, uint32_t incx, float *y, uint32_t incy)\n{\n    uint32_t i;\n    float result = 0.0;\n\n    if (n <= 0)\n        return result;\n\n    if (incx == 1 && incy == 1)\n    {\n        uint32_t m = n % 5;\n\n        for (i = 0; i < m; ++i)\n            result += x[i] * y[i];\n\n        for (i = m; i <= n; i += 5)\n            result += x[i] * y[i] + x[i + 1] * y[i + 1] + x[i + 2] * y[i + 2] +\n                x[i + 3] * y[i + 3] + x[i + 4] * y[i + 4];\n    }\n    else\n    {\n        uint32_t ix = 1;\n        uint32_t iy = 1;\n\n        if (incx < 0)\n            ix = 1 - (n - 1) * incx;\n\n        if (incy < 0)\n            iy = 1 - (n - 1) * incy;\n\n        for (i = 0; i < n; ++i)\n        {\n            result += x[ix - 1] * y[iy - 1];\n            ix += incx;\n            iy += incy;\n        }\n    }\n\n    return result;\n}\n",
+  "raw_text": " float vdot(uint32_t n, float *x, uint32_t incx, float *y, uint32_t incy)\n{\n    uint32_t i;\n    float result = 0.0;\n\n    if (n <= 0)\n        return result;\n\n    if (incx == 1 && incy == 1)\n    {\n        uint32_t m = n % 5;\n\n        for (i = 0; i < m; ++i)\n            result += x[i] * y[i];\n\n        for (i = m; i <= n; i += 5)\n            result += x[i] * y[i] + x[i + 1] * y[i + 1] + x[i + 2] * y[i + 2] +\n                x[i + 3] * y[i + 3] + x[i + 4] * y[i + 4];\n    }\n    else\n    {\n        uint32_t ix = 1;\n        uint32_t iy = 1;\n\n        if (incx < 0)\n            ix = 1 - (n - 1) * incx;\n\n        if (incy < 0)\n            iy = 1 - (n - 1) * incy;\n\n        for (i = 0; i < n; ++i)\n        {\n            result += x[ix - 1] * y[iy - 1];\n            ix += incx;\n            iy += incy;\n        }\n    }\n\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nulong FUN_001010f9(long param_1,long param_2,long param_3,long param_4,long param_5)\n\n{\n  long lVar1;\n  long lVar2;\n  undefined1 auVar3 [16];\n  \n  DAT_00104028 = 0.0;\n  if (param_1 < 1) {\n    DAT_00104028 = 0.0;\n    return 0;\n  }\n  if ((param_3 != 1) || (param_5 != 1)) {\n    DAT_00104018 = 1;\n    if (param_3 < 0) {\n      DAT_00104018 = (1 - param_1) * param_3 + 1;\n    }\n    DAT_00104020 = 1;\n    if (param_5 < 0) {\n      DAT_00104020 = (1 - param_1) * param_5 + 1;\n    }\n    auVar3 = (undefined1  [16])0x0;\n    lVar1 = 0;\n    do {\n      lVar2 = lVar1;\n      auVar3._0_4_ = auVar3._0_4_ +\n                     *(float *)(param_2 + -4 + DAT_00104018 * 4) *\n                     *(float *)(param_4 + -4 + DAT_00104020 * 4);\n      DAT_00104018 = DAT_00104018 + param_3;\n      DAT_00104020 = DAT_00104020 + param_5;\n      lVar1 = lVar2 + 1;\n    } while (param_1 != lVar1);\n    _DAT_00104010 = lVar2 + 2;\n    DAT_00104028 = auVar3._0_4_;\n    return auVar3._0_8_;\n  }\n  _DAT_00104010 = param_1 % 5;\n  if (_DAT_00104010 != 0) {\n    lVar1 = 0;\n    DAT_00104028 = 0.0;\n    do {\n      DAT_00104028 = DAT_00104028 +\n                     *(float *)(param_2 + lVar1 * 4) * *(float *)(param_4 + lVar1 * 4);\n      lVar1 = lVar1 + 1;\n    } while (lVar1 != _DAT_00104010);\n    if (param_1 < 5) goto LAB_001011fe;\n  }\n  _DAT_00104010 = _DAT_00104010 + 1;\n  do {\n    DAT_00104028 = DAT_00104028 +\n                   *(float *)(param_2 + -4 + _DAT_00104010 * 4) *\n                   *(float *)(param_4 + -4 + _DAT_00104010 * 4) +\n                   *(float *)(param_2 + _DAT_00104010 * 4) * *(float *)(param_4 + _DAT_00104010 * 4)\n                   + *(float *)(param_2 + 4 + _DAT_00104010 * 4) *\n                     *(float *)(param_4 + 4 + _DAT_00104010 * 4) +\n                   *(float *)(param_2 + 8 + _DAT_00104010 * 4) *\n                   *(float *)(param_4 + 8 + _DAT_00104010 * 4) +\n                   *(float *)(param_2 + 0xc + _DAT_00104010 * 4) *\n                   *(float *)(param_4 + 0xc + _DAT_00104010 * 4);\n    _DAT_00104010 = _DAT_00104010 + 5;\n  } while (_DAT_00104010 <= param_1);\nLAB_001011fe:\n  return (ulong)(uint)DAT_00104028;\n}\n# What is the source code?\n",
+  "input_tokens": 1176,
+  "output_tokens": 396,
+  "latency_s": 8.05,
+  "wall_seconds": 8.048693435732275,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001697",
+  "job_id": "1ac8dd29bd4d79d5525653cf77236d89d0b3e5d6ca30767fe92db8458c5e2e0e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556544,
+ "source_sha256": "ded70bf3fa206a3a3331d2da0ab1806859440ee6b891662074cc345597a98cd9",
+ "output_sha256": "0bdb50b7b737ffc4207e35bf3fb1a72b3a42f6498fcbe1e1f188b6b993ed6d45"
+}

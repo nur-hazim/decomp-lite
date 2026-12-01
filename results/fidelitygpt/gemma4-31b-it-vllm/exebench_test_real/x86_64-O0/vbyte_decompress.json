@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "vbyte_decompress",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 13.46,
+ "input_tokens": 1878,
+ "output_tokens": 513,
+ "worker_job_id": "8dbe539395057044f8d7ef0bdd1e1316e95b448ff04eaebb1d7f3139cc8b4b78",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000265",
+ "input_binary_sha256": "db0fb5967846de13e390f794de3fd93d3baf04e2a4a562b91a0290e2f4b60f34",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int calculate_weighted_sum(char *buffer, ulong end_address, int *total_sum)\n{\n  int index;\n\n  index = 0;\n  *total_sum = 0;\n  while ((ulong)(buffer + index) < end_address && buffer[index] < 0) {\n    *total_sum += ((int)(unsigned char)buffer[index] & 0x7f) << ((index * 8 - index) & 0x1f); //fixed\n    index++;\n  }\n\n  if ((ulong)(buffer + index) < end_address) {\n    *total_sum += ((int)(unsigned char)buffer[index] & 0x7f) << ((index * 8 - index) & 0x1f); //fixed\n    index++;\n  }\n\n  return index;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_001010f9(long param_1,ulong param_2,int *param_3)\\n\\n{\\n  undefined4 local_c; //I6\\n  \\n  local_c = 0;\\n  *param_3 = 0;\\n  for (; ((ulong)(param_1 + local_c) < param_2 && (*(char *)(param_1 + local_c) < '\\\\0')); //I1\\n      local_c = local_c + 1) {\\n    *param_3 = *param_3 +\\n               (((int)*(char *)(param_1 + local_c) & 0x7fU) << //I1\\n               ((char)(local_c << 3) - (char)local_c & 0x1fU)); //I3\\n  }\\n  if (param_2 == param_1 + local_c) {\\n    local_c = 0;\\n  }\\n  else {\\n    *param_3 = *param_3 +\\n               (((int)*(char *)(param_1 + local_c) & 0x7fU) << //I1\\n               ((char)(local_c << 3) - (char)local_c & 0x1fU)); //I3\\n    local_c = local_c + 1;\\n  }\\n  return local_c;\\n}\",\n  \"output\": \"Output:\\nint calculate_weighted_sum(char *buffer, ulong end_address, int *total_sum)\\n{\\n  int index;\\n\\n  index = 0;\\n  *total_sum = 0;\\n  while ((ulong)(buffer + index) < end_address && buffer[index] < 0) {\\n    *total_sum += ((int)(unsigned char)buffer[index] & 0x7f) << ((index * 8 - index) & 0x1f); //fixed\\n    index++;\\n  }\\n\\n  if ((ulong)(buffer + index) < end_address) {\\n    *total_sum += ((int)(unsigned char)buffer[index] & 0x7f) << ((index * 8 - index) & 0x1f); //fixed\\n    index++;\\n  }\\n\\n  return index;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1878,\n    \"completion_tokens\": 513,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_001010f9(long param_1,ulong param_2,int *param_3)\n\n{\n  undefined4 local_c;\n  \n  local_c = 0;\n  *param_3 = 0;\n  for (; ((ulong)(param_1 + local_c) < param_2 && (*(char *)(param_1 + local_c) < '\\0'));\n      local_c = local_c + 1) {\n    *param_3 = *param_3 +\n               (((int)*(char *)(param_1 + local_c) & 0x7fU) <<\n               ((char)(local_c << 3) - (char)local_c & 0x1fU));\n  }\n  if (param_2 == param_1 + local_c) {\n    local_c = 0;\n  }\n  else {\n    *param_3 = *param_3 +\n               (((int)*(char *)(param_1 + local_c) & 0x7fU) <<\n               ((char)(local_c << 3) - (char)local_c & 0x1fU));\n    local_c = local_c + 1;\n  }\n  return local_c;\n}\n\n",
+  "input_tokens": 1878,
+  "output_tokens": 513,
+  "latency_s": 13.46,
+  "wall_seconds": 13.456428821000372,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 13.46,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000265",
+  "job_id": "8dbe539395057044f8d7ef0bdd1e1316e95b448ff04eaebb1d7f3139cc8b4b78",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795616657,
+ "source_sha256": "c0ac475768a4823935761e1c77307bf7efccdea6d0b1a4ff403165dabc60b3ae",
+ "output_sha256": "407f4f19dd84c5eff8fcd380906864ebe9489356973a6cb07ca82081a51232d2"
+}

@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_17_parse_music",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 11.36,
+ "input_tokens": 1029,
+ "output_tokens": 613,
+ "worker_job_id": "9cdf4b2aa99878985c12cbf9394c31309fc6aba78b1ce70aa261bba8a8105cde",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_17_parse_music",
+ "input_binary_sha256": "2ab3c0c8a932e714a54b50bfc42d09df20de9726776b82eaaf6ddb1f5a66b792",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct stemmer_t\nstemmer(char *word)\n{\n    struct stemmer_t stemmer;\n    size_t i;\n    size_t j;\n    size_t n;\n\n    if (word == NULL) {\n        stemmer.word = NULL;\n        stemmer.length = 0;\n        return stemmer;\n    }\n\n    stemmer.length = 0;\n    for (i = 0; word[i] != '\\0'; i++) {\n        if (word[i] == ' ') {\n            i++;\n        } else if (word[i] == 'o') {\n            stemmer.length++;\n            if (word[i + 1] == '|') {\n                i += 2;\n            } else {\n                i++;\n            }\n        } else if (word[i] == '.') {\n            if (word[i + 1] == '|') {\n                stemmer.length++;\n                i += 2;\n            } else {\n                i++;\n            }\n        } else {\n            i++;\n        }\n    }\n\n    if (stemmer.length == 0) {\n        stemmer.word = NULL;\n        stemmer.length = 0;\n        return stemmer;\n    }\n\n    stemmer.word = (size_t *)malloc(stemmer.length * sizeof(size_t));\n    if (stemmer.word == NULL) {\n        stemmer.word = NULL;\n        stemmer.length = 0;\n        return stemmer;\n    }\n\n    j = 0;\n    for (i = 0; word[i] != '\\0' && j < stemmer.length; i++) {\n        if (word[i] == ' ') {\n            i++;\n        } else if (word[i] == 'o') {\n            if (word[i + 1] == '|') {\n                stemmer.word[j] = 2;\n                i += 2;\n                j++;\n            } else {\n                stemmer.word[j] = 4;\n                i++;\n                j++;\n            }\n        } else if (word[i] == '.') {\n            if (word[i + 1] == '|') {\n                stemmer.word[j] = 1;\n                i += 2;\n                j++;\n            } else {\n                i++;\n            }\n        } else {\n            i++;\n        }\n    }\n\n    return stemmer;\n}\n",
+  "raw_text": " struct stemmer_t\nstemmer(char *word)\n{\n    struct stemmer_t stemmer;\n    size_t i;\n    size_t j;\n    size_t n;\n\n    if (word == NULL) {\n        stemmer.word = NULL;\n        stemmer.length = 0;\n        return stemmer;\n    }\n\n    stemmer.length = 0;\n    for (i = 0; word[i] != '\\0'; i++) {\n        if (word[i] == ' ') {\n            i++;\n        } else if (word[i] == 'o') {\n            stemmer.length++;\n            if (word[i + 1] == '|') {\n                i += 2;\n            } else {\n                i++;\n            }\n        } else if (word[i] == '.') {\n            if (word[i + 1] == '|') {\n                stemmer.length++;\n                i += 2;\n            } else {\n                i++;\n            }\n        } else {\n            i++;\n        }\n    }\n\n    if (stemmer.length == 0) {\n        stemmer.word = NULL;\n        stemmer.length = 0;\n        return stemmer;\n    }\n\n    stemmer.word = (size_t *)malloc(stemmer.length * sizeof(size_t));\n    if (stemmer.word == NULL) {\n        stemmer.word = NULL;\n        stemmer.length = 0;\n        return stemmer;\n    }\n\n    j = 0;\n    for (i = 0; word[i] != '\\0' && j < stemmer.length; i++) {\n        if (word[i] == ' ') {\n            i++;\n        } else if (word[i] == 'o') {\n            if (word[i + 1] == '|') {\n                stemmer.word[j] = 2;\n                i += 2;\n                j++;\n            } else {\n                stemmer.word[j] = 4;\n                i++;\n                j++;\n            }\n        } else if (word[i] == '.') {\n            if (word[i + 1] == '|') {\n                stemmer.word[j] = 1;\n                i += 2;\n                j++;\n            } else {\n                i++;\n            }\n        } else {\n            i++;\n        }\n    }\n\n    return stemmer;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101119(long param_1)\n\n{\n  void *pvVar1;\n  undefined1 auVar2 [16];\n  ulong local_38;\n  long local_30;\n  ulong local_28;\n  \n  if (param_1 == 0) {\n    pvVar1 = (void *)0x0;\n    local_38 = 0;\n  }\n  else {\n    local_38 = 0;\n    local_30 = 0;\n    while (*(char *)(local_30 + param_1) != '\\0') {\n      if (*(char *)(local_30 + param_1) == ' ') {\n        local_30 = local_30 + 1;\n      }\n      else if (*(char *)(local_30 + param_1) == 'o') {\n        local_38 = local_38 + 1;\n        if (*(char *)(param_1 + local_30 + 1) == '|') {\n          local_30 = local_30 + 2;\n        }\n        else {\n          local_30 = local_30 + 1;\n        }\n      }\n      else if (*(char *)(local_30 + param_1) == '.') {\n        if (*(char *)(param_1 + local_30 + 1) == '|') {\n          local_38 = local_38 + 1;\n          local_30 = local_30 + 2;\n        }\n        else {\n          local_30 = local_30 + 1;\n        }\n      }\n      else {\n        local_30 = local_30 + 1;\n      }\n    }\n    if (local_38 == 0) {\n      pvVar1 = (void *)0x0;\n      local_38 = 0;\n    }\n    else {\n      pvVar1 = malloc(local_38 << 3);\n      if (pvVar1 == (void *)0x0) {\n        pvVar1 = (void *)0x0;\n        local_38 = 0;\n      }\n      else {\n        local_28 = 0;\n        local_30 = 0;\n        while ((*(char *)(local_30 + param_1) != '\\0' && (local_28 < local_38))) {\n          if (*(char *)(local_30 + param_1) == ' ') {\n            local_30 = local_30 + 1;\n          }\n          else if (*(char *)(local_30 + param_1) == 'o') {\n            if (*(char *)(param_1 + local_30 + 1) == '|') {\n              *(undefined8 *)((long)pvVar1 + local_28 * 8) = 2;\n              local_30 = local_30 + 2;\n              local_28 = local_28 + 1;\n            }\n            else {\n              *(undefined8 *)((long)pvVar1 + local_28 * 8) = 4;\n              local_30 = local_30 + 1;\n              local_28 = local_28 + 1;\n            }\n          }\n          else if (*(char *)(local_30 + param_1) == '.') {\n            if (*(char *)(param_1 + local_30 + 1) == '|') {\n              *(undefined8 *)((long)pvVar1 + local_28 * 8) = 1;\n              local_30 = local_30 + 2;\n              local_28 = local_28 + 1;\n            }\n            else {\n              local_30 = local_30 + 1;\n            }\n          }\n          else {\n            local_30 = local_30 + 1;\n          }\n        }\n      }\n    }\n  }\n  auVar2._8_8_ = local_38;\n  auVar2._0_8_ = pvVar1;\n  return auVar2;\n}\n# What is the source code?\n",
+  "input_tokens": 1029,
+  "output_tokens": 613,
+  "latency_s": 11.36,
+  "wall_seconds": 11.36324373196112,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_17_parse_music",
+  "job_id": "9cdf4b2aa99878985c12cbf9394c31309fc6aba78b1ce70aa261bba8a8105cde",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074869,
+ "source_sha256": "10118085af12d58c7b4e2b04ea9be6922ff89f8f6f883509ae6db095f6fa23bd",
+ "output_sha256": "5f0fc5f199a7aebaeae00e34408343065f188b15069f18e19131ef8e209eca7d"
+}

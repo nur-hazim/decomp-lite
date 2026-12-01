@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "squeeze_alt",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 18.55,
+ "input_tokens": 2122,
+ "output_tokens": 755,
+ "worker_job_id": "defe101b2d5cc6b3ea9ec1f66d7d89b22ee9481359e355e156297ec95bf96311",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000331",
+ "input_binary_sha256": "45b1aeb4d64573c999bd8365fbf2f5a83b94c1ebffe6c50c8fad9d4b79873ab4",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void remove_chars(char *str, char *target)\n{\n  char current_char;\n  int write_index;\n  char *read_ptr;\n  char *target_ptr;\n  bool match;\n\n  current_char = *str;\n  write_index = 0;\n  read_ptr = str;\n\n  if (current_char != '\\0') {\n    do {\n      read_ptr++;\n      target_ptr = target;\n      \n      if (*target_ptr == '\\0') {\n        str[write_index] = current_char;\n        write_index++;\n      }\n      else {\n        do {\n          target_ptr++;\n          if (*target_ptr == '\\0') {\n            if (*target == current_char) {\n              match = true;\n            } else {\n              match = false;\n            }\n            break;\n          }\n          if (*target_ptr == current_char) {\n            match = true;\n            break;\n          }\n          match = false;\n        } while (true);\n\n        if (!match) {\n          str[write_index] = current_char;\n          write_index++;\n        }\n      }\n      current_char = *read_ptr;\n    } while (current_char != '\\0');\n    \n    str[write_index] = '\\0';\n  }\n  else {\n    *str = '\\0';\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(char *param_1,char *param_2)\\n\\n{\\n  char cVar1;\\n  long lVar2; //Distortion type I4\\n  char *pcVar3;\\n  char cVar4;\\n  char *pcVar5;\\n  int iVar6;\\n  bool bVar7;\\n  \\n  cVar4 = *param_1;\\n  iVar6 = 0;\\n  pcVar5 = param_1;\\n  if (cVar4 != '\\\\0') {\\n    do {\\n      pcVar5 = pcVar5 + 1;\\n      cVar1 = *param_2;\\n      pcVar3 = param_2;\\n      if (*param_2 == '\\\\0') {\\nLAB_0010113f:\\n        lVar2 = (long)iVar6; //Distortion type I4\\n        iVar6 = iVar6 + 1;\\n        param_1[lVar2] = cVar4; //Distortion type I1\\n      }\\n      else {\\n        do {\\n          pcVar3 = pcVar3 + 1;\\n          if (*pcVar3 == '\\\\0') {\\n            if (cVar1 != cVar4) goto LAB_0010113f; //Distortion type I3\\n            break;\\n          }\\n          bVar7 = cVar1 != cVar4;\\n          cVar1 = *pcVar3;\\n        } while (bVar7);\\n      }\\n      cVar4 = *pcVar5;\\n    } while (cVar4 != '\\\\0');\\n    param_1 = param_1 + iVar6;\\n  }\\n  *param_1 = '\\\\0';\\n  return; //Distortion type I5\\n}\",\n  \"output\": \"Output:\\nvoid remove_chars(char *str, char *target)\\n{\\n  char current_char;\\n  int write_index;\\n  char *read_ptr;\\n  char *target_ptr;\\n  bool match;\\n\\n  current_char = *str;\\n  write_index = 0;\\n  read_ptr = str;\\n\\n  if (current_char != '\\\\0') {\\n    do {\\n      read_ptr++;\\n      target_ptr = target;\\n      \\n      if (*target_ptr == '\\\\0') {\\n        str[write_index] = current_char;\\n        write_index++;\\n      }\\n      else {\\n        do {\\n          target_ptr++;\\n          if (*target_ptr == '\\\\0') {\\n            if (*target == current_char) {\\n              match = true;\\n            } else {\\n              match = false;\\n            }\\n            break;\\n          }\\n          if (*target_ptr == current_char) {\\n            match = true;\\n            break;\\n          }\\n          match = false;\\n        } while (true);\\n\\n        if (!match) {\\n          str[write_index] = current_char;\\n          write_index++;\\n        }\\n      }\\n      current_char = *read_ptr;\\n    } while (current_char != '\\\\0');\\n    \\n    str[write_index] = '\\\\0';\\n  }\\n  else {\\n    *str = '\\\\0';\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2122,\n    \"completion_tokens\": 755,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(char *param_1,char *param_2)\n\n{\n  char cVar1;\n  long lVar2;\n  char *pcVar3;\n  char cVar4;\n  char *pcVar5;\n  int iVar6;\n  bool bVar7;\n  \n  cVar4 = *param_1;\n  iVar6 = 0;\n  pcVar5 = param_1;\n  if (cVar4 != '\\0') {\n    do {\n      pcVar5 = pcVar5 + 1;\n      cVar1 = *param_2;\n      pcVar3 = param_2;\n      if (*param_2 == '\\0') {\nLAB_0010113f:\n        lVar2 = (long)iVar6;\n        iVar6 = iVar6 + 1;\n        param_1[lVar2] = cVar4;\n      }\n      else {\n        do {\n          pcVar3 = pcVar3 + 1;\n          if (*pcVar3 == '\\0') {\n            if (cVar1 != cVar4) goto LAB_0010113f;\n            break;\n          }\n          bVar7 = cVar1 != cVar4;\n          cVar1 = *pcVar3;\n        } while (bVar7);\n      }\n      cVar4 = *pcVar5;\n    } while (cVar4 != '\\0');\n    param_1 = param_1 + iVar6;\n  }\n  *param_1 = '\\0';\n  return;\n}\n\n",
+  "input_tokens": 2122,
+  "output_tokens": 755,
+  "latency_s": 18.55,
+  "wall_seconds": 18.55364543199903,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 18.55,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000331",
+  "job_id": "defe101b2d5cc6b3ea9ec1f66d7d89b22ee9481359e355e156297ec95bf96311",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630249,
+ "source_sha256": "3f5835cf8b01315dba6cfea94801d5dfd13fcdb3ab7faafc3a87f00583261c14",
+ "output_sha256": "1a0f43ac2b3d048badf3a44385d45df6060c0dfa55d12797fac7db23b36613d4"
+}

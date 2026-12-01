@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_86_anti_shuffle",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.94,
+ "input_tokens": 6859,
+ "output_tokens": 1386,
+ "worker_job_id": "41134d71b19c90d3b2df65d08027af72fe9d38e26d015831e2700c8ef0d61fb4",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_86_anti_shuffle",
+ "input_binary_sha256": "1a7612e781b446a6982b8788ed546ae1655e24aeabc452db605f7e27fb672aa2",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void *FUN_00101159(char *param_1)\n{\n  size_t len;\n  size_t size;\n  void *buffer;\n  size_t i;\n  size_t j;\n  size_t k;\n  size_t word_len;\n\n  if (param_1 == (char *)0x0) {\n    return (void *)0x0;\n  }\n\n  len = strlen(param_1);\n  size = len + 1;\n  buffer = malloc(size);\n\n  if (buffer == (void *)0x0) {\n    return (void *)0x0;\n  }\n\n  __memcpy_chk(buffer, param_1, size, size);\n\n  if (len == 0) {\n    return buffer;\n  }\n\n  i = 0;\n  while (i < len) {\n    if (((char *)buffer)[i] == ' ') {\n      i = i + 1;\n    }\n    else {\n      j = i;\n      word_len = 0;\n      if (i < len) {\n        while (j < len && ((char *)buffer)[j] != ' ') {\n          j = j + 1;\n        }\n        word_len = j - i;\n        if (word_len <= 1) {\n          i = j;\n          continue;\n        }\n      }\n\n      // Sort the word characters in ascending order\n      for (k = word_len; k > 1; k--) {\n        for (size_t m = i + 1; m < i + k; m++) {\n          if (((char *)buffer)[m] < ((char *)buffer)[m - 1]) {\n            char temp = ((char *)buffer)[m];\n            ((char *)buffer)[m] = ((char *)buffer)[m - 1];\n            ((char *)buffer)[m - 1] = temp;\n          }\n        }\n      }\n      i = j;\n    }\n  }\n\n  return buffer;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_00101159(char *param_1)\\n\\n{\\n  size_t __size;\\n  byte bVar1; //Distortion type 4\\n  size_t sVar2;\\n  void *pvVar3;\\n  byte *pbVar4; //Distortion type 4\\n  ulong uVar5;\\n  ulong uVar6;\\n  byte *pbVar7; //Distortion type 4\\n  long lVar8; //Distortion type 4\\n  byte *pbVar9; //Distortion type 4\\n  ulong uVar10; //Distortion type 4\\n  \\n  if (param_1 == (char *)0x0) {\\n    pvVar3 = (void *)0x0;\\n  }\\n  else {\\n    sVar2 = strlen(param_1);\\n    __size = sVar2 + 1;\\n    pvVar3 = malloc(__size);\\n    if ((pvVar3 != (void *)0x0) && (__memcpy_chk(pvVar3,param_1,__size,__size), sVar2 != 0)) {\\n      uVar5 = 0;\\n      do {\\n        if (*(char *)((long)pvVar3 + uVar5) == ' ') { //Distortion type 1\\n          uVar6 = uVar5 + 1;\\n        }\\n        else {\\n          uVar10 = 0xffffffffffffffff;\\n          lVar8 = 0;\\n          uVar6 = uVar5;\\n          if (uVar5 < sVar2) {\\n            do {\\n              if (*(char *)((long)pvVar3 + uVar6) == ' ') { //Distortion type 1\\n                lVar8 = uVar6 - uVar5;\\n                uVar10 = lVar8 - 1;\\n                if (lVar8 != 1) goto LAB_001011fd;\\n                goto LAB_00101251;\\n              }\\n              uVar6 = uVar6 + 1;\\n            } while (sVar2 != uVar6);\\n            lVar8 = uVar6 - uVar5;\\n            uVar10 = lVar8 - 1;\\n            if (lVar8 == 1) {\\n              return pvVar3;\\n            }\\n          }\\nLAB_001011fd:\\n          pbVar9 = (byte *)(lVar8 + (long)pvVar3 + uVar5); //I1, I4\\n          pbVar7 = pbVar9;\\n          do {\\n            pbVar4 = (byte *)((long)pvVar3 + uVar5 + 1); //I1\\n            if ((long)pbVar7 - ((long)pvVar3 + uVar5) != 1) {\\n              do {\\n                bVar1 = pbVar4[-1]; //I1, I4\\n                if (*pbVar4 < bVar1) {\\n                  pbVar4[-1] = *pbVar4; //I1\\n                  *pbVar4 = bVar1;\\n                }\\n                pbVar4 = pbVar4 + 1;\\n              } while (pbVar4 != pbVar7);\\n            }\\n            pbVar7 = pbVar7 + -1;\\n          } while ((ulong)((long)pbVar9 - (long)pbVar7) < uVar10); //I4\\n        }\\nLAB_00101251:\\n        uVar5 = uVar6;\\n      } while (uVar6 < sVar2);\\n    }\\n  }\\n  return pvVar3;\\n}\",\n  \"output\": \"Output:\\n```c\\nvoid *FUN_00101159(char *param_1)\\n{\\n  size_t len;\\n  size_t size;\\n  void *buffer;\\n  size_t i;\\n  size_t j;\\n  size_t k;\\n  size_t word_len;\\n\\n  if (param_1 == (char *)0x0) {\\n    return (void *)0x0;\\n  }\\n\\n  len = strlen(param_1);\\n  size = len + 1;\\n  buffer = malloc(size);\\n\\n  if (buffer == (void *)0x0) {\\n    return (void *)0x0;\\n  }\\n\\n  __memcpy_chk(buffer, param_1, size, size);\\n\\n  if (len == 0) {\\n    return buffer;\\n  }\\n\\n  i = 0;\\n  while (i < len) {\\n    if (((char *)buffer)[i] == ' ') {\\n      i = i + 1;\\n    }\\n    else {\\n      j = i;\\n      word_len = 0;\\n      if (i < len) {\\n        while (j < len && ((char *)buffer)[j] != ' ') {\\n          j = j + 1;\\n        }\\n        word_len = j - i;\\n        if (word_len <= 1) {\\n          i = j;\\n          continue;\\n        }\\n      }\\n\\n      // Sort the word characters in ascending order\\n      for (k = word_len; k > 1; k--) {\\n        for (size_t m = i + 1; m < i + k; m++) {\\n          if (((char *)buffer)[m] < ((char *)buffer)[m - 1]) {\\n            char temp = ((char *)buffer)[m];\\n            ((char *)buffer)[m] = ((char *)buffer)[m - 1];\\n            ((char *)buffer)[m - 1] = temp;\\n          }\\n        }\\n      }\\n      i = j;\\n    }\\n  }\\n\\n  return buffer;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6859,\n    \"completion_tokens\": 1386,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_00101159(char *param_1)\n\n{\n  size_t __size;\n  byte bVar1;\n  size_t sVar2;\n  void *pvVar3;\n  byte *pbVar4;\n  ulong uVar5;\n  ulong uVar6;\n  byte *pbVar7;\n  long lVar8;\n  byte *pbVar9;\n  ulong uVar10;\n  \n  if (param_1 == (char *)0x0) {\n    pvVar3 = (void *)0x0;\n  }\n  else {\n    sVar2 = strlen(param_1);\n    __size = sVar2 + 1;\n    pvVar3 = malloc(__size);\n    if ((pvVar3 != (void *)0x0) && (__memcpy_chk(pvVar3,param_1,__size,__size), sVar2 != 0)) {\n      uVar5 = 0;\n      do {\n        if (*(char *)((long)pvVar3 + uVar5) == ' ') {\n          uVar6 = uVar5 + 1;\n        }\n        else {\n          uVar10 = 0xffffffffffffffff;\n          lVar8 = 0;\n          uVar6 = uVar5;\n          if (uVar5 < sVar2) {\n            do {\n              if (*(char *)((long)pvVar3 + uVar6) == ' ') {\n                lVar8 = uVar6 - uVar5;\n                uVar10 = lVar8 - 1;\n                if (lVar8 != 1) goto LAB_001011fd;\n                goto LAB_00101251;\n              }\n              uVar6 = uVar6 + 1;\n            } while (sVar2 != uVar6);\n            lVar8 = uVar6 - uVar5;\n            uVar10 = lVar8 - 1;\n            if (lVar8 == 1) {\n              return pvVar3;\n            }\n          }\nLAB_001011fd:\n          pbVar9 = (byte *)(lVar8 + (long)pvVar3 + uVar5);\n          pbVar7 = pbVar9;\n          do {\n            pbVar4 = (byte *)((long)pvVar3 + uVar5 + 1);\n            if ((long)pbVar7 - ((long)pvVar3 + uVar5) != 1) {\n              do {\n                bVar1 = pbVar4[-1];\n                if (*pbVar4 < bVar1) {\n                  pbVar4[-1] = *pbVar4;\n                  *pbVar4 = bVar1;\n                }\n                pbVar4 = pbVar4 + 1;\n              } while (pbVar4 != pbVar7);\n            }\n            pbVar7 = pbVar7 + -1;\n          } while ((ulong)((long)pbVar9 - (long)pbVar7) < uVar10);\n        }\nLAB_00101251:\n        uVar5 = uVar6;\n      } while (uVar6 < sVar2);\n    }\n  }\n  return pvVar3;\n}\n\n",
+  "input_tokens": 6859,
+  "output_tokens": 1386,
+  "latency_s": 34.94,
+  "wall_seconds": 34.94520089804428,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.94,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_86_anti_shuffle",
+  "job_id": "41134d71b19c90d3b2df65d08027af72fe9d38e26d015831e2700c8ef0d61fb4",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796096030,
+ "source_sha256": "d96641cf633727d2b0c3c644319e20924ead9fae4f4e668e406c8be357b2f01b",
+ "output_sha256": "b7a4e3f94b27d632115de7545023f14f05f72d7689085cb57f66c3e6552e3e6d"
+}

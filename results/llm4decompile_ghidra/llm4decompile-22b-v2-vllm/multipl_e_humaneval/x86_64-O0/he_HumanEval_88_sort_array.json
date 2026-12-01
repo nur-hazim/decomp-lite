@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_88_sort_array",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.87,
+ "input_tokens": 603,
+ "output_tokens": 429,
+ "worker_job_id": "129f0cbb1f39f7a34a6376046dacd112c2d09a9b4a1f8599dacb4170f6dddeef",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_88_sort_array",
+ "input_binary_sha256": "0deb3316d6e5471fb9d6bce868e7f15fbcc9acabe11a89945724859e8865537d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Array\nRadixSort(struct Array A, size_t max)\n{\n  struct Array B;\n  B.size = A.size;\n  B.array = NULL;\n\n  if (A.size == 0)\n    return B;\n\n  B.array = (size_t*)malloc(A.size * sizeof(size_t));\n  if (B.array == NULL)\n    return B;\n\n  memcpy(B.array, A.array, A.size * sizeof(size_t));\n\n  size_t shift = 0;\n  size_t key = 0;\n  size_t j = 0;\n  size_t sum = A.array[0] + A.array[A.size - 1];\n  size_t is_odd = sum & 1;\n\n  while (shift < max)\n  {\n    key = (A.array[A.size - 1] >> shift) & 1;\n    if (is_odd)\n    {\n      for (j = A.size - 1; j >= 0; j--)\n      {\n        if (((A.array[j] >> shift) & 1) == key)\n          break;\n      }\n    }\n    else\n    {\n      for (j = A.size - 1; j >= 0; j--)\n      {\n        if (((A.array[j] >> shift) & 1) != key)\n          break;\n      }\n    }\n\n    for (size_t i = 0; i < A.size; i++)\n    {\n      if (((A.array[i] >> shift) & 1) == key)\n        B.array[j--] = A.array[i];\n    }\n\n    shift++;\n  }\n\n  return B;\n}\n",
+  "raw_text": " struct Array\nRadixSort(struct Array A, size_t max)\n{\n  struct Array B;\n  B.size = A.size;\n  B.array = NULL;\n\n  if (A.size == 0)\n    return B;\n\n  B.array = (size_t*)malloc(A.size * sizeof(size_t));\n  if (B.array == NULL)\n    return B;\n\n  memcpy(B.array, A.array, A.size * sizeof(size_t));\n\n  size_t shift = 0;\n  size_t key = 0;\n  size_t j = 0;\n  size_t sum = A.array[0] + A.array[A.size - 1];\n  size_t is_odd = sum & 1;\n\n  while (shift < max)\n  {\n    key = (A.array[A.size - 1] >> shift) & 1;\n    if (is_odd)\n    {\n      for (j = A.size - 1; j >= 0; j--)\n      {\n        if (((A.array[j] >> shift) & 1) == key)\n          break;\n      }\n    }\n    else\n    {\n      for (j = A.size - 1; j >= 0; j--)\n      {\n        if (((A.array[j] >> shift) & 1) != key)\n          break;\n      }\n    }\n\n    for (size_t i = 0; i < A.size; i++)\n    {\n      if (((A.array[i] >> shift) & 1) == key)\n        B.array[j--] = A.array[i];\n    }\n\n    shift++;\n  }\n\n  return B;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101139(undefined8 *param_1,ulong param_2)\n\n{\n  undefined8 uVar1;\n  undefined8 uVar2;\n  long lVar3;\n  void *__dest;\n  undefined1 auVar4 [16];\n  ulong local_40;\n  long local_38;\n  \n  if (param_2 == 0) {\n    __dest = (void *)0x0;\n  }\n  else {\n    __dest = malloc(param_2 << 3);\n    if (__dest != (void *)0x0) {\n      memcpy(__dest,param_1,param_2 * 8);\n      uVar1 = *param_1;\n      uVar2 = param_1[param_2 - 1];\n      for (local_40 = 1; local_40 < param_2; local_40 = local_40 + 1) {\n        lVar3 = *(long *)((long)__dest + local_40 * 8);\n        local_38 = local_40 - 1;\n        if (((int)uVar2 + (int)uVar1 & 1U) == 0) {\n          for (; (-1 < local_38 && (*(long *)((long)__dest + local_38 * 8) < lVar3));\n              local_38 = local_38 + -1) {\n            *(undefined8 *)((long)__dest + (local_38 + 1) * 8) =\n                 *(undefined8 *)((long)__dest + local_38 * 8);\n          }\n        }\n        else {\n          for (; (-1 < local_38 && (lVar3 < *(long *)((long)__dest + local_38 * 8)));\n              local_38 = local_38 + -1) {\n            *(undefined8 *)((long)__dest + (local_38 + 1) * 8) =\n                 *(undefined8 *)((long)__dest + local_38 * 8);\n          }\n        }\n        *(long *)((local_38 + 1) * 8 + (long)__dest) = lVar3;\n      }\n    }\n  }\n  auVar4._8_8_ = param_2;\n  auVar4._0_8_ = __dest;\n  return auVar4;\n}\n# What is the source code?\n",
+  "input_tokens": 603,
+  "output_tokens": 429,
+  "latency_s": 7.87,
+  "wall_seconds": 7.8666169399512,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_88_sort_array",
+  "job_id": "129f0cbb1f39f7a34a6376046dacd112c2d09a9b4a1f8599dacb4170f6dddeef",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075301,
+ "source_sha256": "bfb87fcc7266ba229e7200d04ce937b5e0f2a9b5cc35787249806ef4e2fa371d",
+ "output_sha256": "5c027e17825b2c31e41f5a82f91645fcd0753aff888c4baa645d7a2b3a542bfd"
+}

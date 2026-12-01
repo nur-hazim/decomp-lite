@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "cipher",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.21,
+ "input_tokens": 2223,
+ "output_tokens": 426,
+ "worker_job_id": "07ee163514f6401835fbd2d614cd6717ddeea05b0efd1260e90d4634d6807232",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001819",
+ "input_binary_sha256": "fd4b5bc0aa55579f2cc772d2074269a67fa6301aacba811b1114248cba86a797",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int sub_1120(char *s, int n, int m)\n{\n int i, j, k, l, len;\n char c, *p;\n\n if (*s == '\\0')\n  return 0;\n len = strlen(s + 1) + 2;\n if (len > 1024)\n  return 0;\n for (i = 0; i < len; i++) {\n  c = s[i];\n  if (c >= 'A' && c <= 'Z')\n   c = (c - 'A' + n) % 26 + 'A';\n  else if (c >= 'a' && c <= 'z')\n   c = (c - 'a' + n) % 26 + 'a';\n  else if (c >= '0' && c <= '9')\n   c = (c - '0' + 10 + m) % 10 + '0';\n  s[i] = c;\n }\n for (i = 0; i < len; i += 4) {\n  j = s[i];\n  k = s[i + 1];\n  l = s[i + 2];\n  s[i] = l;\n  s[i + 1] = k;\n  s[i + 2] = j;\n }\n if (len % 4 == 2) {\n  j = s[len - 2];\n  s[len - 2] = s[len - 1];\n  s[len - 1] = j;\n } else if (len % 4 == 3) {\n  j = s[len - 2];\n  k = s[len - 1];\n  s[len - 2] = k;\n  s[len - 1] = j;\n }\n return len;\n}\n",
+  "raw_text": "int sub_1120(char *s, int n, int m)\n{\n int i, j, k, l, len;\n char c, *p;\n\n if (*s == '\\0')\n  return 0;\n len = strlen(s + 1) + 2;\n if (len > 1024)\n  return 0;\n for (i = 0; i < len; i++) {\n  c = s[i];\n  if (c >= 'A' && c <= 'Z')\n   c = (c - 'A' + n) % 26 + 'A';\n  else if (c >= 'a' && c <= 'z')\n   c = (c - 'a' + n) % 26 + 'a';\n  else if (c >= '0' && c <= '9')\n   c = (c - '0' + 10 + m) % 10 + '0';\n  s[i] = c;\n }\n for (i = 0; i < len; i += 4) {\n  j = s[i];\n  k = s[i + 1];\n  l = s[i + 2];\n  s[i] = l;\n  s[i + 1] = k;\n  s[i + 2] = j;\n }\n if (len % 4 == 2) {\n  j = s[len - 2];\n  s[len - 2] = s[len - 1];\n  s[len - 1] = j;\n } else if (len % 4 == 3) {\n  j = s[len - 2];\n  k = s[len - 1];\n  s[len - 2] = k;\n  s[len - 1] = j;\n }\n return len;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1120>:\nendbr64\npush   %r14\npush   %r13\nmov    %edx,%r13d\npush   %r12\nmov    %esi,%r12d\npush   %rbp\npush   %rbx\ncmpb   $0x0,(%rdi)\nmov    %rdi,%rbx\nje     1380\nlea    0x1(%rdi),%rdi\ncall   1050 <strlen@plt>\nlea    0x2(%rax),%ecx\ncmp    $0x401,%ecx\njg     1340\nmov    %ecx,%esi\nmov    %ecx,%ebp\nand    $0x3,%esi\nand    $0xfffffffc,%ebp\nmovslq %r12d,%rax\nmov    %r12d,%edx\nmov    %r12d,%r11d\nmov    %r12d,%r10d\nimul   $0x4ec4ec4f,%rax,%rax\nsar    $0x1f,%edx\nmovslq %ecx,%r8\nmov    %rbx,%rdi\nand    $0x1,%r10d\nsar    $0x23,%rax\nsub    %edx,%eax\nmov    %r13d,%edx\nimul   $0x1a,%eax,%eax\nsar    $0x1f,%edx\nsub    %eax,%r11d\nmovslq %r13d,%rax\nimul   $0x66666667,%rax,%rax\nadd    $0x1a,%r11d\nsar    $0x22,%rax\nsub    %edx,%eax\nmov    %rbx,%rdx\nlea    (%rax,%rax,4),%eax\nadd    %eax,%eax\nsub    %eax,%r13d\nxor    %eax,%eax\ntest   %r12d,%r12d\nmov    $0xcccccccd,%r12d\ncmovns %eax,%r10d\nlea    0xa(%r13),%r9d\nadd    %rbx,%r8\njmp    121c\nnopl   0x0(%rax)\nlea    -0x41(%r11,%rax,1),%eax\nmov    %rax,%r13\nimul   $0x4ec4ec4f,%rax,%rax\nshr    $0x23,%rax\nimul   $0x1a,%eax,%r14d\nmov    %r13d,%eax\nsub    %r14d,%eax\nlea    -0x41(%rax),%r13d\nand    $0x1,%r13d\ncmp    $0x1,%r13d\nsbb    %r13d,%r13d\ntest   %r10d,%r10d\nje     1264\nand    $0x20,%r13d\nadd    $0x41,%r13d\nadd    %eax,%r13d\nmov    %r13b,(%rdi)\nadd    $0x1,%rdi\ncmp    %rdi,%r8\nje     12b0\nmovsbl (%rdi),%eax\nlea    -0x41(%rax),%r13d\ncmp    $0x19,%r13b\njbe    11d0\nlea    -0x61(%rax),%r13d\ncmp    $0x19,%r13b\nja     1270\nlea    -0x61(%r11,%rax,1),%eax\nmov    %rax,%r13\nimul   $0x4ec4ec4f,%rax,%rax\nshr    $0x23,%rax\nimul   $0x1a,%eax,%r14d\nmov    %r13d,%eax\nsub    %r14d,%eax\nlea    -0x41(%rax),%r13d\nand    $0x1,%r13d\ncmp    $0x1,%r13d\nsbb    %r13d,%r13d\ntest   %r10d,%r10d\nje     1201\nand    $0xffffffe0,%r13d\nadd    $0x61,%r13d\njmp    1209\nxchg   %ax,%ax\nlea    -0x30(%rax),%r13d\ncmp    $0x9,%r13b\nja     120f\nlea    -0x30(%r9,%rax,1),%r13d\nadd    $0x1,%rdi\nmov    %r13,%rax\nimul   %r12,%r13\nshr    $0x23,%r13\nlea    0x0(%r13,%r13,4),%r13d\nadd    %r13d,%r13d\nsub    %r13d,%eax\nadd    $0x30,%eax\nmov    %al,-0x1(%rdi)\ncmp    %rdi,%r8\njne    121c\nnopl   0x0(%rax,%rax,1)\ntest   %ebp,%ebp\njle    1310\nsub    $0x1,%ebp\nshr    $0x2,%ebp\nlea    0x0(,%rbp,4),%eax\nlea    0x4(%rbx,%rax,1),%r8\ncs nopw 0x0(%rax,%rax,1)\nmovzbl 0x1(%rdx),%eax\nmovzbl (%rdx),%edi\nadd    $0x4,%rdx\nshl    $0x8,%eax\nor     %edi,%eax\nmovzbl -0x1(%rdx),%edi\nshl    $0x8,%eax\nor     %edi,%eax\nmovzbl -0x2(%rdx),%edi\nshl    $0x8,%eax\nor     %edi,%eax\nmov    %eax,-0x4(%rdx)\ncmp    %r8,%rdx\njne    12d0\nlea    0x4(,%rbp,4),%eax\ntest   %esi,%esi\njne    1312\npop    %rbx\nmov    %ecx,%eax\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\nret\nxor    %eax,%eax\ncmp    $0x2,%esi\nje     1360\ncmp    $0x3,%esi\njne    1305\ncltq\nlea    (%rbx,%rax,1),%rdx\nlea    0x2(%rbx,%rax,1),%rax\nmovzbl (%rax),%edi\nmovzbl (%rdx),%esi\nmov    %dil,(%rdx)\nmov    %sil,(%rax)\nmov    %ecx,%eax\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\nret\nxchg   %ax,%ax\nmov    $0x400,%ebp\nmov    $0x1,%esi\nmov    $0x401,%ecx\nmovb   $0x0,0x401(%rbx)\njmp    1160\nnopl   0x0(%rax,%rax,1)\ncltq\nlea    (%rbx,%rax,1),%rsi\nmovzbl 0x1(%rbx,%rax,1),%edx\nmov    %ecx,%eax\nmov    (%rsi),%dh\nmov    %dx,(%rsi)\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\nret\nnopl   0x0(%rax,%rax,1)\nxor    %ebp,%ebp\nmov    $0x1,%esi\nmov    $0x1,%ecx\njmp    1160\n# What is the source code?\n",
+  "input_tokens": 2223,
+  "output_tokens": 426,
+  "latency_s": 4.21,
+  "wall_seconds": 4.210220075001416,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex001819",
+  "job_id": "07ee163514f6401835fbd2d614cd6717ddeea05b0efd1260e90d4634d6807232",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795645365,
+ "source_sha256": "24cb1e7eeb31dcebf7e9d899e4059e71a232e384d071683c75657515afb93528",
+ "output_sha256": "c8154f1a449f7a269eb11a6ae94109a9ff713df5a1790ff2c14b70d6cc5aee7c"
+}

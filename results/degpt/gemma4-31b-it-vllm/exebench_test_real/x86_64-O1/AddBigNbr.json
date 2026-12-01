@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "AddBigNbr",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 7.92,
+ "input_tokens": 823,
+ "output_tokens": 361,
+ "worker_job_id": "b32c10dd8490624731391cc539f2eb41c9e9f7fcbd2c09257e24ebec20ccebfb",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000375",
+ "input_binary_sha256": "3532b128573eb166610bd2a80f58a0a22571a385f467baa3d2983a80c62fb1a0",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void add_31bit_integers(int *array_a, int *array_b, uint *result_array)\n{\n  // Calculate the sum of the first elements\n  int first_element_sum = *array_a + *array_b;\n  \n  // Store the lower 31 bits of the sum in the first output element\n  *result_array = first_element_sum & 0x7fffffff;\n  \n  // Calculate the sum of the second elements, adjust for the carry/sign bit from the first sum, \n  // and store the lower 31 bits in the second output element\n  result_array[1] = (array_a[1] + array_b[1]) - (first_element_sum >> 31) & 0x7fffffff;\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_0010112e(int *param_1,int *param_2,uint *param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  \\n  iVar1 = *param_2;\\n  iVar2 = *param_1;\\n  *param_3 = iVar1 + iVar2 & 0x7fffffff;\\n  param_3[1] = (param_2[1] + param_1[1]) - (iVar1 + iVar2 >> 0x1f) & 0x7fffffff;\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_0010112e(int *param_1,int *param_2,uint *param_3)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  \\n  iVar1 = *param_2;\\n  iVar2 = *param_1;\\n  *param_3 = iVar1 + iVar2 & 0x7fffffff;\\n  param_3[1] = (param_2[1] + param_1[1]) - (iVar1 + iVar2 >> 0x1f) & 0x7fffffff;\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_0010112e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int sum = *param_1 + *param_2;\\n  *param_3 = sum & 0x7fffffff;\\n  param_3[1] = (param_1[1] + param_2[1]) - (sum >> 31) & 0x7fffffff;\\n}\",\n      \"advisor_response\": \"void FUN_0010112e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int sum = *param_1 + *param_2;\\n  *param_3 = sum & 0x7fffffff;\\n  param_3[1] = (param_1[1] + param_2[1]) - (sum >> 31) & 0x7fffffff;\\n}\",\n      \"operator\": \"void FUN_0010112e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int sum = *param_1 + *param_2;\\n  *param_3 = sum & 0x7fffffff;\\n  param_3[1] = (param_1[1] + param_2[1]) - (sum >> 31) & 0x7fffffff;\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_0010112e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int sum = *param_1 + *param_2;\\n  *param_3 = sum & 0x7fffffff;\\n  param_3[1] = (param_1[1] + param_2[1]) - (sum >> 31) & 0x7fffffff;\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_0010112e(int *param_1, int *param_2, uint *param_3)\\n{\\n  int sum = *param_1 + *param_2;\\n  *param_3 = sum & 0x7fffffff;\\n  param_3[1] = (param_1[1] + param_2[1]) - (sum >> 31) & 0x7fffffff;\\n}\",\n      \"advisor\": \"\\nvoid FUN_0010112e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the sum of the first elements\\n  int sum = *param_1 + *param_2;\\n  \\n  // Store the lower 31 bits of the sum in the first output element\\n  *param_3 = sum & 0x7fffffff;\\n  \\n  // Calculate the sum of the second elements, adjust for the carry/sign bit from the first sum, \\n  // and store the lower 31 bits in the second output element\\n  param_3[1] = (param_1[1] + param_2[1]) - (sum >> 31) & 0x7fffffff;\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_0010112e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the sum of the first elements\\n  int sum = *param_1 + *param_2;\\n  \\n  // Store the lower 31 bits of the sum in the first output element\\n  *param_3 = sum & 0x7fffffff;\\n  \\n  // Calculate the sum of the second elements, adjust for the carry/sign bit from the first sum, \\n  // and store the lower 31 bits in the second output element\\n  param_3[1] = (param_1[1] + param_2[1]) - (sum >> 31) & 0x7fffffff;\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_0010112e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the sum of the first elements\\n  int sum = *param_1 + *param_2;\\n  \\n  // Store the lower 31 bits of the sum in the first output element\\n  *param_3 = sum & 0x7fffffff;\\n  \\n  // Calculate the sum of the second elements, adjust for the carry/sign bit from the first sum, \\n  // and store the lower 31 bits in the second output element\\n  param_3[1] = (param_1[1] + param_2[1]) - (sum >> 31) & 0x7fffffff;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_0010112e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the sum of the first elements\\n  int sum = *param_1 + *param_2;\\n  \\n  // Store the lower 31 bits of the sum in the first output element\\n  *param_3 = sum & 0x7fffffff;\\n  \\n  // Calculate the sum of the second elements, adjust for the carry/sign bit from the first sum, \\n  // and store the lower 31 bits in the second output element\\n  param_3[1] = (param_1[1] + param_2[1]) - (sum >> 31) & 0x7fffffff;\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_0010112e(int *param_1, int *param_2, uint *param_3)\\n{\\n  // Calculate the sum of the first elements\\n  int sum = *param_1 + *param_2;\\n  \\n  // Store the lower 31 bits of the sum in the first output element\\n  *param_3 = sum & 0x7fffffff;\\n  \\n  // Calculate the sum of the second elements, adjust for the carry/sign bit from the first sum, \\n  // and store the lower 31 bits in the second output element\\n  param_3[1] = (param_1[1] + param_2[1]) - (sum >> 31) & 0x7fffffff;\\n}\\n\",\n      \"advisor\": \"\\nvoid add_31bit_integers(int *array_a, int *array_b, uint *result_array)\\n{\\n  // Calculate the sum of the first elements\\n  int first_element_sum = *array_a + *array_b;\\n  \\n  // Store the lower 31 bits of the sum in the first output element\\n  *result_array = first_element_sum & 0x7fffffff;\\n  \\n  // Calculate the sum of the second elements, adjust for the carry/sign bit from the first sum, \\n  // and store the lower 31 bits in the second output element\\n  result_array[1] = (array_a[1] + array_b[1]) - (first_element_sum >> 31) & 0x7fffffff;\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_0010112e\\\": \\\"add_31bit_integers\\\", \\\"param_1\\\": \\\"array_a\\\", \\\"param_2\\\": \\\"array_b\\\", \\\"param_3\\\": \\\"result_array\\\", \\\"sum\\\": \\\"first_element_sum\\\"}\",\n      \"operator\": \"\\nvoid add_31bit_integers(int *array_a, int *array_b, uint *result_array)\\n{\\n  // Calculate the sum of the first elements\\n  int first_element_sum = *array_a + *array_b;\\n  \\n  // Store the lower 31 bits of the sum in the first output element\\n  *result_array = first_element_sum & 0x7fffffff;\\n  \\n  // Calculate the sum of the second elements, adjust for the carry/sign bit from the first sum, \\n  // and store the lower 31 bits in the second output element\\n  result_array[1] = (array_a[1] + array_b[1]) - (first_element_sum >> 31) & 0x7fffffff;\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid add_31bit_integers(int *array_a, int *array_b, uint *result_array)\\n{\\n  // Calculate the sum of the first elements\\n  int first_element_sum = *array_a + *array_b;\\n  \\n  // Store the lower 31 bits of the sum in the first output element\\n  *result_array = first_element_sum & 0x7fffffff;\\n  \\n  // Calculate the sum of the second elements, adjust for the carry/sign bit from the first sum, \\n  // and store the lower 31 bits in the second output element\\n  result_array[1] = (array_a[1] + array_b[1]) - (first_element_sum >> 31) & 0x7fffffff;\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid add_31bit_integers(int *array_a, int *array_b, uint *result_array)\\n{\\n  // Calculate the sum of the first elements\\n  int first_element_sum = *array_a + *array_b;\\n  \\n  // Store the lower 31 bits of the sum in the first output element\\n  *result_array = first_element_sum & 0x7fffffff;\\n  \\n  // Calculate the sum of the second elements, adjust for the carry/sign bit from the first sum, \\n  // and store the lower 31 bits in the second output element\\n  result_array[1] = (array_a[1] + array_b[1]) - (first_element_sum >> 31) & 0x7fffffff;\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_0010112e(int *param_1,int *param_2,uint *param_3)\n\n{\n  int iVar1;\n  int iVar2;\n  \n  iVar1 = *param_2;\n  iVar2 = *param_1;\n  *param_3 = iVar1 + iVar2 & 0x7fffffff;\n  param_3[1] = (param_2[1] + param_1[1]) - (iVar1 + iVar2 >> 0x1f) & 0x7fffffff;\n  return;\n}\n\n",
+  "input_tokens": 823,
+  "output_tokens": 361,
+  "latency_s": 7.92,
+  "wall_seconds": 7.925527816172689,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 7.92,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex000375",
+  "job_id": "b32c10dd8490624731391cc539f2eb41c9e9f7fcbd2c09257e24ebec20ccebfb",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795559170,
+ "source_sha256": "f00c659266e0cb05483739dbef589d4ca1b1540e0d6f75050d0941ad573519d3",
+ "output_sha256": "a455e3c2faf461f0e57ed9599d305f382505aad0c6b4c36894db648a61c865a1"
+}

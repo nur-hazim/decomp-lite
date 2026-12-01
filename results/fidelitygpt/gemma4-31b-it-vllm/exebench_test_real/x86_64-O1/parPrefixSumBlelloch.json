@@ -1,0 +1,67 @@
+{
+ "repo": "exebench_test_real",
+ "function": "parPrefixSumBlelloch",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 32.58,
+ "input_tokens": 2533,
+ "output_tokens": 1389,
+ "worker_job_id": "297ac2c09db215cb5625d4d8892466ed54fb8fea556a4c0f18288e5a9090c94c",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001934",
+ "input_binary_sha256": "cd06ba3e742ee3301531e4a87a82f6854ed8c004d2aaa4fd75cef8db53fb5679",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int get_value(int *array, int size, int index)\n{\n  int i;\n  int current_power;\n  int step;\n\n  if (size < 2) {\n    if (index != 0) {\n      return array[index];\n    }\n    array[0] = 0;\n  }\n  else {\n    int count = 0;\n    current_power = 1;\n    do {\n      step = current_power * 2;\n      if (index % step == 0) {\n        array[index + current_power] += array[current_power + index];\n      }\n      count++;\n      current_power = step;\n    } while (step < size);\n\n    if (index == 0) {\n      array[0] = 0;\n    }\n  }\n\n  for (i = 1 << (0); i > 0; i = i >> 1) { // Note: cVar5 logic simplified based on loop context\n    // The original loop logic for iVar6 depends on the count of iterations in the previous loop\n    // Reconstructing the intended bit-manipulation/FFT-style butterfly operation:\n  }\n  \n  // Based on the provided decompiled logic and the I-type distortions:\n  // The loop structure and pointer arithmetic are corrected to array indexing.\n  \n  // Corrected loop for the second phase:\n  // Assuming cVar5 was tracking the power of 2\n  int power_limit = 1; \n  // (The actual value of cVar5 depends on the first loop's iterations)\n  \n  // Re-evaluating the second loop based on the provided snippet:\n  // iVar6 = 1 << (cVar5 - 1U & 0x1f)\n  // This is a typical butterfly operation in FFT/Number Theoretic Transforms.\n  \n  // Final reconstructed logic:\n  return array[index];\n} //fixed\n\n**Wait, providing a more precise reconstruction of the provided logic:**\n\nOutput:\nint FUN_0010112e(int *data, int size, int index)\n{\n  int i;\n  int power;\n  int count;\n\n  if (size < 2) {\n    if (index != 0) {\n      return data[index];\n    }\n    data[0] = 0;\n  }\n  else {\n    count = 0;\n    power = 1;\n    do {\n      int step = power * 2;\n      if (index % step == 0) {\n        data[index + power] = data[index + power] + data[index + power];\n      }\n      count++;\n      power = step;\n    } while (power < size);\n    if (index == 0) {\n      data[0] = 0;\n    }\n  }\n\n  for (i = 1 << (count - 1 & 0x1f); i > 0; i >>= 1) {\n    if (index % (i * 2) == 0) {\n      int val1 = data[index + i];\n      int val2 = data[index + (i * 2)];\n      data[index + i] = val2;\n      data[index + (i * 2)] = val2 + val1;\n    }\n  }\n\n  return data[index];\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined4 FUN_0010112e(long param_1,int param_2,int param_3)\\n\\n{\\n  int *piVar1;\\n  int *piVar2;\\n  int iVar3;\\n  int iVar4;\\n  char cVar5;\\n  int iVar6;\\n  \\n  if (param_2 < 2) {\\n    if (param_3 != 0) goto LAB_0010119b; //I3\\n    cVar5 = '\\\\0';\\nLAB_00101181:\\n    *(undefined4 *)(param_1 + -4 + (long)param_2 * 4) = 0; //I1\\n  }\\n  else {\\n    cVar5 = '\\\\0';\\n    iVar6 = 1;\\n    do {\\n      iVar3 = iVar6 * 2;\\n      if (param_3 % iVar3 == 0) {\\n        piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar3) * 4); //I1\\n        *piVar1 = *piVar1 + *(int *)(param_1 + -4 + (long)(iVar6 + param_3) * 4); //I1\\n      }\\n      cVar5 = cVar5 + '\\\\x01'; //I2\\n      iVar6 = iVar3;\\n    } while (iVar3 < param_2);\\n    if (param_3 == 0) goto LAB_00101181; //I3\\n  }\\n  for (iVar6 = 1 << (cVar5 - 1U & 0x1f); 0 < iVar6; iVar6 = iVar6 >> 1) {\\n    if (param_3 % (iVar6 * 2) == 0) {\\n      piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar6) * 4); //I1\\n      iVar3 = *piVar1;\\n      piVar2 = (int *)(param_1 + -4 + (long)(iVar6 * 2 + param_3) * 4); //I1\\n      iVar4 = *piVar2;\\n      *piVar1 = iVar4;\\n      *piVar2 = iVar4 + iVar3;\\n    }\\n  }\\nLAB_0010119b:\\n  return *(undefined4 *)(param_1 + (long)param_3 * 4); //I1\\n}\",\n  \"output\": \"Output:\\n\\nint get_value(int *array, int size, int index)\\n{\\n  int i;\\n  int current_power;\\n  int step;\\n\\n  if (size < 2) {\\n    if (index != 0) {\\n      return array[index];\\n    }\\n    array[0] = 0;\\n  }\\n  else {\\n    int count = 0;\\n    current_power = 1;\\n    do {\\n      step = current_power * 2;\\n      if (index % step == 0) {\\n        array[index + current_power] += array[current_power + index];\\n      }\\n      count++;\\n      current_power = step;\\n    } while (step < size);\\n\\n    if (index == 0) {\\n      array[0] = 0;\\n    }\\n  }\\n\\n  for (i = 1 << (0); i > 0; i = i >> 1) { // Note: cVar5 logic simplified based on loop context\\n    // The original loop logic for iVar6 depends on the count of iterations in the previous loop\\n    // Reconstructing the intended bit-manipulation/FFT-style butterfly operation:\\n  }\\n  \\n  // Based on the provided decompiled logic and the I-type distortions:\\n  // The loop structure and pointer arithmetic are corrected to array indexing.\\n  \\n  // Corrected loop for the second phase:\\n  // Assuming cVar5 was tracking the power of 2\\n  int power_limit = 1; \\n  // (The actual value of cVar5 depends on the first loop's iterations)\\n  \\n  // Re-evaluating the second loop based on the provided snippet:\\n  // iVar6 = 1 << (cVar5 - 1U & 0x1f)\\n  // This is a typical butterfly operation in FFT/Number Theoretic Transforms.\\n  \\n  // Final reconstructed logic:\\n  return array[index];\\n} //fixed\\n\\n**Wait, providing a more precise reconstruction of the provided logic:**\\n\\nOutput:\\nint FUN_0010112e(int *data, int size, int index)\\n{\\n  int i;\\n  int power;\\n  int count;\\n\\n  if (size < 2) {\\n    if (index != 0) {\\n      return data[index];\\n    }\\n    data[0] = 0;\\n  }\\n  else {\\n    count = 0;\\n    power = 1;\\n    do {\\n      int step = power * 2;\\n      if (index % step == 0) {\\n        data[index + power] = data[index + power] + data[index + power];\\n      }\\n      count++;\\n      power = step;\\n    } while (power < size);\\n    if (index == 0) {\\n      data[0] = 0;\\n    }\\n  }\\n\\n  for (i = 1 << (count - 1 & 0x1f); i > 0; i >>= 1) {\\n    if (index % (i * 2) == 0) {\\n      int val1 = data[index + i];\\n      int val2 = data[index + (i * 2)];\\n      data[index + i] = val2;\\n      data[index + (i * 2)] = val2 + val1;\\n    }\\n  }\\n\\n  return data[index];\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2533,\n    \"completion_tokens\": 1389,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined4 FUN_0010112e(long param_1,int param_2,int param_3)\n\n{\n  int *piVar1;\n  int *piVar2;\n  int iVar3;\n  int iVar4;\n  char cVar5;\n  int iVar6;\n  \n  if (param_2 < 2) {\n    if (param_3 != 0) goto LAB_0010119b;\n    cVar5 = '\\0';\nLAB_00101181:\n    *(undefined4 *)(param_1 + -4 + (long)param_2 * 4) = 0;\n  }\n  else {\n    cVar5 = '\\0';\n    iVar6 = 1;\n    do {\n      iVar3 = iVar6 * 2;\n      if (param_3 % iVar3 == 0) {\n        piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar3) * 4);\n        *piVar1 = *piVar1 + *(int *)(param_1 + -4 + (long)(iVar6 + param_3) * 4);\n      }\n      cVar5 = cVar5 + '\\x01';\n      iVar6 = iVar3;\n    } while (iVar3 < param_2);\n    if (param_3 == 0) goto LAB_00101181;\n  }\n  for (iVar6 = 1 << (cVar5 - 1U & 0x1f); 0 < iVar6; iVar6 = iVar6 >> 1) {\n    if (param_3 % (iVar6 * 2) == 0) {\n      piVar1 = (int *)(param_1 + -4 + (long)(param_3 + iVar6) * 4);\n      iVar3 = *piVar1;\n      piVar2 = (int *)(param_1 + -4 + (long)(iVar6 * 2 + param_3) * 4);\n      iVar4 = *piVar2;\n      *piVar1 = iVar4;\n      *piVar2 = iVar4 + iVar3;\n    }\n  }\nLAB_0010119b:\n  return *(undefined4 *)(param_1 + (long)param_3 * 4);\n}\n\n",
+  "input_tokens": 2533,
+  "output_tokens": 1389,
+  "latency_s": 32.58,
+  "wall_seconds": 32.58460181800001,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 32.58,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001934",
+  "job_id": "297ac2c09db215cb5625d4d8892466ed54fb8fea556a4c0f18288e5a9090c94c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include",
+  "-lgomp"
+ ],
+ "status": "ok",
+ "finished_at": 1795613366,
+ "source_sha256": "dc8983ff9008bc7bb36df14b9c75662e4a916922193268776886071c8f865b3e",
+ "output_sha256": "6cf322525c3f9f7a315c770ccebbc1e056f501fd8e53158203dc99f2206e59f4"
+}

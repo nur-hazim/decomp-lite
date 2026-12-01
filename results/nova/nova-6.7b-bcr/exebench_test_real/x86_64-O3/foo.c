@@ -1,0 +1,8 @@
+void func0(int *out, int *in) {
+    out[0] = in[0];
+    out[1] = in[1];
+    out[2] = in[2];
+    out[3] = in[3];
+    out[4] = in[4];
+    out[5] = in[5] + ADD_TO_R5;
+}

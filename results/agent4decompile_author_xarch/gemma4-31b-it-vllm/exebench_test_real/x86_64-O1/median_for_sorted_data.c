@@ -1,0 +1,24 @@
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+double _DAT_00102000 = 0.5;
+
+int median_for_sorted_data(double *param_1, int param_2, double *param_3)
+{
+  int iVar1;
+  double dVar2;
+  
+  dVar2 = 0.0;
+  if (param_2 != 0) {
+    iVar1 = (param_2 - 1) / 2;
+    if (iVar1 == param_2 / 2) {
+      dVar2 = param_1[iVar1];
+    }
+    else {
+      dVar2 = (param_1[iVar1] + param_1[param_2 / 2]) * _DAT_00102000;
+    }
+  }
+  *param_3 = dVar2;
+  return 0;
+}

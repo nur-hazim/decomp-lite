@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_87_get_row",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.54,
+ "input_tokens": 1364,
+ "output_tokens": 295,
+ "worker_job_id": "859d531f7db01e3ca936d004d1e9de5fe86c4eaf9db4184cfc14f068cfe3181c",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_87_get_row",
+ "input_binary_sha256": "3111b115051b60ed83863f87a886ab4486efb177684f7278d1dc15aa9017827d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct posList getPosList(struct posList *posList, size_t posListLength, word_t word) {\n    size_t i, j;\n    size_t count = 0;\n    for (i = 0; i < posListLength; i++) {\n        for (j = 0; j < posList[i].length; j++) {\n            if (posList[i].positions[j] == word) {\n                count++;\n            }\n        }\n    }\n\n    struct posList result;\n    result.length = count;\n    result.positions = NULL;\n    if (count > 0) {\n        result.positions = malloc(count * sizeof(struct position));\n    }\n\n    size_t k = 0;\n    for (i = 0; i < posListLength; i++) {\n        for (j = posList[i].length - 1; j >= 0; j--) {\n            if (posList[i].positions[j] == word) {\n                result.positions[k].docId = i;\n                result.positions[k].pos = j;\n                k++;\n            }\n        }\n    }\n\n    return result;\n}\n",
+  "raw_text": " struct posList getPosList(struct posList *posList, size_t posListLength, word_t word) {\n    size_t i, j;\n    size_t count = 0;\n    for (i = 0; i < posListLength; i++) {\n        for (j = 0; j < posList[i].length; j++) {\n            if (posList[i].positions[j] == word) {\n                count++;\n            }\n        }\n    }\n\n    struct posList result;\n    result.length = count;\n    result.positions = NULL;\n    if (count > 0) {\n        result.positions = malloc(count * sizeof(struct position));\n    }\n\n    size_t k = 0;\n    for (i = 0; i < posListLength; i++) {\n        for (j = posList[i].length - 1; j >= 0; j--) {\n            if (posList[i].positions[j] == word) {\n                result.positions[k].docId = i;\n                result.positions[k].pos = j;\n                k++;\n            }\n        }\n    }\n\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101120(long *param_1,long param_2,long param_3)\n\n{\n  ulong uVar1;\n  int *piVar2;\n  long lVar3;\n  undefined1 auVar4 [16];\n  int *piVar5;\n  int *piVar6;\n  int *piVar7;\n  int *piVar8;\n  ulong uVar9;\n  void *pvVar10;\n  long *plVar11;\n  long lVar12;\n  long lVar13;\n  long lVar14;\n  bool bVar15;\n  undefined1 auVar16 [16];\n  long lVar17;\n  long lVar18;\n  int iVar19;\n  undefined1 auVar20 [16];\n  \n  if (param_2 == 0) {\n    return ZEXT816(0);\n  }\n  lVar14 = 0;\n  plVar11 = param_1;\n  do {\n    uVar1 = plVar11[1];\n    piVar2 = (int *)*plVar11;\n    if (uVar1 != 0) {\n      if (uVar1 - 1 < 2) {\n        uVar9 = 0;\n      }\n      else {\n        lVar17 = 0;\n        lVar18 = 0;\n        piVar8 = piVar2;\n        do {\n          iVar19 = *piVar8;\n          piVar5 = piVar8 + 1;\n          piVar6 = piVar8 + 2;\n          piVar7 = piVar8 + 3;\n          piVar8 = piVar8 + 4;\n          auVar16._0_4_ = -(uint)(iVar19 == (int)param_3);\n          iVar19 = (int)((ulong)param_3 >> 0x20);\n          auVar16._4_4_ = -(uint)(*piVar5 == iVar19);\n          auVar16._8_4_ = -(uint)(*piVar6 == (int)param_3);\n          auVar16._12_4_ = -(uint)(*piVar7 == iVar19);\n          auVar4._4_4_ = auVar16._0_4_;\n          auVar4._0_4_ = auVar16._4_4_;\n          auVar4._8_4_ = auVar16._12_4_;\n          auVar4._12_4_ = auVar16._8_4_;\n          lVar17 = lVar17 - SUB168(auVar16 & auVar4,0);\n          lVar18 = lVar18 - SUB168(auVar16 & auVar4,8);\n        } while (piVar2 + (uVar1 >> 1) * 4 != piVar8);\n        lVar14 = lVar14 + lVar17 + lVar18;\n        if ((uVar1 & 1) == 0) goto LAB_00101200;\n        uVar9 = uVar1 & 0xfffffffffffffffe;\n      }\n      if (*(long *)(piVar2 + uVar9 * 2) == param_3) {\n        lVar14 = lVar14 + 1;\n      }\n      if ((uVar9 + 1 < uVar1) && (*(long *)(piVar2 + uVar9 * 2 + 2) == param_3)) {\n        lVar14 = lVar14 + 1;\n      }\n    }\nLAB_00101200:\n    plVar11 = plVar11 + 2;\n    if (plVar11 == param_1 + param_2 * 2) {\n      pvVar10 = (void *)0x0;\n      if (lVar14 != 0) {\n        pvVar10 = malloc(lVar14 << 4);\n      }\n      lVar18 = 0;\n      lVar17 = 0;\n      do {\n        lVar3 = *param_1;\n        lVar12 = param_1[1] + -1;\n        lVar13 = lVar17;\n        if (-1 < lVar12) {\n          do {\n            lVar17 = lVar13;\n            if (*(long *)(lVar3 + lVar12 * 8) == param_3) {\n              lVar17 = lVar13 + 1;\n              plVar11 = (long *)(lVar13 * 0x10 + (long)pvVar10);\n              *plVar11 = lVar18;\n              plVar11[1] = lVar12;\n            }\n            bVar15 = lVar12 != 0;\n            lVar12 = lVar12 + -1;\n            lVar13 = lVar17;\n          } while (bVar15);\n        }\n        lVar18 = lVar18 + 1;\n        param_1 = param_1 + 2;\n      } while (param_2 != lVar18);\n      auVar20._8_8_ = lVar14;\n      auVar20._0_8_ = pvVar10;\n      return auVar20;\n    }\n  } while( true );\n}\n# What is the source code?\n",
+  "input_tokens": 1364,
+  "output_tokens": 295,
+  "latency_s": 5.54,
+  "wall_seconds": 5.5363780169864185,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_87_get_row",
+  "job_id": "859d531f7db01e3ca936d004d1e9de5fe86c4eaf9db4184cfc14f068cfe3181c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075298,
+ "source_sha256": "c9c36cb08f3e58109974d38d1fd3f78ea1edd903c55220f7cdaad4ccf3b2c71b",
+ "output_sha256": "a50138c46d6e84e8efbe03de842d3bf6becd747ab92db0a58d12401bbfcdb66b"
+}

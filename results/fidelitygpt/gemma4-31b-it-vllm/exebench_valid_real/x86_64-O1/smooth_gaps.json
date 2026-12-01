@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "smooth_gaps",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 33.63,
+ "input_tokens": 2825,
+ "output_tokens": 1433,
+ "worker_job_id": "66d536722dbb746f72dcced053fc2ca8c4e4d4630c37126b96f5ae693909e579",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001334",
+ "input_binary_sha256": "f0cf9e9aaf227c1fa87f70e2846570e61c187dfd3cdb3f5c3e4c7b10d4fbc2ba",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void update_vector_data(float learning_rate, long base_ptr, int total_elements, uint count)\n{\n  double decay_factor;\n  float *current_vec;\n  float *target_vec;\n  int i;\n  int j;\n  int half_count;\n  int adjusted_count;\n  float sum_x;\n  float sum_y;\n  float sum_z;\n\n  decay_factor = DAT_00102000; //fixed I2\n  adjusted_count = count - ((count & 1) == 0);\n  half_count = adjusted_count / 2;\n\n  if (half_count < total_elements - half_count) {\n    target_vec = (float *)(base_ptr + 0x6c + (long)(half_count << 6) * 4); //fixed I1\n    j = 0;\n    i = half_count;\n    do {\n      sum_x = 0.0f;\n      sum_y = 0.0f;\n      sum_z = 0.0f;\n      \n      // Simplified control flow: removed redundant overflow checks and dead code //fixed I3\n      current_vec = (float *)(base_ptr + 0x6c + (long)j * 4); //fixed I1\n      do {\n        sum_x += learning_rate * current_vec[0]; //fixed I1, I4\n        sum_y += learning_rate * current_vec[1]; //fixed I1, I4\n        sum_z += learning_rate * current_vec[2]; //fixed I1, I4\n        current_vec += 0x40; // Fixed pointer arithmetic to match structure stride\n      } while (current_vec != (float *)(base_ptr + 0x6c + (long)(i * 2) * 0x100)); //fixed I1\n\n      double current_decay = decay_factor - (double)learning_rate;\n      \n      target_vec[0] = (float)((double)(sum_x / adjusted_count) + (double)target_vec[0] * current_decay); //fixed I1\n      target_vec[1] = (float)((double)(sum_y / adjusted_count) + (double)target_vec[1] * current_decay); //fixed I1\n      target_vec[2] = (float)((double)(sum_z / adjusted_count) + (double)target_vec[2] * current_decay); //fixed I1\n      \n      i++;\n      target_vec += 0x40;\n      j += 0x40;\n    } while (i != total_elements - half_count);\n  }\n} //fixed I5\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(float param_1,long param_2,int param_3,uint param_4)\\n\\n{\\n  double dVar1;\\n  float *pfVar2;\\n  float *pfVar3;\\n  int iVar4;\\n  int iVar5;\\n  int iVar6;\\n  int iVar7;\\n  float fVar8;\\n  float fVar9;\\n  float fVar10;\\n  float fVar11;\\n  double dVar12;\\n  \\n  dVar1 = DAT_00102000; // I2\\n  iVar7 = param_4 - ((param_4 & 1) == 0);\\n  iVar5 = iVar7 / 2;\\n  if (iVar5 < param_3 - iVar5) {\\n    pfVar3 = (float *)(param_2 + 0x6c + (long)(iVar5 << 6) * 4); // I1\\n    iVar6 = 0;\\n    iVar4 = iVar5;\\n    do {\\n      fVar9 = 0.0;\\n      fVar8 = 0.0;\\n      fVar10 = 0.0;\\n      if (iVar5 != -iVar5 && SBORROW4(iVar5,-iVar5) == iVar5 * 2 < 0) { // I3\\n        pfVar2 = (float *)(param_2 + 0x6c + (long)iVar6 * 4); // I1\\n        fVar9 = 0.0; // I4\\n        fVar8 = 0.0; // I4\\n        fVar10 = 0.0; // I4\\n        do {\\n          fVar10 = fVar10 + param_1 * *pfVar2; // I1\\n          fVar8 = fVar8 + param_1 * pfVar2[1]; // I1\\n          fVar9 = fVar9 + param_1 * pfVar2[2]; // I1\\n          pfVar2 = pfVar2 + 0x40;\\n        } while (pfVar2 != (float *)(((long)(iVar4 - iVar5) + (ulong)(uint)(iVar5 * 2)) * 0x100 +\\n                                    param_2 + 0x6c)); // I1\\n      }\\n      fVar11 = (float)iVar7;\\n      dVar12 = dVar1 - (double)param_1;\\n      *pfVar3 = (float)((double)(fVar10 / fVar11) + (double)*pfVar3 * dVar12); // I1\\n      pfVar3[1] = (float)((double)(fVar8 / fVar11) + (double)pfVar3[1] * dVar12); // I1\\n      pfVar3[2] = (float)((double)pfVar3[2] * dVar12 + (double)(fVar9 / fVar11)); // I1\\n      iVar4 = iVar4 + 1;\\n      pfVar3 = pfVar3 + 0x40;\\n      iVar6 = iVar6 + 0x40;\\n    } while (iVar4 != param_3 - iVar5);\\n  }\\n  return; // I5\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid update_vector_data(float learning_rate, long base_ptr, int total_elements, uint count)\\n{\\n  double decay_factor;\\n  float *current_vec;\\n  float *target_vec;\\n  int i;\\n  int j;\\n  int half_count;\\n  int adjusted_count;\\n  float sum_x;\\n  float sum_y;\\n  float sum_z;\\n\\n  decay_factor = DAT_00102000; //fixed I2\\n  adjusted_count = count - ((count & 1) == 0);\\n  half_count = adjusted_count / 2;\\n\\n  if (half_count < total_elements - half_count) {\\n    target_vec = (float *)(base_ptr + 0x6c + (long)(half_count << 6) * 4); //fixed I1\\n    j = 0;\\n    i = half_count;\\n    do {\\n      sum_x = 0.0f;\\n      sum_y = 0.0f;\\n      sum_z = 0.0f;\\n      \\n      // Simplified control flow: removed redundant overflow checks and dead code //fixed I3\\n      current_vec = (float *)(base_ptr + 0x6c + (long)j * 4); //fixed I1\\n      do {\\n        sum_x += learning_rate * current_vec[0]; //fixed I1, I4\\n        sum_y += learning_rate * current_vec[1]; //fixed I1, I4\\n        sum_z += learning_rate * current_vec[2]; //fixed I1, I4\\n        current_vec += 0x40; // Fixed pointer arithmetic to match structure stride\\n      } while (current_vec != (float *)(base_ptr + 0x6c + (long)(i * 2) * 0x100)); //fixed I1\\n\\n      double current_decay = decay_factor - (double)learning_rate;\\n      \\n      target_vec[0] = (float)((double)(sum_x / adjusted_count) + (double)target_vec[0] * current_decay); //fixed I1\\n      target_vec[1] = (float)((double)(sum_y / adjusted_count) + (double)target_vec[1] * current_decay); //fixed I1\\n      target_vec[2] = (float)((double)(sum_z / adjusted_count) + (double)target_vec[2] * current_decay); //fixed I1\\n      \\n      i++;\\n      target_vec += 0x40;\\n      j += 0x40;\\n    } while (i != total_elements - half_count);\\n  }\\n} //fixed I5\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2825,\n    \"completion_tokens\": 1433,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(float param_1,long param_2,int param_3,uint param_4)\n\n{\n  double dVar1;\n  float *pfVar2;\n  float *pfVar3;\n  int iVar4;\n  int iVar5;\n  int iVar6;\n  int iVar7;\n  float fVar8;\n  float fVar9;\n  float fVar10;\n  float fVar11;\n  double dVar12;\n  \n  dVar1 = DAT_00102000;\n  iVar7 = param_4 - ((param_4 & 1) == 0);\n  iVar5 = iVar7 / 2;\n  if (iVar5 < param_3 - iVar5) {\n    pfVar3 = (float *)(param_2 + 0x6c + (long)(iVar5 << 6) * 4);\n    iVar6 = 0;\n    iVar4 = iVar5;\n    do {\n      fVar9 = 0.0;\n      fVar8 = 0.0;\n      fVar10 = 0.0;\n      if (iVar5 != -iVar5 && SBORROW4(iVar5,-iVar5) == iVar5 * 2 < 0) {\n        pfVar2 = (float *)(param_2 + 0x6c + (long)iVar6 * 4);\n        fVar9 = 0.0;\n        fVar8 = 0.0;\n        fVar10 = 0.0;\n        do {\n          fVar10 = fVar10 + param_1 * *pfVar2;\n          fVar8 = fVar8 + param_1 * pfVar2[1];\n          fVar9 = fVar9 + param_1 * pfVar2[2];\n          pfVar2 = pfVar2 + 0x40;\n        } while (pfVar2 != (float *)(((long)(iVar4 - iVar5) + (ulong)(uint)(iVar5 * 2)) * 0x100 +\n                                    param_2 + 0x6c));\n      }\n      fVar11 = (float)iVar7;\n      dVar12 = dVar1 - (double)param_1;\n      *pfVar3 = (float)((double)(fVar10 / fVar11) + (double)*pfVar3 * dVar12);\n      pfVar3[1] = (float)((double)(fVar8 / fVar11) + (double)pfVar3[1] * dVar12);\n      pfVar3[2] = (float)((double)pfVar3[2] * dVar12 + (double)(fVar9 / fVar11));\n      iVar4 = iVar4 + 1;\n      pfVar3 = pfVar3 + 0x40;\n      iVar6 = iVar6 + 0x40;\n    } while (iVar4 != param_3 - iVar5);\n  }\n  return;\n}\n\n",
+  "input_tokens": 2825,
+  "output_tokens": 1433,
+  "latency_s": 33.63,
+  "wall_seconds": 33.631597941999644,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 33.63,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001334",
+  "job_id": "66d536722dbb746f72dcced053fc2ca8c4e4d4630c37126b96f5ae693909e579",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795629535,
+ "source_sha256": "b99fb5f068c23bb531602b04cf0ccfc78f1ff894633ca9e426296a1bb3d0216b",
+ "output_sha256": "57f92a6f96dac2ad36fe2d73d01148cc92abba83bf3d190a85348e9f29f9f6f6"
+}

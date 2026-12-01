@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_79_decimal_to_binary",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 33.32,
+ "input_tokens": 6478,
+ "output_tokens": 1331,
+ "worker_job_id": "3eb21c9b84060039d7cf229245efa5a69c4bacdd23b65f2c6cce46e91632cefe",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_79_decimal_to_binary",
+ "input_binary_sha256": "fc47df7e478b9b5d867c9d5126da8b7aa00d28f0c4bc32e06ce59d34b421a823",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *FUN_00101120(long num)\n{\n  char *result;\n  int digits;\n  int i;\n\n  if (num == 0) {\n    result = malloc(6);\n    if (result != NULL) {\n      strcpy(result, \"0db\\n\"); //fixed\n      return result;\n    }\n    return NULL;\n  }\n\n  if (num < 1) {\n    result = malloc(5);\n    if (result == NULL) {\n      return NULL;\n    }\n    strcpy(result, \"db\\n\"); //fixed\n  }\n  else {\n    digits = 0;\n    long temp = num;\n    while (temp != 0) {\n      temp = temp >> 1;\n      digits++;\n    }\n    result = malloc(digits + 6);\n    if (result == NULL) {\n      return NULL;\n    }\n    result[0] = 'd'; //fixed\n    result[1] = 'b'; //fixed\n    \n    char *ptr = result + digits + 2; //fixed\n    while (ptr > result + 1) {\n      ptr--;\n      *ptr = (num & 1) + '0'; //fixed\n      num = num / 2;\n    }\n  }\n  \n  // The following logic handles the suffix based on the calculated length\n  // Based on the original offsets: lVar5 = lVar8 + 3, lVar4 = lVar8 + 4, lVar8 = lVar8 + 5\n  // This corresponds to adding 'd', 'b', and null terminator at the end of the string.\n  int len = (num < 1) ? 2 : digits + 2; \n  result[len] = 'd'; //fixed\n  result[len + 1] = 'b'; //fixed\n  result[len + 2] = '\\0'; //fixed\n  \n  return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined4 * FUN_00101120(long param_1)\\n\\n{\\n  int iVar1; // I4\\n  int iVar2; // I4\\n  undefined4 *puVar3;\\n  long lVar4; // I4\\n  long lVar5; // I4\\n  char *pcVar6; // I4\\n  char *pcVar7; // I4\\n  long lVar8; // I4\\n  \\n  if (param_1 == 0) {\\n    puVar3 = malloc(6);\\n    if (puVar3 != (undefined4 *)0x0) {\\n      *puVar3 = 0x64306264; // I2\\n      *(undefined2 *)(puVar3 + 1) = 0x62; // I1\\n      return puVar3;\\n    }\\n    return (undefined4 *)0x0;\\n  }\\n  lVar5 = param_1;\\n  iVar1 = 0;\\n  if (param_1 < 1) {\\n    puVar3 = malloc(5);\\n    if (puVar3 == (undefined4 *)0x0) {\\n      return (undefined4 *)0x0;\\n    }\\n    lVar8 = 4;\\n    lVar4 = 3; // I4\\n    *(undefined2 *)puVar3 = 0x6264; // I2\\n    lVar5 = 2; // I4\\n  }\\n  else {\\n    do {\\n      iVar2 = iVar1;\\n      lVar8 = (long)iVar2;\\n      lVar5 = lVar5 >> 1;\\n      iVar1 = iVar2 + 1;\\n    } while (lVar5 != 0);\\n    puVar3 = malloc((long)(iVar2 + 6));\\n    if (puVar3 == (undefined4 *)0x0) {\\n      return (undefined4 *)0x0;\\n    }\\n    *(undefined2 *)puVar3 = 0x6264; // I2\\n    pcVar6 = (char *)((long)puVar3 + lVar8 + 2); // I1\\n    do {\\n      pcVar7 = pcVar6 + -1;\\n      *pcVar6 = ((byte)param_1 & 1) + 0x30; // I2\\n**Requirements**: Only label, do not fix.\\n      param_1 = param_1 / 2;\\n      pcVar6 = pcVar7;\\n    } while ((char *)((long)puVar3 + 1) != pcVar7); //I1\\n    lVar5 = lVar8 + 3; //I4\\n    lVar4 = lVar8 + 4; //I4\\n    lVar8 = lVar8 + 5; //I4\\n  }\\n  *(undefined1 *)((long)puVar3 + lVar5) = 100; //I1\\n  *(undefined1 *)((long)puVar3 + lVar4) = 0x62; //I1\\n  *(undefined1 *)((long)puVar3 + lVar8) = 0; //I1\\n  return puVar3;\",\n  \"output\": \"Output:\\nchar *FUN_00101120(long num)\\n{\\n  char *result;\\n  int digits;\\n  int i;\\n\\n  if (num == 0) {\\n    result = malloc(6);\\n    if (result != NULL) {\\n      strcpy(result, \\\"0db\\\\n\\\"); //fixed\\n      return result;\\n    }\\n    return NULL;\\n  }\\n\\n  if (num < 1) {\\n    result = malloc(5);\\n    if (result == NULL) {\\n      return NULL;\\n    }\\n    strcpy(result, \\\"db\\\\n\\\"); //fixed\\n  }\\n  else {\\n    digits = 0;\\n    long temp = num;\\n    while (temp != 0) {\\n      temp = temp >> 1;\\n      digits++;\\n    }\\n    result = malloc(digits + 6);\\n    if (result == NULL) {\\n      return NULL;\\n    }\\n    result[0] = 'd'; //fixed\\n    result[1] = 'b'; //fixed\\n    \\n    char *ptr = result + digits + 2; //fixed\\n    while (ptr > result + 1) {\\n      ptr--;\\n      *ptr = (num & 1) + '0'; //fixed\\n      num = num / 2;\\n    }\\n  }\\n  \\n  // The following logic handles the suffix based on the calculated length\\n  // Based on the original offsets: lVar5 = lVar8 + 3, lVar4 = lVar8 + 4, lVar8 = lVar8 + 5\\n  // This corresponds to adding 'd', 'b', and null terminator at the end of the string.\\n  int len = (num < 1) ? 2 : digits + 2; \\n  result[len] = 'd'; //fixed\\n  result[len + 1] = 'b'; //fixed\\n  result[len + 2] = '\\\\0'; //fixed\\n  \\n  return result;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 6478,\n    \"completion_tokens\": 1331,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined4 * FUN_00101120(long param_1)\n\n{\n  int iVar1;\n  int iVar2;\n  undefined4 *puVar3;\n  long lVar4;\n  long lVar5;\n  char *pcVar6;\n  char *pcVar7;\n  long lVar8;\n  \n  if (param_1 == 0) {\n    puVar3 = malloc(6);\n    if (puVar3 != (undefined4 *)0x0) {\n      *puVar3 = 0x64306264;\n      *(undefined2 *)(puVar3 + 1) = 0x62;\n      return puVar3;\n    }\n    return (undefined4 *)0x0;\n  }\n  lVar5 = param_1;\n  iVar1 = 0;\n  if (param_1 < 1) {\n    puVar3 = malloc(5);\n    if (puVar3 == (undefined4 *)0x0) {\n      return (undefined4 *)0x0;\n    }\n    lVar8 = 4;\n    lVar4 = 3;\n    *(undefined2 *)puVar3 = 0x6264;\n    lVar5 = 2;\n  }\n  else {\n    do {\n      iVar2 = iVar1;\n      lVar8 = (long)iVar2;\n      lVar5 = lVar5 >> 1;\n      iVar1 = iVar2 + 1;\n    } while (lVar5 != 0);\n    puVar3 = malloc((long)(iVar2 + 6));\n    if (puVar3 == (undefined4 *)0x0) {\n      return (undefined4 *)0x0;\n    }\n    *(undefined2 *)puVar3 = 0x6264;\n    pcVar6 = (char *)((long)puVar3 + lVar8 + 2);\n    do {\n      pcVar7 = pcVar6 + -1;\n      *pcVar6 = ((byte)param_1 & 1) + 0x30;\n      param_1 = param_1 / 2;\n      pcVar6 = pcVar7;\n    } while ((char *)((long)puVar3 + 1) != pcVar7);\n    lVar5 = lVar8 + 3;\n    lVar4 = lVar8 + 4;\n    lVar8 = lVar8 + 5;\n  }\n  *(undefined1 *)((long)puVar3 + lVar5) = 100;\n  *(undefined1 *)((long)puVar3 + lVar4) = 0x62;\n  *(undefined1 *)((long)puVar3 + lVar8) = 0;\n  return puVar3;\n}\n\n",
+  "input_tokens": 6478,
+  "output_tokens": 1331,
+  "latency_s": 33.32,
+  "wall_seconds": 33.31844306999119,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 33.32,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_79_decimal_to_binary",
+  "job_id": "3eb21c9b84060039d7cf229245efa5a69c4bacdd23b65f2c6cce46e91632cefe",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796095186,
+ "source_sha256": "4104b4fd8479150fb7ffe5f1e19ca28eeecd78b16370cbca9813b6cd07c19f65",
+ "output_sha256": "db5f7e23ac044579063a1148f857388b56277970b80ec969fa5424a2595af70d"
+}

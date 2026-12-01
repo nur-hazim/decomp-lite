@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sprintascii",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.0,
+ "input_tokens": 2181,
+ "output_tokens": 762,
+ "worker_job_id": "d7b1d030a6a99b1f905d3f23d9dac5b33f447d760e255bf887f3f5d10499d535",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000901",
+ "input_binary_sha256": "3880a1887d4f1f41077320e259e23babe9aad74532b32151132068bdd68de16c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int encode_bitset_to_string(char *output_buf, unsigned long bitmask)\n{\n  int write_idx;\n  unsigned long current_bit;\n  char current_char;\n  const char *alphabet = \"abcdefghijklmnopqrstuvwxyzABCDEF\";\n  \n  write_idx = 0;\n  current_bit = 0;\n  current_char = alphabet[0];\n\n  do {\n    while (((1UL << (current_bit & 0x1f)) & bitmask) != 0) {\n      output_buf[write_idx] = current_char;\n      write_idx++;\n      current_char = alphabet[current_bit + 1];\n      if (current_char == '\\0') {\n        goto END_LOOP; //fixed\n      }\n      current_bit++;\n    }\n    current_bit++;\n    current_char = alphabet[current_bit];\n  } while (current_char != '\\0');\n\nEND_LOOP:\n  if (write_idx == 0) {\n    output_buf[0] = '0'; //fixed\n    output_buf[1] = '\\0';\n    return 2;\n  }\n  output_buf[write_idx] = '\\0';\n  return write_idx + 1;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_00101160(undefined1 *param_1,ulong param_2)\\n\\n{\\n  long lVar1;\\n  int iVar2;\\n  ulong uVar3;\\n  byte bVar4;\\n  long lVar5;\\n  uint uVar6; //I4\\n  char cVar7;\\n  \\n  lVar5 = 0;\\n  uVar3 = 0;\\n  cVar7 = 'a';\\n  do {\\n    bVar4 = (byte)lVar5;\\n    lVar1 = lVar5;\\n    while (((long)(1 << (bVar4 & 0x1f)) & param_2) != 0) {\\n      param_1[uVar3] = cVar7;\\n      uVar6 = (int)uVar3 + 1; //I4\\n      cVar7 = \\\"abcdefghijklmnopqrstuvwxyzABCDEF\\\"[lVar1 + 1];\\n      if (cVar7 == '\\\\0') {\\n        uVar3 = (ulong)uVar6; //I4\\n        goto LAB_001011bd; //I3\\n      }\\n      uVar3 = (ulong)(int)uVar6; //I4\\n      bVar4 = (byte)(lVar1 + 1);\\n      lVar1 = lVar1 + 1;\\n    }\\n    lVar5 = lVar1 + 1;\\n    cVar7 = \\\"abcdefghijklmnopqrstuvwxyzABCDEF\\\"[lVar1 + 1];\\n  } while (cVar7 != '\\\\0');\\nLAB_001011bd:\\n  iVar2 = (int)uVar3;\\n  if (iVar2 == 0) {\\n    *param_1 = 0x30; //I2\\n    param_1[1] = 0;\\n    return 2;\\n  }\\n  param_1[iVar2] = 0;\\n  return iVar2 + 1;\\n}\",\n  \"output\": \"Output:\\nint encode_bitset_to_string(char *output_buf, unsigned long bitmask)\\n{\\n  int write_idx;\\n  unsigned long current_bit;\\n  char current_char;\\n  const char *alphabet = \\\"abcdefghijklmnopqrstuvwxyzABCDEF\\\";\\n  \\n  write_idx = 0;\\n  current_bit = 0;\\n  current_char = alphabet[0];\\n\\n  do {\\n    while (((1UL << (current_bit & 0x1f)) & bitmask) != 0) {\\n      output_buf[write_idx] = current_char;\\n      write_idx++;\\n      current_char = alphabet[current_bit + 1];\\n      if (current_char == '\\\\0') {\\n        goto END_LOOP; //fixed\\n      }\\n      current_bit++;\\n    }\\n    current_bit++;\\n    current_char = alphabet[current_bit];\\n  } while (current_char != '\\\\0');\\n\\nEND_LOOP:\\n  if (write_idx == 0) {\\n    output_buf[0] = '0'; //fixed\\n    output_buf[1] = '\\\\0';\\n    return 2;\\n  }\\n  output_buf[write_idx] = '\\\\0';\\n  return write_idx + 1;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2181,\n    \"completion_tokens\": 762,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_00101160(undefined1 *param_1,ulong param_2)\n\n{\n  long lVar1;\n  int iVar2;\n  ulong uVar3;\n  byte bVar4;\n  long lVar5;\n  uint uVar6;\n  char cVar7;\n  \n  lVar5 = 0;\n  uVar3 = 0;\n  cVar7 = 'a';\n  do {\n    bVar4 = (byte)lVar5;\n    lVar1 = lVar5;\n    while (((long)(1 << (bVar4 & 0x1f)) & param_2) != 0) {\n      param_1[uVar3] = cVar7;\n      uVar6 = (int)uVar3 + 1;\n      cVar7 = \"abcdefghijklmnopqrstuvwxyzABCDEF\"[lVar1 + 1];\n      if (cVar7 == '\\0') {\n        uVar3 = (ulong)uVar6;\n        goto LAB_001011bd;\n      }\n      uVar3 = (ulong)(int)uVar6;\n      bVar4 = (byte)(lVar1 + 1);\n      lVar1 = lVar1 + 1;\n    }\n    lVar5 = lVar1 + 1;\n    cVar7 = \"abcdefghijklmnopqrstuvwxyzABCDEF\"[lVar1 + 1];\n  } while (cVar7 != '\\0');\nLAB_001011bd:\n  iVar2 = (int)uVar3;\n  if (iVar2 == 0) {\n    *param_1 = 0x30;\n    param_1[1] = 0;\n    return 2;\n  }\n  param_1[iVar2] = 0;\n  return iVar2 + 1;\n}\n\n",
+  "input_tokens": 2181,
+  "output_tokens": 762,
+  "latency_s": 19.0,
+  "wall_seconds": 19.003108535001957,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.0,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000901",
+  "job_id": "d7b1d030a6a99b1f905d3f23d9dac5b33f447d760e255bf887f3f5d10499d535",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630158,
+ "source_sha256": "65fc97864d0e81a90abef1134fe9581dad79b6a8f47fc322ead30d1855c64f06",
+ "output_sha256": "3f57df7cc541031aeb6b7148f26fb62b55f348d25a56f3c9963a2a567834d564"
+}

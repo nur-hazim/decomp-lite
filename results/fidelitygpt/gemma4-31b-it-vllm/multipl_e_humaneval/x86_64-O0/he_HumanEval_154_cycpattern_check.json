@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_154_cycpattern_check",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.92,
+ "input_tokens": 2224,
+ "output_tokens": 803,
+ "worker_job_id": "89cec893fe1bcc69c205ffacf0650ef2f81f21c1e8d1592d2cdf60de2501cf3f",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_154_cycpattern_check",
+ "input_binary_sha256": "c857e18a9dd40bee8d85a2a056b9710da275489d8a5c503a27486a01a45e48aa",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "bool is_rotation(char *str1, char *str2)\n{\n  size_t len1;\n  size_t len2;\n  char *rotated_str;\n  char *found;\n  size_t i;\n  size_t j;\n  \n  if (str1 == NULL || str2 == NULL) {\n    return false; //fixed\n  }\n  \n  len1 = strlen(str1);\n  len2 = strlen(str2);\n  \n  if (len2 == 0) {\n    return true; //fixed\n  }\n  \n  if (len1 < len2) {\n    return false; //fixed\n  }\n  \n  rotated_str = malloc(len2 + 1);\n  if (rotated_str == NULL) {\n    return false; //fixed\n  }\n  \n  for (i = 0; i < len2; i++) {\n    for (j = 0; j < len2; j++) {\n      rotated_str[j] = str2[(j + i) % len2]; //fixed\n    }\n    rotated_str[len2] = '\\0'; //fixed\n    found = strstr(str1, rotated_str);\n    if (found != NULL) {\n      free(rotated_str);\n      return true; //fixed\n    }\n  }\n  \n  free(rotated_str);\n  return false; //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_00101179(char *param_1,char *param_2)\\n\\n{\\n  undefined8 uVar1; //I4\\n  size_t sVar2;\\n  size_t sVar3;\\n  char *__needle;\\n  char *pcVar4;\\n  ulong local_30;\\n  ulong local_28;\\n  \\n  if ((param_2 == (char *)0x0) || (param_1 == (char *)0x0)) {\\n    uVar1 = 0;\\n  }\\n  else {\\n    sVar2 = strlen(param_1);\\n    sVar3 = strlen(param_2);\\n    if (sVar3 == 0) {\\n      uVar1 = 1;\\n    }\\n    else if (sVar2 < sVar3) {\\n      uVar1 = 0;\\n    }\\n    else {\\n      __needle = malloc(sVar3 + 1);\\n      if (__needle == (char *)0x0) {\\n        uVar1 = 0;\\n      }\\n      else {\\n        for (local_30 = 0; local_30 < sVar3; local_30 = local_30 + 1) {\\n          for (local_28 = 0; local_28 < sVar3; local_28 = local_28 + 1) {\\n            __needle[local_28] = param_2[(local_28 + local_30) % sVar3]; //I1\\n          }\\n          __needle[sVar3] = '\\\\0'; //I1\\n          pcVar4 = strstr(param_1,__needle);\\n          if (pcVar4 != (char *)0x0) {\\n            free(__needle);\\n            return 1; //I5\\n          }\\n        }\\n        free(__needle);\\n        uVar1 = 0;\\n      }\\n    }\\n  }\\n  return uVar1;\\n}\",\n  \"output\": \"Output: \\nbool is_rotation(char *str1, char *str2)\\n{\\n  size_t len1;\\n  size_t len2;\\n  char *rotated_str;\\n  char *found;\\n  size_t i;\\n  size_t j;\\n  \\n  if (str1 == NULL || str2 == NULL) {\\n    return false; //fixed\\n  }\\n  \\n  len1 = strlen(str1);\\n  len2 = strlen(str2);\\n  \\n  if (len2 == 0) {\\n    return true; //fixed\\n  }\\n  \\n  if (len1 < len2) {\\n    return false; //fixed\\n  }\\n  \\n  rotated_str = malloc(len2 + 1);\\n  if (rotated_str == NULL) {\\n    return false; //fixed\\n  }\\n  \\n  for (i = 0; i < len2; i++) {\\n    for (j = 0; j < len2; j++) {\\n      rotated_str[j] = str2[(j + i) % len2]; //fixed\\n    }\\n    rotated_str[len2] = '\\\\0'; //fixed\\n    found = strstr(str1, rotated_str);\\n    if (found != NULL) {\\n      free(rotated_str);\\n      return true; //fixed\\n    }\\n  }\\n  \\n  free(rotated_str);\\n  return false; //fixed\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2224,\n    \"completion_tokens\": 803,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_00101179(char *param_1,char *param_2)\n\n{\n  undefined8 uVar1;\n  size_t sVar2;\n  size_t sVar3;\n  char *__needle;\n  char *pcVar4;\n  ulong local_30;\n  ulong local_28;\n  \n  if ((param_2 == (char *)0x0) || (param_1 == (char *)0x0)) {\n    uVar1 = 0;\n  }\n  else {\n    sVar2 = strlen(param_1);\n    sVar3 = strlen(param_2);\n    if (sVar3 == 0) {\n      uVar1 = 1;\n    }\n    else if (sVar2 < sVar3) {\n      uVar1 = 0;\n    }\n    else {\n      __needle = malloc(sVar3 + 1);\n      if (__needle == (char *)0x0) {\n        uVar1 = 0;\n      }\n      else {\n        for (local_30 = 0; local_30 < sVar3; local_30 = local_30 + 1) {\n          for (local_28 = 0; local_28 < sVar3; local_28 = local_28 + 1) {\n            __needle[local_28] = param_2[(local_28 + local_30) % sVar3];\n          }\n          __needle[sVar3] = '\\0';\n          pcVar4 = strstr(param_1,__needle);\n          if (pcVar4 != (char *)0x0) {\n            free(__needle);\n            return 1;\n          }\n        }\n        free(__needle);\n        uVar1 = 0;\n      }\n    }\n  }\n  return uVar1;\n}\n\n",
+  "input_tokens": 2224,
+  "output_tokens": 803,
+  "latency_s": 19.92,
+  "wall_seconds": 19.917506745958235,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.92,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_154_cycpattern_check",
+  "job_id": "89cec893fe1bcc69c205ffacf0650ef2f81f21c1e8d1592d2cdf60de2501cf3f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796084409,
+ "source_sha256": "d2dca0468241d538b70fb272968e99ef3aa569b16a3b89b2025b536eb0724a7f",
+ "output_sha256": "59a1b46d8d544e7f66187ea2eca277ffe7dc3152db55df1be08f5f4b99a00ea3"
+}

@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "luaG_getline",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000112c <sub_112c>:\n    112c:\tf3 0f 1e fa          \tendbr64\n    1130:\t41 89 f0             \tmov    %esi,%r8d\n    1133:\t89 d0                \tmov    %edx,%eax\n    1135:\t48 85 ff             \ttest   %rdi,%rdi\n    1138:\t74 70                \tje     11aa\n    113a:\t83 fe ff             \tcmp    $0xffffffff,%esi\n    113d:\t74 6b                \tje     11aa\n    113f:\t31 d2                \txor    %edx,%edx\n    1141:\t48 85 c9             \ttest   %rcx,%rcx\n    1144:\t74 02                \tje     1148\n    1146:\t8b 11                \tmov    (%rcx),%edx\n    1148:\t48 63 f2             \tmovslq %edx,%rsi\n    114b:\t8b 34 b7             \tmov    (%rdi,%rsi,4),%esi\n    114e:\t85 f6                \ttest   %esi,%esi\n    1150:\t79 22                \tjns    1174\n    1152:\tff c2                \tinc    %edx\n    1154:\t29 f0                \tsub    %esi,%eax\n    1156:\teb 1c                \tjmp    1174\n    1158:\t89 d6                \tmov    %edx,%esi\n    115a:\t44 39 04 97          \tcmp    %r8d,(%rdi,%rdx,4)\n    115e:\t7e 27                \tjle    1187\n    1160:\t48 ff ca             \tdec    %rdx\n    1163:\tff c8                \tdec    %eax\n    1165:\t44 8b 0c 97          \tmov    (%rdi,%rdx,4),%r9d\n    1169:\t45 85 c9             \ttest   %r9d,%r9d\n    116c:\t79 ea                \tjns    1158\n    116e:\t8d 56 fe             \tlea    -0x2(%rsi),%edx\n    1171:\t44 01 c8             \tadd    %r9d,%eax\n    1174:\t48 63 d2             \tmovslq %edx,%rdx\n    1177:\teb df                \tjmp    1158\n    1179:\t4c 63 d2             \tmovslq %edx,%r10\n    117c:\t46 39 04 97          \tcmp    %r8d,(%rdi,%r10,4)\n    1180:\t7f 20                \tjg     11a2\n    1182:\t89 d6                \tmov    %edx,%esi\n    1184:\t44 89 c8             \tmov    %r9d,%eax\n    1187:\t8d 56 01             \tlea    0x1(%rsi),%edx\n    118a:\t44 8d 48 01          \tlea    0x1(%rax),%r9d\n    118e:\t4c 63 d2             \tmovslq %edx,%r10\n    1191:\t46 8b 14 97          \tmov    (%rdi,%r10,4),%r10d\n    1195:\t45 85 d2             \ttest   %r10d,%r10d\n    1198:\t79 df                \tjns    1179\n    119a:\t8d 56 02             \tlea    0x2(%rsi),%edx\n    119d:\t45 29 d1             \tsub    %r10d,%r9d\n    11a0:\teb d7                \tjmp    1179\n    11a2:\t48 85 c9             \ttest   %rcx,%rcx\n    11a5:\t74 06                \tje     11ad\n    11a7:\t89 31                \tmov    %esi,(%rcx)\n    11a9:\tc3                   \tret\n    11aa:\t83 c8 ff             \tor     $0xffffffff,%eax\n    11ad:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nint find_target_index(int *arr, int target, int initial_val, int *result_ptr) {\n    if (arr == NULL || target == -1) {\n        return -1;\n    }\n\n    int index = 0;\n    if (result_ptr != NULL) {\n        index = *result_ptr;\n    }\n\n    int val_a = initial_val;\n\n    int first_val = arr[index];\n    if (first_val < 0) {\n        index++;\n        val_a -= first_val;\n    }\n\n    while (arr[index] > target) {\n        int prev = index;\n        index--;\n        val_a--;\n        int temp = arr[index];\n        if (temp < 0) {\n            index = prev - 2;\n            val_a += temp;\n        }\n    }\n\n    while (arr[index] <= target) {\n        int prev = index;\n        int current_val_at_prev = arr[prev];\n        val_a = current_val_at_prev;\n        \n        index = prev + 1;\n        int next_val_a = val_a + 1;\n        int current_val = arr[index];\n\n        if (current_val < 0) {\n            index = prev + 2;\n            next_val_a -= current_val;\n        }\n        val_a = next_val_a;\n    }\n\n    if (result_ptr != NULL) {\n        *result_ptr = index;\n    }\n\n    return val_a;\n}",
+   "latency_s": 162.47,
+   "input_tokens": 1537,
+   "output_tokens": 7699,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 162.47,
+ "input_tokens": 1537,
+ "output_tokens": 7699,
+ "finished_at": 1794945783
+}

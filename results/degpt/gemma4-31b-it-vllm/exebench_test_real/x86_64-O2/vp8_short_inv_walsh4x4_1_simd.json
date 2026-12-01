@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "vp8_short_inv_walsh4x4_1_simd",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "degpt",
+ "spec": {
+  "method": "degpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 9.84,
+ "input_tokens": 993,
+ "output_tokens": 446,
+ "worker_job_id": "6d8e88573878992f2d02a27f80715970dccb7ffa85d9c27652641cc41404296a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001802",
+ "input_binary_sha256": "0a2c763b2aba450b621b27cadf83f6a16166eee8ace5010ffa8e59e3bdf6c04c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void fill_buffer_pattern(short *source_val, undefined2 *dest_buffer)\n{\n  // Calculate a value based on the first element of param_1 (offset by 3, shifted right by 3)\n  undefined2 pattern_value = (undefined2)(*source_val + 3 >> 3);\n  undefined2 *current_ptr = dest_buffer;\n\n  // Iterate through the buffer param_2 in strides of 0x20 bytes\n  do {\n    *current_ptr = pattern_value;            // Set the first element of the current block\n    current_ptr[0x10] = pattern_value;       // Set the element at offset 0x10 (16 words) within the block\n    current_ptr += 0x20;             // Advance pointer by 32 words (0x20 * sizeof(undefined2))\n  } while (current_ptr < dest_buffer + 0x100); // Continue until the pointer reaches 0x100 words from the start\n}\n",
+  "raw_text": "{\n  \"source_code\": null,\n  \"decompiler_output\": \"\\nvoid FUN_00101100(short *param_1,undefined2 *param_2)\\n\\n{\\n  short sVar1;\\n  undefined2 uVar2;\\n  undefined2 *puVar3;\\n  undefined2 *puVar4;\\n  \\n  sVar1 = *param_1;\\n  puVar3 = param_2;\\n  do {\\n    uVar2 = (undefined2)(sVar1 + 3 >> 3);\\n    *puVar3 = uVar2;\\n    puVar4 = puVar3 + 0x20;\\n    puVar3[0x10] = uVar2;\\n    puVar3 = puVar4;\\n  } while (param_2 + 0x100 != puVar4);\\n  return;\\n}\\n\\n\",\n  \"workflow\": \"DONE\",\n  \"original_directions_src\": \"Yes, Yes, Yes\",\n  \"original_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"sorted_directions\": [\n    \"SIMPLIFY\",\n    \"ADD_COMMENT\",\n    \"RENAME_VAR\"\n  ],\n  \"optimization\": {\n    \"SIMPLIFY\": {\n      \"input\": \"\\nvoid FUN_00101100(short *param_1,undefined2 *param_2)\\n\\n{\\n  short sVar1;\\n  undefined2 uVar2;\\n  undefined2 *puVar3;\\n  undefined2 *puVar4;\\n  \\n  sVar1 = *param_1;\\n  puVar3 = param_2;\\n  do {\\n    uVar2 = (undefined2)(sVar1 + 3 >> 3);\\n    *puVar3 = uVar2;\\n    puVar4 = puVar3 + 0x20;\\n    puVar3[0x10] = uVar2;\\n    puVar3 = puVar4;\\n  } while (param_2 + 0x100 != puVar4);\\n  return;\\n}\\n\\n\",\n      \"advisor\": \"void FUN_00101100(short *param_1, undefined2 *param_2)\\n{\\n  undefined2 uVar2 = (undefined2)(*param_1 + 3 >> 3);\\n  undefined2 *puVar3 = param_2;\\n\\n  do {\\n    *puVar3 = uVar2;\\n    puVar3[0x10] = uVar2;\\n    puVar3 += 0x20;\\n  } while (puVar3 < param_2 + 0x100);\\n}\",\n      \"advisor_response\": \"void FUN_00101100(short *param_1, undefined2 *param_2)\\n{\\n  undefined2 uVar2 = (undefined2)(*param_1 + 3 >> 3);\\n  undefined2 *puVar3 = param_2;\\n\\n  do {\\n    *puVar3 = uVar2;\\n    puVar3[0x10] = uVar2;\\n    puVar3 += 0x20;\\n  } while (puVar3 < param_2 + 0x100);\\n}\",\n      \"operator\": \"void FUN_00101100(short *param_1, undefined2 *param_2)\\n{\\n  undefined2 uVar2 = (undefined2)(*param_1 + 3 >> 3);\\n  undefined2 *puVar3 = param_2;\\n\\n  do {\\n    *puVar3 = uVar2;\\n    puVar3[0x10] = uVar2;\\n    puVar3 += 0x20;\\n  } while (puVar3 < param_2 + 0x100);\\n}\",\n      \"status\": \"SUCC\",\n      \"output\": \"void FUN_00101100(short *param_1, undefined2 *param_2)\\n{\\n  undefined2 uVar2 = (undefined2)(*param_1 + 3 >> 3);\\n  undefined2 *puVar3 = param_2;\\n\\n  do {\\n    *puVar3 = uVar2;\\n    puVar3[0x10] = uVar2;\\n    puVar3 += 0x20;\\n  } while (puVar3 < param_2 + 0x100);\\n}\"\n    },\n    \"ADD_COMMENT\": {\n      \"input\": \"void FUN_00101100(short *param_1, undefined2 *param_2)\\n{\\n  undefined2 uVar2 = (undefined2)(*param_1 + 3 >> 3);\\n  undefined2 *puVar3 = param_2;\\n\\n  do {\\n    *puVar3 = uVar2;\\n    puVar3[0x10] = uVar2;\\n    puVar3 += 0x20;\\n  } while (puVar3 < param_2 + 0x100);\\n}\",\n      \"advisor\": \"\\nvoid FUN_00101100(short *param_1, undefined2 *param_2)\\n{\\n  // Calculate a value based on the first element of param_1 (offset by 3, shifted right by 3)\\n  undefined2 uVar2 = (undefined2)(*param_1 + 3 >> 3);\\n  undefined2 *puVar3 = param_2;\\n\\n  // Iterate through the buffer param_2 in strides of 0x20 bytes\\n  do {\\n    *puVar3 = uVar2;            // Set the first element of the current block\\n    puVar3[0x10] = uVar2;       // Set the element at offset 0x10 (16 words) within the block\\n    puVar3 += 0x20;             // Advance pointer by 32 words (0x20 * sizeof(undefined2))\\n  } while (puVar3 < param_2 + 0x100); // Continue until the pointer reaches 0x100 words from the start\\n}\\n\",\n      \"advisor_response\": \"\\nvoid FUN_00101100(short *param_1, undefined2 *param_2)\\n{\\n  // Calculate a value based on the first element of param_1 (offset by 3, shifted right by 3)\\n  undefined2 uVar2 = (undefined2)(*param_1 + 3 >> 3);\\n  undefined2 *puVar3 = param_2;\\n\\n  // Iterate through the buffer param_2 in strides of 0x20 bytes\\n  do {\\n    *puVar3 = uVar2;            // Set the first element of the current block\\n    puVar3[0x10] = uVar2;       // Set the element at offset 0x10 (16 words) within the block\\n    puVar3 += 0x20;             // Advance pointer by 32 words (0x20 * sizeof(undefined2))\\n  } while (puVar3 < param_2 + 0x100); // Continue until the pointer reaches 0x100 words from the start\\n}\\n\",\n      \"operator\": \"\\nvoid FUN_00101100(short *param_1, undefined2 *param_2)\\n{\\n  // Calculate a value based on the first element of param_1 (offset by 3, shifted right by 3)\\n  undefined2 uVar2 = (undefined2)(*param_1 + 3 >> 3);\\n  undefined2 *puVar3 = param_2;\\n\\n  // Iterate through the buffer param_2 in strides of 0x20 bytes\\n  do {\\n    *puVar3 = uVar2;            // Set the first element of the current block\\n    puVar3[0x10] = uVar2;       // Set the element at offset 0x10 (16 words) within the block\\n    puVar3 += 0x20;             // Advance pointer by 32 words (0x20 * sizeof(undefined2))\\n  } while (puVar3 < param_2 + 0x100); // Continue until the pointer reaches 0x100 words from the start\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid FUN_00101100(short *param_1, undefined2 *param_2)\\n{\\n  // Calculate a value based on the first element of param_1 (offset by 3, shifted right by 3)\\n  undefined2 uVar2 = (undefined2)(*param_1 + 3 >> 3);\\n  undefined2 *puVar3 = param_2;\\n\\n  // Iterate through the buffer param_2 in strides of 0x20 bytes\\n  do {\\n    *puVar3 = uVar2;            // Set the first element of the current block\\n    puVar3[0x10] = uVar2;       // Set the element at offset 0x10 (16 words) within the block\\n    puVar3 += 0x20;             // Advance pointer by 32 words (0x20 * sizeof(undefined2))\\n  } while (puVar3 < param_2 + 0x100); // Continue until the pointer reaches 0x100 words from the start\\n}\\n\"\n    },\n    \"RENAME_VAR\": {\n      \"input\": \"\\nvoid FUN_00101100(short *param_1, undefined2 *param_2)\\n{\\n  // Calculate a value based on the first element of param_1 (offset by 3, shifted right by 3)\\n  undefined2 uVar2 = (undefined2)(*param_1 + 3 >> 3);\\n  undefined2 *puVar3 = param_2;\\n\\n  // Iterate through the buffer param_2 in strides of 0x20 bytes\\n  do {\\n    *puVar3 = uVar2;            // Set the first element of the current block\\n    puVar3[0x10] = uVar2;       // Set the element at offset 0x10 (16 words) within the block\\n    puVar3 += 0x20;             // Advance pointer by 32 words (0x20 * sizeof(undefined2))\\n  } while (puVar3 < param_2 + 0x100); // Continue until the pointer reaches 0x100 words from the start\\n}\\n\",\n      \"advisor\": \"\\nvoid fill_buffer_pattern(short *source_val, undefined2 *dest_buffer)\\n{\\n  // Calculate a value based on the first element of param_1 (offset by 3, shifted right by 3)\\n  undefined2 pattern_value = (undefined2)(*source_val + 3 >> 3);\\n  undefined2 *current_ptr = dest_buffer;\\n\\n  // Iterate through the buffer param_2 in strides of 0x20 bytes\\n  do {\\n    *current_ptr = pattern_value;            // Set the first element of the current block\\n    current_ptr[0x10] = pattern_value;       // Set the element at offset 0x10 (16 words) within the block\\n    current_ptr += 0x20;             // Advance pointer by 32 words (0x20 * sizeof(undefined2))\\n  } while (current_ptr < dest_buffer + 0x100); // Continue until the pointer reaches 0x100 words from the start\\n}\\n\",\n      \"advisor_response\": \"{\\\"FUN_00101100\\\": \\\"fill_buffer_pattern\\\", \\\"param_1\\\": \\\"source_val\\\", \\\"param_2\\\": \\\"dest_buffer\\\", \\\"uVar2\\\": \\\"pattern_value\\\", \\\"puVar3\\\": \\\"current_ptr\\\"}\",\n      \"operator\": \"\\nvoid fill_buffer_pattern(short *source_val, undefined2 *dest_buffer)\\n{\\n  // Calculate a value based on the first element of param_1 (offset by 3, shifted right by 3)\\n  undefined2 pattern_value = (undefined2)(*source_val + 3 >> 3);\\n  undefined2 *current_ptr = dest_buffer;\\n\\n  // Iterate through the buffer param_2 in strides of 0x20 bytes\\n  do {\\n    *current_ptr = pattern_value;            // Set the first element of the current block\\n    current_ptr[0x10] = pattern_value;       // Set the element at offset 0x10 (16 words) within the block\\n    current_ptr += 0x20;             // Advance pointer by 32 words (0x20 * sizeof(undefined2))\\n  } while (current_ptr < dest_buffer + 0x100); // Continue until the pointer reaches 0x100 words from the start\\n}\\n\",\n      \"status\": \"SUCC\",\n      \"output\": \"\\nvoid fill_buffer_pattern(short *source_val, undefined2 *dest_buffer)\\n{\\n  // Calculate a value based on the first element of param_1 (offset by 3, shifted right by 3)\\n  undefined2 pattern_value = (undefined2)(*source_val + 3 >> 3);\\n  undefined2 *current_ptr = dest_buffer;\\n\\n  // Iterate through the buffer param_2 in strides of 0x20 bytes\\n  do {\\n    *current_ptr = pattern_value;            // Set the first element of the current block\\n    current_ptr[0x10] = pattern_value;       // Set the element at offset 0x10 (16 words) within the block\\n    current_ptr += 0x20;             // Advance pointer by 32 words (0x20 * sizeof(undefined2))\\n  } while (current_ptr < dest_buffer + 0x100); // Continue until the pointer reaches 0x100 words from the start\\n}\\n\"\n    }\n  },\n  \"output\": \"\\nvoid fill_buffer_pattern(short *source_val, undefined2 *dest_buffer)\\n{\\n  // Calculate a value based on the first element of param_1 (offset by 3, shifted right by 3)\\n  undefined2 pattern_value = (undefined2)(*source_val + 3 >> 3);\\n  undefined2 *current_ptr = dest_buffer;\\n\\n  // Iterate through the buffer param_2 in strides of 0x20 bytes\\n  do {\\n    *current_ptr = pattern_value;            // Set the first element of the current block\\n    current_ptr[0x10] = pattern_value;       // Set the element at offset 0x10 (16 words) within the block\\n    current_ptr += 0x20;             // Advance pointer by 32 words (0x20 * sizeof(undefined2))\\n  } while (current_ptr < dest_buffer + 0x100); // Continue until the pointer reaches 0x100 words from the start\\n}\\n\"\n}",
+  "system_prompt": "DeGPT multi-role (opt=all, model=gemma4-31b-it)",
+  "user_prompt": "\nvoid FUN_00101100(short *param_1,undefined2 *param_2)\n\n{\n  short sVar1;\n  undefined2 uVar2;\n  undefined2 *puVar3;\n  undefined2 *puVar4;\n  \n  sVar1 = *param_1;\n  puVar3 = param_2;\n  do {\n    uVar2 = (undefined2)(sVar1 + 3 >> 3);\n    *puVar3 = uVar2;\n    puVar4 = puVar3 + 0x20;\n    puVar3[0x10] = uVar2;\n    puVar3 = puVar4;\n  } while (param_2 + 0x100 != puVar4);\n  return;\n}\n\n",
+  "input_tokens": 993,
+  "output_tokens": 446,
+  "latency_s": 9.84,
+  "wall_seconds": 9.840553502999683,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "degpt_latency_s": 9.84,
+   "degpt_llm_calls": 4
+  },
+  "source_key": "test_real:ex001802",
+  "job_id": "6d8e88573878992f2d02a27f80715970dccb7ffa85d9c27652641cc41404296a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795616790,
+ "source_sha256": "9f1d663a49b0b5dfcac2ff5978893d1532ae30c311d7563254a11c8e3d55aa0c",
+ "output_sha256": "b3ed99e563192f28ef06e7c9ba6dc75f096e77c011b8bebef5aee96fafe6eeee"
+}

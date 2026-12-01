@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_154_cycpattern_check",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.19,
+ "input_tokens": 2290,
+ "output_tokens": 801,
+ "worker_job_id": "3918d38a92eec4db32776230f92e2ff912798513197f9c34a8b261b9e455c1c3",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_154_cycpattern_check",
+ "input_binary_sha256": "c56069edec308adc051dcb24d91b393131a19515665a94a8219c8217bdbe4bcc",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int find_substring_circular(char *haystack, char *needle_str)\n{\n  size_t needle_len;\n  size_t haystack_len;\n  char *buffer;\n  char *found;\n\n  if (needle_str == NULL || haystack == NULL) {\n    return 0;\n  }\n\n  needle_len = strlen(needle_str);\n  if (needle_len == 0) {\n    return 1;\n  }\n\n  haystack_len = strlen(haystack);\n  if (needle_len <= haystack_len) {\n    buffer = malloc(needle_len + 1);\n    if (buffer != NULL) {\n      for (size_t i = 0; i < haystack_len; i++) {\n        for (size_t j = 0; j < needle_len; j++) {\n          buffer[j] = needle_str[(i + j) % needle_len];\n        }\n        buffer[needle_len] = '\\0';\n        found = strstr(haystack, buffer);\n        if (found != NULL) {\n          free(buffer);\n          return 1;\n        }\n      }\n      free(buffer);\n    }\n  }\n  return 0;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1 FUN_00101179(char *param_1,char *param_2)\\n\\n{\\n  size_t sVar1;\\n  size_t sVar2;\\n  char *__needle;\\n  char *pcVar3;\\n  ulong uVar4; // I4 Redundant code\\n  char *pcVar5;\\n  undefined1 local_41;\\n  \\n  if (param_2 == (char *)0x0 || param_1 == (char *)0x0) {\\n    local_41 = 0;\\n  }\\n  else {\\n    sVar1 = strlen(param_2);\\n    if (sVar1 == 0) {\\n      local_41 = 1;\\n    }\\n    else {\\n      sVar2 = strlen(param_1);\\n      local_41 = 0;\\n      if ((sVar1 <= sVar2) && (__needle = malloc(sVar1 + 1), __needle != (char *)0x0)) {\\n        pcVar5 = __needle;\\n        sVar2 = sVar1;\\n        do {\\n          uVar4 = (long)__needle - (long)pcVar5; // I3 Obfuscated control flow reconstruction\\n          do {\\n            pcVar5[uVar4] = param_2[uVar4 % sVar1]; // I1 Non-inertial dereferencing\\n            uVar4 = uVar4 + 1;\\n          } while (uVar4 != sVar2);\\n          __needle[sVar1] = '\\\\0';\\n          pcVar3 = strstr(param_1,__needle);\\n          if (pcVar3 != (char *)0x0) {\\n            free(__needle);\\n            return 1;\\n          }\\n          pcVar5 = pcVar5 + -1; // I3 Obfuscated control flow reconstruction\\n          sVar2 = sVar2 + 1; // I3 Obfuscated control flow reconstruction\\n        } while (pcVar5 != __needle + -sVar1); // I3 Obfuscated control flow reconstruction\\n        free(__needle);\\n      }\\n    }\\n  }\\n  return local_41;\\n}\",\n  \"output\": \"Output: \\nint find_substring_circular(char *haystack, char *needle_str)\\n{\\n  size_t needle_len;\\n  size_t haystack_len;\\n  char *buffer;\\n  char *found;\\n\\n  if (needle_str == NULL || haystack == NULL) {\\n    return 0;\\n  }\\n\\n  needle_len = strlen(needle_str);\\n  if (needle_len == 0) {\\n    return 1;\\n  }\\n\\n  haystack_len = strlen(haystack);\\n  if (needle_len <= haystack_len) {\\n    buffer = malloc(needle_len + 1);\\n    if (buffer != NULL) {\\n      for (size_t i = 0; i < haystack_len; i++) {\\n        for (size_t j = 0; j < needle_len; j++) {\\n          buffer[j] = needle_str[(i + j) % needle_len];\\n        }\\n        buffer[needle_len] = '\\\\0';\\n        found = strstr(haystack, buffer);\\n        if (found != NULL) {\\n          free(buffer);\\n          return 1;\\n        }\\n      }\\n      free(buffer);\\n    }\\n  }\\n  return 0;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2290,\n    \"completion_tokens\": 801,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1 FUN_00101179(char *param_1,char *param_2)\n\n{\n  size_t sVar1;\n  size_t sVar2;\n  char *__needle;\n  char *pcVar3;\n  ulong uVar4;\n  char *pcVar5;\n  undefined1 local_41;\n  \n  if (param_2 == (char *)0x0 || param_1 == (char *)0x0) {\n    local_41 = 0;\n  }\n  else {\n    sVar1 = strlen(param_2);\n    if (sVar1 == 0) {\n      local_41 = 1;\n    }\n    else {\n      sVar2 = strlen(param_1);\n      local_41 = 0;\n      if ((sVar1 <= sVar2) && (__needle = malloc(sVar1 + 1), __needle != (char *)0x0)) {\n        pcVar5 = __needle;\n        sVar2 = sVar1;\n        do {\n          uVar4 = (long)__needle - (long)pcVar5;\n          do {\n            pcVar5[uVar4] = param_2[uVar4 % sVar1];\n            uVar4 = uVar4 + 1;\n          } while (uVar4 != sVar2);\n          __needle[sVar1] = '\\0';\n          pcVar3 = strstr(param_1,__needle);\n          if (pcVar3 != (char *)0x0) {\n            free(__needle);\n            return 1;\n          }\n          pcVar5 = pcVar5 + -1;\n          sVar2 = sVar2 + 1;\n        } while (pcVar5 != __needle + -sVar1);\n        free(__needle);\n      }\n    }\n  }\n  return local_41;\n}\n\n",
+  "input_tokens": 2290,
+  "output_tokens": 801,
+  "latency_s": 20.19,
+  "wall_seconds": 20.185768336988986,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 20.19,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_154_cycpattern_check",
+  "job_id": "3918d38a92eec4db32776230f92e2ff912798513197f9c34a8b261b9e455c1c3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796084457,
+ "source_sha256": "d2dca0468241d538b70fb272968e99ef3aa569b16a3b89b2025b536eb0724a7f",
+ "output_sha256": "3d207eb3d0fe26eb894535f1fc0883af4f769bbe1aa17a0be1623cf91477dc7e"
+}

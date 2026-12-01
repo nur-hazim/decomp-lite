@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "intersect_triangle1",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 23.8,
+ "input_tokens": 1394,
+ "output_tokens": 1195,
+ "worker_job_id": "de562f0d31f6d68a2fdbe84c55e5fe5480980018d0947d985073f219710c9178",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001161",
+ "input_binary_sha256": "beeec18318958efbd64d673795f4671f98709badc045c5fb4d5a75e8f3946620",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\ntriangle_intersect_3d(double *p, double *d, double *v0, double *v1, double *v2,\n                       double *u, double *v, double *w)\n{\n  double e1[3], e2[3], n[3], q[3], det, inv_det;\n\n\n  e1[0] = v1[0] - v0[0];\n  e1[1] = v1[1] - v0[1];\n  e1[2] = v1[2] - v0[2];\n  e2[0] = v2[0] - v0[0];\n  e2[1] = v2[1] - v0[1];\n  e2[2] = v2[2] - v0[2];\n\n\n  n[0] = e1[1]*e2[2] - e1[2]*e2[1];\n  n[1] = e1[2]*e2[0] - e1[0]*e2[2];\n  n[2] = e1[0]*e2[1] - e1[1]*e2[0];\n\n\n  det = n[0]*e1[0] + n[1]*e1[1] + n[2]*e1[2];\n\n\n  if (det > 1e-6) {\n\n    q[0] = p[0] - v0[0];\n    q[1] = p[1] - v0[1];\n    q[2] = p[2] - v0[2];\n\n    *v = (n[0]*q[0] + n[1]*q[1] + n[2]*q[2]) / det;\n    if (*v < 0.0) return 0;\n    if (*v > det) return 0;\n\n\n    e2[0] = q[1]*e1[2] - q[2]*e1[1];\n    e2[1] = q[2]*e1[0] - q[0]*e1[2];\n    e2[2] = q[0]*e1[1] - q[1]*e1[0];\n\n    *w = (d[0]*e2[0] + d[1]*e2[1] + d[2]*e2[2]) / det;\n    if (*w < 0.0) return 0;\n    if (*v + *w > det) return 0;\n\n\n    e1[0] = v2[0] - v0[0];\n    e1[1] = v2[1] - v0[1];\n    e1[2] = v2[2] - v0[2];\n\n    *u = (e1[0]*e2[0] + e1[1]*e2[1] + e1[2]*e2[2]) / det;\n\n\n    inv_det = 1.0 / det;\n    *u *= inv_det;\n    *v *= inv_det;\n    *w *= inv_det;\n\n    return 1;\n  }\n\n\n  if (det < -1e-6) {\n\n    q[0] = p[0] - v0[0];\n    q[1] = p[1] - v0[1];\n    q[2] = p[2] - v0[2];\n\n    *v = (n[0]*q[0] + n[1]*q[1] + n[2]*q[2]) / det;\n    if (*v > 0.0) return 0;\n    if (*v < det) return 0;\n\n\n    e2[0] = q[1]*e1[2] - q[2]*e1[1];\n    e2[1] = q[2]*e1[0] - q[0]*e1[2];\n    e2[2] = q[0]*e1[1] - q[1]*e1[0];\n\n    *w = (d[0]*e2[0] + d[1]*e2[1] + d[2]*e2[2]) / det;\n    if (*w > 0.0) return 0;\n    if (*v + *w < det) return 0;\n\n\n    e1[0] = v2[0] - v0[0];\n    e1[1] = v2[1] - v0[1];\n    e1[2] = v2[2] - v0[2];\n\n    *u = (e1[0]*e2[0] + e1[1]*e2[1] + e1[2]*e2[2]) / det;\n\n\n    inv_det = 1.0 / det;\n    *u *= inv_det;\n    *v *= inv_det;\n    *w *= inv_det;\n\n    return 1;\n  }\n\n  return 0;\n}\n",
+  "raw_text": " int\ntriangle_intersect_3d(double *p, double *d, double *v0, double *v1, double *v2,\n                       double *u, double *v, double *w)\n{\n  double e1[3], e2[3], n[3], q[3], det, inv_det;\n\n\n  e1[0] = v1[0] - v0[0];\n  e1[1] = v1[1] - v0[1];\n  e1[2] = v1[2] - v0[2];\n  e2[0] = v2[0] - v0[0];\n  e2[1] = v2[1] - v0[1];\n  e2[2] = v2[2] - v0[2];\n\n\n  n[0] = e1[1]*e2[2] - e1[2]*e2[1];\n  n[1] = e1[2]*e2[0] - e1[0]*e2[2];\n  n[2] = e1[0]*e2[1] - e1[1]*e2[0];\n\n\n  det = n[0]*e1[0] + n[1]*e1[1] + n[2]*e1[2];\n\n\n  if (det > 1e-6) {\n\n    q[0] = p[0] - v0[0];\n    q[1] = p[1] - v0[1];\n    q[2] = p[2] - v0[2];\n\n    *v = (n[0]*q[0] + n[1]*q[1] + n[2]*q[2]) / det;\n    if (*v < 0.0) return 0;\n    if (*v > det) return 0;\n\n\n    e2[0] = q[1]*e1[2] - q[2]*e1[1];\n    e2[1] = q[2]*e1[0] - q[0]*e1[2];\n    e2[2] = q[0]*e1[1] - q[1]*e1[0];\n\n    *w = (d[0]*e2[0] + d[1]*e2[1] + d[2]*e2[2]) / det;\n    if (*w < 0.0) return 0;\n    if (*v + *w > det) return 0;\n\n\n    e1[0] = v2[0] - v0[0];\n    e1[1] = v2[1] - v0[1];\n    e1[2] = v2[2] - v0[2];\n\n    *u = (e1[0]*e2[0] + e1[1]*e2[1] + e1[2]*e2[2]) / det;\n\n\n    inv_det = 1.0 / det;\n    *u *= inv_det;\n    *v *= inv_det;\n    *w *= inv_det;\n\n    return 1;\n  }\n\n\n  if (det < -1e-6) {\n\n    q[0] = p[0] - v0[0];\n    q[1] = p[1] - v0[1];\n    q[2] = p[2] - v0[2];\n\n    *v = (n[0]*q[0] + n[1]*q[1] + n[2]*q[2]) / det;\n    if (*v > 0.0) return 0;\n    if (*v < det) return 0;\n\n\n    e2[0] = q[1]*e1[2] - q[2]*e1[1];\n    e2[1] = q[2]*e1[0] - q[0]*e1[2];\n    e2[2] = q[0]*e1[1] - q[1]*e1[0];\n\n    *w = (d[0]*e2[0] + d[1]*e2[1] + d[2]*e2[2]) / det;\n    if (*w > 0.0) return 0;\n    if (*v + *w < det) return 0;\n\n\n    e1[0] = v2[0] - v0[0];\n    e1[1] = v2[1] - v0[1];\n    e1[2] = v2[2] - v0[2];\n\n    *u = (e1[0]*e2[0] + e1[1]*e2[1] + e1[2]*e2[2]) / det;\n\n\n    inv_det = 1.0 / det;\n    *u *= inv_det;\n    *v *= inv_det;\n    *w *= inv_det;\n\n    return 1;\n  }\n\n  return 0;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nFUN_00101119(double *param_1,double *param_2,double *param_3,double *param_4,double *param_5,\n            double *param_6,double *param_7,double *param_8)\n\n{\n  long lVar1;\n  undefined8 uVar2;\n  long in_FS_OFFSET;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  double dVar10;\n  double dVar11;\n  double dVar12;\n  double dVar13;\n  double dVar14;\n  double dVar15;\n  double local_28;\n  double local_20;\n  double local_18;\n  \n  lVar1 = *(long *)(in_FS_OFFSET + 0x28);\n  dVar3 = *param_4 - *param_3;\n  dVar4 = param_4[1] - param_3[1];\n  dVar5 = param_4[2] - param_3[2];\n  dVar6 = *param_5 - *param_3;\n  dVar7 = param_5[1] - param_3[1];\n  dVar8 = param_5[2] - param_3[2];\n  dVar9 = dVar8 * param_2[1] - dVar7 * param_2[2];\n  dVar10 = dVar6 * param_2[2] - dVar8 * *param_2;\n  dVar11 = dVar7 * *param_2 - dVar6 * param_2[1];\n  dVar12 = dVar11 * dVar5 + dVar3 * dVar9 + dVar10 * dVar4;\n  if (dVar12 <= _DAT_00102000) {\n    if (DAT_00102008 <= dVar12) {\n      uVar2 = 0;\n      goto LAB_00101812;\n    }\n    dVar13 = *param_1 - *param_3;\n    dVar14 = param_1[1] - param_3[1];\n    dVar15 = param_1[2] - param_3[2];\n    *param_7 = dVar11 * dVar15 + dVar13 * dVar9 + dVar10 * dVar14;\n    if (*param_7 <= 0.0) {\n      if (dVar12 <= *param_7) {\n        local_28 = dVar5 * dVar14 - dVar4 * dVar15;\n        local_20 = dVar3 * dVar15 - dVar5 * dVar13;\n        local_18 = dVar4 * dVar13 - dVar3 * dVar14;\n        *param_8 = local_18 * param_2[2] + *param_2 * local_28 + local_20 * param_2[1];\n        if (*param_8 <= 0.0) {\n          if (dVar12 <= *param_7 + *param_8) goto LAB_00101774;\n        }\n        uVar2 = 0;\n        goto LAB_00101812;\n      }\n    }\n    uVar2 = 0;\n  }\n  else {\n    dVar13 = *param_1 - *param_3;\n    dVar14 = param_1[1] - param_3[1];\n    dVar15 = param_1[2] - param_3[2];\n    *param_7 = dVar11 * dVar15 + dVar13 * dVar9 + dVar10 * dVar14;\n    if ((*param_7 < 0.0) || (dVar12 < *param_7)) {\n      uVar2 = 0;\n      goto LAB_00101812;\n    }\n    local_28 = dVar5 * dVar14 - dVar4 * dVar15;\n    local_20 = dVar3 * dVar15 - dVar5 * dVar13;\n    local_18 = dVar4 * dVar13 - dVar3 * dVar14;\n    *param_8 = local_18 * param_2[2] + *param_2 * local_28 + local_20 * param_2[1];\n    if (0.0 <= *param_8) {\n      if (*param_8 + *param_7 <= dVar12) {\nLAB_00101774:\n        dVar12 = DAT_00102010 / dVar12;\n        *param_6 = (local_18 * dVar8 + dVar6 * local_28 + local_20 * dVar7) * dVar12;\n        *param_7 = *param_7 * dVar12;\n        *param_8 = *param_8 * dVar12;\n        uVar2 = 1;\n        goto LAB_00101812;\n      }\n    }\n    uVar2 = 0;\n  }\nLAB_00101812:\n  if (lVar1 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return uVar2;\n}\n# What is the source code?\n",
+  "input_tokens": 1394,
+  "output_tokens": 1195,
+  "latency_s": 23.8,
+  "wall_seconds": 23.796979770995677,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex001161",
+  "job_id": "de562f0d31f6d68a2fdbe84c55e5fe5480980018d0947d985073f219710c9178",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795557881,
+ "source_sha256": "78f8cbaa045578f010a476bc42fff74775362d6e08cebc2f323df575d21377ca",
+ "output_sha256": "a8fe5abc8a6a7e9cfe76c78da95949550cd315f7f2e5dd5d83b47238f7ae5c4e"
+}

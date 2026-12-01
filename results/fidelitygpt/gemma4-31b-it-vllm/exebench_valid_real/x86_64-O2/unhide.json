@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "unhide",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 17.77,
+ "input_tokens": 2100,
+ "output_tokens": 698,
+ "worker_job_id": "3c9a86f14ccfcae977d7b0ddbfcdbc1a17036fac060cd75174c5a2d105ccf2a1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000723",
+ "input_binary_sha256": "c64c1e02132ccc45575b168e143d683cdce68ea30200c73e9ee48b2cf46d070d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void encrypt_string(char *str)\n{\n  int index;\n  int key_val;\n  char current_char;\n  long stack_canary;\n  int keys[3];\n  \n  current_char = *str;\n  stack_canary = __stack_chk_guard; //fixed I1\n  keys[0] = 0x00102000; // Simplified representation of DAT_00102000 //fixed I1, I4\n  keys[1] = 2; //fixed I4\n  \n  if (current_char != '\\0') {\n    key_val = 3;\n    index = 0;\n    while (current_char != '\\0') {\n      index = index + 1;\n      *str = current_char - (char)key_val;\n      if (index == 3) {\n        index = 0;\n      }\n      str = str + 1;\n      current_char = *str; //fixed I3\n      if (current_char != '\\0') {\n        key_val = keys[index]; //fixed I1\n      }\n    }\n  }\n  if (stack_canary != __stack_chk_guard) { //fixed I1\n    __stack_chk_fail();\n  }\n  return; //fixed I5\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101120(char *param_1)\\n\\n{\\n  int iVar1;\\n  undefined4 uVar2; //I4\\n  char cVar3;\\n  long in_FS_OFFSET;\\n  undefined8 local_20;\\n  undefined4 local_18; //I4\\n  long local_10;\\n  \\n  cVar3 = *param_1;\\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  local_18 = 2;\\n  local_20 = DAT_00102000;\\n  if (cVar3 != '\\\\0') {\\n    uVar2 = 3;\\n    iVar1 = 0;\\n    while( true ) {\\n      iVar1 = iVar1 + 1;\\n      *param_1 = cVar3 - (char)uVar2;\\n      if (iVar1 == 3) {\\n        iVar1 = 0;\\n      }\\n      cVar3 = param_1[1];\\n      param_1 = param_1 + 1;\\n      if (cVar3 == '\\\\0') break;\\n      uVar2 = *(undefined4 *)((long)&local_20 + (long)iVar1 * 4); //I1\\n    }\\n  }\\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n    return; //I5\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail();\\n}\",\n  \"output\": \"Output:\\nvoid encrypt_string(char *str)\\n{\\n  int index;\\n  int key_val;\\n  char current_char;\\n  long stack_canary;\\n  int keys[3];\\n  \\n  current_char = *str;\\n  stack_canary = __stack_chk_guard; //fixed I1\\n  keys[0] = 0x00102000; // Simplified representation of DAT_00102000 //fixed I1, I4\\n  keys[1] = 2; //fixed I4\\n  \\n  if (current_char != '\\\\0') {\\n    key_val = 3;\\n    index = 0;\\n    while (current_char != '\\\\0') {\\n      index = index + 1;\\n      *str = current_char - (char)key_val;\\n      if (index == 3) {\\n        index = 0;\\n      }\\n      str = str + 1;\\n      current_char = *str; //fixed I3\\n      if (current_char != '\\\\0') {\\n        key_val = keys[index]; //fixed I1\\n      }\\n    }\\n  }\\n  if (stack_canary != __stack_chk_guard) { //fixed I1\\n    __stack_chk_fail();\\n  }\\n  return; //fixed I5\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2100,\n    \"completion_tokens\": 698,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101120(char *param_1)\n\n{\n  int iVar1;\n  undefined4 uVar2;\n  char cVar3;\n  long in_FS_OFFSET;\n  undefined8 local_20;\n  undefined4 local_18;\n  long local_10;\n  \n  cVar3 = *param_1;\n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  local_18 = 2;\n  local_20 = DAT_00102000;\n  if (cVar3 != '\\0') {\n    uVar2 = 3;\n    iVar1 = 0;\n    while( true ) {\n      iVar1 = iVar1 + 1;\n      *param_1 = cVar3 - (char)uVar2;\n      if (iVar1 == 3) {\n        iVar1 = 0;\n      }\n      cVar3 = param_1[1];\n      param_1 = param_1 + 1;\n      if (cVar3 == '\\0') break;\n      uVar2 = *(undefined4 *)((long)&local_20 + (long)iVar1 * 4);\n    }\n  }\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 2100,
+  "output_tokens": 698,
+  "latency_s": 17.77,
+  "wall_seconds": 17.772802254999988,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 17.77,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000723",
+  "job_id": "3c9a86f14ccfcae977d7b0ddbfcdbc1a17036fac060cd75174c5a2d105ccf2a1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630862,
+ "source_sha256": "d1a68ad805e33744553f08e2d7d72ff65de7474606c81f59e2c41c9bc92cdc44",
+ "output_sha256": "e50f321423210c4d5e68a030a874c1d8ea5bb523dcb30a30cd0836c6440aeb18"
+}

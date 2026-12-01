@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_94_skjkasdkd",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 36.51,
+ "input_tokens": 6160,
+ "output_tokens": 1470,
+ "worker_job_id": "c9222b8a909d88bac24470f32452b432359ed17ec746b1893d790b22789a8528",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_94_skjkasdkd",
+ "input_binary_sha256": "202a06f27075e5011fee41cc292a9c323523bd6d7568ef6862cbe0174b944356",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long sum_digits_of_max_prime(ulong *numbers, long count)\n{\n  ulong *end_ptr;\n  long sum;\n  ulong current_val;\n  ulong max_prime;\n  long i;\n  long divisor;\n  \n  if (count == 0) {\n    return 0;\n  }\n  \n  end_ptr = numbers + count;\n  max_prime = 0;\n  \n  do {\n    current_val = *numbers;\n    while (current_val < 2) {\n      numbers = numbers + 1;\n      if (numbers == end_ptr) goto FINISH;\n      current_val = *numbers;\n    }\n    \n    if (current_val > 3) {\n      if (((current_val & 1) != 0) && (current_val % 3 != 0)) { //fixed\n        if (current_val < 25) {\n          // Prime check for small numbers\n        } else if ((current_val % 3 != 0) && (current_val % 5 != 0)) { //fixed\n          i = 5;\n          do {\n            divisor = i + 6;\n            if (divisor * divisor > current_val) break;\n            if (current_val % i == 0 || current_val % (i + 2) == 0) {\n              goto NEXT_ITER;\n            }\n            i = divisor;\n          } while (divisor * divisor <= current_val);\n        } else {\n          goto NEXT_ITER;\n        }\n      } else if (current_val != 2) {\n        goto NEXT_ITER;\n      }\n    }\n    \n    if (max_prime == 0 || current_val > max_prime) {\n      max_prime = current_val;\n    }\n    \nNEXT_ITER:\n    numbers = numbers + 1;\n  } while (numbers != end_ptr);\n\nFINISH:\n  sum = 0;\n  if (max_prime > 0) {\n    while (max_prime > 0) { //fixed\n      sum = sum + (max_prime % 10);\n      max_prime = max_prime / 10;\n    }\n  }\n  return sum;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"long FUN_00101100(ulong *param_1,long param_2)\\n\\n{\\n  ulong *puVar1;\\n  bool bVar2; //Distortion type I4\\n  long lVar3;\\n  ulong uVar4; //Distortion type I4\\n  ulong uVar5;\\n  long lVar6;\\n  long lVar7; //Distortion type I4\\n  \\n  if (param_2 == 0) {\\n    return 0;\\n  }\\n  puVar1 = param_1 + param_2;\\n  uVar4 = 0xffffffffffffffff;\\n  do {\\n    while (uVar5 = *param_1, (long)uVar5 < 2) {\\nLAB_00101160:\\n      param_1 = param_1 + 1;\\n      uVar5 = uVar4;\\n      if (param_1 == puVar1) goto LAB_00101198;\\n    }\\n    if (1 < uVar5 - 2) {\\n      if (((uVar5 & 1) != 0) &&\\n         (0x5555555555555554 < uVar5 * -0x5555555555555555 + 0x2aaaaaaaaaaaaaaa)) { //Distortion type I2\\n        if ((long)uVar5 < 0x19) goto LAB_0010117c;\\n        if ((0x3333333333333332 < uVar5 * -0x3333333333333333 + 0x1999999999999999) && //Distortion type I2\\n           (0x2492492492492492 < uVar5 * 0x6db6db6db6db6db7 + 0x1249249249249249)) { //Distortion type I2\\n          lVar3 = 5;\\n          do {\\n            lVar6 = lVar3 + 6;\\n            if (lVar6 * lVar6 - uVar5 != 0 && (long)uVar5 <= lVar6 * lVar6) goto LAB_0010117c;\\n          } while (((long)uVar5 % lVar6 != 0) &&\\n                  (lVar7 = lVar3 + 8, lVar3 = lVar6, (long)uVar5 % lVar7 != 0));\\n        }\\n      }\\n      goto LAB_00101160;\\n    }\\nLAB_0010117c:\\n    if ((uVar4 != 0xffffffffffffffff) && ((long)uVar5 <= (long)uVar4)) goto LAB_00101160;\\n    param_1 = param_1 + 1;\\n    uVar4 = uVar5;\\n  } while (param_1 != puVar1);\\nLAB_00101198:\\n  lVar3 = 0;\\n  if (0 < (long)uVar5) {\\n    do {\\n      lVar3 = lVar3 + uVar5 % 10;\\n      bVar2 = 9 < (long)uVar5; //Distortion type 4\\n      uVar5 = uVar5 / 10;\\n    } while (bVar2); //Distortion type 3\\n  }\\n  return lVar3;\\n}\",\n  \"output\": \"Output:\\n\\nlong sum_digits_of_max_prime(ulong *numbers, long count)\\n{\\n  ulong *end_ptr;\\n  long sum;\\n  ulong current_val;\\n  ulong max_prime;\\n  long i;\\n  long divisor;\\n  \\n  if (count == 0) {\\n    return 0;\\n  }\\n  \\n  end_ptr = numbers + count;\\n  max_prime = 0;\\n  \\n  do {\\n    current_val = *numbers;\\n    while (current_val < 2) {\\n      numbers = numbers + 1;\\n      if (numbers == end_ptr) goto FINISH;\\n      current_val = *numbers;\\n    }\\n    \\n    if (current_val > 3) {\\n      if (((current_val & 1) != 0) && (current_val % 3 != 0)) { //fixed\\n        if (current_val < 25) {\\n          // Prime check for small numbers\\n        } else if ((current_val % 3 != 0) && (current_val % 5 != 0)) { //fixed\\n          i = 5;\\n          do {\\n            divisor = i + 6;\\n            if (divisor * divisor > current_val) break;\\n            if (current_val % i == 0 || current_val % (i + 2) == 0) {\\n              goto NEXT_ITER;\\n            }\\n            i = divisor;\\n          } while (divisor * divisor <= current_val);\\n        } else {\\n          goto NEXT_ITER;\\n        }\\n      } else if (current_val != 2) {\\n        goto NEXT_ITER;\\n      }\\n    }\\n    \\n    if (max_prime == 0 || current_val > max_prime) {\\n      max_prime = current_val;\\n    }\\n    \\nNEXT_ITER:\\n    numbers = numbers + 1;\\n  } while (numbers != end_ptr);\\n\\nFINISH:\\n  sum = 0;\\n  if (max_prime > 0) {\\n    while (max_prime > 0) { //fixed\\n      sum = sum + (max_prime % 10);\\n      max_prime = max_prime / 10;\\n    }\\n  }\\n  return sum;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 6160,\n    \"completion_tokens\": 1470,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nlong FUN_00101100(ulong *param_1,long param_2)\n\n{\n  ulong *puVar1;\n  bool bVar2;\n  long lVar3;\n  ulong uVar4;\n  ulong uVar5;\n  long lVar6;\n  long lVar7;\n  \n  if (param_2 == 0) {\n    return 0;\n  }\n  puVar1 = param_1 + param_2;\n  uVar4 = 0xffffffffffffffff;\n  do {\n    while (uVar5 = *param_1, (long)uVar5 < 2) {\nLAB_00101160:\n      param_1 = param_1 + 1;\n      uVar5 = uVar4;\n      if (param_1 == puVar1) goto LAB_00101198;\n    }\n    if (1 < uVar5 - 2) {\n      if (((uVar5 & 1) != 0) &&\n         (0x5555555555555554 < uVar5 * -0x5555555555555555 + 0x2aaaaaaaaaaaaaaa)) {\n        if ((long)uVar5 < 0x19) goto LAB_0010117c;\n        if ((0x3333333333333332 < uVar5 * -0x3333333333333333 + 0x1999999999999999) &&\n           (0x2492492492492492 < uVar5 * 0x6db6db6db6db6db7 + 0x1249249249249249)) {\n          lVar3 = 5;\n          do {\n            lVar6 = lVar3 + 6;\n            if (lVar6 * lVar6 - uVar5 != 0 && (long)uVar5 <= lVar6 * lVar6) goto LAB_0010117c;\n          } while (((long)uVar5 % lVar6 != 0) &&\n                  (lVar7 = lVar3 + 8, lVar3 = lVar6, (long)uVar5 % lVar7 != 0));\n        }\n      }\n      goto LAB_00101160;\n    }\nLAB_0010117c:\n    if ((uVar4 != 0xffffffffffffffff) && ((long)uVar5 <= (long)uVar4)) goto LAB_00101160;\n    param_1 = param_1 + 1;\n    uVar4 = uVar5;\n  } while (param_1 != puVar1);\nLAB_00101198:\n  lVar3 = 0;\n  if (0 < (long)uVar5) {\n    do {\n      lVar3 = lVar3 + uVar5 % 10;\n      bVar2 = 9 < (long)uVar5;\n      uVar5 = uVar5 / 10;\n    } while (bVar2);\n  }\n  return lVar3;\n}\n\n",
+  "input_tokens": 6160,
+  "output_tokens": 1470,
+  "latency_s": 36.51,
+  "wall_seconds": 36.505980513989925,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 36.51,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_94_skjkasdkd",
+  "job_id": "c9222b8a909d88bac24470f32452b432359ed17ec746b1893d790b22789a8528",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796097511,
+ "source_sha256": "e2d9ed84e317ca43bb06a9e35de0085ae12f65560a0b9031ac7973d2261e0f8d",
+ "output_sha256": "013c8e116d4bd9b9efa4b03487d0be11f360b8df6dd7c1040d265dd19bd8d6c9"
+}

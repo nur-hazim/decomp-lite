@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utf8_decode_v2",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.79,
+ "input_tokens": 779,
+ "output_tokens": 516,
+ "worker_job_id": "1cfa8203c93f2f5cc8c5056082d1a96bea38e7ed93b2906f8c661decb95ac3af",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001921",
+ "input_binary_sha256": "e1bed07a6e87735036a649168693256979b6ee3810ea52665b75448ca0b857db",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\nutf8_to_uc(const char *buf, size_t len, size_t *sz)\n{\n  if (len < 1 || buf[0] == 0) {\n    if (sz != NULL)\n      *sz = 0;\n    return -1;\n  }\n\n  if ((buf[0] & 0x80) == 0) {\n    if (sz != NULL)\n      *sz = 1;\n    return buf[0] & 0x7f;\n  }\n\n  if ((buf[0] & 0xe0) == 0xc0) {\n    if (sz != NULL)\n      *sz = 2;\n    if (len < 2 || buf[1] == 0)\n      return -1;\n    return ((buf[0] & 0x1f) << 6) | (buf[1] & 0x3f);\n  }\n\n  if ((buf[0] & 0xf0) == 0xe0) {\n    if (sz != NULL)\n      *sz = 3;\n    if (len < 3 || buf[1] == 0 || buf[2] == 0)\n      return -1;\n    return ((buf[0] & 0x0f) << 12) | ((buf[1] & 0x3f) << 6) | (buf[2] & 0x3f);\n  }\n\n  if ((buf[0] & 0xf8) == 0xf0) {\n    if (sz != NULL)\n      *sz = 4;\n    if (len < 4 || buf[1] == 0 || buf[2] == 0 || buf[3] == 0)\n      return -1;\n    return ((buf[0] & 0x07) << 15) | ((buf[1] & 0x3f) << 12) | ((buf[2] & 0x3f) << 6) | (buf[3] & 0x3f);\n  }\n\n  if (sz != NULL)\n    *sz = 0;\n  return -1;\n}\n",
+  "raw_text": " int\nutf8_to_uc(const char *buf, size_t len, size_t *sz)\n{\n  if (len < 1 || buf[0] == 0) {\n    if (sz != NULL)\n      *sz = 0;\n    return -1;\n  }\n\n  if ((buf[0] & 0x80) == 0) {\n    if (sz != NULL)\n      *sz = 1;\n    return buf[0] & 0x7f;\n  }\n\n  if ((buf[0] & 0xe0) == 0xc0) {\n    if (sz != NULL)\n      *sz = 2;\n    if (len < 2 || buf[1] == 0)\n      return -1;\n    return ((buf[0] & 0x1f) << 6) | (buf[1] & 0x3f);\n  }\n\n  if ((buf[0] & 0xf0) == 0xe0) {\n    if (sz != NULL)\n      *sz = 3;\n    if (len < 3 || buf[1] == 0 || buf[2] == 0)\n      return -1;\n    return ((buf[0] & 0x0f) << 12) | ((buf[1] & 0x3f) << 6) | (buf[2] & 0x3f);\n  }\n\n  if ((buf[0] & 0xf8) == 0xf0) {\n    if (sz != NULL)\n      *sz = 4;\n    if (len < 4 || buf[1] == 0 || buf[2] == 0 || buf[3] == 0)\n      return -1;\n    return ((buf[0] & 0x07) << 15) | ((buf[1] & 0x3f) << 12) | ((buf[2] & 0x3f) << 6) | (buf[3] & 0x3f);\n  }\n\n  if (sz != NULL)\n    *sz = 0;\n  return -1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nuint FUN_00101160(byte *param_1,ulong param_2,undefined8 *param_3)\n\n{\n  byte bVar1;\n  \n  if (param_2 != 0) {\n    bVar1 = *param_1;\n    if (bVar1 != 0) {\n      if (-1 < (char)bVar1) {\n        if (param_3 != (undefined8 *)0x0) {\n          *param_3 = 1;\n          bVar1 = *param_1;\n        }\n        return bVar1 & 0x7f;\n      }\n      if ((bVar1 & 0xe0) == 0xc0) {\n        if (param_3 != (undefined8 *)0x0) {\n          *param_3 = 2;\n        }\n        if (param_2 == 1) {\n          return 0xffffffff;\n        }\n        if (param_1[1] == 0) {\n          return 0xffffffff;\n        }\n        return ((int)(char)*param_1 & 0x1fU) << 6 | param_1[1] & 0x3f;\n      }\n      if (((int)(char)bVar1 & 0xf0U) == 0xe0) {\n        if (param_3 != (undefined8 *)0x0) {\n          *param_3 = 3;\n        }\n        if (param_2 < 3) {\n          return 0xffffffff;\n        }\n        if (param_1[1] == 0) {\n          return 0xffffffff;\n        }\n        if (param_1[2] == 0) {\n          return 0xffffffff;\n        }\n        return ((int)(char)*param_1 & 0xfU) << 0xc | (param_1[1] & 0x3f) << 6 | param_1[2] & 0x3f;\n      }\n      if (((int)(char)bVar1 & 0xf8U) == 0xf0) {\n        if (param_3 != (undefined8 *)0x0) {\n          *param_3 = 4;\n        }\n        if (param_2 < 4) {\n          return 0xffffffff;\n        }\n        if (param_1[1] == 0) {\n          return 0xffffffff;\n        }\n        if (param_1[2] == 0) {\n          return 0xffffffff;\n        }\n        if (param_1[3] == 0) {\n          return 0xffffffff;\n        }\n        return ((int)(char)*param_1 & 7U) << 0xf | (param_1[1] & 0x3f) << 0xc | param_1[3] & 0x3f |\n               (param_1[2] & 0x3f) << 6;\n      }\n    }\n  }\n  if (param_3 != (undefined8 *)0x0) {\n    *param_3 = 0;\n  }\n  return 0xffffffff;\n}\n# What is the source code?\n",
+  "input_tokens": 779,
+  "output_tokens": 516,
+  "latency_s": 10.79,
+  "wall_seconds": 10.79326360905543,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex001921",
+  "job_id": "1cfa8203c93f2f5cc8c5056082d1a96bea38e7ed93b2906f8c661decb95ac3af",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795558779,
+ "source_sha256": "9b02c38460b16563af5743c6497b05273b83009aeadf7d4eca318a49f279ff67",
+ "output_sha256": "c2a6f0fbaa4ccce8388ef3989303917ff17d6be87af2e067d20e7e4aeea27396"
+}

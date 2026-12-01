@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "P_stats",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 25.14,
+ "input_tokens": 2419,
+ "output_tokens": 1075,
+ "worker_job_id": "1d06283d04adad48b0d5c5d2fd8d8ca4c12f7d51289b4dcc8135fa5e5209c8b8",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001364",
+ "input_binary_sha256": "b3179fbf163c4f9491498e66a31fb24292268b064d6341d0cd5fcea869ac2f00",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_max_and_consecutive_positives(float *input_array, int *count_positive, int *max_consecutive, int *start_index, float *max_value, int *max_index, void *unused_param, int *binary_mask)\n{\n  float current_val;\n  int i;\n  int current_consecutive = 0;\n  \n  *count_positive = 0;\n  *max_index = 0;\n  *max_value = 0.0f;\n  *max_consecutive = 0;\n  *start_index = 0;\n\n  for (i = 0; i < 24; i++) {\n    current_val = input_array[i]; //fixed I1\n    if (current_val > 0.0f) {\n      *count_positive = *count_positive + 1;\n      if (current_val > *max_value) {\n        *max_value = current_val;\n        *max_index = i;\n      }\n    }\n  }\n\n  current_consecutive = 0;\n  for (i = 0; i < 24; i++) {\n    current_val = input_array[i]; //fixed I1\n    binary_mask[i] = 0; //fixed I1\n    \n    if (current_val > 0.0f) {\n      binary_mask[i] = 1; //fixed I1\n      current_consecutive = current_consecutive + 1;\n    }\n    else {\n      if (current_consecutive > *max_consecutive) {\n        *max_consecutive = current_consecutive;\n        *start_index = i - current_consecutive;\n      }\n      current_consecutive = 0;\n    }\n  }\n\n  if (current_consecutive > *max_consecutive) {\n    *max_consecutive = current_consecutive;\n    *start_index = 24 - current_consecutive;\n  }\n  return; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101160(long param_1,int *param_2,int *param_3,int *param_4,float *param_5,\\n                 undefined4 *param_6,undefined8 param_7,long param_8)\\n\\n{\\n  float fVar1;\\n  int iVar2;\\n  long lVar3;\\n  int iVar4;\\n  int iVar5;\\n  \\n  *param_2 = 0;\\n  lVar3 = 0;\\n  *param_6 = 0;\\n  *param_5 = 0.0;\\n  *param_3 = 0;\\n  *param_4 = 0;\\n  do {\\n    fVar1 = *(float *)(param_1 + lVar3 * 4); //Distortion type I1\\n    if ((0.0 < fVar1) && (*param_2 = *param_2 + 1, *param_5 <= fVar1 && fVar1 != *param_5)) {\\n      *param_5 = fVar1;\\n      *param_6 = (int)lVar3;\\n    }\\n    lVar3 = lVar3 + 1;\\n  } while (lVar3 != 0x18);\\n  lVar3 = 0;\\n  iVar4 = 0;\\n  do {\\n    fVar1 = *(float *)(param_1 + lVar3 * 4); //Distortion type I1\\n    *(undefined4 *)(param_8 + lVar3 * 4) = 0; //Distortion type I1\\n    iVar2 = (int)lVar3;\\n    if (0.0 < fVar1) {\\n      *(undefined4 *)(param_8 + lVar3 * 4) = 1; //Distortion type I1\\n      iVar4 = iVar4 + 1;\\n    }\\n    else if (*param_3 < iVar4) {\\n      *param_3 = iVar4;\\n      iVar5 = iVar2 - iVar4;\\n      iVar4 = 0;\\n      *param_4 = iVar5;\\n    }\\n    lVar3 = lVar3 + 1;\\n  } while (lVar3 != 0x18);\\n  if (*param_3 < iVar4) {\\n    *param_3 = iVar4;\\n    *param_4 = (iVar2 + 1) - iVar4;\\n  }\\n  return; //Distortion type I5\\n}\",\n  \"output\": \"Output:\\nvoid find_max_and_consecutive_positives(float *input_array, int *count_positive, int *max_consecutive, int *start_index, float *max_value, int *max_index, void *unused_param, int *binary_mask)\\n{\\n  float current_val;\\n  int i;\\n  int current_consecutive = 0;\\n  \\n  *count_positive = 0;\\n  *max_index = 0;\\n  *max_value = 0.0f;\\n  *max_consecutive = 0;\\n  *start_index = 0;\\n\\n  for (i = 0; i < 24; i++) {\\n    current_val = input_array[i]; //fixed I1\\n    if (current_val > 0.0f) {\\n      *count_positive = *count_positive + 1;\\n      if (current_val > *max_value) {\\n        *max_value = current_val;\\n        *max_index = i;\\n      }\\n    }\\n  }\\n\\n  current_consecutive = 0;\\n  for (i = 0; i < 24; i++) {\\n    current_val = input_array[i]; //fixed I1\\n    binary_mask[i] = 0; //fixed I1\\n    \\n    if (current_val > 0.0f) {\\n      binary_mask[i] = 1; //fixed I1\\n      current_consecutive = current_consecutive + 1;\\n    }\\n    else {\\n      if (current_consecutive > *max_consecutive) {\\n        *max_consecutive = current_consecutive;\\n        *start_index = i - current_consecutive;\\n      }\\n      current_consecutive = 0;\\n    }\\n  }\\n\\n  if (current_consecutive > *max_consecutive) {\\n    *max_consecutive = current_consecutive;\\n    *start_index = 24 - current_consecutive;\\n  }\\n  return; //fixed I5\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2419,\n    \"completion_tokens\": 1075,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101160(long param_1,int *param_2,int *param_3,int *param_4,float *param_5,\n                 undefined4 *param_6,undefined8 param_7,long param_8)\n\n{\n  float fVar1;\n  int iVar2;\n  long lVar3;\n  int iVar4;\n  int iVar5;\n  \n  *param_2 = 0;\n  lVar3 = 0;\n  *param_6 = 0;\n  *param_5 = 0.0;\n  *param_3 = 0;\n  *param_4 = 0;\n  do {\n    fVar1 = *(float *)(param_1 + lVar3 * 4);\n    if ((0.0 < fVar1) && (*param_2 = *param_2 + 1, *param_5 <= fVar1 && fVar1 != *param_5)) {\n      *param_5 = fVar1;\n      *param_6 = (int)lVar3;\n    }\n    lVar3 = lVar3 + 1;\n  } while (lVar3 != 0x18);\n  lVar3 = 0;\n  iVar4 = 0;\n  do {\n    fVar1 = *(float *)(param_1 + lVar3 * 4);\n    *(undefined4 *)(param_8 + lVar3 * 4) = 0;\n    iVar2 = (int)lVar3;\n    if (0.0 < fVar1) {\n      *(undefined4 *)(param_8 + lVar3 * 4) = 1;\n      iVar4 = iVar4 + 1;\n    }\n    else if (*param_3 < iVar4) {\n      *param_3 = iVar4;\n      iVar5 = iVar2 - iVar4;\n      iVar4 = 0;\n      *param_4 = iVar5;\n    }\n    lVar3 = lVar3 + 1;\n  } while (lVar3 != 0x18);\n  if (*param_3 < iVar4) {\n    *param_3 = iVar4;\n    *param_4 = (iVar2 + 1) - iVar4;\n  }\n  return;\n}\n\n",
+  "input_tokens": 2419,
+  "output_tokens": 1075,
+  "latency_s": 25.14,
+  "wall_seconds": 25.13600049100023,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 25.14,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001364",
+  "job_id": "1d06283d04adad48b0d5c5d2fd8d8ca4c12f7d51289b4dcc8135fa5e5209c8b8",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795618125,
+ "source_sha256": "9c8047bc892de27892874bd082a2db6f79c08f6c60be687bb917b16fe825fccf",
+ "output_sha256": "5efd831a877a5746f26b1235db12d46f562d8545bfbeadc7bac609885630dc50"
+}

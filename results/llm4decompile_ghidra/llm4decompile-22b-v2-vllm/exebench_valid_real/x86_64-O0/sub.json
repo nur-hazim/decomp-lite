@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sub",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.45,
+ "input_tokens": 795,
+ "output_tokens": 273,
+ "worker_job_id": "820ab5d1e80f8662590cdff4bcad6e781db50e47507c82d5d5c8855c3647bf1b",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000471",
+ "input_binary_sha256": "e0b9974c1a20bd7e55a3d8f94a9d3105686b869e225e4b082a1a4104ed91d30c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void encrypt(char *str, int key, int salt, int len)\n{\n int i;\n int offset = 26 + key % 26;\n int upper = 1;\n if (key < 0) {\n  if (key % 2 != 0) {\n   upper = 0;\n  }\n }\n for (i = 0; i < len; i++) {\n  if (str[i] >= 'A' && str[i] <= 'Z') {\n   str[i] = (((str[i] - 'A') + offset) % 26) + (upper ? 'A' : 'a');\n  } else if (str[i] >= 'a' && str[i] <= 'z') {\n   str[i] = (((str[i] - 'a') + offset) % 26) + (upper ? 'a' : 'A');\n  } else if (str[i] >= '0' && str[i] <= '9') {\n   str[i] = (((str[i] - '0') + salt % 10) % 10) + '0';\n  }\n }\n}\n",
+  "raw_text": " void encrypt(char *str, int key, int salt, int len)\n{\n int i;\n int offset = 26 + key % 26;\n int upper = 1;\n if (key < 0) {\n  if (key % 2 != 0) {\n   upper = 0;\n  }\n }\n for (i = 0; i < len; i++) {\n  if (str[i] >= 'A' && str[i] <= 'Z') {\n   str[i] = (((str[i] - 'A') + offset) % 26) + (upper ? 'A' : 'a');\n  } else if (str[i] >= 'a' && str[i] <= 'z') {\n   str[i] = (((str[i] - 'a') + offset) % 26) + (upper ? 'a' : 'A');\n  } else if (str[i] >= '0' && str[i] <= '9') {\n   str[i] = (((str[i] - '0') + salt % 10) % 10) + '0';\n  }\n }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_001010f9(long param_1,uint param_2,int param_3,int param_4)\n\n{\n  int iVar1;\n  bool bVar2;\n  char cVar3;\n  int iVar4;\n  int local_20;\n  \n  iVar1 = (int)param_2 % 0x1a + 0x1a;\n  if (((int)param_2 < 0) && ((param_2 & 1) != 0)) {\n    bVar2 = true;\n  }\n  else {\n    bVar2 = false;\n  }\n  for (local_20 = 0; local_20 < param_4; local_20 = local_20 + 1) {\n    if ((*(char *)(param_1 + local_20) < 'A') || ('Z' < *(char *)(param_1 + local_20))) {\n      if ((*(char *)(param_1 + local_20) < 'a') || ('z' < *(char *)(param_1 + local_20))) {\n        if (('/' < *(char *)(param_1 + local_20)) && (*(char *)(param_1 + local_20) < ':')) {\n          iVar4 = (int)*(char *)(param_1 + local_20) + param_3 % 10 + -0x26;\n          *(char *)(param_1 + local_20) = (char)iVar4 + (char)(iVar4 / 10) * -10 + '0';\n        }\n      }\n      else {\n        iVar4 = (iVar1 + *(char *)(param_1 + local_20) + -0x61) % 0x1a;\n        if (bVar2) {\n          if ((iVar4 - 0x41U & 1) == 0) {\n            cVar3 = 'A';\n          }\n          else {\n            cVar3 = 'a';\n          }\n        }\n        else if ((iVar4 - 0x41U & 1) == 0) {\n          cVar3 = 'a';\n        }\n        else {\n          cVar3 = 'A';\n        }\n        *(char *)(param_1 + local_20) = (char)iVar4 + cVar3;\n      }\n    }\n    else {\n      iVar4 = (iVar1 + *(char *)(param_1 + local_20) + -0x41) % 0x1a;\n      if (bVar2) {\n        if ((iVar4 - 0x41U & 1) == 0) {\n          cVar3 = 'a';\n        }\n        else {\n          cVar3 = 'A';\n        }\n      }\n      else if ((iVar4 - 0x41U & 1) == 0) {\n        cVar3 = 'A';\n      }\n      else {\n        cVar3 = 'a';\n      }\n      *(char *)(param_1 + local_20) = (char)iVar4 + cVar3;\n    }\n  }\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 795,
+  "output_tokens": 273,
+  "latency_s": 5.45,
+  "wall_seconds": 5.45208101067692,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000471",
+  "job_id": "820ab5d1e80f8662590cdff4bcad6e781db50e47507c82d5d5c8855c3647bf1b",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795558696,
+ "source_sha256": "f6db616551f363010ab23ea56bf4593f192496628baaa20636efcf12b1f8062d",
+ "output_sha256": "43f66be68eb12fb4157c806dfc55895d130d3f4fac4e6671d046b09fd700e550"
+}

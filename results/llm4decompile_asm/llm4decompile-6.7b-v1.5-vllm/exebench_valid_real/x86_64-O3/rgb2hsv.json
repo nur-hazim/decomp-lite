@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "rgb2hsv",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.59,
+ "input_tokens": 1891,
+ "output_tokens": 510,
+ "worker_job_id": "6a695e1606bf78b91317853a2cc1937d9b3ad7a5904c81710e823708a448fdee",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001689",
+ "input_binary_sha256": "3851703cf0aa3ca65175907fd8124bb183d88d31e3f505d5dab5796b96e08d11",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\ntime_diff(int t1, int t2, int t3, int *diff, int *diff_sec, int *diff_min)\n{\n    int min, sec, hour;\n\n    if (t1 > t2)\n        t2 = t1;\n    if (t2 > t3)\n        t3 = t2;\n    if (t3 == 0) {\n        *diff = 0;\n        *diff_sec = 0;\n        *diff_min = 0;\n        return;\n    }\n    if (t1 > t2)\n        t1 = t2;\n    if (t2 > t3)\n        t2 = t3;\n    if (t1 == t3) {\n        *diff = 0;\n        *diff_sec = 0;\n        *diff_min = 0;\n        return;\n    }\n    if (t1 == t2) {\n        if (t2 > t3) {\n            sec = (t2 - t3) * 60 / (t3 - t1);\n            *diff = sec * 10;\n        } else {\n            sec = (t3 - t2) * 60 / (t2 - t1);\n            *diff = sec * 10;\n        }\n    } else {\n        if (t2 > t3) {\n            sec = (t2 - t3) * 60 / (t3 - t1);\n            *diff = sec * 10;\n        } else {\n            sec = (t1 - t2) * 60 / (t2 - t3);\n            *diff = sec * 10;\n        }\n    }\n    if (*diff < 0) {\n        *diff = -*diff;\n        *diff += 10000;\n    }\n    hour = *diff / 10000;\n    *diff -= hour * 10000;\n    min = *diff / 100;\n    *diff -= min * 100;\n    sec = *diff;\n    *diff_min = min;\n    *diff_sec = sec;\n}\n",
+  "raw_text": "void\ntime_diff(int t1, int t2, int t3, int *diff, int *diff_sec, int *diff_min)\n{\n    int min, sec, hour;\n\n    if (t1 > t2)\n        t2 = t1;\n    if (t2 > t3)\n        t3 = t2;\n    if (t3 == 0) {\n        *diff = 0;\n        *diff_sec = 0;\n        *diff_min = 0;\n        return;\n    }\n    if (t1 > t2)\n        t1 = t2;\n    if (t2 > t3)\n        t2 = t3;\n    if (t1 == t3) {\n        *diff = 0;\n        *diff_sec = 0;\n        *diff_min = 0;\n        return;\n    }\n    if (t1 == t2) {\n        if (t2 > t3) {\n            sec = (t2 - t3) * 60 / (t3 - t1);\n            *diff = sec * 10;\n        } else {\n            sec = (t3 - t2) * 60 / (t2 - t1);\n            *diff = sec * 10;\n        }\n    } else {\n        if (t2 > t3) {\n            sec = (t2 - t3) * 60 / (t3 - t1);\n            *diff = sec * 10;\n        } else {\n            sec = (t1 - t2) * 60 / (t2 - t3);\n            *diff = sec * 10;\n        }\n    }\n    if (*diff < 0) {\n        *diff = -*diff;\n        *diff += 10000;\n    }\n    hour = *diff / 10000;\n    *diff -= hour * 10000;\n    min = *diff / 100;\n    *diff -= min * 100;\n    sec = *diff;\n    *diff_min = min;\n    *diff_sec = sec;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\nmov    %edi,%r11d\nmov    %edx,%eax\nmov    %rcx,%rdi\nmov    %esi,%ecx\ncmp    %edx,%r11d\ncmovge %r11d,%eax\ncmp    %esi,%eax\ncmovge %eax,%ecx\ntest   %ecx,%ecx\nje     1210\ncmp    %edx,%r11d\npush   %rbp\nmov    %ecx,%r10d\npush   %rbx\nmov    %edx,%ebx\ncmovle %r11d,%ebx\ncmp    %esi,%ebx\ncmovg  %esi,%ebx\nsub    %ebx,%r10d\ncmp    %ebx,%ecx\nje     1200\ncmp    %r11d,%ecx\nsete   %bpl\ncmp    %edx,%esi\njl     12e0\ntest   %bpl,%bpl\nje     1320\nsub    %edx,%esi\nimul   $0x258,%esi,%eax\ncltd\nidiv   %r10d\ntest   %eax,%eax\njns    136f\nmov    %eax,%esi\nmov    $0x91a2b3c5,%edx\nnot    %esi\nimul   %rdx,%rsi\nshr    $0x2b,%rsi\nadd    $0x1,%esi\ncmp    $0xffffd5cf,%eax\nja     1341\nmovd   %eax,%xmm3\nmov    %esi,%r11d\nmovdqa 0xe76(%rip),%xmm2\nxor    %edx,%edx\npshufd $0x0,%xmm3,%xmm0\npaddd  0xe57(%rip),%xmm0\nshr    $0x2,%r11d\nnopl   (%rax)\nadd    $0x1,%edx\nmovdqa %xmm0,%xmm1\npaddd  %xmm2,%xmm0\ncmp    %edx,%r11d\njne    11b0\ntest   $0x3,%sil\nje     1228\nand    $0xfffffffc,%esi\nimul   $0xe10,%esi,%esi\nadd    %esi,%eax\nmov    %eax,%edx\nadd    $0xe10,%edx\njns    1239\nlea    0x2a30(%rax),%edx\nadd    $0x1c20,%eax\ncmovs  %edx,%eax\nmov    %eax,(%rdi)\nmov    %r10d,%eax\npop    %rbx\npop    %rbp\nshl    $0x8,%eax\nsub    %r10d,%eax\ncltd\nidiv   %ecx\nmov    %eax,(%r8)\nmov    %ecx,(%r9)\nret\nmovl   $0x0,(%rdi)\njmp    11eb\nnopl   0x0(%rax,%rax,1)\nmovl   $0x0,(%r9)\nmovl   $0x0,(%rdi)\nmovl   $0x0,(%r8)\nret\nnopl   (%rax)\npaddd  0xdf0(%rip),%xmm1\npshufd $0xff,%xmm1,%xmm1\nmovd   %xmm1,%edx\nmov    %edx,(%rdi)\ncmp    $0xe0f,%edx\njle    11eb\nlea    -0xe10(%rdx),%esi\nmov    $0x91a2b3c5,%r11d\nmov    %rsi,%rax\nimul   %r11,%rsi\nshr    $0x2b,%rsi\nadd    $0x1,%esi\ncmp    $0x2a2f,%eax\njbe    12b7\nmovd   %edx,%xmm4\nmov    %esi,%r11d\nmovdqa 0xdcd(%rip),%xmm2\nxor    %eax,%eax\npshufd $0x0,%xmm4,%xmm0\npaddd  0xdae(%rip),%xmm0\nshr    $0x2,%r11d\ncs nopw 0x0(%rax,%rax,1)\nadd    $0x1,%eax\nmovdqa %xmm0,%xmm1\npaddd  %xmm2,%xmm0\ncmp    %eax,%r11d\njne    1290\ntest   $0x3,%sil\nje     1300\nand    $0xfffffffc,%esi\nimul   $0xfffff1f0,%esi,%esi\nadd    %esi,%edx\nlea    -0xe10(%rdx),%eax\ncmp    $0xe0f,%eax\njle    12d2\nlea    -0x1c20(%rdx),%eax\nsub    $0x2a30,%edx\ncmp    $0xe0f,%eax\ncmovg  %edx,%eax\nmov    %eax,(%rdi)\njmp    11eb\nnopl   0x0(%rax)\ntest   %bpl,%bpl\nje     1324\nsub    %edx,%esi\nimul   $0x3c,%esi,%eax\ncltd\nidiv   %r10d\nlea    0x708(%rax,%rax,4),%eax\nadd    %eax,%eax\njmp    1164\nnopl   0x0(%rax)\npaddd  0xd48(%rip),%xmm1\npshufd $0xff,%xmm1,%xmm1\nmovd   %xmm1,%eax\nmov    %eax,(%rdi)\njmp    11eb\nnopl   0x0(%rax,%rax,1)\ncmp    %edx,%esi\njl     12e0\ncmp    %esi,%eax\njle    1356\nsub    %esi,%r11d\nimul   $0x3c,%r11d,%eax\ncltd\nidiv   %r10d\nlea    0x4b0(%rax,%rax,4),%eax\nadd    %eax,%eax\njmp    1164\nmov    %eax,%edx\nadd    $0xe10,%edx\njs     11db\nmov    %edx,(%rdi)\njmp    11eb\nsub    %r11d,%edx\nsub    %ebx,%esi\nimul   $0x3c,%edx,%eax\ncltd\nidiv   %esi\nlea    0x258(%rax,%rax,4),%eax\nadd    %eax,%eax\njmp    1164\nmov    %eax,(%rdi)\nmov    %eax,%edx\njmp    123b\n# What is the source code?\n",
+  "input_tokens": 1891,
+  "output_tokens": 510,
+  "latency_s": 4.59,
+  "wall_seconds": 4.58569530499517,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex001689",
+  "job_id": "6a695e1606bf78b91317853a2cc1937d9b3ad7a5904c81710e823708a448fdee",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795649585,
+ "source_sha256": "8455006b4e4c0d81f061e9799280b91272578b1880c05684dc9a36315e2949a4",
+ "output_sha256": "420c8a6e595fb57e60c510dddbe058cd0d3dc9e56a575be4363567b8823fce2d"
+}

@@ -1,0 +1,6 @@
+void unpack_bits(int value, int *out) {
+    for (int i = 0; i < 8; i++) {
+        out[i] = (value >> 7) & 1;
+        value <<= 1;
+    }
+}

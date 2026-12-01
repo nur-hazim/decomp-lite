@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_90_next_smallest",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 33.63,
+ "input_tokens": 4586,
+ "output_tokens": 1350,
+ "worker_job_id": "53688079fe10f143dcb02092f37df32bd6948442fcf67168794d1b95c80aaef1",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_90_next_smallest",
+ "input_binary_sha256": "2e72abc3f91951f1aff904e7597e4868089bfc3ffd81a712c83cb535a561995c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    long min;\n    long second_min;\n    long padding[5];\n} MinValues;\n\nMinValues *find_two_smallest(MinValues *result, long *input_array, ulong length)\n{\n    long current_val;\n    bool has_first = false;\n    bool has_second = false;\n    long min_val = 0;\n    long second_min_val = 0;\n\n    if (length < 2) {\n        result->min = 0;\n        result->second_min = 0;\n        result->padding[0] = 0;\n        result->padding[1] = 0;\n        result->padding[2] = 0;\n        result->padding[3] = 0;\n        result->padding[4] = 0;\n    }\n    else {\n        for (ulong i = 0; i < length; i++) {\n            current_val = input_array[i];\n            if (has_first) {\n                if (current_val < min_val) {\n                    second_min_val = min_val;\n                    has_second = true;\n                    min_val = current_val;\n                }\n                else if ((min_val < current_val) && (!has_second || (current_val < second_min_val))) {\n                    has_second = true;\n                    second_min_val = current_val;\n                }\n            }\n            else {\n                has_first = true;\n                min_val = current_val;\n            }\n        }\n\n        if (has_second) {\n            result->min = min_val;\n            result->second_min = second_min_val;\n        }\n        else {\n            result->min = min_val;\n            result->second_min = min_val;\n        }\n        \n        result->padding[0] = 0;\n        result->padding[1] = 0;\n        result->padding[2] = 0;\n        result->padding[3] = 0;\n        result->padding[4] = 0;\n    }\n    return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 * FUN_001010f9(undefined8 *param_1,long param_2,ulong param_3)\\n\\n{\\n  long lVar1;\\n  bool bVar2; //I4\\n  bool bVar3; //I4\\n  undefined1 auVar4 [16];\\n  long local_78;\\n  long local_70;\\n  ulong local_68;\\n  undefined1 local_58 [8];\\n  long lStack_50; //I4\\n  \\n  if (param_3 < 2) {\\n    *param_1 = 0;\\n    param_1[1] = 0; //I1\\n    param_1[2] = 0; //I1\\n    param_1[3] = 0; //I1\\n    param_1[4] = 0; //I1\\n    param_1[5] = 0; //I1\\n    param_1[6] = 0; //I1\\n  }\\n  else {\\n    bVar2 = false;\\n    bVar3 = false;\\n    local_78 = 0;\\n    local_70 = 0;\\n    for (local_68 = 0; local_68 < param_3; local_68 = local_68 + 1) {\\n      lVar1 = *(long *)(param_2 + local_68 * 8); //I1\\n      if (bVar2) {\\n        if (lVar1 < local_78) {\\n          local_70 = local_78;\\n          bVar3 = true;\\n          local_78 = lVar1;\\n        }\\n        else if ((local_78 < lVar1) && ((!bVar3 || (lVar1 < local_70)))) {\\n          bVar3 = true;\\n          local_70 = lVar1;\\n        }\\n      }\\n      else {\\n        bVar2 = true;\\n        local_78 = lVar1;\\n      }\\n    }\\n    stack0xffffffffffffffac = SUB1612((undefined1  [16])0x0,4); //I6\\n    if (bVar3) {\\n      local_58._0_4_ = 2; //I1\\n      lStack_50 = local_70;\\n    }\\n    else {\\n      auVar4._12_4_ = 0; //I1\\n      auVar4._0_12_ = stack0xffffffffffffffac; //I1\\n      _local_58 = auVar4 << 0x20; //I1\\n    }\\n    *param_1 = local_58;\\n    param_1[1] = lStack_50; //I4\\n    param_1[2] = 0;\\n    param_1[3] = 0;\\n    param_1[4] = 0;\\n    param_1[5] = 0;\\n    param_1[6] = 0;\\n  }\\n  return param_1;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    long min;\\n    long second_min;\\n    long padding[5];\\n} MinValues;\\n\\nMinValues *find_two_smallest(MinValues *result, long *input_array, ulong length)\\n{\\n    long current_val;\\n    bool has_first = false;\\n    bool has_second = false;\\n    long min_val = 0;\\n    long second_min_val = 0;\\n\\n    if (length < 2) {\\n        result->min = 0;\\n        result->second_min = 0;\\n        result->padding[0] = 0;\\n        result->padding[1] = 0;\\n        result->padding[2] = 0;\\n        result->padding[3] = 0;\\n        result->padding[4] = 0;\\n    }\\n    else {\\n        for (ulong i = 0; i < length; i++) {\\n            current_val = input_array[i];\\n            if (has_first) {\\n                if (current_val < min_val) {\\n                    second_min_val = min_val;\\n                    has_second = true;\\n                    min_val = current_val;\\n                }\\n                else if ((min_val < current_val) && (!has_second || (current_val < second_min_val))) {\\n                    has_second = true;\\n                    second_min_val = current_val;\\n                }\\n            }\\n            else {\\n                has_first = true;\\n                min_val = current_val;\\n            }\\n        }\\n\\n        if (has_second) {\\n            result->min = min_val;\\n            result->second_min = second_min_val;\\n        }\\n        else {\\n            result->min = min_val;\\n            result->second_min = min_val;\\n        }\\n        \\n        result->padding[0] = 0;\\n        result->padding[1] = 0;\\n        result->padding[2] = 0;\\n        result->padding[3] = 0;\\n        result->padding[4] = 0;\\n    }\\n    return result;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 4586,\n    \"completion_tokens\": 1350,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 * FUN_001010f9(undefined8 *param_1,long param_2,ulong param_3)\n\n{\n  long lVar1;\n  bool bVar2;\n  bool bVar3;\n  undefined1 auVar4 [16];\n  long local_78;\n  long local_70;\n  ulong local_68;\n  undefined1 local_58 [8];\n  long lStack_50;\n  \n  if (param_3 < 2) {\n    *param_1 = 0;\n    param_1[1] = 0;\n    param_1[2] = 0;\n    param_1[3] = 0;\n    param_1[4] = 0;\n    param_1[5] = 0;\n    param_1[6] = 0;\n  }\n  else {\n    bVar2 = false;\n    bVar3 = false;\n    local_78 = 0;\n    local_70 = 0;\n    for (local_68 = 0; local_68 < param_3; local_68 = local_68 + 1) {\n      lVar1 = *(long *)(param_2 + local_68 * 8);\n      if (bVar2) {\n        if (lVar1 < local_78) {\n          local_70 = local_78;\n          bVar3 = true;\n          local_78 = lVar1;\n        }\n        else if ((local_78 < lVar1) && ((!bVar3 || (lVar1 < local_70)))) {\n          bVar3 = true;\n          local_70 = lVar1;\n        }\n      }\n      else {\n        bVar2 = true;\n        local_78 = lVar1;\n      }\n    }\n    stack0xffffffffffffffac = SUB1612((undefined1  [16])0x0,4);\n    if (bVar3) {\n      local_58._0_4_ = 2;\n      lStack_50 = local_70;\n    }\n    else {\n      auVar4._12_4_ = 0;\n      auVar4._0_12_ = stack0xffffffffffffffac;\n      _local_58 = auVar4 << 0x20;\n    }\n    *param_1 = local_58;\n    param_1[1] = lStack_50;\n    param_1[2] = 0;\n    param_1[3] = 0;\n    param_1[4] = 0;\n    param_1[5] = 0;\n    param_1[6] = 0;\n  }\n  return param_1;\n}\n\n",
+  "input_tokens": 4586,
+  "output_tokens": 1350,
+  "latency_s": 33.63,
+  "wall_seconds": 33.62988620001124,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 33.63,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_90_next_smallest",
+  "job_id": "53688079fe10f143dcb02092f37df32bd6948442fcf67168794d1b95c80aaef1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796096801,
+ "source_sha256": "8466745a4ae221cfbc685b6988b408e51e699c844ab2a5617b5e8ee9e9f8f5ec",
+ "output_sha256": "6dc9fcad6cdc90843a451b78d4ed39db1a330620dd207788d1ded5f540ea8e57"
+}

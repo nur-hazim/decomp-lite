@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "c_insensitive",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 26.84,
+ "input_tokens": 4317,
+ "output_tokens": 1047,
+ "worker_job_id": "2a087356c3c8424f633d54e856befbccc23217fe61a9cf5309232be6c0f590c0",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001349",
+ "input_binary_sha256": "30f22d205bab29ebded54dca818ad46878c925f0eada81e77d503adaf4506f57",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long compare_strings_case_insensitive(char *str1, char *str2)\n{\n  char c1;\n  char c2;\n  long i;\n\n  c1 = *str1;\n  if (c1 == '\\0') {\n    c2 = *str2;\n    if (c2 == '\\0') {\n      return 0;\n    }\n  }\n  else {\n    while (*str1 != '\\0') {\n      if ((unsigned char)(*str1 + 0x9f) < 0x1a) {\n        *str1 = *str1 - 0x20;\n      }\n      str1++;\n    }\n    if (*str2 == '\\0') goto LAB_0010114d;\n  }\n\n  while (*str2 != '\\0') {\n    if ((unsigned char)(*str2 + 0x9f) < 0x1a) {\n      *str2 = *str2 - 0x20;\n    }\n    str2++;\n  }\n\nLAB_0010114d:\n  c1 = *str1;\n  if (c1 == '\\0') {\n    return 0;\n  }\n  i = 0;\n  do {\n    c2 = str2[i];\n    if (c2 == '\\0') {\n      return 0;\n    }\n    if (c2 < c1) {\n      return 1;\n    }\n    if (c1 < c2) {\n      return -1;\n    }\n    i++;\n    c1 = str1[i];\n  } while (c1 != '\\0');\n  return 0;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_001010f9(char *param_1,char *param_2)\\n\\n{\\n  char cVar1; //I4\\n  char cVar2;\\n  long lVar3;\\n  char *pcVar4; //I4\\n  char *pcVar5; //I4\\n  \\n  cVar2 = *param_1;\\n  pcVar4 = param_1; //I4\\n  pcVar5 = param_2; //I4\\n  if (cVar2 == '\\\\0') {\\n    cVar2 = *param_2;\\n    if (cVar2 == '\\\\0') {\\n      return 0;\\n    }\\n  }\\n  else {\\n    do {\\n      if ((byte)(cVar2 + 0x9fU) < 0x1a) {\\n        *pcVar4 = cVar2 + -0x20;\\n      }\\n      cVar2 = pcVar4[1]; //I1\\n      pcVar4 = pcVar4 + 1; //I4\\n    } while (cVar2 != '\\\\0');\\n    cVar2 = *param_2;\\n    if (cVar2 == '\\\\0') goto LAB_0010114d; //I3\\n  }\\n  do {\\n    if ((byte)(cVar2 + 0x9fU) < 0x1a) {\\n      *pcVar5 = cVar2 + -0x20;\\n    }\\n    cVar2 = pcVar5[1]; //I1\\n    pcVar5 = pcVar5 + 1; //I4\\n  } while (cVar2 != '\\\\0');\\nLAB_0010114d:\\n  cVar2 = *param_1;\\n  if (cVar2 == '\\\\0') {\\n    return 0;\\n  }\\n  lVar3 = 0;\\n  do {\\n    cVar1 = param_2[lVar3]; //I1\\n    if (cVar1 == '\\\\0') {\\n      return 0;\\n    }\\n    if (cVar1 < cVar2) {\\n      return 1;\\n}\\nif (cVar2 < cVar1) {\\n  return 0xffffffff;\\n}\\nlVar3 = lVar3 + 1;\\ncVar2 = param_1[lVar3]; //I1\\n} while (cVar2 != '\\\\0');\\nreturn 0;\\n}\",\n  \"output\": \"Output:\\n```c\\nlong compare_strings_case_insensitive(char *str1, char *str2)\\n{\\n  char c1;\\n  char c2;\\n  long i;\\n\\n  c1 = *str1;\\n  if (c1 == '\\\\0') {\\n    c2 = *str2;\\n    if (c2 == '\\\\0') {\\n      return 0;\\n    }\\n  }\\n  else {\\n    while (*str1 != '\\\\0') {\\n      if ((unsigned char)(*str1 + 0x9f) < 0x1a) {\\n        *str1 = *str1 - 0x20;\\n      }\\n      str1++;\\n    }\\n    if (*str2 == '\\\\0') goto LAB_0010114d;\\n  }\\n\\n  while (*str2 != '\\\\0') {\\n    if ((unsigned char)(*str2 + 0x9f) < 0x1a) {\\n      *str2 = *str2 - 0x20;\\n    }\\n    str2++;\\n  }\\n\\nLAB_0010114d:\\n  c1 = *str1;\\n  if (c1 == '\\\\0') {\\n    return 0;\\n  }\\n  i = 0;\\n  do {\\n    c2 = str2[i];\\n    if (c2 == '\\\\0') {\\n      return 0;\\n    }\\n    if (c2 < c1) {\\n      return 1;\\n    }\\n    if (c1 < c2) {\\n      return -1;\\n    }\\n    i++;\\n    c1 = str1[i];\\n  } while (c1 != '\\\\0');\\n  return 0;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 4317,\n    \"completion_tokens\": 1047,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_001010f9(char *param_1,char *param_2)\n\n{\n  char cVar1;\n  char cVar2;\n  long lVar3;\n  char *pcVar4;\n  char *pcVar5;\n  \n  cVar2 = *param_1;\n  pcVar4 = param_1;\n  pcVar5 = param_2;\n  if (cVar2 == '\\0') {\n    cVar2 = *param_2;\n    if (cVar2 == '\\0') {\n      return 0;\n    }\n  }\n  else {\n    do {\n      if ((byte)(cVar2 + 0x9fU) < 0x1a) {\n        *pcVar4 = cVar2 + -0x20;\n      }\n      cVar2 = pcVar4[1];\n      pcVar4 = pcVar4 + 1;\n    } while (cVar2 != '\\0');\n    cVar2 = *param_2;\n    if (cVar2 == '\\0') goto LAB_0010114d;\n  }\n  do {\n    if ((byte)(cVar2 + 0x9fU) < 0x1a) {\n      *pcVar5 = cVar2 + -0x20;\n    }\n    cVar2 = pcVar5[1];\n    pcVar5 = pcVar5 + 1;\n  } while (cVar2 != '\\0');\nLAB_0010114d:\n  cVar2 = *param_1;\n  if (cVar2 == '\\0') {\n    return 0;\n  }\n  lVar3 = 0;\n  do {\n    cVar1 = param_2[lVar3];\n    if (cVar1 == '\\0') {\n      return 0;\n    }\n    if (cVar1 < cVar2) {\n      return 1;\n    }\n    if (cVar2 < cVar1) {\n      return 0xffffffff;\n    }\n    lVar3 = lVar3 + 1;\n    cVar2 = param_1[lVar3];\n  } while (cVar2 != '\\0');\n  return 0;\n}\n\n",
+  "input_tokens": 4317,
+  "output_tokens": 1047,
+  "latency_s": 26.84,
+  "wall_seconds": 26.842200420000154,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 26.84,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001349",
+  "job_id": "2a087356c3c8424f633d54e856befbccc23217fe61a9cf5309232be6c0f590c0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795619902,
+ "source_sha256": "a62f1974a55646215891bbc39e8d9d5de03d9e11a8b78f0b558cdce0de8bc589",
+ "output_sha256": "ea050fe8bcb8591c96f025678905eb7392cd06f3e1a933272f6fdb6980a53bde"
+}

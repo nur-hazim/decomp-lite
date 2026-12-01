@@ -1,0 +1,56 @@
+0000000000001100 <sub_1100>:
+    1100:	f3 0f 1e fa          	endbr64
+    1104:	48 85 f6             	test   %rsi,%rsi
+    1107:	0f 84 b3 00 00 00    	je     11c0
+    110d:	48 8d 56 ff          	lea    -0x1(%rsi),%rdx
+    1111:	48 83 fa 03          	cmp    $0x3,%rdx
+    1115:	0f 86 a8 00 00 00    	jbe    11c3
+    111b:	48 c1 ea 02          	shr    $0x2,%rdx
+    111f:	66 0f ef d2          	pxor   %xmm2,%xmm2
+    1123:	66 0f ef e4          	pxor   %xmm4,%xmm4
+    1127:	48 89 f8             	mov    %rdi,%rax
+    112a:	48 89 d1             	mov    %rdx,%rcx
+    112d:	66 0f 6f 35 cb 0e 00 	movdqa 0xecb(%rip),%xmm6        # 2000
+    1134:	00
+    1135:	66 0f 6f ea          	movdqa %xmm2,%xmm5
+    1139:	48 c1 e1 05          	shl    $0x5,%rcx
+    113d:	48 01 f9             	add    %rdi,%rcx
+    1140:	f3 0f 6f 00          	movdqu (%rax),%xmm0
+    1144:	f3 0f 6f 78 10       	movdqu 0x10(%rax),%xmm7
+    1149:	48 83 c0 20          	add    $0x20,%rax
+    114d:	66 0f 6c c7          	punpcklqdq %xmm7,%xmm0
+    1151:	66 0f 6f c8          	movdqa %xmm0,%xmm1
+    1155:	66 0f db ce          	pand   %xmm6,%xmm1
+    1159:	66 0f 76 cd          	pcmpeqd %xmm5,%xmm1
+    115d:	66 0f 76 cc          	pcmpeqd %xmm4,%xmm1
+    1161:	66 0f 70 d9 b1       	pshufd $0xb1,%xmm1,%xmm3
+    1166:	66 0f eb cb          	por    %xmm3,%xmm1
+    116a:	66 0f db c1          	pand   %xmm1,%xmm0
+    116e:	66 0f d4 d0          	paddq  %xmm0,%xmm2
+    1172:	48 39 c1             	cmp    %rax,%rcx
+    1175:	75 c9                	jne    1140
+    1177:	66 0f 6f c2          	movdqa %xmm2,%xmm0
+    117b:	48 c1 e2 02          	shl    $0x2,%rdx
+    117f:	66 0f 73 d8 08       	psrldq $0x8,%xmm0
+    1184:	66 0f d4 d0          	paddq  %xmm0,%xmm2
+    1188:	66 48 0f 7e d0       	movq   %xmm2,%rax
+    118d:	48 8b 0c d7          	mov    (%rdi,%rdx,8),%rcx
+    1191:	4c 8d 0c d5 00 00 00 	lea    0x0(,%rdx,8),%r9
+    1198:	00
+    1199:	4c 8d 04 08          	lea    (%rax,%rcx,1),%r8
+    119d:	83 e1 01             	and    $0x1,%ecx
+    11a0:	49 0f 45 c0          	cmovne %r8,%rax
+    11a4:	48 83 c2 02          	add    $0x2,%rdx
+    11a8:	48 39 f2             	cmp    %rsi,%rdx
+    11ab:	73 15                	jae    11c2
+    11ad:	49 8b 54 39 10       	mov    0x10(%r9,%rdi,1),%rdx
+    11b2:	48 8d 0c 10          	lea    (%rax,%rdx,1),%rcx
+    11b6:	83 e2 01             	and    $0x1,%edx
+    11b9:	48 0f 45 c1          	cmovne %rcx,%rax
+    11bd:	c3                   	ret
+    11be:	66 90                	xchg   %ax,%ax
+    11c0:	31 c0                	xor    %eax,%eax
+    11c2:	c3                   	ret
+    11c3:	31 d2                	xor    %edx,%edx
+    11c5:	31 c0                	xor    %eax,%eax
+    11c7:	eb c4                	jmp    118d

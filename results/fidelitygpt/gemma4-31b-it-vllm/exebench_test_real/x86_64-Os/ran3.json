@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "ran3",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 48.22,
+ "input_tokens": 8705,
+ "output_tokens": 1961,
+ "worker_job_id": "1ce089cb94244a39103ae7650c662088bdb7ed1db5e55b52f34e4b8d7585fa8e",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000119",
+ "input_binary_sha256": "c094317bd1171427f0835912ea6af6be795c599c699103a113de7d6bfc0048cf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "double generate_random_value(long *seed)\n{\n  long current_seed;\n  long next_val;\n  int index;\n  int inner_index;\n  long temp_val;\n  \n  current_seed = *seed;\n  if ((current_seed < 0) || (is_initialized == 0)) {\n    is_initialized = 1;\n    next_val = (current_seed < 0) ? -current_seed : current_seed;\n    \n    global_state_val = (0x9a4ec86 - next_val) % 1000000000;\n    index = 0x15;\n    temp_val = 1;\n    next_val = global_state_val;\n    \n    do {\n      long current_val = temp_val;\n      random_table[index % 0x37] = current_val; //fixed I1\n      temp_val = next_val - current_val;\n      if (temp_val < 0) {\n        temp_val = temp_val + 1000000000;\n      }\n      index = index + 0x15;\n      next_val = current_val;\n    } while (index != 0x483);\n    \n    index = 4;\n    do {\n      inner_index = 0x1f;\n      do {\n        long val_a = random_table[0]; //fixed I1\n        long val_b = random_table[(inner_index % 0x37) + 1]; //fixed I1\n        long diff = val_a - val_b;\n        if (diff < 0) {\n          diff = diff + 1000000000;\n        }\n        random_table[0] = diff; //fixed I1\n        inner_index = inner_index + 1;\n      } while (inner_index != 0x56);\n      index = index - 1;\n    } while (index != 0);\n    \n    *seed = 1;\n    table_ptr_a = 0;\n    table_ptr_b = 0x1f;\n  }\n  \n  if (table_ptr_a == 0x37) {\n    table_ptr_a = 1;\n  } else {\n    table_ptr_a = table_ptr_a + 1;\n  } //fixed I4\n  \n  if (table_ptr_b == 0x37) {\n    table_ptr_b = 1;\n  } else {\n    table_ptr_b = table_ptr_b + 1;\n  } //fixed I4\n  \n  long result_val = random_table[table_ptr_a] - random_table[table_ptr_b]; //fixed I1\n  if (result_val < 0) {\n    result_val = result_val + 1000000000;\n  }\n  \n  double final_double = (double)result_val * scale_factor; //fixed I4\n  random_table[table_ptr_a] = result_val; //fixed I1\n  \n  return final_double; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nundefined8 FUN_0010112c(long *param_1)\\n\\n{\\n  long lVar1;\\n  long lVar2;\\n  int iVar3;\\n  int iVar4; // I4\\n  long lVar5;\\n  undefined *puVar6; // I4\\n  bool bVar7; // I4\\n  double dVar8; // I4\\n  \\n  lVar1 = *param_1;\\n  if ((lVar1 < 0) || (DAT_00104200 == 0)) {\\n    DAT_00104200 = 1;\\n    lVar2 = -lVar1;\\n    if (-lVar1 < 0) {\\n      lVar2 = lVar1;\\n    }\\n    _DAT_001041f8 = (0x9a4ec86 - lVar2) % 1000000000;\\n    iVar3 = 0x15;\\n    lVar1 = 1;\\n    lVar2 = _DAT_001041f8;\\n    do {\\n      lVar5 = lVar1;\\n      *(long *)(&DAT_00104040 + (long)(iVar3 % 0x37) * 8) = lVar5; // I1\\n      lVar1 = lVar2 - lVar5;\\n      if (lVar1 < 0) {\\n        lVar1 = lVar1 + 1000000000;\\n      }\\n      iVar3 = iVar3 + 0x15;\\n      lVar2 = lVar5;\\n    } while (iVar3 != 0x483);\\n    iVar3 = 4;\\n    do {\\n      puVar6 = &DAT_00104040;\\n      iVar4 = 0x1f;\\n      do {\\n        lVar1 = *(long *)(puVar6 + 8) - *(long *)(&DAT_00104040 + (long)(iVar4 % 0x37 + 1) * 8); // I1\\n        if (lVar1 < 0) {\\n          lVar1 = lVar1 + 1000000000;\\n        }\\n        iVar4 = iVar4 + 1;\\n        *(long *)(puVar6 + 8) = lVar1; // I1\\n        puVar6 = puVar6 + 8;\\n      } while (iVar4 != 0x56);\\n      iVar3 = iVar3 + -1;\\n    } while (iVar3 != 0);\\n    *param_1 = 1;\\n    DAT_00104028 = 0;\\n    DAT_00104024 = 0x1f;\\n  }\\n  bVar7 = DAT_00104028 == 0x37; //I4\\n  DAT_00104028 = DAT_00104028 + 1;\\n  if (bVar7) {\\n    DAT_00104028 = 1;\\n  }\\n  bVar7 = DAT_00104024 == 0x37; //I4\\n  DAT_00104024 = DAT_00104024 + 1;\\n  if (bVar7) {\\n    DAT_00104024 = 1;\\n  }\\n  lVar1 = *(long *)(&DAT_00104040 + (long)DAT_00104028 * 8) - //I1\\n          *(long *)(&DAT_00104040 + (long)DAT_00104024 * 8); //I1\\n  if (lVar1 < 0) {\\n    lVar1 = lVar1 + 1000000000;\\n  }\\n  dVar8 = (double)lVar1 * _DAT_00102000; //I4\\n  *(long *)(&DAT_00104040 + (long)DAT_00104028 * 8) = lVar1; //I1\\n  return CONCAT44((int)((ulong)dVar8 >> 0x20),(float)dVar8); //I5\",\n  \"output\": \"Output:\\n\\ndouble generate_random_value(long *seed)\\n{\\n  long current_seed;\\n  long next_val;\\n  int index;\\n  int inner_index;\\n  long temp_val;\\n  \\n  current_seed = *seed;\\n  if ((current_seed < 0) || (is_initialized == 0)) {\\n    is_initialized = 1;\\n    next_val = (current_seed < 0) ? -current_seed : current_seed;\\n    \\n    global_state_val = (0x9a4ec86 - next_val) % 1000000000;\\n    index = 0x15;\\n    temp_val = 1;\\n    next_val = global_state_val;\\n    \\n    do {\\n      long current_val = temp_val;\\n      random_table[index % 0x37] = current_val; //fixed I1\\n      temp_val = next_val - current_val;\\n      if (temp_val < 0) {\\n        temp_val = temp_val + 1000000000;\\n      }\\n      index = index + 0x15;\\n      next_val = current_val;\\n    } while (index != 0x483);\\n    \\n    index = 4;\\n    do {\\n      inner_index = 0x1f;\\n      do {\\n        long val_a = random_table[0]; //fixed I1\\n        long val_b = random_table[(inner_index % 0x37) + 1]; //fixed I1\\n        long diff = val_a - val_b;\\n        if (diff < 0) {\\n          diff = diff + 1000000000;\\n        }\\n        random_table[0] = diff; //fixed I1\\n        inner_index = inner_index + 1;\\n      } while (inner_index != 0x56);\\n      index = index - 1;\\n    } while (index != 0);\\n    \\n    *seed = 1;\\n    table_ptr_a = 0;\\n    table_ptr_b = 0x1f;\\n  }\\n  \\n  if (table_ptr_a == 0x37) {\\n    table_ptr_a = 1;\\n  } else {\\n    table_ptr_a = table_ptr_a + 1;\\n  } //fixed I4\\n  \\n  if (table_ptr_b == 0x37) {\\n    table_ptr_b = 1;\\n  } else {\\n    table_ptr_b = table_ptr_b + 1;\\n  } //fixed I4\\n  \\n  long result_val = random_table[table_ptr_a] - random_table[table_ptr_b]; //fixed I1\\n  if (result_val < 0) {\\n    result_val = result_val + 1000000000;\\n  }\\n  \\n  double final_double = (double)result_val * scale_factor; //fixed I4\\n  random_table[table_ptr_a] = result_val; //fixed I1\\n  \\n  return final_double; //fixed I5\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 8705,\n    \"completion_tokens\": 1961,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined8 FUN_0010112c(long *param_1)\n\n{\n  long lVar1;\n  long lVar2;\n  int iVar3;\n  int iVar4;\n  long lVar5;\n  undefined *puVar6;\n  bool bVar7;\n  double dVar8;\n  \n  lVar1 = *param_1;\n  if ((lVar1 < 0) || (DAT_00104200 == 0)) {\n    DAT_00104200 = 1;\n    lVar2 = -lVar1;\n    if (-lVar1 < 0) {\n      lVar2 = lVar1;\n    }\n    _DAT_001041f8 = (0x9a4ec86 - lVar2) % 1000000000;\n    iVar3 = 0x15;\n    lVar1 = 1;\n    lVar2 = _DAT_001041f8;\n    do {\n      lVar5 = lVar1;\n      *(long *)(&DAT_00104040 + (long)(iVar3 % 0x37) * 8) = lVar5;\n      lVar1 = lVar2 - lVar5;\n      if (lVar1 < 0) {\n        lVar1 = lVar1 + 1000000000;\n      }\n      iVar3 = iVar3 + 0x15;\n      lVar2 = lVar5;\n    } while (iVar3 != 0x483);\n    iVar3 = 4;\n    do {\n      puVar6 = &DAT_00104040;\n      iVar4 = 0x1f;\n      do {\n        lVar1 = *(long *)(puVar6 + 8) - *(long *)(&DAT_00104040 + (long)(iVar4 % 0x37 + 1) * 8);\n        if (lVar1 < 0) {\n          lVar1 = lVar1 + 1000000000;\n        }\n        iVar4 = iVar4 + 1;\n        *(long *)(puVar6 + 8) = lVar1;\n        puVar6 = puVar6 + 8;\n      } while (iVar4 != 0x56);\n      iVar3 = iVar3 + -1;\n    } while (iVar3 != 0);\n    *param_1 = 1;\n    DAT_00104028 = 0;\n    DAT_00104024 = 0x1f;\n  }\n  bVar7 = DAT_00104028 == 0x37;\n  DAT_00104028 = DAT_00104028 + 1;\n  if (bVar7) {\n    DAT_00104028 = 1;\n  }\n  bVar7 = DAT_00104024 == 0x37;\n  DAT_00104024 = DAT_00104024 + 1;\n  if (bVar7) {\n    DAT_00104024 = 1;\n  }\n  lVar1 = *(long *)(&DAT_00104040 + (long)DAT_00104028 * 8) -\n          *(long *)(&DAT_00104040 + (long)DAT_00104024 * 8);\n  if (lVar1 < 0) {\n    lVar1 = lVar1 + 1000000000;\n  }\n  dVar8 = (double)lVar1 * _DAT_00102000;\n  *(long *)(&DAT_00104040 + (long)DAT_00104028 * 8) = lVar1;\n  return CONCAT44((int)((ulong)dVar8 >> 0x20),(float)dVar8);\n}\n\n",
+  "input_tokens": 8705,
+  "output_tokens": 1961,
+  "latency_s": 48.22,
+  "wall_seconds": 48.22175031799998,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 48.22,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex000119",
+  "job_id": "1ce089cb94244a39103ae7650c662088bdb7ed1db5e55b52f34e4b8d7585fa8e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795614218,
+ "source_sha256": "515a33d297eb75ed2a2ffea2ac02a38b6a97cfca01df1f413623cdf2dcb64371",
+ "output_sha256": "088c2e09ec7465ab560909b2e183a044da7f30eb46dc447078dd074cdf777f40"
+}

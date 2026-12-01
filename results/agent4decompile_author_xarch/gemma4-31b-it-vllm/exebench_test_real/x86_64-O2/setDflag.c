@@ -1,0 +1,10 @@
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <stdint.h>
+
+void setDflag(long param_1)
+{
+  *(uint8_t *)(param_1 + 4) = 0x31;
+  return;
+}

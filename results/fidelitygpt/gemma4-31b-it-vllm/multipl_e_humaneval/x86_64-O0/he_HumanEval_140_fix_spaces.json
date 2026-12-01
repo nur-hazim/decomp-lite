@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_140_fix_spaces",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 23.78,
+ "input_tokens": 2485,
+ "output_tokens": 948,
+ "worker_job_id": "309d2c63180b2261ff53930acdc2489d9ab130995a3099a8c061fd245eb8a31e",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_140_fix_spaces",
+ "input_binary_sha256": "8ee5e892ebafcddd93dd17ee0edda23aa0735ddaa7cad671c9b814be8934576e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void *replace_spaces(char *input_str)\n{\n  char *result_str;\n  size_t len;\n  size_t i;\n  size_t j;\n  size_t space_count;\n\n  if (input_str == NULL) {\n    return NULL;\n  }\n\n  len = strlen(input_str);\n  result_str = malloc(len + 1);\n  if (result_str == NULL) {\n    return NULL; //fixed I4\n  }\n\n  i = 0;\n  j = 0;\n  while (i < len) {\n    if (input_str[i] == ' ') {\n      space_count = 0;\n      while (i < len && input_str[i] == ' ') {\n        space_count++;\n        i++;\n      }\n      if (space_count < 3) {\n        for (size_t k = 0; k < space_count; k++) {\n          result_str[j++] = '_'; //fixed I1, I2\n        }\n      }\n      else {\n        result_str[j++] = '-'; //fixed I1, I2\n      }\n    }\n    else {\n      result_str[j++] = input_str[i++]; //fixed I1\n    }\n  }\n  result_str[j] = '\\0'; //fixed I1\n  return result_str;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_00101139(char *param_1)\\n\\n{\\n  void *pvVar1;\\n  size_t sVar2;\\n  ulong local_38;\\n  long local_30;\\n  ulong local_28;\\n  ulong local_20;\\n  \\n  if (param_1 == (char *)0x0) {\\n    pvVar1 = (void *)0x0;\\n  }\\n  else {\\n    sVar2 = strlen(param_1);\\n    pvVar1 = malloc(sVar2 + 1);\\n    if (pvVar1 == (void *)0x0) {\\n      pvVar1 = (void *)0x0; // I4 Redundant code\\n    }\\n    else {\\n      local_38 = 0;\\n      local_30 = 0;\\n      while (local_38 < sVar2) {\\n        if (param_1[local_38] == ' ') {\\n          local_28 = 0;\\n          for (; (local_38 < sVar2 && (param_1[local_38] == ' ')); local_38 = local_38 + 1) {\\n            local_28 = local_28 + 1;\\n          }\\n          if (local_28 < 3) {\\n            for (local_20 = 0; local_20 < local_28; local_20 = local_20 + 1) {\\n              *(undefined1 *)(local_30 + (long)pvVar1) = 0x5f; // I1 Non-inertial dereferencing, I2 Character and string literal issues\\n              local_30 = local_30 + 1;\\n            }\\n          }\\n          else {\\n            *(undefined1 *)(local_30 + (long)pvVar1) = 0x2d; // I1 Non-inertial dereferencing, I2 Character and string literal issues\\n            local_30 = local_30 + 1;\\n          }\\n        }\\n        else {\\n          *(char *)((long)pvVar1 + local_30) = param_1[local_38]; // I1 Non-inertial dereferencing\\n          local_38 = local_38 + 1;\\n          local_30 = local_30 + 1;\\n        }\\n      }\\n      *(undefined1 *)(local_30 + (long)pvVar1) = 0; // I1 Non-inertial dereferencing\\n    }\\n  }\\n  return pvVar1;\\n}\",\n  \"output\": \"Output:\\n```c\\nvoid *replace_spaces(char *input_str)\\n{\\n  char *result_str;\\n  size_t len;\\n  size_t i;\\n  size_t j;\\n  size_t space_count;\\n\\n  if (input_str == NULL) {\\n    return NULL;\\n  }\\n\\n  len = strlen(input_str);\\n  result_str = malloc(len + 1);\\n  if (result_str == NULL) {\\n    return NULL; //fixed I4\\n  }\\n\\n  i = 0;\\n  j = 0;\\n  while (i < len) {\\n    if (input_str[i] == ' ') {\\n      space_count = 0;\\n      while (i < len && input_str[i] == ' ') {\\n        space_count++;\\n        i++;\\n      }\\n      if (space_count < 3) {\\n        for (size_t k = 0; k < space_count; k++) {\\n          result_str[j++] = '_'; //fixed I1, I2\\n        }\\n      }\\n      else {\\n        result_str[j++] = '-'; //fixed I1, I2\\n      }\\n    }\\n    else {\\n      result_str[j++] = input_str[i++]; //fixed I1\\n    }\\n  }\\n  result_str[j] = '\\\\0'; //fixed I1\\n  return result_str;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2485,\n    \"completion_tokens\": 948,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_00101139(char *param_1)\n\n{\n  void *pvVar1;\n  size_t sVar2;\n  ulong local_38;\n  long local_30;\n  ulong local_28;\n  ulong local_20;\n  \n  if (param_1 == (char *)0x0) {\n    pvVar1 = (void *)0x0;\n  }\n  else {\n    sVar2 = strlen(param_1);\n    pvVar1 = malloc(sVar2 + 1);\n    if (pvVar1 == (void *)0x0) {\n      pvVar1 = (void *)0x0;\n    }\n    else {\n      local_38 = 0;\n      local_30 = 0;\n      while (local_38 < sVar2) {\n        if (param_1[local_38] == ' ') {\n          local_28 = 0;\n          for (; (local_38 < sVar2 && (param_1[local_38] == ' ')); local_38 = local_38 + 1) {\n            local_28 = local_28 + 1;\n          }\n          if (local_28 < 3) {\n            for (local_20 = 0; local_20 < local_28; local_20 = local_20 + 1) {\n              *(undefined1 *)(local_30 + (long)pvVar1) = 0x5f;\n              local_30 = local_30 + 1;\n            }\n          }\n          else {\n            *(undefined1 *)(local_30 + (long)pvVar1) = 0x2d;\n            local_30 = local_30 + 1;\n          }\n        }\n        else {\n          *(char *)((long)pvVar1 + local_30) = param_1[local_38];\n          local_38 = local_38 + 1;\n          local_30 = local_30 + 1;\n        }\n      }\n      *(undefined1 *)(local_30 + (long)pvVar1) = 0;\n    }\n  }\n  return pvVar1;\n}\n\n",
+  "input_tokens": 2485,
+  "output_tokens": 948,
+  "latency_s": 23.78,
+  "wall_seconds": 23.777927513991017,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 23.78,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_140_fix_spaces",
+  "job_id": "309d2c63180b2261ff53930acdc2489d9ab130995a3099a8c061fd245eb8a31e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796082582,
+ "source_sha256": "29b91ffa1e75e50a2d8d4e0da8037a2997221a43f7221b80177e2bf10d15a804",
+ "output_sha256": "314a458a178947e7b52beeeeb7b082ce966a10343c2668a5f9b4019329cab96c"
+}

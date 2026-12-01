@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "util_word_to_dec",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 24.63,
+ "input_tokens": 2604,
+ "output_tokens": 980,
+ "worker_job_id": "1342805279825c6f1fff1261fec5eff05d2aa494917f213ac249317d794532e7",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000058",
+ "input_binary_sha256": "8b4a453d3d74456e64f314f93438ed875cddea4550c22cc3b6fb57d46ec1ffac",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void format_number_to_string(char *output_buf, unsigned long value)\n{\n  char temp_buf[11];\n  long stack_canary;\n  char *ptr;\n  unsigned int val_uint;\n  long canary_offset;\n\n  canary_offset = *(long *)(in_FS_OFFSET + 0x28);\n  stack_canary = canary_offset;\n\n  strncpy(temp_buf, \"0000000000\", 11);\n  ptr = temp_buf + 9;\n\n  if (value != 0) {\n    do {\n      val_uint = (unsigned int)value;\n      *ptr = (char)(value % 10) + '0';\n      value = value / 10;\n      ptr--;\n    } while (val_uint > 9);\n  }\n\n  long i = 1;\n  do {\n    if (temp_buf[i] != '0') {\n      break;\n    }\n    i++;\n  } while (i != 10);\n\n  if (i == 10) {\n    i = 9;\n  }\n\n  ptr = temp_buf + i;\n  while (*ptr != '\\0') {\n    *output_buf = *ptr;\n    output_buf++;\n    ptr++;\n  }\n  *output_buf = '\\0';\n\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\n    __stack_chk_fail();\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Removing unreachable block (ram,0x001011f9) */\\n\\nvoid FUN_00101120(char *param_1,ulong param_2)\\n\\n{\\n  undefined2 uVar1;\\n  long lVar2;\\n  char *pcVar3;\\n  uint uVar4;\\n  long in_FS_OFFSET;\\n  char local_1b [11];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  pcVar3 = local_1b + 9;\\n  builtin_strncpy(local_1b,\\\"0000000000\\\",0xb);\\n  uVar1 = local_1b._8_2_; //I1\\n  if ((int)param_2 != 0) {\\n    do {\\n      uVar4 = (uint)param_2;\\n      *pcVar3 = (char)param_2 + (char)((param_2 & 0xffffffff) / 10) * -10 + '0';\\n      param_2 = (param_2 & 0xffffffff) / 10;\\n      pcVar3 = pcVar3 + -1;\\n    } while (9 < uVar4);\\n  }\\n  lVar2 = 1;\\n  do {\\n    local_1b[9] = local_1b[lVar2];\\n    if (local_1b[9] != '0') goto LAB_001011c4; //I3\\n    lVar2 = lVar2 + 1;\\n  } while (lVar2 != 10);\\n  local_1b[9] = '0';\\n  lVar2 = 9;\\nLAB_001011c4:\\n  pcVar3 = local_1b + (int)lVar2;\\n  while (local_1b[9] != '\\\\0') {\\n    pcVar3 = pcVar3 + 1;\\n    *param_1 = local_1b[9];\\n    param_1 = param_1 + 1;\\n    local_1b[9] = *pcVar3;\\n  }\\n  *param_1 = '\\\\0';\\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n    return; //I5\\n  }\\n  local_1b._8_2_ = uVar1; //I1\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail();\\n}\",\n  \"output\": \"Output:\\n\\nvoid format_number_to_string(char *output_buf, unsigned long value)\\n{\\n  char temp_buf[11];\\n  long stack_canary;\\n  char *ptr;\\n  unsigned int val_uint;\\n  long canary_offset;\\n\\n  canary_offset = *(long *)(in_FS_OFFSET + 0x28);\\n  stack_canary = canary_offset;\\n\\n  strncpy(temp_buf, \\\"0000000000\\\", 11);\\n  ptr = temp_buf + 9;\\n\\n  if (value != 0) {\\n    do {\\n      val_uint = (unsigned int)value;\\n      *ptr = (char)(value % 10) + '0';\\n      value = value / 10;\\n      ptr--;\\n    } while (val_uint > 9);\\n  }\\n\\n  long i = 1;\\n  do {\\n    if (temp_buf[i] != '0') {\\n      break;\\n    }\\n    i++;\\n  } while (i != 10);\\n\\n  if (i == 10) {\\n    i = 9;\\n  }\\n\\n  ptr = temp_buf + i;\\n  while (*ptr != '\\\\0') {\\n    *output_buf = *ptr;\\n    output_buf++;\\n    ptr++;\\n  }\\n  *output_buf = '\\\\0';\\n\\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\\n    __stack_chk_fail();\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2604,\n    \"completion_tokens\": 980,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Removing unreachable block (ram,0x001011f9) */\n\nvoid FUN_00101120(char *param_1,ulong param_2)\n\n{\n  undefined2 uVar1;\n  long lVar2;\n  char *pcVar3;\n  uint uVar4;\n  long in_FS_OFFSET;\n  char local_1b [11];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  pcVar3 = local_1b + 9;\n  builtin_strncpy(local_1b,\"0000000000\",0xb);\n  uVar1 = local_1b._8_2_;\n  if ((int)param_2 != 0) {\n    do {\n      uVar4 = (uint)param_2;\n      *pcVar3 = (char)param_2 + (char)((param_2 & 0xffffffff) / 10) * -10 + '0';\n      param_2 = (param_2 & 0xffffffff) / 10;\n      pcVar3 = pcVar3 + -1;\n    } while (9 < uVar4);\n  }\n  lVar2 = 1;\n  do {\n    local_1b[9] = local_1b[lVar2];\n    if (local_1b[9] != '0') goto LAB_001011c4;\n    lVar2 = lVar2 + 1;\n  } while (lVar2 != 10);\n  local_1b[9] = '0';\n  lVar2 = 9;\nLAB_001011c4:\n  pcVar3 = local_1b + (int)lVar2;\n  while (local_1b[9] != '\\0') {\n    pcVar3 = pcVar3 + 1;\n    *param_1 = local_1b[9];\n    param_1 = param_1 + 1;\n    local_1b[9] = *pcVar3;\n  }\n  *param_1 = '\\0';\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return;\n  }\n  local_1b._8_2_ = uVar1;\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 2604,
+  "output_tokens": 980,
+  "latency_s": 24.63,
+  "wall_seconds": 24.631944968001335,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 24.63,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000058",
+  "job_id": "1342805279825c6f1fff1261fec5eff05d2aa494917f213ac249317d794532e7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795631528,
+ "source_sha256": "2d8a9e8872c97be9c63862a54be1d620c0ce523ddfba941a24846bd43656ce3a",
+ "output_sha256": "97f61c8d48fe4533edb0bbe8434b067fab55145d197c06ad771a3588abb555db"
+}

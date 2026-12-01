@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "ISORegexp__get_cclass",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.17,
+ "input_tokens": 744,
+ "output_tokens": 443,
+ "worker_job_id": "8f79d911641b278e044288eed33d2f3f57d7561ffb768a693881abeeccb4e574",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000633",
+ "input_binary_sha256": "e57719fc2bcee9b81f7e021fe624b716098f14b2a58a25d5bd8f2cb1495577cf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\nget_fmt_type(const char *str, int index, int *n, int *start, int *end,\n      int *is_long)\n{\n int i;\n\n i = index;\n if (str[i] == '^') {\n  *is_long = 1;\n  i++;\n }\n else {\n  *is_long = 0;\n }\n\n if (str[i] == '%') {\n  i++;\n  *n = 2;\n  switch (str[i]) {\n  case 'd':\n   *n = 2;\n   break;\n  case 'i':\n   *n = 5;\n   break;\n  case 'u':\n   *n = 4;\n   break;\n  case 'o':\n   *n = 6;\n   break;\n  case 'x':\n   *n = 7;\n   break;\n  case 'X':\n   *n = 8;\n   break;\n  case 'c':\n   *n = 1;\n   break;\n  case 's':\n   *n = 9;\n   break;\n  case 'p':\n   *n = 10;\n   break;\n  }\n  *start = i;\n  *end = i;\n  return (*n);\n }\n else if (str[i] == '[') {\n  *start = i + 2;\n  while (str[i] && str[i] != ']')\n   i++;\n  *end = i - 1;\n  *n = *end - *start + 1;\n  return (8);\n }\n else if (str[i] == ' ') {\n  *n = 1;\n  return (3);\n }\n *n = 1;\n *start = i;\n *end = i;\n return (8);\n}\n",
+  "raw_text": " int\nget_fmt_type(const char *str, int index, int *n, int *start, int *end,\n      int *is_long)\n{\n int i;\n\n i = index;\n if (str[i] == '^') {\n  *is_long = 1;\n  i++;\n }\n else {\n  *is_long = 0;\n }\n\n if (str[i] == '%') {\n  i++;\n  *n = 2;\n  switch (str[i]) {\n  case 'd':\n   *n = 2;\n   break;\n  case 'i':\n   *n = 5;\n   break;\n  case 'u':\n   *n = 4;\n   break;\n  case 'o':\n   *n = 6;\n   break;\n  case 'x':\n   *n = 7;\n   break;\n  case 'X':\n   *n = 8;\n   break;\n  case 'c':\n   *n = 1;\n   break;\n  case 's':\n   *n = 9;\n   break;\n  case 'p':\n   *n = 10;\n   break;\n  }\n  *start = i;\n  *end = i;\n  return (*n);\n }\n else if (str[i] == '[') {\n  *start = i + 2;\n  while (str[i] && str[i] != ']')\n   i++;\n  *end = i - 1;\n  *n = *end - *start + 1;\n  return (8);\n }\n else if (str[i] == ' ') {\n  *n = 1;\n  return (3);\n }\n *n = 1;\n *start = i;\n *end = i;\n return (8);\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nFUN_00101100(long param_1,int param_2,int *param_3,uint *param_4,uint *param_5,uint *param_6)\n\n{\n  char cVar1;\n  uint uVar2;\n  char *pcVar3;\n  uint uVar4;\n  ulong uVar5;\n  ulong uVar6;\n  \n  uVar5 = (ulong)param_2;\n  pcVar3 = (char *)(param_1 + uVar5);\n  cVar1 = *pcVar3;\n  uVar6 = uVar5;\n  if (cVar1 == '^') {\n    uVar5 = (ulong)(param_2 + 1U);\n    uVar6 = (ulong)(int)(param_2 + 1U);\n    pcVar3 = (char *)(param_1 + uVar6);\n  }\n  uVar2 = (uint)uVar5;\n  *param_6 = (uint)(cVar1 == '^');\n  cVar1 = *pcVar3;\n  if (cVar1 == '%') {\n    uVar2 = uVar2 + 1;\n    *param_3 = 2;\n    switch(*(undefined1 *)(param_1 + (int)uVar2)) {\n    case 0x43:\n      return 4;\n    case 0x50:\n      return 7;\n    case 99:\n      return 1;\n    case 100:\n      return 2;\n    case 0x69:\n      return 5;\n    case 0x70:\n      return 6;\n    case 0x74:\n      return 9;\n    }\n  }\n  else {\n    if (cVar1 == '[') {\n      *param_4 = uVar2 + 2;\n      if ((*pcVar3 == '\\0') || (*pcVar3 == ']')) {\n        uVar4 = uVar2 - 1;\n      }\n      else {\n        pcVar3 = (char *)(param_1 + 1 + uVar6);\n        do {\n          cVar1 = *pcVar3;\n          uVar4 = (uint)uVar5;\n          pcVar3 = pcVar3 + 1;\n          uVar2 = uVar4 + 1;\n          uVar5 = (ulong)uVar2;\n          if (cVar1 == '\\0') break;\n        } while (cVar1 != ']');\n      }\n      *param_5 = uVar4;\n      *param_3 = (uVar2 - *param_4) + 1;\n      return 8;\n    }\n    if (cVar1 == ' ') {\n      *param_3 = 1;\n      return 3;\n    }\n    *param_3 = 1;\n  }\n  *param_4 = uVar2;\n  *param_5 = uVar2;\n  return 8;\n}\n# What is the source code?\n",
+  "input_tokens": 744,
+  "output_tokens": 443,
+  "latency_s": 8.17,
+  "wall_seconds": 8.17165483115241,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000633",
+  "job_id": "8f79d911641b278e044288eed33d2f3f57d7561ffb768a693881abeeccb4e574",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556879,
+ "source_sha256": "8cafacaf86fb4b37836176261c4053372e7e5ce14d46bc50744812023c775dc1",
+ "output_sha256": "0d538b070505f3b055a17befcc8e2d4c155e3f714b36636754cddf3b6a5be37f"
+}

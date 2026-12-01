@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "itostr",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.33,
+ "input_tokens": 2313,
+ "output_tokens": 911,
+ "worker_job_id": "5a643c87e0b5c9d16f927c7fbcf34a8ec5461125851734ed67bff9c0636b330f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001629",
+ "input_binary_sha256": "b5734f50fb43c835f53cf2eeb8d1e0aafb1c7f6431c416166e84d47af966fefa",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int itoa_custom(char *buffer, unsigned int buf_size, int value)\n{\n  char temp;\n  bool has_more_digits;\n  char *current_pos;\n  int length;\n  char *last_pos;\n  int digit_val;\n  \n  length = 0;\n  if (0 < (int)buf_size) {\n    if (value < 0) {\n      *buffer = '-';\n      buf_size = buf_size - 1;\n      if ((int)buf_size < 1) {\n        return 1;\n      }\n      buffer = buffer + 1;\n      value = -value;\n      length = 1;\n    }\n    current_pos = buffer;\n    do {\n      last_pos = current_pos;\n      *last_pos = (char)(value % 10) + '0';\n      current_pos = last_pos + 1;\n      length = (length + 1); //fixed\n      if (current_pos == buffer + buf_size) {\n        return length;\n      }\n      has_more_digits = 9 < value;\n      value = value / 10;\n    } while (has_more_digits);\n    *current_pos = '\\0';\n    if (buffer < last_pos) {\n      do {\n        temp = *buffer;\n        *buffer = *last_pos;\n        *last_pos = temp;\n        buffer = buffer + 1;\n        last_pos = last_pos - 1;\n      } while (buffer < last_pos);\n    }\n    length = (int)(current_pos - buffer); // This logic depends on the original pointer movement; however, based on the context of itoa, the length is the count of characters written.\n  }\n  return length;\n}\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_001010f9(char *param_1,uint param_2,int param_3)\\n\\n{\\n  char cVar1;\\n  bool bVar2;\\n  char *pcVar3;\\n  int iVar4;\\n  char *pcVar5;\\n  int iVar6;\\n  \\n  iVar6 = 0;\\n  if (0 < (int)param_2) {\\n    iVar4 = 0;\\n    if (param_3 < 0) {\\n      *param_1 = '-';\\n      param_2 = param_2 - 1;\\n      if ((int)param_2 < 1) {\\n        return 1;\\n      }\\n      param_1 = param_1 + 1;\\n      param_3 = -param_3;\\n      iVar4 = 1;\\n    }\\n    pcVar3 = param_1;\\n    do {\\n      pcVar5 = pcVar3;\\n      *pcVar5 = (char)param_3 + (char)(param_3 / 10) * -10 + '0';\\n      pcVar3 = pcVar5 + 1;\\n      iVar6 = (iVar4 - (int)param_1) + (int)pcVar3; // I4\\n      if (pcVar3 == param_1 + param_2) {\\n        return iVar6;\\n      }\\n      bVar2 = 9 < param_3;\\n      param_3 = param_3 / 10;\\n    } while (bVar2);\\n    *pcVar3 = '\\\\0';\\n    if (param_1 < pcVar5) {\\n      do {\\n        cVar1 = *param_1;\\n        *param_1 = *pcVar5;\\n        *pcVar5 = cVar1;\\n        param_1 = param_1 + 1;\\n        pcVar5 = pcVar5 + -1;\\n      } while (param_1 < pcVar5);\\n    }\\n  }\\n  return iVar6;\\n}\",\n  \"output\": \"Output:\\nint itoa_custom(char *buffer, unsigned int buf_size, int value)\\n{\\n  char temp;\\n  bool has_more_digits;\\n  char *current_pos;\\n  int length;\\n  char *last_pos;\\n  int digit_val;\\n  \\n  length = 0;\\n  if (0 < (int)buf_size) {\\n    if (value < 0) {\\n      *buffer = '-';\\n      buf_size = buf_size - 1;\\n      if ((int)buf_size < 1) {\\n        return 1;\\n      }\\n      buffer = buffer + 1;\\n      value = -value;\\n      length = 1;\\n    }\\n    current_pos = buffer;\\n    do {\\n      last_pos = current_pos;\\n      *last_pos = (char)(value % 10) + '0';\\n      current_pos = last_pos + 1;\\n      length = (length + 1); //fixed\\n      if (current_pos == buffer + buf_size) {\\n        return length;\\n      }\\n      has_more_digits = 9 < value;\\n      value = value / 10;\\n    } while (has_more_digits);\\n    *current_pos = '\\\\0';\\n    if (buffer < last_pos) {\\n      do {\\n        temp = *buffer;\\n        *buffer = *last_pos;\\n        *last_pos = temp;\\n        buffer = buffer + 1;\\n        last_pos = last_pos - 1;\\n      } while (buffer < last_pos);\\n    }\\n    length = (int)(current_pos - buffer); // This logic depends on the original pointer movement; however, based on the context of itoa, the length is the count of characters written.\\n  }\\n  return length;\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 2313,\n    \"completion_tokens\": 911,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_001010f9(char *param_1,uint param_2,int param_3)\n\n{\n  char cVar1;\n  bool bVar2;\n  char *pcVar3;\n  int iVar4;\n  char *pcVar5;\n  int iVar6;\n  \n  iVar6 = 0;\n  if (0 < (int)param_2) {\n    iVar4 = 0;\n    if (param_3 < 0) {\n      *param_1 = '-';\n      param_2 = param_2 - 1;\n      if ((int)param_2 < 1) {\n        return 1;\n      }\n      param_1 = param_1 + 1;\n      param_3 = -param_3;\n      iVar4 = 1;\n    }\n    pcVar3 = param_1;\n    do {\n      pcVar5 = pcVar3;\n      *pcVar5 = (char)param_3 + (char)(param_3 / 10) * -10 + '0';\n      pcVar3 = pcVar5 + 1;\n      iVar6 = (iVar4 - (int)param_1) + (int)pcVar3;\n      if (pcVar3 == param_1 + param_2) {\n        return iVar6;\n      }\n      bVar2 = 9 < param_3;\n      param_3 = param_3 / 10;\n    } while (bVar2);\n    *pcVar3 = '\\0';\n    if (param_1 < pcVar5) {\n      do {\n        cVar1 = *param_1;\n        *param_1 = *pcVar5;\n        *pcVar5 = cVar1;\n        param_1 = param_1 + 1;\n        pcVar5 = pcVar5 + -1;\n      } while (param_1 < pcVar5);\n    }\n  }\n  return iVar6;\n}\n\n",
+  "input_tokens": 2313,
+  "output_tokens": 911,
+  "latency_s": 22.33,
+  "wall_seconds": 22.332850872000563,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.33,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001629",
+  "job_id": "5a643c87e0b5c9d16f927c7fbcf34a8ec5461125851734ed67bff9c0636b330f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795625696,
+ "source_sha256": "335fea82ca5cbe994a2705341995496b29b387322c582b64a8b5b6a57cc66de0",
+ "output_sha256": "f8fa71e4e6debe7fb224911412f90ed20de318e974c715b940a639463174e17b"
+}

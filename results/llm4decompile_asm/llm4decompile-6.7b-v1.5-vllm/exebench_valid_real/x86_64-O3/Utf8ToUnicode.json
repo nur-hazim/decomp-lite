@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "Utf8ToUnicode",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.98,
+ "input_tokens": 1233,
+ "output_tokens": 577,
+ "worker_job_id": "d54e523cc32e5b9e3093101765e35cb25078ad6fe64f2d2d180aee2c77e13010",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000567",
+ "input_binary_sha256": "f7d939042ec35ad545988f08eb23fa75d4d37bcb627a62fc9748742ce16cdfcd",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "size_t\nutf8_decode(const char *str, int *codepoint, size_t *bytes, size_t len)\n{\n    int c = *str;\n    if ((c & 0xf8) == 0xf0) {\n        if (len < 4 || (str[1] & 0xc0) != 0x80 || (str[2] & 0xc0) != 0x80 ||\n            (str[3] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 4;\n        *codepoint |= (c & 0x07) << 18;\n        *codepoint <<= 6;\n        *codepoint |= (str[1] & 0x3f) << 6;\n        *codepoint <<= 6;\n        *codepoint |= (str[2] & 0x3f) << 6;\n        *codepoint <<= 6;\n        *codepoint |= (str[3] & 0x3f);\n    } else if ((c & 0xf0) == 0xe0) {\n        if (len < 3 || (str[1] & 0xc0) != 0x80 || (str[2] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 3;\n        *codepoint |= (c & 0x0f) << 12;\n        *codepoint <<= 6;\n        *codepoint |= (str[1] & 0x3f) << 6;\n        *codepoint <<= 6;\n        *codepoint |= (str[2] & 0x3f);\n    } else if ((c & 0xe0) == 0xc0) {\n        if (len < 2 || (str[1] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 2;\n        *codepoint |= (c & 0x1f) << 6;\n        *codepoint <<= 6;\n        *codepoint |= (str[1] & 0x3f);\n    } else if (c & 0x80) {\n        return 2;\n    } else {\n        *bytes = 1;\n        *codepoint = c;\n    }\n    return 0;\n}\n",
+  "raw_text": "size_t\nutf8_decode(const char *str, int *codepoint, size_t *bytes, size_t len)\n{\n    int c = *str;\n    if ((c & 0xf8) == 0xf0) {\n        if (len < 4 || (str[1] & 0xc0) != 0x80 || (str[2] & 0xc0) != 0x80 ||\n            (str[3] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 4;\n        *codepoint |= (c & 0x07) << 18;\n        *codepoint <<= 6;\n        *codepoint |= (str[1] & 0x3f) << 6;\n        *codepoint <<= 6;\n        *codepoint |= (str[2] & 0x3f) << 6;\n        *codepoint <<= 6;\n        *codepoint |= (str[3] & 0x3f);\n    } else if ((c & 0xf0) == 0xe0) {\n        if (len < 3 || (str[1] & 0xc0) != 0x80 || (str[2] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 3;\n        *codepoint |= (c & 0x0f) << 12;\n        *codepoint <<= 6;\n        *codepoint |= (str[1] & 0x3f) << 6;\n        *codepoint <<= 6;\n        *codepoint |= (str[2] & 0x3f);\n    } else if ((c & 0xe0) == 0xc0) {\n        if (len < 2 || (str[1] & 0xc0) != 0x80) {\n            return 2;\n        }\n        *bytes = 2;\n        *codepoint |= (c & 0x1f) << 6;\n        *codepoint <<= 6;\n        *codepoint |= (str[1] & 0x3f);\n    } else if (c & 0x80) {\n        return 2;\n    } else {\n        *bytes = 1;\n        *codepoint = c;\n    }\n    return 0;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nendbr64\nmov    %rdi,%rax\nmovsbl (%rdi),%edi\nmov    %rdx,%r9\nmov    %edi,%r8d\nmov    %edi,%edx\nand    $0xf8,%r8d\ncmp    $0xf0,%r8d\nje     11d0\nmov    %edi,%r8d\nand    $0xf0,%r8d\ncmp    $0xe0,%r8d\nje     1170\nmov    %edi,%r8d\nand    $0xe0,%r8d\ncmp    $0xc0,%r8d\nje     1260\nmov    $0x1,%r8d\ntest   %dil,%dil\njs     1167\nmovl   $0x1,(%r9)\nmov    %edi,(%rsi)\nxor    %r8d,%r8d\nmov    %r8d,%eax\nret\nnopl   0x0(%rax,%rax,1)\nmov    $0x2,%r8d\ncmp    $0x2,%rcx\njbe    1167\nmovsbl 0x1(%rax),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1167\nmovsbl 0x2(%rax),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1167\nmov    %edi,%ecx\nmovl   $0x3,(%r9)\nand    $0xf,%ecx\nor     (%rsi),%ecx\nshl    $0x6,%ecx\nmov    %ecx,(%rsi)\nmovzbl 0x1(%rax),%edx\nand    $0x3f,%edx\nor     %ecx,%edx\nshl    $0x6,%edx\nmov    %edx,(%rsi)\nmovzbl 0x2(%rax),%eax\nand    $0x3f,%eax\nor     %edx,%eax\nmov    %eax,(%rsi)\njmp    1164\nxchg   %ax,%ax\nmov    $0x2,%r8d\ncmp    $0x3,%rcx\njbe    1167\nmovsbl 0x1(%rax),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1167\nmovsbl 0x2(%rax),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1167\nmovsbl 0x3(%rax),%ecx\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1167\nmovl   $0x4,(%r9)\nand    $0x7,%edx\nor     (%rsi),%edx\nshl    $0x6,%edx\nmov    %edx,(%rsi)\nmovzbl 0x1(%rax),%ecx\nand    $0x3f,%ecx\nor     %edx,%ecx\nshl    $0x6,%ecx\nmov    %ecx,(%rsi)\nmovzbl 0x2(%rax),%edx\nand    $0x3f,%edx\nor     %ecx,%edx\nshl    $0x6,%edx\nmov    %edx,(%rsi)\nmovzbl 0x3(%rax),%eax\nand    $0x3f,%eax\nor     %edx,%eax\nmov    %eax,(%rsi)\njmp    1164\nnopl   0x0(%rax,%rax,1)\ncmp    $0x1,%rcx\njbe    12a8\nmovsbl 0x1(%rax),%ecx\nmov    $0x2,%r8d\nand    $0xc0,%ecx\ncmp    $0x80,%ecx\njne    1167\nmovl   $0x2,(%r9)\nand    $0x1f,%edx\nor     (%rsi),%edx\nshl    $0x6,%edx\nmov    %edx,(%rsi)\nmovzbl 0x1(%rax),%eax\nand    $0x3f,%eax\nor     %edx,%eax\nmov    %eax,(%rsi)\njmp    1164\nnopl   0x0(%rax,%rax,1)\nmov    $0x2,%r8d\njmp    1167\n# What is the source code?\n",
+  "input_tokens": 1233,
+  "output_tokens": 577,
+  "latency_s": 4.98,
+  "wall_seconds": 4.975553349002439,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex000567",
+  "job_id": "d54e523cc32e5b9e3093101765e35cb25078ad6fe64f2d2d180aee2c77e13010",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795647860,
+ "source_sha256": "6704e03455b2947eae24f177f8f65836d84dc2abbd1f94e104b218dac5f9404e",
+ "output_sha256": "79879195df4f570e7fe31a45dbdd6fb413e28ddb18d7ee3180efdee83cc0fdc9"
+}

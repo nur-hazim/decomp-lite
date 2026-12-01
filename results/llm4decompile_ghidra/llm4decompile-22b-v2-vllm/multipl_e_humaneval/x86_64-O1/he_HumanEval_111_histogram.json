@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_111_histogram",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.47,
+ "input_tokens": 1030,
+ "output_tokens": 465,
+ "worker_job_id": "0f358472441de81a0a54e9929f694c68ae9fbae0372f017ade004913cf83f53c",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_111_histogram",
+ "input_binary_sha256": "fce739335598496a8510e54083ac8beac8c01bc6f8652292e9aae590036385e3",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "Anagrams_t getAnagrams(char *str)\n{\n    Anagrams_t anagrams = {NULL, NULL, 0};\n    if (str == NULL)\n    {\n        return anagrams;\n    }\n\n    int charCount[26] = {0};\n    char c;\n    while ((c = *str++) != '\\0')\n    {\n        if (c >= 'a' && c <= 'z')\n        {\n            charCount[c - 'a']++;\n        }\n    }\n\n    int max = 0;\n    for (int i = 0; i < 26; i++)\n    {\n        if (charCount[i] > max)\n        {\n            max = charCount[i];\n        }\n    }\n\n    if (max == 0)\n    {\n        return anagrams;\n    }\n\n    int count = 0;\n    for (int i = 0; i < 26; i++)\n    {\n        if (charCount[i] == max)\n        {\n            count++;\n        }\n    }\n\n    anagrams.letters = (char **)malloc(count * sizeof(char *));\n    anagrams.occurrences = (long *)malloc(count * sizeof(long));\n\n    int index = 0;\n    for (int i = 0; i < 26; i++)\n    {\n        if (charCount[i] == max)\n        {\n            char *letter = (char *)malloc(2 * sizeof(char));\n            letter[0] = (char)(i + 'a');\n            letter[1] = '\\0';\n            anagrams.letters[index] = letter;\n            anagrams.occurrences[index] = (long)max;\n            index++;\n        }\n    }\n\n    anagrams.size = (size_t)count;\n    return anagrams;\n}\n",
+  "raw_text": " Anagrams_t getAnagrams(char *str)\n{\n    Anagrams_t anagrams = {NULL, NULL, 0};\n    if (str == NULL)\n    {\n        return anagrams;\n    }\n\n    int charCount[26] = {0};\n    char c;\n    while ((c = *str++) != '\\0')\n    {\n        if (c >= 'a' && c <= 'z')\n        {\n            charCount[c - 'a']++;\n        }\n    }\n\n    int max = 0;\n    for (int i = 0; i < 26; i++)\n    {\n        if (charCount[i] > max)\n        {\n            max = charCount[i];\n        }\n    }\n\n    if (max == 0)\n    {\n        return anagrams;\n    }\n\n    int count = 0;\n    for (int i = 0; i < 26; i++)\n    {\n        if (charCount[i] == max)\n        {\n            count++;\n        }\n    }\n\n    anagrams.letters = (char **)malloc(count * sizeof(char *));\n    anagrams.occurrences = (long *)malloc(count * sizeof(long));\n\n    int index = 0;\n    for (int i = 0; i < 26; i++)\n    {\n        if (charCount[i] == max)\n        {\n            char *letter = (char *)malloc(2 * sizeof(char));\n            letter[0] = (char)(i + 'a');\n            letter[1] = '\\0';\n            anagrams.letters[index] = letter;\n            anagrams.occurrences[index] = (long)max;\n            index++;\n        }\n    }\n\n    anagrams.size = (size_t)count;\n    return anagrams;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined8 * FUN_00101139(undefined8 *param_1,char *param_2)\n\n{\n  int *piVar1;\n  char cVar2;\n  int iVar3;\n  long *plVar4;\n  void *pvVar5;\n  void *pvVar6;\n  char *pcVar7;\n  long lVar8;\n  long *plVar9;\n  int iVar10;\n  long in_FS_OFFSET;\n  long local_b0;\n  long local_a8 [13];\n  long local_40 [2];\n  \n  local_40[0] = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_2 == (char *)0x0) {\n    local_b0 = 0;\n    pvVar6 = (void *)0x0;\n    pvVar5 = (void *)0x0;\n  }\n  else {\n    plVar9 = local_a8;\n    for (lVar8 = 0xd; lVar8 != 0; lVar8 = lVar8 + -1) {\n      *plVar9 = 0;\n      plVar9 = plVar9 + 1;\n    }\n    cVar2 = *param_2;\n    while (cVar2 != '\\0') {\n      param_2 = param_2 + 1;\n      if ((byte)(cVar2 + 0x9fU) < 0x1a) {\n        piVar1 = (int *)((long)local_a8 + (long)(cVar2 + -0x61) * 4);\n        *piVar1 = *piVar1 + 1;\n      }\n      cVar2 = *param_2;\n    }\n    plVar9 = local_a8;\n    iVar10 = 0;\n    plVar4 = plVar9;\n    do {\n      if (iVar10 < (int)*plVar4) {\n        iVar10 = (int)*plVar4;\n      }\n      plVar4 = (long *)((long)plVar4 + 4);\n    } while (local_40 != plVar4);\n    if (iVar10 == 0) {\n      pvVar5 = (void *)0x0;\n      pvVar6 = (void *)0x0;\n      local_b0 = 0;\n    }\n    else {\n      iVar3 = 0;\n      do {\n        iVar3 = iVar3 + (uint)(iVar10 == (int)*plVar9);\n        plVar9 = (long *)((long)plVar9 + 4);\n      } while (plVar9 != local_40);\n      local_b0 = (long)iVar3;\n      pvVar5 = malloc(local_b0 * 8);\n      pvVar6 = malloc(local_b0 * 8);\n      lVar8 = 0;\n      iVar3 = 0;\n      do {\n        if (iVar10 == *(int *)((long)local_a8 + lVar8 * 4)) {\n          pcVar7 = malloc(2);\n          *pcVar7 = (char)lVar8 + 'a';\n          pcVar7[1] = '\\0';\n          *(char **)((long)pvVar5 + (long)iVar3 * 8) = pcVar7;\n          *(long *)((long)pvVar6 + (long)iVar3 * 8) = (long)iVar10;\n          iVar3 = iVar3 + 1;\n        }\n        lVar8 = lVar8 + 1;\n      } while (lVar8 != 0x1a);\n    }\n  }\n  *param_1 = pvVar5;\n  param_1[1] = pvVar6;\n  param_1[2] = local_b0;\n  if (local_40[0] == *(long *)(in_FS_OFFSET + 0x28)) {\n    return param_1;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n# What is the source code?\n",
+  "input_tokens": 1030,
+  "output_tokens": 465,
+  "latency_s": 8.47,
+  "wall_seconds": 8.469318074989133,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_111_histogram",
+  "job_id": "0f358472441de81a0a54e9929f694c68ae9fbae0372f017ade004913cf83f53c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074289,
+ "source_sha256": "b612034ed56ec2baf8d6ec4e137ae729c1353affd2e14402d51f5697b2bd6847",
+ "output_sha256": "4afe72cb2de5b71aad01c58d890fb62dcfdbd5681c71e579f6cf5ca97f2680d7"
+}

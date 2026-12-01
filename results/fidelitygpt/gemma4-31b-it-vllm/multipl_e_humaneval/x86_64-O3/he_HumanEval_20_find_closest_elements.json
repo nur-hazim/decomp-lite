@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_20_find_closest_elements",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 26.41,
+ "input_tokens": 2530,
+ "output_tokens": 1097,
+ "worker_job_id": "138a35527672e2527187f90bbefcfaa7d786e7f8eb424e141641d82ab80bc83c",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_20_find_closest_elements",
+ "input_binary_sha256": "29bb52ae6eb9cc9868323f98b380693456156d049281e9ce89b08ac25706a413",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "double* find_min_max(double* data, ulong length)\n{\n  double min_val;\n  double max_val;\n  double current_val;\n  double prev_val;\n  double diff_mask;\n  ulong i;\n  double result[2];\n\n  if (length == 0 || length == 1) {\n    return NULL;\n  }\n\n  result[0] = 0; //fixed I1\n  result[1] = 0; //fixed I1\n  \n  double threshold = DAT_00102000; //fixed I2\n  i = 1;\n\n  while (i < length) {\n    prev_val = data[i - 1]; //fixed I1\n    current_val = data[i]; //fixed I1\n    diff_mask = (double)((ulong)(prev_val - current_val) & DAT_00102010); //fixed I2\n\n    if (threshold < 0.0) {\n      ulong is_less = (prev_val < current_val);\n      result[0] = is_less ? (double)current_val : (double)prev_val; //fixed I1, I4\n      result[1] = is_less ? (double)prev_val : (double)current_val; //fixed I1, I4\n      threshold = diff_mask;\n\n      while (i < length) {\n        i++;\n        if (i >= length) break;\n        \n        double next_val = data[i]; //fixed I1\n        double next_diff = (double)((ulong)(prev_val - next_val) & DAT_00102010); //fixed I2\n        if (threshold > next_diff) {\n          break;\n        }\n        threshold = next_diff;\n      }\n    } else {\n      i++;\n    }\n    if (i == length) {\n      return result; //fixed I5\n    }\n  } //fixed I3\n\n  return result;\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101100(long param_1,ulong param_2)\\n\\n{\\n  double dVar1;\\n  ulong uVar2;\\n  ulong uVar3;\\n  ulong uVar4;\\n  double dVar5;\\n  double dVar6;\\n  double dVar7;\\n  undefined1 local_18 [16];\\n  \\n  if ((param_2 == 0) || (param_2 == 1)) {\\n    return (undefined1  [16])0x0;\\n  }\\n  local_18._8_8_ = 0; //I1\\n  uVar3 = 1;\\n  local_18._0_8_ = 0; //I1\\n  dVar7 = DAT_00102000; //I2\\nLAB_00101140:\\n  dVar1 = *(double *)(param_1 + -8 + uVar3 * 8); //I1\\n  dVar5 = *(double *)(param_1 + uVar3 * 8); //I1\\n  dVar6 = (double)((ulong)(dVar1 - dVar5) & DAT_00102010); //I2\\n  uVar2 = uVar3;\\n  if (0.0 <= dVar7) goto LAB_001011ab; //I3\\n  do {\\n    uVar4 = -(ulong)(dVar1 < dVar5);\\n    local_18._0_8_ = (ulong)dVar1 & uVar4 | ~uVar4 & (ulong)dVar5; //I1\\n    local_18._8_8_ = ~uVar4 & (ulong)dVar1 | (ulong)dVar5 & uVar4; //I1\\n    dVar7 = dVar6;\\n    do {\\n      uVar2 = uVar2 + 1;\\n      if (param_2 <= uVar2) {\\n        uVar3 = uVar3 + 1;\\n        if (param_2 == uVar3) {\\n          return local_18;\\n        }\\n        goto LAB_00101140; //I3\\n      }\\n      dVar5 = *(double *)(param_1 + uVar2 * 8); //I1\\n      dVar6 = (double)((ulong)(dVar1 - dVar5) & DAT_00102010); //I2\\nLAB_001011ab:\\n    } while (dVar7 <= dVar6);\\n  } while( true ); //I3\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ndouble* find_min_max(double* data, ulong length)\\n{\\n  double min_val;\\n  double max_val;\\n  double current_val;\\n  double prev_val;\\n  double diff_mask;\\n  ulong i;\\n  double result[2];\\n\\n  if (length == 0 || length == 1) {\\n    return NULL;\\n  }\\n\\n  result[0] = 0; //fixed I1\\n  result[1] = 0; //fixed I1\\n  \\n  double threshold = DAT_00102000; //fixed I2\\n  i = 1;\\n\\n  while (i < length) {\\n    prev_val = data[i - 1]; //fixed I1\\n    current_val = data[i]; //fixed I1\\n    diff_mask = (double)((ulong)(prev_val - current_val) & DAT_00102010); //fixed I2\\n\\n    if (threshold < 0.0) {\\n      ulong is_less = (prev_val < current_val);\\n      result[0] = is_less ? (double)current_val : (double)prev_val; //fixed I1, I4\\n      result[1] = is_less ? (double)prev_val : (double)current_val; //fixed I1, I4\\n      threshold = diff_mask;\\n\\n      while (i < length) {\\n        i++;\\n        if (i >= length) break;\\n        \\n        double next_val = data[i]; //fixed I1\\n        double next_diff = (double)((ulong)(prev_val - next_val) & DAT_00102010); //fixed I2\\n        if (threshold > next_diff) {\\n          break;\\n        }\\n        threshold = next_diff;\\n      }\\n    } else {\\n      i++;\\n    }\\n    if (i == length) {\\n      return result; //fixed I5\\n    }\\n  } //fixed I3\\n\\n  return result;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2530,\n    \"completion_tokens\": 1097,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101100(long param_1,ulong param_2)\n\n{\n  double dVar1;\n  ulong uVar2;\n  ulong uVar3;\n  ulong uVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  undefined1 local_18 [16];\n  \n  if ((param_2 == 0) || (param_2 == 1)) {\n    return (undefined1  [16])0x0;\n  }\n  local_18._8_8_ = 0;\n  uVar3 = 1;\n  local_18._0_8_ = 0;\n  dVar7 = DAT_00102000;\nLAB_00101140:\n  dVar1 = *(double *)(param_1 + -8 + uVar3 * 8);\n  dVar5 = *(double *)(param_1 + uVar3 * 8);\n  dVar6 = (double)((ulong)(dVar1 - dVar5) & DAT_00102010);\n  uVar2 = uVar3;\n  if (0.0 <= dVar7) goto LAB_001011ab;\n  do {\n    uVar4 = -(ulong)(dVar1 < dVar5);\n    local_18._0_8_ = (ulong)dVar1 & uVar4 | ~uVar4 & (ulong)dVar5;\n    local_18._8_8_ = ~uVar4 & (ulong)dVar1 | (ulong)dVar5 & uVar4;\n    dVar7 = dVar6;\n    do {\n      uVar2 = uVar2 + 1;\n      if (param_2 <= uVar2) {\n        uVar3 = uVar3 + 1;\n        if (param_2 == uVar3) {\n          return local_18;\n        }\n        goto LAB_00101140;\n      }\n      dVar5 = *(double *)(param_1 + uVar2 * 8);\n      dVar6 = (double)((ulong)(dVar1 - dVar5) & DAT_00102010);\nLAB_001011ab:\n    } while (dVar7 <= dVar6);\n  } while( true );\n}\n\n",
+  "input_tokens": 2530,
+  "output_tokens": 1097,
+  "latency_s": 26.41,
+  "wall_seconds": 26.405292356968857,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 26.41,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_20_find_closest_elements",
+  "job_id": "138a35527672e2527187f90bbefcfaa7d786e7f8eb424e141641d82ab80bc83c",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796088400,
+ "source_sha256": "8a80f4a01e4aef441dcf189fb83b192203a42d35498fa22c43d6a5a87ee1a656",
+ "output_sha256": "23d9d6441fd67c2841925c3938df0026f9a7ec45746312f06a6bfc84fc09eb2a"
+}

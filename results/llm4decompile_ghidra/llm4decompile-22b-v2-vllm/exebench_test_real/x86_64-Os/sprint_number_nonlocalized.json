@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "sprint_number_nonlocalized",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 7.19,
+ "input_tokens": 852,
+ "output_tokens": 381,
+ "worker_job_id": "8e12614becc528c4ec4b356d46b5eb9a5a1792acf328d136f092c914a6d0e0c7",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000223",
+ "input_binary_sha256": "a1d287b5c3f9933b37421bde366554f16e80d843df981c12eb109c146269a719",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int dtoa(double n, char s[])\n{\n    int i, sign;\n    int l = 0;\n    int digit, m, m1;\n\n    if (n < 0)\n    {\n        sign = 1;\n        s[0] = '-';\n        l++;\n        n = -n;\n    }\n    else\n        sign = 0;\n\n    m = n;\n    m1 = 0;\n    i = 0;\n    while (m > 0)\n    {\n        digit = m % 10;\n        if (digit > 0 || i > 0)\n        {\n            s[l] = '0' + digit;\n            l++;\n            i = 1;\n        }\n        m = m / 10;\n    }\n    if (i == 0)\n    {\n        s[l] = '0';\n        l++;\n    }\n\n    s[l] = '.';\n    l++;\n\n    m = (n - m) * 1000000000;\n    i = 0;\n    while (i < 9)\n    {\n        digit = m % 10;\n        s[l] = '0' + digit;\n        l++;\n        m = m / 10;\n        i++;\n    }\n    s[l] = '\\0';\n\n    while (l > 0 && s[l] == '0')\n    {\n        s[l] = '\\0';\n        l--;\n    }\n    return l + 1;\n}\n",
+  "raw_text": " int dtoa(double n, char s[])\n{\n    int i, sign;\n    int l = 0;\n    int digit, m, m1;\n\n    if (n < 0)\n    {\n        sign = 1;\n        s[0] = '-';\n        l++;\n        n = -n;\n    }\n    else\n        sign = 0;\n\n    m = n;\n    m1 = 0;\n    i = 0;\n    while (m > 0)\n    {\n        digit = m % 10;\n        if (digit > 0 || i > 0)\n        {\n            s[l] = '0' + digit;\n            l++;\n            i = 1;\n        }\n        m = m / 10;\n    }\n    if (i == 0)\n    {\n        s[l] = '0';\n        l++;\n    }\n\n    s[l] = '.';\n    l++;\n\n    m = (n - m) * 1000000000;\n    i = 0;\n    while (i < 9)\n    {\n        digit = m % 10;\n        s[l] = '0' + digit;\n        l++;\n        m = m / 10;\n        i++;\n    }\n    s[l] = '\\0';\n\n    while (l > 0 && s[l] == '0')\n    {\n        s[l] = '\\0';\n        l--;\n    }\n    return l + 1;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nint FUN_001010f9(double param_1,undefined1 *param_2)\n\n{\n  bool bVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  int iVar5;\n  long lVar6;\n  int iVar7;\n  undefined1 *puVar8;\n  int iVar9;\n  bool bVar10;\n  \n  iVar7 = (int)param_1;\n  iVar4 = 0;\n  iVar5 = iVar7;\n  if (param_1 < 0.0) {\n    *param_2 = 0x2d;\n    iVar4 = 1;\n    if (-1 < -iVar7) {\n      iVar5 = -iVar7;\n    }\n  }\n  iVar9 = 10;\n  iVar3 = 1000000000;\n  bVar10 = false;\n  do {\n    bVar1 = bVar10;\n    iVar2 = iVar5 / iVar3;\n    iVar5 = iVar5 % iVar3;\n    bVar10 = bVar1 || iVar2 != 0;\n    if (bVar10) {\n      lVar6 = (long)iVar4;\n      iVar4 = iVar4 + 1;\n      param_2[lVar6] = (char)iVar2 + '0';\n    }\n    iVar3 = iVar3 / 10;\n    iVar9 = iVar9 + -1;\n  } while (iVar9 != 0);\n  if (!bVar1 && iVar2 == 0) {\n    lVar6 = (long)iVar4;\n    iVar4 = iVar4 + 1;\n    param_2[lVar6] = 0x30;\n  }\n  puVar8 = param_2 + iVar4;\n  iVar5 = (int)((param_1 - (double)iVar7) * _DAT_00102000);\n  if (iVar5 < 0) {\n    iVar5 = -iVar5;\n  }\n  else if (iVar5 == 0) {\n    *puVar8 = 0;\n    return iVar4;\n  }\n  *puVar8 = 0x2e;\n  lVar6 = 0;\n  iVar7 = 100000000;\n  do {\n    iVar3 = iVar5 / iVar7;\n    iVar5 = iVar5 % iVar7;\n    puVar8[lVar6 + 1] = (char)iVar3 + '0';\n    lVar6 = lVar6 + 1;\n    iVar7 = iVar7 / 10;\n  } while (lVar6 != 9);\n  param_2[iVar4 + 10] = 0;\n  lVar6 = (long)(iVar4 + 9);\n  while( true ) {\n    iVar5 = (int)lVar6;\n    if (iVar5 < 1) {\n      return iVar5;\n    }\n    if (param_2[lVar6] != '0') break;\n    param_2[lVar6] = 0;\n    lVar6 = lVar6 + -1;\n  }\n  return iVar5 + 1;\n}\n# What is the source code?\n",
+  "input_tokens": 852,
+  "output_tokens": 381,
+  "latency_s": 7.19,
+  "wall_seconds": 7.185806632973254,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex000223",
+  "job_id": "8e12614becc528c4ec4b356d46b5eb9a5a1792acf328d136f092c914a6d0e0c7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556576,
+ "source_sha256": "ae041d43ea485c6bba1a74dfa25dc235bfbf2a75cef32189966cccdc52322830",
+ "output_sha256": "0d4f5be18c20e6d0c240c8822e55ab4f64add4c16862b56833f78e43b6fcbc38"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "smooth_gaps",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 31.14,
+ "input_tokens": 2689,
+ "output_tokens": 1327,
+ "worker_job_id": "eb9e5e26848ef979623530daf4f0b2e8918974389120013369e367cf888668fc",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001334",
+ "input_binary_sha256": "ed13394fefab656b7ea4670260a515c0a4599eb733ec21e5abae808e5c317db8",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void process_signal_data(float weight, long base_ptr, int total_elements, uint window_size)\n{\n  double scale_factor;\n  int half_window;\n  long current_target_ptr;\n  int i;\n  int j;\n  long current_source_ptr;\n  float sum_x;\n  float sum_y;\n  float sum_z;\n  float inv_window_size;\n  double adjusted_scale;\n\n  scale_factor = DAT_00102000; //fixed\n  int effective_window = window_size - ((window_size & 1) == 0);\n  half_window = effective_window / 2;\n  current_target_ptr = base_ptr + (long)(half_window << 6) * 4;\n\n  for (i = half_window; i < total_elements - half_window; i++) {\n    sum_x = 0.0f;\n    sum_y = 0.0f;\n    sum_z = 0.0f;\n    current_source_ptr = base_ptr;\n\n    for (j = -half_window; j < half_window; j++) {\n      sum_x = sum_x + current_source_ptr->x * weight; //fixed\n      sum_y = sum_y + current_source_ptr->y * weight; //fixed\n      sum_z = sum_z + current_source_ptr->z * weight; //fixed\n      current_source_ptr = current_source_ptr + 1; //fixed\n    }\n\n    inv_window_size = (float)effective_window;\n    adjusted_scale = scale_factor - (double)weight;\n    \n    base_ptr = base_ptr + 1; //fixed\n\n    current_target_ptr->x = (float)((double)current_target_ptr->x * adjusted_scale + (double)(sum_x / inv_window_size)); //fixed\n    current_target_ptr->y = (float)((double)current_target_ptr->y * adjusted_scale + (double)(sum_y / inv_window_size)); //fixed\n    current_target_ptr->z = (float)((double)current_target_ptr->z * adjusted_scale + (double)(sum_z / inv_window_size)); //fixed\n    \n    current_target_ptr = current_target_ptr + 1; //fixed\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(float param_1,long param_2,int param_3,uint param_4)\\n\\n{\\n  double dVar1;\\n  int iVar2;\\n  long lVar3;\\n  int iVar4;\\n  int iVar5;\\n  long lVar6;\\n  int iVar7;\\n  float fVar8;\\n  float fVar9;\\n  float fVar10;\\n  float fVar11;\\n  double dVar12;\\n  \\n  dVar1 = DAT_00102000; // I6 Use of non-typed symbols\\n  iVar4 = param_4 - ((param_4 & 1) == 0);\\n  iVar2 = iVar4 / 2;\\n  lVar3 = param_2 + (long)(iVar2 << 6) * 4;\\n  for (iVar5 = iVar2; iVar5 < param_3 - iVar2; iVar5 = iVar5 + 1) {\\n    fVar9 = 0.0;\\n    lVar6 = param_2;\\n    fVar8 = fVar9;\\n    fVar10 = fVar9;\\n    for (iVar7 = -iVar2; iVar7 < iVar2; iVar7 = iVar7 + 1) {\\n      fVar10 = fVar10 + *(float *)(lVar6 + 0x6c) * param_1; // I1 Non-inertial dereferencing\\n      fVar8 = fVar8 + *(float *)(lVar6 + 0x70) * param_1; // I1 Non-inertial dereferencing\\n      fVar9 = fVar9 + *(float *)(lVar6 + 0x74) * param_1; // I1 Non-inertial dereferencing\\n      lVar6 = lVar6 + 0x100;\\n    }\\n    fVar11 = (float)iVar4;\\n    dVar12 = dVar1 - (double)param_1;\\n    param_2 = param_2 + 0x100;\\n    *(float *)(lVar3 + 0x6c) = // I1 Non-inertial dereferencing\\n         (float)((double)*(float *)(lVar3 + 0x6c) * dVar12 + (double)(fVar10 / fVar11)); // I1 Non-inertial dereferencing\\n    *(float *)(lVar3 + 0x70) = // I1 Non-inertial dereferencing\\n         (float)((double)*(float *)(lVar3 + 0x70) * dVar12 + (double)(fVar8 / fVar11)); // I1 Non-inertial dereferencing\\n    *(float *)(lVar3 + 0x74) = // I1 Non-inertial dereferencing\\n         (float)((double)*(float *)(lVar3 + 0x74) * dVar12 + (double)(fVar9 / fVar11)); // I1 Non-inertial dereferencing\\n    lVar3 = lVar3 + 0x100;\\n  }\\n  return; // I5 Return exceptions\\n}\",\n  \"output\": \"Output:\\n\\nvoid process_signal_data(float weight, long base_ptr, int total_elements, uint window_size)\\n{\\n  double scale_factor;\\n  int half_window;\\n  long current_target_ptr;\\n  int i;\\n  int j;\\n  long current_source_ptr;\\n  float sum_x;\\n  float sum_y;\\n  float sum_z;\\n  float inv_window_size;\\n  double adjusted_scale;\\n\\n  scale_factor = DAT_00102000; //fixed\\n  int effective_window = window_size - ((window_size & 1) == 0);\\n  half_window = effective_window / 2;\\n  current_target_ptr = base_ptr + (long)(half_window << 6) * 4;\\n\\n  for (i = half_window; i < total_elements - half_window; i++) {\\n    sum_x = 0.0f;\\n    sum_y = 0.0f;\\n    sum_z = 0.0f;\\n    current_source_ptr = base_ptr;\\n\\n    for (j = -half_window; j < half_window; j++) {\\n      sum_x = sum_x + current_source_ptr->x * weight; //fixed\\n      sum_y = sum_y + current_source_ptr->y * weight; //fixed\\n      sum_z = sum_z + current_source_ptr->z * weight; //fixed\\n      current_source_ptr = current_source_ptr + 1; //fixed\\n    }\\n\\n    inv_window_size = (float)effective_window;\\n    adjusted_scale = scale_factor - (double)weight;\\n    \\n    base_ptr = base_ptr + 1; //fixed\\n\\n    current_target_ptr->x = (float)((double)current_target_ptr->x * adjusted_scale + (double)(sum_x / inv_window_size)); //fixed\\n    current_target_ptr->y = (float)((double)current_target_ptr->y * adjusted_scale + (double)(sum_y / inv_window_size)); //fixed\\n    current_target_ptr->z = (float)((double)current_target_ptr->z * adjusted_scale + (double)(sum_z / inv_window_size)); //fixed\\n    \\n    current_target_ptr = current_target_ptr + 1; //fixed\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2689,\n    \"completion_tokens\": 1327,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(float param_1,long param_2,int param_3,uint param_4)\n\n{\n  double dVar1;\n  int iVar2;\n  long lVar3;\n  int iVar4;\n  int iVar5;\n  long lVar6;\n  int iVar7;\n  float fVar8;\n  float fVar9;\n  float fVar10;\n  float fVar11;\n  double dVar12;\n  \n  dVar1 = DAT_00102000;\n  iVar4 = param_4 - ((param_4 & 1) == 0);\n  iVar2 = iVar4 / 2;\n  lVar3 = param_2 + (long)(iVar2 << 6) * 4;\n  for (iVar5 = iVar2; iVar5 < param_3 - iVar2; iVar5 = iVar5 + 1) {\n    fVar9 = 0.0;\n    lVar6 = param_2;\n    fVar8 = fVar9;\n    fVar10 = fVar9;\n    for (iVar7 = -iVar2; iVar7 < iVar2; iVar7 = iVar7 + 1) {\n      fVar10 = fVar10 + *(float *)(lVar6 + 0x6c) * param_1;\n      fVar8 = fVar8 + *(float *)(lVar6 + 0x70) * param_1;\n      fVar9 = fVar9 + *(float *)(lVar6 + 0x74) * param_1;\n      lVar6 = lVar6 + 0x100;\n    }\n    fVar11 = (float)iVar4;\n    dVar12 = dVar1 - (double)param_1;\n    param_2 = param_2 + 0x100;\n    *(float *)(lVar3 + 0x6c) =\n         (float)((double)*(float *)(lVar3 + 0x6c) * dVar12 + (double)(fVar10 / fVar11));\n    *(float *)(lVar3 + 0x70) =\n         (float)((double)*(float *)(lVar3 + 0x70) * dVar12 + (double)(fVar8 / fVar11));\n    *(float *)(lVar3 + 0x74) =\n         (float)((double)*(float *)(lVar3 + 0x74) * dVar12 + (double)(fVar9 / fVar11));\n    lVar3 = lVar3 + 0x100;\n  }\n  return;\n}\n\n",
+  "input_tokens": 2689,
+  "output_tokens": 1327,
+  "latency_s": 31.14,
+  "wall_seconds": 31.144785792999755,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.14,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001334",
+  "job_id": "eb9e5e26848ef979623530daf4f0b2e8918974389120013369e367cf888668fc",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795629624,
+ "source_sha256": "b99fb5f068c23bb531602b04cf0ccfc78f1ff894633ca9e426296a1bb3d0216b",
+ "output_sha256": "46590d93a056a014872157eaaec49f202d015d0595245efc2597632c7c8e75fc"
+}

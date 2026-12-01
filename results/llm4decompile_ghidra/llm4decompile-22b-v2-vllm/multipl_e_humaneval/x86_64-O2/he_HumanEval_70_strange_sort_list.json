@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_70_strange_sort_list",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 8.9,
+ "input_tokens": 1136,
+ "output_tokens": 476,
+ "worker_job_id": "f8ddbb9fbd6033e9f4efa3bd29d14146d3b472352a68b2301409a6379456bb40",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_70_strange_sort_list",
+ "input_binary_sha256": "9cd90daaf84dad969ebe7dac1f53e2aa7c59defb5a15f97c2a4300fc663181cf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "wavelet_array FUN_00101160(wavelet_array array)\n{\n    wavelet_array result;\n    result.length = 0;\n    result.values = NULL;\n\n    if (array.length == 0)\n    {\n        return result;\n    }\n\n    wavelet_value *temp = (wavelet_value *)malloc(array.length * sizeof(wavelet_value));\n\n    if (temp == NULL)\n    {\n        return result;\n    }\n\n    __memcpy_chk(temp, array.values, array.length * sizeof(wavelet_value), array.length * sizeof(wavelet_value));\n\n    for (size_t i = 0; i < array.length - 1; i++)\n    {\n        size_t min = i;\n\n        for (size_t j = i + 1; j < array.length; j++)\n        {\n            if (temp[j] < temp[min])\n            {\n                min = j;\n            }\n        }\n\n        wavelet_value value = temp[i];\n        temp[i] = temp[min];\n        temp[min] = value;\n    }\n\n    result.length = array.length;\n    result.values = (wavelet_value *)malloc(result.length * sizeof(wavelet_value));\n\n    if (result.values == NULL)\n    {\n        free(temp);\n        return result;\n    }\n\n    size_t left = 0;\n    size_t right = array.length - 1;\n\n    for (size_t i = 0; i < array.length; i++)\n    {\n        if (i % 2 == 0)\n        {\n            result.values[i] = temp[left];\n            left++;\n        }\n        else\n        {\n            result.values[i] = temp[right];\n            right--;\n        }\n    }\n\n    free(temp);\n\n    return result;\n}\n",
+  "raw_text": " wavelet_array FUN_00101160(wavelet_array array)\n{\n    wavelet_array result;\n    result.length = 0;\n    result.values = NULL;\n\n    if (array.length == 0)\n    {\n        return result;\n    }\n\n    wavelet_value *temp = (wavelet_value *)malloc(array.length * sizeof(wavelet_value));\n\n    if (temp == NULL)\n    {\n        return result;\n    }\n\n    __memcpy_chk(temp, array.values, array.length * sizeof(wavelet_value), array.length * sizeof(wavelet_value));\n\n    for (size_t i = 0; i < array.length - 1; i++)\n    {\n        size_t min = i;\n\n        for (size_t j = i + 1; j < array.length; j++)\n        {\n            if (temp[j] < temp[min])\n            {\n                min = j;\n            }\n        }\n\n        wavelet_value value = temp[i];\n        temp[i] = temp[min];\n        temp[min] = value;\n    }\n\n    result.length = array.length;\n    result.values = (wavelet_value *)malloc(result.length * sizeof(wavelet_value));\n\n    if (result.values == NULL)\n    {\n        free(temp);\n        return result;\n    }\n\n    size_t left = 0;\n    size_t right = array.length - 1;\n\n    for (size_t i = 0; i < array.length; i++)\n    {\n        if (i % 2 == 0)\n        {\n            result.values[i] = temp[left];\n            left++;\n        }\n        else\n        {\n            result.values[i] = temp[right];\n            right--;\n        }\n    }\n\n    free(temp);\n\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nundefined1  [16] FUN_00101160(undefined8 param_1,ulong param_2)\n\n{\n  size_t __size;\n  long lVar1;\n  long *plVar2;\n  ulong uVar3;\n  long *__ptr;\n  long *plVar4;\n  void *pvVar5;\n  long lVar6;\n  ulong uVar7;\n  ulong uVar8;\n  long lVar9;\n  long *plVar10;\n  ulong uVar11;\n  long *plVar12;\n  ulong uVar13;\n  undefined1 auVar14 [16];\n  \n  if (param_2 != 0) {\n    __size = param_2 * 8;\n    __ptr = malloc(__size);\n    if (__ptr != (long *)0x0) {\n      __memcpy_chk(__ptr,param_1,__size,__size);\n      uVar13 = param_2 - 1;\n      if (uVar13 == 0) {\n        pvVar5 = malloc(8);\n      }\n      else {\n        uVar8 = 0;\n        plVar12 = __ptr;\n        do {\n          while( true ) {\n            uVar11 = uVar8 + 1;\n            lVar6 = *plVar12;\n            if (param_2 <= uVar11) break;\n            plVar2 = plVar12 + 1;\n            uVar3 = uVar11;\n            lVar9 = lVar6;\n            do {\n              while (uVar7 = uVar3, plVar4 = plVar2, lVar1 = *plVar4, lVar1 < lVar9) {\n                plVar2 = plVar4 + 1;\n                uVar3 = uVar7 + 1;\n                lVar9 = lVar1;\n                plVar10 = plVar4;\n                uVar8 = uVar7;\n                if (param_2 == uVar7 + 1) goto LAB_00101230;\n              }\n              plVar10 = __ptr + uVar8;\n              plVar2 = plVar4 + 1;\n              uVar3 = uVar7 + 1;\n            } while (param_2 != uVar7 + 1);\nLAB_00101230:\n            *plVar10 = lVar6;\n            *plVar12 = lVar9;\n            uVar8 = uVar11;\n            plVar12 = plVar12 + 1;\n            if (uVar11 == uVar13) goto LAB_0010123e;\n          }\n          *plVar12 = lVar6;\n          *plVar12 = lVar6;\n          uVar8 = uVar11;\n          plVar12 = plVar12 + 1;\n        } while (uVar11 != uVar13);\nLAB_0010123e:\n        pvVar5 = malloc(__size);\n      }\n      if (pvVar5 != (void *)0x0) {\n        uVar8 = 0;\n        lVar6 = 0;\n        do {\n          while ((uVar8 & 1) != 0) {\n            plVar12 = __ptr + uVar13;\n            uVar13 = uVar13 - 1;\n            *(long *)((long)pvVar5 + uVar8 * 8) = *plVar12;\n            uVar8 = uVar8 + 1;\n            if (param_2 == uVar8) goto LAB_00101293;\n          }\n          plVar12 = __ptr + lVar6;\n          lVar6 = lVar6 + 1;\n          *(long *)((long)pvVar5 + uVar8 * 8) = *plVar12;\n          uVar8 = uVar8 + 1;\n        } while (param_2 != uVar8);\nLAB_00101293:\n        free(__ptr);\n        goto LAB_0010117b;\n      }\n      free(__ptr);\n    }\n  }\n  pvVar5 = (void *)0x0;\n  param_2 = 0;\nLAB_0010117b:\n  auVar14._8_8_ = param_2;\n  auVar14._0_8_ = pvVar5;\n  return auVar14;\n}\n# What is the source code?\n",
+  "input_tokens": 1136,
+  "output_tokens": 476,
+  "latency_s": 8.9,
+  "wall_seconds": 8.896372724964749,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_70_strange_sort_list",
+  "job_id": "f8ddbb9fbd6033e9f4efa3bd29d14146d3b472352a68b2301409a6379456bb40",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796075198,
+ "source_sha256": "ebdd07f30720748613a618c66a8088cf51e46372d1ca2b5767f489269a4a0f05",
+ "output_sha256": "697f5588296028dc22f45e03acf717c1c29791a525b41f3d28c40b6e8ef321bd"
+}

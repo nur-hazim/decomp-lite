@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "filter_string",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n0000000000001160 <sub_1160>:\n    1160:\tf3 0f 1e fa          \tendbr64\n    1164:\t0f b6 0f             \tmovzbl (%rdi),%ecx\n    1167:\t49 89 f8             \tmov    %rdi,%r8\n    116a:\t49 89 f9             \tmov    %rdi,%r9\n    116d:\t31 c0                \txor    %eax,%eax\n    116f:\t84 c9                \ttest   %cl,%cl\n    1171:\t74 37                \tje     11aa\n    1173:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)\n    1178:\t0f b6 06             \tmovzbl (%rsi),%eax\n    117b:\t48 89 f2             \tmov    %rsi,%rdx\n    117e:\t84 c0                \ttest   %al,%al\n    1180:\t75 12                \tjne    1194\n    1182:\teb 2c                \tjmp    11b0\n    1184:\t0f 1f 40 00          \tnopl   0x0(%rax)\n    1188:\t0f b6 42 01          \tmovzbl 0x1(%rdx),%eax\n    118c:\t48 83 c2 01          \tadd    $0x1,%rdx\n    1190:\t84 c0                \ttest   %al,%al\n    1192:\t74 1c                \tje     11b0\n    1194:\t38 c8                \tcmp    %cl,%al\n    1196:\t75 f0                \tjne    1188\n    1198:\t41 0f b6 48 01       \tmovzbl 0x1(%r8),%ecx\n    119d:\t49 83 c0 01          \tadd    $0x1,%r8\n    11a1:\t84 c9                \ttest   %cl,%cl\n    11a3:\t75 d3                \tjne    1178\n    11a5:\t44 89 c8             \tmov    %r9d,%eax\n    11a8:\t29 f8                \tsub    %edi,%eax\n    11aa:\t41 c6 01 00          \tmovb   $0x0,(%r9)\n    11ae:\tc3                   \tret\n    11af:\t90                   \tnop\n    11b0:\t49 83 c0 01          \tadd    $0x1,%r8\n    11b4:\t41 88 09             \tmov    %cl,(%r9)\n    11b7:\t49 83 c1 01          \tadd    $0x1,%r9\n    11bb:\t41 0f b6 08          \tmovzbl (%r8),%ecx\n    11bf:\t84 c9                \ttest   %cl,%cl\n    11c1:\t75 b5                \tjne    1178\n    11c3:\teb e0                \tjmp    11a5\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stddef.h>\n\nint str_remove_chars(char *src, const char *needle) {\n    char *p_src = src;\n    char *p_dest = src;\n\n    while (*p_src != '\\0') {\n        unsigned char c = (unsigned char)*p_src;\n        const char *p_needle = needle;\n        int found = 0;\n\n        while (*p_needle != '\\0') {\n            if ((unsigned char)*p_needle == c) {\n                found = 1;\n                break;\n            }\n            p_needle++;\n        }\n\n        if (!found) {\n            *p_dest = (char)c;\n            p_dest++;\n        }\n        p_src++;\n    }\n\n    *p_dest = '\\0';\n    return (int)(p_dest - src);\n}",
+   "latency_s": 62.89,
+   "input_tokens": 1198,
+   "output_tokens": 3020,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 62.89,
+ "input_tokens": 1198,
+ "output_tokens": 3020,
+ "finished_at": 1794843204
+}

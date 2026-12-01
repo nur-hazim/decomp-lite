@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_44_change_base",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.49,
+ "input_tokens": 2503,
+ "output_tokens": 914,
+ "worker_job_id": "7d44e928dd0ed7ec3df0657e38cc479d428ec6f6a4eae1c6eea47dc32cf6e779",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_44_change_base",
+ "input_binary_sha256": "0914d0216d2ae3f33e074ecf74f0dd28c73823bcc04e3a22652b7a5e016f8e11",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "char *itoa_custom(long value, long base)\n{\n  char *result;\n  int length;\n  int i;\n  unsigned long temp_value;\n  char buffer[136];\n\n  if (value == 0) {\n    result = malloc(2);\n    if (result != NULL) {\n      result[0] = '0';\n      result[1] = '\\0';\n    }\n  }\n  else {\n    length = 0;\n    temp_value = (value < 0) ? -value : value;\n\n    while (temp_value != 0) {\n      buffer[length++] = (char)(temp_value % base) + '0';\n      temp_value /= base;\n    }\n\n    if (value < 0) {\n      buffer[length++] = '-';\n    }\n    buffer[length] = '\\0';\n\n    result = malloc(length + 1);\n    if (result != NULL) {\n      for (i = 0; i < length; i++) {\n        result[i] = buffer[length - 1 - i];\n      }\n      result[length] = '\\0';\n    }\n  }\n\n  return result;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined2 * FUN_00101139(ulong param_1,ulong param_2)\\n\\n{\\n  undefined2 *puVar1; //I4\\n  long in_FS_OFFSET; //I4\\n  int local_c0;\\n  int local_bc;\\n  ulong local_b8;\\n  char acStack_98 [136];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  if (param_1 == 0) {\\n    puVar1 = malloc(2); //I1\\n    if (puVar1 != (undefined2 *)0x0) {\\n      *puVar1 = 0x30; //I2\\n    }\\n  }\\n  else {\\n    local_c0 = 0;\\n    local_b8 = param_1;\\n    if ((long)param_1 < 0) {\\n      local_b8 = -param_1;\\n    }\\n    for (; local_b8 != 0; local_b8 = local_b8 / param_2) {\\n      acStack_98[local_c0] = (char)(local_b8 % param_2) + '0'; //I2\\n      local_c0 = local_c0 + 1;\\n    }\\n    if ((long)param_1 < 0) {\\n      acStack_98[local_c0] = '-'; //I2\\n      local_c0 = local_c0 + 1;\\n    }\\n    acStack_98[local_c0] = '\\\\0'; //I2\\n    puVar1 = malloc((long)(local_c0 + 1)); //I1\\n    if (puVar1 == (undefined2 *)0x0) {\\n      puVar1 = (undefined2 *)0x0; //I4\\n    }\\n    else {\\n      for (local_bc = 0; local_bc < local_c0; local_bc = local_bc + 1) {\\n        *(char *)((long)puVar1 + (long)local_bc) = acStack_98[(local_c0 + -1) - local_bc]; //I1\\n      }\\n      *(undefined1 *)((long)puVar1 + (long)local_c0) = 0; //I1\\n    }\\n  }\\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n    return puVar1;\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail(); //I6\\n}\",\n  \"output\": \"Output:\\n\\nchar *itoa_custom(long value, long base)\\n{\\n  char *result;\\n  int length;\\n  int i;\\n  unsigned long temp_value;\\n  char buffer[136];\\n\\n  if (value == 0) {\\n    result = malloc(2);\\n    if (result != NULL) {\\n      result[0] = '0';\\n      result[1] = '\\\\0';\\n    }\\n  }\\n  else {\\n    length = 0;\\n    temp_value = (value < 0) ? -value : value;\\n\\n    while (temp_value != 0) {\\n      buffer[length++] = (char)(temp_value % base) + '0';\\n      temp_value /= base;\\n    }\\n\\n    if (value < 0) {\\n      buffer[length++] = '-';\\n    }\\n    buffer[length] = '\\\\0';\\n\\n    result = malloc(length + 1);\\n    if (result != NULL) {\\n      for (i = 0; i < length; i++) {\\n        result[i] = buffer[length - 1 - i];\\n      }\\n      result[length] = '\\\\0';\\n    }\\n  }\\n\\n  return result;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2503,\n    \"completion_tokens\": 914,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined2 * FUN_00101139(ulong param_1,ulong param_2)\n\n{\n  undefined2 *puVar1;\n  long in_FS_OFFSET;\n  int local_c0;\n  int local_bc;\n  ulong local_b8;\n  char acStack_98 [136];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_1 == 0) {\n    puVar1 = malloc(2);\n    if (puVar1 != (undefined2 *)0x0) {\n      *puVar1 = 0x30;\n    }\n  }\n  else {\n    local_c0 = 0;\n    local_b8 = param_1;\n    if ((long)param_1 < 0) {\n      local_b8 = -param_1;\n    }\n    for (; local_b8 != 0; local_b8 = local_b8 / param_2) {\n      acStack_98[local_c0] = (char)(local_b8 % param_2) + '0';\n      local_c0 = local_c0 + 1;\n    }\n    if ((long)param_1 < 0) {\n      acStack_98[local_c0] = '-';\n      local_c0 = local_c0 + 1;\n    }\n    acStack_98[local_c0] = '\\0';\n    puVar1 = malloc((long)(local_c0 + 1));\n    if (puVar1 == (undefined2 *)0x0) {\n      puVar1 = (undefined2 *)0x0;\n    }\n    else {\n      for (local_bc = 0; local_bc < local_c0; local_bc = local_bc + 1) {\n        *(char *)((long)puVar1 + (long)local_bc) = acStack_98[(local_c0 + -1) - local_bc];\n      }\n      *(undefined1 *)((long)puVar1 + (long)local_c0) = 0;\n    }\n  }\n  if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return puVar1;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 2503,
+  "output_tokens": 914,
+  "latency_s": 22.49,
+  "wall_seconds": 22.488895761955064,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.49,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_44_change_base",
+  "job_id": "7d44e928dd0ed7ec3df0657e38cc479d428ec6f6a4eae1c6eea47dc32cf6e779",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796091386,
+ "source_sha256": "cbfbfe68b6d922c5bb034c2671a1ab2e4284e4797ca74cf0767b6f6ca4c991e9",
+ "output_sha256": "a1e22913e4e52dfcce2e1f5cbd7a7cb56ab8149738d9b1e50b05455df8b972a1"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "smooth_gaps",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 46.81,
+ "input_tokens": 5948,
+ "output_tokens": 1990,
+ "worker_job_id": "3e1c0cd124c09d0006e56dc02adf27cf0abfe6fa9e918ba6f4ecff855e75e449",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001334",
+ "input_binary_sha256": "8c7527e0073631495e68f7afff0d81d22eaffffb55c22757d75f745f13216afa",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void process_data(float scale, long base_ptr, int count, unsigned int size)\n{\n  int effective_size = size - ((size & 1) == 0);\n  int half_size = effective_size / 2;\n\n  if (half_size < count - half_size) {\n    float f_half_size = (float)effective_size;\n    double offset_val = DAT_00102000 - (double)scale;\n    int current_idx = 0;\n    \n    float vec_offset[4];\n    vec_offset[0] = (float)DAT_00102008;\n    vec_offset[1] = (float)((uint64_t)DAT_00102008 >> 32);\n    vec_offset[2] = (float)DAT_00102008; // Simplified from uVar12/uVar1 logic\n    vec_offset[3] = (float)((uint64_t)DAT_00102008 >> 32);\n\n    float *target_ptr = (float *)(base_ptr + 0x6c + (long)(half_size << 6) * 4);\n    int loop_idx = half_size;\n\n    do {\n      float sum_vec[4] = {0.0f, 0.0f, 0.0f, 0.0f};\n      float sum_scalar = 0.0f;\n\n      if (half_size != 0) {\n        float *src_ptr = (float *)(base_ptr + 0x6c + (long)current_idx * 4);\n        for (int i = 0; i < half_size; i++) {\n          sum_vec[0] += src_ptr[0] * scale;\n          sum_vec[1] += src_ptr[1] * scale;\n          sum_scalar += src_ptr[2] * scale;\n          src_ptr += 4;\n        }\n      }\n\n      float div_vec[4];\n      div_vec[0] = sum_vec[0] / f_half_size;\n      div_vec[1] = sum_vec[1] / f_half_size;\n      div_vec[2] = vec_offset[2] / f_half_size;\n      div_vec[3] = vec_offset[3] / f_half_size;\n\n      target_ptr[0] = (float)((double)target_ptr[0] * offset_val + (double)div_vec[0]);\n      target_ptr[1] = (float)((double)target_ptr[1] * offset_val + (double)div_vec[1]);\n      target_ptr[2] = (float)((double)target_ptr[2] * offset_val + (double)(sum_scalar / f_half_size));\n\n      loop_idx++;\n      current_idx += 0x40;\n      target_ptr += 4;\n    } while (count - half_size != loop_idx);\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(float param_1,long param_2,int param_3,uint param_4)\\n\\n{\\n  ulong uVar1; //I4\\n  undefined8 *puVar2; //I4\\n  undefined8 *puVar3; //I4\\n  undefined8 *puVar4; //I4\\n  int iVar5; //I4\\n  int iVar6; //I4\\n  int iVar7; //I4\\n  float in_XMM0_Dc;\\n  float in_XMM0_Dd;\\n  float fVar8; //I4\\n  undefined1 auVar9 [16];\\n  undefined1 auVar10 [16];\\n  double dVar11; //I4\\n  undefined4 uVar12; //I4\\n  float fVar13; //I4\\n  \\n  iVar5 = param_4 - ((param_4 & 1) == 0);\\n  iVar6 = iVar5 / 2;\\n  if (iVar6 < param_3 - iVar6) {\\n    fVar13 = (float)iVar5;\\n    dVar11 = DAT_00102000 - (double)param_1; //I2\\n    iVar7 = 0;\\n    uVar12 = (undefined4)DAT_00102008; //I2\\n    uVar1 = (ulong)DAT_00102008 >> 0x20; //I2\\n    puVar4 = (undefined8 *)(param_2 + 0x6c + (long)(iVar6 << 6) * 4); //I1\\n    iVar5 = iVar6;\\n    do {\\n      auVar10 = ZEXT816(0);\\n      fVar8 = 0.0;\\n      if (SBORROW4(-iVar6,iVar6) != iVar6 * -2 < 0) { //I3\\n        fVar8 = 0.0;\\n        puVar2 = (undefined8 *)(param_2 + 0x6c + (long)iVar7 * 4); //I1\\n        auVar9 = ZEXT816(0);\\n        do {\\n          puVar3 = puVar2 + 0x20;\\n          auVar10._0_4_ = auVar9._0_4_ + (float)*puVar2 * param_1; //I1\\n          auVar10._4_4_ = auVar9._4_4_ + (float)((ulong)*puVar2 >> 0x20) * param_1; //I1\\n          auVar10._8_4_ = auVar9._8_4_ + in_XMM0_Dc * 0.0;\\n          auVar10._12_4_ = auVar9._12_4_ + in_XMM0_Dd * 0.0;\\n          fVar8 = fVar8 + *(float *)(puVar2 + 1) * param_1; //I1\\n          puVar2 = puVar3;\\n          auVar9 = auVar10;\\n        } while ((undefined8 *)\\n                 (((long)(iVar5 - iVar6) + (ulong)(uint)(iVar6 * 2)) * 0x100 + param_2 + 0x6c) !=\\n                 puVar3); //I3\\n      }\\n      auVar9._4_4_ = fVar13; //I1\\n      auVar9._0_4_ = fVar13; //I1\\n      auVar9._8_4_ = uVar12; //I1\\n      auVar9._12_4_ = (int)uVar1; //I1\\n      auVar10 = divps(auVar10,auVar9);\\n      iVar5 = iVar5 + 1;\\n      iVar7 = iVar7 + 0x40;\\n      *puVar4 = CONCAT44((float)((double)(float)((ulong)*puVar4 >> 0x20) * dVar11 +\\n                                (double)auVar10._4_4_), //I1\\n                         (float)((double)(float)*puVar4 * dVar11 + (double)auVar10._0_4_)); //I1\\n      *(float *)(puVar4 + 1) =\\n           (float)((double)*(float *)(puVar4 + 1) * dVar11 + (double)(fVar8 / fVar13)); //I1\\n      puVar4 = puVar4 + 0x20;\\n    } while (param_3 - iVar6 != iVar5);\\n    return;\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid process_data(float scale, long base_ptr, int count, unsigned int size)\\n{\\n  int effective_size = size - ((size & 1) == 0);\\n  int half_size = effective_size / 2;\\n\\n  if (half_size < count - half_size) {\\n    float f_half_size = (float)effective_size;\\n    double offset_val = DAT_00102000 - (double)scale;\\n    int current_idx = 0;\\n    \\n    float vec_offset[4];\\n    vec_offset[0] = (float)DAT_00102008;\\n    vec_offset[1] = (float)((uint64_t)DAT_00102008 >> 32);\\n    vec_offset[2] = (float)DAT_00102008; // Simplified from uVar12/uVar1 logic\\n    vec_offset[3] = (float)((uint64_t)DAT_00102008 >> 32);\\n\\n    float *target_ptr = (float *)(base_ptr + 0x6c + (long)(half_size << 6) * 4);\\n    int loop_idx = half_size;\\n\\n    do {\\n      float sum_vec[4] = {0.0f, 0.0f, 0.0f, 0.0f};\\n      float sum_scalar = 0.0f;\\n\\n      if (half_size != 0) {\\n        float *src_ptr = (float *)(base_ptr + 0x6c + (long)current_idx * 4);\\n        for (int i = 0; i < half_size; i++) {\\n          sum_vec[0] += src_ptr[0] * scale;\\n          sum_vec[1] += src_ptr[1] * scale;\\n          sum_scalar += src_ptr[2] * scale;\\n          src_ptr += 4;\\n        }\\n      }\\n\\n      float div_vec[4];\\n      div_vec[0] = sum_vec[0] / f_half_size;\\n      div_vec[1] = sum_vec[1] / f_half_size;\\n      div_vec[2] = vec_offset[2] / f_half_size;\\n      div_vec[3] = vec_offset[3] / f_half_size;\\n\\n      target_ptr[0] = (float)((double)target_ptr[0] * offset_val + (double)div_vec[0]);\\n      target_ptr[1] = (float)((double)target_ptr[1] * offset_val + (double)div_vec[1]);\\n      target_ptr[2] = (float)((double)target_ptr[2] * offset_val + (double)(sum_scalar / f_half_size));\\n\\n      loop_idx++;\\n      current_idx += 0x40;\\n      target_ptr += 4;\\n    } while (count - half_size != loop_idx);\\n  }\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 5948,\n    \"completion_tokens\": 1990,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(float param_1,long param_2,int param_3,uint param_4)\n\n{\n  ulong uVar1;\n  undefined8 *puVar2;\n  undefined8 *puVar3;\n  undefined8 *puVar4;\n  int iVar5;\n  int iVar6;\n  int iVar7;\n  float in_XMM0_Dc;\n  float in_XMM0_Dd;\n  float fVar8;\n  undefined1 auVar9 [16];\n  undefined1 auVar10 [16];\n  double dVar11;\n  undefined4 uVar12;\n  float fVar13;\n  \n  iVar5 = param_4 - ((param_4 & 1) == 0);\n  iVar6 = iVar5 / 2;\n  if (iVar6 < param_3 - iVar6) {\n    fVar13 = (float)iVar5;\n    dVar11 = DAT_00102000 - (double)param_1;\n    iVar7 = 0;\n    uVar12 = (undefined4)DAT_00102008;\n    uVar1 = (ulong)DAT_00102008 >> 0x20;\n    puVar4 = (undefined8 *)(param_2 + 0x6c + (long)(iVar6 << 6) * 4);\n    iVar5 = iVar6;\n    do {\n      auVar10 = ZEXT816(0);\n      fVar8 = 0.0;\n      if (SBORROW4(-iVar6,iVar6) != iVar6 * -2 < 0) {\n        fVar8 = 0.0;\n        puVar2 = (undefined8 *)(param_2 + 0x6c + (long)iVar7 * 4);\n        auVar9 = ZEXT816(0);\n        do {\n          puVar3 = puVar2 + 0x20;\n          auVar10._0_4_ = auVar9._0_4_ + (float)*puVar2 * param_1;\n          auVar10._4_4_ = auVar9._4_4_ + (float)((ulong)*puVar2 >> 0x20) * param_1;\n          auVar10._8_4_ = auVar9._8_4_ + in_XMM0_Dc * 0.0;\n          auVar10._12_4_ = auVar9._12_4_ + in_XMM0_Dd * 0.0;\n          fVar8 = fVar8 + *(float *)(puVar2 + 1) * param_1;\n          puVar2 = puVar3;\n          auVar9 = auVar10;\n        } while ((undefined8 *)\n                 (((long)(iVar5 - iVar6) + (ulong)(uint)(iVar6 * 2)) * 0x100 + param_2 + 0x6c) !=\n                 puVar3);\n      }\n      auVar9._4_4_ = fVar13;\n      auVar9._0_4_ = fVar13;\n      auVar9._8_4_ = uVar12;\n      auVar9._12_4_ = (int)uVar1;\n      auVar10 = divps(auVar10,auVar9);\n      iVar5 = iVar5 + 1;\n      iVar7 = iVar7 + 0x40;\n      *puVar4 = CONCAT44((float)((double)(float)((ulong)*puVar4 >> 0x20) * dVar11 +\n                                (double)auVar10._4_4_),\n                         (float)((double)(float)*puVar4 * dVar11 + (double)auVar10._0_4_));\n      *(float *)(puVar4 + 1) =\n           (float)((double)*(float *)(puVar4 + 1) * dVar11 + (double)(fVar8 / fVar13));\n      puVar4 = puVar4 + 0x20;\n    } while (param_3 - iVar6 != iVar5);\n    return;\n  }\n  return;\n}\n\n",
+  "input_tokens": 5948,
+  "output_tokens": 1990,
+  "latency_s": 46.81,
+  "wall_seconds": 46.81439986799887,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 46.81,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001334",
+  "job_id": "3e1c0cd124c09d0006e56dc02adf27cf0abfe6fa9e918ba6f4ecff855e75e449",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795629596,
+ "source_sha256": "b99fb5f068c23bb531602b04cf0ccfc78f1ff894633ca9e426296a1bb3d0216b",
+ "output_sha256": "152b692d577125c8f6d89f195ad417d6d6ddfa7ae9e5c20b0e3baf43e22725ce"
+}

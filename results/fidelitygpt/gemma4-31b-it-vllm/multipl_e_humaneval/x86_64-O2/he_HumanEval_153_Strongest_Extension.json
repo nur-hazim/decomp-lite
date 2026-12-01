@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_153_Strongest_Extension",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 38.87,
+ "input_tokens": 7341,
+ "output_tokens": 1609,
+ "worker_job_id": "ee565c6d7439b196ae98db672f953d1fc7ea67fe81fa24c6d421dfdaa59d1388",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_153_Strongest_Extension",
+ "input_binary_sha256": "e297ee3c3bd8ff35f8f698df8ac9be1ccbffebab333a1a4b048c7bbb1060e0b6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void *find_longest_string_and_concat(char *prefix, char **string_array, unsigned long array_size)\n{\n  void *result = NULL;\n  char *longest_str = NULL;\n  int max_len = 0;\n  unsigned long i;\n\n  if (prefix != NULL && string_array != NULL && array_size != 0) {\n    for (i = 0; i < array_size; ++i) {\n      char *current_str = string_array[i]; // fixed I1\n      if (current_str != NULL) {\n        int current_len = 0;\n        int skip_count = 0;\n        char *ptr = current_str;\n\n        if (*ptr != '\\0') {\n          ptr++; // Skip first char\n          while (*ptr != '\\0') {\n            // Simplified logic for character filtering/counting\n            if ((unsigned char)*ptr + 0xbf > 0x19) { \n              if ((unsigned char)*ptr + 0x9f < 0x1a) {\n                skip_count++;\n              }\n              ptr++;\n              if (*ptr == '\\0') break; // fixed I3\n            } else {\n              ptr++;\n              current_len++;\n            }\n          }\n          current_len = current_len - skip_count;\n        }\n\n        if (current_len > max_len) {\n          max_len = current_len;\n          longest_str = current_str;\n        }\n      }\n    }\n\n    if (longest_str != NULL) {\n      size_t prefix_len = strlen(prefix); // fixed I4\n      size_t longest_len = strlen(longest_str); // fixed I4\n      size_t total_size = prefix_len + longest_len + 2;\n      result = malloc(total_size);\n      if (result != NULL) {\n        char *dest = (char *)result;\n        memcpy(dest, prefix, prefix_len);\n        dest[prefix_len] = '.'; // fixed I1, I2\n        memcpy(dest + prefix_len + 1, longest_str, longest_len); // fixed I1\n        dest[prefix_len + longest_len + 1] = '\\0'; // fixed I1\n      }\n    }\n  }\n  return result;\n} // fixed\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_00101160(char *param_1,long param_2,ulong param_3)\\n\\n{\\n  char *pcVar1;\\n  bool bVar2;\\n  char cVar3; // I4\\n  size_t sVar4; // I4\\n  size_t sVar5; // I4\\n  void *pvVar6;\\n  size_t __size;\\n  char *pcVar7; // I4\\n  char *__s;\\n  int iVar8; // I4\\n  int iVar9; // I4\\n  ulong uVar10; // I4\\n  int iVar11; // I4\\n  \\n  pvVar6 = (void *)0x0;\\n  if ((param_3 != 0 && param_2 != 0) && param_1 != (char *)0x0) {\\n    uVar10 = 0;\\n    bVar2 = true;\\n    iVar11 = 0;\\n    __s = (char *)0x0;\\n    do {\\n      pcVar1 = *(char **)(param_2 + uVar10 * 8); // I1\\n      if (pcVar1 != (char *)0x0) {\\n        cVar3 = *pcVar1;\\n        if (cVar3 == '\\\\0') {\\n          iVar8 = 0;\\n        }\\n        else {\\n          pcVar7 = pcVar1 + 1;\\n          iVar9 = 0;\\n          iVar8 = 0;\\n          do {\\n            while (0x19 < (byte)(cVar3 + 0xbfU)) { // I2\\n              iVar9 = iVar9 + (uint)((byte)(cVar3 + 0x9fU) < 0x1a); // I2\\n              cVar3 = *pcVar7;\\n              pcVar7 = pcVar7 + 1;\\n              if (cVar3 == '\\\\0') goto LAB_001011f9; // I3\\n            }\\n            cVar3 = *pcVar7;\\n            pcVar7 = pcVar7 + 1;\\n            iVar8 = iVar8 + 1;\\n          } while (cVar3 != '\\\\0');\\nLAB_001011f9:\\n          iVar8 = iVar8 - iVar9;\\n        }\\n        bVar2 = (bool)(bVar2 | iVar11 < iVar8);\\n        if (bVar2) {\\n          __s = pcVar1; //I4\\n          iVar11 = iVar8; //I4\\n          bVar2 = false;\\n        }\\n      }\\n      uVar10 = uVar10 + 1; //I4\\n    } while (uVar10 < param_3); //I4\\n    if (__s == (char *)0x0) {\\n      pvVar6 = (void *)0x0;\\n    }\\n    else {\\n      sVar4 = strlen(param_1); //I4\\n      sVar5 = strlen(__s); //I4\\n      __size = sVar4 + sVar5 + 2;\\n      pvVar6 = malloc(__size);\\n      if (pvVar6 != (void *)0x0) {\\n        __memcpy_chk(pvVar6,param_1,sVar4,__size);\\n        *(undefined1 *)((long)pvVar6 + sVar4) = 0x2e; //I1, I2\\n        uVar10 = sVar4 + 1; //I4\\n        if (__size < uVar10) {\\n          __size = uVar10;\\n        }\\n        __memcpy_chk((long)pvVar6 + uVar10,__s,sVar5,__size - uVar10); //I1\\n        *(undefined1 *)((long)pvVar6 + sVar4 + sVar5 + 1) = 0; //I1\\n      }\\n    }\\n  }\\n  return pvVar6;\",\n  \"output\": \"Output:\\n\\n```c\\nvoid *find_longest_string_and_concat(char *prefix, char **string_array, unsigned long array_size)\\n{\\n  void *result = NULL;\\n  char *longest_str = NULL;\\n  int max_len = 0;\\n  unsigned long i;\\n\\n  if (prefix != NULL && string_array != NULL && array_size != 0) {\\n    for (i = 0; i < array_size; ++i) {\\n      char *current_str = string_array[i]; // fixed I1\\n      if (current_str != NULL) {\\n        int current_len = 0;\\n        int skip_count = 0;\\n        char *ptr = current_str;\\n\\n        if (*ptr != '\\\\0') {\\n          ptr++; // Skip first char\\n          while (*ptr != '\\\\0') {\\n            // Simplified logic for character filtering/counting\\n            if ((unsigned char)*ptr + 0xbf > 0x19) { \\n              if ((unsigned char)*ptr + 0x9f < 0x1a) {\\n                skip_count++;\\n              }\\n              ptr++;\\n              if (*ptr == '\\\\0') break; // fixed I3\\n            } else {\\n              ptr++;\\n              current_len++;\\n            }\\n          }\\n          current_len = current_len - skip_count;\\n        }\\n\\n        if (current_len > max_len) {\\n          max_len = current_len;\\n          longest_str = current_str;\\n        }\\n      }\\n    }\\n\\n    if (longest_str != NULL) {\\n      size_t prefix_len = strlen(prefix); // fixed I4\\n      size_t longest_len = strlen(longest_str); // fixed I4\\n      size_t total_size = prefix_len + longest_len + 2;\\n      result = malloc(total_size);\\n      if (result != NULL) {\\n        char *dest = (char *)result;\\n        memcpy(dest, prefix, prefix_len);\\n        dest[prefix_len] = '.'; // fixed I1, I2\\n        memcpy(dest + prefix_len + 1, longest_str, longest_len); // fixed I1\\n        dest[prefix_len + longest_len + 1] = '\\\\0'; // fixed I1\\n      }\\n    }\\n  }\\n  return result;\\n} // fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7341,\n    \"completion_tokens\": 1609,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_00101160(char *param_1,long param_2,ulong param_3)\n\n{\n  char *pcVar1;\n  bool bVar2;\n  char cVar3;\n  size_t sVar4;\n  size_t sVar5;\n  void *pvVar6;\n  size_t __size;\n  char *pcVar7;\n  char *__s;\n  int iVar8;\n  int iVar9;\n  ulong uVar10;\n  int iVar11;\n  \n  pvVar6 = (void *)0x0;\n  if ((param_3 != 0 && param_2 != 0) && param_1 != (char *)0x0) {\n    uVar10 = 0;\n    bVar2 = true;\n    iVar11 = 0;\n    __s = (char *)0x0;\n    do {\n      pcVar1 = *(char **)(param_2 + uVar10 * 8);\n      if (pcVar1 != (char *)0x0) {\n        cVar3 = *pcVar1;\n        if (cVar3 == '\\0') {\n          iVar8 = 0;\n        }\n        else {\n          pcVar7 = pcVar1 + 1;\n          iVar9 = 0;\n          iVar8 = 0;\n          do {\n            while (0x19 < (byte)(cVar3 + 0xbfU)) {\n              iVar9 = iVar9 + (uint)((byte)(cVar3 + 0x9fU) < 0x1a);\n              cVar3 = *pcVar7;\n              pcVar7 = pcVar7 + 1;\n              if (cVar3 == '\\0') goto LAB_001011f9;\n            }\n            cVar3 = *pcVar7;\n            pcVar7 = pcVar7 + 1;\n            iVar8 = iVar8 + 1;\n          } while (cVar3 != '\\0');\nLAB_001011f9:\n          iVar8 = iVar8 - iVar9;\n        }\n        bVar2 = (bool)(bVar2 | iVar11 < iVar8);\n        if (bVar2) {\n          __s = pcVar1;\n          iVar11 = iVar8;\n          bVar2 = false;\n        }\n      }\n      uVar10 = uVar10 + 1;\n    } while (uVar10 < param_3);\n    if (__s == (char *)0x0) {\n      pvVar6 = (void *)0x0;\n    }\n    else {\n      sVar4 = strlen(param_1);\n      sVar5 = strlen(__s);\n      __size = sVar4 + sVar5 + 2;\n      pvVar6 = malloc(__size);\n      if (pvVar6 != (void *)0x0) {\n        __memcpy_chk(pvVar6,param_1,sVar4,__size);\n        *(undefined1 *)((long)pvVar6 + sVar4) = 0x2e;\n        uVar10 = sVar4 + 1;\n        if (__size < uVar10) {\n          __size = uVar10;\n        }\n        __memcpy_chk((long)pvVar6 + uVar10,__s,sVar5,__size - uVar10);\n        *(undefined1 *)((long)pvVar6 + sVar4 + sVar5 + 1) = 0;\n      }\n    }\n  }\n  return pvVar6;\n}\n\n",
+  "input_tokens": 7341,
+  "output_tokens": 1609,
+  "latency_s": 38.87,
+  "wall_seconds": 38.870092212047894,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 38.87,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_153_Strongest_Extension",
+  "job_id": "ee565c6d7439b196ae98db672f953d1fc7ea67fe81fa24c6d421dfdaa59d1388",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796084306,
+ "source_sha256": "7027fd1478cfcd20d4342652ecb680a6afbde26bb3517b7d909cb75da4d95761",
+ "output_sha256": "c6151441aa98a64eec6024924e36a959926d7065edc77d2539f8765505ec1638"
+}

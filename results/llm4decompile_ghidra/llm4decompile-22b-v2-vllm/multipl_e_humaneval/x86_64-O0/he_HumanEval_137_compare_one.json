@@ -1,0 +1,64 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_137_compare_one",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 12.6,
+ "input_tokens": 1722,
+ "output_tokens": 645,
+ "worker_job_id": "3d06e6c9ccc313e2e25d17899c553487772e756db21ff2e68cb5ad1a0cf0f460",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_137_compare_one",
+ "input_binary_sha256": "dd74a53300c1d0cde87076a5cfb1d5611d3412c26b142a2ccacb7d1f28e6a789",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct st_range_t\nrange_minmax(struct st_range_t range) {\n  struct st_range_t result;\n  double min = 0;\n  double max = 0;\n\n  if (range.min_type == 2) {\n    min = (double)range.min_int;\n  } else if (range.min_type == 3) {\n    min = (double)range.min_double;\n  } else if (range.min_type == 4 && range.min_str) {\n    size_t i;\n    size_t len = strlen(range.min_str);\n    char *str = malloc(len + 1);\n    if (str) {\n      memcpy(str, range.min_str, len + 1);\n      for (i = 0; i < len; i++) {\n        if (str[i] == ',') {\n          str[i] = '.';\n        }\n      }\n      min = strtod(str, NULL);\n      free(str);\n    }\n  }\n\n  if (range.max_type == 2) {\n    max = (double)range.max_int;\n  } else if (range.max_type == 3) {\n    max = (double)range.max_double;\n  } else if (range.max_type == 4 && range.max_str) {\n    size_t i;\n    size_t len = strlen(range.max_str);\n    char *str = malloc(len + 1);\n    if (str) {\n      memcpy(str, range.max_str, len + 1);\n      for (i = 0; i < len; i++) {\n        if (str[i] == ',') {\n          str[i] = '.';\n        }\n      }\n      max = strtod(str, NULL);\n      free(str);\n    }\n  }\n\n  if (min > max) {\n    result = range;\n  } else if (min < max) {\n    result.min_type = range.max_type;\n    result.min_int = range.max_int;\n    result.min_double = range.max_double;\n    result.min_str = range.max_str;\n    result.max_type = range.min_type;\n    result.max_int = range.min_int;\n    result.max_double = range.min_double;\n    result.max_str = range.min_str;\n  } else {\n    memset(&result, 0, sizeof(struct st_range_t));\n    result.min_type = 0;\n  }\n\n  return result;\n}\n",
+  "raw_text": " struct st_range_t\nrange_minmax(struct st_range_t range) {\n  struct st_range_t result;\n  double min = 0;\n  double max = 0;\n\n  if (range.min_type == 2) {\n    min = (double)range.min_int;\n  } else if (range.min_type == 3) {\n    min = (double)range.min_double;\n  } else if (range.min_type == 4 && range.min_str) {\n    size_t i;\n    size_t len = strlen(range.min_str);\n    char *str = malloc(len + 1);\n    if (str) {\n      memcpy(str, range.min_str, len + 1);\n      for (i = 0; i < len; i++) {\n        if (str[i] == ',') {\n          str[i] = '.';\n        }\n      }\n      min = strtod(str, NULL);\n      free(str);\n    }\n  }\n\n  if (range.max_type == 2) {\n    max = (double)range.max_int;\n  } else if (range.max_type == 3) {\n    max = (double)range.max_double;\n  } else if (range.max_type == 4 && range.max_str) {\n    size_t i;\n    size_t len = strlen(range.max_str);\n    char *str = malloc(len + 1);\n    if (str) {\n      memcpy(str, range.max_str, len + 1);\n      for (i = 0; i < len; i++) {\n        if (str[i] == ',') {\n          str[i] = '.';\n        }\n      }\n      max = strtod(str, NULL);\n      free(str);\n    }\n  }\n\n  if (min > max) {\n    result = range;\n  } else if (min < max) {\n    result.min_type = range.max_type;\n    result.min_int = range.max_int;\n    result.min_double = range.max_double;\n    result.min_str = range.max_str;\n    result.max_type = range.min_type;\n    result.max_int = range.min_int;\n    result.max_double = range.min_double;\n    result.max_str = range.min_str;\n  } else {\n    memset(&result, 0, sizeof(struct st_range_t));\n    result.min_type = 0;\n  }\n\n  return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nlong * FUN_001011d9(long *param_1)\n\n{\n  size_t sVar1;\n  char *pcVar2;\n  long in_FS_OFFSET;\n  int iStack0000000000000008;\n  long in_stack_00000010;\n  double in_stack_00000018;\n  char *in_stack_00000020;\n  long in_stack_00000028;\n  long in_stack_00000030;\n  long in_stack_00000038;\n  int iStack0000000000000040;\n  long in_stack_00000048;\n  double in_stack_00000050;\n  char *in_stack_00000058;\n  long in_stack_00000060;\n  long in_stack_00000068;\n  long in_stack_00000070;\n  double local_98;\n  ulong local_90;\n  double local_88;\n  ulong local_80;\n  undefined4 local_58;\n  uint uStack_54;\n  long local_50;\n  long local_48;\n  long local_40;\n  long local_38;\n  long local_30;\n  long local_28;\n  long local_20;\n  \n  local_20 = *(long *)(in_FS_OFFSET + 0x28);\n  local_98 = 0.0;\n  if (iStack0000000000000008 == 2) {\n    local_98 = (double)in_stack_00000010;\n  }\n  else if (iStack0000000000000008 == 3) {\n    local_98 = in_stack_00000018;\n  }\n  else if ((iStack0000000000000008 == 4) && (in_stack_00000020 != (char *)0x0)) {\n    sVar1 = strlen(in_stack_00000020);\n    pcVar2 = malloc(sVar1 + 1);\n    if (pcVar2 != (char *)0x0) {\n      memcpy(pcVar2,in_stack_00000020,sVar1 + 1);\n      for (local_90 = 0; local_90 < sVar1; local_90 = local_90 + 1) {\n        if (pcVar2[local_90] == ',') {\n          pcVar2[local_90] = '.';\n        }\n      }\n      local_98 = strtod(pcVar2,(char **)0x0);\n      free(pcVar2);\n    }\n  }\n  local_88 = 0.0;\n  if (iStack0000000000000040 == 2) {\n    local_88 = (double)in_stack_00000048;\n  }\n  else if (iStack0000000000000040 == 3) {\n    local_88 = in_stack_00000050;\n  }\n  else if ((iStack0000000000000040 == 4) && (in_stack_00000058 != (char *)0x0)) {\n    sVar1 = strlen(in_stack_00000058);\n    pcVar2 = malloc(sVar1 + 1);\n    if (pcVar2 != (char *)0x0) {\n      memcpy(pcVar2,in_stack_00000058,sVar1 + 1);\n      for (local_80 = 0; local_80 < sVar1; local_80 = local_80 + 1) {\n        if (pcVar2[local_80] == ',') {\n          pcVar2[local_80] = '.';\n        }\n      }\n      local_88 = strtod(pcVar2,(char **)0x0);\n      free(pcVar2);\n    }\n  }\n  if (local_98 <= local_88) {\n    if (local_88 <= local_98) {\n      memset(&local_58,0,0x38);\n      local_58 = 0;\n      *param_1 = (ulong)uStack_54 << 0x20;\n      param_1[1] = local_50;\n      param_1[2] = local_48;\n      param_1[3] = local_40;\n      param_1[4] = local_38;\n      param_1[5] = local_30;\n      param_1[6] = local_28;\n    }\n    else {\n      *param_1 = _iStack0000000000000040;\n      param_1[1] = in_stack_00000048;\n      param_1[2] = (long)in_stack_00000050;\n      param_1[3] = (long)in_stack_00000058;\n      param_1[4] = in_stack_00000060;\n      param_1[5] = in_stack_00000068;\n      param_1[6] = in_stack_00000070;\n    }\n  }\n  else {\n    *param_1 = _iStack0000000000000008;\n    param_1[1] = in_stack_00000010;\n    param_1[2] = (long)in_stack_00000018;\n    param_1[3] = (long)in_stack_00000020;\n    param_1[4] = in_stack_00000028;\n    param_1[5] = in_stack_00000030;\n    param_1[6] = in_stack_00000038;\n  }\n  if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return param_1;\n}\n# What is the source code?\n",
+  "input_tokens": 1722,
+  "output_tokens": 645,
+  "latency_s": 12.6,
+  "wall_seconds": 12.596425371011719,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "humaneval:HumanEval_137_compare_one",
+  "job_id": "3d06e6c9ccc313e2e25d17899c553487772e756db21ff2e68cb5ad1a0cf0f460",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796074544,
+ "source_sha256": "63709cb958fc8a3d29e0753533545c252a95c139e3447f33f2ec7c9b195464ab",
+ "output_sha256": "56c48f1696359d1f33958b33660cce61037ce39c00d07a9d5aaca06e1b953d9f"
+}

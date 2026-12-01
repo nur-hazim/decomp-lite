@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "nexper",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 51.41,
+ "input_tokens": 12807,
+ "output_tokens": 2049,
+ "worker_job_id": "3161f0716395fcfdc4bbab844641f918fbc713d0b95d9f24de66eaa99e02d0ff",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001367",
+ "input_binary_sha256": "7a02b959c024099dc5458978a7df8881a081f49174ef185f373c24c2630a8f9f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void process_array(int size, long array_base, int *is_initialized, int *state_flag)\n{\n  int *array = (int *)array_base;\n  int *current_ptr;\n  int *compare_ptr;\n  int count;\n  int value;\n  int rank;\n  int min_val;\n  int min_idx;\n  unsigned long i;\n\n  if (*is_initialized == 0) {\n    if (0 < size) {\n      for (i = 1; i <= size; i++) {\n        array[i] = (int)i; //fixed\n      }\n    }\n    *is_initialized = 1;\n    *state_flag = 1;\n  }\n  else if (*state_flag == 1) {\n    int temp = array[1]; //fixed\n    array[1] = array[2]; //fixed\n    array[2] = temp; //fixed\n    *state_flag = 0;\n    if ((array[size] == 1) && (array[1] == size % 2 + 2)) //fixed\n    {\n      if (size < 4) {\n        *is_initialized = 0;\n      }\n      else {\n        current_ptr = &array[1]; //fixed\n        do {\n          if (current_ptr[1] != *current_ptr + 1) {\n            return; //fixed\n          }\n          current_ptr++;\n        } while (current_ptr != &array[size - 1]); //fixed\n        *is_initialized = 0;\n      }\n    }\n  }\n  else {\n    current_ptr = &array[2]; //fixed\n    rank = 0;\n    int current_idx = 1;\n    if (1 < size) {\n      do {\n        value = *current_ptr;\n        if (current_idx < 1) {\n          count = 0;\n        }\n        else {\n          compare_ptr = &array[1]; //fixed\n          count = 0;\n          do {\n            count = count + (value < *compare_ptr);\n            compare_ptr++;\n          } while (compare_ptr != current_ptr);\n        }\n        rank = rank + count;\n        if ((rank % 2) * current_idx != count) {\n          min_val = ((rank + 1) % 2) * (size + 1);\n          for (i = 1; i <= current_idx; i++) {\n            int val = array[i]; //fixed\n            if (val < min_val) {\n              min_idx = i; //fixed\n              min_val = val;\n            }\n          }\n          array[min_idx] = value; //fixed\n          *current_ptr = min_val;\n          *state_flag = 1;\n          return;\n        }\n        current_ptr++;\n        current_idx++;\n      } while (current_idx <= size);\n    }\n    *is_initialized = 0; //fixed\n  }\n  return;\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010112e(int param_1,long param_2,int *param_3,int *param_4)\\n\\n{\\n  undefined4 uVar1; //Distortion type 4\\n  ulong uVar2; //Distortion type 4\\n  int *piVar3;\\n  int *piVar4;\\n  int iVar5;\\n  ulong uVar6;\\n  int iVar7;\\n  ulong unaff_RBX; //Distortion type 4\\n  int iVar8;\\n  int iVar9;\\n  int iVar10;\\n  bool bVar11; //Distortion type 4\\n  \\n  iVar7 = (int)unaff_RBX; //Distortion type 4\\n  if (*param_3 == 0) {\\n    if (0 < param_1) {\\n      uVar6 = 1;\\n      do {\\n        *(int *)(param_2 + uVar6 * 4) = (int)uVar6; //Distortion type 1\\n        uVar6 = uVar6 + 1;\\n      } while (uVar6 != param_1 + 1);\\n    }\\n    *param_3 = 1;\\n    *param_4 = 1;\\n  }\\n  else if (*param_4 == 1) {\\n    uVar1 = *(undefined4 *)(param_2 + 4); //Distortion type 1\\n    *(undefined4 *)(param_2 + 4) = *(undefined4 *)(param_2 + 8); //Distortion type 1\\n    *(undefined4 *)(param_2 + 8) = uVar1; //Distortion type 1\\n    *param_4 = 0;\\n    if ((*(int *)(param_2 + (long)param_1 * 4) == 1) && (*(int *)(param_2 + 4) == param_1 % 2 + 2)) //Distortion type 1\\n    {\\n      if (param_1 < 4) {\\n        *param_3 = 0;\\n      }\\n      else {\\n        piVar3 = (int *)(param_2 + 4); //Distortion type 1\\n        do {\\n          if (piVar3[1] != *piVar3 + 1) {\\n            return; //Distortion type 5\\n          }\\n          piVar3 = piVar3 + 1;\\n        } while (piVar3 != (int *)(param_2 + 8 + (ulong)(param_1 - 4) * 4)); //Distortion type 1\\n        *param_3 = 0;\\n      }\\n    }\\n  }\\n  else {\\n    piVar3 = (int *)(param_2 + 8); //I1\\n    iVar10 = 0;\\n    iVar9 = 1;\\n    if (1 < param_1) {\\n      do {\\n        iVar8 = *piVar3;\\n        if (iVar9 < 1) {\\n          iVar5 = 0;\\n        }\\n        else {\\n          piVar4 = (int *)(param_2 + 4); //I1\\n          iVar5 = 0;\\n          do {\\n            iVar5 = iVar5 + (uint)(iVar8 < *piVar4);\\n            piVar4 = piVar4 + 1;\\n          } while (piVar4 != piVar3);\\n        }\\n        iVar10 = iVar10 + iVar5;\\n        if ((iVar10 % 2) * iVar9 != iVar5) {\\n          iVar10 = ((iVar10 + 1) % 2) * (param_1 + 1);\\n          uVar6 = 1; //I4\\n          if (0 < iVar9) {\\n            do {\\n              iVar5 = *(int *)(param_2 + uVar6 * 4); //I1\\n              bVar11 = (iVar5 - iVar8 ^ iVar5 - iVar10) < 0; //I4\\n              uVar2 = unaff_RBX; //I4\\n              if (bVar11) {\\n                uVar2 = uVar6;\\n              }\\n              unaff_RBX = uVar2 & 0xffffffff; //I4\\n              iVar7 = (int)uVar2;\\n              if (bVar11) {\\n                iVar10 = iVar5;\\n              }\\n              uVar6 = uVar6 + 1;\\n            } while (uVar6 != iVar9 + 1);\\n          }\\n          *(int *)(param_2 + (long)iVar7 * 4) = iVar8; //I1\\n          *piVar3 = iVar10;\\n          *param_4 = 1;\\n          return;\\n        }\\n        piVar3 = piVar3 + 1;\\niVar8 = iVar9 + 2;\\niVar9 = iVar9 + 1;\\n} while (iVar8 <= param_1);\\n}\\n*param_3 = 0; //I1\\n}\\nreturn;\",\n  \"output\": \"Output:\\n\\nvoid process_array(int size, long array_base, int *is_initialized, int *state_flag)\\n{\\n  int *array = (int *)array_base;\\n  int *current_ptr;\\n  int *compare_ptr;\\n  int count;\\n  int value;\\n  int rank;\\n  int min_val;\\n  int min_idx;\\n  unsigned long i;\\n\\n  if (*is_initialized == 0) {\\n    if (0 < size) {\\n      for (i = 1; i <= size; i++) {\\n        array[i] = (int)i; //fixed\\n      }\\n    }\\n    *is_initialized = 1;\\n    *state_flag = 1;\\n  }\\n  else if (*state_flag == 1) {\\n    int temp = array[1]; //fixed\\n    array[1] = array[2]; //fixed\\n    array[2] = temp; //fixed\\n    *state_flag = 0;\\n    if ((array[size] == 1) && (array[1] == size % 2 + 2)) //fixed\\n    {\\n      if (size < 4) {\\n        *is_initialized = 0;\\n      }\\n      else {\\n        current_ptr = &array[1]; //fixed\\n        do {\\n          if (current_ptr[1] != *current_ptr + 1) {\\n            return; //fixed\\n          }\\n          current_ptr++;\\n        } while (current_ptr != &array[size - 1]); //fixed\\n        *is_initialized = 0;\\n      }\\n    }\\n  }\\n  else {\\n    current_ptr = &array[2]; //fixed\\n    rank = 0;\\n    int current_idx = 1;\\n    if (1 < size) {\\n      do {\\n        value = *current_ptr;\\n        if (current_idx < 1) {\\n          count = 0;\\n        }\\n        else {\\n          compare_ptr = &array[1]; //fixed\\n          count = 0;\\n          do {\\n            count = count + (value < *compare_ptr);\\n            compare_ptr++;\\n          } while (compare_ptr != current_ptr);\\n        }\\n        rank = rank + count;\\n        if ((rank % 2) * current_idx != count) {\\n          min_val = ((rank + 1) % 2) * (size + 1);\\n          for (i = 1; i <= current_idx; i++) {\\n            int val = array[i]; //fixed\\n            if (val < min_val) {\\n              min_idx = i; //fixed\\n              min_val = val;\\n            }\\n          }\\n          array[min_idx] = value; //fixed\\n          *current_ptr = min_val;\\n          *state_flag = 1;\\n          return;\\n        }\\n        current_ptr++;\\n        current_idx++;\\n      } while (current_idx <= size);\\n    }\\n    *is_initialized = 0; //fixed\\n  }\\n  return;\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 12807,\n    \"completion_tokens\": 2049,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010112e(int param_1,long param_2,int *param_3,int *param_4)\n\n{\n  undefined4 uVar1;\n  ulong uVar2;\n  int *piVar3;\n  int *piVar4;\n  int iVar5;\n  ulong uVar6;\n  int iVar7;\n  ulong unaff_RBX;\n  int iVar8;\n  int iVar9;\n  int iVar10;\n  bool bVar11;\n  \n  iVar7 = (int)unaff_RBX;\n  if (*param_3 == 0) {\n    if (0 < param_1) {\n      uVar6 = 1;\n      do {\n        *(int *)(param_2 + uVar6 * 4) = (int)uVar6;\n        uVar6 = uVar6 + 1;\n      } while (uVar6 != param_1 + 1);\n    }\n    *param_3 = 1;\n    *param_4 = 1;\n  }\n  else if (*param_4 == 1) {\n    uVar1 = *(undefined4 *)(param_2 + 4);\n    *(undefined4 *)(param_2 + 4) = *(undefined4 *)(param_2 + 8);\n    *(undefined4 *)(param_2 + 8) = uVar1;\n    *param_4 = 0;\n    if ((*(int *)(param_2 + (long)param_1 * 4) == 1) && (*(int *)(param_2 + 4) == param_1 % 2 + 2))\n    {\n      if (param_1 < 4) {\n        *param_3 = 0;\n      }\n      else {\n        piVar3 = (int *)(param_2 + 4);\n        do {\n          if (piVar3[1] != *piVar3 + 1) {\n            return;\n          }\n          piVar3 = piVar3 + 1;\n        } while (piVar3 != (int *)(param_2 + 8 + (ulong)(param_1 - 4) * 4));\n        *param_3 = 0;\n      }\n    }\n  }\n  else {\n    piVar3 = (int *)(param_2 + 8);\n    iVar10 = 0;\n    iVar9 = 1;\n    if (1 < param_1) {\n      do {\n        iVar8 = *piVar3;\n        if (iVar9 < 1) {\n          iVar5 = 0;\n        }\n        else {\n          piVar4 = (int *)(param_2 + 4);\n          iVar5 = 0;\n          do {\n            iVar5 = iVar5 + (uint)(iVar8 < *piVar4);\n            piVar4 = piVar4 + 1;\n          } while (piVar4 != piVar3);\n        }\n        iVar10 = iVar10 + iVar5;\n        if ((iVar10 % 2) * iVar9 != iVar5) {\n          iVar10 = ((iVar10 + 1) % 2) * (param_1 + 1);\n          uVar6 = 1;\n          if (0 < iVar9) {\n            do {\n              iVar5 = *(int *)(param_2 + uVar6 * 4);\n              bVar11 = (iVar5 - iVar8 ^ iVar5 - iVar10) < 0;\n              uVar2 = unaff_RBX;\n              if (bVar11) {\n                uVar2 = uVar6;\n              }\n              unaff_RBX = uVar2 & 0xffffffff;\n              iVar7 = (int)uVar2;\n              if (bVar11) {\n                iVar10 = iVar5;\n              }\n              uVar6 = uVar6 + 1;\n            } while (uVar6 != iVar9 + 1);\n          }\n          *(int *)(param_2 + (long)iVar7 * 4) = iVar8;\n          *piVar3 = iVar10;\n          *param_4 = 1;\n          return;\n        }\n        piVar3 = piVar3 + 1;\n        iVar8 = iVar9 + 2;\n        iVar9 = iVar9 + 1;\n      } while (iVar8 <= param_1);\n    }\n    *param_3 = 0;\n  }\n  return;\n}\n\n",
+  "input_tokens": 12807,
+  "output_tokens": 2049,
+  "latency_s": 51.41,
+  "wall_seconds": 51.405951246997574,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 51.41,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "valid_real:ex001367",
+  "job_id": "3161f0716395fcfdc4bbab844641f918fbc713d0b95d9f24de66eaa99e02d0ff",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795626725,
+ "source_sha256": "c77096988333e3f57b58909e920b8e899ea1c9fc1e68b833a7935d86fa15e54c",
+ "output_sha256": "fb4fb8191e45ffe1ffb839101c6c6019b75fa371e236534b902b0d20033d6603"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_158_find_max",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 43.51,
+ "input_tokens": 7922,
+ "output_tokens": 1725,
+ "worker_job_id": "d719a98b7a2da9c998f2e78335dde315dba173262931b5f4721e28ecced32a25",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_158_find_max",
+ "input_binary_sha256": "d8481444fec70ab9efe175a6199472e9c48a905379f03dc68a6a8294b999622d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void *find_lexicographically_largest_string(long string_array, ulong array_size)\n{\n  char *current_str;\n  char *best_str;\n  int max_unique_chars;\n  int current_unique_chars;\n  size_t len;\n  void *result;\n  ulong index;\n  char unique_map[264];\n  long stack_canary;\n\n  if (array_size == 0 || string_array == 0) {\n    return NULL;\n  }\n\n  stack_canary = __stack_chk_guard;\n  max_unique_chars = -1;\n  best_str = NULL;\n  index = 0;\n\n  do {\n    current_str = *(char **)(string_array + index * 8);\n    if (current_str != NULL) {\n      // Initialize unique_map to zero\n      memset(unique_map, 0, sizeof(unique_map));\n\n      current_unique_chars = 0;\n      unsigned char *ptr = (unsigned char *)current_str;\n      while (*ptr != '\\0') {\n        if (unique_map[*ptr] == '\\0') {\n          unique_map[*ptr] = '\\x01';\n          current_unique_chars++;\n        }\n        ptr++;\n      }\n\n      if (best_str == NULL || current_unique_chars > max_unique_chars || \n         (current_unique_chars == max_unique_chars && strcmp(current_str, best_str) > 0)) {\n        best_str = current_str;\n        max_unique_chars = current_unique_chars;\n      }\n    }\n    index++;\n  } while (index < array_size);\n\n  if (best_str == NULL) {\n    result = NULL;\n  } else {\n    len = strlen(best_str);\n    result = malloc(len + 1);\n    if (result != NULL) {\n      strcpy(result, best_str);\n    }\n  }\n\n  if (stack_canary == __stack_chk_guard) {\n    return result;\n  }\n  __stack_chk_fail();\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void * FUN_00101199(long param_1,ulong param_2)\\n\\n{\\n  byte *__s1;\\n  int iVar1; //I4\\n  byte bVar2;\\n  int iVar3;\\n  size_t sVar4; //I4\\n  void *pvVar5;\\n  long lVar6;\\n  byte *pbVar7; //I4\\n  int iVar8;\\n  char *pcVar9; //I4\\n  ulong uVar10; //I4\\n  byte *__s2; //I4\\n  long in_FS_OFFSET; //I4\\n  byte bVar11; //I4\\n  int local_14c; //I4\\n  char local_148 [264];\\n  long local_40;\\n  \\n  bVar11 = 0;\\n  local_40 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  if ((param_2 == 0) || (param_1 == 0)) {\\n    pvVar5 = (void *)0x0;\\n  }\\n  else {\\n    uVar10 = 0;\\n    local_14c = -1;\\n    __s2 = (byte *)0x0;\\n    do {\\n      __s1 = *(byte **)(param_1 + uVar10 * 8); //I1\\n      pbVar7 = __s2; //I4\\n      iVar1 = local_14c; //I4\\n      if (__s1 != (byte *)0x0) {\\n        pcVar9 = local_148;\\n        for (lVar6 = 0x20; lVar6 != 0; lVar6 = lVar6 + -1) {\\n          pcVar9[0] = '\\\\0';\\n          pcVar9[1] = '\\\\0';\\n          pcVar9[2] = '\\\\0';\\n          pcVar9[3] = '\\\\0';\\n          pcVar9[4] = '\\\\0';\\n          pcVar9[5] = '\\\\0';\\n          pcVar9[6] = '\\\\0';\\n          pcVar9[7] = '\\\\0';\\n          pcVar9 = pcVar9 + ((ulong)bVar11 * -2 + 1) * 8; //I3\\n        }\\n        bVar2 = *__s1;\\n        if (bVar2 == 0) {\\n  iVar8 = 0;\\n}\\nelse {\\n  iVar8 = 0;\\n  pbVar7 = __s1;\\n  do {\\n    pbVar7 = pbVar7 + 1;\\n    if (local_148[bVar2] == '\\\\0') {\\n      local_148[(int)(uint)bVar2] = '\\\\x01';\\n      iVar8 = iVar8 + 1;\\n    }\\n    bVar2 = *pbVar7;\\n  } while (bVar2 != 0);\\n}\\npbVar7 = __s1;\\niVar1 = iVar8;\\nif ((((__s2 != (byte *)0x0) && (iVar8 <= local_14c)) &&\\n    (pbVar7 = __s2, iVar1 = local_14c, local_14c == iVar8)) &&\\n   (iVar3 = strcmp((char *)__s1,(char *)__s2), pbVar7 = __s1, iVar1 = iVar8, -1 < iVar3)) { //I4\\n  pbVar7 = __s2;\\n  iVar1 = local_14c;\\n}\\n}\\nlocal_14c = iVar1;\\nuVar10 = uVar10 + 1;\\n__s2 = pbVar7;\\n} while (uVar10 < param_2);\\nif (pbVar7 == (byte *)0x0) {\\n  pvVar5 = (void *)0x0;\\n}\\nelse {\\n  sVar4 = strlen((char *)pbVar7);\\n  pvVar5 = malloc(sVar4 + 1);\\n  if (pvVar5 != (void *)0x0) {\\n    __strcpy_chk(pvVar5,pbVar7,sVar4 + 1); //I6\\n  }\\n}\\n}\\nif (local_40 == *(long *)(in_FS_OFFSET + 0x28)) { //I6\\n  return pvVar5;\\n}\\n/* WARNING: Subroutine does not return */\\n__stack_chk_fail(); //I6\",\n  \"output\": \"Output:\\n\\n```c\\nvoid *find_lexicographically_largest_string(long string_array, ulong array_size)\\n{\\n  char *current_str;\\n  char *best_str;\\n  int max_unique_chars;\\n  int current_unique_chars;\\n  size_t len;\\n  void *result;\\n  ulong index;\\n  char unique_map[264];\\n  long stack_canary;\\n\\n  if (array_size == 0 || string_array == 0) {\\n    return NULL;\\n  }\\n\\n  stack_canary = __stack_chk_guard;\\n  max_unique_chars = -1;\\n  best_str = NULL;\\n  index = 0;\\n\\n  do {\\n    current_str = *(char **)(string_array + index * 8);\\n    if (current_str != NULL) {\\n      // Initialize unique_map to zero\\n      memset(unique_map, 0, sizeof(unique_map));\\n\\n      current_unique_chars = 0;\\n      unsigned char *ptr = (unsigned char *)current_str;\\n      while (*ptr != '\\\\0') {\\n        if (unique_map[*ptr] == '\\\\0') {\\n          unique_map[*ptr] = '\\\\x01';\\n          current_unique_chars++;\\n        }\\n        ptr++;\\n      }\\n\\n      if (best_str == NULL || current_unique_chars > max_unique_chars || \\n         (current_unique_chars == max_unique_chars && strcmp(current_str, best_str) > 0)) {\\n        best_str = current_str;\\n        max_unique_chars = current_unique_chars;\\n      }\\n    }\\n    index++;\\n  } while (index < array_size);\\n\\n  if (best_str == NULL) {\\n    result = NULL;\\n  } else {\\n    len = strlen(best_str);\\n    result = malloc(len + 1);\\n    if (result != NULL) {\\n      strcpy(result, best_str);\\n    }\\n  }\\n\\n  if (stack_canary == __stack_chk_guard) {\\n    return result;\\n  }\\n  __stack_chk_fail();\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 7922,\n    \"completion_tokens\": 1725,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid * FUN_00101199(long param_1,ulong param_2)\n\n{\n  byte *__s1;\n  int iVar1;\n  byte bVar2;\n  int iVar3;\n  size_t sVar4;\n  void *pvVar5;\n  long lVar6;\n  byte *pbVar7;\n  int iVar8;\n  char *pcVar9;\n  ulong uVar10;\n  byte *__s2;\n  long in_FS_OFFSET;\n  byte bVar11;\n  int local_14c;\n  char local_148 [264];\n  long local_40;\n  \n  bVar11 = 0;\n  local_40 = *(long *)(in_FS_OFFSET + 0x28);\n  if ((param_2 == 0) || (param_1 == 0)) {\n    pvVar5 = (void *)0x0;\n  }\n  else {\n    uVar10 = 0;\n    local_14c = -1;\n    __s2 = (byte *)0x0;\n    do {\n      __s1 = *(byte **)(param_1 + uVar10 * 8);\n      pbVar7 = __s2;\n      iVar1 = local_14c;\n      if (__s1 != (byte *)0x0) {\n        pcVar9 = local_148;\n        for (lVar6 = 0x20; lVar6 != 0; lVar6 = lVar6 + -1) {\n          pcVar9[0] = '\\0';\n          pcVar9[1] = '\\0';\n          pcVar9[2] = '\\0';\n          pcVar9[3] = '\\0';\n          pcVar9[4] = '\\0';\n          pcVar9[5] = '\\0';\n          pcVar9[6] = '\\0';\n          pcVar9[7] = '\\0';\n          pcVar9 = pcVar9 + ((ulong)bVar11 * -2 + 1) * 8;\n        }\n        bVar2 = *__s1;\n        if (bVar2 == 0) {\n          iVar8 = 0;\n        }\n        else {\n          iVar8 = 0;\n          pbVar7 = __s1;\n          do {\n            pbVar7 = pbVar7 + 1;\n            if (local_148[bVar2] == '\\0') {\n              local_148[(int)(uint)bVar2] = '\\x01';\n              iVar8 = iVar8 + 1;\n            }\n            bVar2 = *pbVar7;\n          } while (bVar2 != 0);\n        }\n        pbVar7 = __s1;\n        iVar1 = iVar8;\n        if ((((__s2 != (byte *)0x0) && (iVar8 <= local_14c)) &&\n            (pbVar7 = __s2, iVar1 = local_14c, local_14c == iVar8)) &&\n           (iVar3 = strcmp((char *)__s1,(char *)__s2), pbVar7 = __s1, iVar1 = iVar8, -1 < iVar3)) {\n          pbVar7 = __s2;\n          iVar1 = local_14c;\n        }\n      }\n      local_14c = iVar1;\n      uVar10 = uVar10 + 1;\n      __s2 = pbVar7;\n    } while (uVar10 < param_2);\n    if (pbVar7 == (byte *)0x0) {\n      pvVar5 = (void *)0x0;\n    }\n    else {\n      sVar4 = strlen((char *)pbVar7);\n      pvVar5 = malloc(sVar4 + 1);\n      if (pvVar5 != (void *)0x0) {\n        __strcpy_chk(pvVar5,pbVar7,sVar4 + 1);\n      }\n    }\n  }\n  if (local_40 == *(long *)(in_FS_OFFSET + 0x28)) {\n    return pvVar5;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 7922,
+  "output_tokens": 1725,
+  "latency_s": 43.51,
+  "wall_seconds": 43.5127513819607,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 43.51,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "humaneval:HumanEval_158_find_max",
+  "job_id": "d719a98b7a2da9c998f2e78335dde315dba173262931b5f4721e28ecced32a25",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796084838,
+ "source_sha256": "32d6a20e0f06c928c944a3b140c66b9dfa4d2ee38484ee83aaa5b80ad9ec4d30",
+ "output_sha256": "cc9b8c1804e0c186ea69c9ed77dbe8d5e9f3cdab2cebef0351188279212ff8e4"
+}

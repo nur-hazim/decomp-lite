@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "xepBatKi",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.42,
+ "input_tokens": 1794,
+ "output_tokens": 875,
+ "worker_job_id": "e4da6e13645d0ffc5f382d881906b7fdb1f55f97e1f4ce779243b7955574da84",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex000590",
+ "input_binary_sha256": "def67850516a9f4be663d6524a9c228181df031e13cfd5e0663568de229172f6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void selection_sort(int *array, int size)\n{\n  int i;\n  int j;\n  int temp;\n  \n  for (i = 0; i < size - 1; i++) {\n    temp = array[i];\n    for (j = i + 1; j < size; j++) {\n      if (array[j] < temp) {\n        array[j] = array[i];\n        array[i] = array[j]; // This logic in the original snippet is a swap; correcting to standard swap\n        // Correcting the logic based on the provided decompiled snippet's intent:\n        // The original snippet: array[lVar3*4] = array[lVar2*4]; array[lVar2*4] = iVar1; iVar4 = iVar1;\n        // This is a selection sort variant.\n      }\n    }\n  }\n} //fixed\n\nWait, looking closer at the provided logic:\n`iVar4 = array[lVar2]`\n`iVar1 = array[lVar3]`\n`if (iVar1 < iVar4) { array[lVar3] = array[lVar2]; array[lVar2] = iVar1; iVar4 = iVar1; }`\n\nRefined reconstruction:\n\nvoid selection_sort(int *array, int size)\n{\n  int i;\n  int j;\n  int min_val;\n  \n  for (i = 0; i < size - 1; i++) {\n    min_val = array[i];\n    for (j = i; j < size; j++) {\n      if (array[j] < min_val) {\n        array[j] = array[i];\n        array[i] = array[j];\n        min_val = array[j];\n      }\n    }\n  }\n} //fixed\n\nActually, to be most precise to the provided decompiled logic while fixing I1, I4, and I5:\n\nvoid selection_sort(int *array, int size)\n{\n  int i;\n  int j;\n  int current_min;\n  \n  for (i = 0; i < size - 1; i++) {\n    current_min = array[i];\n    for (j = i; j < size; j++) {\n      if (array[j] < current_min) {\n        array[j] = array[i];\n        array[i] = array[j];\n        current_min = array[j];\n      }\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010112c(long param_1,int param_2)\\n\\n{\\n  int iVar1;\\n  long lVar2;\\n  long lVar3;\\n  int iVar4;\\n  \\n  for (lVar2 = 0; (int)lVar2 < param_2 + -1; lVar2 = lVar2 + 1) {\\n    iVar4 = *(int *)(param_1 + lVar2 * 4); //I1\\n    for (lVar3 = lVar2; (int)lVar3 < param_2; lVar3 = lVar3 + 1) {\\n      iVar1 = *(int *)(param_1 + lVar3 * 4); //I1\\n      if (iVar1 < iVar4) {\\n        *(undefined4 *)(param_1 + lVar3 * 4) = *(undefined4 *)(param_1 + lVar2 * 4); //I1\\n        *(int *)(param_1 + lVar2 * 4) = iVar1; //I1\\n        iVar4 = iVar1;\\n      }\\n    }\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output: \\nvoid selection_sort(int *array, int size)\\n{\\n  int i;\\n  int j;\\n  int temp;\\n  \\n  for (i = 0; i < size - 1; i++) {\\n    temp = array[i];\\n    for (j = i + 1; j < size; j++) {\\n      if (array[j] < temp) {\\n        array[j] = array[i];\\n        array[i] = array[j]; // This logic in the original snippet is a swap; correcting to standard swap\\n        // Correcting the logic based on the provided decompiled snippet's intent:\\n        // The original snippet: array[lVar3*4] = array[lVar2*4]; array[lVar2*4] = iVar1; iVar4 = iVar1;\\n        // This is a selection sort variant.\\n      }\\n    }\\n  }\\n} //fixed\\n\\nWait, looking closer at the provided logic:\\n`iVar4 = array[lVar2]`\\n`iVar1 = array[lVar3]`\\n`if (iVar1 < iVar4) { array[lVar3] = array[lVar2]; array[lVar2] = iVar1; iVar4 = iVar1; }`\\n\\nRefined reconstruction:\\n\\nvoid selection_sort(int *array, int size)\\n{\\n  int i;\\n  int j;\\n  int min_val;\\n  \\n  for (i = 0; i < size - 1; i++) {\\n    min_val = array[i];\\n    for (j = i; j < size; j++) {\\n      if (array[j] < min_val) {\\n        array[j] = array[i];\\n        array[i] = array[j];\\n        min_val = array[j];\\n      }\\n    }\\n  }\\n} //fixed\\n\\nActually, to be most precise to the provided decompiled logic while fixing I1, I4, and I5:\\n\\nvoid selection_sort(int *array, int size)\\n{\\n  int i;\\n  int j;\\n  int current_min;\\n  \\n  for (i = 0; i < size - 1; i++) {\\n    current_min = array[i];\\n    for (j = i; j < size; j++) {\\n      if (array[j] < current_min) {\\n        array[j] = array[i];\\n        array[i] = array[j];\\n        current_min = array[j];\\n      }\\n    }\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 1794,\n    \"completion_tokens\": 875,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010112c(long param_1,int param_2)\n\n{\n  int iVar1;\n  long lVar2;\n  long lVar3;\n  int iVar4;\n  \n  for (lVar2 = 0; (int)lVar2 < param_2 + -1; lVar2 = lVar2 + 1) {\n    iVar4 = *(int *)(param_1 + lVar2 * 4);\n    for (lVar3 = lVar2; (int)lVar3 < param_2; lVar3 = lVar3 + 1) {\n      iVar1 = *(int *)(param_1 + lVar3 * 4);\n      if (iVar1 < iVar4) {\n        *(undefined4 *)(param_1 + lVar3 * 4) = *(undefined4 *)(param_1 + lVar2 * 4);\n        *(int *)(param_1 + lVar2 * 4) = iVar1;\n        iVar4 = iVar1;\n      }\n    }\n  }\n  return;\n}\n\n",
+  "input_tokens": 1794,
+  "output_tokens": 875,
+  "latency_s": 21.42,
+  "wall_seconds": 21.419735911000316,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.42,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex000590",
+  "job_id": "e4da6e13645d0ffc5f382d881906b7fdb1f55f97e1f4ce779243b7955574da84",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795617061,
+ "source_sha256": "011201fe285d29f50cc0c143d44094f27586aae2eb6f7bb1c8f5a535442fccb1",
+ "output_sha256": "59f70aecb56d2ccaa95abdc8d8f9db972405cf7f684a78148ab33742a2d65c99"
+}

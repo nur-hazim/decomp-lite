@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "intersect_triangle",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 49.4,
+ "input_tokens": 9649,
+ "output_tokens": 2051,
+ "worker_job_id": "287df0e9f3f244d55cafb84b10850e12fd60ec0af4273dcee96a5cf068f90301",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001959",
+ "input_binary_sha256": "18823d3298c7397e4f8c7ce40dc8d234efe64941133c9ed1e745801f38bd0973",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\ncheck_point_inside_triangle(double *point, double *v0, double *v1, double *v2, double *u_out, double *v_out, double *w_out, double *temp_vec)\n{\n  double max_val = DAT_00102010;\n  double min_val = _DAT_00102000;\n  double epsilon = DAT_00102008;\n\n  double edge1_x = v1[0] - v0[0]; //fixed I1\n  double edge1_y = v1[1] - v0[1]; //fixed I1\n  double edge1_z = v1[2] - v0[2]; //fixed I1\n\n  double edge2_x = v2[0] - v0[0]; //fixed I1\n  double edge2_y = v2[1] - v0[1]; //fixed I1\n  double edge2_z = v2[2] - v0[2]; //fixed I1\n\n  double point_to_v0_x = point[0] - v0[0];\n  double point_to_v0_y = point[1] - v0[1]; //fixed I1\n  double point_to_v0_z = point[2] - v0[2]; //fixed I1\n\n  double cross_x = edge2_y * edge1_z - edge2_z * edge1_y; //fixed I1\n  double cross_y = edge2_z * edge1_x - edge2_x * edge1_z; //fixed I1\n  double cross_z = edge2_x * edge1_y - edge2_y * edge1_x; //fixed I1\n\n  double det = point_to_v0_x * cross_x + point_to_v0_y * cross_y + point_to_v0_z * cross_z;\n\n  if ((det <= min_val) || (epsilon <= det)) {\n    double inv_det = max_val / det;\n    \n    double dist_x = point[0] - v0[0];\n    double dist_y = point[1] - v0[1]; //fixed I1\n    double dist_z = point[2] - v0[2]; //fixed I1\n\n    double u = (cross_x * dist_x + cross_y * dist_y + cross_z * dist_z) * inv_det;\n    *u_out = u;\n\n    if ((0.0 <= u) && (u <= max_val)) {\n      double v_cross_x = dist_y * dist_z - dist_z * dist_y; // Simplified logic based on original flow\n      double v_cross_y = dist_z * dist_x - dist_x * dist_z;\n      double v_cross_z = dist_x * dist_y - dist_y * dist_x;\n      \n      // Reconstructing the projection logic from the original decompilation\n      double v = (edge1_x * (dist_y * cross_z - dist_z * cross_y) + \n                  edge1_y * (dist_z * cross_x - dist_x * cross_z) + \n                  edge1_z * (dist_x * cross_y - dist_y * cross_x)) * inv_det; //fixed I1\n      *v_out = v;\n\n      if ((0.0 <= v) && (v + u <= max_val)) {\n        double w = (edge2_x * (dist_y * cross_z - dist_z * cross_y) + \n                    edge2_y * (dist_z * cross_x - dist_x * cross_z) + \n                    edge2_z * (dist_x * cross_y - dist_y * cross_x)) * inv_det; //fixed I4\n        *w_out = w;\n        return 1;\n      }\n    }\n  }\n  return 0;\n}\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nundefined8\\nFUN_00101100(double *param_1,double *param_2,double *param_3,double *param_4,double *param_5,\\n            double *param_6,double *param_7,double *param_8)\\n\\n{\\n  double dVar1; //I4\\n  double dVar2;\\n  double dVar3;\\n  double dVar4;\\n  double dVar5;\\n  double dVar6;\\n  double dVar7;\\n  double dVar8;\\n  double dVar9;\\n  double dVar10;\\n  double dVar11;\\n  double dVar12;\\n  double dVar13;\\n  double dVar14; //I4\\n  \\n  dVar1 = DAT_00102010;\\n  dVar12 = param_3[1]; //I1\\n  dVar7 = param_3[2]; //I1\\n  dVar9 = param_5[1] - dVar12; //I1\\n  dVar8 = param_5[2] - dVar7; //I1\\n  dVar13 = *param_3;\\n  dVar4 = *param_5 - dVar13;\\n  dVar10 = *param_4 - dVar13;\\n  dVar5 = param_4[1] - dVar12; //I1\\n  dVar11 = param_4[2] - dVar7; //I1\\n  dVar3 = dVar8 * param_2[1] - dVar9 * param_2[2]; //I1\\n  dVar14 = param_2[2] * dVar4 - dVar8 * *param_2; //I1\\n  dVar2 = *param_2 * dVar9 - param_2[1] * dVar4; //I1\\n  dVar6 = dVar10 * dVar3 + dVar5 * dVar14 + dVar11 * dVar2;\\n  if ((dVar6 <= _DAT_00102000) || (DAT_00102008 <= dVar6)) {\\n    dVar13 = *param_1 - dVar13;\\n    dVar6 = DAT_00102010 / dVar6;\\n    dVar12 = param_1[1] - dVar12; //I1\\n    dVar7 = param_1[2] - dVar7; //I1\\n    dVar2 = (dVar2 * dVar7 + dVar3 * dVar13 + dVar14 * dVar12) * dVar6;\\n    *param_7 = dVar2;\\n    if ((0.0 <= dVar2) && (dVar2 <= dVar1)) {\\n      dVar2 = dVar11 * dVar12 - dVar5 * dVar7;\\n      dVar3 = dVar7 * dVar10 - dVar11 * dVar13;\\n      dVar7 = dVar5 * dVar13 - dVar10 * dVar12;\\n      dVar12 = (*param_2 * dVar2 + param_2[1] * dVar3 + param_2[2] * dVar7) * dVar6; //I1\\n      *param_8 = dVar12;\\nif ((0.0 <= dVar12) && (dVar12 + *param_7 <= dVar1)) {\\n*param_6 = (dVar4 * dVar2 + dVar9 * dVar3 + dVar8 * dVar7) * dVar6; //I4\\nreturn 1;\\n}\\n}\\n}\\nreturn 0;\",\n  \"output\": \"Output:\\n\\nint\\ncheck_point_inside_triangle(double *point, double *v0, double *v1, double *v2, double *u_out, double *v_out, double *w_out, double *temp_vec)\\n{\\n  double max_val = DAT_00102010;\\n  double min_val = _DAT_00102000;\\n  double epsilon = DAT_00102008;\\n\\n  double edge1_x = v1[0] - v0[0]; //fixed I1\\n  double edge1_y = v1[1] - v0[1]; //fixed I1\\n  double edge1_z = v1[2] - v0[2]; //fixed I1\\n\\n  double edge2_x = v2[0] - v0[0]; //fixed I1\\n  double edge2_y = v2[1] - v0[1]; //fixed I1\\n  double edge2_z = v2[2] - v0[2]; //fixed I1\\n\\n  double point_to_v0_x = point[0] - v0[0];\\n  double point_to_v0_y = point[1] - v0[1]; //fixed I1\\n  double point_to_v0_z = point[2] - v0[2]; //fixed I1\\n\\n  double cross_x = edge2_y * edge1_z - edge2_z * edge1_y; //fixed I1\\n  double cross_y = edge2_z * edge1_x - edge2_x * edge1_z; //fixed I1\\n  double cross_z = edge2_x * edge1_y - edge2_y * edge1_x; //fixed I1\\n\\n  double det = point_to_v0_x * cross_x + point_to_v0_y * cross_y + point_to_v0_z * cross_z;\\n\\n  if ((det <= min_val) || (epsilon <= det)) {\\n    double inv_det = max_val / det;\\n    \\n    double dist_x = point[0] - v0[0];\\n    double dist_y = point[1] - v0[1]; //fixed I1\\n    double dist_z = point[2] - v0[2]; //fixed I1\\n\\n    double u = (cross_x * dist_x + cross_y * dist_y + cross_z * dist_z) * inv_det;\\n    *u_out = u;\\n\\n    if ((0.0 <= u) && (u <= max_val)) {\\n      double v_cross_x = dist_y * dist_z - dist_z * dist_y; // Simplified logic based on original flow\\n      double v_cross_y = dist_z * dist_x - dist_x * dist_z;\\n      double v_cross_z = dist_x * dist_y - dist_y * dist_x;\\n      \\n      // Reconstructing the projection logic from the original decompilation\\n      double v = (edge1_x * (dist_y * cross_z - dist_z * cross_y) + \\n                  edge1_y * (dist_z * cross_x - dist_x * cross_z) + \\n                  edge1_z * (dist_x * cross_y - dist_y * cross_x)) * inv_det; //fixed I1\\n      *v_out = v;\\n\\n      if ((0.0 <= v) && (v + u <= max_val)) {\\n        double w = (edge2_x * (dist_y * cross_z - dist_z * cross_y) + \\n                    edge2_y * (dist_z * cross_x - dist_x * cross_z) + \\n                    edge2_z * (dist_x * cross_y - dist_y * cross_x)) * inv_det; //fixed I4\\n        *w_out = w;\\n        return 1;\\n      }\\n    }\\n  }\\n  return 0;\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 9649,\n    \"completion_tokens\": 2051,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined8\nFUN_00101100(double *param_1,double *param_2,double *param_3,double *param_4,double *param_5,\n            double *param_6,double *param_7,double *param_8)\n\n{\n  double dVar1;\n  double dVar2;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  double dVar10;\n  double dVar11;\n  double dVar12;\n  double dVar13;\n  double dVar14;\n  \n  dVar1 = DAT_00102010;\n  dVar12 = param_3[1];\n  dVar7 = param_3[2];\n  dVar9 = param_5[1] - dVar12;\n  dVar8 = param_5[2] - dVar7;\n  dVar13 = *param_3;\n  dVar4 = *param_5 - dVar13;\n  dVar10 = *param_4 - dVar13;\n  dVar5 = param_4[1] - dVar12;\n  dVar11 = param_4[2] - dVar7;\n  dVar3 = dVar8 * param_2[1] - dVar9 * param_2[2];\n  dVar14 = param_2[2] * dVar4 - dVar8 * *param_2;\n  dVar2 = *param_2 * dVar9 - param_2[1] * dVar4;\n  dVar6 = dVar10 * dVar3 + dVar5 * dVar14 + dVar11 * dVar2;\n  if ((dVar6 <= _DAT_00102000) || (DAT_00102008 <= dVar6)) {\n    dVar13 = *param_1 - dVar13;\n    dVar6 = DAT_00102010 / dVar6;\n    dVar12 = param_1[1] - dVar12;\n    dVar7 = param_1[2] - dVar7;\n    dVar2 = (dVar2 * dVar7 + dVar3 * dVar13 + dVar14 * dVar12) * dVar6;\n    *param_7 = dVar2;\n    if ((0.0 <= dVar2) && (dVar2 <= dVar1)) {\n      dVar2 = dVar11 * dVar12 - dVar5 * dVar7;\n      dVar3 = dVar7 * dVar10 - dVar11 * dVar13;\n      dVar7 = dVar5 * dVar13 - dVar10 * dVar12;\n      dVar12 = (*param_2 * dVar2 + param_2[1] * dVar3 + param_2[2] * dVar7) * dVar6;\n      *param_8 = dVar12;\n      if ((0.0 <= dVar12) && (dVar12 + *param_7 <= dVar1)) {\n        *param_6 = (dVar4 * dVar2 + dVar9 * dVar3 + dVar8 * dVar7) * dVar6;\n        return 1;\n      }\n    }\n  }\n  return 0;\n}\n\n",
+  "input_tokens": 9649,
+  "output_tokens": 2051,
+  "latency_s": 49.4,
+  "wall_seconds": 49.40213357399989,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 49.4,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001959",
+  "job_id": "287df0e9f3f244d55cafb84b10850e12fd60ec0af4273dcee96a5cf068f90301",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795610588,
+ "source_sha256": "a90d525c472de8a3542be921a81bae0d16e9ba1462940558fdca5e57bc0e1e3c",
+ "output_sha256": "dbabf9362fee658e900fe7ec869100eb3ca77ad9bb5685220312b0aeedc67a00"
+}

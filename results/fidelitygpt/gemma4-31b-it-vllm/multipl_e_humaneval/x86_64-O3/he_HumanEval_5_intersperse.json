@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_5_intersperse",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 56.81,
+ "input_tokens": 14113,
+ "output_tokens": 2341,
+ "worker_job_id": "daef770545bb70c4cc6aaac2e0ca6b24773c8d75becf1240f370128d688b21c0",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_5_intersperse",
+ "input_binary_sha256": "4d5309fb2f546e4ed0c60c618c7b1f7e92e8f78d68f51f943d9b8548bfd0b14c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "typedef struct {\n    void *ptr;\n    size_t size;\n} Result;\n\nResult FUN_00101120(long src_array, ulong count, undefined8 context_val)\n{\n    Result res;\n    void **dest_array;\n    size_t i;\n    size_t limit;\n\n    if (count != 0) {\n        size_t alloc_size = (count * 2 - 1) * 8;\n        dest_array = (void **)malloc(alloc_size); //fixed I1\n        \n        if (dest_array != NULL) { //fixed I1\n            limit = count - 1;\n            i = 0;\n            if (limit == 0) goto HANDLE_FINAL;\n            if (count < limit) {\n                limit = count;\n            }\n            \n            if (limit == 1) {\n                limit = 0;\n                goto COPY_ELEMENT;\n            } else {\n                for (i = 0; i < (limit >> 1) * 0x10; i += 0x10) { //fixed I3, I4, I6\n                    dest_array[i / 8] = (void *)(src_array + i); //fixed I1\n                    dest_array[i / 8 + 1] = (void *)context_val; //fixed I1\n                    dest_array[i / 8 + 2] = (void *)(src_array + i + 8); //fixed I1\n                    dest_array[i / 8 + 3] = (void *)context_val; //fixed I1\n                }\n                if ((limit & 1) != 0) {\n                    limit = limit & ~1;\n                    goto COPY_ELEMENT;\n                }\n                i = limit; //fixed I6\n            }\n\nCOPY_ELEMENT:\n            i = (limit == 0) ? 0 : (limit >> 1) * 2; //fixed I3\n            dest_array[i] = (void *)(src_array + (limit * 8)); //fixed I1\n            dest_array[i + 1] = (void *)context_val; //fixed I1\n            \n            if (i < count) {\n                size_t remaining = count - i;\n                if ((i + 1 <= count) && (remaining != 1)) {\n                    for (size_t j = 0; j < (remaining >> 1) * 0x10; j += 0x10) { //fixed I1, I4\n                        dest_array[i + (j / 8)] = (void *)(src_array + (i * 8) + j); //fixed I1\n                        dest_array[i + (j / 8) + 1] = (void *)context_val; //fixed I1\n                    }\n                    if ((remaining & 1) == 0) goto FINALIZE;\n                    i += (remaining & ~1);\n                }\n            }\n\nHANDLE_FINAL:\n            dest_array[i] = (void *)(src_array + (i * 8)); //fixed I1\n            res.ptr = dest_array;\n            res.size = alloc_size;\n            return res; //fixed I5\n        }\n    }\n\nFINALIZE:\n    res.ptr = (count == 0) ? NULL : dest_array; //fixed I4\n    res.size = (count == 0) ? 0 : (count * 2 - 1) * 8; //fixed I4\n    return res; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nundefined1  [16] FUN_00101120(long param_1,ulong param_2,undefined8 param_3)\\n\\n{\\n  undefined8 *puVar1;\\n  undefined8 uVar2; //Distortion type I4\\n  long lVar3; //Distortion type I4\\n  ulong uVar4; //Distortion type I4\\n  ulong uVar5; //Distortion type I4\\n  long lVar6; //Distortion type I4\\n  long lVar7; //Distortion type I4\\n  long lVar8; //Distortion type I4\\n  long lVar9; //Distortion type I4\\n  undefined1 auVar10 [16]; //Distortion type I4\\n  undefined1 auVar11 [16]; //Distortion type I4\\n  \\n  if (param_2 != 0) {\\n    lVar8 = param_2 * 2 + -1;\\n    auVar11._0_8_ = malloc(lVar8 * 8); //Distortion type I1\\n    lVar7 = _UNK_00102018; //Distortion type I6\\n    if (auVar11._0_8_ != (void *)0x0) { //Distortion type I1\\n      uVar4 = param_2 - 1;\\n      uVar5 = 0;\\n      if (uVar4 == 0) goto LAB_0010127e;\\n      if (param_2 < uVar4) {\\n        uVar4 = param_2;\\n      }\\n      if (uVar4 == 1) {\\n        uVar4 = 0;\\nLAB_001011f0:\\n        uVar5 = uVar4 + 1;\\n        puVar1 = (undefined8 *)((long)auVar11._0_8_ + uVar4 * 0x10); //Distortion type I1\\n        *puVar1 = *(undefined8 *)(param_1 + uVar4 * 8); //Distortion type I1\\n        puVar1[1] = param_3; //Distortion type I1\\n      }\\n      else {\\n        lVar6 = 0;\\n        lVar3 = _UNK_00102008; //Distortion type I6\\n        do {\\n          lVar9 = lVar3;\\n          puVar1 = (undefined8 *)((long)auVar11._0_8_ + lVar6 * 2); //Distortion type I1\\n          *puVar1 = *(undefined8 *)(param_1 + lVar6); //Distortion type I1\\n          puVar1[1] = param_3; //Distortion type I1\\n          puVar1 = (undefined8 *)((long)auVar11._0_8_ + lVar6 * 2 + 0x10); //Distortion type I1\\n          *puVar1 = *(undefined8 *)(param_1 + lVar6 + 8); //Distortion type I1\\n          puVar1[1] = param_3; //Distortion type I1\\n          lVar6 = lVar6 + 0x10;\\n          lVar3 = lVar9 + lVar7;\\n} while (lVar6 != (uVar4 >> 1) * 0x10);\\nif ((uVar4 & 1) != 0) {\\n  uVar4 = uVar4 & 0xfffffffffffffffe;\\n  goto LAB_001011f0;\\n}\\nuVar5 = lVar9 + _UNK_00102028; //I6\\n}\\nif (uVar5 < param_2) {\\n  uVar4 = param_2 - uVar5;\\n  if ((uVar5 + 1 <= param_2) && (uVar4 != 1)) {\\n    lVar7 = 0;\\n    do {\\n      puVar1 = (undefined8 *)(param_1 + uVar5 * 8 + lVar7); //I1\\n      uVar2 = *puVar1;\\n      *(undefined8 *)((long)auVar11._0_8_ + lVar7 * 2 + uVar5 * 0x10 + 0x10) = puVar1[1]; //I1\\n      *(undefined8 *)((long)auVar11._0_8_ + lVar7 * 2 + uVar5 * 0x10) = uVar2; //I1\\n      lVar7 = lVar7 + 0x10;\\n    } while ((uVar4 >> 1) * 0x10 != lVar7);\\n    if ((uVar4 & 1) == 0) goto LAB_00101136;\\n    uVar5 = uVar5 + (uVar4 & 0xfffffffffffffffe);\\n  }\\nLAB_0010127e:\\n    *(undefined8 *)((long)auVar11._0_8_ + uVar5 * 0x10) = *(undefined8 *)(param_1 + uVar5 * 8); //I1\\n    auVar11._8_8_ = lVar8;\\n    return auVar11;\\n  }\\n  goto LAB_00101136;\\n}\\n}\\nauVar11._0_8_ = (void *)0x0;\\nlVar8 = 0;\\nLAB_00101136:\\nauVar10._8_8_ = lVar8;\\nauVar10._0_8_ = auVar11._0_8_;\\nreturn auVar10;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\ntypedef struct {\\n    void *ptr;\\n    size_t size;\\n} Result;\\n\\nResult FUN_00101120(long src_array, ulong count, undefined8 context_val)\\n{\\n    Result res;\\n    void **dest_array;\\n    size_t i;\\n    size_t limit;\\n\\n    if (count != 0) {\\n        size_t alloc_size = (count * 2 - 1) * 8;\\n        dest_array = (void **)malloc(alloc_size); //fixed I1\\n        \\n        if (dest_array != NULL) { //fixed I1\\n            limit = count - 1;\\n            i = 0;\\n            if (limit == 0) goto HANDLE_FINAL;\\n            if (count < limit) {\\n                limit = count;\\n            }\\n            \\n            if (limit == 1) {\\n                limit = 0;\\n                goto COPY_ELEMENT;\\n            } else {\\n                for (i = 0; i < (limit >> 1) * 0x10; i += 0x10) { //fixed I3, I4, I6\\n                    dest_array[i / 8] = (void *)(src_array + i); //fixed I1\\n                    dest_array[i / 8 + 1] = (void *)context_val; //fixed I1\\n                    dest_array[i / 8 + 2] = (void *)(src_array + i + 8); //fixed I1\\n                    dest_array[i / 8 + 3] = (void *)context_val; //fixed I1\\n                }\\n                if ((limit & 1) != 0) {\\n                    limit = limit & ~1;\\n                    goto COPY_ELEMENT;\\n                }\\n                i = limit; //fixed I6\\n            }\\n\\nCOPY_ELEMENT:\\n            i = (limit == 0) ? 0 : (limit >> 1) * 2; //fixed I3\\n            dest_array[i] = (void *)(src_array + (limit * 8)); //fixed I1\\n            dest_array[i + 1] = (void *)context_val; //fixed I1\\n            \\n            if (i < count) {\\n                size_t remaining = count - i;\\n                if ((i + 1 <= count) && (remaining != 1)) {\\n                    for (size_t j = 0; j < (remaining >> 1) * 0x10; j += 0x10) { //fixed I1, I4\\n                        dest_array[i + (j / 8)] = (void *)(src_array + (i * 8) + j); //fixed I1\\n                        dest_array[i + (j / 8) + 1] = (void *)context_val; //fixed I1\\n                    }\\n                    if ((remaining & 1) == 0) goto FINALIZE;\\n                    i += (remaining & ~1);\\n                }\\n            }\\n\\nHANDLE_FINAL:\\n            dest_array[i] = (void *)(src_array + (i * 8)); //fixed I1\\n            res.ptr = dest_array;\\n            res.size = alloc_size;\\n            return res; //fixed I5\\n        }\\n    }\\n\\nFINALIZE:\\n    res.ptr = (count == 0) ? NULL : dest_array; //fixed I4\\n    res.size = (count == 0) ? 0 : (count * 2 - 1) * 8; //fixed I4\\n    return res; //fixed I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 14113,\n    \"completion_tokens\": 2341,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined1  [16] FUN_00101120(long param_1,ulong param_2,undefined8 param_3)\n\n{\n  undefined8 *puVar1;\n  undefined8 uVar2;\n  long lVar3;\n  ulong uVar4;\n  ulong uVar5;\n  long lVar6;\n  long lVar7;\n  long lVar8;\n  long lVar9;\n  undefined1 auVar10 [16];\n  undefined1 auVar11 [16];\n  \n  if (param_2 != 0) {\n    lVar8 = param_2 * 2 + -1;\n    auVar11._0_8_ = malloc(lVar8 * 8);\n    lVar7 = _UNK_00102018;\n    if (auVar11._0_8_ != (void *)0x0) {\n      uVar4 = param_2 - 1;\n      uVar5 = 0;\n      if (uVar4 == 0) goto LAB_0010127e;\n      if (param_2 < uVar4) {\n        uVar4 = param_2;\n      }\n      if (uVar4 == 1) {\n        uVar4 = 0;\nLAB_001011f0:\n        uVar5 = uVar4 + 1;\n        puVar1 = (undefined8 *)((long)auVar11._0_8_ + uVar4 * 0x10);\n        *puVar1 = *(undefined8 *)(param_1 + uVar4 * 8);\n        puVar1[1] = param_3;\n      }\n      else {\n        lVar6 = 0;\n        lVar3 = _UNK_00102008;\n        do {\n          lVar9 = lVar3;\n          puVar1 = (undefined8 *)((long)auVar11._0_8_ + lVar6 * 2);\n          *puVar1 = *(undefined8 *)(param_1 + lVar6);\n          puVar1[1] = param_3;\n          puVar1 = (undefined8 *)((long)auVar11._0_8_ + lVar6 * 2 + 0x10);\n          *puVar1 = *(undefined8 *)(param_1 + lVar6 + 8);\n          puVar1[1] = param_3;\n          lVar6 = lVar6 + 0x10;\n          lVar3 = lVar9 + lVar7;\n        } while (lVar6 != (uVar4 >> 1) * 0x10);\n        if ((uVar4 & 1) != 0) {\n          uVar4 = uVar4 & 0xfffffffffffffffe;\n          goto LAB_001011f0;\n        }\n        uVar5 = lVar9 + _UNK_00102028;\n      }\n      if (uVar5 < param_2) {\n        uVar4 = param_2 - uVar5;\n        if ((uVar5 + 1 <= param_2) && (uVar4 != 1)) {\n          lVar7 = 0;\n          do {\n            puVar1 = (undefined8 *)(param_1 + uVar5 * 8 + lVar7);\n            uVar2 = *puVar1;\n            *(undefined8 *)((long)auVar11._0_8_ + lVar7 * 2 + uVar5 * 0x10 + 0x10) = puVar1[1];\n            *(undefined8 *)((long)auVar11._0_8_ + lVar7 * 2 + uVar5 * 0x10) = uVar2;\n            lVar7 = lVar7 + 0x10;\n          } while ((uVar4 >> 1) * 0x10 != lVar7);\n          if ((uVar4 & 1) == 0) goto LAB_00101136;\n          uVar5 = uVar5 + (uVar4 & 0xfffffffffffffffe);\n        }\nLAB_0010127e:\n        *(undefined8 *)((long)auVar11._0_8_ + uVar5 * 0x10) = *(undefined8 *)(param_1 + uVar5 * 8);\n        auVar11._8_8_ = lVar8;\n        return auVar11;\n      }\n      goto LAB_00101136;\n    }\n  }\n  auVar11._0_8_ = (void *)0x0;\n  lVar8 = 0;\nLAB_00101136:\n  auVar10._8_8_ = lVar8;\n  auVar10._0_8_ = auVar11._0_8_;\n  return auVar10;\n}\n\n",
+  "input_tokens": 14113,
+  "output_tokens": 2341,
+  "latency_s": 56.81,
+  "wall_seconds": 56.81128214200726,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 56.81,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_5_intersperse",
+  "job_id": "daef770545bb70c4cc6aaac2e0ca6b24773c8d75becf1240f370128d688b21c0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796093016,
+ "source_sha256": "865713202bb88801dd5ae4c0906f042fb0e9d54559bc552a614bd6e4413bb740",
+ "output_sha256": "4be93470b1404aac7143f10bb19c68801278593c59ddc218203ca7bc323d7244"
+}

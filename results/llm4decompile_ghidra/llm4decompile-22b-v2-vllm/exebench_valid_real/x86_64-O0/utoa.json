@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utoa",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 9.37,
+ "input_tokens": 951,
+ "output_tokens": 456,
+ "worker_job_id": "f6466cd7be9f8bc7afd7126341760d2b454382ff1b1bf696f5a19c0671a7b26f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000562",
+ "input_binary_sha256": "833ad95bc98bdf79b4f8899ea36ac580150fb8d89ad29f9a38bbce23afbcaf1c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\nsprintf(char *str, const char *fmt, ...)\n{\n  char *s;\n  int i;\n  va_list ap;\n  char buf[17];\n  char *bp = buf + 16;\n  const char *digits = \"0123456789abcdef\";\n  const char *digits_upper = \"0123456789ABCDEF\";\n\n  s = str;\n  while (*fmt) {\n    if (*fmt != '%') {\n      *s++ = *fmt++;\n      continue;\n    }\n    fmt++;\n\n    switch (*fmt) {\n    case 'o':\n      i = 8;\n      break;\n    case 'x':\n      i = 16;\n      digits = digits;\n      break;\n    case 'X':\n      i = 16;\n      digits = digits_upper;\n      break;\n    case 'd':\n    case 'i':\n    case 'u':\n      i = 10;\n      break;\n    default:\n      return -1;\n    }\n\n    do {\n      if (i == 16) {\n        *--bp = digits[ap % i];\n      } else {\n        switch (i) {\n        case 8:\n          *--bp = '0' + (ap % i);\n          break;\n        case 10:\n          *--bp = '0' + (ap % i);\n          break;\n        case 16:\n          *--bp = digits[ap % i];\n          break;\n        }\n      }\n      ap /= i;\n    } while (ap);\n\n    while (bp < buf + 16) {\n      *s++ = *bp++;\n    }\n\n    fmt++;\n  }\n\n  *s = '\\0';\n  return s - str;\n}\n",
+  "raw_text": " int\nsprintf(char *str, const char *fmt, ...)\n{\n  char *s;\n  int i;\n  va_list ap;\n  char buf[17];\n  char *bp = buf + 16;\n  const char *digits = \"0123456789abcdef\";\n  const char *digits_upper = \"0123456789ABCDEF\";\n\n  s = str;\n  while (*fmt) {\n    if (*fmt != '%') {\n      *s++ = *fmt++;\n      continue;\n    }\n    fmt++;\n\n    switch (*fmt) {\n    case 'o':\n      i = 8;\n      break;\n    case 'x':\n      i = 16;\n      digits = digits;\n      break;\n    case 'X':\n      i = 16;\n      digits = digits_upper;\n      break;\n    case 'd':\n    case 'i':\n    case 'u':\n      i = 10;\n      break;\n    default:\n      return -1;\n    }\n\n    do {\n      if (i == 16) {\n        *--bp = digits[ap % i];\n      } else {\n        switch (i) {\n        case 8:\n          *--bp = '0' + (ap % i);\n          break;\n        case 10:\n          *--bp = '0' + (ap % i);\n          break;\n        case 16:\n          *--bp = digits[ap % i];\n          break;\n        }\n      }\n      ap /= i;\n    } while (ap);\n\n    while (bp < buf + 16) {\n      *s++ = *bp++;\n    }\n\n    fmt++;\n  }\n\n  *s = '\\0';\n  return s - str;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nlong FUN_0010118e(char *param_1,uint param_2,undefined4 param_3)\n\n{\n  long lVar1;\n  long in_FS_OFFSET;\n  uint local_114;\n  uint local_fc;\n  char *local_f8;\n  char *local_f0;\n  undefined8 *local_e8;\n  undefined8 local_d8;\n  undefined8 local_d0;\n  undefined1 local_c8;\n  undefined8 local_b8;\n  undefined8 local_b0;\n  undefined1 local_a8;\n  char local_19 [9];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  local_f8 = local_19;\n  local_d8 = 0x3736353433323130;\n  local_d0 = 0x6665646362613938;\n  local_c8 = 0;\n  local_b8 = 0x3736353433323130;\n  local_b0 = 0x4645444342413938;\n  local_a8 = 0;\n  local_114 = param_2;\n  switch(param_3) {\n  case 0x58:\n    local_fc = 0x10;\n    local_e8 = &local_b8;\n    break;\n  default:\n    lVar1 = 0xffffffff;\n    goto LAB_0010141d;\n  case 100:\n  case 0x69:\n  case 0x75:\n    local_fc = 10;\n    break;\n  case 0x6f:\n    local_fc = 8;\n    break;\n  case 0x78:\n    local_fc = 0x10;\n    local_e8 = &local_d8;\n  }\n  do {\n    if (local_fc == 0x10) {\n      *local_f8 = *(char *)((ulong)(local_114 & 0xf) + (long)local_e8);\n      local_f8 = local_f8 + -1;\n    }\n    else if (local_fc < 0x11) {\n      if (local_fc == 8) {\n        *local_f8 = ((byte)local_114 & 7) + 0x30;\n        local_f8 = local_f8 + -1;\n      }\n      else if (local_fc == 10) {\n        *local_f8 = (char)(local_114 % 10) + '0';\n        local_f8 = local_f8 + -1;\n      }\n    }\n    local_114 = local_114 / local_fc;\n    local_f0 = param_1;\n  } while (local_114 != 0);\n  while (local_f8 = local_f8 + 1, local_f8 < local_19 + 1) {\n    *local_f0 = *local_f8;\n    local_f0 = local_f0 + 1;\n  }\n  *local_f0 = '\\0';\n  lVar1 = (long)local_f0 - (long)param_1;\nLAB_0010141d:\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    __stack_chk_fail();\n  }\n  return lVar1;\n}\n# What is the source code?\n",
+  "input_tokens": 951,
+  "output_tokens": 456,
+  "latency_s": 9.37,
+  "wall_seconds": 9.371037064120173,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex000562",
+  "job_id": "f6466cd7be9f8bc7afd7126341760d2b454382ff1b1bf696f5a19c0671a7b26f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795558790,
+ "source_sha256": "f496d586a64ddc563c469330ff95cab5ea7ff7775912df0abba4fb663387e6cd",
+ "output_sha256": "bb9edf1ac98129f16466811e5362f4ba5f54a9a818435778cec293c7e368e696"
+}

@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "rgb2hsv",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 30.45,
+ "input_tokens": 2657,
+ "output_tokens": 1282,
+ "worker_job_id": "5ac1092c2503508d25cf4797633795dd0d40e627024e20562474c92f3e6732ff",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001689",
+ "input_binary_sha256": "0cd3ebd2a38adf41f1802b2d59a4aa7838e17d6a26141d9fafa52e2d768f189c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_range_metrics(int val1, int val2, int val3, int *result_metric, int *result_ratio, int *result_max)\n{\n  int max_val; //fixed\n  int min_val; //fixed\n  \n  max_val = val1;\n  if (val1 <= val2) {\n    max_val = val2;\n  }\n  if (max_val < val3) {\n    max_val = val3;\n  }\n  \n  min_val = val1;\n  if (val2 <= val1) {\n    min_val = val2;\n  }\n  if (val3 < min_val) {\n    min_val = val3;\n  }\n  \n  if (max_val == 0) {\n    *result_max = 0;\n    *result_metric = 0;\n    *result_ratio = 0;\n  }\n  else {\n    if (max_val == min_val) {\n      *result_metric = 0;\n    }\n    else if ((max_val == val1) && (val3 <= val2)) {\n      *result_metric = ((val2 - val3) * 600) / (max_val - min_val);\n    }\n    else if ((max_val == val1) && (val2 < val3)) {\n      *result_metric = (((val2 - val3) * 60) / (max_val - min_val) + 360) * 10; //fixed\n    }\n    else if (max_val == val2) {\n      *result_metric = (((val3 - val1) * 60) / (max_val - min_val) + 120) * 10; //fixed\n    }\n    else {\n      *result_metric = (((val1 - val2) * 60) / (max_val - min_val) + 240) * 10; //fixed\n    }\n    \n    while (*result_metric < 0) {\n      *result_metric = *result_metric + 3600; //fixed\n    }\n    while (3600 - 1 < *result_metric) { //fixed\n      *result_metric = *result_metric - 3600; //fixed\n    }\n    \n    *result_ratio = ((max_val - min_val) * 255) / max_val; //fixed\n    *result_max = max_val;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(int param_1,int param_2,int param_3,int *param_4,int *param_5,int *param_6)\\n\\n{\\n  undefined4 local_10; //I6\\n  undefined4 local_c; //I6\\n  \\n  local_10 = param_1;\\n  if (param_1 <= param_2) {\\n    local_10 = param_2;\\n  }\\n  if (local_10 < param_3) {\\n    local_10 = param_3;\\n  }\\n  local_c = param_1;\\n  if (param_2 <= param_1) {\\n    local_c = param_2;\\n  }\\n  if (param_3 < local_c) {\\n    local_c = param_3;\\n  }\\n  if (local_10 == 0) {\\n    *param_6 = 0;\\n    *param_4 = 0;\\n    *param_5 = 0;\\n  }\\n  else {\\n    if (local_10 == local_c) {\\n      *param_4 = 0;\\n    }\\n    else if ((local_10 == param_1) && (param_3 <= param_2)) {\\n      *param_4 = ((param_2 - param_3) * 600) / (local_10 - local_c);\\n    }\\n    else if ((local_10 == param_1) && (param_2 < param_3)) {\\n      *param_4 = (((param_2 - param_3) * 0x3c) / (local_10 - local_c) + 0x168) * 10; //I2\\n    }\\n    else if (local_10 == param_2) {\\n      *param_4 = (((param_3 - param_1) * 0x3c) / (local_10 - local_c) + 0x78) * 10; //I2\\n    }\\n    else {\\n      *param_4 = (((param_1 - param_2) * 0x3c) / (local_10 - local_c) + 0xf0) * 10; //I2\\n    }\\n    while (*param_4 < 0) {\\n      *param_4 = *param_4 + 0xe10; //I2\\n    }\\n    while (0xe0f < *param_4) { //I2\\n      *param_4 = *param_4 + -0xe10; //I2\\n    }\\n    *param_5 = ((local_10 - local_c) * 0xff) / local_10; //I2\\n    *param_6 = local_10;\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\nvoid calculate_range_metrics(int val1, int val2, int val3, int *result_metric, int *result_ratio, int *result_max)\\n{\\n  int max_val; //fixed\\n  int min_val; //fixed\\n  \\n  max_val = val1;\\n  if (val1 <= val2) {\\n    max_val = val2;\\n  }\\n  if (max_val < val3) {\\n    max_val = val3;\\n  }\\n  \\n  min_val = val1;\\n  if (val2 <= val1) {\\n    min_val = val2;\\n  }\\n  if (val3 < min_val) {\\n    min_val = val3;\\n  }\\n  \\n  if (max_val == 0) {\\n    *result_max = 0;\\n    *result_metric = 0;\\n    *result_ratio = 0;\\n  }\\n  else {\\n    if (max_val == min_val) {\\n      *result_metric = 0;\\n    }\\n    else if ((max_val == val1) && (val3 <= val2)) {\\n      *result_metric = ((val2 - val3) * 600) / (max_val - min_val);\\n    }\\n    else if ((max_val == val1) && (val2 < val3)) {\\n      *result_metric = (((val2 - val3) * 60) / (max_val - min_val) + 360) * 10; //fixed\\n    }\\n    else if (max_val == val2) {\\n      *result_metric = (((val3 - val1) * 60) / (max_val - min_val) + 120) * 10; //fixed\\n    }\\n    else {\\n      *result_metric = (((val1 - val2) * 60) / (max_val - min_val) + 240) * 10; //fixed\\n    }\\n    \\n    while (*result_metric < 0) {\\n      *result_metric = *result_metric + 3600; //fixed\\n    }\\n    while (3600 - 1 < *result_metric) { //fixed\\n      *result_metric = *result_metric - 3600; //fixed\\n    }\\n    \\n    *result_ratio = ((max_val - min_val) * 255) / max_val; //fixed\\n    *result_max = max_val;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2657,\n    \"completion_tokens\": 1282,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(int param_1,int param_2,int param_3,int *param_4,int *param_5,int *param_6)\n\n{\n  undefined4 local_10;\n  undefined4 local_c;\n  \n  local_10 = param_1;\n  if (param_1 <= param_2) {\n    local_10 = param_2;\n  }\n  if (local_10 < param_3) {\n    local_10 = param_3;\n  }\n  local_c = param_1;\n  if (param_2 <= param_1) {\n    local_c = param_2;\n  }\n  if (param_3 < local_c) {\n    local_c = param_3;\n  }\n  if (local_10 == 0) {\n    *param_6 = 0;\n    *param_4 = 0;\n    *param_5 = 0;\n  }\n  else {\n    if (local_10 == local_c) {\n      *param_4 = 0;\n    }\n    else if ((local_10 == param_1) && (param_3 <= param_2)) {\n      *param_4 = ((param_2 - param_3) * 600) / (local_10 - local_c);\n    }\n    else if ((local_10 == param_1) && (param_2 < param_3)) {\n      *param_4 = (((param_2 - param_3) * 0x3c) / (local_10 - local_c) + 0x168) * 10;\n    }\n    else if (local_10 == param_2) {\n      *param_4 = (((param_3 - param_1) * 0x3c) / (local_10 - local_c) + 0x78) * 10;\n    }\n    else {\n      *param_4 = (((param_1 - param_2) * 0x3c) / (local_10 - local_c) + 0xf0) * 10;\n    }\n    while (*param_4 < 0) {\n      *param_4 = *param_4 + 0xe10;\n    }\n    while (0xe0f < *param_4) {\n      *param_4 = *param_4 + -0xe10;\n    }\n    *param_5 = ((local_10 - local_c) * 0xff) / local_10;\n    *param_6 = local_10;\n  }\n  return;\n}\n\n",
+  "input_tokens": 2657,
+  "output_tokens": 1282,
+  "latency_s": 30.45,
+  "wall_seconds": 30.45293125600074,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 30.45,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001689",
+  "job_id": "5ac1092c2503508d25cf4797633795dd0d40e627024e20562474c92f3e6732ff",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795628172,
+ "source_sha256": "8455006b4e4c0d81f061e9799280b91272578b1880c05684dc9a36315e2949a4",
+ "output_sha256": "098407e35e746bfda022cfa70f2b942082d20c970e8088d42f7bf02f61969f56"
+}

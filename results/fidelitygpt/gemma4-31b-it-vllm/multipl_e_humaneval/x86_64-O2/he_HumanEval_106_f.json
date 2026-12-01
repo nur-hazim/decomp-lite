@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_106_f",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 21.81,
+ "input_tokens": 2264,
+ "output_tokens": 879,
+ "worker_job_id": "d08d11a57f47e5b949e3edc9516b6c78e1f77993b532308eae2c1b88a3921595",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_106_f",
+ "input_binary_sha256": "efa9ece0fef0a6fa6b1c899809d57d57be2c50aa6f776e6dae449b6b6715dfb8",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result {\n    long *data;\n    long size;\n};\n\nstruct Result FUN_00101120(long size)\n{\n    struct Result res;\n    ulong i;\n    ulong j;\n    long factorial;\n\n    if (size > 0) {\n        res.data = malloc(size * sizeof(long)); //fixed I1\n        if (res.data != NULL) { //fixed I1\n            i = 1;\n            do {\n                ulong next_i = i + 1;\n                if ((i & 1) == 0) {\n                    factorial = 1;\n                    j = 1;\n                    do {\n                        factorial = factorial * j;\n                        j = j + 1;\n                    } while (j != i); //fixed I3, I4\n                    res.data[next_i - 1] = factorial; //fixed I1\n                    i = next_i;\n                    if (next_i == (ulong)size + 1) break; //fixed I3\n                } else {\n                    res.data[next_i - 1] = (long)((i * next_i) >> 1); //fixed I1\n                    i = next_i;\n                }\n            } while (next_i != (ulong)size + 1);\n            res.size = size; //fixed I1\n            return res;\n        }\n    }\n    res.data = NULL;\n    res.size = 0;\n    return res; //fixed I5, I6\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101120(long param_1)\\n\\n{\\n  ulong uVar1;\\n  ulong uVar2;\\n  ulong uVar3;\\n  long lVar4; // I4 Redundant code\\n  bool bVar5;\\n  undefined1 auVar6 [16];\\n  \\n  if (0 < param_1) {\\n    auVar6._0_8_ = malloc(param_1 * 8); // I1 Non-inertial dereferencing\\n    if (auVar6._0_8_ != (void *)0x0) { // I1 Non-inertial dereferencing\\n      uVar2 = 1;\\n      do {\\n        while (uVar3 = uVar2 + 1, (uVar2 & 1) == 0) {\\n          lVar4 = 1;\\n          uVar1 = 1;\\n          do {\\n            lVar4 = lVar4 * uVar1;\\n            bVar5 = uVar2 != uVar1;\\n            uVar1 = uVar1 + 1;\\n          } while (bVar5);\\n          *(long *)((long)auVar6._0_8_ + uVar3 * 8 + -0x10) = lVar4; // I1 Non-inertial dereferencing\\n          uVar2 = uVar3;\\n          if (uVar3 == param_1 + 1U) goto LAB_001011a2; // I3 Obfuscated control flow reconstruction\\n        }\\n        *(long *)((long)auVar6._0_8_ + uVar3 * 8 + -0x10) = (long)(uVar2 * uVar3) >> 1; // I1 Non-inertial dereferencing\\n        uVar2 = uVar3;\\n      } while (uVar3 != param_1 + 1U);\\nLAB_001011a2:\\n      auVar6._8_8_ = param_1; // I1 Non-inertial dereferencing\\n      return auVar6;\\n    }\\n  }\\n  return ZEXT816(0); // I6 Use of non-typed symbols\\n}\",\n  \"output\": \"Output:\\n```c\\nstruct Result {\\n    long *data;\\n    long size;\\n};\\n\\nstruct Result FUN_00101120(long size)\\n{\\n    struct Result res;\\n    ulong i;\\n    ulong j;\\n    long factorial;\\n\\n    if (size > 0) {\\n        res.data = malloc(size * sizeof(long)); //fixed I1\\n        if (res.data != NULL) { //fixed I1\\n            i = 1;\\n            do {\\n                ulong next_i = i + 1;\\n                if ((i & 1) == 0) {\\n                    factorial = 1;\\n                    j = 1;\\n                    do {\\n                        factorial = factorial * j;\\n                        j = j + 1;\\n                    } while (j != i); //fixed I3, I4\\n                    res.data[next_i - 1] = factorial; //fixed I1\\n                    i = next_i;\\n                    if (next_i == (ulong)size + 1) break; //fixed I3\\n                } else {\\n                    res.data[next_i - 1] = (long)((i * next_i) >> 1); //fixed I1\\n                    i = next_i;\\n                }\\n            } while (next_i != (ulong)size + 1);\\n            res.size = size; //fixed I1\\n            return res;\\n        }\\n    }\\n    res.data = NULL;\\n    res.size = 0;\\n    return res; //fixed I5, I6\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2264,\n    \"completion_tokens\": 879,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101120(long param_1)\n\n{\n  ulong uVar1;\n  ulong uVar2;\n  ulong uVar3;\n  long lVar4;\n  bool bVar5;\n  undefined1 auVar6 [16];\n  \n  if (0 < param_1) {\n    auVar6._0_8_ = malloc(param_1 * 8);\n    if (auVar6._0_8_ != (void *)0x0) {\n      uVar2 = 1;\n      do {\n        while (uVar3 = uVar2 + 1, (uVar2 & 1) == 0) {\n          lVar4 = 1;\n          uVar1 = 1;\n          do {\n            lVar4 = lVar4 * uVar1;\n            bVar5 = uVar2 != uVar1;\n            uVar1 = uVar1 + 1;\n          } while (bVar5);\n          *(long *)((long)auVar6._0_8_ + uVar3 * 8 + -0x10) = lVar4;\n          uVar2 = uVar3;\n          if (uVar3 == param_1 + 1U) goto LAB_001011a2;\n        }\n        *(long *)((long)auVar6._0_8_ + uVar3 * 8 + -0x10) = (long)(uVar2 * uVar3) >> 1;\n        uVar2 = uVar3;\n      } while (uVar3 != param_1 + 1U);\nLAB_001011a2:\n      auVar6._8_8_ = param_1;\n      return auVar6;\n    }\n  }\n  return ZEXT816(0);\n}\n\n",
+  "input_tokens": 2264,
+  "output_tokens": 879,
+  "latency_s": 21.81,
+  "wall_seconds": 21.81232683401322,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 21.81,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_106_f",
+  "job_id": "d08d11a57f47e5b949e3edc9516b6c78e1f77993b532308eae2c1b88a3921595",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796076885,
+ "source_sha256": "a1beda4c25c7c3b4ffaacfd5a9d4eb4e2b68f89e880c3cedab02a4d29760c6af",
+ "output_sha256": "c897ac1ad30cdf6b32e482e6ca4d4f7c5dc99a876eb784a71afaad6cd8823325"
+}

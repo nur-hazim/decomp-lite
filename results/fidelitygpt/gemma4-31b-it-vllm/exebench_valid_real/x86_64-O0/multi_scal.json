@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "multi_scal",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 22.05,
+ "input_tokens": 2426,
+ "output_tokens": 872,
+ "worker_job_id": "4d07391cff30847091b17ed6d90b2d43868411b7350456c7111c0f58784ec0e3",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002003",
+ "input_binary_sha256": "91a6154200a1d5a0459f1cae2f060c3e31509ebb7e5ff740736778810a7b01b1",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_inner_product(double *vec_a, int *idx_a, double *val_a, long param_4, long param_5, int *vec_b, int param_7, int param_8, double *result, int *found)\n{\n  double sum = 0.0;\n  int i = vec_a[param_7] - 1; //fixed I1\n  int j = vec_b[param_8] - 1; //fixed I1\n\n  while (i < vec_a[param_7 + 1] - 1 && j < vec_b[param_8 + 1] - 1) { //fixed I1, I3\n    if (idx_a[i] == vec_b[j]) { //fixed I1 (assuming param_5 is an index array)\n      sum += val_a[i] * ((double *)param_4)[j]; //fixed I1\n      i++;\n      j++;\n      *found = 1;\n    }\n    else if (idx_a[i] < vec_b[j]) { //fixed I1\n      i++;\n    }\n    else {\n      j++;\n    }\n  }\n  *result = sum;\n} //fixed I5\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010116e(long param_1,long param_2,long param_3,long param_4,long param_5,long param_6,\\n                 int param_7,int param_8,double *param_9,undefined4 *param_10)\\n\\n{\\n  undefined4 local_18;\\n  undefined4 local_14;\\n  undefined8 local_10;\\n  \\n  local_10 = 0.0;\\n  local_18 = *(int *)(param_3 + (long)param_7 * 4) + -1; //I1\\n  local_14 = *(int *)(param_6 + (long)param_8 * 4) + -1; //I1\\n  while ((local_18 < *(int *)(param_3 + ((long)param_7 + 1) * 4) + -1 &&\\n         (local_14 < *(int *)(param_6 + ((long)param_8 + 1) * 4) + -1))) { //I1\\n    if ((local_18 < *(int *)(param_3 + ((long)param_7 + 1) * 4) + -1) &&\\n       (local_14 < *(int *)(param_6 + ((long)param_8 + 1) * 4) + -1)) { //I1, I3\\n      if (*(int *)(param_2 + (long)local_18 * 4) == *(int *)(param_5 + (long)local_14 * 4)) { //I1\\n        local_10 = *(double *)(param_4 + (long)local_14 * 8) *\\n                   *(double *)(param_1 + (long)local_18 * 8) + local_10; //I1\\n        local_18 = local_18 + 1;\\n        local_14 = local_14 + 1;\\n        *param_10 = 1;\\n      }\\n      else if (*(int *)(param_2 + (long)local_18 * 4) < *(int *)(param_5 + (long)local_14 * 4)) { //I1\\n        local_18 = local_18 + 1;\\n      }\\n      else {\\n        local_14 = local_14 + 1;\\n      }\\n    }\\n  }\\n  *param_9 = local_10;\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid calculate_inner_product(double *vec_a, int *idx_a, double *val_a, long param_4, long param_5, int *vec_b, int param_7, int param_8, double *result, int *found)\\n{\\n  double sum = 0.0;\\n  int i = vec_a[param_7] - 1; //fixed I1\\n  int j = vec_b[param_8] - 1; //fixed I1\\n\\n  while (i < vec_a[param_7 + 1] - 1 && j < vec_b[param_8 + 1] - 1) { //fixed I1, I3\\n    if (idx_a[i] == vec_b[j]) { //fixed I1 (assuming param_5 is an index array)\\n      sum += val_a[i] * ((double *)param_4)[j]; //fixed I1\\n      i++;\\n      j++;\\n      *found = 1;\\n    }\\n    else if (idx_a[i] < vec_b[j]) { //fixed I1\\n      i++;\\n    }\\n    else {\\n      j++;\\n    }\\n  }\\n  *result = sum;\\n} //fixed I5\",\n  \"usage\": {\n    \"prompt_tokens\": 2426,\n    \"completion_tokens\": 872,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010116e(long param_1,long param_2,long param_3,long param_4,long param_5,long param_6,\n                 int param_7,int param_8,double *param_9,undefined4 *param_10)\n\n{\n  undefined4 local_18;\n  undefined4 local_14;\n  undefined8 local_10;\n  \n  local_10 = 0.0;\n  local_18 = *(int *)(param_3 + (long)param_7 * 4) + -1;\n  local_14 = *(int *)(param_6 + (long)param_8 * 4) + -1;\n  while ((local_18 < *(int *)(param_3 + ((long)param_7 + 1) * 4) + -1 &&\n         (local_14 < *(int *)(param_6 + ((long)param_8 + 1) * 4) + -1))) {\n    if ((local_18 < *(int *)(param_3 + ((long)param_7 + 1) * 4) + -1) &&\n       (local_14 < *(int *)(param_6 + ((long)param_8 + 1) * 4) + -1)) {\n      if (*(int *)(param_2 + (long)local_18 * 4) == *(int *)(param_5 + (long)local_14 * 4)) {\n        local_10 = *(double *)(param_4 + (long)local_14 * 8) *\n                   *(double *)(param_1 + (long)local_18 * 8) + local_10;\n        local_18 = local_18 + 1;\n        local_14 = local_14 + 1;\n        *param_10 = 1;\n      }\n      else if (*(int *)(param_2 + (long)local_18 * 4) < *(int *)(param_5 + (long)local_14 * 4)) {\n        local_18 = local_18 + 1;\n      }\n      else {\n        local_14 = local_14 + 1;\n      }\n    }\n  }\n  *param_9 = local_10;\n  return;\n}\n\n",
+  "input_tokens": 2426,
+  "output_tokens": 872,
+  "latency_s": 22.05,
+  "wall_seconds": 22.05358090200025,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 22.05,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex002003",
+  "job_id": "4d07391cff30847091b17ed6d90b2d43868411b7350456c7111c0f58784ec0e3",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795626406,
+ "source_sha256": "e2fc624268e70c280a8525ba9445b6f1185c55950aff93bf7828600e6a496969",
+ "output_sha256": "5cd4182a2e9fd9479352b1687e15b785a3466c7e61f26f0fe5c8300708d5a12c"
+}

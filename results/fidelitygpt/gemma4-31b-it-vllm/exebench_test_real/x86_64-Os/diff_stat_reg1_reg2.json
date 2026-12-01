@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "diff_stat_reg1_reg2",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 31.28,
+ "input_tokens": 2685,
+ "output_tokens": 1284,
+ "worker_job_id": "e8aeac9d5dd2b6d31f3cc48a1e7bac5e597bda349bbcad959157429bae57dcfd",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002042",
+ "input_binary_sha256": "4e0d1280b6ed7a32efdce5e5bb749021be4241af4eeccdcb687cb0af243a9a90",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float calculate_weighted_variance(float scale_x, float offset_x, float scale_y, float offset_y, float weight_factor,\n                                 int *mask_array, float *value_array, int width, int height)\n{\n  int x;\n  int y;\n  long current_mask_offset;\n  int mask_idx;\n  int x_coord;\n  int y_coord;\n  float diff;\n  float count = 0.0f;\n  float sum_sq_diff = 0.0f;\n  \n  current_mask_offset = (long)(width * 50) * 4 + 200;\n  for (x = 50; x < width - 50; x++) {\n    y_coord = (int)((double)((float)x * scale_y + offset_y) + 0.5); //fixed I2\n    x_coord = (int)((double)((float)x * scale_x + offset_x) + 0.5) + x; //fixed I2\n    mask_idx = (y_coord + 50) * width + x_coord;\n    long temp_mask_offset = current_mask_offset;\n    for (y = 50; y < height - 50; y++) {\n      if (((mask_array[current_mask_offset / 4] == 1) && (x_coord >= 0) && (x_coord < width)) && //fixed I1\n         (((y_coord = y + y_coord, y_coord >= 0 && (y_coord < height)) &&\n          (mask_array[mask_idx] == 2)))) { //fixed I1\n        count = count + 1.0f; //fixed I2\n        diff = value_array[mask_idx] * weight_factor - value_array[current_mask_offset / 4]; //fixed I1\n        sum_sq_diff = sum_sq_diff + diff * diff;\n      }\n      mask_idx = mask_idx + width;\n      temp_mask_offset = temp_mask_offset + (long)width * 4;\n    }\n    current_mask_offset = current_mask_offset + 4;\n  }\n  float result = 0.0f; //fixed I2\n  if (count > 0.0f) {\n    result = sum_sq_diff / count;\n  }\n  return result;\n}\n",
+  "raw_text": "{\n  \"detected\": \"float FUN_0010112c(float param_1,float param_2,float param_3,float param_4,float param_5,\\n                  long param_6,long param_7,int param_8,int param_9)\\n\\n{\\n  int iVar1;\\n  int iVar2;\\n  long lVar3;\\n  int iVar4;\\n  int iVar5;\\n  long lVar6;\\n  int iVar7;\\n  int iVar8;\\n  float fVar9;\\n  float fVar10;\\n  float fVar11;\\n  \\n  fVar10 = 0.0;\\n  fVar11 = 0.0;\\n  lVar3 = (long)(param_8 * 0x32) * 4 + 200;\\n  for (iVar1 = 0x32; iVar1 < param_8 + -0x32; iVar1 = iVar1 + 1) {\\n    iVar7 = (int)((double)((float)iVar1 * param_3 + param_4) + DAT_00102008); // I2\\n    iVar5 = (int)((double)((float)iVar1 * param_1 + param_2) + DAT_00102008) + iVar1; // I2\\n    iVar2 = (iVar7 + 0x32) * param_8 + iVar5;\\n    lVar6 = lVar3;\\n    for (iVar4 = 0x32; iVar4 < param_9 + -0x32; iVar4 = iVar4 + 1) {\\n      if ((((*(int *)(param_6 + lVar6) == 1) && (-1 < iVar5)) && (iVar5 < param_8)) && // I1\\n         (((iVar8 = iVar4 + iVar7, -1 < iVar8 && (iVar8 < param_9)) &&\\n          (*(int *)(param_6 + (long)iVar2 * 4) == 2)))) { // I1\\n        fVar10 = fVar10 + DAT_00102004; // I2\\n        fVar9 = *(float *)(param_7 + (long)iVar2 * 4) * param_5 - *(float *)(param_7 + lVar6); // I1\\n        fVar11 = fVar11 + fVar9 * fVar9;\\n      }\\n      iVar2 = iVar2 + param_8;\\n      lVar6 = lVar6 + (long)param_8 * 4;\\n    }\\n    lVar3 = lVar3 + 4;\\n  }\\n  fVar9 = DAT_00102000; // I2\\n  if (0.0 < fVar10) {\\n    fVar9 = fVar11 / fVar10;\\n  }\\n  return fVar9;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nfloat calculate_weighted_variance(float scale_x, float offset_x, float scale_y, float offset_y, float weight_factor,\\n                                 int *mask_array, float *value_array, int width, int height)\\n{\\n  int x;\\n  int y;\\n  long current_mask_offset;\\n  int mask_idx;\\n  int x_coord;\\n  int y_coord;\\n  float diff;\\n  float count = 0.0f;\\n  float sum_sq_diff = 0.0f;\\n  \\n  current_mask_offset = (long)(width * 50) * 4 + 200;\\n  for (x = 50; x < width - 50; x++) {\\n    y_coord = (int)((double)((float)x * scale_y + offset_y) + 0.5); //fixed I2\\n    x_coord = (int)((double)((float)x * scale_x + offset_x) + 0.5) + x; //fixed I2\\n    mask_idx = (y_coord + 50) * width + x_coord;\\n    long temp_mask_offset = current_mask_offset;\\n    for (y = 50; y < height - 50; y++) {\\n      if (((mask_array[current_mask_offset / 4] == 1) && (x_coord >= 0) && (x_coord < width)) && //fixed I1\\n         (((y_coord = y + y_coord, y_coord >= 0 && (y_coord < height)) &&\\n          (mask_array[mask_idx] == 2)))) { //fixed I1\\n        count = count + 1.0f; //fixed I2\\n        diff = value_array[mask_idx] * weight_factor - value_array[current_mask_offset / 4]; //fixed I1\\n        sum_sq_diff = sum_sq_diff + diff * diff;\\n      }\\n      mask_idx = mask_idx + width;\\n      temp_mask_offset = temp_mask_offset + (long)width * 4;\\n    }\\n    current_mask_offset = current_mask_offset + 4;\\n  }\\n  float result = 0.0f; //fixed I2\\n  if (count > 0.0f) {\\n    result = sum_sq_diff / count;\\n  }\\n  return result;\\n}\\n``` //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2685,\n    \"completion_tokens\": 1284,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nfloat FUN_0010112c(float param_1,float param_2,float param_3,float param_4,float param_5,\n                  long param_6,long param_7,int param_8,int param_9)\n\n{\n  int iVar1;\n  int iVar2;\n  long lVar3;\n  int iVar4;\n  int iVar5;\n  long lVar6;\n  int iVar7;\n  int iVar8;\n  float fVar9;\n  float fVar10;\n  float fVar11;\n  \n  fVar10 = 0.0;\n  fVar11 = 0.0;\n  lVar3 = (long)(param_8 * 0x32) * 4 + 200;\n  for (iVar1 = 0x32; iVar1 < param_8 + -0x32; iVar1 = iVar1 + 1) {\n    iVar7 = (int)((double)((float)iVar1 * param_3 + param_4) + DAT_00102008);\n    iVar5 = (int)((double)((float)iVar1 * param_1 + param_2) + DAT_00102008) + iVar1;\n    iVar2 = (iVar7 + 0x32) * param_8 + iVar5;\n    lVar6 = lVar3;\n    for (iVar4 = 0x32; iVar4 < param_9 + -0x32; iVar4 = iVar4 + 1) {\n      if ((((*(int *)(param_6 + lVar6) == 1) && (-1 < iVar5)) && (iVar5 < param_8)) &&\n         (((iVar8 = iVar4 + iVar7, -1 < iVar8 && (iVar8 < param_9)) &&\n          (*(int *)(param_6 + (long)iVar2 * 4) == 2)))) {\n        fVar10 = fVar10 + DAT_00102004;\n        fVar9 = *(float *)(param_7 + (long)iVar2 * 4) * param_5 - *(float *)(param_7 + lVar6);\n        fVar11 = fVar11 + fVar9 * fVar9;\n      }\n      iVar2 = iVar2 + param_8;\n      lVar6 = lVar6 + (long)param_8 * 4;\n    }\n    lVar3 = lVar3 + 4;\n  }\n  fVar9 = DAT_00102000;\n  if (0.0 < fVar10) {\n    fVar9 = fVar11 / fVar10;\n  }\n  return fVar9;\n}\n\n",
+  "input_tokens": 2685,
+  "output_tokens": 1284,
+  "latency_s": 31.28,
+  "wall_seconds": 31.27698913682252,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.28,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex002042",
+  "job_id": "e8aeac9d5dd2b6d31f3cc48a1e7bac5e597bda349bbcad959157429bae57dcfd",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795568643,
+ "source_sha256": "2301b87f9bd1670b524691ab8c3109311c033ba0e3eba31118ade41a9041a73d",
+ "output_sha256": "6f84be64d5162e7ea57fc4b572215704f45599d6270f4a4241f94add173b199c"
+}

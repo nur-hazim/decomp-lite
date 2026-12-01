@@ -1,0 +1,61 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_47_median",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 2.63,
+ "input_tokens": 975,
+ "output_tokens": 316,
+ "worker_job_id": "847168d71d50a090fcb847dc0db55b97c70cc81b22ce2567585054366e0754f1",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_47_median",
+ "input_binary_sha256": "e87c01929adce91e9ebd970d35ccb9fb364739b67c6612869ac9f7a5469eb59a",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "double sub_1160(int32 *data, int32 size) {\n  int32 i, j, k;\n  int32 *sorted;\n  double ret;\n\n  if (size == 0) {\n    return 0.0;\n  }\n\n  sorted = (int32 *)malloc(size * sizeof(int32));\n  if (sorted == NULL) {\n    return 0.0;\n  }\n\n  sorted = __memcpy_chk(sorted, data, size * sizeof(int32), size * sizeof(int32));\n\n  for (i = 1; i < size; i++) {\n    j = i;\n    while (j > 0 && sorted[j - 1] > sorted[j]) {\n      k = sorted[j - 1];\n      sorted[j - 1] = sorted[j];\n      sorted[j] = k;\n      j--;\n    }\n  }\n\n  if (size % 2 == 0) {\n    ret = (double)(sorted[size / 2 - 1] + sorted[size / 2]) / 2.0;\n  } else {\n    ret = (double)sorted[size / 2];\n  }\n\n  free(sorted);\n\n  return ret;\n}\n",
+  "raw_text": "double sub_1160(int32 *data, int32 size) {\n  int32 i, j, k;\n  int32 *sorted;\n  double ret;\n\n  if (size == 0) {\n    return 0.0;\n  }\n\n  sorted = (int32 *)malloc(size * sizeof(int32));\n  if (sorted == NULL) {\n    return 0.0;\n  }\n\n  sorted = __memcpy_chk(sorted, data, size * sizeof(int32), size * sizeof(int32));\n\n  for (i = 1; i < size; i++) {\n    j = i;\n    while (j > 0 && sorted[j - 1] > sorted[j]) {\n      k = sorted[j - 1];\n      sorted[j - 1] = sorted[j];\n      sorted[j] = k;\n      j--;\n    }\n  }\n\n  if (size % 2 == 0) {\n    ret = (double)(sorted[size / 2 - 1] + sorted[size / 2]) / 2.0;\n  } else {\n    ret = (double)sorted[size / 2];\n  }\n\n  free(sorted);\n\n  return ret;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1160>:\nendbr64\ntest   %rsi,%rsi\njne    1170\npxor   %xmm0,%xmm0\nret\nxchg   %ax,%ax\npush   %r12\nmov    %rdi,%r12\npush   %rbp\nmov    %rsi,%rbp\npush   %rbx\nlea    0x0(,%rsi,8),%rbx\nmov    %rbx,%rdi\nsub    $0x10,%rsp\ncall   1090 <malloc@plt>\ntest   %rax,%rax\nje     1271\nmov    %rbx,%rcx\nmov    %rbx,%rdx\nmov    %r12,%rsi\nmov    %rax,%rdi\ncall   1080 <__memcpy_chk@plt>\nxor    %r9d,%r9d\nmov    %rax,%r11\nlea    0x8(%rax),%r8\nlea    (%rax,%rbx,1),%r10\ncmp    $0x1,%rbp\nje     127e\nmov    (%r8),%rdi\nmov    %r9,%rdx\nmov    %r8,%rax\njmp    11e1\nnopl   0x0(%rax,%rax,1)\nsub    $0x1,%rdx\nmov    %rcx,(%rax)\nlea    -0x8(%rsi),%rax\ncmp    $0xffffffffffffffff,%rdx\nje     1258\nmov    -0x8(%rax),%rcx\nmov    %rax,%rsi\ncmp    %rdi,%rcx\njg     11d0\nadd    $0x8,%r8\nmov    %rdi,(%rsi)\nadd    $0x1,%r9\ncmp    %r8,%r10\njne    11c0\nmov    %rbp,%rax\nshr    $1,%rax\nlea    0x0(,%rax,8),%rdx\nmov    (%r11,%rax,8),%rax\ntest   $0x1,%bpl\njne    127e\npxor   %xmm0,%xmm0\npxor   %xmm1,%xmm1\ncvtsi2sdq -0x8(%r11,%rdx,1),%xmm0\ncvtsi2sd %rax,%xmm1\naddsd  %xmm1,%xmm0\nmulsd  0xdcb(%rip),%xmm0\nmov    %r11,%rdi\nmovsd  %xmm0,0x8(%rsp)\ncall   1070 <free@plt>\nmovsd  0x8(%rsp),%xmm0\nadd    $0x10,%rsp\npop    %rbx\npop    %rbp\npop    %r12\nret\nnopw   0x0(%rax,%rax,1)\nmov    %r11,%rsi\nadd    $0x8,%r8\nadd    $0x1,%r9\nmov    %rdi,(%rsi)\ncmp    %r8,%r10\njne    11c0\njmp    11fd\nadd    $0x10,%rsp\npxor   %xmm0,%xmm0\npop    %rbx\npop    %rbp\npop    %r12\nret\nshr    $1,%rbp\npxor   %xmm0,%xmm0\ncvtsi2sdq (%r11,%rbp,8),%xmm0\njmp    1235\n# What is the source code?\n",
+  "input_tokens": 975,
+  "output_tokens": 316,
+  "latency_s": 2.63,
+  "wall_seconds": 2.626561721030157,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "humaneval:HumanEval_47_median",
+  "job_id": "847168d71d50a090fcb847dc0db55b97c70cc81b22ce2567585054366e0754f1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796101864,
+ "source_sha256": "0b2ad3d47c4c05064f742149a8520a3a214b59576fc483551045b1e6e123a929",
+ "output_sha256": "c5330d56ef86ef608bb43fa41cb4a86901c4e42d0bb353c83809889a08d93d36"
+}

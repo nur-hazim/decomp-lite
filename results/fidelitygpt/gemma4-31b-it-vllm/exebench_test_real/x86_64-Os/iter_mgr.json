@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "iter_mgr",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 38.97,
+ "input_tokens": 4684,
+ "output_tokens": 1590,
+ "worker_job_id": "6cb0aa0015a15c639101dc316b4e6d66939c6adf3d938c3045a333cebf7494fb",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001018",
+ "input_binary_sha256": "11426d6d6f7fc665f6265724fb580c48a39969a6b2c04c654dfe592b3beab13e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "undefined8 FUN_001010f9(int direction, long *current_val, long limit, int *is_initialized)\n{\n  long next_val;\n\n  if (*is_initialized == 0) {\n    if (g_state == 2) {\n      long val = *current_val;\n      if (direction < 0) {\n        next_val = val + 1;\n        if (limit < val + 1) {\n          next_val = limit;\n        }\n        next_val = next_val + val;\n        g_lower_bound = val;\n      }\n      else {\n        if ((direction == 0) || (val - g_lower_bound == 1)) {\n          g_upper_bound = val;\n          return 1;\n        }\n        g_state = 3;\n        next_val = (g_lower_bound + val) / 2;\n        g_upper_bound = val;\n      }\n    }\n    else {\n      if (g_state < 3) {\n        if (g_state != 0) {\n          if (g_state != 1) {\n            return 0;\n          }\n          g_state = 2;\n          if (direction < 0) {\n            *current_val = 1;\n            g_lower_bound = 0;\n            return 0;\n          }\n          return 1; //fixed\n        }\n        goto INIT_STATE; //fixed\n      }\n      if (g_state != 3) {\n        return 0;\n      }\n      if (direction < 0) {\n        g_lower_bound = *current_val;\n        next_val = (g_upper_bound + g_lower_bound) / 2; //fixed\n      }\n      else {\n        if (direction == 0) {\n          return 1;\n        }\n        if (g_upper_bound - g_lower_bound == 1) {\n          return 1;\n        }\n        g_upper_bound = *current_val; //fixed\n        next_val = (g_upper_bound + g_lower_bound) / 2; //fixed\n      }\n      if (next_val < g_lower_bound + 1) {\n        next_val = g_lower_bound + 1; //fixed\n      }\n    }\n    *current_val = next_val; //fixed\n  }\n  else {\n    *is_initialized = 0; //fixed\nINIT_STATE: //fixed\n    g_state = 1; //fixed\n    *current_val = 0; //fixed\n  }\n  return 0;\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_001010f9(int param_1,long *param_2,long param_3,int *param_4)\\n\\n{\\n  long lVar1; //I4\\n  long lVar2; //I4\\n  \\n  if (*param_4 == 0) {\\n    if (DAT_00104020 == 2) {\\n      lVar2 = *param_2;\\n      if (param_1 < 0) {\\n        lVar1 = lVar2 + 1;\\n        if (param_3 < lVar2 + 1) {\\n          lVar1 = param_3;\\n        }\\n        lVar1 = lVar1 + lVar2;\\n        DAT_00104018 = lVar2;\\n      }\\n      else {\\n        if ((param_1 == 0) || (lVar2 - DAT_00104018 == 1)) {\\n          DAT_00104010 = lVar2;\\n          return 1;\\n        }\\n        DAT_00104020 = 3;\\n        lVar1 = (DAT_00104018 + lVar2) / 2;\\n        DAT_00104010 = lVar2;\\n      }\\n    }\\n    else {\\n      if (DAT_00104020 < 3) {\\n        if (DAT_00104020 != 0) {\\n          if (DAT_00104020 != 1) {\\n            return 0;\\n          }\\n          DAT_00104020 = 2;\\n          if (param_1 < 0) {\\n            *param_2 = 1;\\n            DAT_00104018 = 0;\\n            return 0;\\n          }\\n          DAT_00104020 = 2;\\n          return 1;\\n        }\\n        goto LAB_0010112a; //I3\\n      }\\n      if (DAT_00104020 != 3) {\\n        return 0;\\n      }\\n      if (param_1 < 0) {\\n        DAT_00104018 = *param_2;\\n        lVar2 = DAT_00104010 + DAT_00104018; //I4\\n      }\\n      else {\\n        if (param_1 == 0) {\\n          return 1;\\n        }\\n        if (DAT_00104010 - DAT_00104018 == 1) {\\n          return 1;\\n        }\\n        DAT_00104010 = *param_2; //I1\\n        lVar2 = DAT_00104010 + DAT_00104018; //I4\\n      }\\n      lVar1 = lVar2 / 2; //I4\\n      if (lVar2 / 2 < DAT_00104018 + 1) {\\n        lVar1 = DAT_00104018 + 1; //I4\\n      }\\n    }\\n    *param_2 = lVar1; //I1\\n  }\\n  else {\\n    *param_4 = 0; //I1\\nLAB_0010112a: //I3\\n    DAT_00104020 = 1; //I2\\n    *param_2 = 0; //I1\\n  }\\n  return 0;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nundefined8 FUN_001010f9(int direction, long *current_val, long limit, int *is_initialized)\\n{\\n  long next_val;\\n\\n  if (*is_initialized == 0) {\\n    if (g_state == 2) {\\n      long val = *current_val;\\n      if (direction < 0) {\\n        next_val = val + 1;\\n        if (limit < val + 1) {\\n          next_val = limit;\\n        }\\n        next_val = next_val + val;\\n        g_lower_bound = val;\\n      }\\n      else {\\n        if ((direction == 0) || (val - g_lower_bound == 1)) {\\n          g_upper_bound = val;\\n          return 1;\\n        }\\n        g_state = 3;\\n        next_val = (g_lower_bound + val) / 2;\\n        g_upper_bound = val;\\n      }\\n    }\\n    else {\\n      if (g_state < 3) {\\n        if (g_state != 0) {\\n          if (g_state != 1) {\\n            return 0;\\n          }\\n          g_state = 2;\\n          if (direction < 0) {\\n            *current_val = 1;\\n            g_lower_bound = 0;\\n            return 0;\\n          }\\n          return 1; //fixed\\n        }\\n        goto INIT_STATE; //fixed\\n      }\\n      if (g_state != 3) {\\n        return 0;\\n      }\\n      if (direction < 0) {\\n        g_lower_bound = *current_val;\\n        next_val = (g_upper_bound + g_lower_bound) / 2; //fixed\\n      }\\n      else {\\n        if (direction == 0) {\\n          return 1;\\n        }\\n        if (g_upper_bound - g_lower_bound == 1) {\\n          return 1;\\n        }\\n        g_upper_bound = *current_val; //fixed\\n        next_val = (g_upper_bound + g_lower_bound) / 2; //fixed\\n      }\\n      if (next_val < g_lower_bound + 1) {\\n        next_val = g_lower_bound + 1; //fixed\\n      }\\n    }\\n    *current_val = next_val; //fixed\\n  }\\n  else {\\n    *is_initialized = 0; //fixed\\nINIT_STATE: //fixed\\n    g_state = 1; //fixed\\n    *current_val = 0; //fixed\\n  }\\n  return 0;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 4684,\n    \"completion_tokens\": 1590,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_001010f9(int param_1,long *param_2,long param_3,int *param_4)\n\n{\n  long lVar1;\n  long lVar2;\n  \n  if (*param_4 == 0) {\n    if (DAT_00104020 == 2) {\n      lVar2 = *param_2;\n      if (param_1 < 0) {\n        lVar1 = lVar2 + 1;\n        if (param_3 < lVar2 + 1) {\n          lVar1 = param_3;\n        }\n        lVar1 = lVar1 + lVar2;\n        DAT_00104018 = lVar2;\n      }\n      else {\n        if ((param_1 == 0) || (lVar2 - DAT_00104018 == 1)) {\n          DAT_00104010 = lVar2;\n          return 1;\n        }\n        DAT_00104020 = 3;\n        lVar1 = (DAT_00104018 + lVar2) / 2;\n        DAT_00104010 = lVar2;\n      }\n    }\n    else {\n      if (DAT_00104020 < 3) {\n        if (DAT_00104020 != 0) {\n          if (DAT_00104020 != 1) {\n            return 0;\n          }\n          DAT_00104020 = 2;\n          if (param_1 < 0) {\n            *param_2 = 1;\n            DAT_00104018 = 0;\n            return 0;\n          }\n          DAT_00104020 = 2;\n          return 1;\n        }\n        goto LAB_0010112a;\n      }\n      if (DAT_00104020 != 3) {\n        return 0;\n      }\n      if (param_1 < 0) {\n        DAT_00104018 = *param_2;\n        lVar2 = DAT_00104010 + DAT_00104018;\n      }\n      else {\n        if (param_1 == 0) {\n          return 1;\n        }\n        if (DAT_00104010 - DAT_00104018 == 1) {\n          return 1;\n        }\n        DAT_00104010 = *param_2;\n        lVar2 = DAT_00104010 + DAT_00104018;\n      }\n      lVar1 = lVar2 / 2;\n      if (lVar2 / 2 < DAT_00104018 + 1) {\n        lVar1 = DAT_00104018 + 1;\n      }\n    }\n    *param_2 = lVar1;\n  }\n  else {\n    *param_4 = 0;\nLAB_0010112a:\n    DAT_00104020 = 1;\n    *param_2 = 0;\n  }\n  return 0;\n}\n\n",
+  "input_tokens": 4684,
+  "output_tokens": 1590,
+  "latency_s": 38.97,
+  "wall_seconds": 38.97324151099929,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 38.97,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001018",
+  "job_id": "6cb0aa0015a15c639101dc316b4e6d66939c6adf3d938c3045a333cebf7494fb",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795611399,
+ "source_sha256": "d96dc92d82eb42dff46dacbef5361f5299cc3d15ca33436709009ee67d1ff95e",
+ "output_sha256": "0b4441cb2f7b987ffcae3b26759ba342b64374bfa7b6ab104d9c375ea47de531"
+}

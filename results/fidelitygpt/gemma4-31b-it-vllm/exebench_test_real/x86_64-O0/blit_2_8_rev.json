@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "blit_2_8_rev",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 55.61,
+ "input_tokens": 6429,
+ "output_tokens": 2353,
+ "worker_job_id": "c6fa9cf562fa54150c6ddf1c0e5068c9b787feb3441f50dbf25720bd1c9234c1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002101",
+ "input_binary_sha256": "bf4cdeab75fa2970b92750a4cbb5260e83ae447d0c1e74fb1cfce5c3e86d73fd",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void process_data(byte val1, byte val2, char count, byte mode, long base_addr, undefined1 *out_ptr)\n{\n  byte interleaved_1;\n  byte interleaved_2;\n\n  interleaved_1 = (val1 & 0xaa) | ((val2 >> 1) & 0x55);\n  interleaved_2 = ((val1 * 2) & 0xaa) | (val2 & 0x55); //fixed I2\n\n  switch(mode) {\n  case 0:\n    if ((interleaved_2 & 3) != 0) {\n      *out_ptr = *(undefined1 *)(base_addr + (interleaved_2 & 3)); //fixed I1\n    }\n    out_ptr++; //fixed I4\n    count--; //fixed I4\n    if (count == 0) {\n      return; //fixed I5\n    }\n    // Fallthrough to case 1 logic\n  case 1:\n    if ((interleaved_1 & 3) != 0) {\n      *out_ptr = *(undefined1 *)(base_addr + (interleaved_1 & 3)); //fixed I1\n    }\n    out_ptr++; //fixed I4\n    count--; //fixed I4\n    if (count == 0) return; //fixed I2, I5\n  case 2:\n    if ((interleaved_2 & 0xc) != 0) {\n      *out_ptr = *(undefined1 *)(base_addr + ((interleaved_2 >> 2) & 3)); //fixed I1\n    }\n    out_ptr++; //fixed I4\n    count--; //fixed I4\n    if (count == 0) return; //fixed I2, I5\n  case 3:\n    if ((interleaved_1 & 0xc) != 0) {\n      *out_ptr = *(undefined1 *)(base_addr + ((interleaved_1 >> 2) & 3)); //fixed I1\n    }\n    out_ptr++; //fixed I4\n    count--; //fixed I4\n    if (count == 0) return; //fixed I2, I5\n  case 4:\n    if ((interleaved_2 & 0x30) != 0) {\n      *out_ptr = *(undefined1 *)(base_addr + ((interleaved_2 >> 4) & 3)); //fixed I1\n    }\n    out_ptr++; //fixed I4\n    count--; //fixed I4\n    if (count == 0) return; //fixed I2, I5\n  case 5:\n    if ((interleaved_1 & 0x30) != 0) {\n      *out_ptr = *(undefined1 *)(base_addr + ((interleaved_1 >> 4) & 3)); //fixed I1\n    }\n    out_ptr++; //fixed I4\n    count--; //fixed I4\n    if (count == 0) return; //fixed I2, I5\n  case 6:\n    if ((interleaved_2 & 0xc0) != 0) {\n      *out_ptr = *(undefined1 *)(base_addr + (interleaved_2 >> 6)); //fixed I1\n    }\n    out_ptr++; //fixed I4\n    if (count != 1) { //fixed I2\n  case 7:\n      if ((interleaved_1 & 0xc0) != 0) {\n        *out_ptr = *(undefined1 *)(base_addr + (interleaved_1 >> 6)); //fixed I1\n      }\n    }\n    break;\n  default:\n    break;\n  }\n} //fixed I3, I4, I5, I6\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(byte param_1,byte param_2,char param_3,undefined1 param_4,long param_5,\\n                 undefined1 *param_6)\\n\\n{\\n  byte bVar1; //I4\\n  byte bVar2; //I4\\n  undefined1 *local_38; //I4\\n  char local_24; //I4\\n  \\n  bVar1 = param_1 & 0xaa | param_2 >> 1 & 0x55;\\n  bVar2 = param_1 * '\\\\x02' & 0xaa | param_2 & 0x55; //I2\\n  local_38 = param_6; //I4\\n  local_24 = param_3; //I4\\n  switch(param_4) {\\n  case 0:\\n    if ((bVar2 & 3) != 0) {\\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar2 & 3)); //I1\\n    }\\n    local_38 = param_6 + 1; //I4\\n    local_24 = param_3 + -1; //I4\\n    if (local_24 == '\\\\0') {\\n      return; //I5\\n    }\\n    break;\\n  case 1:\\n    break;\\n  case 2:\\n    goto switchD_00101176_caseD_2; //I3\\n  case 3:\\n    goto switchD_00101176_caseD_3; //I3\\n  case 4:\\n    goto switchD_00101176_caseD_4; //I3\\n  case 5:\\n    goto switchD_00101176_caseD_5; //I3\\n  case 6:\\n    goto switchD_00101176_caseD_6; //I3\\n  case 7:\\n    goto switchD_00101176_caseD_7; //I3\\n  default:\\n    goto switchD_00101176_default; //I3\\n  }\\n  if ((bVar1 & 3) != 0) {\\n    *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar1 & 3)); //I1\\n  }\\n  local_38 = local_38 + 1; //I4\\n  local_24 = local_24 + -1; //I4\\n  if (local_24 != '\\\\0') {\\nswitchD_00101176_caseD_2:\\n    if ((bVar2 & 0xc) != 0) {\\n      *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar2 >> 2 & 3)); //I1\\n    }\\n    local_38 = local_38 + 1; //I4\\n    local_24 = local_24 + -1; //I4\\n    if (local_24 != '\\\\0') { //I2\\nswitchD_00101176_caseD_3:\\n      if ((bVar1 & 0xc) != 0) { //I4\\n        *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 2 & 3)); //I1\\n      }\\n      local_38 = local_38 + 1; //I4\\n      local_24 = local_24 + -1; //I4\\n      if (local_24 != '\\\\0') { //I2\\nswitchD_00101176_caseD_4:\\n        if ((bVar2 & 0x30) != 0) { //I4\\n          *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar2 >> 4 & 3)); //I1\\n        }\\n        local_38 = local_38 + 1; //I4\\n        local_24 = local_24 + -1; //I4\\n        if (local_24 != '\\\\0') { //I2\\nswitchD_00101176_caseD_5:\\n          if ((bVar1 & 0x30) != 0) { //I4\\n            *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 4 & 3)); //I1\\n          }\\n          local_38 = local_38 + 1; //I4\\n          local_24 = local_24 + -1; //I4\\n          if (local_24 != '\\\\0') { //I2\\nswitchD_00101176_caseD_6:\\n            if ((bVar2 & 0xc0) != 0) { //I4\\n              *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar2 >> 6)); //I1\\n            }\\n            local_38 = local_38 + 1; //I4\\n            if (local_24 != '\\\\x01') { //I2\\nswitchD_00101176_caseD_7:\\n              if ((bVar1 & 0xc0) != 0) { //I4\\n                *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 6)); //I1\\n              }\\n            }\\n          }\\n        }\\n      }\\n    }\\n  }\\nswitchD_00101176_default:\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid process_data(byte val1, byte val2, char count, byte mode, long base_addr, undefined1 *out_ptr)\\n{\\n  byte interleaved_1;\\n  byte interleaved_2;\\n\\n  interleaved_1 = (val1 & 0xaa) | ((val2 >> 1) & 0x55);\\n  interleaved_2 = ((val1 * 2) & 0xaa) | (val2 & 0x55); //fixed I2\\n\\n  switch(mode) {\\n  case 0:\\n    if ((interleaved_2 & 3) != 0) {\\n      *out_ptr = *(undefined1 *)(base_addr + (interleaved_2 & 3)); //fixed I1\\n    }\\n    out_ptr++; //fixed I4\\n    count--; //fixed I4\\n    if (count == 0) {\\n      return; //fixed I5\\n    }\\n    // Fallthrough to case 1 logic\\n  case 1:\\n    if ((interleaved_1 & 3) != 0) {\\n      *out_ptr = *(undefined1 *)(base_addr + (interleaved_1 & 3)); //fixed I1\\n    }\\n    out_ptr++; //fixed I4\\n    count--; //fixed I4\\n    if (count == 0) return; //fixed I2, I5\\n  case 2:\\n    if ((interleaved_2 & 0xc) != 0) {\\n      *out_ptr = *(undefined1 *)(base_addr + ((interleaved_2 >> 2) & 3)); //fixed I1\\n    }\\n    out_ptr++; //fixed I4\\n    count--; //fixed I4\\n    if (count == 0) return; //fixed I2, I5\\n  case 3:\\n    if ((interleaved_1 & 0xc) != 0) {\\n      *out_ptr = *(undefined1 *)(base_addr + ((interleaved_1 >> 2) & 3)); //fixed I1\\n    }\\n    out_ptr++; //fixed I4\\n    count--; //fixed I4\\n    if (count == 0) return; //fixed I2, I5\\n  case 4:\\n    if ((interleaved_2 & 0x30) != 0) {\\n      *out_ptr = *(undefined1 *)(base_addr + ((interleaved_2 >> 4) & 3)); //fixed I1\\n    }\\n    out_ptr++; //fixed I4\\n    count--; //fixed I4\\n    if (count == 0) return; //fixed I2, I5\\n  case 5:\\n    if ((interleaved_1 & 0x30) != 0) {\\n      *out_ptr = *(undefined1 *)(base_addr + ((interleaved_1 >> 4) & 3)); //fixed I1\\n    }\\n    out_ptr++; //fixed I4\\n    count--; //fixed I4\\n    if (count == 0) return; //fixed I2, I5\\n  case 6:\\n    if ((interleaved_2 & 0xc0) != 0) {\\n      *out_ptr = *(undefined1 *)(base_addr + (interleaved_2 >> 6)); //fixed I1\\n    }\\n    out_ptr++; //fixed I4\\n    if (count != 1) { //fixed I2\\n  case 7:\\n      if ((interleaved_1 & 0xc0) != 0) {\\n        *out_ptr = *(undefined1 *)(base_addr + (interleaved_1 >> 6)); //fixed I1\\n      }\\n    }\\n    break;\\n  default:\\n    break;\\n  }\\n} //fixed I3, I4, I5, I6\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 6429,\n    \"completion_tokens\": 2353,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(byte param_1,byte param_2,char param_3,undefined1 param_4,long param_5,\n                 undefined1 *param_6)\n\n{\n  byte bVar1;\n  byte bVar2;\n  undefined1 *local_38;\n  char local_24;\n  \n  bVar1 = param_1 & 0xaa | param_2 >> 1 & 0x55;\n  bVar2 = param_1 * '\\x02' & 0xaa | param_2 & 0x55;\n  local_38 = param_6;\n  local_24 = param_3;\n  switch(param_4) {\n  case 0:\n    if ((bVar2 & 3) != 0) {\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar2 & 3));\n    }\n    local_38 = param_6 + 1;\n    local_24 = param_3 + -1;\n    if (local_24 == '\\0') {\n      return;\n    }\n    break;\n  case 1:\n    break;\n  case 2:\n    goto switchD_00101176_caseD_2;\n  case 3:\n    goto switchD_00101176_caseD_3;\n  case 4:\n    goto switchD_00101176_caseD_4;\n  case 5:\n    goto switchD_00101176_caseD_5;\n  case 6:\n    goto switchD_00101176_caseD_6;\n  case 7:\n    goto switchD_00101176_caseD_7;\n  default:\n    goto switchD_00101176_default;\n  }\n  if ((bVar1 & 3) != 0) {\n    *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar1 & 3));\n  }\n  local_38 = local_38 + 1;\n  local_24 = local_24 + -1;\n  if (local_24 != '\\0') {\nswitchD_00101176_caseD_2:\n    if ((bVar2 & 0xc) != 0) {\n      *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar2 >> 2 & 3));\n    }\n    local_38 = local_38 + 1;\n    local_24 = local_24 + -1;\n    if (local_24 != '\\0') {\nswitchD_00101176_caseD_3:\n      if ((bVar1 & 0xc) != 0) {\n        *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 2 & 3));\n      }\n      local_38 = local_38 + 1;\n      local_24 = local_24 + -1;\n      if (local_24 != '\\0') {\nswitchD_00101176_caseD_4:\n        if ((bVar2 & 0x30) != 0) {\n          *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar2 >> 4 & 3));\n        }\n        local_38 = local_38 + 1;\n        local_24 = local_24 + -1;\n        if (local_24 != '\\0') {\nswitchD_00101176_caseD_5:\n          if ((bVar1 & 0x30) != 0) {\n            *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 4 & 3));\n          }\n          local_38 = local_38 + 1;\n          local_24 = local_24 + -1;\n          if (local_24 != '\\0') {\nswitchD_00101176_caseD_6:\n            if ((bVar2 & 0xc0) != 0) {\n              *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar2 >> 6));\n            }\n            local_38 = local_38 + 1;\n            if (local_24 != '\\x01') {\nswitchD_00101176_caseD_7:\n              if ((bVar1 & 0xc0) != 0) {\n                *local_38 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 6));\n              }\n            }\n          }\n        }\n      }\n    }\n  }\nswitchD_00101176_default:\n  return;\n}\n\n",
+  "input_tokens": 6429,
+  "output_tokens": 2353,
+  "latency_s": 55.61,
+  "wall_seconds": 55.61414172919467,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 55.61,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "test_real:ex002101",
+  "job_id": "c6fa9cf562fa54150c6ddf1c0e5068c9b787feb3441f50dbf25720bd1c9234c1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795561319,
+ "source_sha256": "7b62f016fa7e2f7c80847d86aee9bfd995f3512ed52453dcac050fb87fbbb634",
+ "output_sha256": "f58616674ac9fa8d241084b4a2e314a50dbbf893f5d81443bfcc70757957382e"
+}

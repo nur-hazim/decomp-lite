@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_95_check_dict_case",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 39.01,
+ "input_tokens": 5124,
+ "output_tokens": 1524,
+ "worker_job_id": "2c70099d6c35843600c46c5b6b26998b904794a48828e9d38432ff6759d2f7bf",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_95_check_dict_case",
+ "input_binary_sha256": "c454990becaab83665163d57eeec655316851ee0ae5482df238f5866810f51fc",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "bool validate_strings(char **string_array, size_t array_size)\n{\n  if (array_size == 0) {\n    return false;\n  }\n\n  bool all_match = true;\n  for (size_t i = 0; i < array_size; i++) {\n    char *str = string_array[i]; //fixed I1\n    if (str == NULL) {\n      all_match = false;\n      break;\n    }\n    bool has_lowercase = false;\n    for (size_t j = 0; str[j] != '\\0'; j++) { //fixed I1\n      if (str[j] > '@' && str[j] < '[') { //fixed I1\n        all_match = false;\n        break;\n      }\n      if (str[j] > '`' && str[j] < '{') { //fixed I1\n        has_lowercase = true;\n      }\n    }\n    if (!all_match || !has_lowercase) {\n      all_match = false;\n      break;\n    }\n  }\n\n  if (all_match) {\n    return true; //fixed I5\n  }\n\n  all_match = true;\n  for (size_t i = 0; i < array_size; i++) {\n    char *str = string_array[i]; //fixed I1\n    if (str == NULL) {\n      all_match = false;\n      break;\n    }\n    bool has_uppercase = false;\n    for (size_t j = 0; str[j] != '\\0'; j++) { //fixed I1\n      if (str[j] > '`' && str[j] < '{') { //fixed I1\n        all_match = false;\n        break;\n      }\n      if (str[j] > '@' && str[j] < '[') { //fixed I1\n        has_uppercase = true;\n      }\n    }\n    if (!all_match || !has_uppercase) {\n      all_match = false;\n      break;\n    }\n  }\n\n  return all_match; //fixed I4, I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 FUN_001010f9(void)\\n\\n{\\n  long lVar1;\\n  bool bVar2; //I4\\n  bool bVar3; //I4\\n  undefined8 uVar4; //I4\\n  long in_stack_00000008;\\n  ulong in_stack_00000018;\\n  undefined8 local_38;\\n  undefined8 local_30; //I4\\n  undefined8 local_28;\\n  undefined8 local_20; //I4\\n  \\n  if (in_stack_00000018 == 0) {\\n    uVar4 = 0;\\n  }\\n  else {\\n    bVar2 = true;\\n    for (local_38 = 0; local_38 < in_stack_00000018; local_38 = local_38 + 1) {\\n      lVar1 = *(long *)(in_stack_00000008 + local_38 * 8); //I1\\n      if (lVar1 == 0) {\\n        bVar2 = false;\\n        break;\\n      }\\n      bVar3 = false;\\n      for (local_30 = 0; *(char *)(local_30 + lVar1) != '\\\\0'; local_30 = local_30 + 1) { //I1\\n        if (('@' < *(char *)(local_30 + lVar1)) && (*(char *)(local_30 + lVar1) < '[')) { //I1\\n          bVar2 = false;\\n          break;\\n        }\\n        if (('`' < *(char *)(local_30 + lVar1)) && (*(char *)(local_30 + lVar1) < '{')) { //I1\\n          bVar3 = true;\\n        }\\n      }\\n      if ((!bVar2) || (!bVar3)) {\\n        bVar2 = false;\\n        break;\\n      }\\n    }\\n    if (bVar2) {\\n      uVar4 = 1;\\n    }\\n    else {\\n      bVar2 = true;\\n      for (local_28 = 0; local_28 < in_stack_00000018; local_28 = local_28 + 1) {\\n        lVar1 = *(long *)(in_stack_00000008 + local_28 * 8); //I1\\n        if (lVar1 == 0) {\\n          bVar2 = false;\\n          break;\\n        }\\n        bVar3 = false;\\n        for (local_20 = 0; *(char *)(local_20 + lVar1) != '\\\\0'; local_20 = local_20 + 1) { //Distortion type I1\\n          if (('`' < *(char *)(local_20 + lVar1)) && (*(char *)(local_20 + lVar1) < '{')) { //Distortion type I1\\n            bVar2 = false;\\n            break;\\n          }\\n          if (('@' < *(char *)(local_20 + lVar1)) && (*(char *)(local_20 + lVar1) < '[')) { //Distortion type I1\\n            bVar3 = true;\\n          }\\n        }\\n        if ((!bVar2) || (!bVar3)) {\\n          bVar2 = false;\\n          break;\\n        }\\n      }\\n      if (bVar2) {\\n        uVar4 = 1;\\n      }\\n      else {\\n        uVar4 = 0;\\n      }\\n    }\\n  }\\n  return uVar4;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nbool validate_strings(char **string_array, size_t array_size)\\n{\\n  if (array_size == 0) {\\n    return false;\\n  }\\n\\n  bool all_match = true;\\n  for (size_t i = 0; i < array_size; i++) {\\n    char *str = string_array[i]; //fixed I1\\n    if (str == NULL) {\\n      all_match = false;\\n      break;\\n    }\\n    bool has_lowercase = false;\\n    for (size_t j = 0; str[j] != '\\\\0'; j++) { //fixed I1\\n      if (str[j] > '@' && str[j] < '[') { //fixed I1\\n        all_match = false;\\n        break;\\n      }\\n      if (str[j] > '`' && str[j] < '{') { //fixed I1\\n        has_lowercase = true;\\n      }\\n    }\\n    if (!all_match || !has_lowercase) {\\n      all_match = false;\\n      break;\\n    }\\n  }\\n\\n  if (all_match) {\\n    return true; //fixed I5\\n  }\\n\\n  all_match = true;\\n  for (size_t i = 0; i < array_size; i++) {\\n    char *str = string_array[i]; //fixed I1\\n    if (str == NULL) {\\n      all_match = false;\\n      break;\\n    }\\n    bool has_uppercase = false;\\n    for (size_t j = 0; str[j] != '\\\\0'; j++) { //fixed I1\\n      if (str[j] > '`' && str[j] < '{') { //fixed I1\\n        all_match = false;\\n        break;\\n      }\\n      if (str[j] > '@' && str[j] < '[') { //fixed I1\\n        has_uppercase = true;\\n      }\\n    }\\n    if (!all_match || !has_uppercase) {\\n      all_match = false;\\n      break;\\n    }\\n  }\\n\\n  return all_match; //fixed I4, I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 5124,\n    \"completion_tokens\": 1524,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 FUN_001010f9(void)\n\n{\n  long lVar1;\n  bool bVar2;\n  bool bVar3;\n  undefined8 uVar4;\n  long in_stack_00000008;\n  ulong in_stack_00000018;\n  undefined8 local_38;\n  undefined8 local_30;\n  undefined8 local_28;\n  undefined8 local_20;\n  \n  if (in_stack_00000018 == 0) {\n    uVar4 = 0;\n  }\n  else {\n    bVar2 = true;\n    for (local_38 = 0; local_38 < in_stack_00000018; local_38 = local_38 + 1) {\n      lVar1 = *(long *)(in_stack_00000008 + local_38 * 8);\n      if (lVar1 == 0) {\n        bVar2 = false;\n        break;\n      }\n      bVar3 = false;\n      for (local_30 = 0; *(char *)(local_30 + lVar1) != '\\0'; local_30 = local_30 + 1) {\n        if (('@' < *(char *)(local_30 + lVar1)) && (*(char *)(local_30 + lVar1) < '[')) {\n          bVar2 = false;\n          break;\n        }\n        if (('`' < *(char *)(local_30 + lVar1)) && (*(char *)(local_30 + lVar1) < '{')) {\n          bVar3 = true;\n        }\n      }\n      if ((!bVar2) || (!bVar3)) {\n        bVar2 = false;\n        break;\n      }\n    }\n    if (bVar2) {\n      uVar4 = 1;\n    }\n    else {\n      bVar2 = true;\n      for (local_28 = 0; local_28 < in_stack_00000018; local_28 = local_28 + 1) {\n        lVar1 = *(long *)(in_stack_00000008 + local_28 * 8);\n        if (lVar1 == 0) {\n          bVar2 = false;\n          break;\n        }\n        bVar3 = false;\n        for (local_20 = 0; *(char *)(local_20 + lVar1) != '\\0'; local_20 = local_20 + 1) {\n          if (('`' < *(char *)(local_20 + lVar1)) && (*(char *)(local_20 + lVar1) < '{')) {\n            bVar2 = false;\n            break;\n          }\n          if (('@' < *(char *)(local_20 + lVar1)) && (*(char *)(local_20 + lVar1) < '[')) {\n            bVar3 = true;\n          }\n        }\n        if ((!bVar2) || (!bVar3)) {\n          bVar2 = false;\n          break;\n        }\n      }\n      if (bVar2) {\n        uVar4 = 1;\n      }\n      else {\n        uVar4 = 0;\n      }\n    }\n  }\n  return uVar4;\n}\n\n",
+  "input_tokens": 5124,
+  "output_tokens": 1524,
+  "latency_s": 39.01,
+  "wall_seconds": 39.01516525098123,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 39.01,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_95_check_dict_case",
+  "job_id": "2c70099d6c35843600c46c5b6b26998b904794a48828e9d38432ff6759d2f7bf",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796097633,
+ "source_sha256": "77c44d12904db1cd7acc445c25f784bcdf26008b9bb2c5ac49dbca79f938facf",
+ "output_sha256": "19376658b566c7b573ac60fe2725f198ff3a58ec31e496bd222799f686cbf35c"
+}

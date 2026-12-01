@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_111_histogram",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 48.66,
+ "input_tokens": 9471,
+ "output_tokens": 1980,
+ "worker_job_id": "bc133ca6f0ed921e4b4bad6c0ed666ffa1ac5825ffbff2d8f047511e9178d8b6",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_111_histogram",
+ "input_binary_sha256": "fce739335598496a8510e54083ac8beac8c01bc6f8652292e9aae590036385e3",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "undefined8 *FUN_00101139(undefined8 *result_struct, char *input_str)\n{\n  int char_counts[26];\n  char current_char;\n  int max_freq;\n  int freq_count;\n  int i;\n  char *char_list;\n  long *freq_list;\n  long stack_canary;\n  long num_max_freq_chars;\n\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\n  \n  if (input_str == (char *)0x0) {\n    num_max_freq_chars = 0;\n    char_list = (char *)0x0;\n    freq_list = (long *)0x0;\n  }\n  else {\n    for (i = 0; i < 26; i++) {\n      char_counts[i] = 0;\n    }\n\n    current_char = *input_str;\n    while (current_char != '\\0') {\n      if (current_char >= 'a' && current_char <= 'z') {\n        char_counts[current_char - 'a']++;\n      }\n      input_str++;\n      current_char = *input_str;\n    }\n\n    max_freq = 0;\n    for (i = 0; i < 26; i++) {\n      if (char_counts[i] > max_freq) {\n        max_freq = char_counts[i];\n      }\n    }\n\n    if (max_freq == 0) {\n      char_list = (char *)0x0;\n      freq_list = (long *)0x0;\n      num_max_freq_chars = 0;\n    }\n    else {\n      freq_count = 0;\n      for (i = 0; i < 26; i++) {\n        if (char_counts[i] == max_freq) {\n          freq_count++;\n        }\n      }\n      \n      num_max_freq_chars = (long)freq_count;\n      char_list = malloc(num_max_freq_chars * 8);\n      freq_list = malloc(num_max_freq_chars * 8);\n      \n      int current_idx = 0;\n      for (i = 0; i < 26; i++) {\n        if (char_counts[i] == max_freq) {\n          char *temp_char = malloc(2);\n          temp_char[0] = (char)i + 'a';\n          temp_char[1] = '\\0';\n          ((char **)char_list)[current_idx] = temp_char;\n          ((long *)freq_list)[current_idx] = (long)max_freq;\n          current_idx++;\n        }\n      }\n    }\n  }\n\n  result_struct[0] = (undefined8 *)char_list;\n  result_struct[1] = (undefined8 *)freq_list;\n  result_struct[2] = (undefined8 *)num_max_freq_chars;\n\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) { //fixed\n    __stack_chk_fail();\n  }\n  \n  return result_struct; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8 * FUN_00101139(undefined8 *param_1,char *param_2)\\n\\n{\\n  int *piVar1;\\n  char cVar2; //I4\\n  int iVar3;\\n  long *plVar4;\\n  void *pvVar5; //I4\\n  void *pvVar6; //I4\\n  char *pcVar7;\\n  long lVar8;\\n  long *plVar9; //I4\\n  int iVar10; //I4\\n  long in_FS_OFFSET; //I4\\n  long local_b0; //I4\\n  long local_a8 [13];\\n  long local_40 [2];\\n  \\n  local_40[0] = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  if (param_2 == (char *)0x0) {\\n    local_b0 = 0; //I4\\n    pvVar6 = (void *)0x0; //I4\\n    pvVar5 = (void *)0x0; //I4\\n  }\\n  else {\\n    plVar9 = local_a8; //I4\\n    for (lVar8 = 0xd; lVar8 != 0; lVar8 = lVar8 + -1) {\\n      *plVar9 = 0; //I1\\n      plVar9 = plVar9 + 1; //I4\\n    }\\n    cVar2 = *param_2; //I4\\n    while (cVar2 != '\\\\0') {\\n      param_2 = param_2 + 1;\\n      if ((byte)(cVar2 + 0x9fU) < 0x1a) {\\n        piVar1 = (int *)((long)local_a8 + (long)(cVar2 + -0x61) * 4); //I1\\n        *piVar1 = *piVar1 + 1; //I1\\n      }\\n      cVar2 = *param_2; //I4\\n    }\\n    plVar9 = local_a8; //I4\\n    iVar10 = 0; //I4\\n    plVar4 = plVar9; //I4\\n    do {\\n      if (iVar10 < (int)*plVar4) {\\n        iVar10 = (int)*plVar4; //I4\\n      }\\n      plVar4 = (long *)((long)plVar4 + 4); //I1\\n    } while (local_40 != plVar4);\\n    if (iVar10 == 0) {\\n      pvVar5 = (void *)0x0;\\n      pvVar6 = (void *)0x0;\\n      local_b0 = 0;\\n    }\\n    else {\\n      iVar3 = 0;\\n      do {\\n        iVar3 = iVar3 + (uint)(iVar10 == (int)*plVar9);\\n        plVar9 = (long *)((long)plVar9 + 4); //I1\\n      } while (plVar9 != local_40);\\n      local_b0 = (long)iVar3;\\n      pvVar5 = malloc(local_b0 * 8);\\n      pvVar6 = malloc(local_b0 * 8);\\n      lVar8 = 0;\\n      iVar3 = 0;\\n      do {\\n        if (iVar10 == *(int *)((long)local_a8 + lVar8 * 4)) { //I1\\n          pcVar7 = malloc(2);\\n          *pcVar7 = (char)lVar8 + 'a';\\n          pcVar7[1] = '\\\\0';\\n          *(char **)((long)pvVar5 + (long)iVar3 * 8) = pcVar7; //I1\\n          *(long *)((long)pvVar6 + (long)iVar3 * 8) = (long)iVar10; //I1\\n          iVar3 = iVar3 + 1;\\n        }\\n        lVar8 = lVar8 + 1;\\n      } while (lVar8 != 0x1a);\\n    }\\n  }\\n  *param_1 = pvVar5;\\n  param_1[1] = pvVar6; //I1\\n  param_1[2] = local_b0; //I1\\n  if (local_40[0] == *(long *)(in_FS_OFFSET + 0x28)) { //I3\\n    return param_1;\\n  }\\n                    /* WARNING: Subroutine does not return */\\n  __stack_chk_fail();\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nundefined8 *FUN_00101139(undefined8 *result_struct, char *input_str)\\n{\\n  int char_counts[26];\\n  char current_char;\\n  int max_freq;\\n  int freq_count;\\n  int i;\\n  char *char_list;\\n  long *freq_list;\\n  long stack_canary;\\n  long num_max_freq_chars;\\n\\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\\n  \\n  if (input_str == (char *)0x0) {\\n    num_max_freq_chars = 0;\\n    char_list = (char *)0x0;\\n    freq_list = (long *)0x0;\\n  }\\n  else {\\n    for (i = 0; i < 26; i++) {\\n      char_counts[i] = 0;\\n    }\\n\\n    current_char = *input_str;\\n    while (current_char != '\\\\0') {\\n      if (current_char >= 'a' && current_char <= 'z') {\\n        char_counts[current_char - 'a']++;\\n      }\\n      input_str++;\\n      current_char = *input_str;\\n    }\\n\\n    max_freq = 0;\\n    for (i = 0; i < 26; i++) {\\n      if (char_counts[i] > max_freq) {\\n        max_freq = char_counts[i];\\n      }\\n    }\\n\\n    if (max_freq == 0) {\\n      char_list = (char *)0x0;\\n      freq_list = (long *)0x0;\\n      num_max_freq_chars = 0;\\n    }\\n    else {\\n      freq_count = 0;\\n      for (i = 0; i < 26; i++) {\\n        if (char_counts[i] == max_freq) {\\n          freq_count++;\\n        }\\n      }\\n      \\n      num_max_freq_chars = (long)freq_count;\\n      char_list = malloc(num_max_freq_chars * 8);\\n      freq_list = malloc(num_max_freq_chars * 8);\\n      \\n      int current_idx = 0;\\n      for (i = 0; i < 26; i++) {\\n        if (char_counts[i] == max_freq) {\\n          char *temp_char = malloc(2);\\n          temp_char[0] = (char)i + 'a';\\n          temp_char[1] = '\\\\0';\\n          ((char **)char_list)[current_idx] = temp_char;\\n          ((long *)freq_list)[current_idx] = (long)max_freq;\\n          current_idx++;\\n        }\\n      }\\n    }\\n  }\\n\\n  result_struct[0] = (undefined8 *)char_list;\\n  result_struct[1] = (undefined8 *)freq_list;\\n  result_struct[2] = (undefined8 *)num_max_freq_chars;\\n\\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) { //fixed\\n    __stack_chk_fail();\\n  }\\n  \\n  return result_struct; //fixed\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 9471,\n    \"completion_tokens\": 1980,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8 * FUN_00101139(undefined8 *param_1,char *param_2)\n\n{\n  int *piVar1;\n  char cVar2;\n  int iVar3;\n  long *plVar4;\n  void *pvVar5;\n  void *pvVar6;\n  char *pcVar7;\n  long lVar8;\n  long *plVar9;\n  int iVar10;\n  long in_FS_OFFSET;\n  long local_b0;\n  long local_a8 [13];\n  long local_40 [2];\n  \n  local_40[0] = *(long *)(in_FS_OFFSET + 0x28);\n  if (param_2 == (char *)0x0) {\n    local_b0 = 0;\n    pvVar6 = (void *)0x0;\n    pvVar5 = (void *)0x0;\n  }\n  else {\n    plVar9 = local_a8;\n    for (lVar8 = 0xd; lVar8 != 0; lVar8 = lVar8 + -1) {\n      *plVar9 = 0;\n      plVar9 = plVar9 + 1;\n    }\n    cVar2 = *param_2;\n    while (cVar2 != '\\0') {\n      param_2 = param_2 + 1;\n      if ((byte)(cVar2 + 0x9fU) < 0x1a) {\n        piVar1 = (int *)((long)local_a8 + (long)(cVar2 + -0x61) * 4);\n        *piVar1 = *piVar1 + 1;\n      }\n      cVar2 = *param_2;\n    }\n    plVar9 = local_a8;\n    iVar10 = 0;\n    plVar4 = plVar9;\n    do {\n      if (iVar10 < (int)*plVar4) {\n        iVar10 = (int)*plVar4;\n      }\n      plVar4 = (long *)((long)plVar4 + 4);\n    } while (local_40 != plVar4);\n    if (iVar10 == 0) {\n      pvVar5 = (void *)0x0;\n      pvVar6 = (void *)0x0;\n      local_b0 = 0;\n    }\n    else {\n      iVar3 = 0;\n      do {\n        iVar3 = iVar3 + (uint)(iVar10 == (int)*plVar9);\n        plVar9 = (long *)((long)plVar9 + 4);\n      } while (plVar9 != local_40);\n      local_b0 = (long)iVar3;\n      pvVar5 = malloc(local_b0 * 8);\n      pvVar6 = malloc(local_b0 * 8);\n      lVar8 = 0;\n      iVar3 = 0;\n      do {\n        if (iVar10 == *(int *)((long)local_a8 + lVar8 * 4)) {\n          pcVar7 = malloc(2);\n          *pcVar7 = (char)lVar8 + 'a';\n          pcVar7[1] = '\\0';\n          *(char **)((long)pvVar5 + (long)iVar3 * 8) = pcVar7;\n          *(long *)((long)pvVar6 + (long)iVar3 * 8) = (long)iVar10;\n          iVar3 = iVar3 + 1;\n        }\n        lVar8 = lVar8 + 1;\n      } while (lVar8 != 0x1a);\n    }\n  }\n  *param_1 = pvVar5;\n  param_1[1] = pvVar6;\n  param_1[2] = local_b0;\n  if (local_40[0] == *(long *)(in_FS_OFFSET + 0x28)) {\n    return param_1;\n  }\n                    /* WARNING: Subroutine does not return */\n  __stack_chk_fail();\n}\n\n",
+  "input_tokens": 9471,
+  "output_tokens": 1980,
+  "latency_s": 48.66,
+  "wall_seconds": 48.65568709198851,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 48.66,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_111_histogram",
+  "job_id": "bc133ca6f0ed921e4b4bad6c0ed666ffa1ac5825ffbff2d8f047511e9178d8b6",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796077614,
+ "source_sha256": "b612034ed56ec2baf8d6ec4e137ae729c1353affd2e14402d51f5697b2bd6847",
+ "output_sha256": "c21b1bb9fa72968283003036d637e6053fc1f505c07db74c1288113d9fb33b6c"
+}

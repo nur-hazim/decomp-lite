@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "pwm",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.8,
+ "input_tokens": 1772,
+ "output_tokens": 565,
+ "worker_job_id": "38dcbe17190ea57c32d894310a56c4d6169c9ab2403cc4566552b80a36c9edc0",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001824",
+ "input_binary_sha256": "93a8f9294518604c40436124a0579345c7f4d4bac77e6742d8c32bf768587d2e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nmoments(double *data, int n, double a, double b, int corr, double *mom)\n{\n    int i;\n    double sum1 = 0.0, sum2 = 0.0, sum3 = 0.0, fac;\n\n    if (a == 0.0 && b == 0.0) {\n        if (corr == 0) {\n            for (i = 0; i < n; i++) {\n                sum1 += data[i];\n                sum2 += data[i] * (n - 1 - i);\n                sum3 += data[i] * (n - 1 - i) * (n - 2 - i);\n            }\n        } else if (corr == 1) {\n            for (i = 0; i < n; i++) {\n                sum1 += data[i];\n                sum2 += data[i] * i;\n                sum3 += data[i] * i * (i - 1);\n            }\n        } else {\n            for (i = 0; i < n; i++)\n                sum1 += data[i];\n        }\n    } else {\n        if (corr == 0) {\n            for (i = 0; i < n; i++) {\n                fac = 1.0 - ((double)(i + 1) + a) / (n + b);\n                sum1 += data[i];\n                sum2 += data[i] * fac;\n                sum3 += data[i] * fac * fac;\n            }\n        } else if (corr == 1) {\n            for (i = 0; i < n; i++) {\n                fac = ((double)(i + 1) + a) / (n + b);\n                sum1 += data[i];\n                sum2 += data[i] * fac;\n                sum3 += data[i] * fac * fac;\n            }\n        } else {\n            for (i = 0; i < n; i++)\n                sum1 += data[i];\n        }\n    }\n\n    mom[0] = sum1 / n;\n    mom[1] = sum2 / n / (n - 1);\n    mom[2] = sum3 / n / ((n - 1) * (n - 2));\n}\n",
+  "raw_text": " void\nmoments(double *data, int n, double a, double b, int corr, double *mom)\n{\n    int i;\n    double sum1 = 0.0, sum2 = 0.0, sum3 = 0.0, fac;\n\n    if (a == 0.0 && b == 0.0) {\n        if (corr == 0) {\n            for (i = 0; i < n; i++) {\n                sum1 += data[i];\n                sum2 += data[i] * (n - 1 - i);\n                sum3 += data[i] * (n - 1 - i) * (n - 2 - i);\n            }\n        } else if (corr == 1) {\n            for (i = 0; i < n; i++) {\n                sum1 += data[i];\n                sum2 += data[i] * i;\n                sum3 += data[i] * i * (i - 1);\n            }\n        } else {\n            for (i = 0; i < n; i++)\n                sum1 += data[i];\n        }\n    } else {\n        if (corr == 0) {\n            for (i = 0; i < n; i++) {\n                fac = 1.0 - ((double)(i + 1) + a) / (n + b);\n                sum1 += data[i];\n                sum2 += data[i] * fac;\n                sum3 += data[i] * fac * fac;\n            }\n        } else if (corr == 1) {\n            for (i = 0; i < n; i++) {\n                fac = ((double)(i + 1) + a) / (n + b);\n                sum1 += data[i];\n                sum2 += data[i] * fac;\n                sum3 += data[i] * fac * fac;\n            }\n        } else {\n            for (i = 0; i < n; i++)\n                sum1 += data[i];\n        }\n    }\n\n    mom[0] = sum1 / n;\n    mom[1] = sum2 / n / (n - 1);\n    mom[2] = sum3 / n / ((n - 1) * (n - 2));\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_00101100(double param_1,double param_2,double *param_3,uint param_4,double *param_5,\n                 int param_6)\n\n{\n  long lVar1;\n  int iVar2;\n  uint uVar3;\n  ulong uVar4;\n  double *pdVar5;\n  double *pdVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  double dVar10;\n  double dVar11;\n  double dVar12;\n  \n  dVar12 = (double)(int)param_4;\n  if ((param_1 == 0.0) && (param_2 == 0.0)) {\n    if ((int)param_4 < 1) {\nLAB_001013c0:\n      dVar10 = 0.0;\n      dVar11 = 0.0;\n      dVar7 = dVar11;\n      goto LAB_001011b0;\n    }\n    if (param_6 == 0) {\n      iVar2 = param_4 - 1;\n      dVar10 = 0.0;\n      dVar8 = (double)iVar2;\n      dVar11 = 0.0;\n      dVar7 = dVar11;\n      do {\n        dVar9 = *param_3;\n        iVar2 = iVar2 + -1;\n        param_3 = param_3 + 1;\n        dVar7 = dVar7 + dVar9;\n        dVar9 = dVar9 * dVar8;\n        dVar8 = (double)iVar2;\n        dVar11 = dVar11 + dVar9;\n        dVar10 = dVar10 + dVar9 * dVar8;\n      } while (iVar2 != -1);\n      goto LAB_001011b0;\n    }\n    if (param_6 == 1) {\n      dVar10 = 0.0;\n      uVar4 = 0;\n      dVar11 = 0.0;\n      dVar7 = 0.0;\n      do {\n        pdVar5 = param_3 + uVar4;\n        iVar2 = (int)uVar4;\n        uVar4 = uVar4 + 1;\n        dVar7 = dVar7 + *pdVar5;\n        dVar8 = (double)iVar2 * *pdVar5;\n        dVar11 = dVar11 + dVar8;\n        dVar10 = dVar10 + dVar8 * (double)(iVar2 + -1);\n      } while (param_4 != uVar4);\n      goto LAB_001011b0;\n    }\n    if (param_4 == 1) {\nLAB_001013d1:\n      uVar3 = 1;\n      dVar7 = 0.0;\n    }\n    else {\n      dVar7 = 0.0;\n      pdVar5 = param_3;\n      do {\n        pdVar6 = pdVar5 + 2;\n        dVar7 = dVar7 + *pdVar5 + pdVar5[1];\n        pdVar5 = pdVar6;\n      } while (pdVar6 != param_3 + (ulong)(param_4 >> 1) * 2);\n      uVar3 = (param_4 & 0xfffffffe) + 1;\n      if ((param_4 & 1) == 0) goto LAB_00101369;\n    }\nLAB_00101360:\n    dVar7 = dVar7 + param_3[(long)(int)uVar3 + -1];\n  }\n  else {\n    if ((int)param_4 < 1) goto LAB_001013c0;\n    if (param_6 == 0) {\n      dVar10 = 0.0;\n      uVar4 = 1;\n      dVar11 = 0.0;\n      dVar7 = dVar11;\n      do {\n        lVar1 = uVar4 - 1;\n        iVar2 = (int)uVar4;\n        uVar4 = uVar4 + 1;\n        dVar7 = dVar7 + param_3[lVar1];\n        dVar9 = DAT_00102000 - ((double)iVar2 + param_1) / (param_2 + dVar12);\n        dVar8 = param_3[lVar1] * dVar9;\n        dVar11 = dVar11 + dVar8;\n        dVar10 = dVar10 + dVar9 * dVar8;\n      } while (uVar4 != param_4 + 1);\n      goto LAB_001011b0;\n    }\n    if (param_6 == 1) {\n      dVar10 = 0.0;\n      uVar4 = 1;\n      dVar11 = 0.0;\n      dVar7 = dVar11;\n      do {\n        lVar1 = uVar4 - 1;\n        iVar2 = (int)uVar4;\n        uVar4 = uVar4 + 1;\n        dVar7 = dVar7 + param_3[lVar1];\n        dVar9 = ((double)iVar2 + param_1) / (param_2 + dVar12);\n        dVar8 = param_3[lVar1] * dVar9;\n        dVar11 = dVar11 + dVar8;\n        dVar10 = dVar10 + dVar8 * dVar9;\n      } while (uVar4 != param_4 + 1);\n      goto LAB_001011b0;\n    }\n    if (param_4 == 1) goto LAB_001013d1;\n    dVar7 = 0.0;\n    pdVar5 = param_3;\n    do {\n      pdVar6 = pdVar5 + 2;\n      dVar7 = dVar7 + *pdVar5 + pdVar5[1];\n      pdVar5 = pdVar6;\n    } while (param_3 + (ulong)(param_4 >> 1) * 2 != pdVar6);\n    if ((param_4 & 1) != 0) {\n      uVar3 = param_4 | 1;\n      goto LAB_00101360;\n    }\n  }\nLAB_00101369:\n  dVar10 = 0.0;\n  dVar11 = 0.0;\nLAB_001011b0:\n  *param_5 = dVar7 / dVar12;\n  param_5[1] = (dVar11 / dVar12) / (double)(int)(param_4 - 1);\n  param_5[2] = (dVar10 / dVar12) / (double)(int)((param_4 - 2) * (param_4 - 1));\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 1772,
+  "output_tokens": 565,
+  "latency_s": 10.8,
+  "wall_seconds": 10.799772644881159,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001824",
+  "job_id": "38dcbe17190ea57c32d894310a56c4d6169c9ab2403cc4566552b80a36c9edc0",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556389,
+ "source_sha256": "6f808a07d3308f7b5f89a11621758dc37e1d73e32849ddc247085ea7818a9894",
+ "output_sha256": "545bce1c9f67e7e4ce2d5760bb00ada833f33e1e6445e7b705c511a5e1aa6e91"
+}

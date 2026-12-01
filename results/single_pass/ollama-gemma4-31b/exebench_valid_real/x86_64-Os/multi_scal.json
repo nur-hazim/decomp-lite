@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "multi_scal",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n000000000000112c <sub_112c>:\n    112c:\tf3 0f 1e fa          \tendbr64\n    1130:\t41 56                \tpush   %r14\n    1132:\t49 89 cb             \tmov    %rcx,%r11\n    1135:\t49 89 f2             \tmov    %rsi,%r10\n    1138:\t48 89 d6             \tmov    %rdx,%rsi\n    113b:\t53                   \tpush   %rbx\n    113c:\t48 63 5c 24 18       \tmovslq 0x18(%rsp),%rbx\n    1141:\t0f 57 c0             \txorps  %xmm0,%xmm0\n    1144:\t48 63 4c 24 20       \tmovslq 0x20(%rsp),%rcx\n    1149:\t8b 04 9a             \tmov    (%rdx,%rbx,4),%eax\n    114c:\t48 8d 5c 9e 04       \tlea    0x4(%rsi,%rbx,4),%rbx\n    1151:\t8d 50 ff             \tlea    -0x1(%rax),%edx\n    1154:\t41 8b 04 89          \tmov    (%r9,%rcx,4),%eax\n    1158:\t4d 8d 4c 89 04       \tlea    0x4(%r9,%rcx,4),%r9\n    115d:\tff c8                \tdec    %eax\n    115f:\t8b 33                \tmov    (%rbx),%esi\n    1161:\t8d 4e ff             \tlea    -0x1(%rsi),%ecx\n    1164:\t39 d1                \tcmp    %edx,%ecx\n    1166:\t7f 0d                \tjg     1175\n    1168:\t48 8b 44 24 28       \tmov    0x28(%rsp),%rax\n    116d:\tf2 0f 11 00          \tmovsd  %xmm0,(%rax)\n    1171:\t5b                   \tpop    %rbx\n    1172:\t41 5e                \tpop    %r14\n    1174:\tc3                   \tret\n    1175:\t41 8b 09             \tmov    (%r9),%ecx\n    1178:\tff c9                \tdec    %ecx\n    117a:\t39 c1                \tcmp    %eax,%ecx\n    117c:\t7e ea                \tjle    1168\n    117e:\t48 63 c8             \tmovslq %eax,%rcx\n    1181:\t48 63 f2             \tmovslq %edx,%rsi\n    1184:\t45 8b 34 88          \tmov    (%r8,%rcx,4),%r14d\n    1188:\t45 39 34 b2          \tcmp    %r14d,(%r10,%rsi,4)\n    118c:\t75 20                \tjne    11ae\n    118e:\tf2 0f 10 0c f7       \tmovsd  (%rdi,%rsi,8),%xmm1\n    1193:\tf2 41 0f 59 0c cb    \tmulsd  (%r11,%rcx,8),%xmm1\n    1199:\tff c2                \tinc    %edx\n    119b:\tff c0                \tinc    %eax\n    119d:\t48 8b 74 24 30       \tmov    0x30(%rsp),%rsi\n    11a2:\tc7 06 01 00 00 00    \tmovl   $0x1,(%rsi)\n    11a8:\tf2 0f 58 c1          \taddsd  %xmm1,%xmm0\n    11ac:\teb b1                \tjmp    115f\n    11ae:\t7d 04                \tjge    11b4\n    11b0:\tff c2                \tinc    %edx\n    11b2:\teb ab                \tjmp    115f\n    11b4:\tff c0                \tinc    %eax\n    11b6:\teb a7                \tjmp    115f\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stdio.h>\n\nvoid calculate_weighted_sum(double *a, int *b, int *c, double *d, int *e, int *f, int idx_c, int idx_f, double *result, int *found) {\n    double sum = 0.0;\n    int v3 = c[idx_c] - 1;\n    int v6 = f[idx_f] - 1;\n    int *ptr_c = &c[idx_c + 1];\n    int *ptr_f = &f[idx_f + 1];\n\n    while (1) {\n        if (*ptr_c - 1 <= v3) {\n            break;\n        }\n        if (*ptr_f - 1 <= v6) {\n            break;\n        }\n\n        if (e[v6] == b[v3]) {\n            sum += a[v3] * d[v6];\n            *found = 1;\n            v3++;\n            v6++;\n        } else if (v6 > v3) {\n            v6++;\n        } else {\n            v3++;\n        }\n    }\n\n    *result = sum;\n}",
+   "latency_s": 167.69,
+   "input_tokens": 1544,
+   "output_tokens": 7842,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 167.69,
+ "input_tokens": 1544,
+ "output_tokens": 7842,
+ "finished_at": 1794949300
+}

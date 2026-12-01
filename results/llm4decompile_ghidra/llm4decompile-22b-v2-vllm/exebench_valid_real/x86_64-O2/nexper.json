@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "nexper",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 10.42,
+ "input_tokens": 1138,
+ "output_tokens": 541,
+ "worker_job_id": "b24c724d482b7c543aba08501197c178b9efad11e4fac9ebcf47f19339738ce7",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001367",
+ "input_binary_sha256": "b807a6486cf285d24a739af03644d19a1de55759614f4ec9093ff9f296a548cf",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void\nperm (int n, int *perm, int *init, int *fixed)\n{\n  int i, j, k, s, t, u, p, q, r;\n\n  if (*init)\n    {\n      if (*fixed == 1)\n {\n   s = 0;\n   for (i = 1; i <= n; i++)\n     {\n       t = perm[i];\n       perm[i] = perm[n + 1 - i];\n       perm[n + 1 - i] = t;\n     }\n   *fixed = 0;\n   if (perm[n] == 1 && perm[1] == n % 2 + 2)\n     {\n       for (i = 2; i <= n - 1; i++)\n  if (perm[i] != perm[i - 1] + 1)\n    return;\n       *init = 0;\n     }\n }\n      else\n {\n   s = 0;\n   for (i = 2; i <= n; i++)\n     {\n       t = perm[i];\n       u = 0;\n       for (j = 1; j < i; j++)\n  if (perm[j] > t)\n    u++;\n       s += u;\n       if (s % 2 != u * (i - 1))\n  {\n    s = (s + 1) % 2;\n    p = i;\n    q = n + 1 + s;\n    r = perm[1];\n    for (j = 1; j < i; j++)\n      if ((perm[j] - q) * (perm[j] - t) < 0)\n        {\n   r = perm[j];\n   k = j;\n }\n    perm[k] = t;\n    perm[p] = r;\n    *fixed = 1;\n    return;\n  }\n     }\n   *init = 0;\n }\n    }\n  else\n    {\n      for (i = 1; i <= n; i += 2)\n {\n   perm[i] = i;\n   perm[i + 1] = i + 1;\n }\n      *init = 1;\n      *fixed = 1;\n    }\n}\n",
+  "raw_text": " void\nperm (int n, int *perm, int *init, int *fixed)\n{\n  int i, j, k, s, t, u, p, q, r;\n\n  if (*init)\n    {\n      if (*fixed == 1)\n {\n   s = 0;\n   for (i = 1; i <= n; i++)\n     {\n       t = perm[i];\n       perm[i] = perm[n + 1 - i];\n       perm[n + 1 - i] = t;\n     }\n   *fixed = 0;\n   if (perm[n] == 1 && perm[1] == n % 2 + 2)\n     {\n       for (i = 2; i <= n - 1; i++)\n  if (perm[i] != perm[i - 1] + 1)\n    return;\n       *init = 0;\n     }\n }\n      else\n {\n   s = 0;\n   for (i = 2; i <= n; i++)\n     {\n       t = perm[i];\n       u = 0;\n       for (j = 1; j < i; j++)\n  if (perm[j] > t)\n    u++;\n       s += u;\n       if (s % 2 != u * (i - 1))\n  {\n    s = (s + 1) % 2;\n    p = i;\n    q = n + 1 + s;\n    r = perm[1];\n    for (j = 1; j < i; j++)\n      if ((perm[j] - q) * (perm[j] - t) < 0)\n        {\n   r = perm[j];\n   k = j;\n }\n    perm[k] = t;\n    perm[p] = r;\n    *fixed = 1;\n    return;\n  }\n     }\n   *init = 0;\n }\n    }\n  else\n    {\n      for (i = 1; i <= n; i += 2)\n {\n   perm[i] = i;\n   perm[i + 1] = i + 1;\n }\n      *init = 1;\n      *fixed = 1;\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_00101160(int param_1,long param_2,int *param_3,int *param_4)\n\n{\n  ulong *puVar1;\n  long lVar2;\n  int iVar3;\n  int iVar4;\n  int *piVar5;\n  int iVar6;\n  int *piVar7;\n  ulong uVar8;\n  int iVar9;\n  uint uVar10;\n  int in_R11D;\n  \n  if (*param_3 != 0) {\n    if (*param_4 == 1) {\n      puVar1 = (ulong *)(param_2 + 4);\n      *puVar1 = *puVar1 << 0x20 | *puVar1 >> 0x20;\n      *param_4 = 0;\n      if (*(int *)(param_2 + (long)param_1 * 4) != 1) {\n        return;\n      }\n      if (*(int *)(param_2 + 4) != param_1 % 2 + 2) {\n        return;\n      }\n      if (3 < param_1) {\n        piVar7 = (int *)(param_2 + 8);\n        iVar9 = *(int *)(param_2 + 4);\n        do {\n          iVar3 = *piVar7;\n          if (iVar3 != iVar9 + 1) {\n            return;\n          }\n          piVar7 = piVar7 + 1;\n          iVar9 = iVar3;\n        } while (piVar7 != (int *)(param_2 + 0xc + (ulong)(param_1 - 4) * 4));\n      }\n    }\n    else if (1 < param_1) {\n      piVar7 = (int *)(param_2 + 8);\n      uVar10 = 2;\n      iVar9 = 0;\n      do {\n        iVar3 = *piVar7;\n        iVar6 = 0;\n        piVar5 = (int *)(param_2 + 4);\n        do {\n          iVar4 = *piVar5;\n          piVar5 = piVar5 + 1;\n          iVar6 = iVar6 + (uint)(iVar3 < iVar4);\n        } while (piVar5 != piVar7);\n        iVar9 = iVar9 + iVar6;\n        if ((iVar9 % 2) * (uVar10 - 1) != iVar6) {\n          uVar8 = 1;\n          iVar9 = ((iVar9 + 1) % 2) * (param_1 + 1);\n          do {\n            iVar6 = *(int *)(param_2 + uVar8 * 4);\n            if ((iVar6 - iVar9 ^ iVar6 - iVar3) < 0) {\n              iVar9 = iVar6;\n              in_R11D = (int)uVar8;\n            }\n            uVar8 = uVar8 + 1;\n          } while (uVar8 != uVar10);\n          *(int *)(param_2 + (long)in_R11D * 4) = iVar3;\n          *piVar7 = iVar9;\n          *param_4 = 1;\n          return;\n        }\n        uVar10 = uVar10 + 1;\n        piVar7 = piVar7 + 1;\n      } while ((int)uVar10 <= param_1);\n    }\n    *param_3 = 0;\n    return;\n  }\n  if (0 < param_1) {\n    uVar10 = param_1 + 1;\n    uVar8 = 1;\n    if ((uVar10 & 1) == 0) {\n      *(undefined4 *)(param_2 + 4) = 1;\n      uVar8 = 2;\n      if ((ulong)uVar10 == 2) goto LAB_0010128d;\n    }\n    do {\n      *(int *)(param_2 + uVar8 * 4) = (int)uVar8;\n      lVar2 = uVar8 + 1;\n      uVar8 = uVar8 + 2;\n      *(int *)(param_2 + lVar2 * 4) = (int)lVar2;\n    } while (uVar10 != uVar8);\n  }\nLAB_0010128d:\n  *param_3 = 1;\n  *param_4 = 1;\n  return;\n}\n# What is the source code?\n",
+  "input_tokens": 1138,
+  "output_tokens": 541,
+  "latency_s": 10.42,
+  "wall_seconds": 10.416975419037044,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex001367",
+  "job_id": "b24c724d482b7c543aba08501197c178b9efad11e4fac9ebcf47f19339738ce7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795558115,
+ "source_sha256": "c77096988333e3f57b58909e920b8e899ea1c9fc1e68b833a7935d86fa15e54c",
+ "output_sha256": "966627650798f7d0d574706587a5d4e7050bbdb32b75d4d57391bf2db8d4bd93"
+}

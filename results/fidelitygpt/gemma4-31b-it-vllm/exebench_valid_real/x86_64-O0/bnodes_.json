@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "bnodes_",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 26.89,
+ "input_tokens": 2540,
+ "output_tokens": 1062,
+ "worker_job_id": "9dce2276bb6eccb3bc547bb2935c1279dcef9ca68c22ce07aec3adc17a2873ee",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002122",
+ "input_binary_sha256": "86a63c7073e0a6c7278e7b2104b5cda99df628a750b63943f36915d286489fe9",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long calculate_indices(int *total_elements, long array_a, long array_b, long array_c, int *result_count, int *out_val1, int *out_val2, int *out_val3)\n{\n  int current_index = 1;\n  int element_count = *total_elements;\n\n  while (true) {\n    if (element_count < current_index) {\n      *out_val1 = 0;\n      *out_val2 = (element_count - 2) * 3;\n      *out_val3 = (element_count - 2) * 2;\n      return 0;\n    }\n    int temp_val = array_c[current_index - 1]; //fixed I1\n    if (array_a[temp_val - 1] < 0) break; //fixed I1\n    current_index++;\n  }\n\n  *result_count = current_index;\n  int loop_count = 1;\n  int tracker = current_index;\n\n  while (true) {\n    int temp_val = array_b[array_c[tracker - 1] - 1]; //fixed I1\n    tracker = array_a[temp_val - 1]; //fixed I1\n    if (tracker == current_index) break;\n    loop_count++;\n    result_count[loop_count - 1] = tracker; //fixed I1\n  }\n\n  *out_val1 = loop_count;\n  *out_val3 = (element_count * 2 - loop_count) - 2;\n  *out_val2 = element_count + *out_val3 - 1;\n  return 0;\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8\\nFUN_001010f9(int *param_1,long param_2,long param_3,long param_4,int *param_5,int *param_6,\\n            int *param_7,int *param_8)\\n\\n{\\n  DAT_0010400c = *param_1;\\n  DAT_00104010 = 1;\\n  while( true ) {\\n    if (DAT_0010400c < DAT_00104010) {\\n      *param_6 = 0;\\n      *param_7 = (DAT_0010400c + -2) * 3;\\n      *param_8 = (DAT_0010400c + -2) * 2;\\n      return 0;\\n    }\\n    DAT_00104014 = *(int *)(param_4 + -4 + (long)DAT_00104010 * 4); //I1\\n    if (*(int *)(param_2 + -4 + (long)DAT_00104014 * 4) < 0) break; //I1\\n    DAT_00104010 = DAT_00104010 + 1;\\n  }\\n  *param_5 = DAT_00104010;\\n  DAT_00104018 = 1;\\n  DAT_0010401c = DAT_00104010;\\n  while( true ) {\\n    DAT_00104014 = *(int *)(param_3 + -4 + (long)*(int *)(param_4 + -4 + (long)DAT_0010401c * 4) * 4\\n                           ); //I1\\n    DAT_0010401c = *(int *)(param_2 + -4 + (long)DAT_00104014 * 4); //I1\\n    if (DAT_0010401c == DAT_00104010) break;\\n    DAT_00104018 = DAT_00104018 + 1;\\n    param_5[(long)DAT_00104018 + -1] = DAT_0010401c; //I1\\n  }\\n  *param_6 = DAT_00104018;\\n  *param_8 = (*param_1 * 2 - *param_6) + -2;\\n  *param_7 = *param_1 + *param_8 + -1;\\n  return 0;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nlong calculate_indices(int *total_elements, long array_a, long array_b, long array_c, int *result_count, int *out_val1, int *out_val2, int *out_val3)\\n{\\n  int current_index = 1;\\n  int element_count = *total_elements;\\n\\n  while (true) {\\n    if (element_count < current_index) {\\n      *out_val1 = 0;\\n      *out_val2 = (element_count - 2) * 3;\\n      *out_val3 = (element_count - 2) * 2;\\n      return 0;\\n    }\\n    int temp_val = array_c[current_index - 1]; //fixed I1\\n    if (array_a[temp_val - 1] < 0) break; //fixed I1\\n    current_index++;\\n  }\\n\\n  *result_count = current_index;\\n  int loop_count = 1;\\n  int tracker = current_index;\\n\\n  while (true) {\\n    int temp_val = array_b[array_c[tracker - 1] - 1]; //fixed I1\\n    tracker = array_a[temp_val - 1]; //fixed I1\\n    if (tracker == current_index) break;\\n    loop_count++;\\n    result_count[loop_count - 1] = tracker; //fixed I1\\n  }\\n\\n  *out_val1 = loop_count;\\n  *out_val3 = (element_count * 2 - loop_count) - 2;\\n  *out_val2 = element_count + *out_val3 - 1;\\n  return 0;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2540,\n    \"completion_tokens\": 1062,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8\nFUN_001010f9(int *param_1,long param_2,long param_3,long param_4,int *param_5,int *param_6,\n            int *param_7,int *param_8)\n\n{\n  DAT_0010400c = *param_1;\n  DAT_00104010 = 1;\n  while( true ) {\n    if (DAT_0010400c < DAT_00104010) {\n      *param_6 = 0;\n      *param_7 = (DAT_0010400c + -2) * 3;\n      *param_8 = (DAT_0010400c + -2) * 2;\n      return 0;\n    }\n    DAT_00104014 = *(int *)(param_4 + -4 + (long)DAT_00104010 * 4);\n    if (*(int *)(param_2 + -4 + (long)DAT_00104014 * 4) < 0) break;\n    DAT_00104010 = DAT_00104010 + 1;\n  }\n  *param_5 = DAT_00104010;\n  DAT_00104018 = 1;\n  DAT_0010401c = DAT_00104010;\n  while( true ) {\n    DAT_00104014 = *(int *)(param_3 + -4 + (long)*(int *)(param_4 + -4 + (long)DAT_0010401c * 4) * 4\n                           );\n    DAT_0010401c = *(int *)(param_2 + -4 + (long)DAT_00104014 * 4);\n    if (DAT_0010401c == DAT_00104010) break;\n    DAT_00104018 = DAT_00104018 + 1;\n    param_5[(long)DAT_00104018 + -1] = DAT_0010401c;\n  }\n  *param_6 = DAT_00104018;\n  *param_8 = (*param_1 * 2 - *param_6) + -2;\n  *param_7 = *param_1 + *param_8 + -1;\n  return 0;\n}\n\n",
+  "input_tokens": 2540,
+  "output_tokens": 1062,
+  "latency_s": 26.89,
+  "wall_seconds": 26.885514667999814,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 26.89,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex002122",
+  "job_id": "9dce2276bb6eccb3bc547bb2935c1279dcef9ca68c22ce07aec3adc17a2873ee",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795619656,
+ "source_sha256": "afb2652d56f104d538544928e710d6ca7baf9b1b0c225252bbb88ea9f215c6cc",
+ "output_sha256": "d3785a8d131582fa42cde73d3241cd629ed95d4519ddc6adb2291fd945a71dad"
+}

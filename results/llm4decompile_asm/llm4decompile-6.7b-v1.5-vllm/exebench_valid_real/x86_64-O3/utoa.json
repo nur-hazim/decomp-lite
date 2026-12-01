@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "utoa",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.05,
+ "input_tokens": 1045,
+ "output_tokens": 418,
+ "worker_job_id": "10bdeb2b7acc22f81e7aed845b9792d82ae206f6b5b1d2512f68c73c17008be1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000562",
+ "input_binary_sha256": "d0889fe17e8f3e3e0bd865aa408360cd58816438fd47c44c08dcc3751184e5fe",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int sub_11a0(char *dst, unsigned int src, int len)\n{\n char hex[] = \"0123456789ABCDEF\";\n char hex2[] = \"0123456789abcdef\";\n char hex3[] = \"0123456789\";\n char buf[128];\n char *p;\n\n len -= sizeof(buf);\n\n switch (len) {\n case 0:\n  return -1;\n case 1:\n  p = buf + sizeof(buf) - 1;\n  do {\n   *p-- = hex[src % 16];\n   src /= 16;\n  } while (src);\n  break;\n case 2:\n  p = buf + sizeof(buf) - 1;\n  do {\n   *p-- = hex2[src % 16];\n   src /= 16;\n  } while (src);\n  break;\n case 3:\n  p = buf + sizeof(buf) - 1;\n  do {\n   *p-- = hex3[src % 16];\n   src /= 16;\n  } while (src);\n  break;\n case 4:\n  p = buf + sizeof(buf) - 1;\n  do {\n   *p-- = src % 10 + '0';\n   src /= 10;\n  } while (src);\n  break;\n default:\n  return -1;\n }\n\n p++;\n len = buf + sizeof(buf) - p;\n p = memcpy(p, buf + sizeof(buf) - len, len);\n *p = 0;\n\n return strlcpy(dst, p, len);\n}\n",
+  "raw_text": "int sub_11a0(char *dst, unsigned int src, int len)\n{\n char hex[] = \"0123456789ABCDEF\";\n char hex2[] = \"0123456789abcdef\";\n char hex3[] = \"0123456789\";\n char buf[128];\n char *p;\n\n len -= sizeof(buf);\n\n switch (len) {\n case 0:\n  return -1;\n case 1:\n  p = buf + sizeof(buf) - 1;\n  do {\n   *p-- = hex[src % 16];\n   src /= 16;\n  } while (src);\n  break;\n case 2:\n  p = buf + sizeof(buf) - 1;\n  do {\n   *p-- = hex2[src % 16];\n   src /= 16;\n  } while (src);\n  break;\n case 3:\n  p = buf + sizeof(buf) - 1;\n  do {\n   *p-- = hex3[src % 16];\n   src /= 16;\n  } while (src);\n  break;\n case 4:\n  p = buf + sizeof(buf) - 1;\n  do {\n   *p-- = src % 10 + '0';\n   src /= 10;\n  } while (src);\n  break;\n default:\n  return -1;\n }\n\n p++;\n len = buf + sizeof(buf) - p;\n p = memcpy(p, buf + sizeof(buf) - len, len);\n *p = 0;\n\n return strlcpy(dst, p, len);\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_11a0>:\nendbr64\npush   %rbx\nsub    $0x58,%edx\nsub    $0xd0,%rsp\nmovdqa 0xed9(%rip),%xmm0\nmov    %fs:0x28,%rax\nmov    %rax,0xc8(%rsp)\nxor    %eax,%eax\nmovb   $0x0,0x10(%rsp)\nmovaps %xmm0,(%rsp)\nmovdqa 0xec5(%rip),%xmm0\nmovb   $0x0,0x30(%rsp)\nmovaps %xmm0,0x20(%rsp)\ncmp    $0x20,%edx\nja     1200\nmov    %esi,%ecx\nlea    0xe0d(%rip),%rsi\nmovslq (%rsi,%rdx,4),%rax\nadd    %rsi,%rax\nnotrack jmp *%rax\nnopl   (%rax)\nmov    $0xffffffff,%eax\nmov    0xc8(%rsp),%rdx\nsub    %fs:0x28,%rdx\njne    12f9\nadd    $0xd0,%rsp\npop    %rbx\nret\nnopl   (%rax)\nlea    0xbf(%rsp),%rbx\nmov    $0xcccccccd,%r9d\nmov    %rbx,%rdx\nnopl   0x0(%rax)\nmov    %ecx,%esi\nmov    %ecx,%eax\nsub    $0x1,%rdx\nimul   %r9,%rsi\nshr    $0x23,%rsi\nlea    (%rsi,%rsi,4),%r8d\nadd    %r8d,%r8d\nsub    %r8d,%eax\nadd    $0x30,%eax\nmov    %al,0x1(%rdx)\nmov    %ecx,%eax\nmov    %esi,%ecx\ncmp    $0x9,%eax\nja     1240\nlea    0x1(%rdx),%rsi\nlea    0xc0(%rsp),%rax\ncmp    %rax,%rsi\njae    12f0\nsub    %rdx,%rbx\nmov    %rbx,%rdx\ncall   1070 <memcpy@plt>\nmov    %rax,%rdi\nmov    %ebx,%eax\nadd    %rbx,%rdi\nmovb   $0x0,(%rdi)\njmp    1205\nlea    0xbf(%rsp),%rbx\nmov    %rbx,%rdx\nmov    %ecx,%esi\nsub    $0x1,%rdx\nmov    %ecx,%eax\nshr    $0x3,%ecx\nand    $0x7,%esi\nadd    $0x30,%esi\nmov    %sil,0x1(%rdx)\ncmp    $0x7,%eax\nja     12a0\njmp    1269\nlea    0x20(%rsp),%rsi\nlea    0xbf(%rsp),%rbx\nmov    %rbx,%rdx\nnopl   0x0(%rax)\nmov    %ecx,%eax\nsub    $0x1,%rdx\nand    $0xf,%eax\nmovzbl (%rsi,%rax,1),%eax\nmov    %al,0x1(%rdx)\nmov    %ecx,%eax\nshr    $0x4,%ecx\ncmp    $0xf,%eax\nja     12d0\njmp    1269\nnop\nxor    %eax,%eax\njmp    128d\nmov    %rsp,%rsi\njmp    12c1\ncall   1060 <__stack_chk_fail@plt>\n# What is the source code?\n",
+  "input_tokens": 1045,
+  "output_tokens": 418,
+  "latency_s": 4.05,
+  "wall_seconds": 4.05301797100401,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "valid_real:ex000562",
+  "job_id": "10bdeb2b7acc22f81e7aed845b9792d82ae206f6b5b1d2512f68c73c17008be1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795650120,
+ "source_sha256": "f496d586a64ddc563c469330ff95cab5ea7ff7775912df0abba4fb663387e6cd",
+ "output_sha256": "755e66c66ba9da508cbc3528caba933602088abfdfb2b173235e70d194c4a093"
+}

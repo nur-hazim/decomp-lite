@@ -1,0 +1,46 @@
+{
+ "repo": "exebench_test_real",
+ "function": "problem",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "ollama-gemma4-31b",
+ "pipeline": "single_pass",
+ "spec": {
+  "input": [
+   "asm"
+  ],
+  "recovery": [
+   "ollama-gemma4-31b"
+  ],
+  "reviewers": [],
+  "feedback": "none",
+  "iterations": 1
+ },
+ "status": "ok",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "turns": [
+  {
+   "model": "ollama-gemma4-31b",
+   "prompt": "recover",
+   "system_prompt": "You are an expert reverse engineer. You are given information recovered from a stripped binary for a single function compiled for the x86-64 (System V AMD64 ABI) architecture. The function was originally written in C. Reconstruct that original C source code.\n\nThe information comes only from the stripped binary. A section may read \"Not available.\" when that information could not be recovered. Use whatever is present and infer the rest.\n\nOutput rules.\nOutput only valid, compilable C code, with no markdown fences, no commentary, and no explanation.\nOutput the function definition plus any imports, includes or file-scope declarations it needs. Do not write a main function or an entry point.\nInfer reasonable names for the function, its parameters and its locals from behaviour.\nPreserve the algorithmic structure faithfully.",
+   "user_prompt": "==== Architecture ====\nx86-64 (System V AMD64 ABI)\n\n==== Machine code ====\nNot available.\n\n==== Assembly ====\n00000000000010f9 <sub_10f9>:\n    10f9:\tf3 0f 1e fa          \tendbr64\n    10fd:\t55                   \tpush   %rbp\n    10fe:\t48 89 e5             \tmov    %rsp,%rbp\n    1101:\t48 89 7d e8          \tmov    %rdi,-0x18(%rbp)\n    1105:\t48 89 75 e0          \tmov    %rsi,-0x20(%rbp)\n    1109:\t48 89 55 d8          \tmov    %rdx,-0x28(%rbp)\n    110d:\tf2 0f 10 05 eb 0e 00 \tmovsd  0xeeb(%rip),%xmm0        # 2000\n    1114:\t00\n    1115:\tf2 0f 11 45 f8       \tmovsd  %xmm0,-0x8(%rbp)\n    111a:\t48 8b 45 e0          \tmov    -0x20(%rbp),%rax\n    111e:\tf2 0f 10 40 08       \tmovsd  0x8(%rax),%xmm0\n    1123:\t48 8b 45 d8          \tmov    -0x28(%rbp),%rax\n    1127:\tf2 0f 11 00          \tmovsd  %xmm0,(%rax)\n    112b:\tf2 0f 10 45 f8       \tmovsd  -0x8(%rbp),%xmm0\n    1130:\tf3 0f 7e 0d d8 0e 00 \tmovq   0xed8(%rip),%xmm1        # 2010\n    1137:\t00\n    1138:\t66 0f 57 c1          \txorpd  %xmm1,%xmm0\n    113c:\t66 0f 28 c8          \tmovapd %xmm0,%xmm1\n    1140:\tf2 0f 59 4d f8       \tmulsd  -0x8(%rbp),%xmm1\n    1145:\t48 8b 45 e0          \tmov    -0x20(%rbp),%rax\n    1149:\tf2 0f 10 00          \tmovsd  (%rax),%xmm0\n    114d:\t48 8b 45 d8          \tmov    -0x28(%rbp),%rax\n    1151:\t48 83 c0 08          \tadd    $0x8,%rax\n    1155:\tf2 0f 59 c1          \tmulsd  %xmm1,%xmm0\n    1159:\tf2 0f 11 00          \tmovsd  %xmm0,(%rax)\n    115d:\t90                   \tnop\n    115e:\t5d                   \tpop    %rbp\n    115f:\tc3                   \tret\n\n==== Decompiler intermediate representation (P-Code) ====\nNot available.\n\n==== Decompiler pseudo C ====\nNot available.\n\n==== Control flow graph ====\nNot available.\n\n==== External references ====\nNot available.\n\n==== Read only data ====\nNot available.\n\n==== Writable data ====\nNot available.\n\n==== Frame and calling convention ====\nNot available.\n\nReconstruct the C source code for this function. Output only C code.",
+   "raw_text": "#include <stdint.h>\n\nstatic const double CONSTANT_A = 0.0; // Value recovered from 0xeeb(%rip)\nstatic const uint64_t CONSTANT_B = 0;  // Value recovered from 0xed8(%rip)\n\nvoid transform_coordinates(void *context, double *input, double *output) {\n    double temp_val = CONSTANT_A;\n    \n    output[0] = input[1];\n\n    union {\n        double d;\n        uint64_t u;\n    } conversion;\n\n    conversion.d = temp_val;\n    conversion.u ^= CONSTANT_B;\n\n    double factor = conversion.d * temp_val;\n    output[1] = input[0] * factor;\n}",
+   "latency_s": 76.69,
+   "input_tokens": 1158,
+   "output_tokens": 3595,
+   "role": "recovery 1",
+   "iteration": 1
+  }
+ ],
+ "stopped": "after iteration 1",
+ "llm_calls": 1,
+ "latency_s": 76.69,
+ "input_tokens": 1158,
+ "output_tokens": 3595,
+ "finished_at": 1794877662
+}

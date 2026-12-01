@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_87_get_row",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.1,
+ "input_tokens": 2300,
+ "output_tokens": 807,
+ "worker_job_id": "5f775917c71beb025a788e991837ca357712797428fc9698c11ffb353ca197d4",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_87_get_row",
+ "input_binary_sha256": "c640ac60acca9854aeb1b9491f51bf398a5d2877d5a7d0e2fe4f7d7de0d4ab3c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void filter_elements(ElementGroup *groups, long group_count, long target_value)\n{\n  long match_count;\n  long i;\n  long j;\n  long current_index;\n  Element *result_list;\n  \n  match_count = 0;\n  for (i = 0; i < group_count; i++) {\n    for (j = 0; j < groups[i].element_count; j++) {\n      if (groups[i].elements[j] == target_value) {\n        match_count++;\n      }\n    }\n  }\n\n  result_list = NULL;\n  if (match_count != 0) {\n    result_list = malloc(match_count * sizeof(Element));\n  }\n\n  current_index = 0;\n  for (i = 0; i < group_count; i++) {\n    for (j = groups[i].element_count - 1; j >= 0; j--) {\n      if (groups[i].elements[j] == target_value) {\n        result_list[current_index].group_id = i;\n        result_list[current_index].element_index = j;\n        current_index++;\n      }\n    }\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101119(long *param_1,long param_2,long param_3)\\n\\n{\\n  void *pvVar1;\\n  long lVar2;\\n  long lVar3;\\n  long lVar4;\\n  long lVar5;\\n  long *plVar6;\\n  \\n  lVar5 = 0;\\n  plVar6 = param_1;\\n  for (lVar2 = 0; lVar2 != param_2; lVar2 = lVar2 + 1) {\\n    for (lVar3 = 0; lVar3 != plVar6[1]; lVar3 = lVar3 + 1) { // I1\\n      if (*(long *)(*plVar6 + lVar3 * 8) == param_3) { // I1\\n        lVar5 = lVar5 + 1;\\n      }\\n    }\\n    plVar6 = plVar6 + 2; // I1\\n  }\\n  pvVar1 = (void *)0x0;\\n  if (lVar5 != 0) {\\n    pvVar1 = malloc(lVar5 << 4);\\n  }\\n  lVar2 = 0;\\n  for (lVar5 = 0; lVar5 != param_2; lVar5 = lVar5 + 1) {\\n    lVar3 = *param_1; // I1\\n    lVar4 = param_1[1]; // I1\\n    while (lVar4 = lVar4 + -1, -1 < lVar4) { // I3\\n      if (*(long *)(lVar3 + lVar4 * 8) == param_3) { // I1\\n        plVar6 = (long *)(lVar2 * 0x10 + (long)pvVar1); // I1\\n        *plVar6 = lVar5; // I1\\n        plVar6[1] = lVar4; // I1\\n        lVar2 = lVar2 + 1;\\n      }\\n    }\\n    param_1 = param_1 + 2; // I1\\n  }\\n  return; // I5\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid filter_elements(ElementGroup *groups, long group_count, long target_value)\\n{\\n  long match_count;\\n  long i;\\n  long j;\\n  long current_index;\\n  Element *result_list;\\n  \\n  match_count = 0;\\n  for (i = 0; i < group_count; i++) {\\n    for (j = 0; j < groups[i].element_count; j++) {\\n      if (groups[i].elements[j] == target_value) {\\n        match_count++;\\n      }\\n    }\\n  }\\n\\n  result_list = NULL;\\n  if (match_count != 0) {\\n    result_list = malloc(match_count * sizeof(Element));\\n  }\\n\\n  current_index = 0;\\n  for (i = 0; i < group_count; i++) {\\n    for (j = groups[i].element_count - 1; j >= 0; j--) {\\n      if (groups[i].elements[j] == target_value) {\\n        result_list[current_index].group_id = i;\\n        result_list[current_index].element_index = j;\\n        current_index++;\\n      }\\n    }\\n  }\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2300,\n    \"completion_tokens\": 807,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101119(long *param_1,long param_2,long param_3)\n\n{\n  void *pvVar1;\n  long lVar2;\n  long lVar3;\n  long lVar4;\n  long lVar5;\n  long *plVar6;\n  \n  lVar5 = 0;\n  plVar6 = param_1;\n  for (lVar2 = 0; lVar2 != param_2; lVar2 = lVar2 + 1) {\n    for (lVar3 = 0; lVar3 != plVar6[1]; lVar3 = lVar3 + 1) {\n      if (*(long *)(*plVar6 + lVar3 * 8) == param_3) {\n        lVar5 = lVar5 + 1;\n      }\n    }\n    plVar6 = plVar6 + 2;\n  }\n  pvVar1 = (void *)0x0;\n  if (lVar5 != 0) {\n    pvVar1 = malloc(lVar5 << 4);\n  }\n  lVar2 = 0;\n  for (lVar5 = 0; lVar5 != param_2; lVar5 = lVar5 + 1) {\n    lVar3 = *param_1;\n    lVar4 = param_1[1];\n    while (lVar4 = lVar4 + -1, -1 < lVar4) {\n      if (*(long *)(lVar3 + lVar4 * 8) == param_3) {\n        plVar6 = (long *)(lVar2 * 0x10 + (long)pvVar1);\n        *plVar6 = lVar5;\n        plVar6[1] = lVar4;\n        lVar2 = lVar2 + 1;\n      }\n    }\n    param_1 = param_1 + 2;\n  }\n  return;\n}\n\n",
+  "input_tokens": 2300,
+  "output_tokens": 807,
+  "latency_s": 20.1,
+  "wall_seconds": 20.10307538701454,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 20.1,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_87_get_row",
+  "job_id": "5f775917c71beb025a788e991837ca357712797428fc9698c11ffb353ca197d4",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796096339,
+ "source_sha256": "c9c36cb08f3e58109974d38d1fd3f78ea1edd903c55220f7cdaad4ccf3b2c71b",
+ "output_sha256": "48ce38bfd6866d24c8471f2089f3e6b48c1f485ed36857a1fb0ad484a6e3a3a7"
+}

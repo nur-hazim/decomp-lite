@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "escape",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 19.85,
+ "input_tokens": 2197,
+ "output_tokens": 826,
+ "worker_job_id": "586dce545481d0d78c1d1527ae191d3f447af2d5efa488989cedd7c5e2f6a3f8",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001661",
+ "input_binary_sha256": "8260fcdd48c832694f0f26b89f74351395789a243ad182d13320d3dab3fc904e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void expand_tabs_and_newlines(char *dest, char *src) //fixed\n{\n  unsigned short tab_replacement; //fixed\n  unsigned short newline_replacement; //fixed\n  char current_char; //fixed\n  int offset; //fixed\n  char *src_ptr; //fixed\n  \n  tab_replacement = DAT_00102002; //fixed\n  newline_replacement = DAT_00102000; //fixed\n  current_char = *src;\n  \n  if (current_char != '\\0') {\n    offset = 0;\n    src_ptr = src + 1;\n    while (current_char != '\\0') { //fixed\n      if (current_char == '\\t') { //fixed\n        *(unsigned short *)(dest + offset) = tab_replacement; //fixed\n        offset = offset + 2;\n        current_char = *src_ptr++; //fixed\n      }\n      else if (current_char == '\\n') { //fixed\n        *(unsigned short *)(dest + offset) = newline_replacement; //fixed\n        offset = offset + 2;\n        current_char = *src_ptr++; //fixed\n      }\n      else {\n        *(dest + offset) = current_char; //fixed\n        offset = offset + 1;\n        current_char = *src_ptr++; //fixed\n      }\n    }\n    dest = dest + offset; //fixed\n  }\n  *dest = '\\0'; //fixed\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(undefined1 *param_1,char *param_2)\\n\\n{\\n  undefined2 uVar1;\\n  undefined2 uVar2;\\n  char cVar3;\\n  int iVar4;\\n  char *pcVar5;\\n  char *pcVar6;\\n  \\n  uVar2 = DAT_00102002; // I2 Character and string literal issues\\n  uVar1 = DAT_00102000; // I2 Character and string literal issues\\n  cVar3 = *param_2;\\n  if (cVar3 != '\\\\0') {\\n    iVar4 = 0;\\n    pcVar6 = param_2 + 1;\\n    do {\\n      while (pcVar5 = param_1 + iVar4, cVar3 == '\\\\t') { // I1 Non-inertial dereferencing\\n        *(undefined2 *)pcVar5 = uVar2; // I1 Non-inertial dereferencing\\n        iVar4 = iVar4 + 2;\\n        cVar3 = *pcVar6;\\n        pcVar6 = pcVar6 + 1;\\n        if (cVar3 == '\\\\0') goto LAB_0010115b; // I3 Obfuscated control flow reconstruction\\n      }\\n      if (cVar3 == '\\\\n') {\\n        *(undefined2 *)pcVar5 = uVar1; // I1 Non-inertial dereferencing\\n        iVar4 = iVar4 + 2;\\n      }\\n      else {\\n        *pcVar5 = cVar3;\\n        iVar4 = iVar4 + 1;\\n      }\\n      cVar3 = *pcVar6;\\n      pcVar6 = pcVar6 + 1;\\n    } while (cVar3 != '\\\\0');\\nLAB_0010115b:\\n    param_1 = param_1 + iVar4;\\n  }\\n  *param_1 = 0;\\n  return; // I5 Return exceptions\\n}\",\n  \"output\": \"Output:\\nvoid expand_tabs_and_newlines(char *dest, char *src) //fixed\\n{\\n  unsigned short tab_replacement; //fixed\\n  unsigned short newline_replacement; //fixed\\n  char current_char; //fixed\\n  int offset; //fixed\\n  char *src_ptr; //fixed\\n  \\n  tab_replacement = DAT_00102002; //fixed\\n  newline_replacement = DAT_00102000; //fixed\\n  current_char = *src;\\n  \\n  if (current_char != '\\\\0') {\\n    offset = 0;\\n    src_ptr = src + 1;\\n    while (current_char != '\\\\0') { //fixed\\n      if (current_char == '\\\\t') { //fixed\\n        *(unsigned short *)(dest + offset) = tab_replacement; //fixed\\n        offset = offset + 2;\\n        current_char = *src_ptr++; //fixed\\n      }\\n      else if (current_char == '\\\\n') { //fixed\\n        *(unsigned short *)(dest + offset) = newline_replacement; //fixed\\n        offset = offset + 2;\\n        current_char = *src_ptr++; //fixed\\n      }\\n      else {\\n        *(dest + offset) = current_char; //fixed\\n        offset = offset + 1;\\n        current_char = *src_ptr++; //fixed\\n      }\\n    }\\n    dest = dest + offset; //fixed\\n  }\\n  *dest = '\\\\0'; //fixed\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2197,\n    \"completion_tokens\": 826,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(undefined1 *param_1,char *param_2)\n\n{\n  undefined2 uVar1;\n  undefined2 uVar2;\n  char cVar3;\n  int iVar4;\n  char *pcVar5;\n  char *pcVar6;\n  \n  uVar2 = DAT_00102002;\n  uVar1 = DAT_00102000;\n  cVar3 = *param_2;\n  if (cVar3 != '\\0') {\n    iVar4 = 0;\n    pcVar6 = param_2 + 1;\n    do {\n      while (pcVar5 = param_1 + iVar4, cVar3 == '\\t') {\n        *(undefined2 *)pcVar5 = uVar2;\n        iVar4 = iVar4 + 2;\n        cVar3 = *pcVar6;\n        pcVar6 = pcVar6 + 1;\n        if (cVar3 == '\\0') goto LAB_0010115b;\n      }\n      if (cVar3 == '\\n') {\n        *(undefined2 *)pcVar5 = uVar1;\n        iVar4 = iVar4 + 2;\n      }\n      else {\n        *pcVar5 = cVar3;\n        iVar4 = iVar4 + 1;\n      }\n      cVar3 = *pcVar6;\n      pcVar6 = pcVar6 + 1;\n    } while (cVar3 != '\\0');\nLAB_0010115b:\n    param_1 = param_1 + iVar4;\n  }\n  *param_1 = 0;\n  return;\n}\n\n",
+  "input_tokens": 2197,
+  "output_tokens": 826,
+  "latency_s": 19.85,
+  "wall_seconds": 19.849023825023323,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 19.85,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "test_real:ex001661",
+  "job_id": "586dce545481d0d78c1d1527ae191d3f447af2d5efa488989cedd7c5e2f6a3f8",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795569116,
+ "source_sha256": "6d5d82801f3b3b6aa5dc5c9feb228e3892dec7c68a94d5694e0e2c71c289feb0",
+ "output_sha256": "08c917739e25d419922ab5b98c1d854515403f707d0aea4e23fa9d29d20df156"
+}

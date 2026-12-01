@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "strBracketMatch",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 35.25,
+ "input_tokens": 4931,
+ "output_tokens": 1407,
+ "worker_job_id": "13047197d65eac1acd96568cae06be991a04c0e18b8a983a26670be2f8d137a6",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001397",
+ "input_binary_sha256": "a0390cd601deff3d3225b79fa1b3ef4e5ad777a3fd0db8a0ec9d9f680e1cef7d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void parse_arguments(const char *input_str, int *out_indices, int *out_count, unsigned int *last_index, int max_indices)\n{\n  char current_char;\n  int index_count;\n  int paren_depth;\n  long current_pos;\n  char quote_char;\n  unsigned int start_pos;\n\n  current_pos = 0;\n  quote_char = '\\0';\n  index_count = 0;\n  paren_depth = 0;\n\n  while (true) {\n    current_char = input_str[current_pos]; //fixed I1\n    if (current_char == '\\0') {\n      if (out_count != NULL) {\n        *out_count = -1;\n      }\n      if (last_index != NULL) {\n        *last_index = -1; //fixed I2\n      }\n      return;\n    }\n\n    if (quote_char == '\\0') {\n      start_pos = (unsigned int)current_pos;\n      switch (current_char) {\n        case '\\\"':\n        case '\\'':\n          quote_char = current_char;\n          break;\n        case '(':\n          paren_depth++;\n          break; //fixed I3\n        case ',':\n          if (paren_depth == 1 && out_indices != NULL && (max_indices < 0 || index_count < max_indices)) {\n            out_indices[index_count] = start_pos; //fixed I1, I4\n            index_count++;\n          }\n          break;\n        case ')':\n          paren_depth--;\n          if (paren_depth == 0) {\n            if (out_indices != NULL && (max_indices < 0 || index_count < max_indices)) {\n              out_indices[index_count] = start_pos; //fixed I1, I4\n              index_count++;\n            }\n            if (out_count != NULL) {\n              *out_count = index_count - 1;\n            }\n            if (last_index != NULL) {\n              *last_index = start_pos;\n            }\n            return;\n          }\n          break;\n      }\n    } else if (current_char == quote_char && input_str[current_pos - 1] != '\\\\') { //fixed I1\n      quote_char = '\\0';\n    }\n    current_pos++;\n  } //fixed I3\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010112c(long param_1,long param_2,int *param_3,undefined4 *param_4,int param_5)\\n\\n{\\n  char cVar1;\\n  int iVar2;\\n  int iVar3;\\n  long lVar4; //Distortion type I4\\n  long lVar5;\\n  char cVar6;\\n  undefined4 uVar7; //Distortion type I4\\n  \\n  lVar5 = 0;\\n  cVar6 = '\\\\0';\\n  iVar2 = 0;\\n  iVar3 = 0;\\n  do {\\n    cVar1 = *(char *)(param_1 + lVar5); //Distortion type I1\\n    if (cVar1 == '\\\\0') {\\n      if (param_3 != (int *)0x0) {\\n        *param_3 = -1;\\n      }\\n      if (param_4 != (undefined4 *)0x0) {\\n        *param_4 = 0xffffffff; //Distortion type I2\\n      }\\n      return;\\n    }\\n    if (cVar6 == '\\\\0') {\\n      uVar7 = (undefined4)lVar5;\\n      switch(cVar1) {\\n      case '\\\\\\\"':\\n      case '\\\\'':\\n        cVar6 = cVar1;\\n        break;\\n      case '(':\\n        iVar3 = iVar3 + 1;\\n      case ',':\\n        if (((iVar3 == 1) && (param_2 != 0)) && ((param_5 < 0 || (iVar2 < param_5)))) {\\n          lVar4 = (long)iVar2; //Distortion type I4\\n          iVar2 = iVar2 + 1;\\n          *(undefined4 *)(param_2 + lVar4 * 4) = uVar7; //Distortion type I1\\n        }\\n        break;\\n      case ')':\\n        iVar3 = iVar3 + -1;\\n        if (iVar3 == 0) {\\n          if ((param_2 != 0) && ((param_5 < 0 || (iVar2 < param_5)))) {\\n            lVar5 = (long)iVar2; //Distortion type I4\\n            iVar2 = iVar2 + 1;\\n            *(undefined4 *)(param_2 + lVar5 * 4) = uVar7; //Distortion type I1\\n  }\\n  if (param_3 != (int *)0x0) {\\n    *param_3 = iVar2 + -1;\\n  }\\n  if (param_4 == (undefined4 *)0x0) {\\n    return;\\n  }\\n  *param_4 = uVar7;\\n  return;\\n}\\n}\\n}\\nelse if ((cVar1 == cVar6) && (*(char *)(param_1 + -1 + lVar5) != '\\\\\\\\')) { //I1\\n  cVar6 = '\\\\0';\\n}\\nlVar5 = lVar5 + 1;\\n} while( true ); //I3\\n}\",\n  \"output\": \"Output:\\nvoid parse_arguments(const char *input_str, int *out_indices, int *out_count, unsigned int *last_index, int max_indices)\\n{\\n  char current_char;\\n  int index_count;\\n  int paren_depth;\\n  long current_pos;\\n  char quote_char;\\n  unsigned int start_pos;\\n\\n  current_pos = 0;\\n  quote_char = '\\\\0';\\n  index_count = 0;\\n  paren_depth = 0;\\n\\n  while (true) {\\n    current_char = input_str[current_pos]; //fixed I1\\n    if (current_char == '\\\\0') {\\n      if (out_count != NULL) {\\n        *out_count = -1;\\n      }\\n      if (last_index != NULL) {\\n        *last_index = -1; //fixed I2\\n      }\\n      return;\\n    }\\n\\n    if (quote_char == '\\\\0') {\\n      start_pos = (unsigned int)current_pos;\\n      switch (current_char) {\\n        case '\\\\\\\"':\\n        case '\\\\'':\\n          quote_char = current_char;\\n          break;\\n        case '(':\\n          paren_depth++;\\n          break; //fixed I3\\n        case ',':\\n          if (paren_depth == 1 && out_indices != NULL && (max_indices < 0 || index_count < max_indices)) {\\n            out_indices[index_count] = start_pos; //fixed I1, I4\\n            index_count++;\\n          }\\n          break;\\n        case ')':\\n          paren_depth--;\\n          if (paren_depth == 0) {\\n            if (out_indices != NULL && (max_indices < 0 || index_count < max_indices)) {\\n              out_indices[index_count] = start_pos; //fixed I1, I4\\n              index_count++;\\n            }\\n            if (out_count != NULL) {\\n              *out_count = index_count - 1;\\n            }\\n            if (last_index != NULL) {\\n              *last_index = start_pos;\\n            }\\n            return;\\n          }\\n          break;\\n      }\\n    } else if (current_char == quote_char && input_str[current_pos - 1] != '\\\\\\\\') { //fixed I1\\n      quote_char = '\\\\0';\\n    }\\n    current_pos++;\\n  } //fixed I3\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 4931,\n    \"completion_tokens\": 1407,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010112c(long param_1,long param_2,int *param_3,undefined4 *param_4,int param_5)\n\n{\n  char cVar1;\n  int iVar2;\n  int iVar3;\n  long lVar4;\n  long lVar5;\n  char cVar6;\n  undefined4 uVar7;\n  \n  lVar5 = 0;\n  cVar6 = '\\0';\n  iVar2 = 0;\n  iVar3 = 0;\n  do {\n    cVar1 = *(char *)(param_1 + lVar5);\n    if (cVar1 == '\\0') {\n      if (param_3 != (int *)0x0) {\n        *param_3 = -1;\n      }\n      if (param_4 != (undefined4 *)0x0) {\n        *param_4 = 0xffffffff;\n      }\n      return;\n    }\n    if (cVar6 == '\\0') {\n      uVar7 = (undefined4)lVar5;\n      switch(cVar1) {\n      case '\\\"':\n      case '\\'':\n        cVar6 = cVar1;\n        break;\n      case '(':\n        iVar3 = iVar3 + 1;\n      case ',':\n        if (((iVar3 == 1) && (param_2 != 0)) && ((param_5 < 0 || (iVar2 < param_5)))) {\n          lVar4 = (long)iVar2;\n          iVar2 = iVar2 + 1;\n          *(undefined4 *)(param_2 + lVar4 * 4) = uVar7;\n        }\n        break;\n      case ')':\n        iVar3 = iVar3 + -1;\n        if (iVar3 == 0) {\n          if ((param_2 != 0) && ((param_5 < 0 || (iVar2 < param_5)))) {\n            lVar5 = (long)iVar2;\n            iVar2 = iVar2 + 1;\n            *(undefined4 *)(param_2 + lVar5 * 4) = uVar7;\n          }\n          if (param_3 != (int *)0x0) {\n            *param_3 = iVar2 + -1;\n          }\n          if (param_4 == (undefined4 *)0x0) {\n            return;\n          }\n          *param_4 = uVar7;\n          return;\n        }\n      }\n    }\n    else if ((cVar1 == cVar6) && (*(char *)(param_1 + -1 + lVar5) != '\\\\')) {\n      cVar6 = '\\0';\n    }\n    lVar5 = lVar5 + 1;\n  } while( true );\n}\n\n",
+  "input_tokens": 4931,
+  "output_tokens": 1407,
+  "latency_s": 35.25,
+  "wall_seconds": 35.25170933300069,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 35.25,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001397",
+  "job_id": "13047197d65eac1acd96568cae06be991a04c0e18b8a983a26670be2f8d137a6",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795615594,
+ "source_sha256": "6c9d315796eee22e41019ec270c875ce73ddf89f536f1bc55fa497742560691c",
+ "output_sha256": "dd9f310ee14e128a2082b8722168f9ae883f5a85bcad7e3026df9df9bec93bc3"
+}

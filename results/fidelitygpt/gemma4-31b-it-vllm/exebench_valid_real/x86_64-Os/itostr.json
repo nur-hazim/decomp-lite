@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "itostr",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.1,
+ "input_tokens": 2248,
+ "output_tokens": 820,
+ "worker_job_id": "6597aec4e16714e7a84ae29101c5f6906bf77f842959f9cd65871d609e6248d6",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001629",
+ "input_binary_sha256": "edc4ec8918a89519e8893edbe7a3baeaa57eff588a3d80a4dfc0a8f634595742",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int itoa_custom(char *buffer, int max_len, unsigned int value)\n{\n  char temp;\n  char *current_ptr;\n  int digit;\n  unsigned long u_value;\n  int length;\n  \n  length = 0;\n  if (0 < max_len) {\n    if ((int)value < 0) {\n      *buffer = '-';\n      length = 1;\n      max_len = max_len - 1;\n      if (max_len == 0) {\n        return 1;\n      }\n      buffer = buffer + 1;\n      value = -value;\n    }\n    u_value = (unsigned long)value;\n    current_ptr = buffer;\n    while (length < max_len) { //fixed I3\n      digit = (int)u_value;\n      length = length + 1;\n      *current_ptr = (char)(digit % 10) + '0';\n      if (digit < 10) {\n        current_ptr[1] = '\\0';\n        for (; buffer < current_ptr; buffer = buffer + 1) {\n          temp = *buffer;\n          *buffer = *current_ptr;\n          *current_ptr = temp;\n          current_ptr = current_ptr - 1;\n        }\n        return length;\n      }\n      u_value = u_value / 10; //fixed I4\n      current_ptr = current_ptr + 1;\n    }\n  }\n  return length;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"int FUN_001010f9(char *param_1,int param_2,uint param_3)\\n\\n{\\n  char cVar1;\\n  char *pcVar2;\\n  int iVar3;\\n  ulong uVar4;\\n  int iVar5;\\n  \\n  iVar5 = 0;\\n  if (0 < param_2) {\\n    if ((int)param_3 < 0) {\\n      *param_1 = '-';\\n      iVar5 = 1;\\n      param_2 = param_2 + -1;\\n      if (param_2 == 0) {\\n        return 1;\\n      }\\n      param_1 = param_1 + 1;\\n      param_3 = -param_3;\\n    }\\n    uVar4 = (ulong)param_3;\\n    param_2 = param_2 + iVar5;\\n    pcVar2 = param_1;\\n    while( true ) { //I3\\n      iVar3 = (int)uVar4;\\n      iVar5 = iVar5 + 1;\\n      *pcVar2 = (char)(iVar3 % 10) + '0';\\n      if (iVar5 == param_2) break;\\n      if (iVar3 < 10) {\\n        pcVar2[1] = '\\\\0';\\n        for (; param_1 < pcVar2; param_1 = param_1 + 1) {\\n          cVar1 = *param_1;\\n          *param_1 = *pcVar2;\\n          *pcVar2 = cVar1;\\n          pcVar2 = pcVar2 + -1;\\n        }\\n        return iVar5;\\n      }\\n      uVar4 = (long)iVar3 / 10 & 0xffffffff; //I4\\n      pcVar2 = pcVar2 + 1;\\n    }\\n  }\\n  return iVar5;\\n}\",\n  \"output\": \"Output:\\nint itoa_custom(char *buffer, int max_len, unsigned int value)\\n{\\n  char temp;\\n  char *current_ptr;\\n  int digit;\\n  unsigned long u_value;\\n  int length;\\n  \\n  length = 0;\\n  if (0 < max_len) {\\n    if ((int)value < 0) {\\n      *buffer = '-';\\n      length = 1;\\n      max_len = max_len - 1;\\n      if (max_len == 0) {\\n        return 1;\\n      }\\n      buffer = buffer + 1;\\n      value = -value;\\n    }\\n    u_value = (unsigned long)value;\\n    current_ptr = buffer;\\n    while (length < max_len) { //fixed I3\\n      digit = (int)u_value;\\n      length = length + 1;\\n      *current_ptr = (char)(digit % 10) + '0';\\n      if (digit < 10) {\\n        current_ptr[1] = '\\\\0';\\n        for (; buffer < current_ptr; buffer = buffer + 1) {\\n          temp = *buffer;\\n          *buffer = *current_ptr;\\n          *current_ptr = temp;\\n          current_ptr = current_ptr - 1;\\n        }\\n        return length;\\n      }\\n      u_value = u_value / 10; //fixed I4\\n      current_ptr = current_ptr + 1;\\n    }\\n  }\\n  return length;\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2248,\n    \"completion_tokens\": 820,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nint FUN_001010f9(char *param_1,int param_2,uint param_3)\n\n{\n  char cVar1;\n  char *pcVar2;\n  int iVar3;\n  ulong uVar4;\n  int iVar5;\n  \n  iVar5 = 0;\n  if (0 < param_2) {\n    if ((int)param_3 < 0) {\n      *param_1 = '-';\n      iVar5 = 1;\n      param_2 = param_2 + -1;\n      if (param_2 == 0) {\n        return 1;\n      }\n      param_1 = param_1 + 1;\n      param_3 = -param_3;\n    }\n    uVar4 = (ulong)param_3;\n    param_2 = param_2 + iVar5;\n    pcVar2 = param_1;\n    while( true ) {\n      iVar3 = (int)uVar4;\n      iVar5 = iVar5 + 1;\n      *pcVar2 = (char)(iVar3 % 10) + '0';\n      if (iVar5 == param_2) break;\n      if (iVar3 < 10) {\n        pcVar2[1] = '\\0';\n        for (; param_1 < pcVar2; param_1 = param_1 + 1) {\n          cVar1 = *param_1;\n          *param_1 = *pcVar2;\n          *pcVar2 = cVar1;\n          pcVar2 = pcVar2 + -1;\n        }\n        return iVar5;\n      }\n      uVar4 = (long)iVar3 / 10 & 0xffffffff;\n      pcVar2 = pcVar2 + 1;\n    }\n  }\n  return iVar5;\n}\n\n",
+  "input_tokens": 2248,
+  "output_tokens": 820,
+  "latency_s": 20.1,
+  "wall_seconds": 20.098533788997884,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 20.1,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001629",
+  "job_id": "6597aec4e16714e7a84ae29101c5f6906bf77f842959f9cd65871d609e6248d6",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795625735,
+ "source_sha256": "335fea82ca5cbe994a2705341995496b29b387322c582b64a8b5b6a57cc66de0",
+ "output_sha256": "5f0b0fc2ad1c689f29d9f172c25ccabe823733c92ea5b7f2e42a98a1e4372bd9"
+}

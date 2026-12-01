@@ -1,0 +1,61 @@
+{
+ "repo": "exebench_test_real",
+ "function": "mat_vec_mul",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.74,
+ "input_tokens": 1048,
+ "output_tokens": 513,
+ "worker_job_id": "a027bdd0b513564aaa2592ce8203a302d834472f8484405a9016caaf78c79b9a",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001432",
+ "input_binary_sha256": "ec8d2c0df9dc954c3a350839e98b36dccc12275b51a099695b39aa9b95837459",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void sub_112e(char trans, int m, int n, float alpha, float *a, int lda, float *b, int ldb, float beta, float *c, int ldc)\n{\n    int i, j;\n    if (trans == 'n' || trans == 'N') {\n        if (m == n) {\n            for (j = 0; j < n; j++) {\n                for (i = 0; i < m; i++) {\n                    c[i + j * ldc] = alpha * a[i + j * lda] + beta * c[i + j * ldc];\n                }\n            }\n        } else {\n            if (trans == 'n' || trans == 'N') {\n                for (j = 0; j < n; j++) {\n                    for (i = 0; i < m; i++) {\n                        c[i + j * ldc] = alpha * a[i + j * lda] + beta * c[i + j * ldc];\n                    }\n                }\n            } else {\n                for (j = 0; j < n; j++) {\n                    for (i = 0; i < m; i++) {\n                        c[i + j * ldc] = alpha * a[j + i * lda] + beta * c[i + j * ldc];\n                    }\n                }\n            }\n        }\n    } else {\n        if (trans == 't' || trans == 'T') {\n            for (j = 0; j < n; j++) {\n                for (i = 0; i < m; i++) {\n                    c[i + j * ldc] = alpha * a[j + i * lda] + beta * c[i + j * ldc];\n                }\n            }\n        } else {\n            for (j = 0; j < n; j++) {\n                for (i = 0; i < m; i++) {\n                    c[i + j * ldc] = alpha * a[j + i * lda] + beta * c[i + j * ldc];\n                }\n            }\n        }\n    }\n}\n",
+  "raw_text": "void sub_112e(char trans, int m, int n, float alpha, float *a, int lda, float *b, int ldb, float beta, float *c, int ldc)\n{\n    int i, j;\n    if (trans == 'n' || trans == 'N') {\n        if (m == n) {\n            for (j = 0; j < n; j++) {\n                for (i = 0; i < m; i++) {\n                    c[i + j * ldc] = alpha * a[i + j * lda] + beta * c[i + j * ldc];\n                }\n            }\n        } else {\n            if (trans == 'n' || trans == 'N') {\n                for (j = 0; j < n; j++) {\n                    for (i = 0; i < m; i++) {\n                        c[i + j * ldc] = alpha * a[i + j * lda] + beta * c[i + j * ldc];\n                    }\n                }\n            } else {\n                for (j = 0; j < n; j++) {\n                    for (i = 0; i < m; i++) {\n                        c[i + j * ldc] = alpha * a[j + i * lda] + beta * c[i + j * ldc];\n                    }\n                }\n            }\n        }\n    } else {\n        if (trans == 't' || trans == 'T') {\n            for (j = 0; j < n; j++) {\n                for (i = 0; i < m; i++) {\n                    c[i + j * ldc] = alpha * a[j + i * lda] + beta * c[i + j * ldc];\n                }\n            }\n        } else {\n            for (j = 0; j < n; j++) {\n                for (i = 0; i < m; i++) {\n                    c[i + j * ldc] = alpha * a[j + i * lda] + beta * c[i + j * ldc];\n                }\n            }\n        }\n    }\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_112e>:\nendbr64\npush   %rbp\npush   %rbx\nmov    %edi,%eax\nmov    %esi,%r10d\nmov    %edx,%ebx\nmov    %rcx,%rdi\ncmp    $0x6e,%al\nje     1149\ncmp    $0x74,%al\nje     1149\npop    %rbx\npop    %rbp\nret\ncmp    %r10d,%r8d\nje     118f\ncmp    $0x6e,%al\nje     1199\ntest   %ebx,%ebx\njle    1146\nmov    %rdi,%r8\nmovslq %ebx,%rbx\nmovslq %r10d,%rax\nlea    0x0(,%rax,4),%rsi\nmovslq 0x18(%rsp),%rdx\nlea    (%r9,%rdx,4),%r11\nadd    %rdx,%rax\nlea    (%r9,%rax,4),%rcx\nmovslq 0x28(%rsp),%rax\nmov    0x20(%rsp),%rdi\nlea    (%rdi,%rax,4),%r9\nmov    $0x0,%edi\njmp    1246\nmov    %r10d,%edx\nmov    %ebx,%r10d\nmov    %edx,%ebx\njmp    114e\ntest   %ebx,%ebx\njle    1146\nmovslq 0x28(%rsp),%rax\nmov    0x20(%rsp),%rsi\nlea    (%rsi,%rax,4),%r11\nmov    %r10d,%ebp\nmovslq %ebx,%rbx\nadd    %rbx,%rax\nlea    (%rsi,%rax,4),%rbx\nmovslq %r10d,%rcx\nshl    $0x2,%rcx\nmovslq 0x18(%rsp),%rax\nlea    (%r9,%rax,4),%rsi\nmov    $0x0,%r8d\njmp    120c\nmovslq %r8d,%rax\nlea    (%rdi,%rax,4),%rdx\nmov    $0x0,%eax\npxor   %xmm1,%xmm1\nmovss  (%rdx,%rax,1),%xmm0\nmulss  (%rsi,%rax,1),%xmm0\naddss  %xmm0,%xmm1\nadd    $0x4,%rax\ncmp    %rcx,%rax\njne    11e0\nmovss  %xmm1,(%r11)\nadd    $0x4,%r11\nadd    %ebp,%r8d\ncmp    %rbx,%r11\nje     1146\npxor   %xmm1,%xmm1\ntest   %r10d,%r10d\njg     11d0\njmp    11f7\nmovss  (%rdx),%xmm0\nmulss  (%rax),%xmm0\naddss  %xmm0,%xmm1\nadd    %rsi,%rdx\nadd    $0x4,%rax\ncmp    %rcx,%rax\njne    1217\nmovss  %xmm1,(%r9,%rdi,4)\nadd    $0x1,%rdi\nadd    $0x4,%r8\ncmp    %rbx,%rdi\nje     1146\nmov    %r11,%rax\nmov    %r8,%rdx\npxor   %xmm1,%xmm1\ntest   %r10d,%r10d\njg     1217\njmp    122f\n# What is the source code?\n",
+  "input_tokens": 1048,
+  "output_tokens": 513,
+  "latency_s": 4.74,
+  "wall_seconds": 4.7431277919968124,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "test_real:ex001432",
+  "job_id": "a027bdd0b513564aaa2592ce8203a302d834472f8484405a9016caaf78c79b9a",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795646721,
+ "source_sha256": "8c2ef95ff1b6d0ebc37a6cca4ee1536384b56a6fa86d5cbe5a495a7399196c78",
+ "output_sha256": "fef03aca49afb1381ba83f10ba7614b9684ff84cba731d1edc64b86867cd1367"
+}

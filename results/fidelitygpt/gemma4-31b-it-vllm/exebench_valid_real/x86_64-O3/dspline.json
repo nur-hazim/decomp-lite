@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "dspline",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 60.25,
+ "input_tokens": 10274,
+ "output_tokens": 2528,
+ "worker_job_id": "aa230271d890908f3e48e92f2b2fb7161dc99826add7fb68818cb17552b8125e",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001583",
+ "input_binary_sha256": "3d3ed93ae5f85864b251e9ff88cb9f634900141c060f738ffb4eac65eb6e59ef",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "long solve_tridiagonal(double alpha, double beta, double *x, double *y, int n, int type_x, int type_y, double *z)\n{\n  double current_alpha;\n  double gamma;\n  double delta;\n  long status;\n  long stack_canary;\n  double temp_alpha;\n  double temp_gamma;\n  double temp_delta;\n  double alpha_stack[2002];\n\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\n  status = 1;\n\n  if (n < 2001) {\n    if (type_x == 2) {\n      z[0] = 0.0;\n    }\n    else {\n      status = 2;\n      if (type_x != 1) goto ERROR_EXIT;\n      z[0] = DAT_00102008;\n      current_alpha = (DAT_00102010 / (x[1] - x[0])) * ((y[1] - y[0]) / (x[1] - x[0]) - alpha);\n    }\n\n    delta = DAT_00102028;\n    gamma = DAT_00102020;\n    temp_delta = DAT_00102018;\n    alpha_stack[1] = current_alpha;\n\n    if (n > 2) {\n      temp_gamma = z[0];\n      for (int i = 0; i < n - 2; i++) {\n        temp_alpha = (x[i + 1] - x[i]) / (x[i + 2] - x[i]);\n        temp_delta = temp_gamma * temp_alpha + temp_delta;\n        temp_gamma = (temp_alpha - gamma) / temp_delta;\n        z[i + 1] = temp_gamma;\n        \n        double x_next = x[i + 1];\n        current_alpha = ((((y[i + 2] - y[i + 1]) / (x[i + 2] - x_next) - (y[i + 1] - y[i]) / (x_next - x[i])) * delta) / (x[i + 2] - x[i]) - temp_alpha * current_alpha) / temp_delta;\n        alpha_stack[i + 2] = current_alpha;\n      }\n    }\n\n    if (type_y == 2) {\n      temp_delta = 0.0;\n    }\n    else {\n      status = 3;\n      if (type_y != 1) goto ERROR_EXIT;\n      beta = (beta - (y[n - 1] - y[n - 2]) / (x[n - 1] - x[n - 2])) * (DAT_00102010 / (x[n - 1] - x[n - 2]));\n      temp_delta = DAT_00102000;\n    }\n\n    temp_gamma = (beta - alpha_stack[n - 1] * temp_delta) / (temp_delta * z[n - 2] + gamma);\n    z[n - 1] = temp_gamma;\n\n    for (int i = n - 1; i > 0; i--) {\n      temp_gamma = temp_gamma * z[i - 1] + alpha_stack[i];\n      z[i - 1] = temp_gamma;\n    }\n    status = 0;\n  }\n\nERROR_EXIT:\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\n    __stack_chk_fail();\n  }\n  return status;\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined8\\nFUN_00101120(double param_1,double param_2,double *param_3,double *param_4,int param_5,int param_6,\\n            int param_7,double *param_8)\\n\\n{\\n  double dVar1; //I4\\n  double dVar2;\\n  double dVar3;\\n  undefined8 uVar4; //I4\\n  ulong uVar5; //I4\\n  long lVar6; //I4\\n  double *pdVar7; //I4\\n  int iVar8; //I4\\n  long in_FS_OFFSET;\\n  double dVar9;\\n  double dVar10; //I4\\n  double dVar11; //I4\\n  double dVar12; //I4\\n  double adStack_3ea0 [2002];\\n  long local_10;\\n  \\n  local_10 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  uVar4 = 1;\\n  if (param_5 < 0x7d1) {\\n    if (param_6 == 2) {\\n      *param_8 = 0.0;\\n    }\\n    else {\\n      uVar4 = 2;\\n      if (param_6 != 1) goto LAB_0010136e;\\n      *param_8 = DAT_00102008; //I2\\n      param_1 = (DAT_00102010 / (param_3[1] - *param_3)) * //I2\\n                ((param_4[1] - *param_4) / (param_3[1] - *param_3) - param_1);\\n    }\\n    dVar3 = DAT_00102028; //I2\\n    dVar2 = DAT_00102020; //I2\\n    dVar9 = DAT_00102018; //I2\\n    adStack_3ea0[1] = param_1;\\n    if (2 < param_5) {\\n      dVar11 = *param_8;\\n      uVar5 = 0;\\n      pdVar7 = param_3;\\n      do {\\n        dVar10 = (pdVar7[1] - *pdVar7) / (pdVar7[2] - *pdVar7);\\n        dVar12 = dVar11 * dVar10 + dVar9;\\n        dVar11 = (dVar10 - dVar2) / dVar12;\\n        param_8[uVar5 + 1] = dVar11;\\n        dVar1 = pdVar7[1];\\n        param_1 = ((((param_4[uVar5 + 2] - param_4[uVar5 + 1]) / (pdVar7[2] - dVar1) -\\n            (param_4[uVar5 + 1] - param_4[uVar5]) / (dVar1 - *pdVar7)) * dVar3) /\\n           (pdVar7[2] - *pdVar7) - dVar10 * param_1) / dVar12; //I1\\nadStack_3ea0[uVar5 + 2] = param_1; //I1\\nuVar5 = uVar5 + 1;\\npdVar7 = pdVar7 + 1;\\n} while (param_5 - 2 != uVar5);\\n}\\nif (param_7 == 2) {\\n  dVar9 = 0.0;\\n}\\nelse {\\n  uVar4 = 3;\\n  if (param_7 != 1) goto LAB_0010136e; //I3\\n  param_2 = (param_2 -\\n            (param_4[(long)param_5 + -1] - param_4[(long)param_5 + -2]) /\\n            (param_3[(long)param_5 + -1] - param_3[(long)param_5 + -2])) *\\n            (DAT_00102010 / (param_3[(long)param_5 + -1] - param_3[(long)param_5 + -2])); //I1\\n  dVar9 = DAT_00102000; //I2\\n}\\niVar8 = param_5 + -1;\\ndVar9 = (param_2 - adStack_3ea0[(long)(param_5 + -2) + 1] * dVar9) /\\n        (dVar9 * param_8[(long)param_5 + -2] + DAT_00102020); //I1\\nparam_8[(long)param_5 + -1] = dVar9; //I1\\nlVar6 = (long)iVar8;\\nwhile (0 < iVar8) {\\n  dVar9 = dVar9 * param_8[lVar6 + -1] + adStack_3ea0[lVar6]; //I1\\n  param_8[lVar6 + -1] = dVar9; //I1\\n  lVar6 = lVar6 + -1;\\n  iVar8 = (int)lVar6;\\n}\\nuVar4 = 0;\\n}\\nLAB_0010136e:\\nif (local_10 != *(long *)(in_FS_OFFSET + 0x28)) { //I1\\n            /* WARNING: Subroutine does not return */\\n  adStack_3ea0[0] = 5.20559916099483e-318; //I2\\n  __stack_chk_fail(); //I6\\n}\\nreturn uVar4;\",\n  \"output\": \"Output:\\n\\n```c\\nlong solve_tridiagonal(double alpha, double beta, double *x, double *y, int n, int type_x, int type_y, double *z)\\n{\\n  double current_alpha;\\n  double gamma;\\n  double delta;\\n  long status;\\n  long stack_canary;\\n  double temp_alpha;\\n  double temp_gamma;\\n  double temp_delta;\\n  double alpha_stack[2002];\\n\\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28);\\n  status = 1;\\n\\n  if (n < 2001) {\\n    if (type_x == 2) {\\n      z[0] = 0.0;\\n    }\\n    else {\\n      status = 2;\\n      if (type_x != 1) goto ERROR_EXIT;\\n      z[0] = DAT_00102008;\\n      current_alpha = (DAT_00102010 / (x[1] - x[0])) * ((y[1] - y[0]) / (x[1] - x[0]) - alpha);\\n    }\\n\\n    delta = DAT_00102028;\\n    gamma = DAT_00102020;\\n    temp_delta = DAT_00102018;\\n    alpha_stack[1] = current_alpha;\\n\\n    if (n > 2) {\\n      temp_gamma = z[0];\\n      for (int i = 0; i < n - 2; i++) {\\n        temp_alpha = (x[i + 1] - x[i]) / (x[i + 2] - x[i]);\\n        temp_delta = temp_gamma * temp_alpha + temp_delta;\\n        temp_gamma = (temp_alpha - gamma) / temp_delta;\\n        z[i + 1] = temp_gamma;\\n        \\n        double x_next = x[i + 1];\\n        current_alpha = ((((y[i + 2] - y[i + 1]) / (x[i + 2] - x_next) - (y[i + 1] - y[i]) / (x_next - x[i])) * delta) / (x[i + 2] - x[i]) - temp_alpha * current_alpha) / temp_delta;\\n        alpha_stack[i + 2] = current_alpha;\\n      }\\n    }\\n\\n    if (type_y == 2) {\\n      temp_delta = 0.0;\\n    }\\n    else {\\n      status = 3;\\n      if (type_y != 1) goto ERROR_EXIT;\\n      beta = (beta - (y[n - 1] - y[n - 2]) / (x[n - 1] - x[n - 2])) * (DAT_00102010 / (x[n - 1] - x[n - 2]));\\n      temp_delta = DAT_00102000;\\n    }\\n\\n    temp_gamma = (beta - alpha_stack[n - 1] * temp_delta) / (temp_delta * z[n - 2] + gamma);\\n    z[n - 1] = temp_gamma;\\n\\n    for (int i = n - 1; i > 0; i--) {\\n      temp_gamma = temp_gamma * z[i - 1] + alpha_stack[i];\\n      z[i - 1] = temp_gamma;\\n    }\\n    status = 0;\\n  }\\n\\nERROR_EXIT:\\n  if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) {\\n    __stack_chk_fail();\\n  }\\n  return status;\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 10274,\n    \"completion_tokens\": 2528,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8\nFUN_00101120(double param_1,double param_2,double *param_3,double *param_4,int param_5,int param_6,\n            int param_7,double *param_8)\n\n{\n  double dVar1;\n  double dVar2;\n  double dVar3;\n  undefined8 uVar4;\n  ulong uVar5;\n  long lVar6;\n  double *pdVar7;\n  int iVar8;\n  long in_FS_OFFSET;\n  double dVar9;\n  double dVar10;\n  double dVar11;\n  double dVar12;\n  double adStack_3ea0 [2002];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  uVar4 = 1;\n  if (param_5 < 0x7d1) {\n    if (param_6 == 2) {\n      *param_8 = 0.0;\n    }\n    else {\n      uVar4 = 2;\n      if (param_6 != 1) goto LAB_0010136e;\n      *param_8 = DAT_00102008;\n      param_1 = (DAT_00102010 / (param_3[1] - *param_3)) *\n                ((param_4[1] - *param_4) / (param_3[1] - *param_3) - param_1);\n    }\n    dVar3 = DAT_00102028;\n    dVar2 = DAT_00102020;\n    dVar9 = DAT_00102018;\n    adStack_3ea0[1] = param_1;\n    if (2 < param_5) {\n      dVar11 = *param_8;\n      uVar5 = 0;\n      pdVar7 = param_3;\n      do {\n        dVar10 = (pdVar7[1] - *pdVar7) / (pdVar7[2] - *pdVar7);\n        dVar12 = dVar11 * dVar10 + dVar9;\n        dVar11 = (dVar10 - dVar2) / dVar12;\n        param_8[uVar5 + 1] = dVar11;\n        dVar1 = pdVar7[1];\n        param_1 = ((((param_4[uVar5 + 2] - param_4[uVar5 + 1]) / (pdVar7[2] - dVar1) -\n                    (param_4[uVar5 + 1] - param_4[uVar5]) / (dVar1 - *pdVar7)) * dVar3) /\n                   (pdVar7[2] - *pdVar7) - dVar10 * param_1) / dVar12;\n        adStack_3ea0[uVar5 + 2] = param_1;\n        uVar5 = uVar5 + 1;\n        pdVar7 = pdVar7 + 1;\n      } while (param_5 - 2 != uVar5);\n    }\n    if (param_7 == 2) {\n      dVar9 = 0.0;\n    }\n    else {\n      uVar4 = 3;\n      if (param_7 != 1) goto LAB_0010136e;\n      param_2 = (param_2 -\n                (param_4[(long)param_5 + -1] - param_4[(long)param_5 + -2]) /\n                (param_3[(long)param_5 + -1] - param_3[(long)param_5 + -2])) *\n                (DAT_00102010 / (param_3[(long)param_5 + -1] - param_3[(long)param_5 + -2]));\n      dVar9 = DAT_00102000;\n    }\n    iVar8 = param_5 + -1;\n    dVar9 = (param_2 - adStack_3ea0[(long)(param_5 + -2) + 1] * dVar9) /\n            (dVar9 * param_8[(long)param_5 + -2] + DAT_00102020);\n    param_8[(long)param_5 + -1] = dVar9;\n    lVar6 = (long)iVar8;\n    while (0 < iVar8) {\n      dVar9 = dVar9 * param_8[lVar6 + -1] + adStack_3ea0[lVar6];\n      param_8[lVar6 + -1] = dVar9;\n      lVar6 = lVar6 + -1;\n      iVar8 = (int)lVar6;\n    }\n    uVar4 = 0;\n  }\nLAB_0010136e:\n  if (local_10 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n    adStack_3ea0[0] = 5.20559916099483e-318;\n    __stack_chk_fail();\n  }\n  return uVar4;\n}\n\n",
+  "input_tokens": 10274,
+  "output_tokens": 2528,
+  "latency_s": 60.25,
+  "wall_seconds": 60.25213406900002,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 60.25,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "valid_real:ex001583",
+  "job_id": "aa230271d890908f3e48e92f2b2fb7161dc99826add7fb68818cb17552b8125e",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795621535,
+ "source_sha256": "105021e667ab925334c647f47bbd3a5481b00b21d28d9a8ef2d3aa411262393a",
+ "output_sha256": "e107f2c0f389da8c7a1920a3ad0cc9fdcc29c2b7d547937df92fc5bb6a900d57"
+}

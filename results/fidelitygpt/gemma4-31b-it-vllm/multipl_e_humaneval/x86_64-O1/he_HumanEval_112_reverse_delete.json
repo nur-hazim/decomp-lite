@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_112_reverse_delete",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 34.15,
+ "input_tokens": 5433,
+ "output_tokens": 1341,
+ "worker_job_id": "ddf1178962991cfba1c49779122de35385ca5f4786e9d26aebdbab6cac756c21",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_112_reverse_delete",
+ "input_binary_sha256": "744ad1e94324582df9fccf2763bed6267062fadb6c061434394c1367fdd70856",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int check_palindrome_filtered(char *input, char *filter)\n{\n  char *filtered_str;\n  int is_palindrome;\n  size_t input_len;\n  size_t filter_len;\n  char *filter_ptr;\n  long i;\n  long j;\n\n  input_len = strlen(input);\n  filter_len = strlen(filter);\n  filtered_str = malloc(input_len + 1); //fixed I1\n  if (filtered_str == NULL) { //fixed I1\n    is_palindrome = 0;\n  }\n  else if (input_len == 0) {\n    *filtered_str = 0; //fixed I1\n    is_palindrome = 1;\n  }\n  else {\n    char *end_ptr = input + input_len;\n    i = 0;\n    do {\n      if (filter_len != 0) {\n        filter_ptr = filter;\n        do {\n          if (*input == *filter_ptr) goto LAB_0010119b;\n          filter_ptr = filter_ptr + 1;\n        } while (filter + filter_len != filter_ptr);\n      }\n      filtered_str[i] = *input; //fixed I1\n      i = i + 1;\nLAB_0010119b:\n      input = input + 1;\n    } while (input != end_ptr);\n    filtered_str[i] = 0; //fixed I1\n    is_palindrome = 1;\n    if (i != 0) {\n      j = i - 1;\n      if (j == 0) {\n        is_palindrome = 1;\n      }\n      else {\n        long left = 0;\n        long right = j;\n        do {\n          if (filtered_str[left] != filtered_str[right]) { //fixed I1\n            is_palindrome = 0; //fixed I4\n            goto LAB_00101206;\n          }\n          left = left + 1; //fixed I4\n          right = right - 1; //fixed I4\n        } while (left < right);\n        is_palindrome = 1; //fixed I4\n      }\n    }\n  }\nLAB_00101206:\n  return is_palindrome; //fixed I5, I1\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101139(char *param_1,char *param_2)\\n\\n{\\n  char *pcVar1;\\n  undefined1 uVar2;\\n  size_t sVar3;\\n  size_t sVar4;\\n  char *pcVar5; //I4\\n  ulong uVar6; //I4\\n  ulong uVar7; //I4\\n  long lVar8;\\n  undefined1 auVar9 [16]; //I4\\n  \\n  sVar3 = strlen(param_1);\\n  sVar4 = strlen(param_2);\\n  auVar9._0_8_ = malloc(sVar3 + 1); //I1\\n  if (auVar9._0_8_ == (undefined1 *)0x0) { //I1\\n    uVar2 = 0;\\n  }\\n  else if (sVar3 == 0) {\\n    *auVar9._0_8_ = 0; //I1\\n    uVar2 = 1;\\n  }\\n  else {\\n    pcVar1 = param_1 + sVar3;\\n    lVar8 = 0;\\n    do {\\n      if (sVar4 != 0) {\\n        pcVar5 = param_2;\\n        do {\\n          if (*param_1 == *pcVar5) goto LAB_0010119b;\\n          pcVar5 = pcVar5 + 1;\\n        } while (param_2 + sVar4 != pcVar5);\\n      }\\n      auVar9._0_8_[lVar8] = *param_1; //I1\\n      lVar8 = lVar8 + 1;\\nLAB_0010119b:\\n      param_1 = param_1 + 1;\\n    } while (param_1 != pcVar1);\\n    auVar9._0_8_[lVar8] = 0; //I1\\n    uVar2 = 1;\\n    if (lVar8 != 0) {\\n      uVar6 = lVar8 - 1;\\n      if (uVar6 == 0) {\\n        uVar2 = 1;\\n      }\\n      else {\\n        uVar7 = 0;\\n        do {\\n          if (auVar9._0_8_[uVar7] != auVar9._0_8_[uVar6]) { //I1\\n            uVar2 = 0; //I4\\n            goto LAB_00101206;\\n          }\\n          uVar7 = uVar7 + 1; //I4\\n          uVar6 = uVar6 - 1; //I4\\n        } while (uVar7 < uVar6);\\n        uVar2 = 1; //I4\\n      }\\n    }\\n  }\\nLAB_00101206:\\n  auVar9[8] = uVar2; //I1\\n  auVar9._9_7_ = 0; //I1\\n  return auVar9;\\n}\",\n  \"output\": \"Output:\\nint check_palindrome_filtered(char *input, char *filter)\\n{\\n  char *filtered_str;\\n  int is_palindrome;\\n  size_t input_len;\\n  size_t filter_len;\\n  char *filter_ptr;\\n  long i;\\n  long j;\\n\\n  input_len = strlen(input);\\n  filter_len = strlen(filter);\\n  filtered_str = malloc(input_len + 1); //fixed I1\\n  if (filtered_str == NULL) { //fixed I1\\n    is_palindrome = 0;\\n  }\\n  else if (input_len == 0) {\\n    *filtered_str = 0; //fixed I1\\n    is_palindrome = 1;\\n  }\\n  else {\\n    char *end_ptr = input + input_len;\\n    i = 0;\\n    do {\\n      if (filter_len != 0) {\\n        filter_ptr = filter;\\n        do {\\n          if (*input == *filter_ptr) goto LAB_0010119b;\\n          filter_ptr = filter_ptr + 1;\\n        } while (filter + filter_len != filter_ptr);\\n      }\\n      filtered_str[i] = *input; //fixed I1\\n      i = i + 1;\\nLAB_0010119b:\\n      input = input + 1;\\n    } while (input != end_ptr);\\n    filtered_str[i] = 0; //fixed I1\\n    is_palindrome = 1;\\n    if (i != 0) {\\n      j = i - 1;\\n      if (j == 0) {\\n        is_palindrome = 1;\\n      }\\n      else {\\n        long left = 0;\\n        long right = j;\\n        do {\\n          if (filtered_str[left] != filtered_str[right]) { //fixed I1\\n            is_palindrome = 0; //fixed I4\\n            goto LAB_00101206;\\n          }\\n          left = left + 1; //fixed I4\\n          right = right - 1; //fixed I4\\n        } while (left < right);\\n        is_palindrome = 1; //fixed I4\\n      }\\n    }\\n  }\\nLAB_00101206:\\n  return is_palindrome; //fixed I5, I1\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 5433,\n    \"completion_tokens\": 1341,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101139(char *param_1,char *param_2)\n\n{\n  char *pcVar1;\n  undefined1 uVar2;\n  size_t sVar3;\n  size_t sVar4;\n  char *pcVar5;\n  ulong uVar6;\n  ulong uVar7;\n  long lVar8;\n  undefined1 auVar9 [16];\n  \n  sVar3 = strlen(param_1);\n  sVar4 = strlen(param_2);\n  auVar9._0_8_ = malloc(sVar3 + 1);\n  if (auVar9._0_8_ == (undefined1 *)0x0) {\n    uVar2 = 0;\n  }\n  else if (sVar3 == 0) {\n    *auVar9._0_8_ = 0;\n    uVar2 = 1;\n  }\n  else {\n    pcVar1 = param_1 + sVar3;\n    lVar8 = 0;\n    do {\n      if (sVar4 != 0) {\n        pcVar5 = param_2;\n        do {\n          if (*param_1 == *pcVar5) goto LAB_0010119b;\n          pcVar5 = pcVar5 + 1;\n        } while (param_2 + sVar4 != pcVar5);\n      }\n      auVar9._0_8_[lVar8] = *param_1;\n      lVar8 = lVar8 + 1;\nLAB_0010119b:\n      param_1 = param_1 + 1;\n    } while (param_1 != pcVar1);\n    auVar9._0_8_[lVar8] = 0;\n    uVar2 = 1;\n    if (lVar8 != 0) {\n      uVar6 = lVar8 - 1;\n      if (uVar6 == 0) {\n        uVar2 = 1;\n      }\n      else {\n        uVar7 = 0;\n        do {\n          if (auVar9._0_8_[uVar7] != auVar9._0_8_[uVar6]) {\n            uVar2 = 0;\n            goto LAB_00101206;\n          }\n          uVar7 = uVar7 + 1;\n          uVar6 = uVar6 - 1;\n        } while (uVar7 < uVar6);\n        uVar2 = 1;\n      }\n    }\n  }\nLAB_00101206:\n  auVar9[8] = uVar2;\n  auVar9._9_7_ = 0;\n  return auVar9;\n}\n\n",
+  "input_tokens": 5433,
+  "output_tokens": 1341,
+  "latency_s": 34.15,
+  "wall_seconds": 34.146754493005574,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 34.15,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_112_reverse_delete",
+  "job_id": "ddf1178962991cfba1c49779122de35385ca5f4786e9d26aebdbab6cac756c21",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796077918,
+ "source_sha256": "e19daa865abd4d6a16095b9cf667964e42dfc1e6645675987ef3b77d64413046",
+ "output_sha256": "5b01c8a06ddca9b64c4f150a09a9d01b910e891a8a56da1483c0aa6896c8b084"
+}

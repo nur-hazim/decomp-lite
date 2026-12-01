@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_68_pluck",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 18.75,
+ "input_tokens": 2105,
+ "output_tokens": 738,
+ "worker_job_id": "1e8dc257add54edac8de9def0139ff1ab0feb35ff7412bf0850c810fdf677460",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_68_pluck",
+ "input_binary_sha256": "e5d67e7285b955366f9f055e5072b73aed8d8b38a760a4320c0237fd3d4bf629",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct Result {\n    ulong value;\n    ulong index;\n    ulong status;\n};\n\nstruct Result* find_min_even(long array, ulong length)\n{\n    ulong current_val;\n    bool found = false;\n    ulong i = 0;\n    ulong min_val = 0;\n    ulong min_index = 0;\n    struct Result *res = NULL;\n\n    if (length == 0) {\n        return NULL; //fixed I5\n    }\n\n    do {\n        current_val = ((ulong*)array)[i]; //fixed I1\n        if ((current_val & 1) == 0) {\n            if (!found || current_val < min_val) {\n                found = true;\n                min_val = current_val;\n                min_index = i;\n            }\n        }\n        i = i + 1;\n    } while (i != length);\n\n    if (found) {\n        res = malloc(sizeof(struct Result)); //fixed I1, I4\n        if (res != NULL) {\n            res->value = min_val; //fixed I1\n            res->index = min_index; //fixed I1\n            res->status = 2; //fixed I1\n            return res;\n        }\n    }\n    return NULL; //fixed I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined1  [16] FUN_00101120(long param_1,ulong param_2)\\n\\n{\\n  ulong uVar1;\\n  bool bVar2;\\n  ulong uVar3;\\n  ulong uVar4;\\n  ulong uVar5;\\n  undefined1 auVar6 [16];\\n  \\n  if (param_2 == 0) {\\n    return ZEXT816(0); //I5\\n  }\\n  uVar3 = 0;\\n  uVar5 = 0;\\n  bVar2 = false;\\n  uVar4 = 0;\\n  do {\\n    uVar1 = *(ulong *)(param_1 + uVar3 * 8); //I1\\n    if ((uVar1 & 1) == 0) {\\n      if ((bool)(bVar2 ^ 1U | (long)uVar1 < (long)uVar4)) {\\n        bVar2 = true;\\n        uVar4 = uVar1;\\n        uVar5 = uVar3;\\n      }\\n      else {\\n        bVar2 = true;\\n      }\\n    }\\n    uVar3 = uVar3 + 1;\\n  } while (param_2 != uVar3);\\n  if ((bVar2) && (auVar6._0_8_ = malloc(0x10), auVar6._0_8_ != (ulong *)0x0)) { //I1\\n    *auVar6._0_8_ = uVar4; //I1\\n    auVar6._0_8_[1] = uVar5; //I1\\n    auVar6._8_8_ = 2; //I1\\n    return auVar6;\\n  }\\n  return ZEXT816(0); //I5\\n}\",\n  \"output\": \"Output:\\n```c\\nstruct Result {\\n    ulong value;\\n    ulong index;\\n    ulong status;\\n};\\n\\nstruct Result* find_min_even(long array, ulong length)\\n{\\n    ulong current_val;\\n    bool found = false;\\n    ulong i = 0;\\n    ulong min_val = 0;\\n    ulong min_index = 0;\\n    struct Result *res = NULL;\\n\\n    if (length == 0) {\\n        return NULL; //fixed I5\\n    }\\n\\n    do {\\n        current_val = ((ulong*)array)[i]; //fixed I1\\n        if ((current_val & 1) == 0) {\\n            if (!found || current_val < min_val) {\\n                found = true;\\n                min_val = current_val;\\n                min_index = i;\\n            }\\n        }\\n        i = i + 1;\\n    } while (i != length);\\n\\n    if (found) {\\n        res = malloc(sizeof(struct Result)); //fixed I1, I4\\n        if (res != NULL) {\\n            res->value = min_val; //fixed I1\\n            res->index = min_index; //fixed I1\\n            res->status = 2; //fixed I1\\n            return res;\\n        }\\n    }\\n    return NULL; //fixed I5\\n}\\n``` //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2105,\n    \"completion_tokens\": 738,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined1  [16] FUN_00101120(long param_1,ulong param_2)\n\n{\n  ulong uVar1;\n  bool bVar2;\n  ulong uVar3;\n  ulong uVar4;\n  ulong uVar5;\n  undefined1 auVar6 [16];\n  \n  if (param_2 == 0) {\n    return ZEXT816(0);\n  }\n  uVar3 = 0;\n  uVar5 = 0;\n  bVar2 = false;\n  uVar4 = 0;\n  do {\n    uVar1 = *(ulong *)(param_1 + uVar3 * 8);\n    if ((uVar1 & 1) == 0) {\n      if ((bool)(bVar2 ^ 1U | (long)uVar1 < (long)uVar4)) {\n        bVar2 = true;\n        uVar4 = uVar1;\n        uVar5 = uVar3;\n      }\n      else {\n        bVar2 = true;\n      }\n    }\n    uVar3 = uVar3 + 1;\n  } while (param_2 != uVar3);\n  if ((bVar2) && (auVar6._0_8_ = malloc(0x10), auVar6._0_8_ != (ulong *)0x0)) {\n    *auVar6._0_8_ = uVar4;\n    auVar6._0_8_[1] = uVar5;\n    auVar6._8_8_ = 2;\n    return auVar6;\n  }\n  return ZEXT816(0);\n}\n\n",
+  "input_tokens": 2105,
+  "output_tokens": 738,
+  "latency_s": 18.75,
+  "wall_seconds": 18.748923456005286,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 18.75,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "humaneval:HumanEval_68_pluck",
+  "job_id": "1e8dc257add54edac8de9def0139ff1ab0feb35ff7412bf0850c810fdf677460",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796093922,
+ "source_sha256": "2880154b83666db906ed18d25daa8b37524fae6d26b29ee054f3bc79aac5dd01",
+ "output_sha256": "8f930d7407f47611076b09337b3b079f13b36dc96d3f1d885d823bfae3ec35d8"
+}

@@ -1,0 +1,61 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_120_maximum",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-6.7b-v1.5-vllm",
+ "pipeline": "llm4decompile_asm",
+ "spec": {
+  "method": "llm4decompile_asm",
+  "model": "llm4decompile-6.7b-v1.5-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 2.94,
+ "input_tokens": 882,
+ "output_tokens": 368,
+ "worker_job_id": "0a72e06aff54dbd231deb6806cc650f0f547e5d14d5f2e9e7d148388a72f2403",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_120_maximum",
+ "input_binary_sha256": "543ed3af1a5595d8b80267c040c5ecc6dbb99d754c043726266e02cbfa4730a6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "struct_1155 sub_1159(struct_1155 * x, long n, long k) {\n    struct_1155 result;\n    result.len = 0;\n    if (k > 0) {\n        long i;\n        result.data = malloc(n * sizeof(int64_t));\n        if (result.data == NULL) {\n            return result;\n        }\n        __memcpy_chk(result.data, x->data, n * sizeof(int64_t), n * sizeof(int64_t));\n        for (i = 0; i < n - 1; i++) {\n            long j;\n            long min_index = i;\n            for (j = i + 1; j < n; j++) {\n                if (result.data[j] < result.data[min_index]) {\n                    min_index = j;\n                }\n            }\n            { int64_t tmp = result.data[min_index]; result.data[min_index] = result.data[i]; result.data[i] = tmp; };\n        }\n        result.len = k;\n        result.data = realloc(result.data, k * sizeof(int64_t));\n        if (result.data == NULL) {\n            return result;\n        }\n        for (i = 0; i < k; i++) {\n            result.data[i] = result.data[n - k + i];\n        }\n    }\n    return result;\n}\n",
+  "raw_text": "struct_1155 sub_1159(struct_1155 * x, long n, long k) {\n    struct_1155 result;\n    result.len = 0;\n    if (k > 0) {\n        long i;\n        result.data = malloc(n * sizeof(int64_t));\n        if (result.data == NULL) {\n            return result;\n        }\n        __memcpy_chk(result.data, x->data, n * sizeof(int64_t), n * sizeof(int64_t));\n        for (i = 0; i < n - 1; i++) {\n            long j;\n            long min_index = i;\n            for (j = i + 1; j < n; j++) {\n                if (result.data[j] < result.data[min_index]) {\n                    min_index = j;\n                }\n            }\n            { int64_t tmp = result.data[min_index]; result.data[min_index] = result.data[i]; result.data[i] = tmp; };\n        }\n        result.len = k;\n        result.data = realloc(result.data, k * sizeof(int64_t));\n        if (result.data == NULL) {\n            return result;\n        }\n        for (i = 0; i < k; i++) {\n            result.data[i] = result.data[n - k + i];\n        }\n    }\n    return result;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\n<sub_1159>:\nendbr64\npush   %r14\npush   %r13\npush   %r12\npush   %rbp\npush   %rbx\ntest   %rdx,%rdx\njle    124f\nmov    %rdi,%r14\nmov    %rsi,%rbp\nmov    %rdx,%r12\nlea    0x0(,%rsi,8),%r13\nmov    %r13,%rdi\ncall   1090 <malloc@plt>\nmov    %rax,%rbx\ntest   %rax,%rax\nje     125c\nmov    %r13,%rcx\nmov    %r13,%rdx\nmov    %r14,%rsi\nmov    %rax,%rdi\ncall   1080 <__memcpy_chk@plt>\nlea    -0x1(%rbp),%rdi\ncmp    $0x1,%rbp\nje     11f0\nmov    $0x0,%ecx\nmov    %rcx,%rdx\nadd    $0x1,%rcx\ncmp    %rbp,%rcx\njae    11d7\nmov    %rcx,%rax\nmov    (%rbx,%rdx,8),%rsi\ncmp    %rsi,(%rbx,%rax,8)\ncmovl  %rax,%rdx\nadd    $0x1,%rax\ncmp    %rax,%rbp\njne    11c2\nlea    (%rbx,%rdx,8),%rax\nmov    (%rax),%rdx\nmov    -0x8(%rbx,%rcx,8),%rsi\nmov    %rsi,(%rax)\nmov    %rdx,-0x8(%rbx,%rcx,8)\ncmp    %rdi,%rcx\njne    11b3\nlea    0x0(,%r12,8),%rdi\ncall   1090 <malloc@plt>\nmov    %rax,%r14\ntest   %rax,%rax\nje     1240\nmov    %r12,%rax\nneg    %rax\nlea    0x0(%r13,%rax,8),%rdx\nadd    %rbx,%rdx\nmov    $0x0,%ebp\nmov    (%rdx,%rbp,8),%rax\nmov    %rax,(%r14,%rbp,8)\nadd    $0x1,%rbp\ncmp    %rbp,%r12\njne    1218\nmov    %rbx,%rdi\ncall   1070 <free@plt>\nmov    %r14,%rax\nmov    %rbp,%rdx\npop    %rbx\npop    %rbp\npop    %r12\npop    %r13\npop    %r14\nret\nmov    %rbx,%rdi\ncall   1070 <free@plt>\nmov    $0x0,%ebp\njmp    1231\nmov    $0x0,%r14d\nmov    $0x0,%ebp\njmp    1231\nmov    %rax,%r14\nmov    $0x0,%ebp\njmp    1231\n# What is the source code?\n",
+  "input_tokens": 882,
+  "output_tokens": 368,
+  "latency_s": 2.94,
+  "wall_seconds": 2.938180872006342,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {},
+  "source_key": "humaneval:HumanEval_120_maximum",
+  "job_id": "0a72e06aff54dbd231deb6806cc650f0f547e5d14d5f2e9e7d148388a72f2403",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796100159,
+ "source_sha256": "85654422728fbfbe6e99647faa2c4eae7b7cb74929f3de494f82060e303c1bfa",
+ "output_sha256": "4efa5afe2da6841e6feedbfddeade95b75cc02e05b36a7d08c4cbb9fca8e34cc"
+}

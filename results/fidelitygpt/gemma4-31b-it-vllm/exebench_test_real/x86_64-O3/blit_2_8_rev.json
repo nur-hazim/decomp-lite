@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "blit_2_8_rev",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 5,
+ "latency_s": 52.07,
+ "input_tokens": 5866,
+ "output_tokens": 2190,
+ "worker_job_id": "7eb0d8c0d39ba52f261bf1a78b62f6b6afb09928056a21c74ebc25dc63163098",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex002101",
+ "input_binary_sha256": "cc152c7024f4cc16218d41abeada80548432f2d92642183b926a32f85e43b6f7",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void process_bitstream(uint32_t val1, uint32_t val2, char length, uint8_t start_case, long buffer_base, uint8_t *out_ptr)\n{\n  uint32_t combined_even;\n  uint32_t combined_odd;\n  uint8_t byte_even;\n  uint8_t byte_odd;\n\n  combined_odd = (val2 >> 1 & 0x55) | (val1 & 0xffffffaa);\n  combined_even = (val1 << 1 & 0xffffffaa) | (val2 & 0x55);\n  byte_even = (uint8_t)combined_even;\n  byte_odd = (uint8_t)combined_odd;\n\n  switch (start_case) {\n    case 0:\n      if ((byte_even & 3) != 0) {\n        *out_ptr = buffer_base[(byte_even & 3)]; //fixed\n      }\n      if (--length == 0) return;\n      out_ptr++;\n      // Fallthrough\n    case 1:\n      if ((byte_odd & 3) != 0) {\n        *out_ptr = buffer_base[(byte_odd & 3)]; //fixed\n      }\n      if (--length == 0) return;\n      out_ptr++;\n      // Fallthrough\n    case 2:\n      if ((byte_even & 0xc) != 0) {\n        *out_ptr = buffer_base[(byte_even >> 2 & 3)]; //fixed\n      }\n      if (--length == 0) return;\n      out_ptr++;\n      // Fallthrough\n    case 3:\n      if ((byte_odd & 0xc) != 0) {\n        *out_ptr = buffer_base[(byte_odd >> 2 & 3)]; //fixed\n      }\n      if (--length == 0) return;\n      out_ptr++;\n      // Fallthrough\n    case 4:\n      if ((byte_even & 0x30) != 0) {\n        *out_ptr = buffer_base[(byte_even >> 4 & 3)]; //fixed\n      }\n      if (--length == 0) return;\n      out_ptr++;\n      // Fallthrough\n    case 5:\n      if ((byte_odd & 0x30) != 0) {\n        *out_ptr = buffer_base[(byte_odd >> 4 & 3)]; //fixed\n      }\n      if (--length == 0) return;\n      out_ptr++;\n      // Fallthrough\n    case 6:\n      if (byte_even >= 0x40) {\n        *out_ptr = buffer_base[(byte_even >> 6)]; //fixed\n      }\n      if (--length == 0) return;\n      out_ptr++;\n      // Fallthrough\n    case 7:\n      if (byte_odd >= 0x40) {\n        *out_ptr = buffer_base[(byte_odd >> 6)]; //fixed\n      }\n      break;\n    default:\n      break;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(uint param_1,uint param_2,char param_3,undefined1 param_4,long param_5,\\n                 undefined1 *param_6)\\n\\n{\\n  byte bVar1; //Distortion type I4\\n  uint uVar2; //Distortion type I4\\n  byte bVar3; //Distortion type I4\\n  uint uVar4; //Distortion type I4\\n  \\n  uVar4 = param_2 >> 1 & 0x55 | param_1 & 0xffffffaa;\\n  uVar2 = param_1 * 2 & 0xffffffaa | param_2 & 0x55;\\n  bVar1 = (byte)uVar2;\\n  bVar3 = (byte)uVar4;\\n  switch(param_4) {\\n  case 0:\\n    if ((uVar2 & 3) != 0) {\\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(uVar2 & 3)); //Distortion type I1\\n    }\\n    param_3 = param_3 + -1;\\n    if (param_3 == '\\\\0') {\\n      return;\\n    }\\n    param_6 = param_6 + 1;\\n  case 1:\\n    if ((uVar4 & 3) != 0) {\\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(uVar4 & 3)); //Distortion type I1\\n    }\\n    param_3 = param_3 + -1;\\n    if (param_3 != '\\\\0') {\\n      param_6 = param_6 + 1;\\nswitchD_00101143_caseD_2: //Distortion type I3\\n      if ((uVar2 & 0xc) != 0) {\\n        *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 2 & 3)); //Distortion type I1\\n      }\\n      param_3 = param_3 + -1;\\n      if (param_3 != '\\\\0') {\\n        param_6 = param_6 + 1;\\nswitchD_00101143_caseD_3: //Distortion type I3\\n        if ((uVar4 & 0xc) != 0) {\\n          *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 2 & 3)); //Distortion type I1\\n        }\\n        param_3 = param_3 + -1;\\n        if (param_3 != '\\\\0') {\\n          param_6 = param_6 + 1;\\nswitchD_00101143_caseD_4: //Distortion type I3\\n          if ((uVar2 & 0x30) != 0) {\\n            *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 4 & 3)); //Distortion type I1\\n          }\\n          param_3 = param_3 + -1;\\n          if (param_3 != '\\\\0') {\\n            param_6 = param_6 + 1;\\nswitchD_00101143_caseD_5:\\n            if ((uVar4 & 0x30) != 0) { //I4\\n              *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 4 & 3)); //I1\\n            }\\n            param_3 = param_3 + -1;\\n            if (param_3 != '\\\\0') {\\n              param_6 = param_6 + 1;\\nswitchD_00101143_caseD_6:\\n              if (bVar1 < 0x40) {\\n                if (param_3 == '\\\\x01') {\\n                  return;\\n                }\\n              }\\n              else {\\n                *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 6)); //I1\\n                if (param_3 == '\\\\x01') {\\n                  return;\\n                }\\n              }\\n              param_6 = param_6 + 1;\\n              goto switchD_00101143_caseD_7; //I3\\n            }\\n          }\\n        }\\n      }\\n    }\\n    break;\\n  case 2:\\n    goto switchD_00101143_caseD_2; //I3\\n  case 3:\\n    goto switchD_00101143_caseD_3; //I3\\n  case 4:\\n    goto switchD_00101143_caseD_4; //I3\\n  case 5:\\n    goto switchD_00101143_caseD_5; //I3\\n  case 6:\\n    goto switchD_00101143_caseD_6; //I3\\n  case 7:\\nswitchD_00101143_caseD_7:\\n    if (0x3f < bVar3) {\\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 6)); //I1\\n    }\\n    break;\\n  default:\\n    break;\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid process_bitstream(uint32_t val1, uint32_t val2, char length, uint8_t start_case, long buffer_base, uint8_t *out_ptr)\\n{\\n  uint32_t combined_even;\\n  uint32_t combined_odd;\\n  uint8_t byte_even;\\n  uint8_t byte_odd;\\n\\n  combined_odd = (val2 >> 1 & 0x55) | (val1 & 0xffffffaa);\\n  combined_even = (val1 << 1 & 0xffffffaa) | (val2 & 0x55);\\n  byte_even = (uint8_t)combined_even;\\n  byte_odd = (uint8_t)combined_odd;\\n\\n  switch (start_case) {\\n    case 0:\\n      if ((byte_even & 3) != 0) {\\n        *out_ptr = buffer_base[(byte_even & 3)]; //fixed\\n      }\\n      if (--length == 0) return;\\n      out_ptr++;\\n      // Fallthrough\\n    case 1:\\n      if ((byte_odd & 3) != 0) {\\n        *out_ptr = buffer_base[(byte_odd & 3)]; //fixed\\n      }\\n      if (--length == 0) return;\\n      out_ptr++;\\n      // Fallthrough\\n    case 2:\\n      if ((byte_even & 0xc) != 0) {\\n        *out_ptr = buffer_base[(byte_even >> 2 & 3)]; //fixed\\n      }\\n      if (--length == 0) return;\\n      out_ptr++;\\n      // Fallthrough\\n    case 3:\\n      if ((byte_odd & 0xc) != 0) {\\n        *out_ptr = buffer_base[(byte_odd >> 2 & 3)]; //fixed\\n      }\\n      if (--length == 0) return;\\n      out_ptr++;\\n      // Fallthrough\\n    case 4:\\n      if ((byte_even & 0x30) != 0) {\\n        *out_ptr = buffer_base[(byte_even >> 4 & 3)]; //fixed\\n      }\\n      if (--length == 0) return;\\n      out_ptr++;\\n      // Fallthrough\\n    case 5:\\n      if ((byte_odd & 0x30) != 0) {\\n        *out_ptr = buffer_base[(byte_odd >> 4 & 3)]; //fixed\\n      }\\n      if (--length == 0) return;\\n      out_ptr++;\\n      // Fallthrough\\n    case 6:\\n      if (byte_even >= 0x40) {\\n        *out_ptr = buffer_base[(byte_even >> 6)]; //fixed\\n      }\\n      if (--length == 0) return;\\n      out_ptr++;\\n      // Fallthrough\\n    case 7:\\n      if (byte_odd >= 0x40) {\\n        *out_ptr = buffer_base[(byte_odd >> 6)]; //fixed\\n      }\\n      break;\\n    default:\\n      break;\\n  }\\n} //fixed\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 5866,\n    \"completion_tokens\": 2190,\n    \"calls\": 5\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(uint param_1,uint param_2,char param_3,undefined1 param_4,long param_5,\n                 undefined1 *param_6)\n\n{\n  byte bVar1;\n  uint uVar2;\n  byte bVar3;\n  uint uVar4;\n  \n  uVar4 = param_2 >> 1 & 0x55 | param_1 & 0xffffffaa;\n  uVar2 = param_1 * 2 & 0xffffffaa | param_2 & 0x55;\n  bVar1 = (byte)uVar2;\n  bVar3 = (byte)uVar4;\n  switch(param_4) {\n  case 0:\n    if ((uVar2 & 3) != 0) {\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(uVar2 & 3));\n    }\n    param_3 = param_3 + -1;\n    if (param_3 == '\\0') {\n      return;\n    }\n    param_6 = param_6 + 1;\n  case 1:\n    if ((uVar4 & 3) != 0) {\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(uVar4 & 3));\n    }\n    param_3 = param_3 + -1;\n    if (param_3 != '\\0') {\n      param_6 = param_6 + 1;\nswitchD_00101143_caseD_2:\n      if ((uVar2 & 0xc) != 0) {\n        *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 2 & 3));\n      }\n      param_3 = param_3 + -1;\n      if (param_3 != '\\0') {\n        param_6 = param_6 + 1;\nswitchD_00101143_caseD_3:\n        if ((uVar4 & 0xc) != 0) {\n          *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 2 & 3));\n        }\n        param_3 = param_3 + -1;\n        if (param_3 != '\\0') {\n          param_6 = param_6 + 1;\nswitchD_00101143_caseD_4:\n          if ((uVar2 & 0x30) != 0) {\n            *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 4 & 3));\n          }\n          param_3 = param_3 + -1;\n          if (param_3 != '\\0') {\n            param_6 = param_6 + 1;\nswitchD_00101143_caseD_5:\n            if ((uVar4 & 0x30) != 0) {\n              *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 4 & 3));\n            }\n            param_3 = param_3 + -1;\n            if (param_3 != '\\0') {\n              param_6 = param_6 + 1;\nswitchD_00101143_caseD_6:\n              if (bVar1 < 0x40) {\n                if (param_3 == '\\x01') {\n                  return;\n                }\n              }\n              else {\n                *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar1 >> 6));\n                if (param_3 == '\\x01') {\n                  return;\n                }\n              }\n              param_6 = param_6 + 1;\n              goto switchD_00101143_caseD_7;\n            }\n          }\n        }\n      }\n    }\n    break;\n  case 2:\n    goto switchD_00101143_caseD_2;\n  case 3:\n    goto switchD_00101143_caseD_3;\n  case 4:\n    goto switchD_00101143_caseD_4;\n  case 5:\n    goto switchD_00101143_caseD_5;\n  case 6:\n    goto switchD_00101143_caseD_6;\n  case 7:\nswitchD_00101143_caseD_7:\n    if (0x3f < bVar3) {\n      *param_6 = *(undefined1 *)(param_5 + (ulong)(bVar3 >> 6));\n    }\n    break;\n  default:\n    break;\n  }\n  return;\n}\n\n",
+  "input_tokens": 5866,
+  "output_tokens": 2190,
+  "latency_s": 52.07,
+  "wall_seconds": 52.067815204150975,
+  "llm_calls": 5,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 52.07,
+   "fidelity_llm_calls": 5
+  },
+  "source_key": "test_real:ex002101",
+  "job_id": "7eb0d8c0d39ba52f261bf1a78b62f6b6afb09928056a21c74ebc25dc63163098",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795561397,
+ "source_sha256": "7b62f016fa7e2f7c80847d86aee9bfd995f3512ed52453dcac050fb87fbbb634",
+ "output_sha256": "9b5045dcb264e503b8625a398eba7ab8b4a3c5bc89e58fec2ce7ec9b43383432"
+}

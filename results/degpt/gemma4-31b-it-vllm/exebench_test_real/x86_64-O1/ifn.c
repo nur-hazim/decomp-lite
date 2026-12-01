@@ -1,0 +1,11 @@
+/**
+ * Assigns a value to a given memory location.
+ * 
+ * @param param_1 Pointer to the destination variable
+ * @param param_2 The value to be assigned
+ */
+void assign_value(undefined4 *dest_ptr, undefined4 value)
+{
+  *dest_ptr = value; // Store param_2 at the address pointed to by param_1
+  return;
+}

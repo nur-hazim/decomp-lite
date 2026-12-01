@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "nexper",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 47.64,
+ "input_tokens": 11374,
+ "output_tokens": 1908,
+ "worker_job_id": "04f113319240fc86f9e74d0400f6ed852647dc438579e27f85548edb53c9917f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001367",
+ "input_binary_sha256": "72da0950846513bc3d240e8cc935ffacd1679b2f5877f3c10737875eb7b9988b",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void generate_next_permutation(int n, int *array, int *has_more, int *is_descending)\n{\n  int i;\n  int j;\n  int current_val;\n  int count;\n  int total_inversions;\n  int pivot_val;\n  int pivot_idx;\n\n  if (*has_more == 0) {\n    for (i = 1; i <= n; i++) {\n      array[i] = i; //fixed\n    }\n    *has_more = 1;\n    *is_descending = 1;\n  }\n  else if (*is_descending == 1) {\n    int temp = array[1]; //fixed\n    array[1] = array[2]; //fixed\n    array[2] = temp; //fixed\n    *is_descending = 0;\n    if ((array[n] == 1) && (array[1] == n % 2 + 2)) //fixed\n    {\n      if (n < 4) {\n        *has_more = 0;\n      }\n      else {\n        for (i = 1; i < n - 2; i++) {\n          if (array[i + 1] != array[i] + 1) { //fixed\n            return;\n          }\n        }\n        *has_more = 0;\n      }\n    }\n  }\n  else {\n    total_inversions = 0;\n    for (i = 2; i <= n; i++) {\n      current_val = array[i]; //fixed\n      count = 0;\n      for (j = 1; j < i; j++) {\n        if (current_val < array[j]) { //fixed\n          count = count + 1;\n        }\n      }\n      total_inversions = total_inversions + count;\n      if (count != (total_inversions % 2) * (i - 1)) {\n        pivot_val = (n + 1) * ((total_inversions + 1) % 2);\n        for (j = 1; j < i; j++) {\n          int diff1 = array[j] - current_val; //fixed\n          int diff2 = array[j] - pivot_val; //fixed\n          if (((-1 < diff1) && (diff2 < 0)) || ((diff1 < 0 && (-1 < diff2)))) {\n            pivot_val = array[j]; //fixed\n            pivot_idx = j;\n          }\n        }\n        array[pivot_idx] = current_val; //fixed\n        array[i] = pivot_val; //fixed\n        *is_descending = 1;\n        return;\n      }\n    }\n    *has_more = 0;\n  }\n  return;\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010116e(int param_1,long param_2,int *param_3,int *param_4)\\n\\n{\\n  undefined4 uVar1; //I4\\n  int iVar2; //I4\\n  int iVar3; //I4\\n  int iVar4; //I4\\n  int iVar5; //I4\\n  int local_34;\\n  int local_30;\\n  int local_2c;\\n  int local_28;\\n  int local_24; //I4\\n  int local_20;\\n  int local_1c;\\n  \\n  if (*param_3 == 0) {\\n    for (local_2c = 1; local_2c <= param_1; local_2c = local_2c + 1) {\\n      *(int *)((long)local_2c * 4 + param_2) = local_2c; //I1\\n    }\\n    *param_3 = 1;\\n    *param_4 = 1;\\n  }\\n  else if (*param_4 == 1) {\\n    uVar1 = *(undefined4 *)(param_2 + 4); //I1\\n    *(undefined4 *)(param_2 + 4) = *(undefined4 *)(param_2 + 8); //I1\\n    *(undefined4 *)(param_2 + 8) = uVar1; //I1\\n    *param_4 = 0;\\n    if ((*(int *)(param_2 + (long)param_1 * 4) == 1) && (*(int *)(param_2 + 4) == param_1 % 2 + 2)) //I1\\n    {\\n      if (param_1 < 4) {\\n        *param_3 = 0;\\n      }\\n      else {\\n        for (local_2c = 1; local_2c < param_1 + -2; local_2c = local_2c + 1) {\\n          if (*(int *)(param_2 + ((long)local_2c + 1) * 4) != //I1\\n              *(int *)(param_2 + (long)local_2c * 4) + 1) { //I1\\n            return;\\n          }\\n        }\\n        *param_3 = 0;\\n      }\\n    }\\n  }\\n  else {\\n    local_34 = 0;\\n    for (local_20 = 2; local_20 <= param_1; local_20 = local_20 + 1) {\\n      iVar2 = *(int *)(param_2 + (long)local_20 * 4); //I1\\n      iVar3 = local_20 + -1; //I4\\n      local_30 = 0;\\n      for (local_28 = 1; local_28 <= iVar3; local_28 = local_28 + 1) {\\n        if (iVar2 < *(int *)(param_2 + (long)local_28 * 4)) { //Distortion type I1\\n          local_30 = local_30 + 1;\\n        }\\n      }\\n      local_34 = local_34 + local_30;\\n      if (local_30 != (local_34 % 2) * iVar3) {\\n        local_1c = (param_1 + 1) * ((local_34 + 1) % 2);\\n        for (local_28 = 1; local_28 <= iVar3; local_28 = local_28 + 1) {\\n          iVar4 = *(int *)(param_2 + (long)local_28 * 4) - iVar2; //Distortion type I1\\n          iVar5 = *(int *)(param_2 + (long)local_28 * 4) - local_1c; //Distortion type I1\\n          if (((-1 < iVar4) && (iVar5 < 0)) || ((iVar4 < 0 && (-1 < iVar5)))) {\\n            local_1c = *(int *)(param_2 + (long)local_28 * 4); //Distortion type I1\\n            local_24 = local_28;\\n          }\\n        }\\n        *(int *)((long)local_24 * 4 + param_2) = iVar2; //Distortion type I1\\n        *(int *)((long)local_20 * 4 + param_2) = local_1c; //Distortion type I1\\n        *param_4 = 1;\\n        return;\\n      }\\n    }\\n    *param_3 = 0;\\n  }\\n  return;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid generate_next_permutation(int n, int *array, int *has_more, int *is_descending)\\n{\\n  int i;\\n  int j;\\n  int current_val;\\n  int count;\\n  int total_inversions;\\n  int pivot_val;\\n  int pivot_idx;\\n\\n  if (*has_more == 0) {\\n    for (i = 1; i <= n; i++) {\\n      array[i] = i; //fixed\\n    }\\n    *has_more = 1;\\n    *is_descending = 1;\\n  }\\n  else if (*is_descending == 1) {\\n    int temp = array[1]; //fixed\\n    array[1] = array[2]; //fixed\\n    array[2] = temp; //fixed\\n    *is_descending = 0;\\n    if ((array[n] == 1) && (array[1] == n % 2 + 2)) //fixed\\n    {\\n      if (n < 4) {\\n        *has_more = 0;\\n      }\\n      else {\\n        for (i = 1; i < n - 2; i++) {\\n          if (array[i + 1] != array[i] + 1) { //fixed\\n            return;\\n          }\\n        }\\n        *has_more = 0;\\n      }\\n    }\\n  }\\n  else {\\n    total_inversions = 0;\\n    for (i = 2; i <= n; i++) {\\n      current_val = array[i]; //fixed\\n      count = 0;\\n      for (j = 1; j < i; j++) {\\n        if (current_val < array[j]) { //fixed\\n          count = count + 1;\\n        }\\n      }\\n      total_inversions = total_inversions + count;\\n      if (count != (total_inversions % 2) * (i - 1)) {\\n        pivot_val = (n + 1) * ((total_inversions + 1) % 2);\\n        for (j = 1; j < i; j++) {\\n          int diff1 = array[j] - current_val; //fixed\\n          int diff2 = array[j] - pivot_val; //fixed\\n          if (((-1 < diff1) && (diff2 < 0)) || ((diff1 < 0 && (-1 < diff2)))) {\\n            pivot_val = array[j]; //fixed\\n            pivot_idx = j;\\n          }\\n        }\\n        array[pivot_idx] = current_val; //fixed\\n        array[i] = pivot_val; //fixed\\n        *is_descending = 1;\\n        return;\\n      }\\n    }\\n    *has_more = 0;\\n  }\\n  return;\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 11374,\n    \"completion_tokens\": 1908,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010116e(int param_1,long param_2,int *param_3,int *param_4)\n\n{\n  undefined4 uVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  int iVar5;\n  int local_34;\n  int local_30;\n  int local_2c;\n  int local_28;\n  int local_24;\n  int local_20;\n  int local_1c;\n  \n  if (*param_3 == 0) {\n    for (local_2c = 1; local_2c <= param_1; local_2c = local_2c + 1) {\n      *(int *)((long)local_2c * 4 + param_2) = local_2c;\n    }\n    *param_3 = 1;\n    *param_4 = 1;\n  }\n  else if (*param_4 == 1) {\n    uVar1 = *(undefined4 *)(param_2 + 4);\n    *(undefined4 *)(param_2 + 4) = *(undefined4 *)(param_2 + 8);\n    *(undefined4 *)(param_2 + 8) = uVar1;\n    *param_4 = 0;\n    if ((*(int *)(param_2 + (long)param_1 * 4) == 1) && (*(int *)(param_2 + 4) == param_1 % 2 + 2))\n    {\n      if (param_1 < 4) {\n        *param_3 = 0;\n      }\n      else {\n        for (local_2c = 1; local_2c < param_1 + -2; local_2c = local_2c + 1) {\n          if (*(int *)(param_2 + ((long)local_2c + 1) * 4) !=\n              *(int *)(param_2 + (long)local_2c * 4) + 1) {\n            return;\n          }\n        }\n        *param_3 = 0;\n      }\n    }\n  }\n  else {\n    local_34 = 0;\n    for (local_20 = 2; local_20 <= param_1; local_20 = local_20 + 1) {\n      iVar2 = *(int *)(param_2 + (long)local_20 * 4);\n      iVar3 = local_20 + -1;\n      local_30 = 0;\n      for (local_28 = 1; local_28 <= iVar3; local_28 = local_28 + 1) {\n        if (iVar2 < *(int *)(param_2 + (long)local_28 * 4)) {\n          local_30 = local_30 + 1;\n        }\n      }\n      local_34 = local_34 + local_30;\n      if (local_30 != (local_34 % 2) * iVar3) {\n        local_1c = (param_1 + 1) * ((local_34 + 1) % 2);\n        for (local_28 = 1; local_28 <= iVar3; local_28 = local_28 + 1) {\n          iVar4 = *(int *)(param_2 + (long)local_28 * 4) - iVar2;\n          iVar5 = *(int *)(param_2 + (long)local_28 * 4) - local_1c;\n          if (((-1 < iVar4) && (iVar5 < 0)) || ((iVar4 < 0 && (-1 < iVar5)))) {\n            local_1c = *(int *)(param_2 + (long)local_28 * 4);\n            local_24 = local_28;\n          }\n        }\n        *(int *)((long)local_24 * 4 + param_2) = iVar2;\n        *(int *)((long)local_20 * 4 + param_2) = local_1c;\n        *param_4 = 1;\n        return;\n      }\n    }\n    *param_3 = 0;\n  }\n  return;\n}\n\n",
+  "input_tokens": 11374,
+  "output_tokens": 1908,
+  "latency_s": 47.64,
+  "wall_seconds": 47.63901981999879,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 47.64,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001367",
+  "job_id": "04f113319240fc86f9e74d0400f6ed852647dc438579e27f85548edb53c9917f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795626697,
+ "source_sha256": "c77096988333e3f57b58909e920b8e899ea1c9fc1e68b833a7935d86fa15e54c",
+ "output_sha256": "0de8c321fd27d97acb696c71e0b7632e56fb0352883d863d8ea642462b4bba96"
+}

@@ -1,0 +1,108 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "c_saxpy",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "sccdec-lora-paper-vllm",
+ "pipeline": "sccdec_author_xarch",
+ "spec": {
+  "method": "sccdec_author_xarch",
+  "model": "sccdec-lora-paper-vllm",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 3.42,
+ "input_tokens": 1479,
+ "output_tokens": 357,
+ "worker_job_id": "a6e7e5a0e8f8acf6e8c7352fd75797c2e44af4e287d8ba36b31f22ae71a5c46f",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001241",
+ "input_binary_sha256": "259c5c150037a53f0fe04b1357436278adc556db8ff2eed7c0790955c559a83d",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": " void\nvscale(int n, double alpha, double *x, double *y)\n{\n int i, incx = 1, incy = 1;\n\n if(n <= 0 || alpha == 0.0)\n  return;\n\n if(n%4 == 0) {\n  for(i = 0; i < n; i += 4) {\n   y[i] = beta*x[i] + y[i];\n   y[i+1] = beta*x[i+1] + y[i+1];\n   y[i+2] = beta*x[i+2] + y[i+2];\n   y[i+3] = beta*x[i+3] + y[i+3];\n  }\n  return;\n }\n if(n%4 == 1) {\n  y[0] = beta*x[0] + y[0];\n }\n if(n%4 == 2) {\n  y[0] = beta*x[0] + y[0];\n  y[1] = beta*x[1] + y[1];\n }\n if(n > 2) {\n  y[0] = beta*x[0] + y[0];\n  y[1] = beta*x[1] + y[1];\n  y[2] = beta*x[2] + y[2];\n }\n for(i = 3; i < n; i++)\n  y[i] = beta*x[i] + y[i];\n}\n",
+  "raw_text": " void\nvscale(int n, double alpha, double *x, double *y)\n{\n int i, incx = 1, incy = 1;\n\n if(n <= 0 || alpha == 0.0)\n  return;\n\n if(n%4 == 0) {\n  for(i = 0; i < n; i += 4) {\n   y[i] = beta*x[i] + y[i];\n   y[i+1] = beta*x[i+1] + y[i+1];\n   y[i+2] = beta*x[i+2] + y[i+2];\n   y[i+3] = beta*x[i+3] + y[i+3];\n  }\n  return;\n }\n if(n%4 == 1) {\n  y[0] = beta*x[0] + y[0];\n }\n if(n%4 == 2) {\n  y[0] = beta*x[0] + y[0];\n  y[1] = beta*x[1] + y[1];\n }\n if(n > 2) {\n  y[0] = beta*x[0] + y[0];\n  y[1] = beta*x[1] + y[1];\n  y[2] = beta*x[2] + y[2];\n }\n for(i = 3; i < n; i++)\n  y[i] = beta*x[i] + y[i];\n}",
+  "system_prompt": "",
+  "user_prompt": "[\n  {\n    \"role\": \"user\",\n    \"content\": \"# This is the assembly code:\\nendbr64\\ntest   %edi,%edi\\nmov    %rdx,%r9\\nmovapd %xmm0,%xmm2\\nmov    %rsi,%rcx\\nsetle  %dl\\njle    1233\\npxor   %xmm0,%xmm0\\nucomisd %xmm0,%xmm2\\nsetnp  %al\\ncmovne %edx,%eax\\ntest   %al,%al\\njne    1233\\nmov    %edi,%r10d\\nand    $0x3,%r10d\\njne    1238\\nmov    $0x1,%r10d\\nmovslq %r10d,%rsi\\nlea    0x18(,%rsi,8),%r8\\nlea    -0x20(%r8),%rdx\\nlea    (%r9,%r8,1),%r11\\nlea    (%r9,%rdx,1),%rax\\nadd    %rcx,%rdx\\ncmp    %r11,%rdx\\njae    116a\\nlea    (%rcx,%r8,1),%r11\\ncmp    %r11,%rax\\njb     11d0\\nmov    %edi,%ecx\\nmov    $0x1,%esi\\nunpcklpd %xmm2,%xmm2\\nsub    %r10d,%ecx\\nshr    $0x2,%ecx\\nadd    $0x1,%ecx\\ncmp    %edi,%r10d\\ncmovg  %rsi,%rcx\\nshl    $0x5,%rcx\\nadd    %rax,%rcx\\nnopl   0x0(%rax)\\nmovupd (%rdx),%xmm1\\nmovupd (%rax),%xmm4\\nadd    $0x20,%rax\\nadd    $0x20,%rdx\\nmovupd -0x10(%rdx),%xmm0\\nmovupd -0x10(%rax),%xmm3\\nmulpd  %xmm2,%xmm1\\nmulpd  %xmm2,%xmm0\\naddpd  %xmm4,%xmm1\\naddpd  %xmm3,%xmm0\\nmovups %xmm1,-0x20(%rax)\\nmovups %xmm0,-0x10(%rax)\\ncmp    %rax,%rcx\\njne    1190\\nret\\nnopl   0x0(%rax,%rax,1)\\nlea    -0x18(%r9,%r8,1),%rax\\nnopl   (%rax)\\nmovsd  -0x8(%rcx,%rsi,8),%xmm0\\nadd    $0x20,%rax\\nmulsd  %xmm2,%xmm0\\naddsd  -0x28(%rax),%xmm0\\nmovsd  %xmm0,-0x28(%rax)\\nmovsd  (%rcx,%rsi,8),%xmm0\\nmulsd  %xmm2,%xmm0\\naddsd  -0x20(%rax),%xmm0\\nmovsd  %xmm0,-0x20(%rax)\\nmovsd  0x8(%rcx,%rsi,8),%xmm0\\nmulsd  %xmm2,%xmm0\\naddsd  -0x18(%rax),%xmm0\\nmovsd  %xmm0,-0x18(%rax)\\nmovsd  0x10(%rcx,%rsi,8),%xmm0\\nadd    $0x4,%rsi\\nmulsd  %xmm2,%xmm0\\naddsd  -0x10(%rax),%xmm0\\nmovsd  %xmm0,-0x10(%rax)\\ncmp    %esi,%edi\\njge    11d8\\nret\\nnopl   0x0(%rax)\\nmovapd %xmm2,%xmm0\\ncmp    $0x1,%r10d\\nje     124b\\nlea    0x8(%rsi),%rax\\ncmp    %rax,%r9\\njne    12a0\\nmulsd  (%rcx),%xmm0\\naddsd  (%r9),%xmm0\\nmovsd  %xmm0,(%r9)\\ntest   $0x2,%dil\\nje     128f\\nmovsd  0x8(%rcx),%xmm0\\nmulsd  %xmm2,%xmm0\\naddsd  0x8(%r9),%xmm0\\nmovsd  %xmm0,0x8(%r9)\\ncmp    $0x3,%r10d\\njne    128f\\nmovsd  0x10(%rcx),%xmm0\\nmulsd  %xmm2,%xmm0\\naddsd  0x10(%r9),%xmm0\\nmovsd  %xmm0,0x10(%r9)\\nadd    $0x1,%r10d\\ncmp    %r10d,%edi\\njge    1142\\nret\\nnopl   (%rax)\\nmovupd (%rsi),%xmm5\\nunpcklpd %xmm0,%xmm0\\nmovupd (%r9),%xmm6\\nmulpd  %xmm5,%xmm0\\naddpd  %xmm6,%xmm0\\nmovups %xmm0,(%r9)\\ncmp    $0x2,%r10d\\njne    127a\\njmp    128f\\n# What is the source code?\"\n  }\n]",
+  "input_tokens": 1479,
+  "output_tokens": 357,
+  "latency_s": 3.42,
+  "wall_seconds": 3.4337662719990476,
+  "llm_calls": 1,
+  "sidecars": {
+   ".pass1.c": " void\nvscale(int n, double alpha, double *x, double *y)\n{\n int i, incx = 1, incy = 1;\n\n if(n <= 0 || alpha == 0.0)\n  return;\n\n if(n%4 == 0) {\n  for(i = 0; i < n; i += 4) {\n   y[i] = beta*x[i] + y[i];\n   y[i+1] = beta*x[i+1] + y[i+1];\n   y[i+2] = beta*x[i+2] + y[i+2];\n   y[i+3] = beta*x[i+3] + y[i+3];\n  }\n  return;\n }\n if(n%4 == 1) {\n  y[0] = beta*x[0] + y[0];\n }\n if(n%4 == 2) {\n  y[0] = beta*x[0] + y[0];\n  y[1] = beta*x[1] + y[1];\n }\n if(n > 2) {\n  y[0] = beta*x[0] + y[0];\n  y[1] = beta*x[1] + y[1];\n  y[2] = beta*x[2] + y[2];\n }\n for(i = 3; i < n; i++)\n  y[i] = beta*x[i] + y[i];\n}\n",
+   ".sccdec_xarch.json": "{\n  \"scc_applied\": false,\n  \"author_scored\": false,\n  \"flag_compile\": null,\n  \"flag_run\": null,\n  \"flag_re_compile\": null,\n  \"flag_re_run\": null,\n  \"skip_reason\": \"example_none\",\n  \"skip_detail\": \"gcc produced no shared object for C\\u2081: /home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_1rb6f6dn/code.c: In function \\u2018c_saxpy\\u2019:\\n/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_1rb6f6dn/code.c:12:11: error: \\u2018beta\\u2019 undeclared (first use in this function)\\n   12 |    y[i] = beta*x[i] + y[i];\\n \",\n  \"stripped\": true,\n  \"dialect_mismatch\": false,\n  \"oracle_arch\": \"x86_64\",\n  \"oracle_cc\": \"gcc\",\n  \"oracle_cc_id\": \"gcc 13\",\n  \"oracle_transport\": \"local\",\n  \"cleaner_delta_lines\": null,\n  \"oracle_cflags\": [\n    \"-fPIC\",\n    \"-ffunction-sections\",\n    \"-fdata-sections\",\n    \"-fstack-protector-strong\",\n    \"-Wno-error\",\n    \"-Wno-unused-function\"\n  ],\n  \"example_name_normalized\": 1,\n  \"host_gcc\": null,\n  \"cfunc_has_deps\": true,\n  \"ctest_sha256\": null,\n  \"ctest_pairs\": null,\n  \"query_asm_path\": \"/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-_nz2h80x/input.asm\",\n  \"query_asm_chars\": 2115,\n  \"example_path\": null,\n  \"example_chars\": null,\n  \"extraction_differs_pass1\": false,\n  \"extraction_differs_pass2\": null,\n  \"passes\": [\n    {\n      \"pass\": 1,\n      \"prompt_chars\": 2171,\n      \"latency_s\": 3.42,\n      \"input_tokens\": 1479,\n      \"output_tokens\": 357\n    }\n  ]\n}\n"
+  },
+  "extra": {
+   "scc_applied": false,
+   "author_scored": false,
+   "flag_compile": null,
+   "flag_run": null,
+   "flag_re_compile": null,
+   "flag_re_run": null,
+   "skip_reason": "example_none",
+   "skip_detail": "gcc produced no shared object for C\u2081: /home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_1rb6f6dn/code.c: In function \u2018c_saxpy\u2019:\n/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/scx_ex_x86_64_1rb6f6dn/code.c:12:11: error: \u2018beta\u2019 undeclared (first use in this function)\n   12 |    y[i] = beta*x[i] + y[i];\n ",
+   "stripped": true,
+   "dialect_mismatch": false,
+   "oracle_arch": "x86_64",
+   "oracle_cc": "gcc",
+   "oracle_cc_id": "gcc 13",
+   "oracle_transport": "local",
+   "cleaner_delta_lines": null,
+   "oracle_cflags": [
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fstack-protector-strong",
+    "-Wno-error",
+    "-Wno-unused-function"
+   ],
+   "example_name_normalized": 1,
+   "host_gcc": null,
+   "cfunc_has_deps": true,
+   "ctest_sha256": null,
+   "ctest_pairs": null,
+   "query_asm_path": "/home/ubuntu/sok_study/data/decomplite_methods_500/scratch/cell-_nz2h80x/input.asm",
+   "query_asm_chars": 2115,
+   "example_path": null,
+   "example_chars": null,
+   "extraction_differs_pass1": false,
+   "extraction_differs_pass2": null,
+   "passes": [
+    {
+     "pass": 1,
+     "prompt_chars": 2171,
+     "latency_s": 3.42,
+     "input_tokens": 1479,
+     "output_tokens": 357
+    }
+   ]
+  },
+  "source_key": "valid_real:ex001241",
+  "job_id": "a6e7e5a0e8f8acf6e8c7352fd75797c2e44af4e287d8ba36b31f22ae71a5c46f",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795659146,
+ "source_sha256": "11cc97d5f2a95ba422b694c532ac539d43e0caa2b66f8f98aafe40440c915981",
+ "output_sha256": "a953632ffc09b3c59bcd34a2fa1c1c637b40405507ef7d2a9f80e2cdb6d57bbb"
+}

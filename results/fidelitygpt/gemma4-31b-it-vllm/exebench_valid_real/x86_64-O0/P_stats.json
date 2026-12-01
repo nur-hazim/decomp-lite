@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "P_stats",
+ "arch": "x86_64",
+ "opt": "O0",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 20.72,
+ "input_tokens": 2365,
+ "output_tokens": 981,
+ "worker_job_id": "22a02a009d99a8e2ada4e7f6dfb3d5f924123f8f41acd1ae63795f0d004ebcad",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001364",
+ "input_binary_sha256": "c7bc875fc6f57893e2dce934f0db7a0e8ce504b309a381ec0044445fc183523f",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void find_max_and_longest_sequence(float *input_array, int *count, int *max_len, int *start_idx, float *max_val, int *max_idx, void *unused, int *binary_mask) //fixed\n{\n  int i;\n  int current_len;\n  \n  current_len = 0;\n  *count = 0;\n  *max_idx = 0;\n  *max_val = 0.0f;\n  *max_len = 0;\n  *start_idx = 0;\n\n  for (i = 0; i < 24; i++) {\n    if (input_array[i] > 0.0f) { //fixed\n      *count = *count + 1;\n      if (*max_val < input_array[i]) { //fixed\n        *max_val = input_array[i]; //fixed\n        *max_idx = i;\n      }\n    }\n  }\n\n  for (i = 0; i < 24; i++) {\n    binary_mask[i] = 0; //fixed\n    if (input_array[i] <= 0.0f) { //fixed\n      if (*max_len < current_len) {\n        *max_len = current_len;\n        *start_idx = i - current_len;\n        current_len = 0;\n      }\n    }\n    else {\n      current_len = current_len + 1;\n      binary_mask[i] = 1; //fixed\n    }\n  }\n\n  if (*max_len < current_len) {\n    *max_len = current_len;\n    *start_idx = 24 - current_len;\n  }\n} //fixed\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_0010116e(long param_1,int *param_2,int *param_3,int *param_4,float *param_5,int *param_6,\\n                 undefined8 param_7,long param_8) //I6\\n\\n{\\n  undefined4 local_10;\\n  undefined4 local_c;\\n  \\n  local_c = 0;\\n  *param_2 = 0;\\n  *param_6 = 0;\\n  *param_5 = 0.0;\\n  *param_3 = 0;\\n  *param_4 = 0;\\n  for (local_10 = 0; local_10 < 0x18; local_10 = local_10 + 1) {\\n    if ((0.0 < *(float *)(param_1 + (long)local_10 * 4)) && //I1\\n       (*param_2 = *param_2 + 1, *param_5 < *(float *)(param_1 + (long)local_10 * 4))) { //I1\\n      *param_5 = *(float *)(param_1 + (long)local_10 * 4); //I1\\n      *param_6 = local_10;\\n    }\\n  }\\n  for (local_10 = 0; local_10 < 0x18; local_10 = local_10 + 1) {\\n    *(undefined4 *)(param_8 + (long)local_10 * 4) = 0; //I1\\n    if (*(float *)(param_1 + (long)local_10 * 4) <= 0.0) { //I1\\n      if (*param_3 < local_c) {\\n        *param_3 = local_c;\\n        *param_4 = local_10 - *param_3;\\n        local_c = 0;\\n      }\\n    }\\n    else {\\n      local_c = local_c + 1;\\n      *(undefined4 *)(param_8 + (long)local_10 * 4) = 1; //I1\\n    }\\n  }\\n  if (*param_3 < local_c) {\\n    *param_3 = local_c;\\n    *param_4 = local_10 - *param_3;\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid find_max_and_longest_sequence(float *input_array, int *count, int *max_len, int *start_idx, float *max_val, int *max_idx, void *unused, int *binary_mask) //fixed\\n{\\n  int i;\\n  int current_len;\\n  \\n  current_len = 0;\\n  *count = 0;\\n  *max_idx = 0;\\n  *max_val = 0.0f;\\n  *max_len = 0;\\n  *start_idx = 0;\\n\\n  for (i = 0; i < 24; i++) {\\n    if (input_array[i] > 0.0f) { //fixed\\n      *count = *count + 1;\\n      if (*max_val < input_array[i]) { //fixed\\n        *max_val = input_array[i]; //fixed\\n        *max_idx = i;\\n      }\\n    }\\n  }\\n\\n  for (i = 0; i < 24; i++) {\\n    binary_mask[i] = 0; //fixed\\n    if (input_array[i] <= 0.0f) { //fixed\\n      if (*max_len < current_len) {\\n        *max_len = current_len;\\n        *start_idx = i - current_len;\\n        current_len = 0;\\n      }\\n    }\\n    else {\\n      current_len = current_len + 1;\\n      binary_mask[i] = 1; //fixed\\n    }\\n  }\\n\\n  if (*max_len < current_len) {\\n    *max_len = current_len;\\n    *start_idx = 24 - current_len;\\n  }\\n} //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 2365,\n    \"completion_tokens\": 981,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_0010116e(long param_1,int *param_2,int *param_3,int *param_4,float *param_5,int *param_6,\n                 undefined8 param_7,long param_8)\n\n{\n  undefined4 local_10;\n  undefined4 local_c;\n  \n  local_c = 0;\n  *param_2 = 0;\n  *param_6 = 0;\n  *param_5 = 0.0;\n  *param_3 = 0;\n  *param_4 = 0;\n  for (local_10 = 0; local_10 < 0x18; local_10 = local_10 + 1) {\n    if ((0.0 < *(float *)(param_1 + (long)local_10 * 4)) &&\n       (*param_2 = *param_2 + 1, *param_5 < *(float *)(param_1 + (long)local_10 * 4))) {\n      *param_5 = *(float *)(param_1 + (long)local_10 * 4);\n      *param_6 = local_10;\n    }\n  }\n  for (local_10 = 0; local_10 < 0x18; local_10 = local_10 + 1) {\n    *(undefined4 *)(param_8 + (long)local_10 * 4) = 0;\n    if (*(float *)(param_1 + (long)local_10 * 4) <= 0.0) {\n      if (*param_3 < local_c) {\n        *param_3 = local_c;\n        *param_4 = local_10 - *param_3;\n        local_c = 0;\n      }\n    }\n    else {\n      local_c = local_c + 1;\n      *(undefined4 *)(param_8 + (long)local_10 * 4) = 1;\n    }\n  }\n  if (*param_3 < local_c) {\n    *param_3 = local_c;\n    *param_4 = local_10 - *param_3;\n  }\n  return;\n}\n\n",
+  "input_tokens": 2365,
+  "output_tokens": 981,
+  "latency_s": 20.72,
+  "wall_seconds": 20.718211041999893,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 20.72,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001364",
+  "job_id": "22a02a009d99a8e2ada4e7f6dfb3d5f924123f8f41acd1ae63795f0d004ebcad",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795617963,
+ "source_sha256": "9c8047bc892de27892874bd082a2db6f79c08f6c60be687bb917b16fe825fccf",
+ "output_sha256": "19dbcc6aba964fb856263c8972abad8c369f0f6bcaa57173f5983fab130892d0"
+}

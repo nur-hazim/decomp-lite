@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "sub",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 28.66,
+ "input_tokens": 2637,
+ "output_tokens": 1234,
+ "worker_job_id": "e344f7b8bb20240497670e9c6e07f32d4735a2208f65234e6e626c0146f8ebd7",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex000471",
+ "input_binary_sha256": "d4aaf266f54812a040e9379b51b111352559084bf4c6d8acdd803438abc33a0c",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void encrypt_buffer(char *data, unsigned int key_val, int shift_val, int length)\n{\n  char *end_ptr;\n  unsigned int is_odd;\n  int index;\n  char current_char;\n  \n  is_odd = key_val & 1;\n  if ((int)key_val >= 0) {\n    is_odd = 0;\n  }\n  if (length > 0) {\n    end_ptr = data + length;\n    do {\n      current_char = *data;\n      if ((unsigned char)(current_char + 0xbf) < 0x1a) {\n        index = ((int)key_val % 0x1a - 0x27 + (int)current_char) % 0x1a;\n        if (is_odd == 0) {\n          current_char = ((index - 0x41) & 1) ? 0x61 : 0xe1; //fixed I4, I6\n        }\n        else {\n          current_char = ((index - 0x41) & 1) ? 0x41 : 0x61; //fixed I4, I6\n        }\n        *data = (char)index + current_char;\n      }\n      else if ((unsigned char)(current_char + 0x9f) < 0x1a) {\n        index = ((int)key_val % 0x1a - 0x47 + (int)current_char) % 0x1a;\n        if (is_odd == 0) {\n          current_char = ((index - 0x41) & 1) ? 0x41 : 0x61; //fixed I4, I6\n        }\n        else {\n          current_char = ((index - 0x41) & 1) ? 0x61 : 0xe1; //fixed I4, I6\n        }\n        *data = (char)index + current_char;\n      }\n      else if ((unsigned char)(current_char - 0x30) < 10) {\n        index = (shift_val % 10) - 0x26 + (int)current_char;\n        *data = (char)(index % 10) + '0'; //fixed I4\n      }\n      data++;\n    } while (data != end_ptr);\n  }\n} //fixed I5\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_001010f9(char *param_1,uint param_2,int param_3,int param_4)\\n\\n{\\n  char *pcVar1;\\n  uint uVar2;\\n  int iVar3;\\n  char cVar4;\\n  \\n  uVar2 = param_2 & 1;\\n  if (-1 < (int)param_2) {\\n    uVar2 = 0;\\n  }\\n  if (0 < param_4) {\\n    pcVar1 = param_1 + param_4;\\n    do {\\n      cVar4 = *param_1;\\n      if ((byte)(cVar4 + 0xbfU) < 0x1a) {\\n        iVar3 = ((int)param_2 % 0x1a + -0x27 + (int)cVar4) % 0x1a;\\n        if (uVar2 == 0) {\\n          cVar4 = (-((iVar3 - 0x41U & 1) == 0) & 0xe0U) + 0x61;\\n        }\\n        else {\\n          cVar4 = (-((iVar3 - 0x41U & 1) == 0) & 0x20U) + 0x41;\\n        }\\n        *param_1 = (char)iVar3 + cVar4;\\n      }\\n      else if ((byte)(cVar4 + 0x9fU) < 0x1a) {\\n        iVar3 = ((int)param_2 % 0x1a + -0x47 + (int)cVar4) % 0x1a;\\n        if (uVar2 == 0) {\\n          cVar4 = (-((iVar3 - 0x41U & 1) == 0) & 0x20U) + 0x41;\\n        }\\n        else {\\n          cVar4 = (-((iVar3 - 0x41U & 1) == 0) & 0xe0U) + 0x61;\\n        }\\n        *param_1 = (char)iVar3 + cVar4;\\n      }\\n      else if ((byte)(cVar4 - 0x30U) < 10) {\\n        iVar3 = param_3 % 10 + -0x26 + (int)cVar4;\\n        *param_1 = (char)iVar3 + (char)(iVar3 / 10) * -10 + '0';\\n      }\\n      param_1 = param_1 + 1;\\n    } while (param_1 != pcVar1);\\n  }\\n  return; //I5\\n}\",\n  \"output\": \"Output:\\nvoid encrypt_buffer(char *data, unsigned int key_val, int shift_val, int length)\\n{\\n  char *end_ptr;\\n  unsigned int is_odd;\\n  int index;\\n  char current_char;\\n  \\n  is_odd = key_val & 1;\\n  if ((int)key_val >= 0) {\\n    is_odd = 0;\\n  }\\n  if (length > 0) {\\n    end_ptr = data + length;\\n    do {\\n      current_char = *data;\\n      if ((unsigned char)(current_char + 0xbf) < 0x1a) {\\n        index = ((int)key_val % 0x1a - 0x27 + (int)current_char) % 0x1a;\\n        if (is_odd == 0) {\\n          current_char = ((index - 0x41) & 1) ? 0x61 : 0xe1; //fixed I4, I6\\n        }\\n        else {\\n          current_char = ((index - 0x41) & 1) ? 0x41 : 0x61; //fixed I4, I6\\n        }\\n        *data = (char)index + current_char;\\n      }\\n      else if ((unsigned char)(current_char + 0x9f) < 0x1a) {\\n        index = ((int)key_val % 0x1a - 0x47 + (int)current_char) % 0x1a;\\n        if (is_odd == 0) {\\n          current_char = ((index - 0x41) & 1) ? 0x41 : 0x61; //fixed I4, I6\\n        }\\n        else {\\n          current_char = ((index - 0x41) & 1) ? 0x61 : 0xe1; //fixed I4, I6\\n        }\\n        *data = (char)index + current_char;\\n      }\\n      else if ((unsigned char)(current_char - 0x30) < 10) {\\n        index = (shift_val % 10) - 0x26 + (int)current_char;\\n        *data = (char)(index % 10) + '0'; //fixed I4\\n      }\\n      data++;\\n    } while (data != end_ptr);\\n  }\\n} //fixed I5\",\n  \"usage\": {\n    \"prompt_tokens\": 2637,\n    \"completion_tokens\": 1234,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_001010f9(char *param_1,uint param_2,int param_3,int param_4)\n\n{\n  char *pcVar1;\n  uint uVar2;\n  int iVar3;\n  char cVar4;\n  \n  uVar2 = param_2 & 1;\n  if (-1 < (int)param_2) {\n    uVar2 = 0;\n  }\n  if (0 < param_4) {\n    pcVar1 = param_1 + param_4;\n    do {\n      cVar4 = *param_1;\n      if ((byte)(cVar4 + 0xbfU) < 0x1a) {\n        iVar3 = ((int)param_2 % 0x1a + -0x27 + (int)cVar4) % 0x1a;\n        if (uVar2 == 0) {\n          cVar4 = (-((iVar3 - 0x41U & 1) == 0) & 0xe0U) + 0x61;\n        }\n        else {\n          cVar4 = (-((iVar3 - 0x41U & 1) == 0) & 0x20U) + 0x41;\n        }\n        *param_1 = (char)iVar3 + cVar4;\n      }\n      else if ((byte)(cVar4 + 0x9fU) < 0x1a) {\n        iVar3 = ((int)param_2 % 0x1a + -0x47 + (int)cVar4) % 0x1a;\n        if (uVar2 == 0) {\n          cVar4 = (-((iVar3 - 0x41U & 1) == 0) & 0x20U) + 0x41;\n        }\n        else {\n          cVar4 = (-((iVar3 - 0x41U & 1) == 0) & 0xe0U) + 0x61;\n        }\n        *param_1 = (char)iVar3 + cVar4;\n      }\n      else if ((byte)(cVar4 - 0x30U) < 10) {\n        iVar3 = param_3 % 10 + -0x26 + (int)cVar4;\n        *param_1 = (char)iVar3 + (char)(iVar3 / 10) * -10 + '0';\n      }\n      param_1 = param_1 + 1;\n    } while (param_1 != pcVar1);\n  }\n  return;\n}\n\n",
+  "input_tokens": 2637,
+  "output_tokens": 1234,
+  "latency_s": 28.66,
+  "wall_seconds": 28.663724433001335,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 28.66,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex000471",
+  "job_id": "e344f7b8bb20240497670e9c6e07f32d4735a2208f65234e6e626c0146f8ebd7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795630559,
+ "source_sha256": "f6db616551f363010ab23ea56bf4593f192496628baaa20636efcf12b1f8062d",
+ "output_sha256": "afee51d6bea38ad4c5b315ecc352efb45e3cc4afc0883e01c2b96c8eb9ec1006"
+}

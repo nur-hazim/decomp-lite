@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_test_real",
+ "function": "median_filt",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 6.31,
+ "input_tokens": 730,
+ "output_tokens": 342,
+ "worker_job_id": "92dd514a9ace09815c1e1929bf6a1c33f5e5f9d593e746736abff77ffddc2a45",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001502",
+ "input_binary_sha256": "b3568f54cdeac5fce3cf2e60a883435765052f9ee6a4fb7b6e07981e0af9be68",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "float FUN_0010114c(float *array)\n{\n    float temp[8] = {0};\n    int i = 0;\n    int j = 0;\n    int k = 0;\n    int flag = 0;\n    for (i = 0; i < 8; i++)\n    {\n        flag = 1;\n        for (j = i - 1; j >= 0; j--)\n        {\n            if (flag == 1)\n            {\n                if (array[i] > temp[j])\n                {\n                    if (j == i - 1)\n                    {\n                        temp[j] = array[i];\n                    }\n                    else\n                    {\n                        for (k = i; k > j; k--)\n                        {\n                            temp[k] = temp[k - 1];\n                        }\n                        temp[j] = array[i];\n                    }\n                    flag = 0;\n                }\n            }\n            else\n            {\n                flag = 0;\n            }\n        }\n        if (flag == 1)\n        {\n            for (j = i; j >= 0; j--)\n            {\n                temp[j] = temp[j - 1];\n            }\n            temp[0] = array[i];\n        }\n    }\n    return temp[4];\n}\n",
+  "raw_text": " float FUN_0010114c(float *array)\n{\n    float temp[8] = {0};\n    int i = 0;\n    int j = 0;\n    int k = 0;\n    int flag = 0;\n    for (i = 0; i < 8; i++)\n    {\n        flag = 1;\n        for (j = i - 1; j >= 0; j--)\n        {\n            if (flag == 1)\n            {\n                if (array[i] > temp[j])\n                {\n                    if (j == i - 1)\n                    {\n                        temp[j] = array[i];\n                    }\n                    else\n                    {\n                        for (k = i; k > j; k--)\n                        {\n                            temp[k] = temp[k - 1];\n                        }\n                        temp[j] = array[i];\n                    }\n                    flag = 0;\n                }\n            }\n            else\n            {\n                flag = 0;\n            }\n        }\n        if (flag == 1)\n        {\n            for (j = i; j >= 0; j--)\n            {\n                temp[j] = temp[j - 1];\n            }\n            temp[0] = array[i];\n        }\n    }\n    return temp[4];\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nvoid FUN_0010114c(long param_1)\n\n{\n  float fVar1;\n  bool bVar2;\n  int iVar3;\n  long lVar4;\n  long lVar5;\n  long lVar6;\n  float *pfVar7;\n  long in_FS_OFFSET;\n  float local_34 [9];\n  long local_10;\n  \n  local_10 = *(long *)(in_FS_OFFSET + 0x28);\n  pfVar7 = local_34;\n  for (lVar4 = 9; lVar4 != 0; lVar4 = lVar4 + -1) {\n    *pfVar7 = 0.0;\n    pfVar7 = pfVar7 + 1;\n  }\n  lVar4 = -1;\n  do {\n    bVar2 = true;\n    for (lVar5 = lVar4; iVar3 = (int)lVar5, iVar3 != -1; lVar5 = lVar5 + -1) {\n      if (bVar2) {\n        fVar1 = *(float *)(param_1 + 4 + lVar4 * 4);\n        pfVar7 = local_34 + lVar5;\n        if (*pfVar7 <= fVar1 && fVar1 != *pfVar7) {\n          lVar6 = lVar4;\n          if (iVar3 == (int)lVar4) {\n            local_34[lVar4 + 1] = fVar1;\n          }\n          else {\n            for (; iVar3 < (int)lVar6; lVar6 = lVar6 + -1) {\n              local_34[lVar6 + 1] = local_34[lVar6];\n            }\n            local_34[lVar5 + 1] = fVar1;\n          }\n          goto LAB_001011a8;\n        }\n      }\n      else {\nLAB_001011a8:\n        bVar2 = false;\n      }\n    }\n    lVar5 = lVar4;\n    if (bVar2) {\n      for (; (int)lVar5 != -1; lVar5 = lVar5 + -1) {\n        local_34[lVar5 + 1] = local_34[lVar5];\n      }\n      local_34[0] = *(float *)(param_1 + 4 + lVar4 * 4);\n    }\n    lVar4 = lVar4 + 1;\n    if (lVar4 == 8) {\n      if (local_10 == *(long *)(in_FS_OFFSET + 0x28)) {\n        return;\n      }\n                    /* WARNING: Subroutine does not return */\n      __stack_chk_fail(local_34[4]);\n    }\n  } while( true );\n}\n# What is the source code?\n",
+  "input_tokens": 730,
+  "output_tokens": 342,
+  "latency_s": 6.31,
+  "wall_seconds": 6.305341055616736,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "test_real:ex001502",
+  "job_id": "92dd514a9ace09815c1e1929bf6a1c33f5e5f9d593e746736abff77ffddc2a45",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795556226,
+ "source_sha256": "f0e946d1fa6750f75491b39064ff637ada754fae80792ac7da738e2d643fa235",
+ "output_sha256": "b35fdeb38eed9c83fb669e725e1ac9564d63dd42861b60b4c9b58a797930ed76"
+}

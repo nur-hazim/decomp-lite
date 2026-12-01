@@ -1,0 +1,64 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "compter_mots",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "llm4decompile-22b-v2-vllm",
+ "pipeline": "llm4decompile_ghidra",
+ "spec": {
+  "method": "llm4decompile_ghidra",
+  "model": "llm4decompile-22b-v2-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 1,
+ "latency_s": 4.52,
+ "input_tokens": 620,
+ "output_tokens": 238,
+ "worker_job_id": "4e51fa28a5facc895d45faf5a47844511512b33bcd896dac10ae8c89c53829f1",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex002010",
+ "input_binary_sha256": "602ced0083dc0ff75a89c29a1cd33a8d2d7fa5f9269078360877c9cb7695c461",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int\ncount_words(char *line, size_t *maxlen)\n{\n size_t len, max, nw;\n char in_string;\n\n len = strlen(line);\n while(line[len - 1] == ' ')\n  line[--len] = '\\0';\n\n while(*line == ' ')\n  line++;\n\n in_string = 0;\n nw = 0;\n max = 0;\n while(*line != '\\0') {\n  if(*line == '\"' || *line == '\\'')\n   in_string = !in_string;\n  else if(*line == ' ' && !in_string) {\n   if(len > max)\n    max = len;\n   nw++;\n   while(*line == ' ')\n    line++;\n   line--;\n   len = 0;\n  } else\n   len++;\n  line++;\n }\n if(len > max)\n  max = len;\n *maxlen = max;\n return(nw);\n}\n",
+  "raw_text": " int\ncount_words(char *line, size_t *maxlen)\n{\n size_t len, max, nw;\n char in_string;\n\n len = strlen(line);\n while(line[len - 1] == ' ')\n  line[--len] = '\\0';\n\n while(*line == ' ')\n  line++;\n\n in_string = 0;\n nw = 0;\n max = 0;\n while(*line != '\\0') {\n  if(*line == '\"' || *line == '\\'')\n   in_string = !in_string;\n  else if(*line == ' ' && !in_string) {\n   if(len > max)\n    max = len;\n   nw++;\n   while(*line == ' ')\n    line++;\n   line--;\n   len = 0;\n  } else\n   len++;\n  line++;\n }\n if(len > max)\n  max = len;\n *maxlen = max;\n return(nw);\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code:\nuint FUN_0010114e(char *param_1,ulong *param_2)\n\n{\n  bool bVar1;\n  char cVar2;\n  size_t sVar3;\n  char *pcVar4;\n  ulong uVar5;\n  ulong uVar6;\n  uint uVar7;\n  \n  sVar3 = strlen(param_1);\n  pcVar4 = param_1 + (sVar3 - 1);\n  cVar2 = *pcVar4;\n  while (cVar2 == ' ') {\n    *pcVar4 = '\\0';\n    pcVar4 = pcVar4 + -1;\n    cVar2 = *pcVar4;\n  }\n  cVar2 = *param_1;\n  while (cVar2 == ' ') {\n    param_1 = param_1 + 1;\n    cVar2 = *param_1;\n  }\n  uVar7 = (uint)(cVar2 != '\\0');\n  cVar2 = *param_1;\n  if (cVar2 == '\\0') {\n    uVar6 = 0;\n    uVar5 = 0;\n  }\n  else {\n    uVar6 = 0;\n    uVar5 = 0;\n    bVar1 = false;\n    do {\n      if ((cVar2 == '\\\"') || (cVar2 == '\\'')) {\n        bVar1 = (bool)(bVar1 ^ 1);\n      }\n      else if ((bVar1) || (cVar2 != ' ')) {\n        uVar5 = uVar5 + 1;\n      }\n      else {\n        if (uVar6 < uVar5) {\n          uVar6 = uVar5;\n        }\n        uVar7 = uVar7 + 1;\n        cVar2 = *param_1;\n        while (cVar2 == ' ') {\n          param_1 = param_1 + 1;\n          cVar2 = *param_1;\n        }\n        param_1 = param_1 + -1;\n        uVar5 = 0;\n        bVar1 = false;\n      }\n      cVar2 = param_1[1];\n      param_1 = param_1 + 1;\n    } while (cVar2 != '\\0');\n  }\n  if (uVar5 < uVar6) {\n    uVar5 = uVar6;\n  }\n  *param_2 = uVar5;\n  return uVar7;\n}\n# What is the source code?\n",
+  "input_tokens": 620,
+  "output_tokens": 238,
+  "latency_s": 4.52,
+  "wall_seconds": 4.522957157343626,
+  "llm_calls": 1,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0
+  },
+  "source_key": "valid_real:ex002010",
+  "job_id": "4e51fa28a5facc895d45faf5a47844511512b33bcd896dac10ae8c89c53829f1",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795557287,
+ "source_sha256": "f73b36384e529dfe4f53846fe4c5a8192fa4aa21fc473a008a8d5ac9a6a2df1d",
+ "output_sha256": "514a15d9e374516a84c8a60f16e865f67112c8f1d9f21984eca0bcf531143f9e"
+}

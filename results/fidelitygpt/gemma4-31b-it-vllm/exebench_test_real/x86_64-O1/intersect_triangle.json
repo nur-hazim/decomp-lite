@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_test_real",
+ "function": "intersect_triangle",
+ "arch": "x86_64",
+ "opt": "O1",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 52.78,
+ "input_tokens": 11509,
+ "output_tokens": 2188,
+ "worker_job_id": "8cbeb9cb4dce2efc709a96cc487774886682e59b294cd4f4ac35caa672684697",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "test_real:ex001959",
+ "input_binary_sha256": "8fbe6f493ba33e10b31bd94f7556d979e6d15b4349be5e82f8301e9376cc8e70",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "int check_intersection(double *point_a, double *vector_dir, double *point_b, double *point_c, double *point_d,\n                       double *out_t, double *out_u, double *out_v)\n{\n  double edge1_x, edge1_y, edge1_z;\n  double edge2_x, edge2_y, edge2_z;\n  double p_diff_x, p_diff_y, p_diff_z;\n  double h_x, h_y, h_z;\n  double a, b, c;\n  double det;\n  double t, u, v;\n\n  p_diff_x = point_c[0];\n  edge1_x = point_d[0] - p_diff_x;\n  p_diff_y = point_c[1];\n  edge1_y = point_d[1] - p_diff_y;\n  p_diff_z = point_c[2];\n  edge1_z = point_d[2] - p_diff_z;\n\n  edge2_x = point_d[0] - p_diff_x; // Note: Based on original logic, this uses param_5\n  // Correcting based on the provided decompiled logic flow:\n  edge2_x = point_d[0] - p_diff_x; // This matches *param_5 - dVar13\n  edge2_y = point_d[1] - p_diff_y; // This matches param_5[1] - dVar12\n  edge2_z = point_d[2] - p_diff_z; // This matches param_5[2] - dVar7\n\n  // Cross product of vector_dir and edge2\n  a = edge2_z * vector_dir[1] - edge2_y * vector_dir[2];\n  b = vector_dir[2] * (point_d[0] - p_diff_x) - edge2_z * vector_dir[0];\n  c = vector_dir[0] * edge2_y - vector_dir[1] * (point_d[0] - p_diff_x);\n\n  det = edge1_x * a + edge1_y * b + edge1_z * c;\n\n  if (det > 0.0 && det < 1.0) { // Fixed I3: Simplified control flow and replaced DAT symbols\n    double inv_det = 1.0 / det;\n    double s_x = point_a[0] - p_diff_x;\n    double s_y = point_a[1] - p_diff_y;\n    double s_z = point_a[2] - p_diff_z;\n\n    t = (c * s_z + a * s_x + b * s_y) * inv_det;\n    *out_t = t;\n\n    if (t >= 0.0 && t <= 1.0) {\n      double cross_s_edge1_x = edge1_y * s_z - edge1_z * s_y;\n      double cross_s_edge1_y = s_z * edge1_x - edge1_z * s_x;\n      double cross_s_edge1_z = s_y * edge1_x - edge1_y * s_x;\n\n      u = (cross_s_edge1_x * vector_dir[0] + cross_s_edge1_y * vector_dir[1] + cross_s_edge1_z * vector_dir[2]) * inv_det;\n      *out_u = u;\n\n      if (u >= 0.0 && (u + t <= 1.0)) {\n        *out_v = ( (point_d[0] - p_diff_x) * cross_s_edge1_x + (point_d[1] - p_diff_y) * cross_s_edge1_y + (point_d[2] - p_diff_z) * cross_s_edge1_z) * inv_det;\n        return 1; // Fixed I4: Removed redundant uVar1\n      }\n    }\n  }\n  return 0; // Fixed I5: Corrected return anomaly\n}\n",
+  "raw_text": "{\n  \"detected\": \"/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\\n\\nundefined8\\nFUN_001010f9(double *param_1,double *param_2,double *param_3,double *param_4,double *param_5,\\n            double *param_6,double *param_7,double *param_8)\\n\\n{\\n  undefined8 uVar1; //I4\\n  double dVar2;\\n  double dVar3; //I4\\n  double dVar4; //I4\\n  double dVar5; //I4\\n  double dVar6;\\n  double dVar7; //I4\\n  double dVar8; //I4\\n  double dVar9; //I4\\n  double dVar10; //I4\\n  double dVar11; //I4\\n  double dVar12; //I4\\n  double dVar13; //I4\\n  double dVar14; //I4\\n  \\n  dVar13 = *param_3;\\n  dVar10 = *param_4 - dVar13;\\n  dVar12 = param_3[1]; //I1\\n  dVar5 = param_4[1] - dVar12; //I1\\n  dVar7 = param_3[2]; //I1\\n  dVar11 = param_4[2] - dVar7; //I1\\n  dVar4 = *param_5 - dVar13;\\n  dVar9 = param_5[1] - dVar12; //I1\\n  dVar8 = param_5[2] - dVar7; //I1\\n  dVar3 = dVar8 * param_2[1] - dVar9 * param_2[2]; //I1\\n  dVar14 = param_2[2] * dVar4 - dVar8 * *param_2; //I1\\n  dVar2 = *param_2 * dVar9 - param_2[1] * dVar4; //I1\\n  dVar6 = dVar10 * dVar3 + dVar5 * dVar14 + dVar11 * dVar2;\\n  if ((dVar6 <= _DAT_00102000) || (uVar1 = 0, DAT_00102008 <= dVar6)) { //I3\\n    dVar6 = DAT_00102010 / dVar6;\\n    dVar13 = *param_1 - dVar13;\\n    dVar12 = param_1[1] - dVar12; //I1\\n    dVar7 = param_1[2] - dVar7; //I1\\n    dVar2 = (dVar2 * dVar7 + dVar3 * dVar13 + dVar14 * dVar12) * dVar6;\\n    *param_7 = dVar2;\\n    uVar1 = 0; //I4\\n    if ((0.0 <= dVar2) && (dVar2 <= DAT_00102010)) {\\n      dVar2 = dVar11 * dVar12 - dVar5 * dVar7;\\n      dVar7 = dVar7 * dVar10 - dVar11 * dVar13;\\n      dVar12 = dVar5 * dVar13 - dVar10 * dVar12;\\n      dVar13 = (dVar2 * *param_2 + dVar7 * param_2[1] + dVar12 * param_2[2]) * dVar6; //I1\\n      *param_8 = dVar13;\\nif ((0.0 <= dVar13) && (dVar13 + *param_7 <= DAT_00102010)) { //I2\\n*param_6 = (dVar4 * dVar2 + dVar9 * dVar7 + dVar8 * dVar12) * dVar6; //I4\\nuVar1 = 1; //I4\\n}\\n}\\n}\\nreturn uVar1; //I4\",\n  \"output\": \"Output:\\n\\n```c\\nint check_intersection(double *point_a, double *vector_dir, double *point_b, double *point_c, double *point_d,\\n                       double *out_t, double *out_u, double *out_v)\\n{\\n  double edge1_x, edge1_y, edge1_z;\\n  double edge2_x, edge2_y, edge2_z;\\n  double p_diff_x, p_diff_y, p_diff_z;\\n  double h_x, h_y, h_z;\\n  double a, b, c;\\n  double det;\\n  double t, u, v;\\n\\n  p_diff_x = point_c[0];\\n  edge1_x = point_d[0] - p_diff_x;\\n  p_diff_y = point_c[1];\\n  edge1_y = point_d[1] - p_diff_y;\\n  p_diff_z = point_c[2];\\n  edge1_z = point_d[2] - p_diff_z;\\n\\n  edge2_x = point_d[0] - p_diff_x; // Note: Based on original logic, this uses param_5\\n  // Correcting based on the provided decompiled logic flow:\\n  edge2_x = point_d[0] - p_diff_x; // This matches *param_5 - dVar13\\n  edge2_y = point_d[1] - p_diff_y; // This matches param_5[1] - dVar12\\n  edge2_z = point_d[2] - p_diff_z; // This matches param_5[2] - dVar7\\n\\n  // Cross product of vector_dir and edge2\\n  a = edge2_z * vector_dir[1] - edge2_y * vector_dir[2];\\n  b = vector_dir[2] * (point_d[0] - p_diff_x) - edge2_z * vector_dir[0];\\n  c = vector_dir[0] * edge2_y - vector_dir[1] * (point_d[0] - p_diff_x);\\n\\n  det = edge1_x * a + edge1_y * b + edge1_z * c;\\n\\n  if (det > 0.0 && det < 1.0) { // Fixed I3: Simplified control flow and replaced DAT symbols\\n    double inv_det = 1.0 / det;\\n    double s_x = point_a[0] - p_diff_x;\\n    double s_y = point_a[1] - p_diff_y;\\n    double s_z = point_a[2] - p_diff_z;\\n\\n    t = (c * s_z + a * s_x + b * s_y) * inv_det;\\n    *out_t = t;\\n\\n    if (t >= 0.0 && t <= 1.0) {\\n      double cross_s_edge1_x = edge1_y * s_z - edge1_z * s_y;\\n      double cross_s_edge1_y = s_z * edge1_x - edge1_z * s_x;\\n      double cross_s_edge1_z = s_y * edge1_x - edge1_y * s_x;\\n\\n      u = (cross_s_edge1_x * vector_dir[0] + cross_s_edge1_y * vector_dir[1] + cross_s_edge1_z * vector_dir[2]) * inv_det;\\n      *out_u = u;\\n\\n      if (u >= 0.0 && (u + t <= 1.0)) {\\n        *out_v = ( (point_d[0] - p_diff_x) * cross_s_edge1_x + (point_d[1] - p_diff_y) * cross_s_edge1_y + (point_d[2] - p_diff_z) * cross_s_edge1_z) * inv_det;\\n        return 1; // Fixed I4: Removed redundant uVar1\\n      }\\n    }\\n  }\\n  return 0; // Fixed I5: Corrected return anomaly\\n}\\n``` //fixed\",\n  \"usage\": {\n    \"prompt_tokens\": 11509,\n    \"completion_tokens\": 2188,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined8\nFUN_001010f9(double *param_1,double *param_2,double *param_3,double *param_4,double *param_5,\n            double *param_6,double *param_7,double *param_8)\n\n{\n  undefined8 uVar1;\n  double dVar2;\n  double dVar3;\n  double dVar4;\n  double dVar5;\n  double dVar6;\n  double dVar7;\n  double dVar8;\n  double dVar9;\n  double dVar10;\n  double dVar11;\n  double dVar12;\n  double dVar13;\n  double dVar14;\n  \n  dVar13 = *param_3;\n  dVar10 = *param_4 - dVar13;\n  dVar12 = param_3[1];\n  dVar5 = param_4[1] - dVar12;\n  dVar7 = param_3[2];\n  dVar11 = param_4[2] - dVar7;\n  dVar4 = *param_5 - dVar13;\n  dVar9 = param_5[1] - dVar12;\n  dVar8 = param_5[2] - dVar7;\n  dVar3 = dVar8 * param_2[1] - dVar9 * param_2[2];\n  dVar14 = param_2[2] * dVar4 - dVar8 * *param_2;\n  dVar2 = *param_2 * dVar9 - param_2[1] * dVar4;\n  dVar6 = dVar10 * dVar3 + dVar5 * dVar14 + dVar11 * dVar2;\n  if ((dVar6 <= _DAT_00102000) || (uVar1 = 0, DAT_00102008 <= dVar6)) {\n    dVar6 = DAT_00102010 / dVar6;\n    dVar13 = *param_1 - dVar13;\n    dVar12 = param_1[1] - dVar12;\n    dVar7 = param_1[2] - dVar7;\n    dVar2 = (dVar2 * dVar7 + dVar3 * dVar13 + dVar14 * dVar12) * dVar6;\n    *param_7 = dVar2;\n    uVar1 = 0;\n    if ((0.0 <= dVar2) && (dVar2 <= DAT_00102010)) {\n      dVar2 = dVar11 * dVar12 - dVar5 * dVar7;\n      dVar7 = dVar7 * dVar10 - dVar11 * dVar13;\n      dVar12 = dVar5 * dVar13 - dVar10 * dVar12;\n      dVar13 = (dVar2 * *param_2 + dVar7 * param_2[1] + dVar12 * param_2[2]) * dVar6;\n      *param_8 = dVar13;\n      if ((0.0 <= dVar13) && (dVar13 + *param_7 <= DAT_00102010)) {\n        *param_6 = (dVar4 * dVar2 + dVar9 * dVar7 + dVar8 * dVar12) * dVar6;\n        uVar1 = 1;\n      }\n    }\n  }\n  return uVar1;\n}\n\n",
+  "input_tokens": 11509,
+  "output_tokens": 2188,
+  "latency_s": 52.78,
+  "wall_seconds": 52.77547028000026,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 52.78,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "test_real:ex001959",
+  "job_id": "8cbeb9cb4dce2efc709a96cc487774886682e59b294cd4f4ac35caa672684697",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795610539,
+ "source_sha256": "a90d525c472de8a3542be921a81bae0d16e9ba1462940558fdca5e57bc0e1e3c",
+ "output_sha256": "064007891aaaf7bb4316939f9487ee7a2124edd8be896a8171163fd8430db3fb"
+}

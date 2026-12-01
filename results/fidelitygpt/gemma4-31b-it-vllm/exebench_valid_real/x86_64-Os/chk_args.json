@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "chk_args",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 2,
+ "latency_s": 31.32,
+ "input_tokens": 2500,
+ "output_tokens": 1250,
+ "worker_job_id": "c73ab4f91d18588a296b84e245eee0fce3c636466eeff075c3673f23fd672745",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001907",
+ "input_binary_sha256": "6008385f87179b90d8c1c0748292bec021e97ab907ea22d5ab6a29394b32fcb3",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "uint8_t check_alignment_and_bounds(uint32_t x, int width, int height, uint32_t x_off, uint32_t y_off, uint32_t w_off, int w_inner, int h_inner, uint32_t x_end, int w_end, int h_end, uint32_t x_end_off, uint32_t y_end_off, uint32_t w_end_off, int w_end_inner, int h_end_inner, uint32_t *res_w, uint32_t *res_h)\n{\n  if (((((((x | x_end_off | x | x_end) & 3) == 0) && (0 < width)) && (0 < height))\n      && ((((0 < w_end && (0 < h_end)) &&\n           ((-1 < (int)(w_off | y_off | w_end_off | y_end_off) && ((0 < w_inner && (0 < h_inner)))\n            ))) && (0 < w_end_inner)))) &&\n     ((((0 < h_end_inner && ((int)(y_off + w_inner) <= width)) &&\n       ((int)(w_off + h_inner) <= height)) &&\n      (((int)(x_end_off + w_end_inner) <= w_end && ((int)(y_end_off + h_end_inner) <= h_end)))))) {\n    \n    if (w_inner == w_end_inner) {\n      *res_w = 1;\n    }\n    else if (w_end_inner * 2 == w_inner) {\n      *res_w = 2;\n    }\n    else if (w_inner * 2 == w_end_inner) {\n      *res_w = 0;\n    }\n    else {\n      return 0; //fixed I3\n    }\n\n    if (h_inner == h_end_inner) {\n      *res_h = 1;\n    }\n    else if (h_end_inner * 2 == h_inner) {\n      *res_h = 2;\n    }\n    else if (h_inner * 2 == h_end_inner) {\n      *res_h = 0;\n    }\n    else {\n      return 0; //fixed I3\n    }\n    \n    return 1; //fixed I4, I5\n  }\n  \n  return 0; //fixed I4, I5\n}\n",
+  "raw_text": "{\n  \"detected\": \"undefined8\\nFUN_001010f9(uint param_1,int param_2,int param_3,uint param_4,uint param_5,uint param_6,int param_7\\n            ,int param_8,uint param_9,int param_10,int param_11,uint param_12,uint param_13,\\n            uint param_14,int param_15,int param_16,undefined4 *param_17,undefined4 *param_18)\\n\\n{\\n  undefined8 uVar1; //I4\\n  undefined4 uVar2; //I4\\n  \\n  if (((((((param_4 | param_12 | param_1 | param_9) & 3) == 0) && (0 < param_2)) && (0 < param_3))\\n      && ((((0 < param_10 && (0 < param_11)) &&\\n           ((-1 < (int)(param_13 | param_14 | param_6 | param_5) && ((0 < param_7 && (0 < param_8)))\\n            ))) && (0 < param_15)))) &&\\n     ((((0 < param_16 && ((int)(param_5 + param_7) <= param_2)) &&\\n       ((int)(param_6 + param_8) <= param_3)) &&\\n      (((int)(param_13 + param_15) <= param_10 && ((int)(param_14 + param_16) <= param_11)))))) {\\n    if (param_7 == param_15) {\\n      uVar2 = 1;\\n    }\\n    else if (param_15 * 2 == param_7) {\\n      uVar2 = 2;\\n    }\\n    else {\\n      if (param_7 * 2 != param_15) goto LAB_0010114d; //I3\\n      uVar2 = 0;\\n    }\\n    *param_17 = uVar2;\\n    if (param_8 == param_16) {\\n      *param_18 = 1;\\n    }\\n    else if (param_16 * 2 == param_8) {\\n      *param_18 = 2;\\n    }\\n    else {\\n      if (param_7 * 2 != param_15) goto LAB_0010114d; //I3\\n      *param_18 = 0;\\n    }\\n    uVar1 = 1;\\n  }\\n  else {\\nLAB_0010114d:\\n    uVar1 = 0;\\n  }\\n  return uVar1;\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nuint8_t check_alignment_and_bounds(uint32_t x, int width, int height, uint32_t x_off, uint32_t y_off, uint32_t w_off, int w_inner, int h_inner, uint32_t x_end, int w_end, int h_end, uint32_t x_end_off, uint32_t y_end_off, uint32_t w_end_off, int w_end_inner, int h_end_inner, uint32_t *res_w, uint32_t *res_h)\\n{\\n  if (((((((x | x_end_off | x | x_end) & 3) == 0) && (0 < width)) && (0 < height))\\n      && ((((0 < w_end && (0 < h_end)) &&\\n           ((-1 < (int)(w_off | y_off | w_end_off | y_end_off) && ((0 < w_inner && (0 < h_inner)))\\n            ))) && (0 < w_end_inner)))) &&\\n     ((((0 < h_end_inner && ((int)(y_off + w_inner) <= width)) &&\\n       ((int)(w_off + h_inner) <= height)) &&\\n      (((int)(x_end_off + w_end_inner) <= w_end && ((int)(y_end_off + h_end_inner) <= h_end)))))) {\\n    \\n    if (w_inner == w_end_inner) {\\n      *res_w = 1;\\n    }\\n    else if (w_end_inner * 2 == w_inner) {\\n      *res_w = 2;\\n    }\\n    else if (w_inner * 2 == w_end_inner) {\\n      *res_w = 0;\\n    }\\n    else {\\n      return 0; //fixed I3\\n    }\\n\\n    if (h_inner == h_end_inner) {\\n      *res_h = 1;\\n    }\\n    else if (h_end_inner * 2 == h_inner) {\\n      *res_h = 2;\\n    }\\n    else if (h_inner * 2 == h_end_inner) {\\n      *res_h = 0;\\n    }\\n    else {\\n      return 0; //fixed I3\\n    }\\n    \\n    return 1; //fixed I4, I5\\n  }\\n  \\n  return 0; //fixed I4, I5\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 2500,\n    \"completion_tokens\": 1250,\n    \"calls\": 2\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nundefined8\nFUN_001010f9(uint param_1,int param_2,int param_3,uint param_4,uint param_5,uint param_6,int param_7\n            ,int param_8,uint param_9,int param_10,int param_11,uint param_12,uint param_13,\n            uint param_14,int param_15,int param_16,undefined4 *param_17,undefined4 *param_18)\n\n{\n  undefined8 uVar1;\n  undefined4 uVar2;\n  \n  if (((((((param_4 | param_12 | param_1 | param_9) & 3) == 0) && (0 < param_2)) && (0 < param_3))\n      && ((((0 < param_10 && (0 < param_11)) &&\n           ((-1 < (int)(param_13 | param_14 | param_6 | param_5) && ((0 < param_7 && (0 < param_8)))\n            ))) && (0 < param_15)))) &&\n     ((((0 < param_16 && ((int)(param_5 + param_7) <= param_2)) &&\n       ((int)(param_6 + param_8) <= param_3)) &&\n      (((int)(param_13 + param_15) <= param_10 && ((int)(param_14 + param_16) <= param_11)))))) {\n    if (param_7 == param_15) {\n      uVar2 = 1;\n    }\n    else if (param_15 * 2 == param_7) {\n      uVar2 = 2;\n    }\n    else {\n      if (param_7 * 2 != param_15) goto LAB_0010114d;\n      uVar2 = 0;\n    }\n    *param_17 = uVar2;\n    if (param_8 == param_16) {\n      *param_18 = 1;\n    }\n    else if (param_16 * 2 == param_8) {\n      *param_18 = 2;\n    }\n    else {\n      if (param_7 * 2 != param_15) goto LAB_0010114d;\n      *param_18 = 0;\n    }\n    uVar1 = 1;\n  }\n  else {\nLAB_0010114d:\n    uVar1 = 0;\n  }\n  return uVar1;\n}\n\n",
+  "input_tokens": 2500,
+  "output_tokens": 1250,
+  "latency_s": 31.32,
+  "wall_seconds": 31.31606006599759,
+  "llm_calls": 2,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 31.32,
+   "fidelity_llm_calls": 2
+  },
+  "source_key": "valid_real:ex001907",
+  "job_id": "c73ab4f91d18588a296b84e245eee0fce3c636466eeff075c3673f23fd672745",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795620375,
+ "source_sha256": "c3c390ab9b247523252b43e72ef8872c7cae345816fceefbb6377732a96167f1",
+ "output_sha256": "fc88f3680b808d0ff47c47061af3d800ab8d3e96bb2be35e4ae7d5301f39bc8f"
+}

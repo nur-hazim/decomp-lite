@@ -1,0 +1,66 @@
+{
+ "repo": "exebench_valid_real",
+ "function": "rgb2hsv",
+ "arch": "x86_64",
+ "opt": "O2",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 50.11,
+ "input_tokens": 6048,
+ "output_tokens": 2051,
+ "worker_job_id": "51f2015e3855fbda886c50022e2f80f9ddc10c7a9d7d9d92ac66513996421af6",
+ "worker_revision": "c649e878b5ff5cecc6527658edaf4834006013979001514c409201243c76d430",
+ "source_key": "valid_real:ex001689",
+ "input_binary_sha256": "68cb50d15c3b73a86e3659c85dac7fc8fa947a75348ff7c9405e3deee2374119",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void calculate_metrics(int min_val, int mid_val, int max_val, uint *out_result, int *out_ratio, int *out_range)\n{\n  uint result;\n  int range;\n  int lower_bound;\n  int upper_bound;\n\n  upper_bound = (max_val > mid_val) ? max_val : mid_val;\n  if (mid_val > upper_bound) {\n    upper_bound = mid_val;\n  }\n  // Simplified the nested if-logic for upper_bound (iVar4)\n  upper_bound = (mid_val > max_val) ? mid_val : max_val;\n  if (min_val > upper_bound) {\n    upper_bound = min_val;\n  }\n\n  if (upper_bound == 0) {\n    *out_range = 0;\n    *out_result = 0;\n    *out_ratio = 0;\n    return;\n  }\n\n  lower_bound = (min_val < max_val) ? min_val : max_val;\n  if (mid_val < lower_bound) {\n    lower_bound = mid_val;\n  }\n\n  range = upper_bound - lower_bound;\n\n  if (upper_bound == lower_bound) {\n    *out_result = 0;\n  }\n  else {\n    if (mid_val < max_val) {\n      if (upper_bound != min_val) {\n        if (mid_val < upper_bound) {\n          result = ((((min_val - mid_val) * 60) / range) * 5 + 1200) * 2; //fixed\n        }\n        else {\n          result = ((((max_val - min_val) * 60) / (mid_val - lower_bound)) * 5 + 600) * 2; //fixed\n        }\n      }\n      else {\n        result = ((((mid_val - max_val) * 60) / range) * 5 + 1800) * 2; //fixed\n      }\n    }\n    else {\n      if (upper_bound != min_val) {\n        if (mid_val < upper_bound) {\n          result = ((((min_val - mid_val) * 60) / range) * 5 + 1200) * 2; //fixed\n        }\n        else {\n          result = ((((max_val - min_val) * 60) / (mid_val - lower_bound)) * 5 + 600) * 2; //fixed\n        }\n      }\n      else {\n        result = ((mid_val - max_val) * 600) / range; //fixed\n      }\n    }\n\n    // Normalize result within range [0, 0xE0F]\n    if ((int)result < 0) {\n      result = (uint)((int)result % 3584); //fixed\n      if ((int)result < 0) {\n        result += 3584; //fixed\n      }\n    }\n    else if ((int)result > 3583) {\n      result = result % 3584; //fixed\n    }\n  }\n\n  *out_result = result; //fixed\n  *out_ratio = (range * 255) / upper_bound; //fixed\n  *out_range = upper_bound; //fixed\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101100(int param_1,int param_2,int param_3,uint *param_4,int *param_5,int *param_6)\\n\\n{\\n  int iVar1; //Distortion type 4\\n  uint uVar2;\\n  uint uVar3; //Distortion type 4\\n  int iVar4; //Distortion type 4\\n  int iVar5; //Distortion type 4\\n  int iVar6; //Distortion type 4\\n  \\n  iVar1 = param_3;\\n  if (param_3 <= param_1) {\\n    iVar1 = param_1;\\n  }\\n  iVar4 = param_2;\\n  if (param_2 <= iVar1) {\\n    iVar4 = iVar1;\\n  }\\n  if (iVar4 == 0) {\\n    *param_6 = 0;\\n    *param_4 = 0;\\n    *param_5 = 0;\\n    return;\\n  }\\n  iVar5 = param_3;\\n  if (param_1 <= param_3) {\\n    iVar5 = param_1;\\n  }\\n  if (param_2 < iVar5) {\\n    iVar5 = param_2;\\n  }\\n  iVar6 = iVar4 - iVar5;\\n  if (iVar4 == iVar5) {\\n    *param_4 = 0;\\n    goto LAB_00101199; //Distortion type 3\\n  }\\n  if (param_2 < param_3) {\\nLAB_001011d8: //Distortion type 3\\n    if (iVar4 != param_1) {\\nLAB_001011fc: //Distortion type 3\\n      if (param_2 < iVar1) {\\n        uVar2 = ((((param_1 - param_2) * 0x3c) / iVar6) * 5 + 0x4b0) * 2; //Distortion type 2\\n      }\\n      else {\\n        uVar2 = ((((param_3 - param_1) * 0x3c) / (param_2 - iVar5)) * 5 + 600) * 2; //Distortion type 2\\n      }\\n    }\\n    else {\\n      uVar2 = ((((param_2 - param_3) * 0x3c) / iVar6) * 5 + 0x708) * 2; //Distortion type 2\\n    }\\n  }\\n  else {\\n    if (iVar4 != param_1) {\\n      if (param_2 < param_3) goto LAB_001011d8;\\n      goto LAB_001011fc;\\n    }\\n    uVar2 = ((param_2 - param_3) * 600) / iVar6;\\n  }\\n  if ((int)uVar2 < 0) {\\n    uVar3 = uVar2 + 0xe10; //I4\\n    if ((int)uVar3 < 0) { //I4\\n      if ((~uVar2 / 0xe10 & 1) == 0) goto LAB_00101190;\\n      while (uVar3 = uVar2 + 0x1c20, (int)uVar3 < 0) { //I3, I4\\nLAB_00101190:\\n        uVar2 = uVar3; //I4\\n      }\\n    }\\n  }\\n  else {\\n    uVar3 = uVar2; //I4\\n    if (0xe0f < (int)uVar2) {\\n      uVar3 = uVar2 - 0xe10; //I4\\n      if (0xe0f < (int)uVar3) { //I4\\n        if ((uVar3 / 0xe10 & 1) == 0) goto LAB_00101278;\\n        while (uVar3 = uVar2 - 0x1c20, 0xe0f < (int)uVar3) { //I3, I4\\nLAB_00101278:\\n          uVar2 = uVar3; //I4\\n        }\\n      }\\n    }\\n  }\\n  *param_4 = uVar3;\\nLAB_00101199:\\n  *param_5 = (iVar6 * 0xff) / iVar4;\\n  *param_6 = iVar4;\\n  return;\",\n  \"output\": \"Output:\\n\\nvoid calculate_metrics(int min_val, int mid_val, int max_val, uint *out_result, int *out_ratio, int *out_range)\\n{\\n  uint result;\\n  int range;\\n  int lower_bound;\\n  int upper_bound;\\n\\n  upper_bound = (max_val > mid_val) ? max_val : mid_val;\\n  if (mid_val > upper_bound) {\\n    upper_bound = mid_val;\\n  }\\n  // Simplified the nested if-logic for upper_bound (iVar4)\\n  upper_bound = (mid_val > max_val) ? mid_val : max_val;\\n  if (min_val > upper_bound) {\\n    upper_bound = min_val;\\n  }\\n\\n  if (upper_bound == 0) {\\n    *out_range = 0;\\n    *out_result = 0;\\n    *out_ratio = 0;\\n    return;\\n  }\\n\\n  lower_bound = (min_val < max_val) ? min_val : max_val;\\n  if (mid_val < lower_bound) {\\n    lower_bound = mid_val;\\n  }\\n\\n  range = upper_bound - lower_bound;\\n\\n  if (upper_bound == lower_bound) {\\n    *out_result = 0;\\n  }\\n  else {\\n    if (mid_val < max_val) {\\n      if (upper_bound != min_val) {\\n        if (mid_val < upper_bound) {\\n          result = ((((min_val - mid_val) * 60) / range) * 5 + 1200) * 2; //fixed\\n        }\\n        else {\\n          result = ((((max_val - min_val) * 60) / (mid_val - lower_bound)) * 5 + 600) * 2; //fixed\\n        }\\n      }\\n      else {\\n        result = ((((mid_val - max_val) * 60) / range) * 5 + 1800) * 2; //fixed\\n      }\\n    }\\n    else {\\n      if (upper_bound != min_val) {\\n        if (mid_val < upper_bound) {\\n          result = ((((min_val - mid_val) * 60) / range) * 5 + 1200) * 2; //fixed\\n        }\\n        else {\\n          result = ((((max_val - min_val) * 60) / (mid_val - lower_bound)) * 5 + 600) * 2; //fixed\\n        }\\n      }\\n      else {\\n        result = ((mid_val - max_val) * 600) / range; //fixed\\n      }\\n    }\\n\\n    // Normalize result within range [0, 0xE0F]\\n    if ((int)result < 0) {\\n      result = (uint)((int)result % 3584); //fixed\\n      if ((int)result < 0) {\\n        result += 3584; //fixed\\n      }\\n    }\\n    else if ((int)result > 3583) {\\n      result = result % 3584; //fixed\\n    }\\n  }\\n\\n  *out_result = result; //fixed\\n  *out_ratio = (range * 255) / upper_bound; //fixed\\n  *out_range = upper_bound; //fixed\\n}\",\n  \"usage\": {\n    \"prompt_tokens\": 6048,\n    \"completion_tokens\": 2051,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101100(int param_1,int param_2,int param_3,uint *param_4,int *param_5,int *param_6)\n\n{\n  int iVar1;\n  uint uVar2;\n  uint uVar3;\n  int iVar4;\n  int iVar5;\n  int iVar6;\n  \n  iVar1 = param_3;\n  if (param_3 <= param_1) {\n    iVar1 = param_1;\n  }\n  iVar4 = param_2;\n  if (param_2 <= iVar1) {\n    iVar4 = iVar1;\n  }\n  if (iVar4 == 0) {\n    *param_6 = 0;\n    *param_4 = 0;\n    *param_5 = 0;\n    return;\n  }\n  iVar5 = param_3;\n  if (param_1 <= param_3) {\n    iVar5 = param_1;\n  }\n  if (param_2 < iVar5) {\n    iVar5 = param_2;\n  }\n  iVar6 = iVar4 - iVar5;\n  if (iVar4 == iVar5) {\n    *param_4 = 0;\n    goto LAB_00101199;\n  }\n  if (param_2 < param_3) {\nLAB_001011d8:\n    if (iVar4 != param_1) {\nLAB_001011fc:\n      if (param_2 < iVar1) {\n        uVar2 = ((((param_1 - param_2) * 0x3c) / iVar6) * 5 + 0x4b0) * 2;\n      }\n      else {\n        uVar2 = ((((param_3 - param_1) * 0x3c) / (param_2 - iVar5)) * 5 + 600) * 2;\n      }\n    }\n    else {\n      uVar2 = ((((param_2 - param_3) * 0x3c) / iVar6) * 5 + 0x708) * 2;\n    }\n  }\n  else {\n    if (iVar4 != param_1) {\n      if (param_2 < param_3) goto LAB_001011d8;\n      goto LAB_001011fc;\n    }\n    uVar2 = ((param_2 - param_3) * 600) / iVar6;\n  }\n  if ((int)uVar2 < 0) {\n    uVar3 = uVar2 + 0xe10;\n    if ((int)uVar3 < 0) {\n      if ((~uVar2 / 0xe10 & 1) == 0) goto LAB_00101190;\n      while (uVar3 = uVar2 + 0x1c20, (int)uVar3 < 0) {\nLAB_00101190:\n        uVar2 = uVar3;\n      }\n    }\n  }\n  else {\n    uVar3 = uVar2;\n    if (0xe0f < (int)uVar2) {\n      uVar3 = uVar2 - 0xe10;\n      if (0xe0f < (int)uVar3) {\n        if ((uVar3 / 0xe10 & 1) == 0) goto LAB_00101278;\n        while (uVar3 = uVar2 - 0x1c20, 0xe0f < (int)uVar3) {\nLAB_00101278:\n          uVar2 = uVar3;\n        }\n      }\n    }\n  }\n  *param_4 = uVar3;\nLAB_00101199:\n  *param_5 = (iVar6 * 0xff) / iVar4;\n  *param_6 = iVar4;\n  return;\n}\n\n",
+  "input_tokens": 6048,
+  "output_tokens": 2051,
+  "latency_s": 50.11,
+  "wall_seconds": 50.10838322700147,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 50.11,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "valid_real:ex001689",
+  "job_id": "51f2015e3855fbda886c50022e2f80f9ddc10c7a9d7d9d92ac66513996421af6",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "original-selected-500"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-fkeep-static-functions",
+  "-fkeep-inline-functions",
+  "-I/work/datasets/exebench/_include"
+ ],
+ "status": "ok",
+ "finished_at": 1795628222,
+ "source_sha256": "8455006b4e4c0d81f061e9799280b91272578b1880c05684dc9a36315e2949a4",
+ "output_sha256": "5234adce657fbe913f0031538ce173eb1d1937e92f6210ee980fbb5aa420dd22"
+}

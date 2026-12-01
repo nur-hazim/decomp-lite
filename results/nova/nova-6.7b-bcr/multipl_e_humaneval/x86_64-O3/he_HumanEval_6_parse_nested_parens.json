@@ -1,0 +1,63 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_6_parse_nested_parens",
+ "arch": "x86_64",
+ "opt": "O3",
+ "model": "nova-6.7b-bcr",
+ "pipeline": "nova",
+ "spec": {
+  "method": "nova",
+  "model": "nova-6.7b-bcr",
+  "input": [
+   "asm"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "asm"
+ ],
+ "available": [
+  "asm"
+ ],
+ "llm_calls": 1,
+ "latency_s": 5.35,
+ "input_tokens": 879,
+ "output_tokens": 365,
+ "worker_job_id": "7a468ea2488d8a91c7e5c14a31b57ddc5fb5ddf24b01e33c5248a7b9e0a845f9",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+ "input_binary_sha256": "b1df9d41f8d6b68620a2c9ada750cb7ad31a2349b3b6c9e24e9a9622f5d8d51e",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "static struct attr_stack *func0(const char *line)\n{\n\tconst char *p;\n\tsize_t len;\n\tstruct attr_stack *res;\n\tint nr = 0;\n\tint alloc = 0;\n\tint in_parens = 0;\n\n\tif (!line)\n\t\treturn NULL;\n\n\t\n\tfor (p = line; *p; p++) {\n\t\tif (*p =='')\n\t\t\tcontinue;\n\t\tif (in_parens)\n\t\t\tnr++;\n\t\telse if (*p == '(') {\n\t\t\tin_parens = 1;\n\t\t\tnr++;\n\t\t} else\n\t\t\tbreak;\n\t}\n\n\t\n\tif (!nr)\n\t\treturn NULL;\n\n\t\n\tres = xcalloc(nr, sizeof(*res));\n\n\t\n\tfor (p = line, nr = 0, alloc = 0; *p; p++) {\n\t\tif (*p =='')\n\t\t\tcontinue;\n\t\tif (in_parens) {\n\t\t\tlen = parse_one_attr(p, &alloc, res, nr);\n\t\t\tnr++;\n\t\t\tif (*p == '(')\n\t\t\t\talloc = 0;\n\t\t\telse if (*p == ')')\n\t\t\t\tin_parens = 0;\n\t\t} else {\n\t\t\tin_parens = 1;\n\t\t\tlen = 0;\n\t\t}\n\t\tp += len - 1;\n\t}\n\n\t\n\tif (alloc)\n\t\tres[nr].attr = NULL;\n\n\treturn res;\n}\n",
+  "raw_text": "static struct attr_stack *func0(const char *line)\n{\n\tconst char *p;\n\tsize_t len;\n\tstruct attr_stack *res;\n\tint nr = 0;\n\tint alloc = 0;\n\tint in_parens = 0;\n\n\tif (!line)\n\t\treturn NULL;\n\n\t\n\tfor (p = line; *p; p++) {\n\t\tif (*p =='')\n\t\t\tcontinue;\n\t\tif (in_parens)\n\t\t\tnr++;\n\t\telse if (*p == '(') {\n\t\t\tin_parens = 1;\n\t\t\tnr++;\n\t\t} else\n\t\t\tbreak;\n\t}\n\n\t\n\tif (!nr)\n\t\treturn NULL;\n\n\t\n\tres = xcalloc(nr, sizeof(*res));\n\n\t\n\tfor (p = line, nr = 0, alloc = 0; *p; p++) {\n\t\tif (*p =='')\n\t\t\tcontinue;\n\t\tif (in_parens) {\n\t\t\tlen = parse_one_attr(p, &alloc, res, nr);\n\t\t\tnr++;\n\t\t\tif (*p == '(')\n\t\t\t\talloc = 0;\n\t\t\telse if (*p == ')')\n\t\t\t\tin_parens = 0;\n\t\t} else {\n\t\t\tin_parens = 1;\n\t\t\tlen = 0;\n\t\t}\n\t\tp += len - 1;\n\t}\n\n\t\n\tif (alloc)\n\t\tres[nr].attr = NULL;\n\n\treturn res;\n}",
+  "system_prompt": "",
+  "user_prompt": "# This is the assembly code with O3 optimization:\n<func0>:\nendbr64\t<label-1>\npush r12\t<label-2>\npush rbp\t<label-3>\npush rbx\t<label-4>\ntest rdi , rdi\t<label-5>\nje\t<label-82>\t<label-6>\nmovzbl ( rdi ) , ebx\t<label-7>\ntest bl , bl\t<label-8>\nje\t<label-82>\t<label-9>\nlea 1 ( rdi ) , rbp\t<label-10>\nmov ebx , eax\t<label-11>\nxor ecx , ecx\t<label-12>\nxor r12d , r12d\t<label-13>\nmov rbp , rdx\t<label-14>\njmp\t<label-25>\t<label-15>\nnopl 0 ( rax )\t<label-16>\ntest cl , cl\t<label-17>\njne\t<label-21>\t<label-18>\nadd $1 , r12\t<label-19>\nmov $1 , ecx\t<label-20>\nmovzbl ( rdx ) , eax\t<label-21>\nadd $1 , rdx\t<label-22>\ntest al , al\t<label-23>\nje\t<label-32>\t<label-24>\ncmp $32 , al\t<label-25>\njne\t<label-17>\t<label-26>\nmovzbl ( rdx ) , eax\t<label-27>\nadd $1 , rdx\t<label-28>\nxor ecx , ecx\t<label-29>\ntest al , al\t<label-30>\njne\t<label-25>\t<label-31>\ntest r12 , r12\t<label-32>\nje\t<label-82>\t<label-33>\nlea 0 ( , r12 , 8 ) , rdi\t<label-34>\ncall\t<unk>\t<label-35>\ntest rax , rax\t<label-36>\nje\t<label-82>\t<label-37>\nxor ecx , ecx\t<label-38>\nxor edx , edx\t<label-39>\nxor r9d , r9d\t<label-40>\nxor esi , esi\t<label-41>\nxor r8d , r8d\t<label-42>\njmp\t<label-59>\t<label-43>\ncs nopw 0 ( rax , rax , 1 )\t<label-44>\ntest sil , sil\t<label-45>\ncmove r8d , ecx\t<label-46>\ncmove r8d , edx\t<label-47>\ncmp $40 , bl\t<label-48>\nje\t<label-90>\t<label-49>\nxor edi , edi\t<label-50>\ncmp $41 , bl\t<label-51>\nsete dil\t<label-52>\nmov $1 , esi\t<label-53>\nsub edi , edx\t<label-54>\nmovzbl 0 ( rbp ) , ebx\t<label-55>\nadd $1 , rbp\t<label-56>\ntest bl , bl\t<label-57>\nje\t<label-72>\t<label-58>\ncmp $32 , bl\t<label-59>\njne\t<label-45>\t<label-60>\ntest sil , sil\t<label-61>\nje\t<label-55>\t<label-62>\nmovzbl 0 ( rbp ) , ebx\t<label-63>\nmovslq ecx , rsi\t<label-64>\nadd $1 , rbp\t<label-65>\nmov rsi , ( rax , r9 , 8 )\t<label-66>\nadd $1 , r9\t<label-67>\nxor esi , esi\t<label-68>\ntest bl , bl\t<label-69>\njne\t<label-59>\t<label-70>\nnop\t<label-71>\ntest sil , sil\t<label-72>\nje\t<label-84>\t<label-73>\nmovslq ecx , rcx\t<label-74>\nmov r12 , rdx\t<label-75>\nmov rcx , ( rax , r9 , 8 )\t<label-76>\npop rbx\t<label-77>\npop rbp\t<label-78>\npop r12\t<label-79>\nret\t<label-80>\nnopl 0 ( rax )\t<label-81>\nxor eax , eax\t<label-82>\nxor r12d , r12d\t<label-83>\nmov r12 , rdx\t<label-84>\npop rbx\t<label-85>\npop rbp\t<label-86>\npop r12\t<label-87>\nret\t<label-88>\nnopl ( rax )\t<label-89>\nadd $1 , edx\t<label-90>\nmov $1 , esi\t<label-91>\ncmp edx , ecx\t<label-92>\ncmovl edx , ecx\t<label-93>\njmp\t<label-55>\t<label-94>\nWhat is the source code?\n",
+  "input_tokens": 879,
+  "output_tokens": 365,
+  "latency_s": 5.35,
+  "wall_seconds": 24.222270708996803,
+  "llm_calls": 1,
+  "sidecars": {
+   ".novameta.json": "{\n  \"num_ctx\": 16384,\n  \"input_tokens\": 879,\n  \"output_tokens\": 365,\n  \"max_new_tokens\": 2048,\n  \"hit_limit\": false\n}\n"
+  },
+  "extra": {},
+  "source_key": "humaneval:HumanEval_6_parse_nested_parens",
+  "job_id": "7a468ea2488d8a91c7e5c14a31b57ddc5fb5ddf24b01e33c5248a7b9e0a845f9",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796109786,
+ "source_sha256": "35e277c348d7413d97a147926ea24426187ad31b2f72ff1de2b1828edf160bf3",
+ "output_sha256": "f9f5ed4ecdef1bf6011b37898c50e628e60af61cd76a21559aabfa2c5154012b"
+}

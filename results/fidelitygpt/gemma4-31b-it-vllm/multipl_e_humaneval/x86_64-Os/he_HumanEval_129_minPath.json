@@ -1,0 +1,66 @@
+{
+ "repo": "multipl_e_humaneval",
+ "function": "he_HumanEval_129_minPath",
+ "arch": "x86_64",
+ "opt": "Os",
+ "model": "gemma4-31b-it-vllm",
+ "pipeline": "fidelitygpt",
+ "spec": {
+  "method": "fidelitygpt",
+  "model": "gemma4-31b-it-vllm",
+  "input": [
+   "pseudoc"
+  ],
+  "backend_protocol": "decomplite-methods-v1",
+  "revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+  "ghidra_version": "12.1.2"
+ },
+ "turns": [],
+ "stopped": "method completed",
+ "selection": [
+  "pseudoc"
+ ],
+ "available": [
+  "pseudoc"
+ ],
+ "llm_calls": 4,
+ "latency_s": 44.27,
+ "input_tokens": 8937,
+ "output_tokens": 1771,
+ "worker_job_id": "e949a97d6ad0e70a40c3c0595cae4d28a98425673ef4d208f06733b4d42ff3e7",
+ "worker_revision": "e505c0968c1ea143463430c799a06528a699ec4dcaf11c5c5ba2081faea30ebc",
+ "source_key": "humaneval:HumanEval_129_minPath",
+ "input_binary_sha256": "c197d157c03c6746b85257cb23055ca6e9d5b369fed3b3f2b2058cdfd4ac0fa6",
+ "input_kind": "decomplite-stripped-shared-object",
+ "method_trace": {
+  "text": "void process_data(long data_ptr, int size, long count)\n{\n  long min_val;\n  int current_idx;\n  int offset_val;\n  void *result_buffer;\n  int check_val;\n  long offset_ptr;\n  unsigned long i;\n  long stack_canary;\n  int offsets[8];\n  \n  stack_canary = *(long *)(in_FS_OFFSET + 0x28); //fixed\n  min_val = 0;\n  do {\n    current_idx = (int)min_val;\n    if (size <= current_idx) {\n      int search_idx = -1; //fixed\n      int current_offset = -1;\n      \n      min_val = -1;\n      offsets[0] = -1;\n      offsets[1] = 1;\n      offsets[2] = 0;\n      offsets[3] = 0;\n      offsets[4] = 0;\n      offsets[5] = 0;\n      offsets[6] = -1;\n      offsets[7] = 1;\n      \n      for (offset_ptr = 0; offset_ptr < 16; offset_ptr += 4) { //fixed\n        int target_idx = current_offset + offsets[offset_ptr / 4]; //fixed\n        if (target_idx > -1 && target_idx < size) {\n          int target_offset = offsets[(offset_ptr / 4) + 2] + search_idx; //fixed\n          if (target_offset > -1 && target_offset < size) {\n            long val = ((long *)((long *)data_ptr)[target_idx])[target_offset]; //fixed\n            if (min_val == -1 || val < min_val) {\n              min_val = val;\n            }\n          }\n        }\n      }\n      \n      result_buffer = malloc(count * 8);\n      if (result_buffer != NULL) {\n        for (i = 0; i < (unsigned long)count; i++) {\n          long value_to_set = ((i & 1) != 0) ? min_val : 1; //fixed\n          ((long *)result_buffer)[i] = value_to_set; //fixed\n        }\n      }\n      \n      if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) { //fixed\n        __stack_chk_fail(); //fixed\n      }\n      return;\n    }\n    \n    offset_ptr = 0;\n    do {\n      if (((long *)((long *)data_ptr)[min_val])[offset_ptr] == 1) { //fixed\n        int search_idx = (int)offset_ptr; //fixed\n        // Jump to the logic handled by the if (size <= current_idx) block\n        // Reconstructed as a logical flow for readability\n        goto LAB_0010118d; \n      }\n      offset_ptr++;\n    } while ((int)offset_ptr < size);\n    min_val++;\n  } while (true);\n}\n",
+  "raw_text": "{\n  \"detected\": \"void FUN_00101139(long param_1,int param_2,long param_3)\\n\\n{\\n  long lVar1;\\n  int iVar2;\\n  int iVar3;\\n  void *pvVar4;\\n  int iVar5;\\n  long lVar6; //I4\\n  ulong uVar7;\\n  long lVar8;\\n  int iVar9; //I4\\n  long in_FS_OFFSET;\\n  int local_40 [8];\\n  long local_20;\\n  \\n  local_20 = *(long *)(in_FS_OFFSET + 0x28); //I1\\n  lVar8 = 0;\\n  do {\\n    iVar2 = (int)lVar8;\\n    if (param_2 <= iVar2) {\\n      iVar9 = -1; //I4\\n      iVar2 = -1;\\nLAB_0010118d:\\n      lVar8 = -1;\\n      local_40[0] = -1;\\n      local_40[1] = 1;\\n      local_40[6] = -1;\\n      local_40[7] = 1;\\n      local_40[2] = 0;\\n      local_40[3] = 0;\\n      local_40[4] = 0;\\n      local_40[5] = 0;\\n      lVar6 = 0; //I4\\n      do {\\n        iVar5 = iVar2 + *(int *)((long)local_40 + lVar6); //I1\\n        if ((((-1 < iVar5) && (iVar5 < param_2)) &&\\n            (iVar3 = *(int *)((long)local_40 + lVar6 + 0x10) + iVar9, -1 < iVar3)) && //I1, I4\\n           ((iVar3 < param_2 &&\\n            ((lVar1 = *(long *)(*(long *)(param_1 + (long)iVar5 * 0x10) + (long)iVar3 * 8), //I1\\n             lVar8 == -1 || (lVar1 < lVar8)))))) {\\n          lVar8 = lVar1;\\n        }\\n        lVar6 = lVar6 + 4; //I4\\n      } while (lVar6 != 0x10); //I4\\n      pvVar4 = malloc(param_3 * 8);\\n      if (pvVar4 != (void *)0x0) {\\n        for (uVar7 = 0; (long)uVar7 < param_3; uVar7 = uVar7 + 1) {\\n          lVar6 = 1; //I4\\n          if ((uVar7 & 1) != 0) {\\n            lVar6 = lVar8;\\n          }\\n          *(long *)((long)pvVar4 + uVar7 * 8) = lVar6; //Distortion I1\\n        }\\n      }\\n      if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) { //Distortion I1\\n                    /* WARNING: Subroutine does not return */\\n        __stack_chk_fail(); //Distortion I6\\n      }\\n      return;\\n    }\\n    lVar6 = 0;\\n    do {\\n      if (*(long *)(*(long *)(param_1 + lVar8 * 0x10) + lVar6 * 8) == 1) { //Distortion I1\\n        iVar9 = (int)lVar6; //Distortion I4\\n        goto LAB_0010118d;\\n      }\\n      lVar6 = lVar6 + 1;\\n    } while ((int)lVar6 < param_2);\\n    lVar8 = lVar8 + 1;\\n  } while( true );\\n}\",\n  \"output\": \"Output:\\n\\n```c\\nvoid process_data(long data_ptr, int size, long count)\\n{\\n  long min_val;\\n  int current_idx;\\n  int offset_val;\\n  void *result_buffer;\\n  int check_val;\\n  long offset_ptr;\\n  unsigned long i;\\n  long stack_canary;\\n  int offsets[8];\\n  \\n  stack_canary = *(long *)(in_FS_OFFSET + 0x28); //fixed\\n  min_val = 0;\\n  do {\\n    current_idx = (int)min_val;\\n    if (size <= current_idx) {\\n      int search_idx = -1; //fixed\\n      int current_offset = -1;\\n      \\n      min_val = -1;\\n      offsets[0] = -1;\\n      offsets[1] = 1;\\n      offsets[2] = 0;\\n      offsets[3] = 0;\\n      offsets[4] = 0;\\n      offsets[5] = 0;\\n      offsets[6] = -1;\\n      offsets[7] = 1;\\n      \\n      for (offset_ptr = 0; offset_ptr < 16; offset_ptr += 4) { //fixed\\n        int target_idx = current_offset + offsets[offset_ptr / 4]; //fixed\\n        if (target_idx > -1 && target_idx < size) {\\n          int target_offset = offsets[(offset_ptr / 4) + 2] + search_idx; //fixed\\n          if (target_offset > -1 && target_offset < size) {\\n            long val = ((long *)((long *)data_ptr)[target_idx])[target_offset]; //fixed\\n            if (min_val == -1 || val < min_val) {\\n              min_val = val;\\n            }\\n          }\\n        }\\n      }\\n      \\n      result_buffer = malloc(count * 8);\\n      if (result_buffer != NULL) {\\n        for (i = 0; i < (unsigned long)count; i++) {\\n          long value_to_set = ((i & 1) != 0) ? min_val : 1; //fixed\\n          ((long *)result_buffer)[i] = value_to_set; //fixed\\n        }\\n      }\\n      \\n      if (stack_canary != *(long *)(in_FS_OFFSET + 0x28)) { //fixed\\n        __stack_chk_fail(); //fixed\\n      }\\n      return;\\n    }\\n    \\n    offset_ptr = 0;\\n    do {\\n      if (((long *)((long *)data_ptr)[min_val])[offset_ptr] == 1) { //fixed\\n        int search_idx = (int)offset_ptr; //fixed\\n        // Jump to the logic handled by the if (size <= current_idx) block\\n        // Reconstructed as a logical flow for readability\\n        goto LAB_0010118d; \\n      }\\n      offset_ptr++;\\n    } while ((int)offset_ptr < size);\\n    min_val++;\\n  } while (true);\\n}\\n```\",\n  \"usage\": {\n    \"prompt_tokens\": 8937,\n    \"completion_tokens\": 1771,\n    \"calls\": 4\n  }\n}",
+  "system_prompt": "FidelityGPT RAG detect+correct (model=gemma4-31b-it, kb=fidelity_ghidra)",
+  "user_prompt": "\nvoid FUN_00101139(long param_1,int param_2,long param_3)\n\n{\n  long lVar1;\n  int iVar2;\n  int iVar3;\n  void *pvVar4;\n  int iVar5;\n  long lVar6;\n  ulong uVar7;\n  long lVar8;\n  int iVar9;\n  long in_FS_OFFSET;\n  int local_40 [8];\n  long local_20;\n  \n  local_20 = *(long *)(in_FS_OFFSET + 0x28);\n  lVar8 = 0;\n  do {\n    iVar2 = (int)lVar8;\n    if (param_2 <= iVar2) {\n      iVar9 = -1;\n      iVar2 = -1;\nLAB_0010118d:\n      lVar8 = -1;\n      local_40[0] = -1;\n      local_40[1] = 1;\n      local_40[6] = -1;\n      local_40[7] = 1;\n      local_40[2] = 0;\n      local_40[3] = 0;\n      local_40[4] = 0;\n      local_40[5] = 0;\n      lVar6 = 0;\n      do {\n        iVar5 = iVar2 + *(int *)((long)local_40 + lVar6);\n        if ((((-1 < iVar5) && (iVar5 < param_2)) &&\n            (iVar3 = *(int *)((long)local_40 + lVar6 + 0x10) + iVar9, -1 < iVar3)) &&\n           ((iVar3 < param_2 &&\n            ((lVar1 = *(long *)(*(long *)(param_1 + (long)iVar5 * 0x10) + (long)iVar3 * 8),\n             lVar8 == -1 || (lVar1 < lVar8)))))) {\n          lVar8 = lVar1;\n        }\n        lVar6 = lVar6 + 4;\n      } while (lVar6 != 0x10);\n      pvVar4 = malloc(param_3 * 8);\n      if (pvVar4 != (void *)0x0) {\n        for (uVar7 = 0; (long)uVar7 < param_3; uVar7 = uVar7 + 1) {\n          lVar6 = 1;\n          if ((uVar7 & 1) != 0) {\n            lVar6 = lVar8;\n          }\n          *(long *)((long)pvVar4 + uVar7 * 8) = lVar6;\n        }\n      }\n      if (local_20 != *(long *)(in_FS_OFFSET + 0x28)) {\n                    /* WARNING: Subroutine does not return */\n        __stack_chk_fail();\n      }\n      return;\n    }\n    lVar6 = 0;\n    do {\n      if (*(long *)(*(long *)(param_1 + lVar8 * 0x10) + lVar6 * 8) == 1) {\n        iVar9 = (int)lVar6;\n        goto LAB_0010118d;\n      }\n      lVar6 = lVar6 + 1;\n    } while ((int)lVar6 < param_2);\n    lVar8 = lVar8 + 1;\n  } while( true );\n}\n\n",
+  "input_tokens": 8937,
+  "output_tokens": 1771,
+  "latency_s": 44.27,
+  "wall_seconds": 44.273718449054286,
+  "llm_calls": 4,
+  "sidecars": {},
+  "extra": {
+   "ghidra_latency_s": 0.0,
+   "fidelity_latency_s": 44.27,
+   "fidelity_llm_calls": 4
+  },
+  "source_key": "humaneval:HumanEval_129_minPath",
+  "job_id": "e949a97d6ad0e70a40c3c0595cae4d28a98425673ef4d208f06733b4d42ff3e7",
+  "input_kind": "decomplite-stripped-shared-object",
+  "oracle_suite": "humaneval"
+ },
+ "input_ghidra_version": "12.1.2",
+ "sample_cflags": [
+  "-std=c11",
+  "-pedantic-errors",
+  "-UNDEBUG"
+ ],
+ "status": "ok",
+ "finished_at": 1796081200,
+ "source_sha256": "e55c1eadb5704e49e86d411edbfaf22a2fc1e19ea3757fa68055f4aa3780d889",
+ "output_sha256": "320211173862a99cb6958b416d3ec19f0b7596ac45fad0ef66b642bbfc29849b"
+}
