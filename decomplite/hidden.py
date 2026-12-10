@@ -139,7 +139,7 @@ def score(sample, opt, text, suite, *, timeout=3):
         original = humaneval_asserts.evaluate(sample, text, timeout=max(timeout,5))
         result.update(original_assert_pass=original['assert_pass'],
                       original_assert_total=original['assert_total'],
-                      original_is_partial_pass=original['is_partial_pass'])
+                      original_is_partial_pass=original['Is_Partial_Pass'])
     with tempfile.TemporaryDirectory(prefix="agent4-hidden-score-") as td:
         work = Path(td)
         try:

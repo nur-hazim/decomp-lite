@@ -87,7 +87,7 @@ def evaluate(sample, candidate, *, timeout=5):
     total = len(statements)
     result = dict(compile_ok=0, test_passed=0, test_pass=0, test_total=total,
                   assert_pass=0, assert_total=total, assert_failed=0, assert_executed=0, assert_not_run=total,
-                  is_partial_pass=0, is_passed_some=0, Is_Passed_Some_Tests=0, test_count_unit="assertion",
+                  Is_Partial_Pass=0, test_count_unit="assertion",
                   evaluation_protocol=PROTOCOL, assertions=[], status="ok", compile_error="")
     try:
         text, _ = driver(sample, candidate)
@@ -113,9 +113,7 @@ def evaluate(sample, candidate, *, timeout=5):
         result["assert_failed"] = total-result["assert_pass"]
         result["assert_not_run"] = 0
         result["test_passed"] = int(result["assert_pass"] == total)
-        partial = int(0 < result["assert_pass"] < total)
-        result["is_partial_pass"] = partial
-        result["is_passed_some"] = result["Is_Passed_Some_Tests"] = int(result["assert_pass"] > 0)
+        result["Is_Partial_Pass"] = int(result["assert_pass"] > 0)
     return result
 
 
@@ -194,7 +192,8 @@ def main(argv=None):
             row=dict(repo=sample.repo,function=sample.name,opt=cell.opt,pipeline=cell.pipeline.name,
                      model=cell.model,generated=int(current),compile_ok=0,test_passed=0,test_pass=0,
                      test_total=total,assert_pass=0,assert_total=total,assert_failed=0,
-                     assert_executed=0,assert_not_run=total,is_partial_pass=0,is_passed_some=0,Is_Passed_Some_Tests=0,
+                     assert_executed=0,assert_not_run=total,
+                     Is_Pass=0,Is_Partial_Pass=0,Is_RC=0,Is_RCI=0,Is_Overtoken=meta.get('Is_Overtoken',''),
                      test_count_unit='assertion',evaluation_protocol=PROTOCOL,
                      candidate_sha256='',source_sha256=sha(sample.source_path.read_bytes()),
                      tests_sha256=sha(assertion_source(sample)[0].encode()),error='')
@@ -203,8 +202,11 @@ def main(argv=None):
                 detail=root/'details'/cell.pipeline.name/cell.model/sample.repo/cell.opt/(sample.name+'.json')
                 verdict=cached_evaluate(sample,text,detail,args.timeout)
                 for key in ['compile_ok','test_passed','test_pass','test_total','assert_pass','assert_total',
-                            'assert_failed','assert_executed','assert_not_run','is_partial_pass','is_passed_some','Is_Passed_Some_Tests']:
+                            'assert_failed','assert_executed','assert_not_run','Is_Partial_Pass']:
                     row[key]=verdict[key]
+                row['Is_Pass']=verdict['test_passed']
+                row['Is_RC']=int(E.standalone_compile(text,cell.opt)[0])
+                row['Is_RCI']=verdict['compile_ok']
                 row['candidate_sha256']=sha(text.encode())
                 row['error']=verdict.get('compile_error','')
             else:row['error']='missing or stale answer'

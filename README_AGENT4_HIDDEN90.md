@@ -169,17 +169,20 @@ Results go to `reports/humaneval_assertions_v1/summary.csv`, with:
 
 - `assert_pass`, `assert_total`, `assert_failed`, `assert_executed`, `assert_not_run`;
 - `test_pass` / `test_total` with explicit `test_count_unit=assertion`;
-- `is_passed_some` and `Is_Passed_Some_Tests`: 1 when at least one assertion passes, including full passes;
-- `is_partial_pass`: 1 only when some but not all assertions pass;
+- `Is_Pass`: 1 when all assertions pass;
+- `Is_Partial_Pass`: 1 when at least one assertion passes, including full passes;
+- `Is_RC`: the saved answer compiles on its own;
+- `Is_RCI`: the saved answer compiles with the assertion harness;
+- `Is_Overtoken`: preserved from saved generation metadata when recorded, otherwise blank (unknown);
 - `compile_ok`, `generated` and source/candidate/frozen-test hashes.
 
-Partial pass requires successful compilation and **0 < assert_pass < assert_total**.
-Passing all assertions gives `is_passed_some=1`, `Is_Passed_Some_Tests=1`,
-`test_passed=1`, and `is_partial_pass=0`.
+`Is_Partial_Pass` requires successful compilation and **assert_pass > 0**.
+Passing all assertions gives `Is_Pass=1` and `Is_Partial_Pass=1`.
+There are no alternative partial-pass or passed-some flag aliases.
 An ungenerated or uncompilable answer has zero passed assertions, its known
 declared total, zero executed assertions and partial-pass label 0. Unexecuted
 assertions are recorded in `assert_not_run`, separately from executed failures. Runtime errors
-and timeouts count as failures of that assertion. A full pass has partial-pass 0.
+and timeouts count as failures of that assertion.
 The driver must also emit a completion marker after the assertion, so a candidate
 that calls `exit(0)` before completing a check cannot receive a false pass.
 Per-assertion diagnostics and immutable evaluation checkpoints are stored in

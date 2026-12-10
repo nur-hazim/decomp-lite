@@ -38,7 +38,7 @@ def test_all_1130_original_assertions_are_preserved(tmp_path):
 
 
 @pytest.mark.parametrize('statuses,passed,partial',[
-    (['exit:-6','ok','ok'],2,1),(['ok','ok','ok'],3,0),
+    (['exit:-6','ok','ok'],2,1),(['ok','ok','ok'],3,1),
     (['exit:-6','exit:-6','exit:-6'],0,0),(['timeout','ok','exit:7'],1,1)])
 def test_counting_continues_after_first_failure(tmp_path,monkeypatch,statuses,passed,partial):
     sample=sample_fixture(tmp_path);seen=[]
@@ -54,8 +54,8 @@ def test_counting_continues_after_first_failure(tmp_path,monkeypatch,statuses,pa
     assert result['assert_total']==result['test_total']==result['assert_executed']==3
     assert result['assert_failed']==3-passed
     assert result['assert_not_run']==0
-    assert result['is_partial_pass']==partial
-    assert result['is_passed_some']==result['Is_Passed_Some_Tests']==int(passed>0)
+    assert result['Is_Partial_Pass']==partial
+    assert not {'is_partial_pass','is_passed_some','Is_Passed_Some_Tests'} & result.keys()
     assert result['test_passed']==int(passed==3)
 
 
@@ -67,8 +67,7 @@ def test_compile_failure_has_zero_passes_and_known_denominator(tmp_path,monkeypa
     monkeypatch.setattr(A,'run',lambda *a,**kw:pytest.fail('uncompilable candidate executed'))
     result=A.evaluate(sample,sample.source_path.read_text())
     assert result['compile_ok']==0 and result['assert_total']==3
-    assert result['assert_pass']==result['assert_executed']==result['is_partial_pass']==0
-    assert result['is_passed_some']==result['Is_Passed_Some_Tests']==0
+    assert result['assert_pass']==result['assert_executed']==result['Is_Partial_Pass']==0
     assert result['assert_not_run']==3 and result['assert_failed']==0
 
 
@@ -78,14 +77,14 @@ def test_early_zero_exit_does_not_count_as_a_pass(tmp_path,monkeypatch):
     monkeypatch.setattr(A,'compile_c',lambda *a,**kw:None)
     monkeypatch.setattr(A,'run',lambda *a,**kw:(b'','ok'))
     result=A.evaluate(sample,sample.source_path.read_text())
-    assert result['assert_pass']==0 and result['assert_failed']==3 and result['is_partial_pass']==0
+    assert result['assert_pass']==0 and result['assert_failed']==3 and result['Is_Partial_Pass']==0
     assert all(r['status']=='missing_completion_marker' for r in result['assertions'])
 
 
 def test_malformed_candidate_is_failure_without_losing_assert_total(tmp_path):
     sample=sample_fixture(tmp_path)
     result=A.evaluate(sample,'not a function')
-    assert result['compile_ok']==0 and result['assert_total']==3 and result['is_partial_pass']==0
+    assert result['compile_ok']==0 and result['assert_total']==3 and result['Is_Partial_Pass']==0
 
 
 def test_shared_test_setup_is_rejected():
@@ -101,12 +100,13 @@ def test_rerun_csv_includes_counts_for_partial_full_compile_failed_and_missing_a
         path=tmp_path/(opt+'.c');path.write_text(sample.source_path.read_text())
         cells.append(SimpleNamespace(sample=sample,opt=opt,model='fixture',
             pipeline=SimpleNamespace(name='fixture',method='fixture'),out_path=path,
-            is_current=lambda opt=opt:opt!='O3',meta=lambda:{}))
+            is_current=lambda opt=opt:opt!='O3',meta=lambda:{'Is_Overtoken':1}))
     monkeypatch.setattr(A.platform,'system',lambda:'Linux')
     monkeypatch.setattr(A.platform,'machine',lambda:'x86_64')
     monkeypatch.setattr(A.config,'load',lambda p:SimpleNamespace())
     monkeypatch.setattr(benchmark,'resolve',lambda cfg,filters:([sample],['O0','O1','O2','O3'],cells))
     monkeypatch.setattr(A.B,'toolchain',lambda:SimpleNamespace(cc='fixture'))
+    monkeypatch.setattr(A.E,'standalone_compile',lambda text,opt:(opt!='O2',''))
     monkeypatch.setattr(workload,'load_manifest',lambda *a,**kw:{})
     def cached(s,text,path,timeout):
         opt=path.parent.name;reference='references' in path.parts
@@ -115,18 +115,21 @@ def test_rerun_csv_includes_counts_for_partial_full_compile_failed_and_missing_a
         return dict(test_passed=int(passed==3),compile_ok=int(compiled),test_pass=passed,
             test_total=3,assert_pass=passed,assert_total=3,assert_failed=executed-passed,
             assert_executed=executed,assert_not_run=3-executed,
-            is_partial_pass=int(0<passed<3),is_passed_some=int(passed>0),Is_Passed_Some_Tests=int(passed>0),compile_error='')
+            Is_Partial_Pass=int(passed>0),compile_error='')
     monkeypatch.setattr(A,'cached_evaluate',cached)
     report=tmp_path/'report'
     assert A.main(['--report-dir',str(report),'--workers','1'])==0
     with (report/'summary.csv').open(newline='') as f:rows={r['opt']:r for r in csv.DictReader(f)}
     assert all(r['assert_total']=='3' and r['test_count_unit']=='assertion' for r in rows.values())
-    assert rows['O0']['assert_pass']=='2' and rows['O0']['is_partial_pass']=='1'
-    assert rows['O1']['assert_pass']=='3' and rows['O1']['is_partial_pass']=='0'
-    assert rows['O0']['is_passed_some']==rows['O1']['is_passed_some']=='1'
-    assert rows['O0']['Is_Passed_Some_Tests']==rows['O1']['Is_Passed_Some_Tests']=='1'
-    assert rows['O2']['is_passed_some']==rows['O3']['is_passed_some']=='0'
-    assert rows['O2']['compile_ok']=='0' and rows['O2']['assert_not_run']=='3' and rows['O2']['is_partial_pass']=='0'
+    assert rows['O0']['assert_pass']=='2' and rows['O0']['Is_Partial_Pass']=='1'
+    assert rows['O1']['assert_pass']=='3' and rows['O1']['Is_Partial_Pass']=='1'
+    assert rows['O0']['Is_Pass']=='0' and rows['O1']['Is_Pass']=='1'
+    assert rows['O0']['Is_RC']==rows['O0']['Is_RCI']=='1'
+    assert rows['O2']['Is_RC']==rows['O2']['Is_RCI']=='0'
+    assert all(r['Is_Overtoken']=='1' for r in rows.values())
+    assert all(not {'is_partial_pass','is_passed_some','Is_Passed_Some_Tests'} & r.keys() for r in rows.values())
+    assert rows['O2']['Is_Partial_Pass']==rows['O3']['Is_Partial_Pass']=='0'
+    assert rows['O2']['compile_ok']=='0' and rows['O2']['assert_not_run']=='3'
     assert rows['O3']['generated']=='0' and rows['O3']['assert_pass']=='0' and rows['O3']['assert_not_run']=='3'
 
 
@@ -138,6 +141,6 @@ def test_native_first_assert_fails_later_assertions_still_pass(tmp_path):
     candidate=f'int64_t {sample.function}(int64_t x){{return x==0?99:x+1;}}'
     result=A.evaluate(sample,candidate)
     assert result['compile_ok']==1 and result['assert_pass']==2 and result['assert_total']==3
-    assert result['assert_executed']==3 and result['is_partial_pass']==1
+    assert result['assert_executed']==3 and result['Is_Partial_Pass']==1
     early=f'int64_t {sample.function}(int64_t x){{exit(0);return 0;}}'
     assert A.evaluate(sample,early)['assert_pass']==0
