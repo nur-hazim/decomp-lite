@@ -1,4 +1,12 @@
-# HumanEval-only branch
+# Agent4 hidden tests and HumanEval assertion rerun
+
+See [README_AGENT4_HIDDEN90.md](README_AGENT4_HIDDEN90.md) for the Agent4-only
+ExeBench/HumanEval experiment with 90 additional hidden cases per function,
+and the evaluation-only rerun that records every frozen HumanEval assertion's
+outcome across the existing eight pipelines. Existing default commands below
+remain unchanged.
+
+# HumanEval-only default configuration
 
 This branch now defaults to HumanEval C with the same eight model pipelines, Ghidra 12.1.2, stripped x86-64 inputs and GPU 1.
 
