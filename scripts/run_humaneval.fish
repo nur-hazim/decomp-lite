@@ -1,5 +1,5 @@
 #!/usr/bin/env fish
-# This branch's default run is HumanEval C only, with eight pipelines on GPU 1.
+# This branch's default run is HumanEval C only, with eight pipelines on GPU 3.
 function lite
     docker run --platform linux/amd64 --rm --network host \
         -e DECOMPLITE_METHOD_WORKER_URL=http://127.0.0.1:11900 \
@@ -13,11 +13,11 @@ function main
     set -q LITE_IMAGE; or set -gx LITE_IMAGE decomp-lite-humaneval
     set -q RUN_WORKERS; or set -gx RUN_WORKERS 4
     set -q CONTAINER_PREFIX; or set -gx CONTAINER_PREFIX hazim
-    set -gx VLLM_GPU 1
+    set -gx VLLM_GPU 3
     set -gx VLLM_TP 1
     set -l vllm "$BENCH_ROOT/docker_setup/models/open_source_vllm_setup/run_vllm_server.sh"
     set -l nova "$BENCH_ROOT/docker_setup/models/nova/run_nova_server.sh"
-    set -l embed "$CONTAINER_PREFIX-ollama-embed-gpu1"
+    set -l embed "$CONTAINER_PREFIX-ollama-embed-gpu3"
     docker image inspect $LITE_IMAGE >/dev/null; or return $status
     test -f "$vllm"; or return 1
     if not test -f "$LITE_ROOT/data/humaneval/suite.json"
@@ -70,14 +70,14 @@ function main
         python3 -m decomplite.humaneval references --workers $RUN_WORKERS; or return $status
     lite --phase build; or return $status
     python3 "$LITE_ROOT/scripts/start_humaneval_worker.py" --lite-root "$LITE_ROOT"; or return $status
-    nvidia-smi -i 1 >/dev/null; or return $status
-    python3 "$LITE_ROOT/scripts/method_gpu.py" vllm --bench-root "$BENCH_ROOT" --gpu 1; or return $status
+    nvidia-smi -i 3 >/dev/null; or return $status
+    python3 "$LITE_ROOT/scripts/method_gpu.py" vllm --bench-root "$BENCH_ROOT" --gpu 3; or return $status
     if docker container inspect "$CONTAINER_PREFIX-nova-server" >/dev/null 2>&1
         docker stop "$CONTAINER_PREFIX-nova-server" >/dev/null; or return $status
     end
     bash "$vllm" switch llm4decompile_ghidra; or return $status
     lite --phase decompile --filter-pipeline llm4decompile_ghidra; or return $status
-    python3 "$LITE_ROOT/scripts/method_gpu.py" embedding --prefix "$CONTAINER_PREFIX" --gpu 1; or return $status
+    python3 "$LITE_ROOT/scripts/method_gpu.py" embedding --prefix "$CONTAINER_PREFIX" --gpu 3; or return $status
     docker exec $embed ollama pull qwen3-embedding:8b; or return $status
     bash "$vllm" switch gemma4; or return $status
     set -l first (python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["functions"][0]["name"])' "$LITE_ROOT/data/humaneval/selection.json"); or return $status
@@ -93,7 +93,7 @@ function main
         lite --phase decompile --filter-pipeline $pipeline; or return $status
     end
     bash "$vllm" down all; or return $status
-    env NOVA_GPU=1 NOVA_PORT=11436 CONTAINER_PREFIX=$CONTAINER_PREFIX bash "$nova"; or return $status
+    env NOVA_GPU=3 NOVA_PORT=11436 CONTAINER_PREFIX=$CONTAINER_PREFIX bash "$nova"; or return $status
     lite --phase decompile --filter-pipeline nova; or return $status
     docker stop "$CONTAINER_PREFIX-nova-server" >/dev/null; or return $status
     lite --phase eval; or return $status

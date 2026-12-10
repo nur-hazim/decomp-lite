@@ -41,11 +41,14 @@ def engine_hash():
     if assertion_module.exists():
         h.update(assertion_module.read_bytes().replace(b"\r\n",b"\n"))
     h.update((root.parent/"hidden.py").read_bytes().replace(b"\r\n",b"\n"))
+    final_module=root.parent/"hidden_all20.py"
+    if final_module.exists():
+        h.update(final_module.read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 
 
 def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
-                 max_candidates=4096, batch_size=64):
+                 max_candidates=4096, batch_size=64, n_cases=CASES):
     """A short/unsafe suite is an explicit failure and is never published."""
     module = adapter(sample)
     started = time.monotonic()
@@ -54,12 +57,12 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
         excluded = exclusions(sample)
         target = suite_path(root, sample)
         if target.exists():
-            suite, digest = load_suite(target, sample)
+            suite, digest = load_suite(target, sample, n_cases=n_cases)
             if suite["provenance"].get("seed") != seed:
                 raise ValueError("frozen suite uses a different seed; choose a new directory")
             if {canonical(p["input"]) for p in suite["cases"]} & excluded:
                 raise ValueError("published inputs overlap the original repair cases")
-            return dict(result, status="complete", n_cases=CASES, sha256=digest, cached=True)
+            return dict(result, status="complete", n_cases=n_cases, sha256=digest, cached=True)
         from decomplite import evaluate as E
         baseline = E.harness(sample, sample.source_path.read_text(encoding="utf-8"),
                              sample.function or sample.name, protocol="strict-v1")
@@ -67,11 +70,11 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
             return dict(result, status="reference_baseline_failed",
                         error=baseline.get("compile_error") or baseline.get("test_output") or baseline["status"])
         checkpoint = Path(root) / "checkpoints" / sample.repo / (sample.name + ".json")
-        state = dict(reference=fingerprint(sample), engine=engine_hash(), seed=seed,
+        state = dict(reference=fingerprint(sample), engine=engine_hash(), seed=seed, n_cases=n_cases,
                      wave=0, tried=0, cases=[], drops={})
         if checkpoint.exists():
             previous = json.loads(checkpoint.read_text(encoding="utf-8"))
-            if any(previous.get(k) != state[k] for k in ("reference", "engine", "seed")):
+            if any(previous.get(k) != state[k] for k in ("reference", "engine", "seed", "n_cases")):
                 raise ValueError("stale generation checkpoint; use a new suite directory")
             state = previous
         cases = state["cases"]
@@ -84,7 +87,7 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
             if module is exebench:
                 plain = module.build(sample, plain_dir)
                 san = module.build(sample, san_dir, sanitized=True)
-            while (len(cases) < CASES and state["tried"] < max_candidates
+            while (len(cases) < n_cases and state["tried"] < max_candidates
                    and time.monotonic() - started < budget):
                 rng = random.Random(case_seed(sample, seed) + state["wave"] * 7919)
                 values = []
@@ -111,7 +114,7 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
                     plain = module.build(sample, plain_dir, values)
                     san = module.build(sample, san_dir, values, sanitized=True)
                 for i, value in enumerate(values):
-                    if (len(cases) == CASES or state["tried"] >= max_candidates
+                    if (len(cases) == n_cases or state["tried"] >= max_candidates
                             or time.monotonic() - started >= budget):
                         break
                     state["tried"] += 1
@@ -138,15 +141,15 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
                 write_atomic(checkpoint, json.dumps(state, indent=2, allow_nan=False))
         result.update(n_cases=len(cases), tried=state["tried"], drops=dict(drops),
                       seconds=round(time.monotonic() - started, 3))
-        if len(cases) != CASES:
-            return dict(result, status="short_suite", error="fewer than 90 distinct reference-validated inputs; checkpoint retained")
+        if len(cases) != n_cases:
+            return dict(result, status="short_suite", error="fewer than requested distinct reference-validated inputs; checkpoint retained")
         provenance = dict(seed=seed, engine=engine_hash(), sanitizer="address,undefined; required",
                           reference_runs_per_input=3, original_inputs_excluded=True,
                           generator="wrapper-plans" if module is exebench else "typed-frozen-input-mutations",
                           tried=state["tried"], drops=dict(drops), io_timeout_s=timeout)
         if module is exebench:
             provenance["array_length_scale"] = state.get("length_scale", 1)
-        digest = publish(target, sample, cases, excluded, provenance)
+        digest = publish(target, sample, cases, excluded, provenance, n_cases=n_cases)
         return dict(result, status="complete", sha256=digest)
     except Exception as exc:
         return dict(result, error=f"{type(exc).__name__}: {exc}",

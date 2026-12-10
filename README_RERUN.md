@@ -1,0 +1,226 @@
+# Fresh ExeBench and HumanEval rerun
+
+This branch prepares ExeBench followed by the existing HumanEval C corpus for
+all eight modified pipelines, x86-64 GCC, and O0/O1/O2/O3/Os. It uses a separate
+run directory for builds, model outputs, worker jobs, and reports. Historical
+results and accepted sources are preserved. GPU inference is launched only by
+the explicit `smoke` and `run` actions, after eligibility passes.
+
+The experiment is 500 reselected ExeBench functions (20,000 cells), followed by
+161 HumanEval tasks (6,440 cells). The runner freezes both datasets' answers
+before exposing any hidden verdict. Original harness tests remain available to
+the pipelines that already use them; the additional tests never enter prompts,
+retrieval, repair feedback, or candidate selection.
+
+## GPU-host environment
+
+Use Bash on the x86-64 Ubuntu GPU host. The Docker wrapper requires no native
+Python/Ghidra installation. Its image reuses `decomp-lite-exebench-ghidra12`
+and copies `/opt/degpt-venv` and `/opt/fidelitygpt-venv` from the image backing
+`hazim-ubuntu`. BuildKit's default Docker builder must support named contexts.
+The existing container is inspected, not modified or committed. The runner
+installs its own Python dependencies in `/opt/rerun-venv`; the model containers
+retain their original pinned dependencies. Build-time interpreter checks fail
+if the copied environments are incompatible with the base image.
+
+The existing backend supplies the model images, vendored pipelines, prompts,
+and custom NOVA backend. Set `--backend-root` to that checkout. Both backend
+checkouts remain unmodified: launcher changes are made in private copies under
+the new run directory. NOVA runtime/model/server files are copied byte for byte
+from `old/decompbench-65CB`, with its original 16,384 context and 2,048 output
+budget. Docker and the NVIDIA runtime must
+work on the host; the images supply GCC/G++, binutils, Ghidra 12.1.2 and the
+original header/library dependencies. The existing launcher's model
+authentication still applies. Supply `HF_TOKEN` with access to Gemma if it is
+not already in the backend launcher's `.env`.
+
+The ExeBench source root is the original `exebench_metrics` directory, with
+`output/{test_real,valid_real}/exNNNNNN/source/{context.c,record.json}` for the
+4,267-function pool. The accepted HumanEval suite must already be staged using
+the procedure in README_HUMANEVAL.md. Dataset bodies and tests are not invented.
+
+```bash
+cd ~/decomp-lite
+git switch codex/decompile-eval-64k
+export BENCH_ROOT="$HOME/decompbench-65CB"
+export EXEBENCH_ROOT="$HOME/exebench_metrics"
+export HUMANEVAL_SUITE="$PWD/data/humaneval"
+export METHOD_CONTAINER=hazim-ubuntu
+export CONTAINER_PREFIX=hazim
+# Choose a NEW directory; preserve it and these settings for all actions.
+export RUN_ROOT="$PWD/data/reruns/vllm64k-nova-original-01"
+set -o pipefail
+
+bash scripts/run_both_datasets_docker.sh build &&
+bash scripts/run_both_datasets_docker.sh prepare &&
+bash scripts/run_both_datasets_docker.sh host-check &&
+bash scripts/run_both_datasets_docker.sh preflight &&
+bash scripts/run_both_datasets_docker.sh smoke &&
+bash scripts/run_both_datasets_docker.sh run --workers 4 \
+  2>&1 | tee "$RUN_ROOT/consecutive.log"
+```
+
+Sync the entire branch to the host before running these commands; `git switch`
+does not transfer local uncommitted files. Overrides for nonstandard images:
+`BASE_IMAGE` and `RERUN_IMAGE`. All mounts keep the same absolute paths inside
+and outside the runner, including the backend and ExeBench pool. The backend
+and input pool are read-only mounts. The Docker socket permits starting sibling
+model containers. The runner sees only physical GPU 3, identified by its UUID;
+model and embedder containers are independently pinned with `--gpus device=3`.
+CUDA code inside those containers normally sees logical `cuda:0`.
+
+Preparation itself needs no GPU. The Docker wrapper verifies physical GPU 3
+is an H200 for every non-build action. Preflight makes fresh native builds and
+channels at all five optimization levels, checks the original references and
+HumanEval assertions, and checks NOVA's instruction format. It downloads CPU
+tokenizers as needed but makes no model-generation calls. It collects all
+HumanEval incidents and halts if any task fails. Only after HumanEval passes
+does it screen ExeBench and generate hidden suites. This avoids spending GPU
+inference on a matrix already known to be ineligible.
+
+**Expected current blocker:** the cached HumanEval screen found ten cells from
+six tasks exceeding NOVA's 256-instruction format. The fresh-build audit must
+confirm or clear those findings. This branch retains all 161 tasks and does
+not truncate, exclude, or rewrite them to make that check pass. An all-green
+HumanEval run is not claimed while these incidents remain unresolved.
+
+The original selection uses five pooled bins, 100 functions per bin, and 45
+metric channels. The packaged snapshot retains the 4,267 original assignments,
+boundaries, modal bins, and original deterministic minimum-cost selection
+procedure. Eligibility removes edges from that procedure without recomputing
+quantiles, changing the tie order, or moving quotas. Case-insensitive names
+remain unique. A short bin or infeasible name/bin assignment halts; no quota is
+redistributed. The historical split counts (257/243) are not additional quotas.
+
+Each published hidden suite must have exactly 20 distinct additional inputs,
+disjoint from the original inputs. Generation requires the original reference
+to pass, ASan/UBSan acceptance, finite outputs, and agreement between two normal
+runs and a sanitized run. HumanEval uses the existing typed C ABI adapter to
+create reference-checked input/output assertions. This is not EvalPlus or a
+claim that arbitrary natural-language input preconditions are proved. A small
+input domain, unsupported type, failing reference, or short suite is recorded
+and halts preparation. No duplicates pad a short suite.
+
+## Run after preflight passes
+
+The runner uses sequential SK2 checkpoint swaps on GPU 3. It preserves the
+structural/identifier stages and uses no new quantization or positional
+rescaling. The smoke action starts every vLLM deployment at 65,536 context,
+checks live vLLM capacity, verifies tokenizer counts against actual one-token
+generation usage, and checks container device bindings. Gemma is tested with
+the embedding model resident. NOVA uses the original backend and its launcher
+performs its one-token warmup at the original context budget.
+The smoke report preserves outputs, tokenization, model metadata and image IDs.
+Short probes do not establish worst-case long-sequence memory capacity.
+
+```bash
+bash scripts/run_both_datasets_docker.sh smoke &&
+bash scripts/run_both_datasets_docker.sh run --workers 4
+```
+
+The command runs ExeBench's eight pipelines, then HumanEval's eight pipelines,
+then final hidden evaluation. It refuses stale preflight/smoke proofs, changed
+image tags, or an unrelated service occupying ports 11900/11901. It stops only
+the chosen prefix's model/embedder containers, first verifying that all running
+matches are exclusively bound to GPU 3. Other-GPU matches cause a halt before
+any container is stopped. Those containers must belong to this experiment.
+The same check runs during cleanup after success or failure. Backend `.env`
+cannot override the private launcher's GPU, tensor-parallel width or prefix.
+
+Before exposure, interrupted runs can resume completed cells in their private
+directory. After `final_hidden/EXPOSED.json` exists, the orchestrator refuses
+further generation in that directory. It can only rescore the frozen answers:
+
+```bash
+bash scripts/run_both_datasets_docker.sh evaluate
+```
+
+## Length policy and remaining limits
+
+Every vLLM model gets a 65,536-token serving budget and an output cap of
+32,768. The vLLM gateway counts the complete submitted prompt, including chat
+templates/history and retrieval additions, and rejects input over 32,768 before
+forwarding generation. It requires server-side tokenization and never
+substitutes a host tokenizer for a missing endpoint. NOVA retains the original
+custom Transformers backend, 16,384 total context, and 2,048 output cap, reduced
+further when less context remains. No new NOVA input cap or tokenizer endpoint
+is installed. NOVA is an explicit exception to the vLLM budgets. EOS may end an
+answer earlier than its cap.
+
+Existing RoPE parameters are retained: linear x4 for LLM4Decompile-6.7B,
+SCCDec's base, both SK2 checkpoints, and NOVA; no explicit scaling for
+LLM4Decompile-22B; Gemma's existing proportional/global and default/sliding
+settings. The vLLM length check is overridden without changing these parameters.
+NOVA still supports only 256 labeled instructions. Raising a token budget does
+not extend that format or prove model quality beyond its intended context.
+
+The two LLM4Decompile images retain vLLM 0.4.0 and Transformers 4.39.3/4.40.2.
+Their standalone adapter permits exactly the requested 65,536 length when
+`VLLM_ALLOW_LONG_MAX_MODEL_LEN=1`, retaining upstream configuration validation
+and all checkpoint RoPE values. It reports live engine capacity through
+`/rerun/context` and counts prompts with the serving engine's actual tokenizer.
+The gateway enriches old model cards only from that verified runtime endpoint.
+The modern `--generation-config vllm` flag is omitted for 0.4.0 and SCCDec's
+0.6.4 image. The adapter refuses a different installed vLLM version.
+
+Model implementations, weights and RoPE caches are unchanged. Increasing the
+serving length alone does not prove the existing positional tables support
+every requested position. A short smoke probe cannot establish that property;
+any such restriction must be reported rather than changing the models.
+
+The preflight representation-token screen is an initial screen, not a prediction
+of future model-generated prompts. In particular, SK2's second-stage input and
+refinement histories depend on generated outputs. Those complete requests are
+checked at runtime, never silently truncated. A future prompt overflow remains
+an explicit cell error; selection cannot guarantee model-dependent later calls
+will all fit or that every generated answer will be correct.
+
+Windows checkouts can change staged LF files to CRLF. Preparation restores bytes
+only in its private HumanEval copy and only when CRLF-to-LF recovers each
+already-recorded frozen SHA256 exactly. It never changes hashes to accept new
+content; every restored file is logged. Any other mismatch halts.
+
+## Results and assertion denominators
+
+Inside the run directory:
+
+- `humaneval_eligibility.json`: every fresh task/optimization incident and checked binary hash.
+- `model_settings_audit.json`: original backend definitions with only the permitted vLLM serving-budget differences; NOVA has no overrides. Preparation halts on other differences.
+- `host_check.json`: native tool, Python/isolated-environment, Ghidra, GPU and port checks.
+- `gpu_smoke.json`, `GPU_SMOKE_COMPLETE.json`: short serving probes and the code/config/image/GPU proof required by `run`.
+- `humaneval_byte_restoration.json`: any hash-proven private-copy restoration.
+- `data/exebench_selection/eligibility.json`: every original-pool candidate's eligibility.
+- `selection_exebench.json`: reselected identities and bin assignment.
+- `hidden20/manifest.json`, `hidden20/incidents.json`: frozen suites or per-function generation failures.
+- `results/`: new answers and original workflow traces for all pipelines.
+- `reports/{exebench,humaneval}/`: original protocol summaries.
+- `token_calls.jsonl`: submitted vLLM prompt counts and output caps, without prompt content.
+- `final_hidden/answers_frozen.json`: planned-cell identities and candidate/metadata hashes before exposure.
+- `final_hidden/summary.csv`: separate original and hidden counts, one row per planned pipeline/function/optimization cell.
+- `final_hidden/assertions.csv`: one row per original HumanEval assertion or additional hidden assertion, with index, suite, model, pipeline, optimization, pass flag, and status.
+- `final_hidden/cells/`: JSON preserving each cell's counters and assertion verdicts, bound to candidate and suite hashes.
+
+For HumanEval, `original_assert_{total,pass,failed,executed,not_run}` preserves
+the frozen original statement-level denominator. `hidden_assert_*` counts the
+20 new input/output assertions separately, and `combined_assert_*` adds them.
+These counts are also retained when compilation fails or an answer is missing:
+unexecuted assertions remain in the denominator and are marked `not_run`.
+Original assertion failures do not stop counting later assertions. The original
+161 tasks contain 1,130 assertions, not 161 tests.
+
+ExeBench preserves original I/O-case totals separately from
+`hidden_test_{total,pass,failed,executed,not_run}`. Original ExeBench comparisons
+retain strict-v1 semantics. Hidden-case statuses distinguish output mismatch,
+abnormal exit, timeout, compile failure, and missing answer. Original feedback
+and hidden evaluation totals are not silently merged into the historical fields.
+
+The additional-test implementation follows
+`scripts/exebench/gen_io_pairs.py` in the backend: wrapper-derived typed input
+plans, original-input exclusion, reference execution, sanitizers and repeated
+output checks. See `decomplite/hidden_cases/ORIGIN.md` for the existing adapter's
+provenance. No hidden inputs or verdicts are supplied to Agent4Decompile or any
+other pipeline's recovery loop.
+
+The `Is_Overtoken` column now means agentic looping (DeepEval score < 0.5),
+with raw execution-trace scores alongside it. See
+README_LOOP_DETECTION.md for score direction, trace coverage, and installation.

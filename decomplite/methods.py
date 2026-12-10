@@ -127,21 +127,31 @@ def generate(cfg, cell, built, contents, *, force=False):
         result = _request("GET", "/jobs/" + job_id)
         if result["status"] == "error":
             if result.get("infrastructure"):
-                raise MethodWorkerUnavailable(result["error"])
-            raise RuntimeError(result["error"])
+                error = MethodWorkerUnavailable(result["error"])
+                error.agent_execution_trace = result.get("agent_execution_trace")
+                raise error
+            error = RuntimeError(result["error"])
+            error.agent_execution_trace = result.get("agent_execution_trace")
+            raise error
         if result["status"] == "complete":
             answer = result["result"]
-            if not answer.get("text", "").strip():
-                raise RuntimeError("method returned empty C")
+            if not (answer.get("text") or "").strip():
+                error = RuntimeError("method returned empty C")
+                error.agent_execution_trace = answer.get("agent_execution_trace")
+                error.method_trace = answer
+                raise error
             # Sidecars retain the real workflow and prompts, not a fabricated
             # single-pass transcript or a one-call count for the RPC itself.
-            return answer["text"], {"turns": [], "stopped": "method completed",
+            return answer["text"], {**{k: answer[k] for k in answer if k.startswith("SCCDec_")},
+                "turns": [], "stopped": "method completed",
                 "selection": list(cell.pipeline.input), "available": list(payload["channels"]),
                 "llm_calls": answer["llm_calls"], "latency_s": answer["latency_s"],
                 "input_tokens": answer["input_tokens"], "output_tokens": answer["output_tokens"],
                 "worker_job_id": job_id, "worker_revision": cell.pipeline.revision,
                 "source_key": row["source_key"], "input_binary_sha256": payload["binary_sha256"],
                 "input_kind": payload["input_kind"], "method_trace": answer,
+                "agent_execution_trace": answer.get("agent_execution_trace"),
+                "error_artifacts": answer.get("error_artifacts", []),
                 "input_ghidra_version": cell.pipeline.ghidra_version,
                 "sample_cflags": list(cell.sample.cflags)}
         if limit > 0 and time.monotonic() - start >= limit:

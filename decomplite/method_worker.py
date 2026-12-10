@@ -23,8 +23,19 @@ def digest(value):
 
 
 def verify_suite(root):
-    from decomplite.humaneval import verify
-    return verify(root)
+    suite = json.loads((Path(root) / "suite.json").read_text())
+    if suite.get("dataset") == "multipl_e_humaneval":
+        from decomplite.humaneval import verify
+        return verify(root)
+    if len(suite["selection"]["functions"]) != 500 or suite.get("protocol") != PROTOCOL:
+        raise ValueError("expected a complete 500-function ExeBench suite")
+    if digest(suite["selection"]) != suite["selection_sha256"]:
+        raise ValueError("selection digest mismatch")
+    for relative, expected in suite["files"].items():
+        path = (Path(root) / relative).resolve()
+        if not path.is_relative_to(Path(root).resolve()) or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError("staged source/test changed: " + relative)
+    return suite
 
 
 def revision(root, suite):
@@ -58,21 +69,28 @@ def initialize(root):
     # Set BEFORE importing method/evaluation modules, including import-bound shims.
     db.connect = no_database
     db._import_psycopg = no_database
+    if os.environ.get("DECOMPLITE_RERUN") == "1":
+        from decomplite.token_policy import apply_models
+        apply_models(config.MODELS)
     from decompbench import pipelines
-    from decomplite.humaneval_support.author import run_humaneval
-    from decomplite.humaneval_support.sccdec_author_xarch import SccdecAuthorXarchPipeline
-    from decompbench.pipelines.base import Pipeline
-    class HumanEvalAgent(Pipeline):
-        name = "agent4decompile_author_xarch"
-        def run(self, cell, model_key, variant):
-            return run_humaneval(self, cell, model_key, variant)
-    pipelines._REGISTRY["agent4decompile_author_xarch"] = HumanEvalAgent()
-    pipelines._REGISTRY["sccdec_author_xarch"] = SccdecAuthorXarchPipeline()
+    if suite.get("dataset") == "multipl_e_humaneval":
+        from decomplite.humaneval_support.author import run_humaneval
+        from decomplite.humaneval_support.sccdec_author_xarch import SccdecAuthorXarchPipeline
+        from decompbench.pipelines.base import Pipeline
+        class HumanEvalAgent(Pipeline):
+            name = "agent4decompile_author_xarch"
+            def run(self, cell, model_key, variant):
+                return run_humaneval(self, cell, model_key, variant)
+        pipelines._REGISTRY["agent4decompile_author_xarch"] = HumanEvalAgent()
+        pipelines._REGISTRY["sccdec_author_xarch"] = SccdecAuthorXarchPipeline()
     from decompbench.pipelines import agent4decompile_author as author, xarch_oracle
     author._FIELDS_ROOT = root / "data"
     scratch = root / "scratch"
     scratch.mkdir(parents=True, exist_ok=True)
     xarch_oracle.scratch_root = lambda: scratch
+    if os.environ.get("DECOMPLITE_RERUN") == "1":
+        from decomplite.token_policy import apply_models
+        apply_models(config.MODELS)
     _STATE = {"root": root, "suite": suite, "pipelines": pipelines,
               "identities": {r["source_key"]: r for r in suite["selection"]["functions"]},
               "models": json.loads(json.dumps(config.MODELS))}
@@ -97,7 +115,7 @@ def validate_request(payload, health):
     return row
 
 
-def configure_endpoints():
+def configure_endpoints(trace_id=None):
     import re
     from dotenv import dotenv_values
     from decompbench import config
@@ -111,6 +129,8 @@ def configure_endpoints():
         url = values.get(env) or os.environ.get(env)
         if url:
             model["base_url"] = url.rstrip("/")
+        if os.environ.get("DECOMPLITE_RERUN") == "1" and key in set(BINDINGS.values()) | {"sk2decompile-ident-vllm"} and model.get("provider") == "vllm":
+            model["base_url"] = "http://127.0.0.1:11901/" + key + (("/" + trace_id) if trace_id else "")
 
 
 def preflight(methods):
@@ -122,6 +142,11 @@ def preflight(methods):
     if "sk2decompile" in methods:
         required.add("sk2decompile-ident-vllm")
     for key in required:
+        if (os.environ.get("DECOMPLITE_SK2_MODE") == "swap" and key.startswith("sk2decompile-")):
+            # The gateway loads exactly one partner on demand, then verifies its
+            # advertised window. Loading both here defeats single-GPU swapping.
+            requests.get("http://127.0.0.1:11901/health", timeout=10).raise_for_status()
+            continue
         if key == "nova-6.7b-bcr":
             url = os.environ.get("NOVA_SERVER_URL", "http://127.0.0.1:11436").rstrip("/")
             requests.get(url + "/health", timeout=10).raise_for_status()
@@ -129,8 +154,13 @@ def preflight(methods):
             headers = {"Authorization": "Bearer " + os.environ["VLLM_API_KEY"]} if os.environ.get("VLLM_API_KEY") else {}
             response = requests.get(local_base_url(MODELS[key]) + "/v1/models", headers=headers, timeout=10)
             response.raise_for_status()
-            if MODELS[key]["model"] not in {r["id"] for r in response.json().get("data", [])}:
+            cards = response.json().get("data", [])
+            if MODELS[key]["model"] not in {r["id"] for r in cards}:
                 raise RuntimeError(f"endpoint does not advertise {MODELS[key]['model']!r}")
+            if os.environ.get("DECOMPLITE_RERUN") == "1":
+                card = next(r for r in cards if r["id"] == MODELS[key]["model"])
+                if not isinstance(card.get("max_model_len"), int) or card["max_model_len"] < 65536:
+                    raise RuntimeError(f"{key}: endpoint must advertise max_model_len >= 65536")
     if "degpt" in methods:
         from decompbench.pipelines.degpt_vendor import degpt_python
         _check_interpreter("degpt", degpt_python())
@@ -161,21 +191,36 @@ def _check_interpreter(method, interpreter):
 
 def execute(payload, job_id):
     from decompbench.pipelines.base import Cell
-    configure_endpoints()
+    configure_endpoints(job_id)
     row = _STATE["identities"][payload["source_key"]]
+    trace_directory = os.environ.get("DECOMPLITE_TRACE_DIR")
+    if trace_directory:
+        context_path = Path(trace_directory) / (job_id + ".context.json")
+        context_path.parent.mkdir(parents=True, exist_ok=True)
+        context_path.write_text(json.dumps(dict(pipeline=payload["method"],
+            function_id=row.get("repo", "exebench_" + row["split"]) + "_" + row["function_id"],
+            opt=payload["opt"], model=payload["model"], source_key=row["source_key"], started_ns=time.time_ns())), encoding="utf-8")
     with tempfile.TemporaryDirectory(prefix="cell-", dir=_STATE["root"] / "scratch") as directory:
         work = Path(directory)
         asm = work / "input.asm"
         asm.write_text(payload["channels"].get("asm", ""))
         pseudo = work / "pseudoc.c"
         pseudo.write_text(payload["channels"].get("pseudoc", ""))
-        cell = Cell(binary_id=0, repo=row["repo"], module=row["name"],
+        cell = Cell(binary_id=0, repo=row.get("repo", "exebench_" + row["split"]),
+                    module=row["name"] if row["split"] == "humaneval" else row["function_id"],
                     function=row["fname"], arch="x86_64", opt=payload["opt"], asm_path=str(asm),
                     asm_path_stripped=str(asm), asm_is_authoritative=True,
                     pseudoc_path=str(pseudo) if "pseudoc" in payload["channels"] else None,
                     pseudoc_name=payload.get("pseudoc_name"))
         started = time.monotonic()
-        result = _STATE["pipelines"].get(payload["method"]).run(cell, payload["model"], payload["method"] + "_stripped")
+        from decomplite.loop_detection import Recorder
+        recorder = Recorder(payload["method"], {"model": payload["model"], "channels": payload["channels"]})
+        try:
+            with recorder:
+                result = _STATE["pipelines"].get(payload["method"]).run(cell, payload["model"], payload["method"] + "_stripped")
+        except Exception as exc:
+            exc.agent_execution_trace = recorder.finish(None)
+            raise
         extra = result.extra
         if "llm_calls" in extra:
             calls = extra["llm_calls"]
@@ -185,9 +230,26 @@ def execute(payload, job_id):
             calls = len(extra["passes"])
         else:
             calls = next((v for k, v in extra.items() if k.endswith("llm_calls")), 1)
-        return {"text": result.text, "raw_text": result.raw_text, "system_prompt": result.system_prompt,
+        journal_root = os.environ.get("DECOMPLITE_TRACE_DIR")
+        journal = Path(journal_root) / (job_id + ".jsonl") if journal_root else None
+        recording = recorder.finish(result.text, expected_calls=calls, journal=journal)
+        from decomplite.diagnostics import sccdec_usage, save_error, validation_failures
+        diagnostic_meta = dict(pipeline=payload["method"], agent_execution_trace=recording,
+                               method_trace=dict(extra=extra, sidecars=result.sidecars, raw_text=result.raw_text))
+        usage = sccdec_usage(diagnostic_meta, payload["method"])
+        artifacts = []
+        failed_checks = validation_failures(recording)
+        if failed_checks:
+            artifacts.append(save_error(payload["method"], row.get("repo", "exebench_" + row["split"]) + "_" + row["function_id"],
+                payload["opt"], stage="intermediate_validation", error="one or more repair checks failed",
+                metadata=dict(diagnostic_meta, validation_failures=failed_checks, **usage), output=result.raw_text))
+        if "sccdec" in payload["method"] and extra.get("skip_reason"):
+            artifacts.append(save_error(payload["method"], row.get("repo", "exebench_" + row["split"]) + "_" + row["function_id"],
+                       payload["opt"], stage="sccdec_pass2_fallback", error=extra.get("skip_detail") or extra["skip_reason"],
+                       metadata=dict(diagnostic_meta, **usage), output=result.raw_text))
+        return {**usage, "error_artifacts": artifacts, "agent_execution_trace": recording, "text": result.text, "raw_text": result.raw_text, "system_prompt": result.system_prompt,
                 "user_prompt": result.user_prompt, "input_tokens": result.input_tokens,
                 "output_tokens": result.output_tokens, "latency_s": result.latency_s,
                 "wall_seconds": time.monotonic() - started, "llm_calls": calls,
                 "sidecars": result.sidecars, "extra": extra, "source_key": row["source_key"],
-                "job_id": job_id, "input_kind": payload["input_kind"], "oracle_suite": "humaneval"}
+                "job_id": job_id, "input_kind": payload["input_kind"], "oracle_suite": _STATE["suite"].get("dataset", "exebench")}

@@ -43,7 +43,16 @@ def perform(root, job_id, payload):
         except Exception as exc:
             value = {"status": "error", "error": f"{type(exc).__name__}: {exc}",
                      "traceback": traceback.format_exc(),
+                     "agent_execution_trace": getattr(exc, "agent_execution_trace", None),
                      "infrastructure": isinstance(exc, (OSError, requests.RequestException))}
+        if value["status"] == "error":
+            from decomplite.diagnostics import save_error, sccdec_usage
+            row = next(r for r in json.loads((root / "suite.json").read_text())["selection"]["functions"]
+                       if r["source_key"] == payload["source_key"])
+            value.update(sccdec_usage(value, payload["method"]))
+            value["error_artifact"] = save_error(payload["method"],
+                row.get("repo", "exebench_" + row["split"]) + "_" + row["function_id"], payload["opt"],
+                stage="method_worker", error=value["error"], metadata=dict(value, request=payload))
         atomic(output, value)
 
 
@@ -58,7 +67,7 @@ class Service:
         worker.initialize(self.root)
         self.info = {"protocol": worker.PROTOCOL, "revision": worker.revision(self.root, suite),
                      "selection_sha256": suite["selection_sha256"], "methods": sorted(worker.BINDINGS),
-                     "functions": len(suite["selection"]["functions"]), "dataset": "multipl_e_humaneval", "postgresql": False}
+                     "functions": len(suite["selection"]["functions"]), "dataset": suite.get("dataset", "exebench"), "postgresql": False}
         self.validation = dict(self.info, selection=suite["selection"])
         (self.root / "jobs/history").mkdir(parents=True, exist_ok=True)
         self.pool = ProcessPoolExecutor(max_workers=workers, initializer=worker.initialize,

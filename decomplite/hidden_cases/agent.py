@@ -149,16 +149,26 @@ def recover(sample, opt, output, backend_root):
     with tempfile.TemporaryDirectory(prefix="agent4-original-repair-") as td:
         evaluator = original_evaluator(sample, td)
         refiner = _AuthorRefiner(MODEL, evaluator, iterations, level)
-        result = refiner.refine(initial_code=initial, binary_name=sample.function or sample.name, decompiler="ghidra")
+        from decomplite.loop_detection import Recorder
+        recorder = Recorder(METHOD, {"model": MODEL, "function": sample.name, "pseudoc": initial})
+        try:
+            with recorder:
+                result = refiner.refine(initial_code=initial, binary_name=sample.function or sample.name, decompiler="ghidra")
+        except Exception as exc:
+            exc.agent_execution_trace = recorder.finish(None)
+            raise
     if result.error_message and result.error_message.startswith("LLM failed"):
-        raise RuntimeError(result.error_message)
+        error = RuntimeError(result.error_message)
+        error.agent_execution_trace = recorder.finish(result.refined_code, expected_calls=refiner.llm_calls)
+        raise error
     text = strip_main_from_code(result.refined_code).strip() + "\n"
     meta = dict(identity=identity, source_sha256=sha(sample.source_path.read_bytes()),
                 output_sha256=sha(text.encode()), llm_calls=refiner.llm_calls,
                 input_tokens=refiner.input_tokens, output_tokens=refiner.output_tokens,
                 seconds=time.monotonic()-started, iteration_history=result.iteration_history,
                 repair_suite="humaneval-frozen" if sample.repo=="multipl_e_humaneval" else "exebench-original-10",
-                hidden_feedback_used=False, error=result.error_message or "")
+                hidden_feedback_used=False, error=result.error_message or "",
+                agent_execution_trace=recorder.finish(text, expected_calls=refiner.llm_calls))
     path.parent.mkdir(parents=True, exist_ok=True)
     B.write_atomic(path, text)
     B.write_atomic(meta_path, json.dumps(meta, indent=2))

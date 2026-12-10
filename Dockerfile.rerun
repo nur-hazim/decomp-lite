@@ -1,0 +1,26 @@
+# BuildKit named context `backend` points to the unmodified backend checkout.
+ARG METHOD_IMAGE
+ARG BASE_IMAGE=decomp-lite-exebench-ghidra12
+FROM ${METHOD_IMAGE} AS methods
+FROM ${BASE_IMAGE}
+USER root
+COPY --from=methods /opt/degpt-venv /opt/degpt-venv
+COPY --from=methods /opt/fidelitygpt-venv /opt/fidelitygpt-venv
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      docker.io python3-venv git clang-format \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/rerun-venv
+ENV PATH=/opt/rerun-venv/bin:${PATH} \
+    DEGPT_PYTHON=/opt/degpt-venv/bin/python \
+    FIDELITYGPT_PYTHON=/opt/fidelitygpt-venv/bin/python \
+    DEEPEVAL_TELEMETRY_OPT_OUT=YES
+COPY --from=backend pyproject.toml /tmp/backend-pyproject.toml
+COPY pyproject.toml /tmp/lite-pyproject.toml
+RUN python3 -c "import tomllib; a=tomllib.load(open('/tmp/backend-pyproject.toml','rb'))['project']['dependencies']; b=tomllib.load(open('/tmp/lite-pyproject.toml','rb'))['project']; a += b['dependencies'] + b['optional-dependencies']['dev'] + b['optional-dependencies']['loop-metrics']; open('/tmp/rerun-requirements.txt','w').write('\n'.join(a))" \
+    && pip install --no-cache-dir -r /tmp/rerun-requirements.txt 'transformers>=5,<6' sentencepiece \
+    && /opt/degpt-venv/bin/python -c "from cinspector.interfaces import CCode; CCode('int f(void){return 0;}')" \
+    && /opt/fidelitygpt-venv/bin/python -c "import chromadb, langchain; from langchain_openai import ChatOpenAI"
+# The source checkout is mounted at the SAME absolute path on host and runner.
+# Sibling model containers use those paths through the host Docker daemon.
+ENTRYPOINT []
+CMD ["bash"]

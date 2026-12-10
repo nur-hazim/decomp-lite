@@ -126,7 +126,8 @@ def test_rerun_csv_includes_counts_for_partial_full_compile_failed_and_missing_a
     assert rows['O0']['Is_Pass']=='0' and rows['O1']['Is_Pass']=='1'
     assert rows['O0']['Is_RC']==rows['O0']['Is_RCI']=='1'
     assert rows['O2']['Is_RC']==rows['O2']['Is_RCI']=='0'
-    assert all(r['Is_Overtoken']=='1' for r in rows.values())
+    assert all(r['Is_Overtoken']=='' for r in rows.values())
+    assert all(r['Agent_Loop_Score']=='' and r['Agent_Loop_Status']=='unknown' for r in rows.values())
     assert all(not {'is_partial_pass','is_passed_some','Is_Passed_Some_Tests'} & r.keys() for r in rows.values())
     assert rows['O2']['Is_Partial_Pass']==rows['O3']['Is_Partial_Pass']=='0'
     assert rows['O2']['compile_ok']=='0' and rows['O2']['assert_not_run']=='3'

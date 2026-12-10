@@ -10,8 +10,9 @@ from typing import Optional
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"            # builds + channel cache (regenerable)
-RESULTS_DIR = ROOT / "results"      # LLM outputs
+RUN_ROOT = Path(os.environ.get("DECOMPLITE_RUN_ROOT", str(ROOT))).resolve()
+DATA_DIR = RUN_ROOT / "data"        # builds + channel cache (regenerable)
+RESULTS_DIR = RUN_ROOT / "results"  # LLM outputs
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 GHIDRA_SCRIPTS_DIR = ROOT / "ghidra_scripts"
 

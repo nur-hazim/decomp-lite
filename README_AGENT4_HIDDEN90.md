@@ -44,7 +44,7 @@ bash scripts/run_agent4_hidden90.sh generate
 bash scripts/run_agent4_hidden90.sh verify
 
 # Start only Gemma4 with the existing backend launcher if it is not running:
-export VLLM_GPU=1 VLLM_TP=1
+export VLLM_GPU=3 VLLM_TP=1
 bash "$BENCH_ROOT/docker_setup/models/open_source_vllm_setup/run_vllm_server.sh" switch gemma4
 
 # Recover using the original tests; freeze ALL answers; only then score hidden cases:
@@ -173,7 +173,7 @@ Results go to `reports/humaneval_assertions_v1/summary.csv`, with:
 - `Is_Partial_Pass`: 1 when at least one assertion passes, including full passes;
 - `Is_RC`: the saved answer compiles on its own;
 - `Is_RCI`: the saved answer compiles with the assertion harness;
-- `Is_Overtoken`: preserved from saved generation metadata when recorded, otherwise blank (unknown);
+- `Is_Overtoken`: redefined as agentic looping (DeepEval score < 0.5), not context exhaustion; missing/incomplete traces remain unknown. `Agent_Loop_Score` and sub-scores are also exported. See README_LOOP_DETECTION.md.
 - `compile_ok`, `generated` and source/candidate/frozen-test hashes.
 
 `Is_Partial_Pass` requires successful compilation and **assert_pass > 0**.

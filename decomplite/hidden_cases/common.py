@@ -107,16 +107,16 @@ def compile_c(command, cwd, *, timeout=180):
         raise ValueError("reference/driver compile failed: " + result.stderr[-3000:])
 
 
-def publish(path: Path, sample, cases, exclusions, provenance):
+def publish(path: Path, sample, cases, exclusions, provenance, *, n_cases=CASES):
     """Write exactly 90 distinct cases, or refuse publication. No force overwrite."""
     keys = [canonical(c["input"]) for c in cases]
-    if len(cases) != CASES or len(set(keys)) != CASES:
-        raise ValueError("a published suite must contain exactly 90 distinct inputs")
+    if len(cases) != n_cases or len(set(keys)) != n_cases:
+        raise ValueError(f"a published suite must contain exactly {n_cases} distinct inputs")
     if set(keys) & set(exclusions):
         raise ValueError("hidden inputs overlap the repair suite")
     payload = dict(protocol=PROTOCOL, sample=sample_id(sample), reference=fingerprint(sample),
                    repair_input_sha256=sha(canonical(sorted(exclusions)).encode()),
-                   n_cases=CASES, provenance=provenance, cases=cases)
+                   n_cases=n_cases, provenance=provenance, cases=cases)
     if path.exists():
         previous = json.loads(path.read_text(encoding="utf-8"))
         if previous != payload:
@@ -128,7 +128,7 @@ def publish(path: Path, sample, cases, exclusions, provenance):
     return sha(canonical(payload).encode())
 
 
-def load_suite(path, sample, expected_sha=None):
+def load_suite(path, sample, expected_sha=None, *, n_cases=CASES):
     suite = json.loads(Path(path).read_text(encoding="utf-8"))
     if suite.get("protocol") != PROTOCOL or suite.get("sample") != sample_id(sample):
         raise ValueError("suite identity/protocol mismatch")
@@ -136,8 +136,8 @@ def load_suite(path, sample, expected_sha=None):
         raise ValueError("source, original tests or repair inputs changed after suite generation")
     cases = suite.get("cases", [])
     keys = [canonical(c["input"]) for c in cases]
-    if suite.get("n_cases") != CASES or len(cases) != CASES or len(set(keys)) != CASES:
-        raise ValueError("suite must have exactly 90 distinct cases")
+    if suite.get("n_cases") != n_cases or len(cases) != n_cases or len(set(keys)) != n_cases:
+        raise ValueError(f"suite must have exactly {n_cases} distinct cases")
     if not all("output" in c and finite(c) for c in cases):
         raise ValueError("missing or non-finite expected output")
     actual = sha(canonical(suite).encode())

@@ -193,10 +193,14 @@ def main(argv=None):
                      model=cell.model,generated=int(current),compile_ok=0,test_passed=0,test_pass=0,
                      test_total=total,assert_pass=0,assert_total=total,assert_failed=0,
                      assert_executed=0,assert_not_run=total,
-                     Is_Pass=0,Is_Partial_Pass=0,Is_RC=0,Is_RCI=0,Is_Overtoken=meta.get('Is_Overtoken',''),
+                     Is_Pass=0,Is_Partial_Pass=0,Is_RC=0,Is_RCI=0,
                      test_count_unit='assertion',evaluation_protocol=PROTOCOL,
                      candidate_sha256='',source_sha256=sha(sample.source_path.read_bytes()),
                      tests_sha256=sha(assertion_source(sample)[0].encode()),error='')
+            from decomplite.loop_detection import evaluate as evaluate_loop
+            row.update(evaluate_loop(meta))
+            from decomplite.diagnostics import sccdec_usage
+            row.update(sccdec_usage(meta, cell.pipeline.name))
             if current:
                 text=path.read_text(encoding='utf-8')
                 detail=root/'details'/cell.pipeline.name/cell.model/sample.repo/cell.opt/(sample.name+'.json')
@@ -210,6 +214,13 @@ def main(argv=None):
                 row['candidate_sha256']=sha(text.encode())
                 row['error']=verdict.get('compile_error','')
             else:row['error']='missing or stale answer'
+            row['error_artifact']=''
+            if row['error'] or row['test_passed'] != 1 or row['Is_RC'] == 0 or row['Is_Overtoken'] == 1:
+                from decomplite.diagnostics import save_cell_error
+                row['error_artifact']=save_cell_error(cfg,cell,stage='original_assertions',
+                    error=row['error'] or 'assertion failure or agentic loop',
+                    metadata=dict(generation=meta,evaluation=row,agent_execution_trace=meta.get('agent_execution_trace')),
+                    output=path.read_text(encoding='utf-8') if current else None)
             return row
         rows=[]
         with ThreadPoolExecutor(max_workers=args.workers) as pool:

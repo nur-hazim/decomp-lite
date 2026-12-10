@@ -195,7 +195,13 @@ def run_experiment(args, selected):
             check_identity(cfg, sample)
         def one(job):
             sample, opt, _ = job
-            return agent.recover(sample, opt, root, args.backend_root)
+            try:
+                return agent.recover(sample, opt, root, args.backend_root)
+            except Exception as exc:
+                from decomplite.diagnostics import save_error
+                save_error(METHOD, sample.repo + "_" + sample.name, opt, stage="agent_generation",
+                    error=exc, metadata=dict(agent_execution_trace=getattr(exc, "agent_execution_trace", None)), exception=exc)
+                raise
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             # Fail on infrastructure/model errors; an interrupted generation can
             # resume existing successful checkpoints before hidden scoring starts.
@@ -259,6 +265,8 @@ def run_experiment(args, selected):
                          original_is_partial_pass=verdict.get('original_is_partial_pass',0 if sample.repo=='multipl_e_humaneval' else ''),
                          llm_calls=meta.get("llm_calls", ""), repair_tests_reused_for_hidden=False,
                          evaluation_protocol=PROTOCOL))
+        from decomplite.loop_detection import evaluate as evaluate_loop
+        rows[-1].update(evaluate_loop(meta))
         print(f"Hidden evaluation {i}/{len(jobs)}: {key} {verdict['hidden_test_pass']}/90", flush=True)
     with (root/"summary.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))

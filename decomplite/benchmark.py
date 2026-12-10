@@ -171,6 +171,12 @@ def phase_build(cfg: BenchmarkConfig, samples, opts, cells, *, force: bool, work
         n = sum(1 for *_, got in results if got.get(ch))
         print(f"  {ch:<8} available for {n}/{len(results)}")
     for sample, opt, b, got in results:
+        if not b.ok or any(not got.get(ch) for ch in channels):
+            from decomplite.diagnostics import save_cell_error
+            for cell in cells:
+                if cell.sample == sample and cell.opt == opt and (not b.ok or any(not got.get(ch) for ch in cell.pipeline.input)):
+                    save_cell_error(cfg, cell, stage="input_preparation", error=b.error or got.get("_validation_error") or "missing input representation",
+                        metadata=dict(build=vars(b), channels=got))
         if not b.ok:
             print(f"  [build failed] {sample.repo}/{sample.name} {opt}: {_first_line(b.error)}")
             continue
@@ -372,10 +378,25 @@ def decompile_cell(cfg: BenchmarkConfig, cell: Cell, *, force: bool) -> str:
                 "opt": cell.opt, "model": cell.model, "pipeline": cell.pipeline.name,
                 "spec": cell.pipeline.spec(cell.model)}
         try:
-            text, record = run_pipeline(cfg, cell, force=force)
+            if cell.pipeline.method:
+                text, record = run_pipeline(cfg, cell, force=force)
+            else:
+                from decomplite.loop_detection import Recorder
+                recorder = Recorder(cell.pipeline.name, {"function": cell.sample.name, "model": cell.model})
+                with recorder:
+                    text, record = run_pipeline(cfg, cell, force=force)
+                record["agent_execution_trace"] = recorder.finish(text, expected_calls=len(record["turns"]))
             B.write_atomic(cell.out_path, text.rstrip("\n") + "\n")
             turns = record["turns"]
             meta.update(record)
+            from decomplite.diagnostics import sccdec_usage
+            meta.update(sccdec_usage(meta, cell.pipeline.name))
+            if not cell.pipeline.method:
+                from decomplite.diagnostics import validation_failures, save_cell_error
+                failed_checks = validation_failures(meta.get("agent_execution_trace"))
+                if failed_checks:
+                    meta["error_artifacts"] = [save_cell_error(cfg, cell, stage="intermediate_validation",
+                        error="one or more repair checks failed", metadata=dict(meta, validation_failures=failed_checks), output=text)]
             meta.update(
                 status="ok", llm_calls=record.get("llm_calls", len(turns)),
                 latency_s=record.get("latency_s", round(sum(t["latency_s"] for t in turns), 2)),
@@ -387,13 +408,24 @@ def decompile_cell(cfg: BenchmarkConfig, cell: Cell, *, force: bool) -> str:
                 meta.update(source_sha256=hashlib.sha256(cell.sample.source_path.read_bytes()).hexdigest(),
                             output_sha256=hashlib.sha256(cell.out_path.read_bytes()).hexdigest())
             status = "ok"
-        except B.ToolchainError:
+        except B.ToolchainError as exc:
+            from decomplite.diagnostics import save_cell_error
+            meta["agent_execution_trace"] = getattr(exc, "agent_execution_trace", None)
+            save_cell_error(cfg, cell, stage="generation_infrastructure", error=exc, metadata=meta, exception=exc)
             raise
         except Exception as e:
             # Recorded, not raised: one bad cell must not stop the sweep. No
             # output file is written, so the next run retries it.
             cell.out_path.unlink(missing_ok=True)
-            meta.update(status="error", error=str(e)[-3000:])
+            meta.update(status="error", error=str(e)[-3000:],
+                        agent_execution_trace=getattr(e, "agent_execution_trace", None))
+            if getattr(e, "method_trace", None) is not None:
+                meta["method_trace"] = e.method_trace
+            if meta.get("agent_execution_trace") is None and "recorder" in locals():
+                meta["agent_execution_trace"] = recorder.finish(None)
+            from decomplite.diagnostics import save_cell_error, sccdec_usage
+            meta.update(sccdec_usage(meta, cell.pipeline.name))
+            meta["error_artifact"] = save_cell_error(cfg, cell, stage="generation", error=e, metadata=meta, exception=e)
             status = f"error: {_first_line(str(e), type(e).__name__)}"
         B.write_atomic(cell.meta_path, json.dumps(meta, indent=1))
         return status
@@ -448,6 +480,10 @@ def phase_eval(cfg: BenchmarkConfig, cells, *, workers: int) -> Path:
             "generation_revision": meta.get("worker_revision", ""),
             "ghidra_version": cell.pipeline.ghidra_version,
         }
+        from decomplite.loop_detection import evaluate as evaluate_loop
+        row.update(evaluate_loop(meta))
+        from decomplite.diagnostics import sccdec_usage
+        row.update(sccdec_usage(meta, cell.pipeline.name))
         err = b.error or meta.get("error") or ""
         if generated:
             for k in ("llm_calls", "input_tokens", "output_tokens", "latency_s", "stopped"):
@@ -469,6 +505,15 @@ def phase_eval(cfg: BenchmarkConfig, cells, *, workers: int) -> Path:
         elif cell.out_path.exists():
             err = "stale: made with different pipeline settings"
         row["error"] = _first_line(err, "")
+        if (err or not generated or not b.ok or row["standalone_compile"] == 0
+                or row["compile_ok"] == 0 or row["test_passed"] == 0 or row.get("Is_Overtoken") == 1):
+            from decomplite.diagnostics import save_cell_error
+            row["error_artifact"] = save_cell_error(cfg, cell, stage="evaluation", error=err or "compilation, test, missing-answer, or agentic-loop failure",
+                metadata=dict(generation=meta, evaluation=row, agent_execution_trace=meta.get("agent_execution_trace"),
+                              method_trace=meta.get("method_trace", {})),
+                output=cell.out_path.read_text() if generated else None)
+        else:
+            row["error_artifact"] = ""
         return row
 
     rows = _map(one, cells, workers, "eval")

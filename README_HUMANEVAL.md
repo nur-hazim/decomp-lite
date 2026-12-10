@@ -70,7 +70,8 @@ docker build --platform linux/amd64 -f Dockerfile.humaneval \
 
 Overrides: `BENCH_ROOT`, `HUMANEVAL_ROOT`, `METHOD_CONTAINER`, `CONTAINER_PREFIX`,
 `RUN_WORKERS`, `METHOD_WORKERS`, `FIDELITY_EMBED_BASE`, `FIDELITY_EMBED_MODEL`.
-The GPU remains pinned to 1, matching the existing experiment configuration.
+The GPU remains pinned to 3. For the new consecutive 64K experiment, use
+README_RERUN.md and its Docker wrapper.
 
 The runner, in order:
 
