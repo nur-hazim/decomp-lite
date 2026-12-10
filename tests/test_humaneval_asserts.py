@@ -54,7 +54,8 @@ def test_counting_continues_after_first_failure(tmp_path,monkeypatch,statuses,pa
     assert result['assert_total']==result['test_total']==result['assert_executed']==3
     assert result['assert_failed']==3-passed
     assert result['assert_not_run']==0
-    assert result['is_partial_pass']==result['Is_Passed_Some_Tests']==partial
+    assert result['is_partial_pass']==partial
+    assert result['is_passed_some']==result['Is_Passed_Some_Tests']==int(passed>0)
     assert result['test_passed']==int(passed==3)
 
 
@@ -67,6 +68,7 @@ def test_compile_failure_has_zero_passes_and_known_denominator(tmp_path,monkeypa
     result=A.evaluate(sample,sample.source_path.read_text())
     assert result['compile_ok']==0 and result['assert_total']==3
     assert result['assert_pass']==result['assert_executed']==result['is_partial_pass']==0
+    assert result['is_passed_some']==result['Is_Passed_Some_Tests']==0
     assert result['assert_not_run']==3 and result['assert_failed']==0
 
 
@@ -113,7 +115,7 @@ def test_rerun_csv_includes_counts_for_partial_full_compile_failed_and_missing_a
         return dict(test_passed=int(passed==3),compile_ok=int(compiled),test_pass=passed,
             test_total=3,assert_pass=passed,assert_total=3,assert_failed=executed-passed,
             assert_executed=executed,assert_not_run=3-executed,
-            is_partial_pass=int(0<passed<3),Is_Passed_Some_Tests=int(0<passed<3),compile_error='')
+            is_partial_pass=int(0<passed<3),is_passed_some=int(passed>0),Is_Passed_Some_Tests=int(passed>0),compile_error='')
     monkeypatch.setattr(A,'cached_evaluate',cached)
     report=tmp_path/'report'
     assert A.main(['--report-dir',str(report),'--workers','1'])==0
@@ -121,6 +123,9 @@ def test_rerun_csv_includes_counts_for_partial_full_compile_failed_and_missing_a
     assert all(r['assert_total']=='3' and r['test_count_unit']=='assertion' for r in rows.values())
     assert rows['O0']['assert_pass']=='2' and rows['O0']['is_partial_pass']=='1'
     assert rows['O1']['assert_pass']=='3' and rows['O1']['is_partial_pass']=='0'
+    assert rows['O0']['is_passed_some']==rows['O1']['is_passed_some']=='1'
+    assert rows['O0']['Is_Passed_Some_Tests']==rows['O1']['Is_Passed_Some_Tests']=='1'
+    assert rows['O2']['is_passed_some']==rows['O3']['is_passed_some']=='0'
     assert rows['O2']['compile_ok']=='0' and rows['O2']['assert_not_run']=='3' and rows['O2']['is_partial_pass']=='0'
     assert rows['O3']['generated']=='0' and rows['O3']['assert_pass']=='0' and rows['O3']['assert_not_run']=='3'
 

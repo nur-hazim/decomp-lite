@@ -169,10 +169,13 @@ Results go to `reports/humaneval_assertions_v1/summary.csv`, with:
 
 - `assert_pass`, `assert_total`, `assert_failed`, `assert_executed`, `assert_not_run`;
 - `test_pass` / `test_total` with explicit `test_count_unit=assertion`;
-- `is_partial_pass` and the compatible `Is_Passed_Some_Tests` column;
+- `is_passed_some` and `Is_Passed_Some_Tests`: 1 when at least one assertion passes, including full passes;
+- `is_partial_pass`: 1 only when some but not all assertions pass;
 - `compile_ok`, `generated` and source/candidate/frozen-test hashes.
 
 Partial pass requires successful compilation and **0 < assert_pass < assert_total**.
+Passing all assertions gives `is_passed_some=1`, `Is_Passed_Some_Tests=1`,
+`test_passed=1`, and `is_partial_pass=0`.
 An ungenerated or uncompilable answer has zero passed assertions, its known
 declared total, zero executed assertions and partial-pass label 0. Unexecuted
 assertions are recorded in `assert_not_run`, separately from executed failures. Runtime errors
@@ -181,6 +184,24 @@ The driver must also emit a completion marker after the assertion, so a candidat
 that calls `exit(0)` before completing a check cannot receive a false pass.
 Per-assertion diagnostics and immutable evaluation checkpoints are stored in
 `details/`. The existing whole-suite `reports/summary.csv` remains unchanged.
+
+### Reusing results from the original branch
+
+The assertion script reads the existing `results/<pipeline>/<model>/multipl_e_humaneval/`
+candidate `.c` files and their adjacent `.json` metadata. Keep those files, the
+matching `benchmark_humaneval.yaml`, pipeline/model definitions, and frozen
+`data/humaneval/` dataset when switching to this branch on the Ubuntu host.
+`results/` and `data/` are ignored by Git: pushing or checking out a branch does
+not transfer them. Switching branches in the same checkout normally retains them;
+a separate clone/worktree needs a copy. Preserve the source/test/config versions
+used for generation, because stale answers are reported rather than regenerated.
+
+Only CPU compilation and assertion execution are required (`gcc` and `binutils`
+plus the installed Python package dependencies). No GPU, model server, Ghidra,
+or decompilation/recovery phase is needed. The original aggregate CSV alone is
+insufficient because a failed whole-suite run stops at the first failed assertion.
+Use a fresh `--report-dir` if an earlier assertion report exists from a different
+version of the scorer.
 
 To rerun only Agent4, or the new hidden90-run answers:
 
