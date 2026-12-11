@@ -22,7 +22,7 @@ import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from decomplite import build as B
@@ -54,6 +54,7 @@ class Cell:
     opt: str
     model: str
     pipeline: Pipeline
+    unsupported: dict | None = field(default=None, compare=False)
 
     @property
     def out_path(self) -> Path:
@@ -71,6 +72,7 @@ class Cell:
     def is_current(self) -> bool:
         """An answer exists AND was made by this recipe (not by an earlier
         definition of a pipeline with the same name)."""
+        if self.unsupported: return False
         meta = self.meta()
         expected = self.pipeline.spec(self.model)
         if self.pipeline.method and not self.pipeline.revision:
@@ -106,10 +108,18 @@ def resolve(cfg: BenchmarkConfig, filters: dict) -> tuple[list[Sample], list[str
             print(f"  [skip] {sel.name}/{fn}: not in the dataset")
         samples += [s for s in chosen if not f.get("fn") or s.name in f["fn"]]
     opts = [o for o in cfg.opts if not f.get("opt") or o in f["opt"]]
-    cells = [Cell(s, o, m, pl) for s in samples for o in opts
+    from decomplite import unsupported as U
+    policy = U.load(cfg.unsupported_cells_file) if cfg.unsupported_cells_file else None
+    cells = [Cell(s, o, m, pl, U.lookup(policy, s, o, m, pl)) for s in samples for o in opts
              for pl in cfg.pipelines if not f.get("pipeline") or pl.name in f["pipeline"]
              for m in ((pl.model,) if pl.method else cfg.models)
              if not f.get("model") or m in f["model"]]
+    if cfg.cells_file:
+        selected = set(json.loads(cfg.cells_file.read_text(encoding="utf-8"))["cells"])
+        actual = {U.key(c.pipeline.name, c.model, c.sample.repo, c.opt, c.sample.name) for c in cells}
+        if not any(f.values()) and selected - actual:
+            raise ValueError("follow-up contains cells absent from its configuration")
+        cells = [c for c in cells if U.key(c.pipeline.name, c.model, c.sample.repo, c.opt, c.sample.name) in selected]
     return samples, opts, cells
 
 
@@ -164,7 +174,8 @@ def phase_build(cfg: BenchmarkConfig, samples, opts, cells, *, force: bool, work
                 got["_validation_error"] = f"expected one Ghidra function, found {count}"
         return sample, opt, b, got
 
-    results = _map(one, [(s, o) for s in samples for o in opts], workers, "build")
+    jobs = {(c.sample.repo, c.sample.name, c.opt): (c.sample, c.opt) for c in cells}
+    results = _map(one, list(jobs.values()), workers, "build")
     built = sum(1 for *_, b, _ in results if b.ok)
     print(f"built {built}/{len(results)} (sample, opt) pairs")
     for ch in channels:
@@ -366,6 +377,17 @@ def run_pipeline(cfg: BenchmarkConfig, cell: Cell, *, force: bool = False) -> tu
 def decompile_cell(cfg: BenchmarkConfig, cell: Cell, *, force: bool) -> str:
     """Produce one cell's answer. Returns "cached" | "ok" | "stale" | "error: ..."."""
     with _lock(cell.out_path):
+        if getattr(cell, "unsupported", None):
+            cell.out_path.parent.mkdir(parents=True, exist_ok=True)
+            meta = dict(status="unsupported", execution_status="not_run", unsupported=cell.unsupported,
+                        repo=cell.sample.repo, function=cell.sample.name, opt=cell.opt,
+                        model=cell.model, pipeline=cell.pipeline.name, spec=cell.pipeline.spec(cell.model),
+                        llm_calls=0, input_tokens=0, output_tokens=0, turns=[])
+            previous = cell.meta()
+            if previous and previous.get("status") != "unsupported": meta["previous_generation"] = previous
+            elif previous.get("previous_generation"): meta["previous_generation"] = previous["previous_generation"]
+            B.write_atomic(cell.meta_path, json.dumps(meta, indent=2))
+            return "unsupported"
         if cell.out_path.exists() and not force:
             # An answer under this pipeline NAME made by a different RECIPE is
             # neither reused nor silently overwritten.
@@ -377,6 +399,8 @@ def decompile_cell(cfg: BenchmarkConfig, cell: Cell, *, force: bool) -> str:
         meta = {"repo": cell.sample.repo, "function": cell.sample.name, "arch": "x86_64",
                 "opt": cell.opt, "model": cell.model, "pipeline": cell.pipeline.name,
                 "spec": cell.pipeline.spec(cell.model)}
+        if getattr(cell.pipeline, "ghidra_version", ""):
+            R.require_ghidra_version(cell.pipeline.ghidra_version)
         try:
             if cell.pipeline.method:
                 text, record = run_pipeline(cfg, cell, force=force)
@@ -408,11 +432,6 @@ def decompile_cell(cfg: BenchmarkConfig, cell: Cell, *, force: bool) -> str:
                 meta.update(source_sha256=hashlib.sha256(cell.sample.source_path.read_bytes()).hexdigest(),
                             output_sha256=hashlib.sha256(cell.out_path.read_bytes()).hexdigest())
             status = "ok"
-        except B.ToolchainError as exc:
-            from decomplite.diagnostics import save_cell_error
-            meta["agent_execution_trace"] = getattr(exc, "agent_execution_trace", None)
-            save_cell_error(cfg, cell, stage="generation_infrastructure", error=exc, metadata=meta, exception=exc)
-            raise
         except Exception as e:
             # Recorded, not raised: one bad cell must not stop the sweep. No
             # output file is written, so the next run retries it.
@@ -433,14 +452,19 @@ def decompile_cell(cfg: BenchmarkConfig, cell: Cell, *, force: bool) -> str:
 
 def phase_decompile(cfg: BenchmarkConfig, cells, *, force: bool, workers: int) -> None:
     def one(cell):
-        status = decompile_cell(cfg, cell, force=force)
+        try: status = decompile_cell(cfg, cell, force=force)
+        except Exception as exc:
+            status = "error: " + str(exc)
+            from decomplite.diagnostics import save_cell_error
+            try: save_cell_error(cfg, cell, stage="generation_runtime", error=exc, exception=exc)
+            except Exception as archive_error: print("Error artifact could not be written:", archive_error)
         if status.startswith("error"):
             print(f"  [{status}] {cell.label()}")
         return status
 
     statuses = _map(one, cells, workers, "decompile")
-    ok, cached, stale = (statuses.count(s) for s in ("ok", "cached", "stale"))
-    print(f"decompiled {ok} cells, {cached} cached, {len(cells) - ok - cached - stale} failed")
+    ok, cached, stale, unsupported = (statuses.count(s) for s in ("ok", "cached", "stale", "unsupported"))
+    print(f"decompiled {ok} cells, {cached} cached, {unsupported} unsupported/not run, {len(cells) - ok - cached - stale - unsupported} failed")
     if stale:
         print(f"{stale} cells SKIPPED: results exist under the same pipeline name but were "
               f"made with different settings.\n  Rename the pipeline to keep both, or pass "
@@ -464,13 +488,13 @@ def _rate(rows: list, key: str) -> str:
 def phase_eval(cfg: BenchmarkConfig, cells, *, workers: int) -> Path:
     """Score what is on disk and write reports/summary.csv."""
     def one(cell):
-        b = B.build(cell.sample, cell.opt)
+        b = None if cell.unsupported else B.build(cell.sample, cell.opt)
         meta = cell.meta()
         generated = cell.is_current()
         row = {
             "repo": cell.sample.repo, "function": cell.sample.name, "arch": "x86_64",
             "opt": cell.opt, "model": cell.model, "pipeline": cell.pipeline.name,
-            "built": int(b.ok), "generated": int(generated),
+            "built": int(b.ok) if b else 1, "generated": int(generated),
             "harness": int(cell.sample.test_path is not None),
             "standalone_compile": "", "compile_ok": "", "test_passed": "",
             "test_pass": "", "test_total": "", "eval_status": "",
@@ -480,10 +504,20 @@ def phase_eval(cfg: BenchmarkConfig, cells, *, workers: int) -> Path:
             "generation_revision": meta.get("worker_revision", ""),
             "ghidra_version": cell.pipeline.ghidra_version,
         }
+        from decomplite.unsupported import result_fields, original_not_run
+        row.update(result_fields(cell.unsupported, generated=generated))
+        for name in ("total", "pass", "failed", "executed", "not_run"):
+            row["original_assert_" + name] = ""
         from decomplite.loop_detection import evaluate as evaluate_loop
         row.update(evaluate_loop(meta))
         from decomplite.diagnostics import sccdec_usage
         row.update(sccdec_usage(meta, cell.pipeline.name))
+        if cell.unsupported:
+            counts = original_not_run(cell.unsupported)
+            row.update(eval_status="unsupported", error="", error_artifact="", llm_calls=0,
+                       input_tokens=0, output_tokens=0, latency_s=0, test_pass=0, test_total=1)
+            row.update({"original_" + k: v for k, v in counts.items() if k.startswith("assert_")})
+            return row
         err = b.error or meta.get("error") or ""
         if generated:
             for k in ("llm_calls", "input_tokens", "output_tokens", "latency_s", "stopped"):
@@ -516,11 +550,32 @@ def phase_eval(cfg: BenchmarkConfig, cells, *, workers: int) -> Path:
             row["error_artifact"] = ""
         return row
 
-    rows = _map(one, cells, workers, "eval")
+    def safe_one(cell):
+        try: return one(cell)
+        except Exception as exc:
+            fields = ("built generated standalone_compile compile_ok test_passed test_pass test_total "
+                      "llm_calls input_tokens output_tokens latency_s stopped generation_revision ghidra_version").split()
+            row = dict.fromkeys(fields, "")
+            row.update(repo=cell.sample.repo, function=cell.sample.name, arch="x86_64", opt=cell.opt,
+                       model=cell.model, pipeline=cell.pipeline.name, harness=int(cell.sample.test_path is not None),
+                       generated=0, eval_status="evaluation_error", evaluation_protocol=cfg.evaluation_protocol,
+                       support_status="supported", execution_status="error", unsupported_reason="",
+                       error=str(exc), error_artifact="")
+            try: meta = cell.meta(); row["generated"] = int(cell.is_current())
+            except Exception: meta = {}
+            try:
+                from decomplite.diagnostics import save_cell_error
+                row["error_artifact"] = save_cell_error(cfg, cell, stage="evaluation_runtime", error=exc,
+                    metadata=meta, exception=exc,
+                    output=cell.out_path.read_text() if cell.out_path.exists() else None)
+            except Exception as archive_error: print("Error artifact could not be written:", archive_error)
+            return row
+
+    rows = _map(safe_one, cells, workers, "eval")
     cfg.report_out_dir.mkdir(parents=True, exist_ok=True)
     out = cfg.report_out_dir / "summary.csv"
     with open(out, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["repo"])
+        w = csv.DictWriter(fh, fieldnames=list(dict.fromkeys(k for r in rows for k in r)) if rows else ["repo"])
         w.writeheader()
         w.writerows(rows)
 

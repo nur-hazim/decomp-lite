@@ -10,7 +10,7 @@ METHOD_CONTAINER="${METHOD_CONTAINER:-hazim-ubuntu}"
 CONTAINER_PREFIX="${CONTAINER_PREFIX:-hazim}"
 RERUN_IMAGE="${RERUN_IMAGE:-decomp-lite-rerun:64k}"
 BASE_IMAGE="${BASE_IMAGE:-decomp-lite-exebench-ghidra12}"
-action="${1:?usage: run_both_datasets_docker.sh build|prepare|host-check|preflight|smoke|run|evaluate [options]}"
+action="${1:?usage: run_both_datasets_docker.sh build|prepare|host-check|preflight|smoke|run|evaluate|retry [options]}"
 shift
 BENCH_ROOT="$(realpath -e "$BENCH_ROOT")"
 EXEBENCH_ROOT="$(realpath -e "$EXEBENCH_ROOT")"
@@ -31,7 +31,7 @@ if [[ "$action" == build ]]; then
     --build-context "backend=$BENCH_ROOT" --build-arg "METHOD_IMAGE=$METHOD_IMAGE" \
     --build-arg "BASE_IMAGE=$BASE_IMAGE" -t "$RERUN_IMAGE" "$LITE_ROOT"
 fi
-case "$action" in prepare|host-check|preflight|smoke|run|evaluate) ;; *) echo "unknown action: $action" >&2; exit 2 ;; esac
+case "$action" in prepare|host-check|preflight|smoke|run|evaluate|retry) ;; *) echo "unknown action: $action" >&2; exit 2 ;; esac
 if ! mkdir -p "$RUN_ROOT" || [[ ! -w "$RUN_ROOT" ]]; then
   echo "RUN_ROOT is not writable by $(id -un): $RUN_ROOT" >&2
   echo 'Choose a new writable directory, e.g. in Fish: set -gx RUN_ROOT "$HOME/decomp-lite-runs/new-experiment"' >&2

@@ -56,7 +56,7 @@ def reference_body(sample):
     return raw[span[0]:span[1]].decode("utf-8")
 
 
-def audit(sample, backend, *, check_tokens=True):
+def audit(sample, backend, *, check_tokens=True, opts=OPTS):
     """All five fresh builds and reference harnesses; collect every incident.
 
     The representation-token screen is only a first-stage screen. Complete,
@@ -64,7 +64,7 @@ def audit(sample, backend, *, check_tokens=True):
     """
     nova = load_module(backend / "decompbench/pipelines/nova_vendor/nova_normalize.py", "rerun_nova_normalize")
     incidents, checked = [], []
-    for opt in OPTS:
+    for opt in opts:
         try:
             built = B.build(sample, opt, force=True)
             if not built.ok:

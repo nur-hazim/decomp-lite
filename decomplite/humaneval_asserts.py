@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import traceback
 
 from decomplite import build as B, config, evaluate as E
 from decomplite.hidden_cases.common import canonical, compile_c, run, sha
@@ -103,15 +104,19 @@ def evaluate(sample, candidate, *, timeout=5):
             return dict(result,compile_error=str(exc))
         result["compile_ok"] = 1
         for i in range(total):
-            output, status = run([binary,i],work,timeout)
+            try: output, status = run([binary,i],work,timeout)
+            except Exception as exc:
+                result["assertions"].append(dict(index=i, passed=False, status="not_run_runtime_error",
+                    error=str(exc), traceback=traceback.format_exc()))
+                continue
             passed = status == "ok" and completion_marker(i).encode() in (output or b'').splitlines()
             diagnostic = "pass" if passed else "missing_completion_marker" if status=='ok' else status
             result["assertions"].append(dict(index=i,passed=passed,status=diagnostic))
             result["assert_pass"] += int(passed)
             result["assert_executed"] += 1
         result["test_pass"] = result["assert_pass"]
-        result["assert_failed"] = total-result["assert_pass"]
-        result["assert_not_run"] = 0
+        result["assert_failed"] = result["assert_executed"]-result["assert_pass"]
+        result["assert_not_run"] = total-result["assert_executed"]
         result["test_passed"] = int(result["assert_pass"] == total)
         result["Is_Partial_Pass"] = int(result["assert_pass"] > 0)
     return result
@@ -198,6 +203,9 @@ def main(argv=None):
                      candidate_sha256='',source_sha256=sha(sample.source_path.read_bytes()),
                      tests_sha256=sha(assertion_source(sample)[0].encode()),error='')
             from decomplite.loop_detection import evaluate as evaluate_loop
+            from decomplite.unsupported import result_fields, original_not_run
+            unsupported = getattr(cell, 'unsupported', None)
+            row.update(result_fields(unsupported, generated=current))
             row.update(evaluate_loop(meta))
             from decomplite.diagnostics import sccdec_usage
             row.update(sccdec_usage(meta, cell.pipeline.name))
@@ -213,9 +221,15 @@ def main(argv=None):
                 row['Is_RCI']=verdict['compile_ok']
                 row['candidate_sha256']=sha(text.encode())
                 row['error']=verdict.get('compile_error','')
+            elif unsupported:
+                row['test_passed'] = None
+                detail=root/'details'/cell.pipeline.name/cell.model/sample.repo/cell.opt/(sample.name+'.json')
+                detail.parent.mkdir(parents=True,exist_ok=True)
+                B.write_atomic(detail,json.dumps(dict(identity=dict(unsupported=unsupported),
+                    result=original_not_run(unsupported)),indent=2))
             else:row['error']='missing or stale answer'
             row['error_artifact']=''
-            if row['error'] or row['test_passed'] != 1 or row['Is_RC'] == 0 or row['Is_Overtoken'] == 1:
+            if not unsupported and (row['error'] or row['test_passed'] != 1 or row['Is_RC'] == 0 or row['Is_Overtoken'] == 1):
                 from decomplite.diagnostics import save_cell_error
                 row['error_artifact']=save_cell_error(cfg,cell,stage='original_assertions',
                     error=row['error'] or 'assertion failure or agentic loop',

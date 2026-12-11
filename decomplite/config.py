@@ -164,6 +164,8 @@ class BenchmarkConfig:
     source_path: Optional[Path] = field(default=None, compare=False)
     evaluation_protocol: str = "legacy"
     identity_manifest: Optional[Path] = None
+    unsupported_cells_file: Optional[Path] = None
+    cells_file: Optional[Path] = None
 
 
 def load_dotenv(path: Path) -> None:
@@ -275,4 +277,6 @@ def load(path: Path | str) -> BenchmarkConfig:
         report_out_dir=ROOT / (report.get("out_dir") or "reports"),
         model_registry=registry, source_path=p, evaluation_protocol=evaluation_protocol,
         identity_manifest=identity_manifest,
+        unsupported_cells_file=_find(p.parent, raw["unsupported_cells_file"]) if raw.get("unsupported_cells_file") else None,
+        cells_file=_find(p.parent, raw["cells_file"]) if raw.get("cells_file") else None,
     )

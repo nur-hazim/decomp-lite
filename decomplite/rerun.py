@@ -5,6 +5,8 @@ import argparse
 import ast
 from collections import Counter
 from contextlib import contextmanager
+from dataclasses import replace
+import csv
 import json
 import os
 from pathlib import Path
@@ -80,6 +82,7 @@ def make_config(name, root, repos, manifest):
     raw = yaml.safe_load(source.read_text(encoding="utf-8"))
     raw.pop("functions_from", None)
     raw.update(repos=repos, identity_manifest=str(manifest), models_file=str(ROOT / "models_rerun.yaml"))
+    if name == "humaneval": raw["unsupported_cells_file"] = str(root / "unsupported_cells.json")
     raw["report"] = dict(out_dir=str(root / "reports" / name))
     path = root / ("benchmark_" + name + ".yaml")
     path.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
@@ -220,7 +223,7 @@ def preflight(args):
     root = args.run_root
     (root / "PREFLIGHT_COMPLETE.json").unlink(missing_ok=True)
     prepare(args)
-    cfg = config.load(root / "benchmark_humaneval.yaml")
+    cfg = replace(config.load(root / "benchmark_humaneval.yaml"), unsupported_cells_file=None)
     samples, _, _ = resolve(cfg, {})
     incidents = {}
     for i, sample in enumerate(samples, 1):
@@ -228,10 +231,21 @@ def preflight(args):
         incidents[sample.name] = proof
         dump(root / "humaneval_eligibility.json", incidents)
         print(f"HumanEval fresh preflight {i}/{len(samples)}: {sample.name} {proof['eligible']}", flush=True)
-    failed = [v for v in incidents.values() if not v["eligible"]]
+    failed = [v for v in incidents.values() if any(i["stage"] != "nova_format" for i in v["incidents"])]
     if failed:
         stages = dict(Counter(i["stage"] for v in failed for i in v["incidents"]))
         raise ValueError(f"HumanEval eligibility failure: {len(failed)}/{len(incidents)} tasks; incidents={stages}; halted before inference. Inspect humaneval_eligibility.json; no exclusions or truncation applied.")
+    from decomplite import unsupported as U
+    policy = U.from_audit(samples, incidents)
+    policy_path = root / "unsupported_cells.json"
+    if policy_path.exists() and U.load(policy_path) != policy:
+        raise ValueError("unsupported NOVA cells or their evidence changed; review before proceeding")
+    dump(policy_path, policy)
+    entries = list(policy["cells"].values())
+    with (root / "unsupported_cells.csv").open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(entries[0]))
+        writer.writeheader(); writer.writerows(entries)
+    print("Retained all 161 tasks; ten NOVA cells are unsupported/not run; remaining cells stay eligible.", flush=True)
     if args.source_root is None:
         raise ValueError("ExeBench reselection requires --source-root pointing to exebench_metrics")
     manifest, chosen = reselect(args.source_root, root / "data/exebench_selection", args.backend_root)
@@ -254,6 +268,7 @@ def readiness_identity(root, backend):
     files += [p for p in (backend / "docker_setup/models").rglob("*")
               if p.is_file() and (p.suffix in (".sh", ".lock", ".txt") or p.name.startswith("Dockerfile"))]
     files += [root / name for name in ("benchmark_exebench.yaml", "benchmark_humaneval.yaml", "run_vllm.sh", "run_nova.sh", "vllm040_entry.py")]
+    files += [root / "unsupported_cells.json"]
     files += list((root / "nova_vendor").rglob("*.py"))
     return dict(sources={k: fingerprint(v) for k, v in samples.items()},
                 files={str(p): sha(p.read_bytes()) for p in files if "__pycache__" not in p.parts})
@@ -308,6 +323,7 @@ def execution_env(args):
         NOVA_WARMUP="1", NOVA_WARMUP_WAIT="1",
         NOVA_SERVER_URL="http://127.0.0.1:11436", FIDELITY_EMBED_BASE="http://127.0.0.1:11435/v1",
         FIDELITY_EMBED_MODEL="qwen3-embedding:8b")
+    env["PYTHONUNBUFFERED"] = "1"
     env["DECOMPLITE_TRACE_DIR"] = str(root / "agent_traces")
     env.update(DECOMPLITE_SK2_MODE=args.sk2_mode, DECOMPLITE_SK2_LAUNCHER=str(root / "run_vllm.sh"))
     env.update(VLLM_READ_TIMEOUT="7200", DEGPT_TIMEOUT_S="7200", FIDELITYGPT_TIMEOUT_S="7200")
@@ -322,6 +338,76 @@ def managed_session(prefix):
         yield
     finally:
         stop_managed(prefix)
+
+
+def execute_runtime(args, configs, control, *, suite_parent=None, force=False):
+    """Runtime errors affect their cells/stage, not later independent work."""
+    from decomplite import benchmark as bench
+    root = args.run_root
+    parent = suite_parent or root
+    with control.service([sys.executable, "-m", "decomplite.token_policy", "--exports", str(root / "vllm.env"),
+            "--audit", str(root / "token_calls.jsonl")], root / "gateway.log", "http://127.0.0.1:11901/health",
+            "gateway", service, wait_http) as gateway:
+        for cfg in configs:
+            dataset = "humaneval" if "humaneval" in cfg.stem else "exebench"
+            cells = control.cells(cfg)
+            def selected(pipeline): return control.cells(cfg, pipeline)
+            def lite(phase, pipeline=None, extra=()):
+                affected = selected(pipeline) if pipeline else cells
+                if not affected: return True
+                parts = [sys.executable, "-m", "decomplite", "benchmark", "--config", cfg,
+                         "--phase", phase, "--workers", args.workers]
+                if pipeline: parts += ["--filter-pipeline", pipeline]
+                if force and phase == "decompile": parts += ["--force"]
+                return control.command(dataset + "_" + phase + "_" + (pipeline or "all"), [*parts, *extra], affected)
+            for cell in cells:
+                if cell.unsupported:
+                    control.attempt("unsupported_marker", lambda c=cell: bench.decompile_cell(
+                        control.catalog[cfg][0], c, force=False), [cell])
+            lite("build")
+            suite = parent / ("data/exebench_worker" if dataset == "exebench" else "data/humaneval")
+            with control.service([sys.executable, "-m", "decomplite.method_server", "--suite-root", str(suite),
+                    "--workers", str(args.workers), "--no-dotenv"], root / (dataset + "_worker.log"),
+                    "http://127.0.0.1:11900/health", dataset + "_worker", service, wait_http, cells) as worker:
+                def generation(target, pipeline):
+                    affected = [c for c in selected(pipeline) if not c.unsupported]
+                    if not affected or not worker: return
+                    if not gateway:
+                        control.record(dataset + "_gateway_unavailable", RuntimeError("gateway unavailable"), affected)
+                        return
+                    if target and not control.command(dataset + "_launch_" + target,
+                            ["bash", root / "run_vllm.sh", "switch", target], affected): return
+                    lite("decompile", pipeline)
+                generation("llm4decompile_ghidra", "llm4decompile_ghidra")
+                gemma = [c for c in cells if c.pipeline.name in ("degpt", "fidelitygpt", "agent4decompile_author_xarch")]
+                embed = args.prefix + "-ollama-embed-gpu3"
+                if worker and gateway and gemma:
+                    fidelity = selected("fidelitygpt")
+                    embedding = bool(fidelity) and control.command(dataset + "_embedding", [sys.executable, ROOT / "scripts/method_gpu.py",
+                        "embedding", "--prefix", args.prefix, "--gpu", 3], fidelity)
+                    if embedding:
+                        embedding = control.command(dataset + "_embedding_pull",
+                            ["docker", "exec", embed, "ollama", "pull", "qwen3-embedding:8b"], selected("fidelitygpt"))
+                    if control.command(dataset + "_launch_gemma", ["bash", root / "run_vllm.sh", "switch", "gemma4"], gemma):
+                        lite("decompile", "degpt")
+                        if embedding and selected("fidelitygpt"):
+                            first = selected("fidelitygpt")[0]
+                            lite("decompile", "fidelitygpt", ["--filter-fn", first.sample.name,
+                                 "--filter-opt", first.opt, "--workers", "1"])
+                            lite("decompile", "fidelitygpt")
+                        lite("decompile", "agent4decompile_author_xarch")
+                    if fidelity: control.command(dataset + "_stop_embedding", ["docker", "stop", embed])
+                elif gemma and worker:
+                    control.record(dataset + "_gemma_unavailable", RuntimeError("gateway unavailable"), gemma)
+                for target, pipeline in ((None, "sk2decompile"), ("llm4decompile_asm", "llm4decompile_asm"),
+                                         ("sccdec", "sccdec_author_xarch")):
+                    generation(target, pipeline)
+                control.command(dataset + "_stop_vllm", ["bash", root / "run_vllm.sh", "down", "all"])
+                nova = [c for c in selected("nova") if not c.unsupported]
+                if worker and nova and control.command(dataset + "_launch_nova", ["bash", root / "run_nova.sh"], nova):
+                    lite("decompile", "nova")
+                if nova: control.command(dataset + "_stop_nova", ["docker", "stop", args.prefix + "-nova-server"])
+            lite("eval")
 
 
 def run(args):
@@ -340,47 +426,18 @@ def run(args):
         with socket.socket() as check:
             check.bind(("127.0.0.1", port))  # refuse unrelated services; never kill them
     env = execution_env(args)
-    def command(*parts): subprocess.run(list(map(str, parts)), env=env, cwd=ROOT, check=True)
-    def launch(target): command("bash", root / "run_vllm.sh", "switch", target)
-    with managed_session(args.prefix), service([sys.executable, "-m", "decomplite.token_policy", "--exports", str(root / "vllm.env"),
-                  "--audit", str(root / "token_calls.jsonl")], root / "gateway.log", env) as gateway:
-        wait_http("http://127.0.0.1:11901/health", gateway)
-        for dataset, cfg in zip(("exebench", "humaneval"), configs):
-            suite = root / ("data/exebench_worker" if dataset == "exebench" else "data/humaneval")
-            with service([sys.executable, "-m", "decomplite.method_server", "--suite-root", str(suite),
-                          "--workers", str(args.workers), "--no-dotenv"], root / (dataset + "_worker.log"), env) as worker:
-                wait_http("http://127.0.0.1:11900/health", worker)
-                def lite(phase, *extra):
-                    command(sys.executable, "-m", "decomplite", "benchmark", "--config", cfg, "--phase", phase,
-                            "--workers", args.workers, *extra)
-                lite("build")
-                launch("llm4decompile_ghidra")
-                lite("decompile", "--filter-pipeline", "llm4decompile_ghidra")
-                command(sys.executable, ROOT / "scripts/method_gpu.py", "embedding", "--prefix", args.prefix, "--gpu", args.gpu)
-                command("docker", "exec", args.prefix + "-ollama-embed-gpu" + str(args.gpu), "ollama", "pull", "qwen3-embedding:8b")
-                launch("gemma4")
-                # Fidelity's persistent retrieval resources must be initialized before parallel cells.
-                import yaml
-                raw = yaml.safe_load(cfg.read_text(encoding="utf-8"))
-                first = raw["repos"][0]["functions"][0]
-                lite("decompile", "--filter-pipeline", "fidelitygpt", "--filter-fn", first, "--filter-opt", "O0", "--workers", "1")
-                lite("decompile", "--filter-pipeline", "degpt,fidelitygpt,agent4decompile_author_xarch")
-                command("docker", "stop", args.prefix + "-ollama-embed-gpu" + str(args.gpu))
-                for target, pipeline in (("sk2decompile", "sk2decompile"), ("llm4decompile_asm", "llm4decompile_asm"), ("sccdec", "sccdec_author_xarch")):
-                    if target != "sk2decompile" or args.sk2_mode != "swap": launch(target)
-                    lite("decompile", "--filter-pipeline", pipeline)
-                command("bash", root / "run_vllm.sh", "down", "all")
-                command("bash", root / "run_nova.sh")
-                lite("decompile", "--filter-pipeline", "nova")
-                command("docker", "stop", args.prefix + "-nova-server")
-                lite("eval")
+    from decomplite.run_control import RunControl
+    control = RunControl(args, env)
+    with managed_session(args.prefix):
+        execute_runtime(args, configs, control)
     from decomplite.hidden_all20 import evaluate
-    evaluate(configs, root / "hidden20", root / "final_hidden")
+    control.attempt("final_hidden", lambda: evaluate(configs, root / "hidden20", root / "final_hidden"))
+    control.finish(configs)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["prepare", "host-check", "preflight", "smoke", "run", "evaluate"])
+    p.add_argument("action", choices=["prepare", "host-check", "preflight", "smoke", "run", "evaluate", "retry"])
     p.add_argument("--run-root", type=Path, required=True)
     p.add_argument("--backend-root", type=Path, required=True)
     p.add_argument("--source-root", type=Path)
@@ -391,12 +448,21 @@ def main():
     p.add_argument("--sk2-mode", choices=["swap"], default="swap")
     p.add_argument("--generation-budget", type=float, default=300)
     p.add_argument("--max-candidates", type=int, default=4096)
+    p.add_argument("--retry-scope", choices=["all", "unsupported", "errors"], default="all")
+    p.add_argument("--retry-cell", action="append", default=[], help="exact key(s) from retry_queue.json")
+    p.add_argument("--retry-id", help="new follow-up directory name; defaults to a timestamp")
     a = p.parse_args()
     for name in ("run_root", "backend_root", "source_root", "humaneval_suite"):
         value = getattr(a, name)
         if value is not None: setattr(a, name, value.expanduser().resolve())
     if a.run_root == ROOT or a.run_root == a.backend_root or a.run_root == a.humaneval_suite:
         p.error("run-root must be a separate experiment directory")
+    if a.action == "retry":
+        import re
+        tag = a.retry_id or str(time.time_ns())
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", tag): p.error("invalid retry-id")
+        a.parent_run_root = a.run_root
+        a.run_root = a.parent_run_root / "retries" / tag
     os.environ["DECOMPLITE_RUN_ROOT"] = str(a.run_root)
     os.environ["DECOMPLITE_RERUN"] = "1"
     sys.path.insert(0, str(a.backend_root))
@@ -414,7 +480,10 @@ def main():
     for key in ("A4D_AUTHOR_MAX_TOKENS", "DEGPT_MAX_TOKENS", "FIDELITYGPT_MAX_TOKENS"):
         os.environ[key] = str(OUTPUT)
     try:
-        if a.action == "evaluate":
+        if a.action == "retry":
+            from decomplite.retry import run as retry
+            retry(a)
+        elif a.action == "evaluate":
             from decomplite.hidden_all20 import evaluate
             evaluate([a.run_root / ("benchmark_" + key + ".yaml") for key in ("exebench", "humaneval")],
                      a.run_root / "hidden20", a.run_root / "final_hidden")

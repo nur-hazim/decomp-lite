@@ -33,8 +33,14 @@ def test_ineligible_humaneval_blocks_smoke_before_any_inference(tmp_path, monkey
     with pytest.raises(ValueError, match="complete preflight first"): rerun_host.smoke(args)
 
 
-def test_consecutive_runner_closes_each_dataset_worker_and_scores_hidden_last(tmp_path, monkeypatch):
+@pytest.mark.parametrize("fail_stage", [None, "exebench_launch_llm4decompile_ghidra", "gateway", "humaneval_worker"])
+def test_consecutive_runner_closes_each_dataset_worker_and_scores_hidden_last(tmp_path, monkeypatch, fail_stage):
     from decomplite import hidden_all20
+    from decomplite import benchmark as bench, config
+    from decomplite.config import Pipeline
+    from decomplite.datasets import Sample
+    from decomplite.method_worker import BINDINGS
+    from decomplite.run_control import RunControl
     configs = [tmp_path / f"benchmark_{name}.yaml" for name in ("exebench", "humaneval")]
     for cfg in configs: cfg.write_text("repos: [{functions: [first]}]")
     args = SimpleNamespace(run_root=tmp_path, backend_root=tmp_path / "backend", prefix="ours", gpu=3,
@@ -57,8 +63,30 @@ def test_consecutive_runner_closes_each_dataset_worker_and_scores_hidden_last(tm
     def managed(prefix): yield
     monkeypatch.setattr(rerun, "service", service)
     monkeypatch.setattr(rerun, "managed_session", managed)
-    monkeypatch.setattr(rerun, "wait_http", lambda *a: {})
-    monkeypatch.setattr(rerun.subprocess, "run", lambda command, **kw: events.append(("command", list(map(str, command)))))
+    def wait(url, proc):
+        if fail_stage == "gateway" and ":11901/" in url: raise RuntimeError("fixture gateway startup failure")
+        if fail_stage == "humaneval_worker" and ":11900/" in url and ("start", "humaneval_worker.log") in events:
+            raise RuntimeError("fixture HumanEval worker startup failure")
+        return {}
+    monkeypatch.setattr(rerun, "wait_http", wait)
+    monkeypatch.setattr(bench, "RESULTS_DIR", tmp_path / "results")
+    monkeypatch.setattr(config, "RUN_ROOT", tmp_path)
+    source = tmp_path / "first.c"; source.write_text("int first(void){return 0;}")
+    def fake_cells(self, path, pipelines=None):
+        if path not in self.catalog:
+            sample = Sample("multipl_e_humaneval" if "humaneval" in path.stem else "exebench_test_real", "first", source)
+            cells = [bench.Cell(sample, "O0", model, Pipeline(name, ("asm",), (), (), "none", 1,
+                        method=name, model=model)) for name, model in BINDINGS.items()]
+            self.catalog[path] = (None, cells)
+        return [c for c in self.catalog[path][1] if not pipelines or c.pipeline.name in pipelines.split(",")]
+    monkeypatch.setattr(RunControl, "cells", fake_cells)
+    def command(self, stage, command, cells=()):
+        events.append(("command", list(map(str, command))))
+        if stage == fail_stage:
+            self.record(stage, RuntimeError("fixture deployment failure"), cells)
+            return False
+        return True
+    monkeypatch.setattr(RunControl, "command", command)
     monkeypatch.setattr(hidden_all20, "evaluate", lambda *a: events.append(("hidden", None)))
     rerun.run(args)
     assert events.index(("stop", "exebench_worker.log")) < events.index(("start", "humaneval_worker.log"))
@@ -68,8 +96,16 @@ def test_consecutive_runner_closes_each_dataset_worker_and_scores_hidden_last(tm
         stages = [c[c.index("--phase") + 1] for c in cells]
         assert stages[0] == "build" and stages[-1] == "eval"
         pipelines = {c[c.index("--filter-pipeline") + 1] for c in cells if "--filter-pipeline" in c}
-        assert pipelines == {"llm4decompile_ghidra", "fidelitygpt", "degpt,fidelitygpt,agent4decompile_author_xarch",
-                             "sk2decompile", "llm4decompile_asm", "sccdec_author_xarch", "nova"}
+        expected = set(BINDINGS)
+        if fail_stage == "exebench_launch_llm4decompile_ghidra" and cfg == configs[0]: expected.remove("llm4decompile_ghidra")
+        if fail_stage == "gateway": expected = {"nova"}
+        if fail_stage == "humaneval_worker" and cfg == configs[1]: expected = set()
+        assert pipelines == expected
+    complete = json.loads((tmp_path / "RUN_COMPLETE.json").read_text())
+    assert complete["planned_cells"] == 16
+    if fail_stage:
+        assert complete["runtime_stage_errors"] >= 1
+        assert list((tmp_path / "errors").rglob("metadata.json"))
     env = rerun.execution_env(args)
     assert env["VLLM_GPU"] == env["NOVA_GPU"] == "3" and env["VLLM_TP"] == "1"
     assert env["DECOMPLITE_CONTAINER_PREFIX"] == "ours"

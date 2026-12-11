@@ -4,7 +4,7 @@ This branch prepares ExeBench followed by the existing HumanEval C corpus for
 all eight modified pipelines, x86-64 GCC, and O0/O1/O2/O3/Os. It uses a separate
 run directory for builds, model outputs, worker jobs, and reports. Historical
 results and accepted sources are preserved. GPU inference is launched only by
-the explicit `smoke` and `run` actions, after eligibility passes.
+the explicit `smoke`, `run` and optional `retry` actions, after eligibility checks.
 
 The experiment is 500 reselected ExeBench functions (20,000 cells), followed by
 161 HumanEval tasks (6,440 cells). The runner freezes both datasets' answers
@@ -82,7 +82,8 @@ is an H200 for every non-build action. Preflight makes fresh native builds and
 channels at all five optimization levels, checks the original references and
 HumanEval assertions, and checks NOVA's instruction format. It downloads CPU
 tokenizers as needed but makes no model-generation calls. It collects all
-HumanEval incidents and halts if any task fails. Only after HumanEval passes
+HumanEval incidents and halts on validation failures except the ten explicitly
+approved NOVA format exceptions. Only after HumanEval validation passes
 does it screen ExeBench and generate hidden suites. This avoids spending GPU
 inference on a matrix already known to be ineligible.
 
@@ -92,11 +93,15 @@ by the compiled input; directory-loaded samples can leave the optional symbol
 field unset. A failure summary includes counts by incident stage, with the full
 per-task details in `humaneval_eligibility.json`.
 
-**Expected current blocker:** the cached HumanEval screen found ten cells from
-six tasks exceeding NOVA's 256-instruction format. The fresh-build audit must
-confirm or clear those findings. This branch retains all 161 tasks and does
-not truncate, exclude, or rewrite them to make that check pass. An all-green
-HumanEval run is not claimed while these incidents remain unresolved.
+**Approved exception:** ten cells from six tasks exceed NOVA's original
+256-instruction format. Fresh preflight records them in `unsupported_cells.json`
+and `.csv` with source, test and binary hashes and assertion totals. Those NOVA
+cells become `unsupported` / `not_run`; the same functions still run through
+the other seven pipelines. All 161 tasks and 6,440 planned HumanEval rows remain.
+There are 6,430 generation-eligible HumanEval cells, including 795 NOVA cells.
+Neither model inputs nor the NOVA format are modified. A changed exception set,
+new failure type, wrong count, or modified evidence still requires preflight
+review. ExeBench retains its original bin quotas and eligibility rules.
 
 The original selection uses five pooled bins, 100 functions per bin, and 45
 metric channels. The packaged snapshot retains the 4,267 original assignments,
@@ -149,6 +154,45 @@ further generation in that directory. It can only rescore the frozen answers:
 bash scripts/run_both_datasets_docker.sh evaluate
 ```
 
+Runtime failures in a cell, deployment, pipeline or evaluator are recorded while
+independent work continues. Each command streams to the terminal and a file in
+`stage_logs/`; `runtime_errors.jsonl` records failed stages. Per-cell artifacts
+retain available model responses and metadata under `errors/`. Preflight, input
+integrity, frozen-answer integrity, and GPU placement validation remain blocking.
+DeGPT, FidelityGPT and Agent4Decompile are launched as independent method phases
+so one method's prerequisite/runtime failure cannot suppress the others.
+
+After all main stages have been attempted, `RUN_COMPLETE.json` records conclusion
+and `retry_queue.json` lists unsupported, missing/failed and unsuccessful cells.
+The main run exits normally after recoverable runtime errors. Follow-ups require
+this conclusion marker and write under a NEW `retries/<id>/` directory. They
+select exact cell keys, not a Cartesian product of functions/optimizations;
+recheck eligibility; force fresh model attempts only for eligible cells; reuse
+the exact frozen hidden cases without providing them to models; and report
+results separately. The main answers, scores and assertion counts are unchanged.
+The method worker also receives a private copy of the frozen input suite, so
+follow-up jobs, scratch files and retrieval caches do not mutate the main run.
+
+Fish commands, keeping `RUN_ROOT` pointed at the concluded main experiment:
+
+```fish
+# Revisit just the ten unsupported NOVA cells.
+bash scripts/run_both_datasets_docker.sh retry --retry-scope unsupported
+
+# Alternatively, retry runtime failures or unsuccessful generated answers.
+bash scripts/run_both_datasets_docker.sh retry --retry-scope errors
+
+# Or target one exact key copied from retry_queue.json.
+bash scripts/run_both_datasets_docker.sh retry --retry-cell 'nova/nova-6.7b-bcr/multipl_e_humaneval/O0/he_HumanEval_125_split_words'
+```
+
+Unchanged NOVA still cannot process inputs over 256 instructions. A follow-up
+therefore records still-unsupported cells again without starting model serving;
+it never truncates inputs, changes RoPE, expands the instruction format, or
+claims those assertions executed. A newly eligible queued cell can run normally.
+Runtime errors during a follow-up are isolated and queued again. If the frozen
+tests/evaluator or model images change, validation requires review first.
+
 ## Length policy and remaining limits
 
 Every vLLM model gets a 65,536-token serving budget and an output cap of
@@ -200,6 +244,9 @@ Inside the run directory:
 
 - `humaneval_eligibility.json`: every fresh task/optimization incident and checked binary hash.
 - `model_settings_audit.json`: original backend definitions with only the permitted vLLM serving-budget differences; NOVA has no overrides. Preparation halts on other differences.
+- `unsupported_cells.json`, `unsupported_cells.csv`: the ten bounded NOVA exceptions and their source/test/binary evidence.
+- `runtime_errors.jsonl`, `stage_logs/`: recoverable stage failures and complete command logs.
+- `RUN_COMPLETE.json`, `retry_queue.json`, `retries/`: conclusion status, exact queued cells and separate optional follow-ups.
 - `host_check.json`: native tool, Python/isolated-environment, Ghidra, GPU and port checks.
 - `gpu_smoke.json`, `GPU_SMOKE_COMPLETE.json`: short serving probes and the code/config/image/GPU proof required by `run`.
 - `humaneval_byte_restoration.json`: any hash-proven private-copy restoration.
@@ -221,6 +268,14 @@ These counts are also retained when compilation fails or an answer is missing:
 unexecuted assertions remain in the denominator and are marked `not_run`.
 Original assertion failures do not stop counting later assertions. The original
 161 tasks contain 1,130 assertions, not 161 tests.
+
+Unsupported NOVA rows have zero observed passes/failures/executions and all
+original plus 20 hidden assertions marked `not_run_unsupported`. They retain
+their denominators. Across the full HumanEval matrix, the planned denominators
+remain 45,200 original assertions and 128,800 hidden assertions; unsupported
+rows are explicitly distinguishable from compilation failures and wrong answers.
+An executor exception marks only the affected assertion as not run; previously
+observed verdicts are retained and later assertions still execute.
 
 ExeBench preserves original I/O-case totals separately from
 `hidden_test_{total,pass,failed,executed,not_run}`. Original ExeBench comparisons
