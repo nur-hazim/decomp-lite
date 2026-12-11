@@ -76,6 +76,22 @@ def count_tokens(key, payload):
     return len(tokenizer.encode(prompt, add_special_tokens=payload.get("add_special_tokens", True)))
 
 
+def check_tokenizers():
+    """Catch missing/gated/incompatible CPU tokenizers before corpus audits."""
+    counts, failures = {}, {}
+    for key in REPOS:
+        payload = ({"messages": [{"role": "user", "content": "int f(void){return 0;}"}]}
+                   if key == "gemma4-31b-it-vllm" else {"prompt": "int f(void){return 0;}"})
+        try:
+            counts[key] = count_tokens(key, payload)
+            if counts[key] < 1: raise ValueError("empty tokenizer result")
+        except Exception as exc:
+            failures[key] = f"{type(exc).__name__}: {exc}"
+    if failures:
+        raise ValueError("CPU tokenizer setup failed: " + json.dumps(failures))
+    return counts
+
+
 def endpoints(path):
     values = {}
     for line in Path(path).read_text().splitlines():

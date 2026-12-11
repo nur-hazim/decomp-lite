@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from collections import Counter
 from contextlib import contextmanager
 import json
 import os
@@ -227,8 +228,10 @@ def preflight(args):
         incidents[sample.name] = proof
         dump(root / "humaneval_eligibility.json", incidents)
         print(f"HumanEval fresh preflight {i}/{len(samples)}: {sample.name} {proof['eligible']}", flush=True)
-    if any(not v["eligible"] for v in incidents.values()):
-        raise ValueError("HumanEval eligibility failure; halted before inference. Inspect humaneval_eligibility.json; no exclusions or truncation applied.")
+    failed = [v for v in incidents.values() if not v["eligible"]]
+    if failed:
+        stages = dict(Counter(i["stage"] for v in failed for i in v["incidents"]))
+        raise ValueError(f"HumanEval eligibility failure: {len(failed)}/{len(incidents)} tasks; incidents={stages}; halted before inference. Inspect humaneval_eligibility.json; no exclusions or truncation applied.")
     if args.source_root is None:
         raise ValueError("ExeBench reselection requires --source-root pointing to exebench_metrics")
     manifest, chosen = reselect(args.source_root, root / "data/exebench_selection", args.backend_root)

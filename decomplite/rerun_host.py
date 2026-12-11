@@ -67,6 +67,10 @@ def host_check(args):
         require_ghidra_version("12.1.2")
         return pseudoc_provenance()
 
+    def tokenizers():
+        from decomplite.token_policy import check_tokenizers
+        return check_tokenizers()
+
     def ports():
         for port in (11900, 11901):
             with socket.socket() as check_socket:
@@ -78,6 +82,7 @@ def host_check(args):
     check("gpu3", gpu_identity)
     check("docker", lambda: capture("docker", "info", "--format", "{{json .Runtimes}}"))
     check("python_dependencies", modules)
+    check("cpu_tokenizers", tokenizers)
     check("isolated_interpreters", interpreters)
     check("ghidra", ghidra)
     check("worker_and_gateway_ports", ports)

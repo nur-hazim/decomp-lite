@@ -86,6 +86,12 @@ HumanEval incidents and halts if any task fails. Only after HumanEval passes
 does it screen ExeBench and generate hidden suites. This avoids spending GPU
 inference on a matrix already known to be ineligible.
 
+Host checks load each required CPU tokenizer and exercise its completion/chat
+input format before the corpus audit. Reference checks use the symbol resolved
+by the compiled input; directory-loaded samples can leave the optional symbol
+field unset. A failure summary includes counts by incident stage, with the full
+per-task details in `humaneval_eligibility.json`.
+
 **Expected current blocker:** the cached HumanEval screen found ten cells from
 six tasks exceeding NOVA's 256-instruction format. The fresh-build audit must
 confirm or clear those findings. This branch retains all 161 tasks and does

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 import gzip
 import importlib.util
 import json
@@ -48,9 +49,10 @@ def select_eligible(pool, eligible):
 
 def reference_body(sample):
     raw = sample.source_path.read_bytes()
-    span = next(((a, b) for name, a, b in E._function_defs(raw) if name == sample.function), None)
+    function = sample.function or sample.name
+    span = next(((a, b) for name, a, b in E._function_defs(raw) if name == function), None)
     if span is None:
-        raise ValueError("original target not found")
+        raise ValueError(f"original target {function!r} not found in {sample.source_path.name}")
     return raw[span[0]:span[1]].decode("utf-8")
 
 
@@ -67,6 +69,9 @@ def audit(sample, backend, *, check_tokens=True):
             built = B.build(sample, opt, force=True)
             if not built.ok:
                 raise ValueError("build: " + built.error)
+            # Directory datasets leave Sample.function unset. Use the symbol
+            # actually selected by the compiler for both reference oracles.
+            resolved_sample = replace(sample, function=built.function)
             got = R.materialize(built, ("asm", "pseudoc"), force=True)
             if not got.get("asm") or not got.get("pseudoc"):
                 raise ValueError("missing assembly or Ghidra channel")
@@ -76,12 +81,13 @@ def audit(sample, backend, *, check_tokens=True):
             if n > nova.MAX_INSTRUCTIONS:
                 incidents.append(dict(opt=opt, stage="nova_format", instructions=n, limit=nova.MAX_INSTRUCTIONS))
             # Original-test feedback remains untouched; this checks the accepted reference.
-            verdict = E.harness(sample, reference_body(sample), sample.function, protocol="strict-v1")
+            body = reference_body(resolved_sample)
+            verdict = E.harness(resolved_sample, body, built.function, protocol="strict-v1")
             if verdict["compile_ok"] != 1 or verdict["test_passed"] != 1:
                 incidents.append(dict(opt=opt, stage="reference", result=verdict))
             if sample.repo == "multipl_e_humaneval":
                 from decomplite.humaneval_asserts import evaluate
-                assertions = evaluate(sample, reference_body(sample))
+                assertions = evaluate(resolved_sample, body)
                 if assertions["test_passed"] != 1:
                     incidents.append(dict(opt=opt, stage="reference_assertions", result=assertions))
             if check_tokens:
