@@ -48,7 +48,7 @@ export HUMANEVAL_SUITE="$PWD/data/humaneval"
 export METHOD_CONTAINER=hazim-ubuntu
 export CONTAINER_PREFIX=hazim
 # Choose a NEW directory; preserve it and these settings for all actions.
-export RUN_ROOT="$PWD/data/reruns/vllm64k-nova-original-01"
+export RUN_ROOT="$HOME/decomp-lite-runs/vllm64k-nova-original-01"
 set -o pipefail
 
 bash scripts/run_both_datasets_docker.sh build &&
@@ -68,6 +68,14 @@ and input pool are read-only mounts. The Docker socket permits starting sibling
 model containers. The runner sees only physical GPU 3, identified by its UUID;
 model and embedder containers are independently pinned with `--gpus device=3`.
 CUDA code inside those containers normally sees logical `cuda:0`.
+
+The default run directory lives under `~/decomp-lite-runs`, separate from
+checkout directories that earlier root Docker runs may own. An external
+`RUN_ROOT` is mounted at its identical absolute host path so sibling model
+containers can read the private runtime files. The wrapper checks host-user
+write access before invoking GPU checks and refuses overlap with input roots.
+If `mkdir` reports permission denied under `data/reruns`, select a fresh run
+directory under your home instead; changing dataset ownership is unnecessary.
 
 Preparation itself needs no GPU. The Docker wrapper verifies physical GPU 3
 is an H200 for every non-build action. Preflight makes fresh native builds and
