@@ -219,18 +219,21 @@ def exebench_suite(root, manifest, chosen):
 def preflight(args):
     from decomplite import config
     from decomplite.benchmark import resolve
-    from decomplite.rerun_data import audit, reselect
+    from decomplite.rerun_data import reselect
+    from decomplite.eligibility_cache import EligibilityCache
     root = args.run_root
     (root / "PREFLIGHT_COMPLETE.json").unlink(missing_ok=True)
     prepare(args)
     cfg = replace(config.load(root / "benchmark_humaneval.yaml"), unsupported_cells_file=None)
     samples, _, _ = resolve(cfg, {})
     incidents = {}
+    cache = EligibilityCache(root / "data/eligibility_cache.json", args.backend_root)
     for i, sample in enumerate(samples, 1):
-        proof = audit(sample, args.backend_root)
+        proof, reused = cache.check(sample)
         incidents[sample.name] = proof
         dump(root / "humaneval_eligibility.json", incidents)
-        print(f"HumanEval fresh preflight {i}/{len(samples)}: {sample.name} {proof['eligible']}", flush=True)
+        print(f"HumanEval preflight {i}/{len(samples)}: {sample.name} {proof['eligible']}"
+              + (" (cached)" if reused else ""), flush=True)
     failed = [v for v in incidents.values() if any(i["stage"] != "nova_format" for i in v["incidents"])]
     if failed:
         stages = dict(Counter(i["stage"] for v in failed for i in v["incidents"]))
@@ -248,7 +251,7 @@ def preflight(args):
     print("Retained all 161 tasks; ten NOVA cells are unsupported/not run; remaining cells stay eligible.", flush=True)
     if args.source_root is None:
         raise ValueError("ExeBench reselection requires --source-root pointing to exebench_metrics")
-    manifest, chosen = reselect(args.source_root, root / "data/exebench_selection", args.backend_root)
+    manifest, chosen = reselect(args.source_root, root / "data/exebench_selection", args.backend_root, cache=cache)
     exebench_suite(root, manifest, chosen)
     from decomplite.hidden_all20 import generate
     generate([root / "benchmark_exebench.yaml", root / "benchmark_humaneval.yaml"], root / "hidden20",

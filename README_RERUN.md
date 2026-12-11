@@ -78,8 +78,8 @@ If `mkdir` reports permission denied under `data/reruns`, select a fresh run
 directory under your home instead; changing dataset ownership is unnecessary.
 
 Preparation itself needs no GPU. The Docker wrapper verifies physical GPU 3
-is an H200 for every non-build action. Preflight makes fresh native builds and
-channels at all five optimization levels, checks the original references and
+is an H200 for every non-build action. Preflight checks native builds and
+channels at all five optimization levels, the original references and
 HumanEval assertions, and checks NOVA's instruction format. It downloads CPU
 tokenizers as needed but makes no model-generation calls. It collects all
 HumanEval incidents and halts on validation failures except the ten explicitly
@@ -106,10 +106,24 @@ review. ExeBench retains its original bin quotas and eligibility rules.
 The original selection uses five pooled bins, 100 functions per bin, and 45
 metric channels. The packaged snapshot retains the 4,267 original assignments,
 boundaries, modal bins, and original deterministic minimum-cost selection
-procedure. Eligibility removes edges from that procedure without recomputing
-quantiles, changing the tie order, or moving quotas. Case-insensitive names
-remain unique. A short bin or infeasible name/bin assignment halts; no quota is
-redistributed. The historical split counts (257/243) are not additional quotas.
+procedure. It selects the initial 500 before auditing any ExeBench candidate.
+Passing functions keep their assigned bins; only failed functions are replaced,
+using the same cost priorities and deterministic tie order to fill the remaining
+bin vacancies. Replacements are audited in further rounds until 500 pass.
+Candidates outside those rounds are not audited. Bin boundaries are unchanged,
+case-insensitive names remain unique, and a short bin or infeasible name/bin
+assignment halts without redistributing quotas. The historical split counts
+(257/243) are not additional quotas.
+
+Preflight resumes completed HumanEval and ExeBench audits in the same `RUN_ROOT`.
+Its audit cache checks source/test/I/O fingerprints, function names, compiler
+flags, audit code, tool/package versions, tokenizer contents, and build/channel
+artifact hashes before reuse. Matching checks print `(cached)`. Incomplete or
+stale checks are retried. Each result is saved immediately, so interruption
+does not lose completed work. Earlier versions did not save these fingerprints:
+their first upgraded preflight revalidates references and token counts once,
+while reusing matching compiled files and Ghidra outputs. Later restarts skip
+the complete matching audits. Keep the existing `RUN_ROOT` to retain this work.
 
 Each published hidden suite must have exactly 20 distinct additional inputs,
 disjoint from the original inputs. Generation requires the original reference
@@ -242,7 +256,8 @@ content; every restored file is logged. Any other mismatch halts.
 
 Inside the run directory:
 
-- `humaneval_eligibility.json`: every fresh task/optimization incident and checked binary hash.
+- `humaneval_eligibility.json`: every task/optimization incident and checked binary hash.
+- `data/eligibility_cache.json`: resumable, fingerprinted HumanEval and ExeBench audit proofs.
 - `model_settings_audit.json`: original backend definitions with only the permitted vLLM serving-budget differences; NOVA has no overrides. Preparation halts on other differences.
 - `unsupported_cells.json`, `unsupported_cells.csv`: the ten bounded NOVA exceptions and their source/test/binary evidence.
 - `runtime_errors.jsonl`, `stage_logs/`: recoverable stage failures and complete command logs.
@@ -250,7 +265,8 @@ Inside the run directory:
 - `host_check.json`: native tool, Python/isolated-environment, Ghidra, GPU and port checks.
 - `gpu_smoke.json`, `GPU_SMOKE_COMPLETE.json`: short serving probes and the code/config/image/GPU proof required by `run`.
 - `humaneval_byte_restoration.json`: any hash-proven private-copy restoration.
-- `data/exebench_selection/eligibility.json`: every original-pool candidate's eligibility.
+- `data/exebench_selection/initial_selection.json`: the initial 500 and their bin assignments.
+- `data/exebench_selection/eligibility.json`: attempted candidates, eligibility incidents, assigned bins and replacement rounds.
 - `selection_exebench.json`: reselected identities and bin assignment.
 - `hidden20/manifest.json`, `hidden20/incidents.json`: frozen suites or per-function generation failures.
 - `results/`: new answers and original workflow traces for all pipelines.

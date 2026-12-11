@@ -33,16 +33,20 @@ def bins():
         return json.load(f)
 
 
-def select_eligible(pool, eligible):
+def select_eligible(pool, eligible, *, quotas=None, excluded_names=()):
     from decomplite.rerun_support.selector import mincost_select
-    functions = [dict(f, eligible=f["key"] in eligible) for f in pool["functions"]]
+    quotas = {b: 100 for b in range(1, 6)} if quotas is None else quotas
+    excluded_names = {name.casefold() for name in excluded_names}
+    functions = [dict(f, eligible=f["key"] in eligible and f["fname"].casefold() not in excluded_names)
+                 for f in pool["functions"]]
     selected, details = mincost_select(functions, pool["matrix"],
-                                     [f["stats"] for f in functions], 5)
+                                     [f["stats"] for f in functions], 5,
+                                     n=sum(quotas.values()), quotas=quotas)
     if selected is None:
         available = {b: len({f['fname'].casefold() for f in functions
                      if f['eligible'] and b in f['stats']['modes']}) for b in range(1, 6)}
-        raise ValueError(f"bin shortfall or overlapping-name conflict: {available}; required 100 per bin; flow={details['flow']}. No redistribution.")
-    if Counter(b for _, b in selected) != Counter({b: 100 for b in range(1, 6)}):
+        raise ValueError(f"bin shortfall or overlapping-name conflict: {available}; remaining quotas={quotas}; flow={details['flow']}. No redistribution.")
+    if Counter(b for _, b in selected) != +Counter(quotas):
         raise ValueError("selector changed original quotas")
     return selected
 
@@ -56,7 +60,7 @@ def reference_body(sample):
     return raw[span[0]:span[1]].decode("utf-8")
 
 
-def audit(sample, backend, *, check_tokens=True, opts=OPTS):
+def audit(sample, backend, *, check_tokens=True, opts=OPTS, force=True):
     """All five fresh builds and reference harnesses; collect every incident.
 
     The representation-token screen is only a first-stage screen. Complete,
@@ -66,13 +70,13 @@ def audit(sample, backend, *, check_tokens=True, opts=OPTS):
     incidents, checked = [], []
     for opt in opts:
         try:
-            built = B.build(sample, opt, force=True)
+            built = B.build(sample, opt, force=force)
             if not built.ok:
                 raise ValueError("build: " + built.error)
             # Directory datasets leave Sample.function unset. Use the symbol
             # actually selected by the compiler for both reference oracles.
             resolved_sample = replace(sample, function=built.function)
-            got = R.materialize(built, ("asm", "pseudoc"), force=True)
+            got = R.materialize(built, ("asm", "pseudoc"), force=force)
             if not got.get("asm") or not got.get("pseudoc"):
                 raise ValueError("missing assembly or Ghidra channel")
             if len(R.pseudoc_function_defs(got["pseudoc"])) != 1:
@@ -119,9 +123,12 @@ def stage_candidate(row, source_root, destination):
     tool.verify_record(bound, record, source)
     folder = destination / "candidates" / row["split"] / row["function_id"]
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / (name + ".c")).write_bytes(context)
-    (folder / (name + "_test.cpp")).write_text(tool.cpp_driver(record, name), encoding="utf-8")
-    (folder / (name + "_io.json")).write_text(json.dumps(record["real_io_pairs"]), encoding="utf-8")
+    # Preserve mtimes so an interrupted preflight can reuse matching builds.
+    for path, data in ((folder / (name + ".c"), context),
+                       (folder / (name + "_test.cpp"), tool.cpp_driver(record, name).encode()),
+                       (folder / (name + "_io.json"), json.dumps(record["real_io_pairs"]).encode())):
+        if not path.exists() or path.read_bytes() != data:
+            path.write_bytes(data)
     include = destination / "include"
     private = include / "selected_500_runtime"
     for relative, expected in tool.SUPPORT_BLOBS.items():
@@ -132,6 +139,8 @@ def stage_candidate(row, source_root, destination):
             raise ValueError("bundled ExeBench runtime changed")
         target = private / relative
         target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists() and target.read_bytes() != data:
+            raise ValueError("private ExeBench runtime changed")
         if not target.exists(): target.write_bytes(data)
     if not (folder / "_include").exists():
         (folder / "_include").symlink_to(include, target_is_directory=True)
@@ -147,24 +156,49 @@ def stage_candidate(row, source_root, destination):
     return sample, bound, record
 
 
-def reselect(source_root, destination, backend):
+def reselect(source_root, destination, backend, *, cache=None):
     pool = bins()
     destination.mkdir(parents=True, exist_ok=True)
+    if cache is None:
+        from decomplite.eligibility_cache import EligibilityCache
+        cache = EligibilityCache(destination / "audit_cache.json", backend)
     evidence, staged = {}, {}
-    for i, row in enumerate(pool["functions"], 1):
-        try:
-            sample, bound, record = stage_candidate(row, source_root, destination)
-            proof = audit(sample, backend)
-            if proof["eligible"]:
-                staged[row["key"]] = (sample, bound, record)
-        except Exception as exc:
-            proof = dict(eligible=False, incidents=[dict(stage="staging", error=str(exc))])
-        evidence[row["key"]] = proof
-        B.write_atomic(destination / "eligibility.json", json.dumps(evidence, indent=2))
-        print(f"ExeBench eligibility {i}/{len(pool['functions'])}: {row['key']} {proof['eligible']}", flush=True)
-    selected = select_eligible(pool, {k for k, v in evidence.items() if v["eligible"]})
+    selected = []
+    candidates = select_eligible(pool, {f["key"] for f in pool["functions"]})
+    initial = [dict(key=pool["functions"][i]["key"], selection_bin=b) for i, b in candidates]
+    B.write_atomic(destination / "initial_selection.json", json.dumps(initial, indent=2))
+    round_number = 0
+    while candidates:
+        round_number += 1
+        for i, band in candidates:
+            row = pool["functions"][i]
+            reused = False
+            try:
+                sample, bound, record = stage_candidate(row, source_root, destination)
+                proof, reused = cache.check(sample)
+                if proof["eligible"]:
+                    staged[row["key"]] = (sample, bound, record)
+                    selected.append((i, band))
+            except Exception as exc:
+                proof = dict(eligible=False, incidents=[dict(stage="staging", error=str(exc))])
+            evidence[row["key"]] = dict(proof, selection_bin=band, selection_round=round_number)
+            B.write_atomic(destination / "eligibility.json", json.dumps(evidence, indent=2))
+            print(f"ExeBench eligibility {len(evidence)} checked; {len(selected)}/500 accepted; "
+                  f"round {round_number}, bin {band}: {row['key']} {proof['eligible']}"
+                  + (" (cached)" if reused else ""), flush=True)
+        if len(selected) == 500:
+            break
+        # Lock every passing function AND its assigned bin. Only vacancies are
+        # refilled; failed candidates cannot reappear in a different bin.
+        counts = Counter(b for _, b in selected)
+        quotas = {b: 100 - counts[b] for b in range(1, 6)}
+        failed = {key for key, proof in evidence.items() if not proof["eligible"]}
+        candidates = select_eligible(pool, {f["key"] for f in pool["functions"]} - failed,
+                                     quotas=quotas,
+                                     excluded_names=[pool["functions"][i]["fname"] for i, _ in selected])
     chosen = [(staged[pool["functions"][i]["key"]], band) for i, band in selected]
     manifest = dict(schema=3, count=500, dataset="exebench", functions=[],
+                    selection_policy="select_then_replace_failures",
                     bins_sha256=sha(RESOURCE.read_bytes()), by_bin={str(b): 100 for b in range(1, 6)})
     records = {}
     for (sample, bound, record), band in chosen:

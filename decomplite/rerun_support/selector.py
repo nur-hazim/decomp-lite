@@ -4,7 +4,7 @@ Source: exebench_metric_csv/outputs/stratified_selection_20261116/build/analyze_
 import hashlib
 import heapq
 
-def mincost_select(functions,matrix,stats,k,n=500):
+def mincost_select(functions,matrix,stats,k,n=500,*,quotas=None):
     """Exact minimum-cost flow: one row per case-insensitive fname, quotas per modal bin.
 
     Integer costs encode global lexicographic priorities: missingness, disagreement,
@@ -20,7 +20,11 @@ def mincost_select(functions,matrix,stats,k,n=500):
         graph[a].append(forward); graph[b].append(reverse)
         return forward
     for name in groups: edge(source,name_index[name],1,0)
-    quotas={b:n//k+(b<=n%k) for b in range(1,k+1)}
+    if quotas is None:
+        quotas={b:n//k+(b<=n%k) for b in range(1,k+1)}
+    if (set(quotas)!=set(range(1,k+1)) or any(type(q) is not int or q<0 for q in quotas.values())
+            or sum(quotas.values())!=n):
+        raise ValueError('invalid selection quotas')
     for b,q in quotas.items(): edge(first_bin+b-1,sink,q,0)
     order=sorted(range(len(functions)),key=lambda i:hashlib.sha256(('exebench-selection-v1|'+functions[i]['key']).encode()).digest())
     ranks={i:r for r,i in enumerate(order)}
