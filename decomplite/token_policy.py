@@ -106,15 +106,30 @@ def model_cards(requests, base, headers):
     response = requests.get(base + "/v1/models", headers=headers, timeout=30)
     response.raise_for_status()
     result = response.json()
-    if any(card.get("max_model_len") is None for card in result.get("data", [])):
-        context = requests.get(base + "/rerun/context", headers=headers, timeout=30)
-        context.raise_for_status()
-        runtime = context.json()
-        if runtime.get("vllm_version") != "0.4.0" or type(runtime.get("max_model_len")) is not int:
-            raise ValueError("unverified legacy engine context")
-        for card in result.get("data", []):
-            if card["id"] == runtime.get("served_model"):
-                card["max_model_len"] = runtime["max_model_len"]
+    runtime = None
+    for card in result.get("data", []):
+        if card.get("max_model_len") is not None:
+            continue
+        # vLLM 0.6.4 omits capacity on LoRA model cards, but its native
+        # /tokenize reports the serving engine's max_model_len for that model.
+        response = requests.post(base + "/tokenize", headers=headers,
+                                 json={"model": card["id"], "prompt": "int f(void){return 0;}"}, timeout=60)
+        response.raise_for_status()
+        metadata = response.json()
+        if "max_model_len" in metadata:
+            length = metadata["max_model_len"]
+        else:
+            # Retain compatibility with the pinned 0.4.0 adapter's context route.
+            if runtime is None:
+                context = requests.get(base + "/rerun/context", headers=headers, timeout=30)
+                context.raise_for_status()
+                runtime = context.json()
+            if runtime.get("vllm_version") != "0.4.0" or card["id"] != runtime.get("served_model"):
+                raise ValueError("unverified legacy engine context for " + card["id"])
+            length = runtime.get("max_model_len")
+        if type(length) is not int or length < 1:
+            raise ValueError("invalid live engine context for " + card["id"])
+        card["max_model_len"] = length
     return result
 
 

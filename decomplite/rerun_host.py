@@ -135,7 +135,10 @@ def probe(requests, base, model, completion, headers):
     if not completion:
         payload.pop("prompt")
         payload["messages"] = [dict(role="user", content="Reply with OK.")]
-    count = requests.post(base + "/tokenize", headers=headers, json=payload, timeout=120)
+    # 0.6.4's tokenization request rejects generation-only fields such as
+    # max_tokens and temperature. Keep those on the actual generation request.
+    tokenization = {key: value for key, value in payload.items() if key in ("model", "prompt", "messages")}
+    count = requests.post(base + "/tokenize", headers=headers, json=tokenization, timeout=120)
     count.raise_for_status()
     route = "/v1/completions" if completion else "/v1/chat/completions"
     response = requests.post(base + route, headers=headers, json=payload, timeout=7200)

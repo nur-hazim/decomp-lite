@@ -165,6 +165,12 @@ the embedding model resident. NOVA uses the original backend and its launcher
 performs its one-token warmup at the original context budget.
 The smoke report preserves outputs, tokenization, model metadata and image IDs.
 Short probes do not establish worst-case long-sequence memory capacity.
+SCCDec's vLLM 0.6.4 LoRA card can omit capacity; the checker retrieves its live
+capacity from native `/tokenize` instead of requiring the 0.4.0-only context
+route. Tokenization probes contain only model/input fields. The gateway-only
+compatibility fix migrates matching earlier audit fingerprints, retaining all
+source, tokenizer, tool and cached-artifact checks so dataset audits need not
+repeat solely because of this serving-metadata change.
 
 ```bash
 bash scripts/run_both_datasets_docker.sh smoke &&

@@ -247,3 +247,27 @@ def test_context_tracks_tokenizer_backend_and_tool_commands(tmp_path, monkeypatc
     assert first["tools"]["cc"] == dict(command="gcc", version="tool version")
     backend["model"] = "different merges, same vocabulary"
     assert C.context(tmp_path)["tokenizers"] != first["tokenizers"]
+
+
+@pytest.mark.parametrize("other_change", [None, "tool", "budget", "tokenizer_code"])
+def test_gateway_only_fix_reuses_old_proofs_but_other_changes_do_not(cached_audit, monkeypatch, other_change):
+    from decomplite import token_policy as T
+    path, sample, engine, calls, _ = cached_audit
+    old_files = {
+        str(C.config.ROOT / "decomplite/token_policy.py"):
+            "75bed0ccf5f9ced93ef7611d0757ac5629d303b2e7311a13f40499955b3daed5",
+        str(C.config.ROOT / "decomplite/eligibility_cache.py"):
+            "f6d765344658308a57de969a96b34d378307b31433f019901dd87fbdfe43f3e1",
+    }
+    engine.update(files=old_files, tools="same compiler")
+    C.EligibilityCache(path, path.parent).check(sample)
+    engine["files"] = {name: "gateway-only-update" for name in old_files}
+    if other_change == "tool": engine["tools"] = "changed compiler"
+    if other_change == "budget": monkeypatch.setattr(T, "INPUT", 1024)
+    if other_change == "tokenizer_code": monkeypatch.setattr(T, "count_tokens", lambda *a: 1)
+    _, reused = C.EligibilityCache(path, path.parent).check(sample)
+    assert reused == (other_change is None)
+    assert calls == ([False] if other_change is None else [False, True])
+    if reused:
+        # The migrated fingerprint is persisted, so future restarts are cheap.
+        assert C.EligibilityCache(path, path.parent).check(sample)[1]

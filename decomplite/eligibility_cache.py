@@ -71,24 +71,57 @@ def artifacts(sample, proof):
     return paths
 
 
+def prior_gateway_engine(snapshot):
+    """Recognize the exact pre-fix audit fingerprint without repeating audits.
+
+    This patch changes model-card/probe handling only. Reconstruct the old
+    fingerprint while retaining every current input, tokenizer, tool and audit
+    dependency. Unknown changes therefore cannot match an earlier proof.
+    """
+    from decomplite import token_policy as T
+    if ((T.INPUT, T.OUTPUT, T.CONTEXT) != (32768, 32768, 65536) or
+            sha(inspect.getsource(T.count_tokens).encode()) !=
+            "04a2bee2fe31445720c8cda207c14d9d47767642baef0881ef27e6a48a196328"):
+        return None
+    old_files = {
+        str(config.ROOT / "decomplite/token_policy.py"):
+            "75bed0ccf5f9ced93ef7611d0757ac5629d303b2e7311a13f40499955b3daed5",
+        str(config.ROOT / "decomplite/eligibility_cache.py"):
+            "f6d765344658308a57de969a96b34d378307b31433f019901dd87fbdfe43f3e1",
+    }
+    if not old_files.keys() <= snapshot.get("files", {}).keys():
+        return None
+    previous = dict(snapshot, files=dict(snapshot["files"], **old_files))
+    return sha(json.dumps(previous, sort_keys=True).encode())
+
+
 class EligibilityCache:
     def __init__(self, path, backend):
         self.path, self.backend = path, backend
         self.records = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         self._engine = None
+        self._prior_engine = None
 
     def check(self, sample):
         from decomplite import rerun_data as D
         if self._engine is None:
-            self._engine = sha(json.dumps(context(self.backend), sort_keys=True).encode())
+            snapshot = context(self.backend)
+            self._engine = sha(json.dumps(snapshot, sort_keys=True).encode())
+            self._prior_engine = prior_gateway_engine(snapshot)
         # ExeBench has multiple source records with the same fname. Their audit
         # identities must remain separate even though build caches share names.
         key = sample.repo + "/" + sample.name + "|" + str(sample.source_path.resolve())
         identity = dict(engine=self._engine, sample=fingerprint(sample), function=sample.function)
         saved = self.records.get(key)
-        if saved and saved["identity"] == identity and saved.get("artifacts"):
+        compatible = saved and (saved["identity"]["engine"] == self._engine or
+                                self._prior_engine is not None and saved["identity"]["engine"] == self._prior_engine)
+        if (compatible and dict(saved["identity"], engine=self._engine) == identity
+                and saved.get("artifacts")):
             try:
                 if all(sha(Path(p).read_bytes()) == digest for p, digest in saved["artifacts"].items()):
+                    if saved["identity"] != identity:
+                        saved["identity"] = identity
+                        B.write_atomic(self.path, json.dumps(self.records, indent=2))
                     return saved["proof"], True
             except OSError:
                 pass

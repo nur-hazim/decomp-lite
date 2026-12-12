@@ -170,3 +170,23 @@ def test_generation_probe_rejects_a_tokenizer_usage_mismatch(monkeypatch):
                         {"usage": {"prompt_tokens": 9, "completion_tokens": 1}, "choices": [{"text": "x"}]})
     with pytest.raises(ValueError, match="differs from actual generation"):
         rerun_host.probe(SimpleNamespace(post=post), "http://server", "model", True, {})
+
+
+@pytest.mark.parametrize("completion", [False, True])
+def test_probe_uses_the_pinned_tokenization_schema(monkeypatch, completion):
+    monkeypatch.setattr("decomplite.token_policy.model_cards", lambda *a: {"data": [{"id": "model", "max_model_len": 65536}]})
+    calls = []
+    class Response:
+        def __init__(self, result): self.result = result
+        def raise_for_status(self): pass
+        def json(self): return self.result
+    def post(url, **kwargs):
+        payload = kwargs["json"]
+        calls.append((url, payload))
+        if url.endswith("/tokenize"):
+            assert set(payload) == {"model", "prompt" if completion else "messages"}
+            return Response({"count": 8, "max_model_len": 65536})
+        assert payload["max_tokens"] == 1 and payload["temperature"] == 0
+        return Response({"usage": {"prompt_tokens": 8, "completion_tokens": 1}, "choices": [{"text": "x"}]})
+    rerun_host.probe(SimpleNamespace(post=post), "http://server", "model", completion, {})
+    assert len(calls) == 2
