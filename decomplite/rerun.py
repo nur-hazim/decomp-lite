@@ -223,6 +223,7 @@ def preflight(args):
     from decomplite.eligibility_cache import EligibilityCache
     root = args.run_root
     (root / "PREFLIGHT_COMPLETE.json").unlink(missing_ok=True)
+    (root / "GENERATION_READY.json").unlink(missing_ok=True)
     prepare(args)
     cfg = replace(config.load(root / "benchmark_humaneval.yaml"), unsupported_cells_file=None)
     samples, _, _ = resolve(cfg, {})
@@ -253,6 +254,10 @@ def preflight(args):
         raise ValueError("ExeBench reselection requires --source-root pointing to exebench_metrics")
     manifest, chosen = reselect(args.source_root, root / "data/exebench_selection", args.backend_root, cache=cache)
     exebench_suite(root, manifest, chosen)
+    dump(root / "GENERATION_READY.json", readiness_identity(root, args.backend_root))
+    if getattr(args, "defer_hidden", False):
+        print("Generation eligibility passed. Hidden suites deferred; use --defer-hidden for smoke and run.", flush=True)
+        return
     from decomplite.hidden_all20 import generate
     generate([root / "benchmark_exebench.yaml", root / "benchmark_humaneval.yaml"], root / "hidden20",
              budget=args.generation_budget, max_candidates=args.max_candidates)
@@ -306,13 +311,16 @@ def checked_configs(args):
     root = args.run_root
     if (root / "final_hidden/EXPOSED.json").exists():
         raise ValueError("hidden results were exposed; no further generation in this run; use evaluate only or a new run root")
-    if not (root / "PREFLIGHT_COMPLETE.json").exists():
+    deferred = getattr(args, "defer_hidden", False)
+    proof = root / ("GENERATION_READY.json" if deferred else "PREFLIGHT_COMPLETE.json")
+    if not proof.exists():
         raise ValueError("complete preflight first; no model will be called")
-    if json.loads((root / "PREFLIGHT_COMPLETE.json").read_text(encoding="utf-8")) != readiness_identity(root, args.backend_root):
+    if json.loads(proof.read_text(encoding="utf-8")) != readiness_identity(root, args.backend_root):
         raise ValueError("code, model configuration, sources, or tests changed since preflight; re-run preflight")
     from decomplite.hidden_all20 import verify
     configs = [root / "benchmark_exebench.yaml", root / "benchmark_humaneval.yaml"]
-    verify(configs, root / "hidden20")
+    if not deferred:
+        verify(configs, root / "hidden20")
     return configs
 
 
@@ -433,9 +441,15 @@ def run(args):
     control = RunControl(args, env)
     with managed_session(args.prefix):
         execute_runtime(args, configs, control)
-    from decomplite.hidden_all20 import evaluate
-    control.attempt("final_hidden", lambda: evaluate(configs, root / "hidden20", root / "final_hidden"))
-    control.finish(configs)
+    deferred = getattr(args, "defer_hidden", False)
+    if deferred:
+        dump(root / "HIDDEN_EVALUATION_PENDING.json", dict(status="pending", assertions_per_cell=20,
+             configs=list(map(str, configs)), incidents=str(root / "hidden20/incidents.json")))
+        print("Decompilation and original-test evaluation concluded; final hidden evaluation remains pending.", flush=True)
+    else:
+        from decomplite.hidden_all20 import evaluate
+        control.attempt("final_hidden", lambda: evaluate(configs, root / "hidden20", root / "final_hidden"))
+    control.finish(configs, hidden_evaluation_pending=deferred)
 
 
 def main():
@@ -451,6 +465,8 @@ def main():
     p.add_argument("--sk2-mode", choices=["swap"], default="swap")
     p.add_argument("--generation-budget", type=float, default=300)
     p.add_argument("--max-candidates", type=int, default=4096)
+    p.add_argument("--defer-hidden", action="store_true",
+                   help="preflight/smoke/run: require generation eligibility but defer hidden-suite preparation and final scoring")
     p.add_argument("--retry-scope", choices=["all", "unsupported", "errors"], default="all")
     p.add_argument("--retry-cell", action="append", default=[], help="exact key(s) from retry_queue.json")
     p.add_argument("--retry-id", help="new follow-up directory name; defaults to a timestamp")

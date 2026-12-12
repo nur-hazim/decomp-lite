@@ -136,6 +136,26 @@ and halts preparation. No duplicates pad a short suite.
 
 ## Run after preflight passes
 
+To start decompilation while additional hidden-suite incidents remain unresolved,
+explicitly defer hidden preparation and scoring (Fish-compatible commands):
+
+```fish
+bash scripts/run_both_datasets_docker.sh preflight --defer-hidden
+and bash scripts/run_both_datasets_docker.sh smoke --defer-hidden
+and bash scripts/run_both_datasets_docker.sh run --defer-hidden --workers 4
+```
+
+Keep the same `RUN_ROOT` to reuse completed eligibility checks. Compilation,
+reference validation, original assertion checks, bin quotas, model settings,
+unsupported NOVA policy and GPU 3 checks still apply. This mode requires a
+current `GENERATION_READY.json`; it never manufactures a full preflight proof.
+It runs ExeBench then HumanEval, including original-test evaluation. Hidden
+suites and checkpoints remain available for later resolution. No final hidden
+score or exposure marker is produced. `HIDDEN_EVALUATION_PENDING.json` and
+`RUN_COMPLETE.json` report the pending status and planned/executed/not-run hidden
+assertion counts. Deferred evaluation alone does not queue successful model
+outputs for regeneration. Without the flag, hidden validation remains mandatory.
+
 The runner uses sequential SK2 checkpoint swaps on GPU 3. It preserves the
 structural/identifier stages and uses no new quantization or positional
 rescaling. The smoke action starts every vLLM deployment at 65,536 context,
@@ -257,6 +277,8 @@ content; every restored file is logged. Any other mismatch halts.
 Inside the run directory:
 
 - `humaneval_eligibility.json`: every task/optimization incident and checked binary hash.
+- `GENERATION_READY.json`: current eligibility proof for explicitly deferred-hidden execution.
+- `HIDDEN_EVALUATION_PENDING.json`: hidden scoring was deferred; no final hidden score is claimed.
 - `data/eligibility_cache.json`: resumable, fingerprinted HumanEval and ExeBench audit proofs.
 - `model_settings_audit.json`: original backend definitions with only the permitted vLLM serving-budget differences; NOVA has no overrides. Preparation halts on other differences.
 - `unsupported_cells.json`, `unsupported_cells.csv`: the ten bounded NOVA exceptions and their source/test/binary evidence.

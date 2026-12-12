@@ -34,7 +34,8 @@ def test_ineligible_humaneval_blocks_smoke_before_any_inference(tmp_path, monkey
 
 
 @pytest.mark.parametrize("fail_stage", [None, "exebench_launch_llm4decompile_ghidra", "gateway", "humaneval_worker"])
-def test_consecutive_runner_closes_each_dataset_worker_and_scores_hidden_last(tmp_path, monkeypatch, fail_stage):
+@pytest.mark.parametrize("defer_hidden", [False, True])
+def test_consecutive_runner_closes_each_dataset_worker_and_scores_hidden_last(tmp_path, monkeypatch, fail_stage, defer_hidden):
     from decomplite import hidden_all20
     from decomplite import benchmark as bench, config
     from decomplite.config import Pipeline
@@ -44,7 +45,7 @@ def test_consecutive_runner_closes_each_dataset_worker_and_scores_hidden_last(tm
     configs = [tmp_path / f"benchmark_{name}.yaml" for name in ("exebench", "humaneval")]
     for cfg in configs: cfg.write_text("repos: [{functions: [first]}]")
     args = SimpleNamespace(run_root=tmp_path, backend_root=tmp_path / "backend", prefix="ours", gpu=3,
-                           sk2_mode="swap", workers=4)
+                           sk2_mode="swap", workers=4, defer_hidden=defer_hidden)
     identity, gpu = {"code": "unchanged"}, {"uuid": "GPU-three"}
     (tmp_path / "GPU_SMOKE_COMPLETE.json").write_text(json.dumps(dict(gpu=gpu, identity=identity,
         placement=dict(prefix="ours", sk2_mode="swap"))))
@@ -90,7 +91,12 @@ def test_consecutive_runner_closes_each_dataset_worker_and_scores_hidden_last(tm
     monkeypatch.setattr(hidden_all20, "evaluate", lambda *a: events.append(("hidden", None)))
     rerun.run(args)
     assert events.index(("stop", "exebench_worker.log")) < events.index(("start", "humaneval_worker.log"))
-    assert events.index(("stop", "humaneval_worker.log")) < events.index(("hidden", None))
+    if defer_hidden:
+        assert ("hidden", None) not in events
+        assert (tmp_path / "HIDDEN_EVALUATION_PENDING.json").is_file()
+        assert not (tmp_path / "final_hidden/EXPOSED.json").exists()
+    else:
+        assert events.index(("stop", "humaneval_worker.log")) < events.index(("hidden", None))
     for cfg in configs:
         cells = [c for kind, c in events if kind == "command" and str(cfg) in c]
         stages = [c[c.index("--phase") + 1] for c in cells]
@@ -103,6 +109,10 @@ def test_consecutive_runner_closes_each_dataset_worker_and_scores_hidden_last(tm
         assert pipelines == expected
     complete = json.loads((tmp_path / "RUN_COMPLETE.json").read_text())
     assert complete["planned_cells"] == 16
+    if defer_hidden:
+        assert complete["status"] == "generation_concluded_hidden_pending"
+        assert complete["hidden_assertions_planned"] == complete["hidden_assertions_not_run"] == 320
+        assert complete["hidden_assertions_executed"] == 0
     if fail_stage:
         assert complete["runtime_stage_errors"] >= 1
         assert list((tmp_path / "errors").rglob("metadata.json"))

@@ -153,7 +153,7 @@ def smoke(args):
     import requests
     from decomplite.rerun import checked_configs, dump, execution_env, readiness_identity
     from decomplite.token_policy import endpoints
-    checked_configs(args)  # eligibility and hidden suites MUST pass before any inference
+    checked_configs(args)  # Eligibility is mandatory; hidden suites may be explicitly deferred.
     marker = args.run_root / "GPU_SMOKE_COMPLETE.json"
     marker.unlink(missing_ok=True)
     gpu = host_check(args)
