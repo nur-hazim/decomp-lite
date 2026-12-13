@@ -42,6 +42,10 @@ def launchers(backend, root):
     text = replace_once(text, 'VLLM_GPU="${VLLM_GPU:-0}"',
         'VLLM_GPU=3\nCONTAINER_PREFIX="${DECOMPLITE_CONTAINER_PREFIX:?set by rerun}"')
     text = replace_once(text, 'VLLM_TP="${VLLM_TP:-1}"', 'VLLM_TP=1')
+    # Read the complete structured response: grep -q plus pipefail can turn
+    # a successful match into SIGPIPE on the docker-info producer.
+    text = replace_once(text, "if docker info 2>/dev/null | grep -qi 'nvidia'; then return 0; fi",
+                        "if docker info --format '{{json .Runtimes}}' | grep -i '\"nvidia\"' >/dev/null; then return 0; fi")
     query = 'nvidia-smi --id="$VLLM_GPU"'
     if text.count(query) != 2: raise ValueError("backend GPU-query sites need review")
     text = text.replace(query, 'nvidia-smi --id="${DECOMPLITE_GPU_UUID:-$VLLM_GPU}"')
@@ -454,7 +458,7 @@ def run(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["prepare", "host-check", "preflight", "smoke", "run", "evaluate", "retry"])
+    p.add_argument("action", choices=["prepare", "host-check", "preflight", "smoke", "run", "evaluate", "retry", "diagnose-sk2"])
     p.add_argument("--run-root", type=Path, required=True)
     p.add_argument("--backend-root", type=Path, required=True)
     p.add_argument("--source-root", type=Path)
@@ -470,8 +474,9 @@ def main():
     p.add_argument("--retry-scope", choices=["all", "unsupported", "errors"], default="all")
     p.add_argument("--retry-cell", action="append", default=[], help="exact key(s) from retry_queue.json")
     p.add_argument("--retry-id", help="new follow-up directory name; defaults to a timestamp")
+    p.add_argument("--error-artifact", type=Path, help="diagnose-sk2: one archived model_request metadata.json")
     a = p.parse_args()
-    for name in ("run_root", "backend_root", "source_root", "humaneval_suite"):
+    for name in ("run_root", "backend_root", "source_root", "humaneval_suite", "error_artifact"):
         value = getattr(a, name)
         if value is not None: setattr(a, name, value.expanduser().resolve())
     if a.run_root == ROOT or a.run_root == a.backend_root or a.run_root == a.humaneval_suite:
@@ -499,7 +504,10 @@ def main():
     for key in ("A4D_AUTHOR_MAX_TOKENS", "DEGPT_MAX_TOKENS", "FIDELITYGPT_MAX_TOKENS"):
         os.environ[key] = str(OUTPUT)
     try:
-        if a.action == "retry":
+        if a.action == "diagnose-sk2":
+            from decomplite.sk2_diagnostic import run as diagnose
+            diagnose(a)
+        elif a.action == "retry":
             from decomplite.retry import run as retry
             retry(a)
         elif a.action == "evaluate":

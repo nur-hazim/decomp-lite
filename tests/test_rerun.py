@@ -69,6 +69,8 @@ def test_launchers_change_only_private_copies(tmp_path):
     assert 'D_MAXLEN["$id"]=65536' in launch
     assert 'VLLM_ALLOW_LONG_MAX_MODEL_LEN=1' in launch
     assert 'VLLM_GPU=3' in launch
+    assert "docker info --format '{{json .Runtimes}}'" in launch
+    assert "docker info 2>/dev/null | grep -qi 'nvidia'" not in launch
     assert 'nvidia-smi --id="${DECOMPLITE_GPU_UUID:-$VLLM_GPU}"' in launch
     assert 'VLLM_GPU="${VLLM_GPU:-0}"' not in launch
     assert "sitecustomize" not in launch and "DECOMPLITE_LEGACY_CONTEXT" not in launch

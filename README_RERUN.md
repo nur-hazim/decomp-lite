@@ -278,6 +278,23 @@ only in its private HumanEval copy and only when CRLF-to-LF recovers each
 already-recorded frozen SHA256 exactly. It never changes hashes to accept new
 content; every restored file is logged. Any other mismatch halts.
 
+## Diagnose one SK2 failure after the main run
+
+`diagnose-sk2 --error-artifact /absolute/path/to/errors/.../metadata.json`
+replays exactly one archived SK2 `model_request`. It requires `RUN_COMPLETE.json`,
+free worker/gateway ports and no compute processes on physical GPU 3. It refuses
+an existing target container and never stops the main run or another GPU job.
+Wait for the main run to conclude before pulling code or running this action.
+
+Use the existing Docker wrapper with the original experiment's `RUN_ROOT`.
+Hidden-suite completion is not required for this diagnostic. A fresh directory
+under `RUN_ROOT/diagnostics/` receives the exact request, persistent timestamped
+server log, launcher log, response body/status and container inspection.
+UTC replay/cleanup timestamps distinguish inference faults from teardown events.
+Model settings and the request's token budget are retained. Diagnostic answers
+are not inserted into benchmark results. Only the newly started container is
+stopped afterward; its stopped container and the evidence files are retained.
+
 ## Results and assertion denominators
 
 Inside the run directory:
