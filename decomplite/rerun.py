@@ -72,14 +72,14 @@ rerun_archive_container() {
     shutil.copyfile(ROOT / "decomplite/vllm040_entry.py", adapter)
     position_cache = root / "decomplite_position_cache.py"
     shutil.copyfile(ROOT / "decomplite/vllm_position_cache.py", position_cache)
-    text = replace_once(text, '  local launch', '''  if [[ ${D_IMAGE[$id]} == sk2decompile ]]; then
+    text = replace_once(text, '  local launch', '''  if [[ ${D_IMAGE[$id]} == sk2 ]]; then
     common_args+=" --worker-extension-cls decomplite_position_cache.CacheWorkerExtension --middleware decomplite_position_cache.PositionCacheAuditMiddleware"
   fi
   local launch''')
     text = replace_once(text, '    -v "${HF_CACHE_VOLUME}:/root/.cache/huggingface"',
         '    -v "${HF_CACHE_VOLUME}:/root/.cache/huggingface"\n    -v ' + shlex.quote(str(adapter) + ':/opt/decomplite_vllm040.py:ro') +
         '\n    -v ' + shlex.quote(str(position_cache) + ':/opt/decomplite_position_cache.py:ro'))
-    text = replace_once(text, '  if [[ -n "$HF_TOKEN" ]]; then', '''  if [[ ${D_IMAGE[$id]} == sk2decompile ]]; then
+    text = replace_once(text, '  if [[ -n "$HF_TOKEN" ]]; then', '''  if [[ ${D_IMAGE[$id]} == sk2 ]]; then
     run_args+=(-e "PYTHONPATH=/opt" -e "DECOMPLITE_POSITION_CACHE=65536")
   fi
   if [[ -n "$HF_TOKEN" ]]; then''')

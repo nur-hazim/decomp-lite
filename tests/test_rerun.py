@@ -82,6 +82,55 @@ def test_launchers_change_only_private_copies(tmp_path):
     assert 'NOVA_GPU="${NOVA_GPU:-0}"' not in nova_launch
 
 
+@pytest.mark.parametrize("target,extension", [
+    ("sk2decompile-struct", True), ("sk2decompile-ident", True),
+    ("llm4decompile-ghidra", False), ("sccdec", False), ("gemma4-31b", False),
+])
+def test_actual_deployment_keys_activate_only_sk2_cache_extension(tmp_path, target, extension):
+    """Execute the generated Bash launch function, capturing Docker argv only.
+
+    Use the real deployment registrations so image-key/name mismatches cannot
+    pass a test merely because the extension flag appears somewhere in the file.
+    No Docker daemon, GPU, framework substitutes, or credential files are used.
+    """
+    import os
+    import re
+    import shutil
+    import subprocess
+    backend = Path(__file__).resolve().parents[2] / "old/decompbench-65CB"
+    if not backend.exists(): pytest.skip("backend snapshot not present")
+    bash = Path("C:/Program Files/Git/bin/bash.exe") if os.name == "nt" else Path(shutil.which("bash") or "/missing")
+    if not bash.is_file(): pytest.skip("Bash unavailable")
+    rerun.launchers(backend, tmp_path)
+    launch = (tmp_path / "run_vllm.sh").read_text(encoding="utf-8")
+    def function(name):
+        match = re.search(r"^" + name + r"\(\) \{\n.*?^\}", launch, re.M | re.S)
+        assert match is not None
+        return match[0]
+    declarations = "\n".join(re.findall(r"^declare -A [^\n]+", launch, re.M))
+    registrations = "\n".join(re.findall(r"^reg_deployment [^\n]*(?:\n[ \t]+[^\n]*)*", launch, re.M))
+    harness = "\n".join(("set -euo pipefail", declarations, function("reg_deployment"), registrations,
+        'for image in "${D_IMAGE[@]}"; do IMAGE_TAG["$image"]=test-image; done',
+        'VLLM_GPU=3; VLLM_TP=1; VLLM_DTYPE=float16; HF_CACHE_VOLUME=test-cache; HF_TOKEN=""',
+        'LAUNCHED_IDS=()', 'container_name() { echo "test-$1"; }',
+        'docker() { if [[ $1 == ps ]]; then return 0; fi; [[ $1 == run ]] || return 91; printf "%s\\0" "$@" > "$CAPTURE"; }',
+        function("launch_deployment"), 'launch_deployment "$TARGET"'))
+    script = tmp_path / "capture_launch.sh"
+    script.write_text(harness, encoding="utf-8", newline="\n")
+    captured = tmp_path / "docker_args.bin"
+    env = dict(os.environ, TARGET=target, CAPTURE=captured.as_posix(), DECOMPLITE_SK2_MODE="swap")
+    subprocess.run([str(bash), script.as_posix()], env=env, check=True, capture_output=True, text=True)
+    args = captured.read_bytes().decode().strip("\0").split("\0")
+    command = args[args.index("-c") + 1]
+    assert ("--worker-extension-cls decomplite_position_cache.CacheWorkerExtension" in command) == extension
+    assert ("--middleware decomplite_position_cache.PositionCacheAuditMiddleware" in command) == extension
+    assert ("DECOMPLITE_POSITION_CACHE=65536" in args) == extension
+    assert ("PYTHONPATH=/opt" in args) == extension
+    assert args[args.index("--gpus") + 1] == "device=3"
+    assert "--max-model-len 65536" in command
+    assert "--rope-scaling" not in command and "--rope-theta" not in command and "--hf-overrides" not in command
+
+
 def test_only_vllm_budgets_change_and_nova_matches_original_backend():
     import ast
     import copy

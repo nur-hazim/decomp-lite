@@ -136,4 +136,5 @@ def run(args):
         dump(output / "status.json", status)
         print("Diagnostic evidence saved:", output, flush=True)
     if status["status"] == "error" or status.get("http_status") != 200 or status.get("cleanup_error"):
-        raise ValueError("single-request diagnostic did not complete cleanly; inspect " + str(output))
+        reason = status.get("error") or status.get("cleanup_error") or f"HTTP {status.get('http_status')}"
+        raise ValueError("single-request diagnostic did not complete cleanly: " + reason + "; inspect " + str(output))
