@@ -156,7 +156,16 @@ def stage_candidate(row, source_root, destination):
     return sample, bound, record
 
 
-def reselect(source_root, destination, backend, *, cache=None):
+def frozen_candidates(pool, manifest):
+    by_key = {row["key"]: i for i, row in enumerate(pool["functions"])}
+    selected = [(by_key[r.get("source_key", r["key"])], r["selection_bin"]) for r in manifest["functions"]]
+    if (len(selected) != 500 or len({i for i, _ in selected}) != 500
+            or Counter(b for _, b in selected) != {b: 100 for b in range(1, 6)}):
+        raise ValueError("frozen selection must retain 500 unique functions and 100 per bin")
+    return selected
+
+
+def reselect(source_root, destination, backend, *, cache=None, frozen=None):
     pool = bins()
     destination.mkdir(parents=True, exist_ok=True)
     if cache is None:
@@ -164,9 +173,13 @@ def reselect(source_root, destination, backend, *, cache=None):
         cache = EligibilityCache(destination / "audit_cache.json", backend)
     evidence, staged = {}, {}
     selected = []
-    candidates = select_eligible(pool, {f["key"] for f in pool["functions"]})
+    candidates = (frozen_candidates(pool, frozen) if frozen is not None else
+                  select_eligible(pool, {f["key"] for f in pool["functions"]}))
+    frozen_rows = {r.get("source_key", r["key"]): r for r in frozen["functions"]} if frozen else {}
     initial = [dict(key=pool["functions"][i]["key"], selection_bin=b) for i, b in candidates]
-    B.write_atomic(destination / "initial_selection.json", json.dumps(initial, indent=2))
+    plan_path = destination / ("selection_revalidation.json" if frozen is not None else "initial_selection.json")
+    evidence_path = destination / ("revalidation_eligibility.json" if frozen is not None else "eligibility.json")
+    B.write_atomic(plan_path, json.dumps(initial, indent=2))
     round_number = 0
     while candidates:
         round_number += 1
@@ -175,6 +188,9 @@ def reselect(source_root, destination, backend, *, cache=None):
             reused = False
             try:
                 sample, bound, record = stage_candidate(row, source_root, destination)
+                if frozen is not None and any(bound[k] != frozen_rows[row["key"]][k] for k in
+                        ("context_sha256", "target_sha256", "wrapper_sha256", "io_sha256")):
+                    raise ValueError("frozen selected source/tests changed")
                 proof, reused = cache.check(sample)
                 if proof["eligible"]:
                     staged[row["key"]] = (sample, bound, record)
@@ -182,12 +198,14 @@ def reselect(source_root, destination, backend, *, cache=None):
             except Exception as exc:
                 proof = dict(eligible=False, incidents=[dict(stage="staging", error=str(exc))])
             evidence[row["key"]] = dict(proof, selection_bin=band, selection_round=round_number)
-            B.write_atomic(destination / "eligibility.json", json.dumps(evidence, indent=2))
+            B.write_atomic(evidence_path, json.dumps(evidence, indent=2))
             print(f"ExeBench eligibility {len(evidence)} checked; {len(selected)}/500 accepted; "
                   f"round {round_number}, bin {band}: {row['key']} {proof['eligible']}"
                   + (" (cached)" if reused else ""), flush=True)
         if len(selected) == 500:
             break
+        if frozen is not None:
+            raise ValueError("frozen selection has eligibility failures; halted without replacing functions. See " + str(evidence_path))
         # Lock every passing function AND its assigned bin. Only vacancies are
         # refilled; failed candidates cannot reappear in a different bin.
         counts = Counter(b for _, b in selected)

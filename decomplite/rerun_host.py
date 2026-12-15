@@ -150,7 +150,10 @@ def probe(requests, base, model, completion, headers):
         raise ValueError("server tokenizer count differs from actual generation usage")
     if not result.get("choices") or result.get("usage", {}).get("completion_tokens") != 1:
         raise ValueError("one-token generation failed: " + str(result))
-    return dict(card=card, tokenization=count.json(), response=result)
+    evidence = dict(card=card, tokenization=count.json(), response=result)
+    if "position_cache" in cards:
+        evidence["position_cache"] = cards["position_cache"]
+    return evidence
 
 
 def smoke(args):

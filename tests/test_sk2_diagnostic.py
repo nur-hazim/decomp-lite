@@ -130,6 +130,9 @@ def test_one_replay_preserves_evidence_and_stops_only_its_container(tmp_path, mo
     monkeypatch.setattr(D.subprocess, "run", command)
     monkeypatch.setattr(D.time, "sleep", lambda *_: None)
     monkeypatch.setattr(requests, "post", post)
+    from test_vllm_position_cache import audit
+    monkeypatch.setattr(requests, "get", lambda *a, **kw: SimpleNamespace(
+        content=json.dumps(audit()).encode(), raise_for_status=lambda: None, json=audit))
     if failure == "success": D.run(args)
     else:
         with pytest.raises(ValueError, match="did not complete cleanly"): D.run(args)

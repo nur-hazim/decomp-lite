@@ -128,7 +128,11 @@ def run(args):
         sample = cell.sample
         samples[sample_id(sample)] = sample
         pair = (sample_id(sample), cell.opt)
-        if pair not in proofs: proofs[pair] = audit(sample, args.backend_root, opts=(cell.opt,))
+        if pair not in proofs:
+            from decomplite.reference_policy import lookup, audit as unsupported_audit
+            exception = lookup(sample)
+            proofs[pair] = (unsupported_audit(exception) if exception else
+                            audit(sample, args.backend_root, opts=(cell.opt,)))
     dump(root / "retry_preflight.json", {"/".join(k): v for k, v in proofs.items()})
     fatal = [i for p in proofs.values() for i in p["incidents"] if i["stage"] != "nova_format"]
     if fatal: raise ValueError("follow-up eligibility failure: " + json.dumps(fatal))
@@ -170,6 +174,8 @@ def run(args):
             entries={k: manifest["entries"][k] for k in samples},
             provenance=dict(parent=str(parent), manifest_sha256=sha((parent / "hidden20/manifest.json").read_bytes())))
         for sample in samples.values():
+            if subset["entries"][sample_id(sample)].get("status") == "unsupported":
+                continue
             target = suite_path(root / "hidden20", sample)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(suite_path(parent / "hidden20", sample), target)

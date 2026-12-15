@@ -148,6 +148,11 @@ def model_cards(requests, base, headers):
     response = requests.get(base + "/v1/models", headers=headers, timeout=30)
     response.raise_for_status()
     result = response.json()
+    if any(c.get("id", "").startswith("sk2decompile-") for c in result.get("data", [])):
+        from decomplite.vllm_position_cache import validate_audit
+        audit = requests.get(base + "/rerun/position-cache", headers=headers, timeout=90)
+        audit.raise_for_status()
+        result["position_cache"] = validate_audit(audit.json())
     runtime = None
     for card in result.get("data", []):
         if card.get("max_model_len") is not None:

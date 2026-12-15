@@ -17,6 +17,7 @@ from .common import (canonical, case_seed, fingerprint, finite, load_suite,
 # evidence change. Existing sanitized, repeatable cases remain frozen byte for
 # byte; source/test fingerprints and disjointness must still validate.
 COMPATIBLE_ENGINES = {
+    "a9e9a97e5a39bea696c321a53efb01bae6c9dae9dc4312e7b513a273824cf341",
     "edbb984bbcba8e0e2125a8856aecfd637fb8c33cc24011bf8085d21afe51765f",
     "c293fac5e5acf02828f2d118d21c1d6241bb5f9d9a9e24148bf7e17ba1b53ec6",
 }
@@ -52,12 +53,18 @@ def engine_hash():
     final_module=root.parent/"hidden_all20.py"
     if final_module.exists():
         h.update(final_module.read_bytes().replace(b"\r\n", b"\n"))
+    for name in ("reference_policy.py", "unsafe_references.json"):
+        h.update((root.parent / name).read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 
 
 def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
                  max_candidates=4096, batch_size=64, n_cases=CASES):
     """A short/unsafe suite is never published. Candidate budget is per call."""
+    from decomplite.reference_policy import lookup, hidden_entry
+    exception = lookup(sample)
+    if exception:
+        return hidden_entry(sample, exception)
     module = adapter(sample)
     started = time.monotonic()
     result = dict(sample=sample_id(sample), status="failed", n_cases=0)

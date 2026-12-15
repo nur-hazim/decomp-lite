@@ -58,7 +58,9 @@ def generate(configs, root, *, budget=300, max_candidates=4096):
         manifest["entries"][key] = entry
         B.write_atomic(path, json.dumps(manifest, indent=2))
         print(f"hidden generation {i}/{len(samples)} {key}: {entry['status']}", flush=True)
-    failures = {k: v for k, v in manifest["entries"].items() if v["status"] != "complete"}
+    from decomplite.reference_policy import lookup, hidden_entry
+    failures = {k: v for k, v in manifest["entries"].items() if v["status"] != "complete"
+                and not (lookup(samples[k]) and v == hidden_entry(samples[k], lookup(samples[k])))}
     B.write_atomic(root / "incidents.json", json.dumps(failures, indent=2))
     if failures:
         raise ValueError(f"{len(failures)} hidden-suite incidents; halted. See {root / 'incidents.json'}")
@@ -73,6 +75,12 @@ def verify(configs, root):
         raise ValueError("hidden manifest identity changed")
     for key, sample in samples.items():
         entry = manifest["entries"].get(key, {})
+        from decomplite.reference_policy import lookup, hidden_entry
+        exception = lookup(sample)
+        if exception:
+            if entry != hidden_entry(sample, exception):
+                raise ValueError("unsafe-reference exception changed: " + key)
+            continue
         if entry.get("status") != "complete":
             raise ValueError("incomplete hidden suite: " + key)
         count = required_count(sample, COUNT)
@@ -178,7 +186,10 @@ def evaluate(configs, suites, output, timeout=3):
         sample = cell.sample
         entry = manifest["entries"][sample_id(sample)]
         count = required_count(sample, COUNT)
-        suite, suite_sha = load_suite(suite_path(suites, sample), sample, entry["sha256"], n_cases=count)
+        if entry.get("status") == "unsupported":
+            suite, suite_sha = dict(n_cases=count), sha(canonical(entry).encode())
+        else:
+            suite, suite_sha = load_suite(suite_path(suites, sample), sample, entry["sha256"], n_cases=count)
         identity = dict(candidate=expected, suite=suite_sha, engine=engine_hash(), timeout=timeout)
         checkpoint = output / "cells" / (key + ".json")
         checkpoint.parent.mkdir(parents=True, exist_ok=True)
@@ -216,7 +227,9 @@ def evaluate(configs, suites, output, timeout=3):
             else:
                 total = len(__import__("decomplite.hidden_cases.exebench", fromlist=["original_inputs"]).original_inputs(sample))
                 try:
-                    detail["original"] = (E.harness(sample, text, sample.function or sample.name, protocol="strict-v1")
+                    from decomplite.unsupported import original_not_run
+                    detail["original"] = (original_not_run(unsupported) if unsupported else
+                                          E.harness(sample, text, sample.function or sample.name, protocol="strict-v1")
                                           if text is not None else dict(test_total=total, test_pass=0, test_passed=0))
                 except Exception as exc:
                     detail["original"] = dict(test_total=total, test_pass=0, test_passed=None,

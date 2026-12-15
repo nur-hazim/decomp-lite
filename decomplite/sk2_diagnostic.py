@@ -94,6 +94,11 @@ def run(args):
             port = 10002 if target.endswith("struct") else 10003
             route = "/v1/chat/completions" if "messages" in payload else "/v1/completions"
             headers = {"Authorization": "Bearer " + env["VLLM_API_KEY"]} if env.get("VLLM_API_KEY") else {}
+            from decomplite.vllm_position_cache import validate_audit
+            audit = requests.get(f"http://127.0.0.1:{port}/rerun/position-cache", headers=headers, timeout=90)
+            (output / "position_cache.body").write_bytes(audit.content)
+            audit.raise_for_status()
+            dump(output / "position_cache.json", validate_audit(audit.json()))
             status.update(status="replaying", replay_started_utc=datetime.now(timezone.utc).isoformat(), container_id=owned_id)
             dump(output / "status.json", status)
             print("Replaying ONE archived request. Persistent server log:", output / "server.log", flush=True)

@@ -70,8 +70,19 @@ rerun_archive_container() {
                         'python3 /opt/decomplite_vllm040.py --model')
     adapter = root / "vllm040_entry.py"
     shutil.copyfile(ROOT / "decomplite/vllm040_entry.py", adapter)
+    position_cache = root / "decomplite_position_cache.py"
+    shutil.copyfile(ROOT / "decomplite/vllm_position_cache.py", position_cache)
+    text = replace_once(text, '  local launch', '''  if [[ ${D_IMAGE[$id]} == sk2decompile ]]; then
+    common_args+=" --worker-extension-cls decomplite_position_cache.CacheWorkerExtension --middleware decomplite_position_cache.PositionCacheAuditMiddleware"
+  fi
+  local launch''')
     text = replace_once(text, '    -v "${HF_CACHE_VOLUME}:/root/.cache/huggingface"',
-        '    -v "${HF_CACHE_VOLUME}:/root/.cache/huggingface"\n    -v ' + shlex.quote(str(adapter) + ':/opt/decomplite_vllm040.py:ro'))
+        '    -v "${HF_CACHE_VOLUME}:/root/.cache/huggingface"\n    -v ' + shlex.quote(str(adapter) + ':/opt/decomplite_vllm040.py:ro') +
+        '\n    -v ' + shlex.quote(str(position_cache) + ':/opt/decomplite_position_cache.py:ro'))
+    text = replace_once(text, '  if [[ -n "$HF_TOKEN" ]]; then', '''  if [[ ${D_IMAGE[$id]} == sk2decompile ]]; then
+    run_args+=(-e "PYTHONPATH=/opt" -e "DECOMPLITE_POSITION_CACHE=65536")
+  fi
+  if [[ -n "$HF_TOKEN" ]]; then''')
     text = replace_once(text, '-e "VLLM_LOGGING_LEVEL=${VLLM_LOGGING_LEVEL:-INFO}"',
                         '-e "VLLM_LOGGING_LEVEL=${VLLM_LOGGING_LEVEL:-INFO}"\n    -e "VLLM_ALLOW_LONG_MAX_MODEL_LEN=1"')
     text = replace_once(text, '  local maxlen="${D_MAXLEN[$id]}" mem="${D_MEM[$id]}" tag="${IMAGE_TAG[${D_IMAGE[$id]}]}"',
@@ -270,7 +281,10 @@ def preflight(args):
     print("Retained all 161 tasks; ten NOVA cells are unsupported/not run; remaining cells stay eligible.", flush=True)
     if args.source_root is None:
         raise ValueError("ExeBench reselection requires --source-root pointing to exebench_metrics")
-    manifest, chosen = reselect(args.source_root, root / "data/exebench_selection", args.backend_root, cache=cache)
+    frozen_path = root / "selection_exebench.json"
+    frozen = json.loads(frozen_path.read_text(encoding="utf-8")) if frozen_path.exists() else None
+    manifest, chosen = reselect(args.source_root, root / "data/exebench_selection", args.backend_root,
+                                cache=cache, frozen=frozen)
     exebench_suite(root, manifest, chosen)
     dump(root / "GENERATION_READY.json", readiness_identity(root, args.backend_root))
     if getattr(args, "defer_hidden", False):
@@ -289,11 +303,11 @@ def readiness_identity(root, backend):
     verify_suite(root / "data/humaneval")
     verify_suite(root / "data/exebench_worker")
     samples, _ = selections([root / "benchmark_exebench.yaml", root / "benchmark_humaneval.yaml"])
-    files = list((ROOT / "decomplite").rglob("*.py")) + [ROOT / "models_rerun.yaml"]
+    files = list((ROOT / "decomplite").rglob("*.py")) + [ROOT / "models_rerun.yaml", ROOT / "decomplite/unsafe_references.json"]
     files += list((backend / "decompbench").rglob("*.py")) + list((backend / "decompbench/prompts").glob("*.txt"))
     files += [p for p in (backend / "docker_setup/models").rglob("*")
               if p.is_file() and (p.suffix in (".sh", ".lock", ".txt") or p.name.startswith("Dockerfile"))]
-    files += [root / name for name in ("benchmark_exebench.yaml", "benchmark_humaneval.yaml", "run_vllm.sh", "run_nova.sh", "vllm040_entry.py")]
+    files += [root / name for name in ("benchmark_exebench.yaml", "benchmark_humaneval.yaml", "run_vllm.sh", "run_nova.sh", "vllm040_entry.py", "decomplite_position_cache.py")]
     files += [root / "unsupported_cells.json"]
     files += list((root / "nova_vendor").rglob("*.py"))
     return dict(sources={k: fingerprint(v) for k, v in samples.items()},

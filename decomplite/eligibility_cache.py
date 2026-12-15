@@ -96,6 +96,8 @@ def prior_gateway_engines(snapshot):
     # Only HTTP serving/error handling and this migration code changed. Every
     # other dependency, tokenizer, source and cached artifact must still match.
     revisions = (
+        ("8493a6b064d5f1206694298d55e7f5c2d9f94cd973ee690b55b727bf0f4b99c7",
+         "724710f789d548bb4843b3182c66c03a7b33a68ed6e19fbad5bcbc24d2a00b7e"),
         ("75bed0ccf5f9ced93ef7611d0757ac5629d303b2e7311a13f40499955b3daed5",
          "f6d765344658308a57de969a96b34d378307b31433f019901dd87fbdfe43f3e1"),
         ("312746320bc85d60ce676a2da28790f4308444b6bfed85123c7259d475e91de0",
@@ -108,8 +110,9 @@ def prior_gateway_engines(snapshot):
     old_evaluate = {k: v for k, v in old_evaluate.items() if k in snapshot["files"]}
     # evaluate.py now also retains per-I/O execution counts. Reference verdicts,
     # compiler flags, comparison rules and original inputs remain identical.
-    return {sha(json.dumps(dict(snapshot, files=dict(snapshot["files"], **old_evaluate, **dict(zip(paths, hashes)))),
-                           sort_keys=True).encode()) for hashes in revisions}
+    return {sha(json.dumps(dict(snapshot, files=dict(snapshot["files"], **old_files, **dict(zip(paths, hashes)))),
+                           sort_keys=True).encode()) for hashes in revisions
+            for old_files in ({}, old_evaluate)}
 
 
 class EligibilityCache:
@@ -121,6 +124,10 @@ class EligibilityCache:
 
     def check(self, sample):
         from decomplite import rerun_data as D
+        from decomplite.reference_policy import lookup, audit
+        exception = lookup(sample)
+        if exception:
+            return audit(exception), False
         if self._engine is None:
             snapshot = context(self.backend)
             self._engine = sha(json.dumps(snapshot, sort_keys=True).encode())

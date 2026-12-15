@@ -58,6 +58,36 @@ def test_only_the_initial_500_are_checked_if_all_pass(original, tmp_path, monkey
     assert Counter(assignments(manifest).values()) == {b: 100 for b in range(1, 6)}
 
 
+@pytest.mark.parametrize("failure", [False, True])
+def test_frozen_selection_keeps_bins_and_never_replaces_failures(original, tmp_path, monkeypatch, failure):
+    pool, initial = original
+    staged = fake_staging(monkeypatch, pool)
+    stage = D.stage_candidate
+    hashes = dict(context_sha256="context", target_sha256="target", wrapper_sha256="wrapper", io_sha256="io")
+    def with_hashes(*args):
+        sample, row, record = stage(*args)
+        return sample, dict(row, **hashes), record
+    monkeypatch.setattr(D, "stage_candidate", with_hashes)
+    frozen = dict(functions=[dict(pool["functions"][i], source_key=pool["functions"][i]["key"],
+                                 selection_bin=band, **hashes) for i, band in initial])
+    failed = frozen["functions"][0]["key"]
+    cache = FakeCache(lambda key: failure and key == failed)
+    selected_root = tmp_path / "selected"
+    selected_root.mkdir()
+    (selected_root / "initial_selection.json").write_text("original selection evidence")
+    (selected_root / "eligibility.json").write_text("original audit evidence")
+    if failure:
+        with pytest.raises(ValueError, match="without replacing functions"):
+            D.reselect(tmp_path, tmp_path / "selected", tmp_path, cache=cache, frozen=frozen)
+    else:
+        actual, _ = D.reselect(tmp_path, tmp_path / "selected", tmp_path, cache=cache, frozen=frozen)
+        assert assignments(actual) == assignments(frozen)
+    assert len(staged) == len(cache.calls) == 500
+    assert (selected_root / "initial_selection.json").read_text() == "original selection evidence"
+    assert (selected_root / "eligibility.json").read_text() == "original audit evidence"
+    assert len(json.loads((selected_root / "revalidation_eligibility.json").read_text())) == 500
+
+
 def test_only_failures_are_replaced_and_passing_bins_stay_locked(original, tmp_path, monkeypatch):
     pool, initial = original
     fake_staging(monkeypatch, pool)

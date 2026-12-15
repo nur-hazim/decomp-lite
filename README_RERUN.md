@@ -312,10 +312,23 @@ The gateway enriches old model cards only from that verified runtime endpoint.
 The modern `--generation-config vllm` flag is omitted for 0.4.0 and SCCDec's
 0.6.4 image. The adapter refuses a different installed vLLM version.
 
-Model implementations, weights and RoPE caches are unchanged. Increasing the
-serving length alone does not prove the existing positional tables support
-every requested position. A short smoke probe cannot establish that property;
-any such restriction must be reported rather than changing the models.
+Checkpoint weights, model definitions and RoPE parameters remain unchanged.
+For SK2 on pinned vLLM 0.8.5/0.8.5.post1, a worker extension increases only the
+nonpersistent position lookup buffer to 65,536 rows. Struct's existing 32,768
+rows are retained exactly; the extra rows use its original linear factor 4 and
+theta 100,000. Its checkpoint `max_position_embeddings` stays 8,192. Ident's
+existing 65,536-row table and `max_position_embeddings=16384` are preserved.
+No checkpoint/config file is written, and no new position remapping is applied.
+The extension refuses other versions or unreviewed rotary parameters. NOVA and
+the older vLLM adapters retain their existing runtimes.
+
+The read-only `/rerun/position-cache` endpoint checks the live worker's cache,
+unchanged HF settings, and finite GPU gathers at positions 32,767, 32,768 and
+65,535. The gateway and smoke probe require this audit for SK2 before accepting
+its advertised context. `diagnose-sk2` saves `position_cache.json` and replays
+the original failing request. Cache validation establishes addressable positions;
+it does not establish model quality beyond the trained context. This extension
+uses vLLM's worker/middleware hooks, without changing the backend checkout.
 
 The preflight representation-token screen is an initial screen, not a prediction
 of future model-generated prompts. In particular, SK2's second-stage input and
@@ -433,7 +446,7 @@ source hashes: `f` has 17 unused positive inputs before even-factorial overflow;
 The latter proof exhaustively tests primality of every Fibonacci number before
 signed 64-bit addition overflows. Every available unused input is enumerated;
 expected outputs still require sanitized, repeatable C reference executions.
-The other 157 HumanEval tasks and all ExeBench functions still require 20.
+The other 157 HumanEval tasks and all supported ExeBench functions still require 20.
 The original requested HumanEval total is 128,800; the proven-domain shortfall
 is 1,720 across eight pipelines and five optimization levels. Results retain
 `hidden_requested_count`, `hidden_domain_shortfall`, `hidden_domain_reason` and
@@ -453,6 +466,69 @@ plans, original-input exclusion, reference execution, sanitizers and repeated
 output checks. See `decomplite/hidden_cases/ORIGIN.md` for the existing adapter's
 provenance. No hidden inputs or verdicts are supplied to Agent4Decompile or any
 other pipeline's recovery loop.
+
+## Seven retained unsafe ExeBench references
+
+The frozen selection remains 500 unique functions, with the same 100-per-bin
+assignments. Re-running preflight revalidates that selection and halts on new
+eligibility failures instead of substituting functions.
+Revalidation logs use `selection_revalidation.json` and
+`revalidation_eligibility.json`, preserving the original selection/audit logs.
+The seven reviewed
+records below remain selected; their unsafe original reference tests make all
+eight pipelines' five optimization cells unsupported/not run. This also prevents
+Agent4Decompile from executing those unsafe references as feedback. Their C
+sources, wrappers and I/O pairs are unchanged, and existing outputs remain on disk.
+
+| Function | Original reference defect |
+| --- | --- |
+| `apply_DIRICHLET_Y_0` | Writes element 4,950 of a 32-element array. |
+| `librock_fillTemplateTokenize` | Original offsets/counts exceed string allocations; unstable reference output. |
+| `LeftMove` | Reads `array[-1]`. |
+| `binary_to_octuplet` | Shifts a negative signed char; some original buffers are too short. |
+| `convertidor` | Reads `temp[-1]`. |
+| `max1D_double` | Seven original lengths exceed allocation; ASan confirms overflow. |
+| `mayorDif` | Scans for a zero terminator missing from all original arrays. |
+
+`decomplite/unsafe_references.json` binds each exception to normalized source and
+wrapper hashes, canonical original-I/O hash, ten original cases and twenty planned
+hidden cases. Changed evidence halts validation. No passing reference suite is
+fabricated: hidden manifests say `unsupported`, with zero generated and twenty
+planned cases. Final results retain 280 rows, 2,800 original test entries and
+5,600 hidden test entries, all marked `not_run_unsupported` with unknown verdicts.
+Other reference/preflight failures remain blocking. The ten NOVA exceptions and
+all 161 HumanEval tasks remain unchanged.
+
+After cancelling the original run, pull the branch and replay the archived SK2
+failure on idle physical GPU 3 (Fish syntax; no new image dependencies):
+
+```fish
+cd ~/decomp-lite
+git pull --ff-only origin codex/decompile-eval-64k
+docker ps -a --filter name=hazim-vllm-sk2decompile-struct --format 'table {{.Names}}\t{{.Status}}'
+```
+
+If the previous diagnostic's container is stopped, remove that stopped container
+before the replay; its diagnostic files remain in the run directory. `docker rm`
+without `--force` refuses to remove a running container.
+
+```fish
+docker rm hazim-vllm-sk2decompile-struct
+env RUN_ROOT=/home/hazim/decomp-lite-runs/vllm64k-nova-original-20261211-142231 bash scripts/run_both_datasets_docker.sh diagnose-sk2 --allow-cancelled-run --error-artifact /home/hazim/decomp-lite-runs/vllm64k-nova-original-20261211-142231/errors/sk2decompile_exebench_test_real_ex000124_O0/1797121851982987468_model_request_9a3179a9/metadata.json
+```
+
+The replay must return HTTP 200 with a passing `position_cache.json` before GPU
+validation can be claimed. Then resume reference-only preparation, preserving
+the 649 completed suites and the selected function identities:
+
+```fish
+env RUN_ROOT=/home/hazim/decomp-lite-runs/vllm64k-nova-original-20261211-142231 bash scripts/run_both_datasets_docker.sh prepare-hidden --allow-cancelled-run --generation-budget 1800 --max-candidates 16384
+```
+
+Seven approved reference exceptions are non-blocking; a new sampling shortfall
+still halts. These commands do not resume benchmark inference, replace any of the
+500 selected functions, or mark the cancelled run complete. CPU/protocol tests
+are local; the full 65,536-position GPU replay must run on the GPU host.
 
 The `Is_Overtoken` column now means agentic looping (DeepEval score < 0.5),
 with raw execution-trace scores alongside it. See

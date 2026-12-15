@@ -32,6 +32,10 @@ def test_all_eight_methods_have_bound_models_and_exactly_20000_cells(monkeypatch
                 for r in manifest["functions"] if r["split"] == split}
 
     monkeypatch.setattr(bench, "load_dataset", dataset)
+    # This routing-only fixture has no C/wrapper/I/O files. Exact reference
+    # evidence and the retained matrix are exercised in test_reference_policy.
+    from decomplite import reference_policy
+    monkeypatch.setattr(reference_policy, "lookup", lambda sample: None)
     samples, opts, cells = bench.resolve(cfg, {})
     assert len(samples) == 500 and len(opts) == 5 and len(cells) == 20000
     assert {p.method for p in cfg.pipelines} == set(config.METHOD_INPUTS)

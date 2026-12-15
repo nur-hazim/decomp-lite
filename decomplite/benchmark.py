@@ -109,8 +109,10 @@ def resolve(cfg: BenchmarkConfig, filters: dict) -> tuple[list[Sample], list[str
         samples += [s for s in chosen if not f.get("fn") or s.name in f["fn"]]
     opts = [o for o in cfg.opts if not f.get("opt") or o in f["opt"]]
     from decomplite import unsupported as U
+    from decomplite.reference_policy import lookup as reference_exception
     policy = U.load(cfg.unsupported_cells_file) if cfg.unsupported_cells_file else None
-    cells = [Cell(s, o, m, pl, U.lookup(policy, s, o, m, pl)) for s in samples for o in opts
+    reference_exceptions = {s.repo + "/" + s.name: reference_exception(s) for s in samples}
+    cells = [Cell(s, o, m, pl, reference_exceptions[s.repo + "/" + s.name] or U.lookup(policy, s, o, m, pl)) for s in samples for o in opts
              for pl in cfg.pipelines if not f.get("pipeline") or pl.name in f["pipeline"]
              for m in ((pl.model,) if pl.method else cfg.models)
              if not f.get("model") or m in f["model"]]
@@ -551,7 +553,8 @@ def phase_eval(cfg: BenchmarkConfig, cells, *, workers: int) -> Path:
         if cell.unsupported:
             counts = original_not_run(cell.unsupported)
             row.update(eval_status="unsupported", error="", error_artifact="", llm_calls=0,
-                       input_tokens=0, output_tokens=0, latency_s=0, test_pass=0, test_total=1)
+                       input_tokens=0, output_tokens=0, latency_s=0, test_pass=0,
+                       test_total=counts["test_total"], test_passed=None)
             row.update({"original_" + k: v for k, v in counts.items() if k.startswith("assert_")})
             save_assertions(cell, row, counts)
             return row
