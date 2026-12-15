@@ -57,9 +57,11 @@ def host_check(args):
     def interpreters():
         from decompbench.pipelines.degpt_vendor import degpt_python
         from decompbench.pipelines.fidelitygpt_vendor import fidelitygpt_python
-        from decomplite.method_worker import _check_interpreter
+        from decomplite.method_worker import _check_interpreter, prepare_degpt_runtime
         result = dict(degpt=degpt_python(), fidelitygpt=fidelitygpt_python())
-        for key, value in result.items(): _check_interpreter(key, value)
+        private = prepare_degpt_runtime(args.run_root)
+        for key, value in result.items():
+            _check_interpreter(key, value, str(private) if key == "degpt" else None)
         return result
 
     def ghidra():

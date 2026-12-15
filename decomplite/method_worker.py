@@ -18,6 +18,41 @@ BINDINGS = {"llm4decompile_asm": "llm4decompile-6.7b-v1.5-vllm",
 _STATE = None
 
 
+def prepare_degpt_runtime(root, vendor=None):
+    """Run unchanged vendor files where their import-time log can be written.
+
+    The authoritative backend checkout may be mounted read-only. Each worker
+    gets its own directory to avoid racing copies or interleaving log files.
+    """
+    if vendor is None:
+        from decompbench.pipelines import degpt_vendor as vendor
+    source = Path(vendor.__file__).resolve().parent
+    destination = Path(root).resolve() / "runtime" / "degpt_vendor" / ("worker-" + str(os.getpid()))
+    if destination.is_relative_to(source) or source.is_relative_to(destination):
+        raise ValueError("DeGPT runtime copy must be separate from the backend source")
+    copied = {}
+    for original in sorted(source.rglob("*")):
+        if (not original.is_file() or "__pycache__" in original.parts
+                or original.suffix in (".pyc", ".log")):
+            continue
+        relative = original.relative_to(source)
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        contents = original.read_bytes()
+        if not target.exists() or target.read_bytes() != contents:
+            # Do not copy a source file's read-only permissions.
+            target.write_bytes(contents)
+        copied[relative.as_posix()] = hashlib.sha256(contents).hexdigest()
+    runner = destination / "_degpt_runner.py"
+    if not runner.is_file():
+        raise ValueError("DeGPT vendor runner is missing")
+    (destination / "source_manifest.json").write_text(json.dumps(copied, indent=2), encoding="utf-8")
+    with (destination / "log.log").open("a", encoding="utf-8"):
+        pass  # Fail before inference if the private log location is unwritable.
+    vendor.RUNNER = runner
+    return destination
+
+
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -73,6 +108,7 @@ def initialize(root):
         from decomplite.token_policy import apply_models
         apply_models(config.MODELS)
     from decompbench import pipelines
+    prepare_degpt_runtime(root)
     if suite.get("dataset") == "multipl_e_humaneval":
         from decomplite.humaneval_support.author import run_humaneval
         from decomplite.humaneval_support.sccdec_author_xarch import SccdecAuthorXarchPipeline
@@ -162,8 +198,8 @@ def preflight(methods):
                 if not isinstance(card.get("max_model_len"), int) or card["max_model_len"] < 65536:
                     raise RuntimeError(f"{key}: endpoint must advertise max_model_len >= 65536")
     if "degpt" in methods:
-        from decompbench.pipelines.degpt_vendor import degpt_python
-        _check_interpreter("degpt", degpt_python())
+        from decompbench.pipelines.degpt_vendor import degpt_python, RUNNER
+        _check_interpreter("degpt", degpt_python(), str(RUNNER.parent))
     if "fidelitygpt" in methods:
         from decompbench.pipelines.fidelitygpt_vendor import fidelitygpt_python
         _check_interpreter("fidelitygpt", fidelitygpt_python())
@@ -180,10 +216,14 @@ def preflight(methods):
 
 
 @functools.lru_cache(maxsize=4)
-def _check_interpreter(method, interpreter):
+def _check_interpreter(method, interpreter, vendor_path=None):
     code = ("from cinspector.interfaces import CCode; import tiktoken, Levenshtein, openai; CCode('int f(void){return 0;}')"
             if method == "degpt" else
             "import langchain, chromadb, networkx; from langchain_openai import ChatOpenAI")
+    if method == "degpt":
+        if vendor_path is None:
+            raise ValueError("DeGPT preflight requires its private vendor directory")
+        code += "; import sys; sys.path.insert(0, " + repr(str(vendor_path)) + "); import role, chat"
     result = subprocess.run([interpreter, "-c", code], capture_output=True, text=True, timeout=20)
     if result.returncode:
         raise RuntimeError(f"{method} isolated environment is incomplete: {result.stderr[-2000:]}")

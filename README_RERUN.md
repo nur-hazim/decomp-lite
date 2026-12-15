@@ -278,6 +278,18 @@ only in its private HumanEval copy and only when CRLF-to-LF recovers each
 already-recorded frozen SHA256 exactly. It never changes hashes to accept new
 content; every restored file is logged. Any other mismatch halts.
 
+## DeGPT writable runtime
+
+The backend checkout is mounted read-only. DeGPT's unchanged vendor logger
+opens `log.log` next to `util.py` at import time, so each method worker stages
+a byte-identical vendor copy under its suite's
+`runtime/degpt_vendor/worker-<pid>/` and points `degpt_vendor.RUNNER` there.
+The source checkout is never written to. Source-file hashes are recorded in
+`source_manifest.json`; existing worker logs are retained. Worker preflight
+imports the actual `role` and `chat` modules through DeGPT's isolated Python,
+exercising logger initialization before any model call. This applies to both
+ExeBench and HumanEval and requires no model or Docker dependency changes.
+
 ## Diagnose one SK2 failure after the main run
 
 `diagnose-sk2 --error-artifact /absolute/path/to/errors/.../metadata.json`
