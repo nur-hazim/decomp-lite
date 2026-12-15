@@ -361,7 +361,13 @@ the affected original C sources, wrappers, I/O files, required staged headers,
 reference stderr/driver examples and runtime logs. It excludes model output/error
 bundles already supplied and credential `.env` files. It makes no model calls
 and does not modify benchmark results. Collect after a diagnostic replay to
-include its server traceback in the same archive:
+include its server traceback in the same archive.
+
+Both directory datasets and the ExeBench JSONL adapters are supported. Embedded
+source/test/I/O records are packaged directly, including their record provenance
+and referenced staged `_include` headers, without rewriting materialized caches.
+Check `Reference sources collected: N/N` and any `Missing reference files` line
+before transferring the archive.
 
 ```fish
 bash scripts/run_both_datasets_docker.sh collect-evidence
