@@ -467,15 +467,14 @@ output checks. See `decomplite/hidden_cases/ORIGIN.md` for the existing adapter'
 provenance. No hidden inputs or verdicts are supplied to Agent4Decompile or any
 other pipeline's recovery loop.
 
-## Seven retained unsafe ExeBench references
+## Nine retained unsafe ExeBench references
 
 The frozen selection remains 500 unique functions, with the same 100-per-bin
 assignments. Re-running preflight revalidates that selection and halts on new
 eligibility failures instead of substituting functions.
 Revalidation logs use `selection_revalidation.json` and
 `revalidation_eligibility.json`, preserving the original selection/audit logs.
-The seven reviewed
-records below remain selected; their unsafe original reference tests make all
+The nine reviewed records below remain selected; their unsafe original reference tests make all
 eight pipelines' five optimization cells unsupported/not run. This also prevents
 Agent4Decompile from executing those unsafe references as feedback. Their C
 sources, wrappers and I/O pairs are unchanged, and existing outputs remain on disk.
@@ -489,13 +488,19 @@ sources, wrappers and I/O pairs are unchanged, and existing outputs remain on di
 | `convertidor` | Reads `temp[-1]`. |
 | `max1D_double` | Seven original lengths exceed allocation; ASan confirms overflow. |
 | `mayorDif` | Scans for a zero terminator missing from all original arrays. |
+| `removeCharactersInPlace` | Empty `excludeChars` in original test 0 causes a read beyond its allocation. |
+| `replace` | Nine original `maxlen` values exceed buffer allocations; test 9 scans 98 bytes of a six-byte allocation. |
 
 `decomplite/unsafe_references.json` binds each exception to normalized source and
 wrapper hashes, canonical original-I/O hash, ten original cases and twenty planned
 hidden cases. Changed evidence halts validation. No passing reference suite is
 fabricated: hidden manifests say `unsupported`, with zero generated and twenty
-planned cases. Final results retain 280 rows, 2,800 original test entries and
-5,600 hidden test entries, all marked `not_run_unsupported` with unknown verdicts.
+planned cases. Final results retain 360 rows, 3,600 original test entries and
+7,200 hidden test entries, all marked `not_run_unsupported` with unknown verdicts.
+The two newly approved functions contribute 80 of those rows, preserving 800
+original and 1,600 planned hidden test entries. Existing generated answers and
+published hidden-suite files remain on disk; their unsafe reference cells are
+excluded from execution rather than scored as model failures.
 Other reference/preflight failures remain blocking. The ten NOVA exceptions and
 all 161 HumanEval tasks remain unchanged.
 
@@ -525,7 +530,7 @@ the 649 completed suites and the selected function identities:
 env RUN_ROOT=/home/hazim/decomp-lite-runs/vllm64k-nova-original-20261211-142231 bash scripts/run_both_datasets_docker.sh prepare-hidden --allow-cancelled-run --generation-budget 1800 --max-candidates 16384
 ```
 
-Seven approved reference exceptions are non-blocking; a new sampling shortfall
+Nine approved reference exceptions are non-blocking; a new sampling shortfall
 still halts. These commands do not resume benchmark inference, replace any of the
 500 selected functions, or mark the cancelled run complete. CPU/protocol tests
 are local; the full 65,536-position GPU replay must run on the GPU host.

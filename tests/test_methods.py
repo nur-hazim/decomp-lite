@@ -168,6 +168,12 @@ def test_method_generation_records_real_counts_and_resumes(method_case, method_s
     assert cell.meta()["source_key"] == "test_real:ex000000"
     assert cell.meta()["method_trace"]["sidecars"]["workflow"] == "original workflow"
     assert bench.decompile_cell(cfg, cell, force=False) == "cached"
+    saved = {p: p.read_bytes() for p in (cell.out_path, cell.meta_path)}
+    newer = bench.Cell(sample, "O0", "m", replace(cell.pipeline, revision="newer-harness-revision"))
+    assert bench.decompile_cell(cfg, newer, force=False) == "stale"
+    assert all(p.read_bytes() == contents for p, contents in saved.items())
+    # Final scoring uses each answer's recorded revision, source and output hashes.
+    assert bench.Cell(sample, "O0", "m", replace(newer.pipeline, revision="")).is_current()
     jobs = [body for route, body in method_server if route == "/jobs"]
     assert len(jobs) == 1 and jobs[0]["channels"]["pseudoc"].startswith("int FUN_")
     assert jobs[0]["pseudoc_name"] == "FUN_1234"

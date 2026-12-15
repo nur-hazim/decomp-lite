@@ -17,6 +17,9 @@ from .common import (canonical, case_seed, fingerprint, finite, load_suite,
 # evidence change. Existing sanitized, repeatable cases remain frozen byte for
 # byte; source/test fingerprints and disjointness must still validate.
 COMPATIBLE_ENGINES = {
+    # Approved expansion from seven to nine exact unsafe reference records.
+    # Existing suite files and original source/test fingerprints stay intact.
+    "1e5b5602cad49a6e839592bb5f6d3b63a055e4237da290e6ee8b241d6cdd0027",
     "a9e9a97e5a39bea696c321a53efb01bae6c9dae9dc4312e7b513a273824cf341",
     "edbb984bbcba8e0e2125a8856aecfd637fb8c33cc24011bf8085d21afe51765f",
     "c293fac5e5acf02828f2d118d21c1d6241bb5f9d9a9e24148bf7e17ba1b53ec6",

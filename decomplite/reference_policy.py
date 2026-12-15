@@ -1,4 +1,4 @@
-"""Retain seven reviewed ExeBench records without executing unsafe reference tests.
+"""Retain nine reviewed ExeBench records without executing unsafe reference tests.
 
 The exception binds exact source, wrapper and original I/O bytes/content. Changes
 require review; this is not a general exemption for reference-validation errors.

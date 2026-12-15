@@ -22,6 +22,8 @@ def references():
     for key in policy["functions"]:
         repo, name = key.split("/")
         base = root / repo
+        if name in ("removeCharactersInPlace", "replace"):
+            base = Path(__file__).resolve().parents[1] / "datasets/exebench/valid_real"
         result.append(Sample(repo, name, base / (name + ".c"), name,
                              test_path=base / (name + "_test.cpp"), io_path=base / (name + "_io.json")))
     return result
@@ -30,8 +32,8 @@ def references():
 def test_only_reviewed_function_names_are_exempted():
     assert P.lookup(SimpleNamespace(repo="exebench_test_real", name="safe_function")) is None
     policy = json.loads(Path(P.__file__).with_name("unsafe_references.json").read_text())
-    assert len(policy["functions"]) == 7
-    assert sum(v["original_assert_total"] for v in policy["functions"].values()) == 70
+    assert len(policy["functions"]) == 9
+    assert sum(v["original_assert_total"] for v in policy["functions"].values()) == 90
     assert all(v["hidden_assert_total"] == 20 for v in policy["functions"].values())
 
 
@@ -58,8 +60,26 @@ def test_reference_generator_and_preflight_never_execute_unsafe_tests(references
     assert not list(tmp_path.rglob("*.json"))  # no fabricated suites or audit results
 
 
-def test_all_280_planned_cells_keep_8400_not_run_assertions(references, tmp_path, monkeypatch):
+@pytest.mark.parametrize("name", ["removeCharactersInPlace", "replace"])
+@pytest.mark.parametrize("field", ["test_path", "io_path"])
+def test_new_exceptions_still_reject_changed_tests_and_io(references, tmp_path, name, field):
+    sample = next(s for s in references if s.name == name)
+    changed = tmp_path / getattr(sample, field).name
+    if field == "test_path":
+        changed.write_bytes(sample.test_path.read_bytes() + b"\n/* changed wrapper */\n")
+    else:
+        pairs = json.loads(sample.io_path.read_text())
+        pairs[0]["input"]["changed_input"] = 1
+        changed.write_text(json.dumps(pairs))
+    with pytest.raises(ValueError, match="evidence changed"):
+        P.lookup(replace(sample, **{field: changed}))
+
+
+@pytest.mark.parametrize("new_only,expected_cells", [(False, 360), (True, 80)])
+def test_unsupported_cells_preserve_all_original_and_hidden_counts(references, tmp_path, monkeypatch, new_only, expected_cells):
     from decomplite import evaluate
+    if new_only:
+        references = [s for s in references if s.name in ("removeCharactersInPlace", "replace")]
     cells, samples = [], {s.repo + "/" + s.name: s for s in references}
     for sample in references:
         for pipeline in ("llm4decompile", "sk2decompile", "sccdec", "nova", "degpt", "fidelitygpt", "agent4decompile", "llm4ghidra"):
@@ -72,19 +92,19 @@ def test_all_280_planned_cells_keep_8400_not_run_assertions(references, tmp_path
     suites = tmp_path / "hidden20"
     H.generate([], suites)
     H.verify([], suites)
-    assert len(cells) == 280
+    assert len(cells) == expected_cells
     output = tmp_path / "scored"
     H.evaluate([], suites, output)
     rows = list(csv.DictReader((output / "summary.csv").open()))
     assertions = list(csv.DictReader((output / "assertions.csv").open()))
-    assert len(rows) == 280 and len(assertions) == 8400
-    assert sum(int(r["original_test_total"]) for r in rows) == 2800
-    assert sum(int(r["hidden_test_total"]) for r in rows) == 5600
+    assert len(rows) == expected_cells and len(assertions) == expected_cells * 30
+    assert sum(int(r["original_test_total"]) for r in rows) == expected_cells * 10
+    assert sum(int(r["hidden_test_total"]) for r in rows) == expected_cells * 20
     assert all(r["support_status"] == "unsupported" and r["execution_status"] == "not_run" for r in rows)
     assert all(r["status"] == "not_run_unsupported" for r in assertions)
 
 
-def test_real_frozen_500_selection_retains_all_seven_and_their_bins():
+def test_real_frozen_500_selection_retains_all_nine_and_their_bins():
     from decomplite.rerun_data import bins, frozen_candidates
     root = Path(__file__).resolve().parents[2]
     path = root / "decompilation_analysis/diagnostics/supplemental_20261215_1834/run/selection_exebench.json"
@@ -95,3 +115,38 @@ def test_real_frozen_500_selection_retains_all_seven_and_their_bins():
     assert len(chosen) == 500 and Counter(b for _, b in chosen) == {b: 100 for b in range(1, 6)}
     policy = json.loads(Path(P.__file__).with_name("unsafe_references.json").read_text())
     assert set(policy["functions"]) <= {r["repo"] + "/" + r["name"] for r in manifest["functions"]}
+
+
+def test_policy_expansion_preserves_published_suite_bytes_and_prior_manifest(references, tmp_path, monkeypatch):
+    from decomplite import evaluate
+    from decomplite.hidden_cases.common import fingerprint, publish
+    from decomplite.hidden_cases.generate import exclusions, suite_path
+    samples = {s.repo + "/" + s.name: s for s in references if s.name in ("removeCharactersInPlace", "replace")}
+    root = tmp_path / "hidden20"
+    entries, frozen = {}, {}
+    for key, sample in samples.items():
+        cases = []
+        for length in range(1, 21):
+            value = "x" * length
+            inp, out = ((dict(aString=value, excludeChars="q"), dict(aString=value, excludeChars="q"))
+                        if sample.name == "removeCharactersInPlace" else
+                        (dict(buf=value, maxlen=length, a=121, b=122), dict(buf=value)))
+            cases.append(dict(input=inp, output=out))
+        path = suite_path(root, sample)
+        digest = publish(path, sample, cases, exclusions(sample), dict(seed=20261210), n_cases=20)
+        entries[key] = dict(status="complete", n_cases=20, sha256=digest)
+        frozen[path] = path.read_bytes()
+    old_engine = "1e5b5602cad49a6e839592bb5f6d3b63a055e4237da290e6ee8b241d6cdd0027"
+    manifest = root / "manifest.json"
+    manifest.write_text(json.dumps(dict(identity=dict(engine=old_engine, count=20,
+        samples={k: fingerprint(s) for k, s in samples.items()}), entries=entries)))
+    previous = manifest.read_bytes()
+    monkeypatch.setattr(H, "selections", lambda configs: (samples, []))
+    def forbidden(*args, **kwargs): raise AssertionError("unsafe reference executed during migration")
+    monkeypatch.setattr(evaluate, "harness", forbidden)
+    H.generate([], root)
+    H.verify([], root)
+    assert (root / ("manifest_before_" + old_engine + ".json")).read_bytes() == previous
+    assert all(path.read_bytes() == contents for path, contents in frozen.items())
+    assert all(e["status"] == "unsupported" and e["planned_cases"] == 20
+               for e in json.loads(manifest.read_text())["entries"].values())
