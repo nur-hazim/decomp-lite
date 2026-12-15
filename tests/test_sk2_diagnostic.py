@@ -36,9 +36,10 @@ def test_unfinished_main_run_blocks_diagnosis(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("busy_port", [False, True])
-def test_active_gpu_or_gateway_blocks_diagnosis(tmp_path, monkeypatch, busy_port):
+@pytest.mark.parametrize("cancelled", [False, True])
+def test_active_gpu_or_gateway_blocks_diagnosis(tmp_path, monkeypatch, busy_port, cancelled):
     from decomplite import rerun_host as H
-    (tmp_path / "RUN_COMPLETE.json").write_text("{}")
+    if not cancelled: (tmp_path / "RUN_COMPLETE.json").write_text("{}")
     class Probe:
         def __enter__(self): return self
         def __exit__(self, *_): pass
@@ -48,7 +49,45 @@ def test_active_gpu_or_gateway_blocks_diagnosis(tmp_path, monkeypatch, busy_port
     monkeypatch.setattr(H, "gpu_identity", lambda: dict(uuid="GPU-three"))
     monkeypatch.setattr(H, "capture", lambda *a: "GPU-three, 12345")
     with pytest.raises(ValueError, match="port .* busy" if busy_port else "active compute process"):
-        D.idle_gpu(SimpleNamespace(run_root=tmp_path))
+        D.idle_gpu(SimpleNamespace(run_root=tmp_path, allow_cancelled_run=cancelled))
+
+
+def test_cancelled_run_can_be_diagnosed_only_after_ports_and_gpu_are_idle(tmp_path, monkeypatch):
+    from decomplite import rerun_host as H
+    checked = []
+    class Probe:
+        def __enter__(self): return self
+        def __exit__(self, *_): pass
+        def bind(self, address): checked.append(address)
+    monkeypatch.setattr(D.socket, "socket", Probe)
+    monkeypatch.setattr(H, "gpu_identity", lambda: dict(uuid="GPU-three", physical_index="3"))
+    monkeypatch.setattr(H, "capture", lambda *a: "GPU-other, 12345")
+    assert D.idle_gpu(SimpleNamespace(run_root=tmp_path, allow_cancelled_run=True))["physical_index"] == "3"
+    assert checked == [("127.0.0.1", 11900), ("127.0.0.1", 11901)]
+    assert not (tmp_path / "RUN_COMPLETE.json").exists()
+
+
+@pytest.mark.parametrize("confirmed", [False, True])
+def test_prepare_hidden_requires_completion_or_explicit_cancellation(tmp_path, monkeypatch, confirmed):
+    import sys
+    from decomplite import rerun as R, hidden_all20 as H
+    root = tmp_path / "run"
+    argv = ["rerun", "prepare-hidden", "--run-root", str(root), "--backend-root", str(tmp_path / "backend")]
+    if confirmed: argv.append("--allow-cancelled-run")
+    monkeypatch.setattr(sys, "argv", argv)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    for name in ("DECOMPLITE_RUN_ROOT", "DECOMPLITE_RERUN", "A4D_AUTHOR_MAX_TOKENS", "DEGPT_MAX_TOKENS", "FIDELITYGPT_MAX_TOKENS"):
+        monkeypatch.setenv(name, "before-test")
+    calls = []
+    monkeypatch.setattr(D, "idle_gpu", lambda args: calls.append("idle"))
+    monkeypatch.setattr(H, "generate", lambda *a, **kw: calls.append("reference-generation"))
+    if confirmed:
+        R.main()
+        assert calls == ["idle", "reference-generation"]
+    else:
+        with pytest.raises(SystemExit) as error: R.main()
+        assert error.value.code == 2 and calls == []
+    assert not (root / "RUN_COMPLETE.json").exists()
 
 
 @pytest.mark.parametrize("failure", ["empty_500", "connection_reset", "success"])
@@ -62,7 +101,7 @@ def test_one_replay_preserves_evidence_and_stops_only_its_container(tmp_path, mo
     monkeypatch.setattr(R, "launchers", lambda *a: None)
     monkeypatch.setattr(R, "execution_env", lambda *a: {})
     monkeypatch.setattr(H, "validate_placement", lambda name: checked.append(name))
-    monkeypatch.setattr(H, "capture", lambda *a: '[{"Id":"owned-container"}]')
+    monkeypatch.setattr(H, "capture", lambda *a: '[{"Id":"owned-container","Config":{"Env":["HF_TOKEN=private-test-value"]}}]')
     calls, checked, requests_sent = [], [], []
     class Process:
         returncode = 0
@@ -102,4 +141,5 @@ def test_one_replay_preserves_evidence_and_stops_only_its_container(tmp_path, mo
     assert "CUDA diagnostic traceback" in (output / "server.log").read_text()
     state = json.loads((output / "status.json").read_text())
     assert state["cleanup_started_utc"] and state["finished_utc"]
+    assert "private-test-value" not in (output / "container_before_stop.json").read_text()
     assert not (tmp_path / "results").exists()

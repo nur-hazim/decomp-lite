@@ -27,8 +27,8 @@ def archived_request(path, root):
 
 def idle_gpu(args):
     from decomplite.rerun_host import capture, gpu_identity
-    if not (args.run_root / "RUN_COMPLETE.json").is_file():
-        raise ValueError("the main run must conclude before diagnosis")
+    if not (args.run_root / "RUN_COMPLETE.json").is_file() and not getattr(args, "allow_cancelled_run", False):
+        raise ValueError("the main run must conclude before diagnosis; for a cancelled run use --allow-cancelled-run")
     for port in (11900, 11901):
         with socket.socket() as probe:
             try:
@@ -65,6 +65,7 @@ def run(args):
     env["VLLM_READY_TRIES"] = "120"
     dump(output / "request.json", payload)
     status = dict(status="starting", gpu=gpu, error_artifact=str(args.error_artifact), target=target,
+                  parent_run_state="complete" if (args.run_root / "RUN_COMPLETE.json").is_file() else "cancelled",
                   started_utc=datetime.now(timezone.utc).isoformat(), result_scope="diagnostic only")
     follower = launcher = None
     owned_id = None
@@ -110,7 +111,11 @@ def run(args):
             except subprocess.TimeoutExpired: launcher.kill(); launcher.wait()
         if owned_id:
             try:
-                (output / "container_before_stop.json").write_text(capture("docker", "inspect", owned_id), encoding="utf-8")
+                inspected = json.loads(capture("docker", "inspect", owned_id))[0]
+                # Config.Env and command arguments can contain serving secrets.
+                dump(output / "container_before_stop.json", dict(Id=inspected.get("Id"),
+                    State=inspected.get("State"), Image=inspected.get("Image"),
+                    DeviceRequests=inspected.get("HostConfig", {}).get("DeviceRequests")))
                 # Backstop a failed log follower before releasing only our container.
                 with (output / "server_snapshot.log").open("w", encoding="utf-8") as stream:
                     subprocess.run(["docker", "logs", "--timestamps", owned_id], stdout=stream, stderr=subprocess.STDOUT)

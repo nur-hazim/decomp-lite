@@ -491,7 +491,11 @@ def main():
     p.add_argument("--retry-pipeline", action="append", default=[], help="restrict follow-up to named pipeline(s)")
     p.add_argument("--retry-id", help="new follow-up directory name; defaults to a timestamp")
     p.add_argument("--error-artifact", type=Path, help="diagnose-sk2: one archived model_request metadata.json")
+    p.add_argument("--allow-cancelled-run", action="store_true",
+                   help="diagnose-sk2/prepare-hidden: explicitly confirm the main run was cancelled; idle GPU/port checks still apply")
     a = p.parse_args()
+    if a.allow_cancelled_run and a.action not in ("diagnose-sk2", "prepare-hidden"):
+        p.error("--allow-cancelled-run applies only to diagnose-sk2 and prepare-hidden")
     for name in ("run_root", "backend_root", "source_root", "humaneval_suite", "error_artifact"):
         value = getattr(a, name)
         if value is not None: setattr(a, name, value.expanduser().resolve())
@@ -530,7 +534,10 @@ def main():
             from decomplite.retry import run as retry
             retry(a)
         elif a.action == "prepare-hidden":
-            if not (a.run_root / "RUN_COMPLETE.json").is_file():
+            if a.allow_cancelled_run:
+                from decomplite.sk2_diagnostic import idle_gpu
+                idle_gpu(a)
+            elif not (a.run_root / "RUN_COMPLETE.json").is_file():
                 raise ValueError("the main run must conclude before preparing follow-up hidden suites")
             if (a.run_root / "final_hidden/answers_frozen.json").exists():
                 raise ValueError("answers/tests already frozen for final scoring; use the existing suites")

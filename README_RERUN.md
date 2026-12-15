@@ -336,10 +336,15 @@ ExeBench and HumanEval and requires no model or Docker dependency changes.
 ## Diagnose one SK2 failure after the main run
 
 `diagnose-sk2 --error-artifact /absolute/path/to/errors/.../metadata.json`
-replays exactly one archived SK2 `model_request`. It requires `RUN_COMPLETE.json`,
-free worker/gateway ports and no compute processes on physical GPU 3. It refuses
+replays exactly one archived SK2 `model_request`. It requires `RUN_COMPLETE.json`
+or explicit `--allow-cancelled-run`, free worker/gateway ports and no compute
+processes on physical GPU 3. The cancellation option records the parent as
+cancelled and never creates a completion marker. It refuses
 an existing target container and never stops the main run or another GPU job.
-Wait for the main run to conclude before pulling code or running this action.
+Wait for the main run to conclude or cancel it before pulling code or running
+this action. A cancelled run can also use `prepare-hidden --allow-cancelled-run`
+to resume reference-only diagnostics after the same idle checks. That option
+cannot authorize benchmark generation or retries.
 
 Use the existing Docker wrapper with the original experiment's `RUN_ROOT`.
 Hidden-suite completion is not required for this diagnostic. A fresh directory

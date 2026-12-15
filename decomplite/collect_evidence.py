@@ -22,7 +22,8 @@ def collect(root):
     for name in ("RUN_COMPLETE.json", "retry_queue.json", "runtime_errors.jsonl", "plan.json",
                  "host_check.json", "gpu_smoke.json", "model_settings_audit.json", "selection_exebench.json",
                  "unsupported_cells.json", "gateway.log", "hidden20/incidents.json", "hidden20/manifest.json",
-                 "HIDDEN_EVALUATION_PENDING.json", "data/exebench_worker/suite.json", "data/humaneval/suite.json"):
+                 "HIDDEN_EVALUATION_PENDING.json", "data/exebench_worker/suite.json", "data/humaneval/suite.json",
+                 "kernel_after_replay.log"):
         if (root / name).is_file(): add(root / name, "run/" + name)
     repositories = {}
     for dataset in ("exebench", "humaneval"):
