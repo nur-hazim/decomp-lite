@@ -119,10 +119,14 @@ def test_followup_selects_only_queued_cells_and_preserves_original_policy(policy
     subset = {samples[0].name: incidents[samples[0].name]}
     followup = U.from_audit(samples, subset, parent=path)
     assert len(followup["cells"]) == 2 and path.read_bytes() == before
-    queue = dict(entries={"a": {"reasons": ["unsupported"]}, "b": {"reasons": ["evaluation_failed"]}})
+    queue = dict(entries={"a": {"reasons": ["unsupported"], "pipeline": "nova"},
+                          "b": {"reasons": ["evaluation_failed"], "pipeline": "degpt"}})
     assert set(select(queue, "unsupported", [])) == {"a"}
     assert set(select(queue, "errors", [])) == {"b"}
     assert set(select(queue, "all", ["b"])) == {"b"}
+    assert set(select(queue, "all", [], ["degpt"])) == {"b"}
+    assert select(queue, "unsupported", [], ["degpt"]) == {}
+    with pytest.raises(ValueError): select(queue, "all", [], ["unknown"])
     with pytest.raises(ValueError): select(queue, "all", ["missing"])
 
 
@@ -165,7 +169,8 @@ def test_all_real_humaneval_tasks_and_matrix_denominators_remain(tmp_path):
 
 
 @pytest.mark.parametrize("allow_one", [False, True])
-def test_followup_rechecks_only_deferred_cells_without_mutating_parent_or_loading_models(policy, tmp_path, monkeypatch, allow_one):
+@pytest.mark.parametrize("defer_hidden", [False, True])
+def test_followup_rechecks_only_deferred_cells_without_mutating_parent_or_loading_models(policy, tmp_path, monkeypatch, allow_one, defer_hidden):
     from decomplite import retry, rerun, rerun_data, rerun_host
     from decomplite.hidden_cases import generate as generator
     from decomplite.hidden_cases.common import fingerprint, sample_id
@@ -200,7 +205,7 @@ def test_followup_rechecks_only_deferred_cells_without_mutating_parent_or_loadin
     before = {str(p.relative_to(parent)): p.read_bytes() for p in parent.rglob("*") if p.is_file()}
     child = parent / "retries/attempt1"
     args = SimpleNamespace(parent_run_root=parent, run_root=child, backend_root=tmp_path / "backend",
-        retry_scope="unsupported", retry_cell=[], prefix="fixture", gpu=3, workers=1, sk2_mode="swap")
+        retry_scope="unsupported", retry_cell=[], prefix="fixture", gpu=3, workers=1, sk2_mode="swap", defer_hidden=defer_hidden)
     monkeypatch.setattr(B, "RESULTS_DIR", child / "results")
     def verify(paths, *args):
         if paths == [cfg]: return manifest, cells
@@ -208,6 +213,9 @@ def test_followup_rechecks_only_deferred_cells_without_mutating_parent_or_loadin
         planned = [c for p in paths for c in B.resolve(config.load(p), {})[2]]
         return manifest, planned
     monkeypatch.setattr(H, "verify", verify)
+    if defer_hidden:
+        # No valid hidden suite is needed for an explicitly deferred retry.
+        monkeypatch.setattr(H, "verify", lambda *a: pytest.fail("hidden suite must remain deferred"))
     monkeypatch.setattr(H, "load_suite", lambda *a, **kw: ({"cases": []}, "fixture"))
     monkeypatch.setattr(generator, "engine_hash", lambda: "fixture")
     monkeypatch.setattr(rerun, "verify_model_settings", lambda *a: {})
@@ -259,6 +267,12 @@ def test_followup_rechecks_only_deferred_cells_without_mutating_parent_or_loadin
     assert json.loads((child / "RUN_COMPLETE.json").read_text())["retry_cells"] == (9 if allow_one else 10)
     assert len(executed) == int(allow_one)
     assert len(copies) == int(allow_one)
+    assert (child / "HIDDEN_EVALUATION_PENDING.json").exists() == defer_hidden
+    assert (child / "final_hidden").exists() != defer_hidden
+    if defer_hidden:
+        completion = json.loads((child / "RUN_COMPLETE.json").read_text())
+        assert completion["hidden_assertions_planned"] == completion["hidden_assertions_not_run"] == 200
+        assert completion["hidden_assertions_executed"] == 0
     assert all((parent / p).read_bytes() == data for p, data in before.items())
 
 

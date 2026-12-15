@@ -27,6 +27,48 @@ _SK2_LOCK = threading.Lock()
 _ACTIVE_SK2 = None
 
 
+class BackendUnavailable(RuntimeError):
+    """An unavailable serving process, distinct from an invalid model request."""
+
+
+class BackendCoolingDown(BackendUnavailable):
+    """Skip a request during backoff without disturbing another checkpoint."""
+
+
+def capture_backend(key, reason):
+    """Keep evidence before the next checkpoint swap removes its container.
+
+    Select only runtime state, never docker Config/Env (which can contain keys).
+    Diagnostics must not hide the original error or prevent other cells running.
+    """
+    import subprocess
+    root = os.environ.get("DECOMPLITE_RUN_ROOT")
+    prefix = os.environ.get("DECOMPLITE_CONTAINER_PREFIX")
+    if not root or not prefix:
+        return None
+    target = key.removesuffix("-vllm")
+    container = prefix + "-vllm-" + target
+    folder = Path(root) / "backend_failures" / (str(time.time_ns()) + "_" + target)
+    try:
+        folder.mkdir(parents=True, exist_ok=False)
+        (folder / "reason.txt").write_text(reason, encoding="utf-8")
+        commands = {
+            "server.log": ["docker", "logs", "--timestamps", "--tail", "2000", container],
+            "state.json": ["docker", "inspect", "--format", "{{json .State}}", container],
+            "gpu.txt": ["nvidia-smi", "--id=" + os.environ.get("DECOMPLITE_GPU_UUID", "3")],
+        }
+        for name, command in commands.items():
+            with (folder / name).open("w", encoding="utf-8") as output:
+                try:
+                    subprocess.run(command, stdout=output, stderr=subprocess.STDOUT,
+                                   text=True, timeout=20, check=False)
+                except Exception as exc:
+                    output.write(f"{type(exc).__name__}: {exc}\n")
+        return str(folder)
+    except Exception:
+        return None
+
+
 def apply_models(models):
     for key in REPOS:
         models[key].update(max_tokens=OUTPUT, num_ctx=CONTEXT, max_input_tokens=INPUT)
@@ -145,6 +187,8 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self):
         global _ACTIVE_SK2
         import requests
+        payload = None
+        key, trace_id = "unknown", None
         try:
             if self.path == "/health":
                 return self.reply(200, dict(input=INPUT, output=OUTPUT, context=CONTEXT))
@@ -154,20 +198,56 @@ class Handler(BaseHTTPRequestHandler):
             route = "/".join(parts[2:] if trace_id else parts[1:])
             if key not in REPOS or route not in ("v1/models", "v1/completions", "v1/chat/completions"):
                 return self.reply(404, {"error": "unknown model/route"})
+            if self.command == "POST":
+                length = int(self.headers.get("Content-Length", 0))
+                if not 0 < length <= 8 * 1024 * 1024:
+                    raise ValueError("invalid request length")
+                payload = json.loads(self.rfile.read(length))
             swapping = os.environ.get("DECOMPLITE_SK2_MODE") == "swap" and key.startswith("sk2decompile-")
+            if not key.startswith("sk2decompile-"):
+                _ACTIVE_SK2 = None
             with _SK2_LOCK if swapping else nullcontext():
-                if swapping and _ACTIVE_SK2 != key:
-                    import subprocess
-                    target = "sk2decompile-struct" if "struct" in key else "sk2decompile-ident"
-                    subprocess.run(["bash", os.environ["DECOMPLITE_SK2_LAUNCHER"], "switch", target], check=True)
-                    _ACTIVE_SK2 = key
-                elif not key.startswith("sk2decompile-"):
-                    _ACTIVE_SK2 = None
-                self.forward(key, route, requests, trace_id)
+                try:
+                    failures = getattr(self.server, "sk2_failures", {})
+                    if swapping:
+                        state = failures.get(key, {})
+                        if state.get("retry_after", 0) > time.monotonic():
+                            error = BackendCoolingDown("checkpoint cooling down after repeated backend failures; "
+                                                       "cell is available for a later retry")
+                            error.backend_evidence = state.get("evidence")
+                            raise error
+                        if _ACTIVE_SK2 != key:
+                            import subprocess
+                            target = key.removesuffix("-vllm")
+                            try:
+                                subprocess.run(["bash", os.environ["DECOMPLITE_SK2_LAUNCHER"], "switch", target],
+                                               check=True, timeout=1800)
+                            except Exception as exc:
+                                raise BackendUnavailable(f"checkpoint switch failed: {exc}") from exc
+                            _ACTIVE_SK2 = key
+                    self.forward(key, route, requests, trace_id, payload)
+                    # A metadata probe is not evidence that CUDA generation works.
+                    if swapping and self.command == "POST":
+                        failures.pop(key, None)
+                except Exception as exc:
+                    if swapping and not isinstance(exc, (ValueError, BackendCoolingDown)):
+                        _ACTIVE_SK2 = None
+                        state = failures.setdefault(key, dict(count=0, retry_after=0))
+                        if state["retry_after"] <= time.monotonic():
+                            state["count"] += 1
+                            # One immediate recovery, then bounded restart attempts.
+                            state["retry_after"] = time.monotonic() + 60 if state["count"] >= 2 else 0
+                            state["evidence"] = capture_backend(key, f"{type(exc).__name__}: {exc}")
+                        exc.backend_evidence = state.get("evidence")
+                        self.server.sk2_failures = failures
+                    raise
         except Exception as exc:
-            self.reply(400, {"error": f"{type(exc).__name__}: {exc}"})
+            self.archive_request_error(key, trace_id, payload, getattr(exc, "response_metadata", None),
+                                       str(exc), exception=exc)
+            status = 400 if isinstance(exc, (ValueError, KeyError, TypeError)) else 503
+            self.reply(status, {"error": f"{type(exc).__name__}: {exc}"})
 
-    def forward(self, key, route, requests, trace_id=None):
+    def forward(self, key, route, requests, trace_id=None, payload=None):
         try:
             variable = "VLLM_BASE_URL_" + re.sub("[^A-Za-z0-9]", "_", key).upper()
             base = endpoints(self.server.exports).get(variable) or os.environ.get(variable)
@@ -180,12 +260,7 @@ class Handler(BaseHTTPRequestHandler):
                        if os.environ.get("VLLM_API_KEY") else {})
             if self.command == "GET" and route == "v1/models":
                 return self.reply(200, model_cards(requests, base, headers))
-            payload = None
             if self.command == "POST":
-                length = int(self.headers.get("Content-Length", 0))
-                if not 0 < length <= 8 * 1024 * 1024:
-                    raise ValueError("invalid request length")
-                payload = json.loads(self.rfile.read(length))
                 # Prefer server-side counting so tokenization matches its deployed revision.
                 count_payload = {k: v for k, v in payload.items() if k in
                                  ("model", "prompt", "messages", "tools", "chat_template_kwargs", "add_special_tokens")}
@@ -207,7 +282,16 @@ class Handler(BaseHTTPRequestHandler):
             started = time.time_ns()
             response = requests.request(self.command, base + "/" + route, json=payload,
                                         headers=headers, timeout=7200)
-            result = response.json()
+            try:
+                result = response.json()
+            except ValueError as exc:
+                error = BackendUnavailable(f"upstream HTTP {response.status_code} returned non-JSON content")
+                error.response_metadata = dict(http_status=response.status_code, raw_body=response.text)
+                raise error from exc
+            if response.status_code >= 500:
+                error = BackendUnavailable(f"upstream HTTP {response.status_code}")
+                error.response_metadata = dict(http_status=response.status_code, body=result)
+                raise error
             if trace_id and payload is not None and os.environ.get("DECOMPLITE_TRACE_DIR"):
                 choices = result.get("choices") or []
                 choice = choices[0] if choices else {}
@@ -224,14 +308,16 @@ class Handler(BaseHTTPRequestHandler):
                         f.write(json.dumps(event) + "\n")
             if response.status_code >= 400:
                 self.archive_request_error(key, trace_id, payload, result, "HTTP " + str(response.status_code))
+                # A request rejected by a healthy backend does not justify a restart.
+                # Keep its original HTTP status and full response.
             self.reply(response.status_code, result)
         except Exception as exc:
             failed_response = locals().get("result")
             if failed_response is None and "response" in locals():
                 failed_response = dict(http_status=response.status_code, raw_body=response.text)
-            self.archive_request_error(key, trace_id, locals().get("payload"),
-                failed_response, str(exc), exception=exc)
-            self.reply(400, {"error": f"{type(exc).__name__}: {exc}"})
+            if not hasattr(exc, "response_metadata"):
+                exc.response_metadata = failed_response
+            raise
 
     def archive_request_error(self, key, trace_id, payload, response, error, exception=None):
         from decomplite.diagnostics import save_error, sccdec_usage
@@ -243,6 +329,8 @@ class Handler(BaseHTTPRequestHandler):
                 context = json.loads(path.read_text(encoding="utf-8"))
             journal = path.with_name(trace_id + ".jsonl")
         metadata = dict(context=context, request=payload, response=response)
+        if exception is not None and getattr(exception, "backend_evidence", None):
+            metadata["backend_evidence"] = exception.backend_evidence
         if journal is not None and journal.exists():
             events = [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()]
             events = [event for event in events if event["started_ns"] >= context.get("started_ns", 0)]

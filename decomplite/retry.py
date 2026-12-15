@@ -1,5 +1,6 @@
 """Revisit only queued cells in a separate attempt after the main run concludes."""
 from collections import defaultdict
+import csv
 import json
 from pathlib import Path
 import shutil
@@ -7,10 +8,13 @@ import shutil
 import yaml
 
 
-def select(queue, scope, keys):
+def select(queue, scope, keys, pipelines=()):
     entries = queue["entries"]
     if set(keys) - entries.keys(): raise ValueError("retry-cell is absent from retry_queue.json")
+    if pipelines and set(pipelines) - {v["pipeline"] for v in entries.values()}:
+        raise ValueError("retry-pipeline is absent from retry_queue.json")
     return {k: v for k, v in entries.items() if (not keys or k in keys) and
+            (not pipelines or v["pipeline"] in pipelines) and
             (scope == "all" or ("unsupported" in v["reasons"]) == (scope == "unsupported"))}
 
 
@@ -29,6 +33,55 @@ def copy_worker_suite(source, destination):
     verify_suite(destination)
 
 
+def discover_errors(queue, parent):
+    """Supplement older queues from existing reports and request-error bundles.
+
+    This reads the frozen plan only. It never mutates the parent's queue,
+    outputs or metrics, and it does not infer failure from a valid repair step.
+    """
+    from decomplite import benchmark as B, config, unsupported as U
+    from decomplite.diagnostics import _name
+    from decomplite.hidden_all20 import cell_key
+    entries = {key: dict(value, reasons=list(value["reasons"])) for key, value in queue["entries"].items()}
+    request_dirs = {p.parent.parent.name for p in (parent / "errors").glob("*/*_model_request_*/metadata.json")}
+    for path in map(Path, queue["configs"]):
+        if not path.resolve().is_relative_to(parent.resolve()):
+            raise ValueError("retry configuration must belong to its parent run")
+        cfg = config.load(path)
+        failed, looping = set(), set()
+        report = cfg.report_out_dir / "summary.csv"
+        if report.is_file():
+            with report.open(encoding="utf-8", newline="") as stream:
+                for row in csv.DictReader(stream):
+                    key = "/".join(row[k] for k in ("pipeline", "model", "repo", "opt", "function"))
+                    if row.get("Is_Overtoken") == "1": looping.add(key)
+                    if row.get("generated") == "1" and (row.get("eval_status") == "evaluation_error" or
+                            any(int(row.get(k) or 0) > 0 for k in ("original_assert_failed", "original_assert_not_run")) or
+                            any(row.get(k) == "0" for k in ("standalone_compile", "compile_ok", "test_passed"))):
+                        failed.add(key)
+        identities = {}
+        if cfg.identity_manifest:
+            selected = json.loads(cfg.identity_manifest.read_text(encoding="utf-8"))
+            identities = {(r.get("repo", "exebench_" + r.get("split", "")), r.get("name", r.get("fname"))): r
+                          for r in selected["functions"]}
+        for cell in B.resolve(cfg, {})[2]:
+            key, reasons = cell_key(cell), []
+            if key in failed: reasons.append("original_evaluation_failed")
+            if key in looping: reasons.append("agentic_loop")
+            identity = identities.get((cell.sample.repo, cell.sample.name), {})
+            function_ids = {cell.sample.repo + "_" + cell.sample.name}
+            if identity.get("function_id"):
+                function_ids.add(cell.sample.repo + "_" + identity["function_id"])
+            if any("_".join(map(_name, (cell.pipeline.name, fid, cell.opt))) in request_dirs for fid in function_ids):
+                reasons.append("model_request_error")
+            if not reasons: continue
+            entry = entries.setdefault(key, dict(config=str(path), pipeline=cell.pipeline.name, model=cell.model,
+                repo=cell.sample.repo, function=cell.sample.name, opt=cell.opt,
+                source_sha256=U.digest(cell.sample.source_path), unsupported=cell.unsupported, reasons=[]))
+            entry["reasons"] = list(dict.fromkeys(entry["reasons"] + reasons))
+    return dict(queue, entries=entries)
+
+
 def run(args):
     from decomplite import config, benchmark as bench, hidden_all20 as H, unsupported as U
     from decomplite.rerun import dump, execute_runtime, execution_env, launchers, managed_session, verify_model_settings
@@ -41,7 +94,8 @@ def run(args):
     if not (parent / "RUN_COMPLETE.json").is_file():
         raise ValueError("the parent run must conclude before an optional follow-up")
     queue = json.loads((parent / "retry_queue.json").read_text(encoding="utf-8"))
-    chosen = select(queue, args.retry_scope, args.retry_cell)
+    queue = discover_errors(queue, parent)
+    chosen = select(queue, args.retry_scope, args.retry_cell, getattr(args, "retry_pipeline", ()))
     if not chosen:
         print("No queued cells match the requested scope.")
         return
@@ -49,8 +103,13 @@ def run(args):
     original_configs = [Path(p) for p in queue["configs"]]
     if any(not p.resolve().is_relative_to(parent) for p in original_configs):
         raise ValueError("retry configuration must belong to its parent run")
-    manifest, cells = H.verify(original_configs, parent / "hidden20")
-    if manifest["identity"]["engine"] != engine_hash():
+    deferred = getattr(args, "defer_hidden", False)
+    if deferred:
+        cells = [c for cfg in original_configs for c in bench.resolve(config.load(cfg), {})[2]]
+        manifest = None
+    else:
+        manifest, cells = H.verify(original_configs, parent / "hidden20")
+    if manifest is not None and manifest["identity"]["engine"] != engine_hash():
         raise ValueError("hidden evaluation implementation changed; review before retrying frozen tests")
     by_key = {H.cell_key(c): c for c in cells}
     if chosen.keys() - by_key.keys(): raise ValueError("queued cell is absent from the parent plan")
@@ -104,17 +163,18 @@ def run(args):
         cfg = root / original.name
         cfg.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
         configs.append(cfg)
-    # Reuse exact frozen cases, never feed their inputs/verdicts to generation.
-    subset = dict(identity=dict(engine=manifest["identity"]["engine"], count=20,
-        samples={k: fingerprint(s) for k, s in samples.items()}),
-        entries={k: manifest["entries"][k] for k in samples},
-        provenance=dict(parent=str(parent), manifest_sha256=sha((parent / "hidden20/manifest.json").read_bytes())))
-    for sample in samples.values():
-        target = suite_path(root / "hidden20", sample)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(suite_path(parent / "hidden20", sample), target)
-    dump(root / "hidden20/manifest.json", subset)
-    H.verify(configs, root / "hidden20")
+    if not deferred:
+        # Reuse exact frozen cases, never feed their inputs/verdicts to generation.
+        subset = dict(identity=dict(engine=manifest["identity"]["engine"], count=20,
+            samples={k: fingerprint(s) for k, s in samples.items()}),
+            entries={k: manifest["entries"][k] for k in samples},
+            provenance=dict(parent=str(parent), manifest_sha256=sha((parent / "hidden20/manifest.json").read_bytes())))
+        for sample in samples.values():
+            target = suite_path(root / "hidden20", sample)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(suite_path(parent / "hidden20", sample), target)
+        dump(root / "hidden20/manifest.json", subset)
+        H.verify(configs, root / "hidden20")
     control = RunControl(args, execution_env(args))
     for cfg in configs: control.cells(cfg)
     if any(not c.unsupported for _, cc in control.catalog.values() for c in cc):
@@ -125,6 +185,11 @@ def run(args):
     else:
         for cfg, (settings, cc) in control.catalog.items():
             for cell in cc: bench.decompile_cell(settings, cell, force=False)
-    control.attempt("final_hidden", lambda: H.evaluate(configs, root / "hidden20", root / "final_hidden"))
-    control.finish(configs, parent=parent)
+    if deferred:
+        dump(root / "HIDDEN_EVALUATION_PENDING.json", dict(status="pending", maximum_assertions_per_cell=20,
+             count_policy="20_except_proven_finite_domains",
+             configs=list(map(str, configs)), parent=str(parent)))
+    else:
+        control.attempt("final_hidden", lambda: H.evaluate(configs, root / "hidden20", root / "final_hidden"))
+    control.finish(configs, parent=parent, hidden_evaluation_pending=deferred)
     print("Follow-up results:", root)

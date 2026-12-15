@@ -222,6 +222,9 @@ bash scripts/run_both_datasets_docker.sh retry --retry-scope unsupported
 # Alternatively, retry runtime failures or unsuccessful generated answers.
 bash scripts/run_both_datasets_docker.sh retry --retry-scope errors
 
+# Keep hidden scoring deferred and retry only DeGPT, in a separate attempt.
+bash scripts/run_both_datasets_docker.sh retry --retry-scope errors --retry-pipeline degpt --defer-hidden
+
 # Or target one exact key copied from retry_queue.json.
 bash scripts/run_both_datasets_docker.sh retry --retry-cell 'nova/nova-6.7b-bcr/multipl_e_humaneval/O0/he_HumanEval_125_split_words'
 ```
@@ -232,6 +235,46 @@ it never truncates inputs, changes RoPE, expands the instruction format, or
 claims those assertions executed. A newly eligible queued cell can run normally.
 Runtime errors during a follow-up are isolated and queued again. If the frozen
 tests/evaluator or model images change, validation requires review first.
+
+`--retry-pipeline` can be repeated. Follow-ups also discover original-evaluation
+failures and archived `model_request` errors omitted from older retry queues,
+including request failures caught internally by a pipeline. Parent files are
+never rewritten. Successful cells without those failures are not regenerated.
+`--defer-hidden` is supported by `retry`, so incomplete hidden suites do not
+block a separate generation attempt. Original-reference validation still blocks.
+
+After the main run concludes, `prepare-hidden` resumes only unfinished hidden
+suites against the frozen selection; it performs no model inference or function
+reselection. The reviewed generator update reuses matching published suites and
+validated checkpoint cases, preserving the previous manifest for review. It
+refuses changed references, original tests, frozen payload hashes or unknown
+generator revisions. Published answers/tests cannot be replaced after scoring.
+
+```fish
+bash scripts/run_both_datasets_docker.sh prepare-hidden
+and bash scripts/run_both_datasets_docker.sh evaluate
+```
+
+DeGPT runs byte-identical vendor files in a private writable per-worker directory
+because its import-time logger writes alongside `util.py`. The backend mount
+stays read-only. Interpreter preflight imports the real `role` and `chat` modules
+from that copy before inference.
+
+The gateway invalidates a failed SK2 process before the next request. It never
+silently replays an ambiguous generation. After two consecutive backend failures
+for one checkpoint, requests for that checkpoint receive a recoverable HTTP 503
+for 60 seconds before another restart attempt; other checkpoints and pipelines
+remain available. Successful generation clears that checkpoint's failure count.
+Launch failures retain the exact unsubmitted payload; empty/non-JSON upstream
+responses retain their HTTP status/body. Input-policy rejections remain HTTP 400
+and do not restart a healthy checkpoint.
+
+Private launchers preserve container state and the last 500 timestamped log lines
+under `backend_logs/` before removing containers. SK2 serving failures additionally
+save the last 2,000 lines, runtime state and GPU-3 diagnostics in `backend_failures/`,
+linked from the request's error bundle. These changes preserve evidence; they do
+not establish the cause or resolution of a CUDA/Xid fault. Use the isolated
+`diagnose-sk2` action after the main run concludes to obtain that traceback.
 
 ## Length policy and remaining limits
 
@@ -307,6 +350,18 @@ Model settings and the request's token budget are retained. Diagnostic answers
 are not inserted into benchmark results. Only the newly started container is
 stopped afterward; its stopped container and the evidence files are retained.
 
+For incomplete reference-generation diagnostics, `collect-evidence` creates a
+small `supplemental_evidence_<timestamp>.tar.gz` in the run directory. It includes
+the affected original C sources, wrappers, I/O files, required staged headers,
+reference stderr/driver examples and runtime logs. It excludes model output/error
+bundles already supplied and credential `.env` files. It makes no model calls
+and does not modify benchmark results. Collect after a diagnostic replay to
+include its server traceback in the same archive:
+
+```fish
+bash scripts/run_both_datasets_docker.sh collect-evidence
+```
+
 ## Results and assertion denominators
 
 Inside the run directory:
@@ -328,6 +383,8 @@ Inside the run directory:
 - `hidden20/manifest.json`, `hidden20/incidents.json`: frozen suites or per-function generation failures.
 - `results/`: new answers and original workflow traces for all pipelines.
 - `reports/{exebench,humaneval}/`: original protocol summaries.
+- `reports/{exebench,humaneval}/assertions/`: original per-assertion/I/O execution records, including missing and compile-failed answers, available even with deferred hidden scoring.
+- `hidden20/failure_evidence/`: bounded reference-failure examples with native stderr, current inputs and temporary driver source retained for review.
 - `token_calls.jsonl`: submitted vLLM prompt counts and output caps, without prompt content.
 - `final_hidden/answers_frozen.json`: planned-cell identities and candidate/metadata hashes before exposure.
 - `final_hidden/summary.csv`: separate original and hidden counts, one row per planned pipeline/function/optimization cell.
@@ -336,19 +393,34 @@ Inside the run directory:
 
 For HumanEval, `original_assert_{total,pass,failed,executed,not_run}` preserves
 the frozen original statement-level denominator. `hidden_assert_*` counts the
-20 new input/output assertions separately, and `combined_assert_*` adds them.
+additional input/output assertions separately, and `combined_assert_*` adds them.
 These counts are also retained when compilation fails or an answer is missing:
 unexecuted assertions remain in the denominator and are marked `not_run`.
 Original assertion failures do not stop counting later assertions. The original
 161 tasks contain 1,130 assertions, not 161 tests.
 
 Unsupported NOVA rows have zero observed passes/failures/executions and all
-original plus 20 hidden assertions marked `not_run_unsupported`. They retain
+original plus their planned hidden assertions marked `not_run_unsupported`. They retain
 their denominators. Across the full HumanEval matrix, the planned denominators
-remain 45,200 original assertions and 128,800 hidden assertions; unsupported
+remain 45,200 original assertions and 127,080 hidden assertions; unsupported
 rows are explicitly distinguishable from compilation failures and wrong answers.
 An executor exception marks only the affected assertion as not run; previously
 observed verdicts are retained and later assertions still execute.
+
+The requested hidden count remains 20 per task. The approved finite-domain
+exception applies only to four exact accepted C sources, verified by normalized
+source hashes: `f` has 17 unused positive inputs before even-factorial overflow;
+`special_factorial` has 4; `starts_one_ends` has 14; `prime_fib` has 2.
+The latter proof exhaustively tests primality of every Fibonacci number before
+signed 64-bit addition overflows. Every available unused input is enumerated;
+expected outputs still require sanitized, repeatable C reference executions.
+The other 157 HumanEval tasks and all ExeBench functions still require 20.
+The original requested HumanEval total is 128,800; the proven-domain shortfall
+is 1,720 across eight pipelines and five optimization levels. Results retain
+`hidden_requested_count`, `hidden_domain_shortfall`, `hidden_domain_reason` and
+the actual executed/not-run assertion denominators. An arbitrary sampling or
+timeout shortfall never authorizes reducing a suite. Historical hidden90 is
+unchanged. See `decomplite/hidden_cases/finite_domains.py` for the exact proofs.
 
 ExeBench preserves original I/O-case totals separately from
 `hidden_test_{total,pass,failed,executed,not_run}`. Original ExeBench comparisons

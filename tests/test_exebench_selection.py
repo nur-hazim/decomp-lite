@@ -250,15 +250,23 @@ def test_context_tracks_tokenizer_backend_and_tool_commands(tmp_path, monkeypatc
 
 
 @pytest.mark.parametrize("other_change", [None, "tool", "budget", "tokenizer_code"])
-def test_gateway_only_fix_reuses_old_proofs_but_other_changes_do_not(cached_audit, monkeypatch, other_change):
+@pytest.mark.parametrize("revision", ["original", "legacy-adapter"])
+def test_gateway_only_fix_reuses_old_proofs_but_other_changes_do_not(cached_audit, monkeypatch, other_change, revision):
     from decomplite import token_policy as T
     path, sample, engine, calls, _ = cached_audit
     old_files = {
+        str(C.config.ROOT / "decomplite/evaluate.py"):
+            "220f775d985e267c24ddc1b73020d8d11813031ba7a5b0d109b6f4ef3d3471c8",
+        str(C.config.ROOT / "decomplite/hidden_cases/common.py"):
+            "7ba0936b162f8a8f01e3423c0a21b0d7b0dd14ca30060011947e51715f1b7f78",
         str(C.config.ROOT / "decomplite/token_policy.py"):
             "75bed0ccf5f9ced93ef7611d0757ac5629d303b2e7311a13f40499955b3daed5",
         str(C.config.ROOT / "decomplite/eligibility_cache.py"):
             "f6d765344658308a57de969a96b34d378307b31433f019901dd87fbdfe43f3e1",
     }
+    if revision == "legacy-adapter":
+        old_files[str(C.config.ROOT / "decomplite/token_policy.py")] = "312746320bc85d60ce676a2da28790f4308444b6bfed85123c7259d475e91de0"
+        old_files[str(C.config.ROOT / "decomplite/eligibility_cache.py")] = "fc56ec3b4eea2d1716137a2e48d089906b3c55b4fc0a69b78e94ef97faf582f0"
     engine.update(files=old_files, tools="same compiler")
     C.EligibilityCache(path, path.parent).check(sample)
     engine["files"] = {name: "gateway-only-update" for name in old_files}

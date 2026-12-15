@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+from contextlib import contextmanager
+from contextvars import ContextVar
 import json
 import math
 import os
@@ -11,6 +13,38 @@ import subprocess
 import tempfile
 
 from . import CASES, PROTOCOL
+
+_EVIDENCE = ContextVar("hidden_reference_failure_evidence", default=None)
+
+
+@contextmanager
+def capture_failures(folder):
+    token = _EVIDENCE.set(dict(folder=Path(folder), counts={}))
+    try: yield
+    finally: _EVIDENCE.reset(token)
+
+
+def save_execution_failure(command, cwd, status, stdout, stderr):
+    state = _EVIDENCE.get()
+    if state is None: return
+    count = state["counts"].get(status, 0)
+    if count >= 3: return  # Keep examples, not thousands of identical failures.
+    state["counts"][status] = count + 1
+    try:
+        import time
+        folder = state["folder"] / (str(time.time_ns()) + "_" + status.replace(":", "_"))
+        folder.mkdir(parents=True, exist_ok=False)
+        (folder / "execution.json").write_text(json.dumps(dict(command=list(map(str, command)),
+            cwd=str(cwd), status=status), indent=2), encoding="utf-8")
+        (folder / "stdout.txt").write_bytes(stdout[:1024*1024])
+        (folder / "stderr.txt").write_bytes(stderr[:1024*1024])
+        # The temporary native driver disappears after generation. Preserve its
+        # exact source and current input so the reference failure is reproducible.
+        for path in Path(cwd).iterdir():
+            if path.is_file() and path.suffix in (".c", ".cpp", ".json") and path.stat().st_size <= 4*1024*1024:
+                (folder / path.name).write_bytes(path.read_bytes())
+    except OSError:
+        pass  # Evidence must never change the observed reference verdict.
 
 
 def canonical(value):
@@ -71,8 +105,10 @@ def run(command, cwd, timeout=3, *, sanitized=False):
         if len(stdout) > 4 * 1024 * 1024 or len(stderr) > 4 * 1024 * 1024:
             return None, "output_limit"
         if proc.returncode:
+            save_execution_failure(command, cwd, "exit:" + str(proc.returncode), stdout, stderr)
             return None, "exit:" + str(proc.returncode)
         if any(s in stderr for s in (b"AddressSanitizer", b"runtime error:", b"UndefinedBehaviorSanitizer")):
+            save_execution_failure(command, cwd, "sanitizer", stdout, stderr)
             return None, "sanitizer"
         return stdout, "ok"
     except OSError as exc:

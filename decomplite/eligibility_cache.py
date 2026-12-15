@@ -71,10 +71,10 @@ def artifacts(sample, proof):
     return paths
 
 
-def prior_gateway_engine(snapshot):
+def prior_gateway_engines(snapshot):
     """Recognize the exact pre-fix audit fingerprint without repeating audits.
 
-    This patch changes model-card/probe handling only. Reconstruct the old
+    These patches change serving, counters and failure evidence. Reconstruct the old
     fingerprint while retaining every current input, tokenizer, tool and audit
     dependency. Unknown changes therefore cannot match an earlier proof.
     """
@@ -82,17 +82,34 @@ def prior_gateway_engine(snapshot):
     if ((T.INPUT, T.OUTPUT, T.CONTEXT) != (32768, 32768, 65536) or
             sha(inspect.getsource(T.count_tokens).encode()) !=
             "04a2bee2fe31445720c8cda207c14d9d47767642baef0881ef27e6a48a196328"):
-        return None
-    old_files = {
-        str(config.ROOT / "decomplite/token_policy.py"):
-            "75bed0ccf5f9ced93ef7611d0757ac5629d303b2e7311a13f40499955b3daed5",
-        str(config.ROOT / "decomplite/eligibility_cache.py"):
-            "f6d765344658308a57de969a96b34d378307b31433f019901dd87fbdfe43f3e1",
+        return set()
+    from decomplite import evaluate
+    from decomplite.hidden_cases import common
+    reviewed = {Path(evaluate.__file__): "fc9ee7c2c4dac361dbdd00d9ec08c4cb587f3c53d6dcfce9f8826a6144fa777f",
+                Path(common.__file__): "a1b9a41ad3a05e0797958af8e06a5971fa578fa92d4d262f0785acaa41858442"}
+    if any(sha(p.read_bytes().replace(b"\r\n", b"\n")) != digest for p, digest in reviewed.items()):
+        return set()
+    paths = [str(config.ROOT / "decomplite" / name) for name in ("token_policy.py", "eligibility_cache.py")]
+    if not set(paths) <= snapshot.get("files", {}).keys():
+        return set()
+    # These exact revisions have identical CPU counting and eligibility rules.
+    # Only HTTP serving/error handling and this migration code changed. Every
+    # other dependency, tokenizer, source and cached artifact must still match.
+    revisions = (
+        ("75bed0ccf5f9ced93ef7611d0757ac5629d303b2e7311a13f40499955b3daed5",
+         "f6d765344658308a57de969a96b34d378307b31433f019901dd87fbdfe43f3e1"),
+        ("312746320bc85d60ce676a2da28790f4308444b6bfed85123c7259d475e91de0",
+         "fc56ec3b4eea2d1716137a2e48d089906b3c55b4fc0a69b78e94ef97faf582f0"),
+    )
+    old_evaluate = {
+        str(config.ROOT / "decomplite/evaluate.py"): "220f775d985e267c24ddc1b73020d8d11813031ba7a5b0d109b6f4ef3d3471c8",
+        str(config.ROOT / "decomplite/hidden_cases/common.py"): "7ba0936b162f8a8f01e3423c0a21b0d7b0dd14ca30060011947e51715f1b7f78",
     }
-    if not old_files.keys() <= snapshot.get("files", {}).keys():
-        return None
-    previous = dict(snapshot, files=dict(snapshot["files"], **old_files))
-    return sha(json.dumps(previous, sort_keys=True).encode())
+    old_evaluate = {k: v for k, v in old_evaluate.items() if k in snapshot["files"]}
+    # evaluate.py now also retains per-I/O execution counts. Reference verdicts,
+    # compiler flags, comparison rules and original inputs remain identical.
+    return {sha(json.dumps(dict(snapshot, files=dict(snapshot["files"], **old_evaluate, **dict(zip(paths, hashes)))),
+                           sort_keys=True).encode()) for hashes in revisions}
 
 
 class EligibilityCache:
@@ -100,21 +117,21 @@ class EligibilityCache:
         self.path, self.backend = path, backend
         self.records = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         self._engine = None
-        self._prior_engine = None
+        self._prior_engines = set()
 
     def check(self, sample):
         from decomplite import rerun_data as D
         if self._engine is None:
             snapshot = context(self.backend)
             self._engine = sha(json.dumps(snapshot, sort_keys=True).encode())
-            self._prior_engine = prior_gateway_engine(snapshot)
+            self._prior_engines = prior_gateway_engines(snapshot)
         # ExeBench has multiple source records with the same fname. Their audit
         # identities must remain separate even though build caches share names.
         key = sample.repo + "/" + sample.name + "|" + str(sample.source_path.resolve())
         identity = dict(engine=self._engine, sample=fingerprint(sample), function=sample.function)
         saved = self.records.get(key)
         compatible = saved and (saved["identity"]["engine"] == self._engine or
-                                self._prior_engine is not None and saved["identity"]["engine"] == self._prior_engine)
+                                saved["identity"]["engine"] in self._prior_engines)
         if (compatible and dict(saved["identity"], engine=self._engine) == identity
                 and saved.get("artifacts")):
             try:

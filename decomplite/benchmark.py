@@ -487,6 +487,40 @@ def _rate(rows: list, key: str) -> str:
 
 def phase_eval(cfg: BenchmarkConfig, cells, *, workers: int) -> Path:
     """Score what is on disk and write reports/summary.csv."""
+    def assertion_result(cell, text=None, harness=None):
+        if cell.sample.test_path is None and cell.sample.repo != "multipl_e_humaneval":
+            return dict(assert_total=0, assert_pass=0, assert_failed=0, assert_executed=0, assert_not_run=0, assertions=[])
+        if cell.sample.repo == "multipl_e_humaneval":
+            from decomplite import humaneval_asserts as HA
+            total = len(HA.assertion_source(cell.sample)[2])
+            if text is not None:
+                path = (cfg.report_out_dir / "assertion_details" / cell.pipeline.name / _safe(cell.model)
+                        / cell.sample.repo / cell.opt / (cell.sample.name + ".json"))
+                return HA.cached_evaluate(cell.sample, text, path, 5)
+        elif cell.sample.io_path:
+            from decomplite.hidden_cases.exebench import original_inputs
+            total = len(original_inputs(cell.sample))
+            if harness is not None:
+                return harness
+        else:
+            total = 1
+            if harness is not None:
+                return harness
+        return dict(assert_total=total, assert_pass=0, assert_failed=0, assert_executed=0,
+                    assert_not_run=total, assertions=[dict(index=i, passed=False,
+                    status="not_run_unsupported" if cell.unsupported else "not_run_missing_answer") for i in range(total)])
+
+    def save_assertions(cell, row, verdict):
+        row.update({"original_" + k: v for k, v in verdict.items() if k.startswith("assert_")})
+        path = (cfg.report_out_dir / "assertions" / cell.pipeline.name / _safe(cell.model)
+                / cell.sample.repo / cell.opt / (cell.sample.name + ".json"))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        row["original_assertions_file"] = str(path)
+        total = verdict["assert_total"]
+        if not verdict.get("assertions"):
+            verdict = dict(verdict, assertions=[dict(index=i, passed=False, status="not_run_compile_error") for i in range(total)])
+        B.write_atomic(path, json.dumps(verdict, indent=2))
+
     def one(cell):
         b = None if cell.unsupported else B.build(cell.sample, cell.opt)
         meta = cell.meta()
@@ -506,6 +540,8 @@ def phase_eval(cfg: BenchmarkConfig, cells, *, workers: int) -> Path:
         }
         from decomplite.unsupported import result_fields, original_not_run
         row.update(result_fields(cell.unsupported, generated=generated))
+        row["original_test_count_unit"] = ("assertion" if cell.sample.repo == "multipl_e_humaneval" else
+                                           "io_pair" if cell.sample.io_path else "harness" if cell.sample.test_path else "none")
         for name in ("total", "pass", "failed", "executed", "not_run"):
             row["original_assert_" + name] = ""
         from decomplite.loop_detection import evaluate as evaluate_loop
@@ -517,8 +553,10 @@ def phase_eval(cfg: BenchmarkConfig, cells, *, workers: int) -> Path:
             row.update(eval_status="unsupported", error="", error_artifact="", llm_calls=0,
                        input_tokens=0, output_tokens=0, latency_s=0, test_pass=0, test_total=1)
             row.update({"original_" + k: v for k, v in counts.items() if k.startswith("assert_")})
+            save_assertions(cell, row, counts)
             return row
         err = b.error or meta.get("error") or ""
+        text, h = None, None
         if generated:
             for k in ("llm_calls", "input_tokens", "output_tokens", "latency_s", "stopped"):
                 row[k] = meta.get(k, "")
@@ -538,9 +576,11 @@ def phase_eval(cfg: BenchmarkConfig, cells, *, workers: int) -> Path:
                     "candidate_sha256": hashlib.sha256(text.encode()).hexdigest(), **h}, indent=2))
         elif cell.out_path.exists():
             err = "stale: made with different pipeline settings"
+        save_assertions(cell, row, assertion_result(cell, text, h))
         row["error"] = _first_line(err, "")
         if (err or not generated or not b.ok or row["standalone_compile"] == 0
-                or row["compile_ok"] == 0 or row["test_passed"] == 0 or row.get("Is_Overtoken") == 1):
+                or row["compile_ok"] == 0 or row["test_passed"] == 0 or row.get("Is_Overtoken") == 1
+                or row.get("original_assert_failed", 0) or generated and row.get("original_assert_not_run", 0)):
             from decomplite.diagnostics import save_cell_error
             row["error_artifact"] = save_cell_error(cfg, cell, stage="evaluation", error=err or "compilation, test, missing-answer, or agentic-loop failure",
                 metadata=dict(generation=meta, evaluation=row, agent_execution_trace=meta.get("agent_execution_trace"),
@@ -569,6 +609,11 @@ def phase_eval(cfg: BenchmarkConfig, cells, *, workers: int) -> Path:
                     metadata=meta, exception=exc,
                     output=cell.out_path.read_text() if cell.out_path.exists() else None)
             except Exception as archive_error: print("Error artifact could not be written:", archive_error)
+            try:
+                verdict = assertion_result(cell)
+                for record in verdict["assertions"]: record["status"] = "not_run_runtime_error"
+                save_assertions(cell, row, verdict)
+            except Exception as count_error: print("Assertion counts could not be written:", count_error)
             return row
 
     rows = _map(safe_one, cells, workers, "eval")

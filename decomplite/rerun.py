@@ -46,6 +46,20 @@ def launchers(backend, root):
     # a successful match into SIGPIPE on the docker-info producer.
     text = replace_once(text, "if docker info 2>/dev/null | grep -qi 'nvidia'; then return 0; fi",
                         "if docker info --format '{{json .Runtimes}}' | grep -i '\"nvidia\"' >/dev/null; then return 0; fi")
+    archive = '''
+rerun_archive_container() {
+  local name="$1" folder
+  folder=RERUN_LOG_ROOT/"$(date -u +%Y%m%dT%H%M%S%N)_${name}"
+  mkdir -p "$folder" || return 0
+  docker logs --timestamps --tail 500 "$name" >"$folder/server.log" 2>&1 || true
+  docker inspect --format '{{json .State}}' "$name" >"$folder/state.json" 2>&1 || true
+}
+'''.replace("RERUN_LOG_ROOT", shlex.quote(str(root / "backend_logs")))
+    text = replace_once(text, 'container_name() { echo "${CONTAINER_PREFIX}-vllm-$1"; }',
+                        'container_name() { echo "${CONTAINER_PREFIX}-vllm-$1"; }\n' + archive)
+    if text.count('docker rm -f "$name"') != 3:
+        raise ValueError("backend container-removal sites need review")
+    text = text.replace('docker rm -f "$name"', 'rerun_archive_container "$name"; docker rm -f "$name"')
     query = 'nvidia-smi --id="$VLLM_GPU"'
     if text.count(query) != 2: raise ValueError("backend GPU-query sites need review")
     text = text.replace(query, 'nvidia-smi --id="${DECOMPLITE_GPU_UUID:-$VLLM_GPU}"')
@@ -447,7 +461,8 @@ def run(args):
         execute_runtime(args, configs, control)
     deferred = getattr(args, "defer_hidden", False)
     if deferred:
-        dump(root / "HIDDEN_EVALUATION_PENDING.json", dict(status="pending", assertions_per_cell=20,
+        dump(root / "HIDDEN_EVALUATION_PENDING.json", dict(status="pending", maximum_assertions_per_cell=20,
+             count_policy="20_except_proven_finite_domains",
              configs=list(map(str, configs)), incidents=str(root / "hidden20/incidents.json")))
         print("Decompilation and original-test evaluation concluded; final hidden evaluation remains pending.", flush=True)
     else:
@@ -458,7 +473,7 @@ def run(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["prepare", "host-check", "preflight", "smoke", "run", "evaluate", "retry", "diagnose-sk2"])
+    p.add_argument("action", choices=["prepare", "host-check", "preflight", "smoke", "run", "prepare-hidden", "evaluate", "retry", "diagnose-sk2", "collect-evidence"])
     p.add_argument("--run-root", type=Path, required=True)
     p.add_argument("--backend-root", type=Path, required=True)
     p.add_argument("--source-root", type=Path)
@@ -470,9 +485,10 @@ def main():
     p.add_argument("--generation-budget", type=float, default=300)
     p.add_argument("--max-candidates", type=int, default=4096)
     p.add_argument("--defer-hidden", action="store_true",
-                   help="preflight/smoke/run: require generation eligibility but defer hidden-suite preparation and final scoring")
+                   help="preflight/smoke/run/retry: require generation eligibility but defer hidden-suite preparation and final scoring")
     p.add_argument("--retry-scope", choices=["all", "unsupported", "errors"], default="all")
     p.add_argument("--retry-cell", action="append", default=[], help="exact key(s) from retry_queue.json")
+    p.add_argument("--retry-pipeline", action="append", default=[], help="restrict follow-up to named pipeline(s)")
     p.add_argument("--retry-id", help="new follow-up directory name; defaults to a timestamp")
     p.add_argument("--error-artifact", type=Path, help="diagnose-sk2: one archived model_request metadata.json")
     a = p.parse_args()
@@ -504,12 +520,23 @@ def main():
     for key in ("A4D_AUTHOR_MAX_TOKENS", "DEGPT_MAX_TOKENS", "FIDELITYGPT_MAX_TOKENS"):
         os.environ[key] = str(OUTPUT)
     try:
-        if a.action == "diagnose-sk2":
+        if a.action == "collect-evidence":
+            from decomplite.collect_evidence import collect
+            collect(a.run_root)
+        elif a.action == "diagnose-sk2":
             from decomplite.sk2_diagnostic import run as diagnose
             diagnose(a)
         elif a.action == "retry":
             from decomplite.retry import run as retry
             retry(a)
+        elif a.action == "prepare-hidden":
+            if not (a.run_root / "RUN_COMPLETE.json").is_file():
+                raise ValueError("the main run must conclude before preparing follow-up hidden suites")
+            if (a.run_root / "final_hidden/answers_frozen.json").exists():
+                raise ValueError("answers/tests already frozen for final scoring; use the existing suites")
+            from decomplite.hidden_all20 import generate
+            generate([a.run_root / ("benchmark_" + key + ".yaml") for key in ("exebench", "humaneval")],
+                     a.run_root / "hidden20", budget=a.generation_budget, max_candidates=a.max_candidates)
         elif a.action == "evaluate":
             from decomplite.hidden_all20 import evaluate
             evaluate([a.run_root / ("benchmark_" + key + ".yaml") for key in ("exebench", "humaneval")],

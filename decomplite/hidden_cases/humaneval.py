@@ -235,7 +235,7 @@ def mutate(value, name, registry, rng, observations):
     if typ.kind in ("int", "float"):
         obs = [v for v in observations if isinstance(v, (int, float)) and not isinstance(v, bool)] or [value]
         lo, hi = min(obs), max(obs)
-        span = min(max(hi - lo, 8), 256)
+        span = min(max(hi - lo, 32), 256)
         low = max(-(2**63), lo - span) if typ.kind == "int" else lo - span
         high = min(2**63-1, hi + span) if typ.kind == "int" else hi + span
         # Preserve a nonnegative/positive domain indicated by every seed.
@@ -252,6 +252,12 @@ def mutate(value, name, registry, rng, observations):
     if typ.kind == "bool":
         return not value
     if typ.kind == "string":
+        # Preserve observed lexical tokens in some proposals. Character-level
+        # edits alone almost never produce a valid member of a word vocabulary
+        # (e.g. sort_numbers). The same sanitizer/reference checks still apply.
+        words = sorted({word for text in observations if isinstance(text, str) for word in text.split()})
+        if words and any(isinstance(text, str) and " " in text for text in observations) and rng.random() < .5:
+            return " ".join(rng.choice(words) for _ in range(rng.randint(1, 12)))
         if not value:
             return rng.choice(["a", "0", " "])
         chars = sorted(set("".join(v for v in observations if isinstance(v, str)))) or list(value)

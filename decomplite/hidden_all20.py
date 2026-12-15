@@ -12,6 +12,7 @@ from decomplite import build as B, config, evaluate as E
 from decomplite.benchmark import Cell, resolve
 from decomplite.hidden_cases.common import canonical, fingerprint, load_suite, sample_id, sha
 from decomplite.hidden_cases.generate import adapter, engine_hash, exclusions, generate_one, suite_path
+from decomplite.hidden_cases.finite_domains import policy as finite_policy, required_count
 
 COUNT = 20
 
@@ -37,8 +38,22 @@ def generate(configs, root, *, budget=300, max_candidates=4096):
     if path.exists():
         manifest = json.loads(path.read_text(encoding="utf-8"))
         if manifest["identity"] != identity:
-            raise ValueError("hidden generator or selection changed; use a new run directory")
+            from decomplite.hidden_cases.generate import COMPATIBLE_ENGINES
+            previous = manifest["identity"]
+            if (previous.get("engine") not in COMPATIBLE_ENGINES or
+                    dict(previous, engine=identity["engine"]) != identity or
+                    (root.parent / "final_hidden/answers_frozen.json").exists()):
+                raise ValueError("hidden generator or selection changed; use a new run directory")
+            # Keep the old manifest for review, never overwrite frozen cases.
+            backup = root / ("manifest_before_" + previous["engine"] + ".json")
+            if not backup.exists(): B.write_atomic(backup, path.read_text(encoding="utf-8"))
+            manifest["identity"] = identity
+            manifest["migrated_from_engine"] = previous["engine"]
     for i, (key, sample) in enumerate(samples.items(), 1):
+        previous_entry = manifest["entries"].get(key, {})
+        if previous_entry.get("status") == "complete":
+            load_suite(suite_path(root, sample), sample, previous_entry["sha256"],
+                       n_cases=required_count(sample, COUNT))
         entry = generate_one(sample, root, n_cases=COUNT, budget=budget, max_candidates=max_candidates)
         manifest["entries"][key] = entry
         B.write_atomic(path, json.dumps(manifest, indent=2))
@@ -60,7 +75,10 @@ def verify(configs, root):
         entry = manifest["entries"].get(key, {})
         if entry.get("status") != "complete":
             raise ValueError("incomplete hidden suite: " + key)
-        suite, _ = load_suite(suite_path(root, sample), sample, entry["sha256"], n_cases=COUNT)
+        count = required_count(sample, COUNT)
+        suite, _ = load_suite(suite_path(root, sample), sample, entry["sha256"], n_cases=count)
+        if count < COUNT and suite["provenance"].get("finite_domain") != finite_policy(sample):
+            raise ValueError("missing or changed finite-domain proof: " + key)
         excluded = exclusions(sample)
         if {canonical(c["input"]) for c in suite["cases"]} & excluded:
             raise ValueError("hidden cases overlap original inputs: " + key)
@@ -93,12 +111,13 @@ def freeze(cells, destination, manifest):
 
 
 def score_hidden(sample, text, suite, timeout, *, unsupported=None):
-    result = dict(hidden_test_total=COUNT, hidden_test_pass=0, hidden_test_failed=0,
-                  hidden_test_executed=0, hidden_test_not_run=COUNT, hidden_compile_ok=0,
+    count = suite.get("n_cases", COUNT)
+    result = dict(hidden_test_total=count, hidden_test_pass=0, hidden_test_failed=0,
+                  hidden_test_executed=0, hidden_test_not_run=count, hidden_compile_ok=0,
                   hidden_test_passed=0, assertions=[])
     if text is None:
         result["error"] = "unsupported" if unsupported else "missing_or_stale_answer"
-        result["assertions"] = [dict(index=i, passed=False, status="not_run_unsupported" if unsupported else "not_run_missing_answer") for i in range(COUNT)]
+        result["assertions"] = [dict(index=i, passed=False, status="not_run_unsupported" if unsupported else "not_run_missing_answer") for i in range(count)]
         if unsupported:
             result.update(hidden_compile_ok=None, hidden_test_passed=None,
                           unsupported_reason=unsupported["reason"], execution_status="not_run")
@@ -111,7 +130,7 @@ def score_hidden(sample, text, suite, timeout, *, unsupported=None):
                       if sample.repo == "multipl_e_humaneval" else module.build(sample, work, candidate=text))
         except Exception as exc:
             result["error"] = str(exc)
-            result["assertions"] = [dict(index=i, passed=False, status="not_run_compile_error") for i in range(COUNT)]
+            result["assertions"] = [dict(index=i, passed=False, status="not_run_compile_error") for i in range(count)]
             return result
         result["hidden_compile_ok"] = 1
         for i, case in enumerate(suite["cases"]):
@@ -127,9 +146,9 @@ def score_hidden(sample, text, suite, timeout, *, unsupported=None):
                 status=status if status != "ok" else "pass" if passed else "output_mismatch"))
             result["hidden_test_pass"] += int(passed)
             result["hidden_test_executed"] += 1
-        result["hidden_test_not_run"] = COUNT - result["hidden_test_executed"]
+        result["hidden_test_not_run"] = count - result["hidden_test_executed"]
         result["hidden_test_failed"] = result["hidden_test_executed"] - result["hidden_test_pass"]
-        result["hidden_test_passed"] = int(result["hidden_test_pass"] == COUNT)
+        result["hidden_test_passed"] = int(result["hidden_test_pass"] == count)
     return result
 
 
@@ -158,7 +177,8 @@ def evaluate(configs, suites, output, timeout=3):
             text = cell.out_path.read_text(encoding="utf-8")
         sample = cell.sample
         entry = manifest["entries"][sample_id(sample)]
-        suite, suite_sha = load_suite(suite_path(suites, sample), sample, entry["sha256"], n_cases=COUNT)
+        count = required_count(sample, COUNT)
+        suite, suite_sha = load_suite(suite_path(suites, sample), sample, entry["sha256"], n_cases=count)
         identity = dict(candidate=expected, suite=suite_sha, engine=engine_hash(), timeout=timeout)
         checkpoint = output / "cells" / (key + ".json")
         checkpoint.parent.mkdir(parents=True, exist_ok=True)
@@ -172,10 +192,10 @@ def evaluate(configs, suites, output, timeout=3):
                 detail = dict(hidden=(score_hidden(sample, None, suite, timeout, unsupported=unsupported)
                                       if unsupported else score_hidden(sample, text, suite, timeout)))
             except Exception as exc:
-                detail = dict(hidden=dict(hidden_test_total=COUNT, hidden_test_pass=0, hidden_test_failed=0,
-                    hidden_test_executed=0, hidden_test_not_run=COUNT, hidden_compile_ok=None, hidden_test_passed=None,
+                detail = dict(hidden=dict(hidden_test_total=count, hidden_test_pass=0, hidden_test_failed=0,
+                    hidden_test_executed=0, hidden_test_not_run=count, hidden_compile_ok=None, hidden_test_passed=None,
                     runtime_error=str(exc), runtime_traceback=traceback.format_exc(), assertions=[
-                        dict(index=j, passed=False, status="not_run_runtime_error") for j in range(COUNT)]))
+                        dict(index=j, passed=False, status="not_run_runtime_error") for j in range(count)]))
             if sample.repo == "multipl_e_humaneval":
                 from decomplite import humaneval_asserts as HA
                 try: _, _, statements = HA.assertion_source(sample)
@@ -215,6 +235,9 @@ def evaluate(configs, suites, output, timeout=3):
         base = dict(pipeline=cell.pipeline.name, model=cell.model, repo=sample.repo, function=sample.name, opt=cell.opt)
         from decomplite.loop_detection import evaluate as evaluate_loop
         row = dict(base)
+        proof = finite_policy(sample)
+        row.update(hidden_requested_count=COUNT, hidden_domain_shortfall=COUNT-count,
+                   hidden_domain_reason=proof["reason"] if proof else "")
         from decomplite.unsupported import result_fields
         row.update(result_fields(unsupported, generated=text is not None))
         try: generation_meta = cell.meta() if hasattr(cell, "meta") else {}

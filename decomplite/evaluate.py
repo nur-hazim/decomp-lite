@@ -201,11 +201,14 @@ def _run(cmd, cwd: Path, timeout: float) -> Optional[int]:
         return None
 
 
-def _run_tests(binp: Path, work: Path, io_path: Optional[Path], *, protocol="legacy") -> tuple[int, int, str]:
+def _run_tests(binp: Path, work: Path, io_path: Optional[Path], *, protocol="legacy", records=None) -> tuple[int, int, str]:
     """(passed, total, note). Every test case runs; one failure does not stop
     the rest, so passed/total is a true pass rate."""
     if io_path is None:
         rc = _run([str(binp)], work, IO_TIMEOUT_S)
+        if records is not None:
+            records.append(dict(index=0, passed=rc == 0, executed=True,
+                                status="pass" if rc == 0 else "timeout" if rc is None else f"exit {rc}"))
         return int(rc == 0), 1, "" if rc == 0 else ("timeout" if rc is None else f"exit {rc}")
     opener = gzip.open if io_path.suffix == ".gz" else open
     with opener(io_path, "rt") as fh:
@@ -214,28 +217,38 @@ def _run_tests(binp: Path, work: Path, io_path: Optional[Path], *, protocol="leg
     passed, first, deadline = 0, "", time.monotonic() + IO_BUDGET_S
     for i, pair in enumerate(pairs):
         why = ""
+        executed, ok = False, False
         if time.monotonic() >= deadline:
             why = f"time budget of {IO_BUDGET_S:.0f}s exhausted"
         else:
-            inj.write_text(json.dumps(_io_dict(pair.get("input"))))
-            outj.unlink(missing_ok=True)
-            rc = _run([str(binp), str(inj), str(outj)], work, IO_TIMEOUT_S)
-            if rc is None:
-                why = "timeout"
-            elif protocol == "strict-v1" and rc != 0:
-                why = f"exit {rc}"
-            elif not outj.exists():
-                why = "no output produced"
-            else:
-                try:
-                    compare = _strict_diff_io if protocol == "strict-v1" else _diff_io
-                    ok = compare(json.loads(outj.read_text()), _io_dict(pair.get("output")))
-                except json.JSONDecodeError:
-                    ok = False
-                passed += int(ok)
-                why = "" if ok else "output mismatch"
+            try:
+                inj.write_text(json.dumps(_io_dict(pair.get("input"))))
+                outj.unlink(missing_ok=True)
+                rc = _run([str(binp), str(inj), str(outj)], work, IO_TIMEOUT_S)
+                executed = True
+                if rc is None:
+                    why = "timeout"
+                elif protocol == "strict-v1" and rc != 0:
+                    why = f"exit {rc}"
+                elif not outj.exists():
+                    why = "no output produced"
+                else:
+                    try:
+                        compare = _strict_diff_io if protocol == "strict-v1" else _diff_io
+                        ok = compare(json.loads(outj.read_text()), _io_dict(pair.get("output")))
+                    except json.JSONDecodeError:
+                        ok = False
+                    passed += int(ok)
+                    why = "" if ok else "output mismatch"
+            except Exception as exc:
+                why = f"runtime error: {type(exc).__name__}: {exc}"
         if why and not first:
             first = f"test {i}: {why}"
+        if records is not None:
+            records.append(dict(index=i, passed=bool(ok), executed=executed,
+                                status=("pass" if ok else why) if executed else
+                                "not_run_runtime_error" if why.startswith("runtime error:") else "not_run_budget",
+                                diagnostic=why))
     return passed, len(pairs), first
 
 
@@ -253,6 +266,16 @@ def harness(sample: Sample, text: str, function: str, *, run: bool = True, proto
            "test_pass": None, "test_total": None, "test_output": "", "status": "ok"}
     if sample.test_path is None:
         return dict(out, status="no_harness")
+    if run:
+        total = 1
+        if sample.io_path:
+            opener = gzip.open if sample.io_path.suffix == ".gz" else open
+            with opener(sample.io_path, "rt", encoding="utf-8") as inputs:
+                total = len(json.load(inputs))
+        out.update(test_total=total, test_pass=0, assert_total=total, assert_pass=0,
+                   assert_failed=0, assert_executed=0, assert_not_run=total,
+                   test_count_unit="io_pair" if sample.io_path else "harness",
+                   assertions=[dict(index=i, passed=False, executed=False, status="not_run") for i in range(total)])
     try:
         reference = sample.source_path.read_bytes()
         span = next(((s, e) for name, s, e in _function_defs(reference) if name == function), None)
@@ -303,8 +326,12 @@ def harness(sample: Sample, text: str, function: str, *, run: bool = True, proto
             return out
         if not tc.can_execute():
             return dict(out, status="built, but this machine cannot run x86-64 Linux binaries")
-        passed, total, note = _run_tests(binp, work, sample.io_path, protocol=protocol)
+        records = []
+        passed, total, note = _run_tests(binp, work, sample.io_path, protocol=protocol, records=records)
+        executed = sum(record["executed"] for record in records)
         out.update(test_pass=passed, test_total=total,
+                   assert_total=total, assert_pass=passed, assert_executed=executed,
+                   assert_failed=executed-passed, assert_not_run=total-executed, assertions=records,
                    test_passed=int(total > 0 and passed == total),
                    test_output=f"{passed}/{total} passed" + (f"; {note}" if note else ""))
     return out

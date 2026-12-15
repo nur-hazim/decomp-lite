@@ -106,7 +106,7 @@ class RunControl:
         from decomplite.hidden_all20 import cell_key
         from decomplite.unsupported import digest
         from decomplite.rerun import dump
-        queue, planned, looping = {}, 0, set()
+        queue, planned, looping, hidden_total = {}, 0, set(), 0
         summary = self.root / "final_hidden/summary.csv"
         if summary.is_file():
             try:
@@ -119,12 +119,31 @@ class RunControl:
             try: cells = self.cells(path)
             except Exception as exc:
                 self.record("retry_catalog", exc); continue
+            original_failures = set()
+            settings = self.catalog.get(path, (None, cells))[0]
+            original_summary = getattr(settings, "report_out_dir", self.root / "no_report") / "summary.csv"
+            if original_summary.is_file():
+                try:
+                    with original_summary.open(newline="", encoding="utf-8") as summary_file:
+                        for row in csv.DictReader(summary_file):
+                            row_key = "/".join(row[k] for k in ("pipeline", "model", "repo", "opt", "function"))
+                            if row.get("Is_Overtoken") == "1": looping.add(row_key)
+                            if (row.get("generated") == "1" and
+                                    (any(row.get(k) == "0" for k in ("standalone_compile", "compile_ok", "test_passed"))
+                                     or any(int(row.get(k) or 0) > 0 for k in ("original_assert_failed", "original_assert_not_run"))
+                                     or row.get("eval_status") == "evaluation_error")):
+                                original_failures.add(row_key)
+                except Exception as exc: self.record("retry_original_summary", exc)
             for cell in cells:
                 planned += 1
+                if hidden_evaluation_pending:
+                    from decomplite.hidden_cases.finite_domains import required_count
+                    hidden_total += required_count(cell.sample)
                 reasons = []
                 if cell.unsupported: reasons.append("unsupported")
                 else:
                     if cell_key(cell) in looping: reasons.append("agentic_loop")
+                    if cell_key(cell) in original_failures: reasons.append("original_evaluation_failed")
                     try:
                         if not cell.is_current(): reasons.append("generation_missing_or_failed")
                     except Exception: reasons.append("generation_metadata_error")
@@ -154,7 +173,9 @@ class RunControl:
             finished_ns=time.time_ns(), parent=str(parent) if parent else None)
         if hidden_evaluation_pending:
             completion.update(status="generation_concluded_hidden_pending", hidden_evaluation_status="pending",
-                              hidden_assertions_planned=20 * planned, hidden_assertions_executed=0,
-                              hidden_assertions_not_run=20 * planned)
+                              hidden_assertions_requested=20 * planned,
+                              hidden_assertions_planned=hidden_total, hidden_assertions_executed=0,
+                              hidden_assertions_not_run=hidden_total,
+                              hidden_finite_domain_shortfall=20 * planned-hidden_total)
         dump(self.root / "RUN_COMPLETE.json", completion)
         print(f"Run concluded: {planned} planned cells; {len(queue)} queued for optional follow-up.", flush=True)

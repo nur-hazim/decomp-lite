@@ -11,7 +11,12 @@ import time
 from . import CASES, PROTOCOL
 from . import exebench, humaneval
 from .common import (canonical, case_seed, fingerprint, finite, load_suite,
-                     publish, sample_id, sha)
+                     publish, sample_id, sha, capture_failures)
+
+# Reviewed migration: only proposal coverage, finite-domain counts and failure
+# evidence change. Existing sanitized, repeatable cases remain frozen byte for
+# byte; source/test fingerprints and disjointness must still validate.
+COMPATIBLE_ENGINES = {"edbb984bbcba8e0e2125a8856aecfd637fb8c33cc24011bf8085d21afe51765f"}
 
 
 def adapter(sample):
@@ -54,6 +59,11 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
     started = time.monotonic()
     result = dict(sample=sample_id(sample), status="failed", n_cases=0)
     try:
+        from .finite_domains import policy
+        domain = policy(sample, n_cases)
+        if domain:
+            n_cases = domain["required"]
+            result["finite_domain"] = domain
         excluded = exclusions(sample)
         target = suite_path(root, sample)
         if target.exists():
@@ -64,7 +74,8 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
                 raise ValueError("published inputs overlap the original repair cases")
             return dict(result, status="complete", n_cases=n_cases, sha256=digest, cached=True)
         from decomplite import evaluate as E
-        baseline = E.harness(sample, sample.source_path.read_text(encoding="utf-8"),
+        from decomplite.rerun_data import reference_body
+        baseline = E.harness(sample, reference_body(sample),
                              sample.function or sample.name, protocol="strict-v1")
         if baseline["test_passed"] != 1:
             return dict(result, status="reference_baseline_failed",
@@ -74,13 +85,22 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
                      wave=0, tried=0, cases=[], drops={})
         if checkpoint.exists():
             previous = json.loads(checkpoint.read_text(encoding="utf-8"))
-            if any(previous.get(k) != state[k] for k in ("reference", "engine", "seed", "n_cases")):
+            compatible = previous.get("engine") in COMPATIBLE_ENGINES
+            if (any(previous.get(k) != state[k] for k in ("reference", "seed")) or
+                    previous.get("engine") != state["engine"] and not compatible or
+                    previous.get("n_cases") != n_cases and not (compatible and domain)):
                 raise ValueError("stale generation checkpoint; use a new suite directory")
+            if compatible:
+                previous.update(engine=state["engine"], n_cases=n_cases,
+                                migrated_from_engine=previous["engine"])
             state = previous
+        if domain and any(c["input"] not in domain["inputs"] for c in state["cases"]):
+            raise ValueError("checkpoint input lies outside the proven unused domain")
         cases = state["cases"]
         seen = excluded | {canonical(c["input"]) for c in cases}
         drops = Counter(state["drops"])
-        with tempfile.TemporaryDirectory(prefix="agent4-hidden-reference-") as td:
+        with capture_failures(Path(root) / "failure_evidence" / sample.repo / sample.name), \
+                tempfile.TemporaryDirectory(prefix="agent4-hidden-reference-") as td:
             work = Path(td)
             plain_dir, san_dir = work / "plain", work / "san"
             plain_dir.mkdir(); san_dir.mkdir()
@@ -95,7 +115,8 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
                 # shape yields no usable reference cases.
                 scale = min(8, 2 ** (state["wave"] // 4)) if not cases else state.get("length_scale", 1)
                 state["length_scale"] = scale
-                proposals = (module.candidates(sample, rng, batch_size, length_scale=scale)
+                proposals = (domain["inputs"] if domain else
+                             module.candidates(sample, rng, batch_size, length_scale=scale)
                              if module is exebench else module.candidates(sample, rng, batch_size))
                 for value in proposals:
                     key = canonical(value)
@@ -147,6 +168,8 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
                           reference_runs_per_input=3, original_inputs_excluded=True,
                           generator="wrapper-plans" if module is exebench else "typed-frozen-input-mutations",
                           tried=state["tried"], drops=dict(drops), io_timeout_s=timeout)
+        if domain:
+            provenance["finite_domain"] = domain
         if module is exebench:
             provenance["array_length_scale"] = state.get("length_scale", 1)
         digest = publish(target, sample, cases, excluded, provenance, n_cases=n_cases)
