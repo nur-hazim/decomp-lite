@@ -53,6 +53,12 @@ def candidates(sample, rng, n, length_scale=1):
     correlate_strings(strings, rng)
     plans.update(strings)
     for p in spec.params:
+        if p.kind == "record":
+            members = {key: scalar_plan(ctype,
+                [value[key] for value in observed.get(p.key, []) if isinstance(value, dict) and key in value], n, rng)
+                for key, ctype in p.fields.items()}
+            plans[p.key] = [{key: values[i] for key, values in members.items()} for i in range(n)]
+    for p in spec.params:
         if p.kind == "scalar" and p.key not in spec.size_of:
             plans[p.key] = scalar_plan(p.ctype, observed.get(p.key, []), n, rng)
     for i in range(n):

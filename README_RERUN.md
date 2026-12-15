@@ -250,6 +250,14 @@ validated checkpoint cases, preserving the previous manifest for review. It
 refuses changed references, original tests, frozen payload hashes or unknown
 generator revisions. Published answers/tests cannot be replaced after scoring.
 
+`--max-candidates` limits additional candidate attempts in the current invocation.
+Lifetime `tried` and per-invocation `tried_this_attempt` counts are recorded
+separately, so an older exhausted checkpoint can actually make progress on
+resume. Previously validated cases remain cached. Empty-wave stopping counts
+consecutive empty waves in the current attempt. The ExeBench adapter also
+recovers primitive nested JSON fields used by the four struct wrappers; it keeps
+their original aggregate initializers unchanged and refuses incomplete parses.
+
 ```fish
 bash scripts/run_both_datasets_docker.sh prepare-hidden
 and bash scripts/run_both_datasets_docker.sh evaluate

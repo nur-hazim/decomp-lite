@@ -9,9 +9,10 @@ from dataclasses import dataclass, field
 class Param:
     key: str                     #: JSON key in the input object
     ctype: str                   #: element C type ("int", "double", "char", ...)
-    kind: str                    #: "scalar" | "array" | "string"
+    kind: str                    #: "scalar" | "array" | "string" | "record"
     inner_dim: int | None = None  #: fixed 2nd dimension from a (T(*)[N]) cast
     is_output: bool = False      #: echoed back by write_output (in-out param)
+    fields: dict[str, str] = field(default_factory=dict)  #: nested JSON field -> primitive type
 
 
 @dataclass
@@ -45,6 +46,14 @@ _SCALAR = re.compile(
     r"^\s*((?:unsigned|signed|long|short|char|int|float|double|_Bool)"
     r"(?:\s+(?:unsigned|signed|long|short|char|int|float|double))*)"
     r"\s+(\w+)\s*=\s*input_json\[\"([^\"]+)\"\]" + _GET_CAST + r"\s*;", re.M)
+
+# Struct wrappers read primitive leaves, then aggregate-initialize the original
+# C record. Recover those exact JSON leaves without changing the initializer.
+_RECORD_SCALAR = re.compile(
+    r"^\s*((?:unsigned|signed|long|short|char|int|float|double|_Bool)"
+    r"(?:\s+(?:unsigned|signed|long|short|char|int|float|double))*)"
+    r"\s+\w+\s*=\s*input_json\[\"([^\"]+)\"\]\[\"([^\"]+)\"\]"
+    + _GET_CAST + r"\s*;", re.M)
 
 _ARRAY_LOOP = re.compile(
     r"for\s*\(auto&\s*elem\s*:\s*input_json\[\"([^\"]+)\"\]\s*\)\s*\{\s*"
@@ -100,6 +109,17 @@ def parse_wrapper(text: str, function: str) -> Spec:
 
     spec = Spec(function=function)
     seen: set[str] = set()
+    record_reads = list(_RECORD_SCALAR.finditer(pre))
+    records: dict[str, dict[str, str]] = {}
+    for mo in record_reads:
+        ctype, key, member = " ".join(mo.group(1).split()), mo.group(2), mo.group(3)
+        members = records.setdefault(key, {})
+        if member in members and members[member] != ctype:
+            return Spec(function=function, parsed=False, note="conflicting record field types: " + key + "." + member)
+        members[member] = ctype
+    for key, members in records.items():
+        seen.add(key)
+        spec.params.append(Param(key=key, ctype="record", kind="record", fields=members))
 
     for mo in _ARRAY_LOOP.finditer(pre):
         key, ctype = mo.group(1), " ".join(mo.group(2).split())
@@ -160,6 +180,10 @@ def parse_wrapper(text: str, function: str) -> Spec:
 
     # COMPLETENESS. A partial parse must be a refusal, not a quiet success.
     missing = sorted({mo.group(1) for mo in _ANY_KEY.finditer(pre)} - seen)
+    for mo in _ANY_KEY.finditer(pre):
+        key = mo.group(1)
+        if key in records and not any(read.start() <= mo.start() < read.end() for read in record_reads):
+            missing.append(key + " (unsupported record access)")
     if missing:
         spec.parsed = False
         spec.note = f"unrecovered input keys: {', '.join(missing)}"

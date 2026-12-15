@@ -16,7 +16,10 @@ from .common import (canonical, case_seed, fingerprint, finite, load_suite,
 # Reviewed migration: only proposal coverage, finite-domain counts and failure
 # evidence change. Existing sanitized, repeatable cases remain frozen byte for
 # byte; source/test fingerprints and disjointness must still validate.
-COMPATIBLE_ENGINES = {"edbb984bbcba8e0e2125a8856aecfd637fb8c33cc24011bf8085d21afe51765f"}
+COMPATIBLE_ENGINES = {
+    "edbb984bbcba8e0e2125a8856aecfd637fb8c33cc24011bf8085d21afe51765f",
+    "c293fac5e5acf02828f2d118d21c1d6241bb5f9d9a9e24148bf7e17ba1b53ec6",
+}
 
 
 def adapter(sample):
@@ -54,7 +57,7 @@ def engine_hash():
 
 def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
                  max_candidates=4096, batch_size=64, n_cases=CASES):
-    """A short/unsafe suite is an explicit failure and is never published."""
+    """A short/unsafe suite is never published. Candidate budget is per call."""
     module = adapter(sample)
     started = time.monotonic()
     result = dict(sample=sample_id(sample), status="failed", n_cases=0)
@@ -97,6 +100,9 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
         if domain and any(c["input"] not in domain["inputs"] for c in state["cases"]):
             raise ValueError("checkpoint input lies outside the proven unused domain")
         cases = state["cases"]
+        initial_tried = state["tried"]
+        attempt_limit = initial_tried + max_candidates
+        empty_waves = 0
         seen = excluded | {canonical(c["input"]) for c in cases}
         drops = Counter(state["drops"])
         with capture_failures(Path(root) / "failure_evidence" / sample.repo / sample.name), \
@@ -107,7 +113,7 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
             if module is exebench:
                 plain = module.build(sample, plain_dir)
                 san = module.build(sample, san_dir, sanitized=True)
-            while (len(cases) < n_cases and state["tried"] < max_candidates
+            while (len(cases) < n_cases and state["tried"] < attempt_limit
                    and time.monotonic() - started < budget):
                 rng = random.Random(case_seed(sample, seed) + state["wave"] * 7919)
                 values = []
@@ -128,14 +134,16 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
                 state["wave"] += 1
                 if not values:
                     drops["empty_wave"] += 1
-                    if drops["empty_wave"] >= 12:
+                    empty_waves += 1
+                    if empty_waves >= 12:
                         break
                     continue
+                empty_waves = 0
                 if module is humaneval:
                     plain = module.build(sample, plain_dir, values)
                     san = module.build(sample, san_dir, values, sanitized=True)
                 for i, value in enumerate(values):
-                    if (len(cases) == n_cases or state["tried"] >= max_candidates
+                    if (len(cases) == n_cases or state["tried"] >= attempt_limit
                             or time.monotonic() - started >= budget):
                         break
                     state["tried"] += 1
@@ -161,6 +169,7 @@ def generate_one(sample, root, *, seed=20261210, budget=300, timeout=3,
                 from decomplite.build import write_atomic
                 write_atomic(checkpoint, json.dumps(state, indent=2, allow_nan=False))
         result.update(n_cases=len(cases), tried=state["tried"], drops=dict(drops),
+                      tried_this_attempt=state["tried"]-initial_tried,
                       seconds=round(time.monotonic() - started, 3))
         if len(cases) != n_cases:
             return dict(result, status="short_suite", error="fewer than requested distinct reference-validated inputs; checkpoint retained")

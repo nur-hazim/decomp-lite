@@ -2,7 +2,9 @@
 
 `io_schema.py` and `io_sample.py` are copied from
 `old/decompbench-65CB/scripts/exebench/` in the thesis workspace. They retain the
-original ExeBench wrapper parsing and typed value plans. `exebench.py` adapts
+original ExeBench typed value plans. The parser additionally recovers primitive
+nested JSON fields in record wrappers, refusing unsupported accesses instead of
+accepting partial schemas. `exebench.py` adapts
 those plans to Lite's original selected-500 C++ drivers and include paths.
 
 The reference-screening procedure follows upstream `gen_io_pairs.py`: exclude
